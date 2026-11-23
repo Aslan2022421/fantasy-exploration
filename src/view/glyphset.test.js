@@ -25,6 +25,23 @@ test('物件層的字（物件與它們的圖樣）都是我們自己畫的', ()
   expect([...missing].join('')).toBe('');
 });
 
+test('地形層的字（四層用到的字、山坡與山峰剪影）都是我們自己畫的', () => {
+  const missing = new Set();
+  for (const t of DATA.terrains)
+    for (const ch of [t.glyph, ...(t.glyphs ?? [])]) if (ch !== ' ' && !isOwnGlyph(ch)) missing.add(ch);
+  for (const ch of '/\\^▲') if (!isOwnGlyph(ch)) missing.add(ch);
+  expect([...missing].join('')).toBe('');
+});
+
+test('山坡的 / \\ 從角到角：山峰剪影一列往左下錯一格，稜線接得起來', () => {
+  const s = GLYPHS.get('/').rows;
+  expect(s[0].slice(-2)).toBe('##'); // 右上角
+  expect(s[DOTS - 1][0]).toBe('#'); // 左下角
+  const b = GLYPHS.get('\\').rows;
+  expect(b[0].slice(0, 2)).toBe('##');
+  expect(b[DOTS - 1][DOTS - 1]).toBe('#');
+});
+
 test('框線字的四邊只會在固定的位置有線，相鄰兩格接得起來', () => {
   const box = '─│┌┐└┘├┤┬┴┼═║╔╗╚╝╠╣╦╩╬╪╫╤╥';
   const allowedRows = ['', '5', '3,7']; // 左右兩邊：沒有、單線、雙線

@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
+import { LEGEND } from './asciimap.js';
+import { SETTLE_GLYPH } from './asciimap-cells.js';
 import { DOTS } from './cell.js';
-import { GLYPHS, glyphCols, glyphIndex, isOwnGlyph, ORDER, parseGlyphs } from './glyphset.js';
+import { GLYPHS, glyphCols, glyphIndex, isOwnGlyph, MAP_GLYPHS, parseGlyphs, WORLD_GLYPHS } from './glyphset.js';
 
 test('字元檔的格式：第一行是字與說明，下面 12 行 # 與 .；行數或字元不對就丟錯', () => {
   const ok = `♣ 闊葉樹\n${'............\n'.repeat(DOTS)}`;
@@ -14,11 +16,29 @@ test('字元檔的格式：第一行是字與說明，下面 12 行 # 與 .；�
   });
 });
 
-test('字元表照 CP437 的順序，新字接在後面；畫不出的字回傳 -1', () => {
-  expect(glyphIndex('@')).toBe(0x40);
-  expect(glyphIndex('♣')).toBe(5);
+test('字元表第 0 格是空格（不畫），其他照檔案順序；沒畫的字回傳 -1；寬字佔兩格、不跨列', () => {
+  expect(glyphIndex(' ')).toBe(0);
+  expect(glyphIndex('♣')).toBeGreaterThan(0);
   expect(glyphIndex('國')).toBe(-1);
-  expect(ORDER.length).toBeGreaterThanOrEqual(256);
+  for (const [ch, g] of GLYPHS)
+    if (g.cols === 2) {
+      const i = glyphIndex(ch);
+      expect(i % 16, `${ch} 不跨列`).toBeLessThan(15);
+      expect(MAP_GLYPHS.order[i + 1]).toBeNull();
+    }
+});
+
+test('世界地圖的字都在 8×8 那套裡：生態、水、山、路、聚落、據點的物件、樹、覆蓋、橋、混食性的字母、@、?', () => {
+  const chars = new Set([...'↑♣♠"∙.,~≈▲^·│─└┌├┘┴┐┤┬┼#▓⌂√@?']);
+  for (const { ch } of Object.values(SETTLE_GLYPH)) chars.add(ch);
+  for (const [ch] of LEGEND) chars.add(ch);
+  for (const o of DATA.objects) if (o.trunk || o.bridge || !o.gather) chars.add(o.glyph);
+  for (const c of DATA.covers) chars.add(c.glyph);
+  for (const sp of DATA.species) if (sp.diet === 'omnivore') chars.add(sp.glyph);
+  chars.delete(' ');
+  const missing = [...chars].filter((ch) => !WORLD_GLYPHS.has(ch));
+  expect(missing.join('')).toBe('');
+  for (const g of WORLD_GLYPHS.glyphs.values()) expect(g.rows).toHaveLength(WORLD_GLYPHS.dots);
 });
 
 test('物件層的字（物件與它們的圖樣）都是我們自己畫的', () => {

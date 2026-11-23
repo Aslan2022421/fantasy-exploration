@@ -2,19 +2,17 @@
 // 回合由 ROT.js 的排程與引擎管：輪到冒險者時才接受花時間的動作（actions.js）。網址加 ?nosave 用記憶體存檔
 
 import fontUrl from '../../assets/fonts/fusion-pixel-12px-proportional-zh_tw.ttf';
-import tilesUrl from '../../assets/tiles/cp437.png';
 import { browserStore, memoryStore } from '../core/store.js';
 import { createTurnLoop } from '../core/turns.js';
 import { DATA } from '../data/load.js';
 import { createAsciiMap } from '../view/asciimap.js';
 import { COLORS } from '../view/colors.js';
-import { cp437Index } from '../view/cp437.js';
 import { loadPixelFont } from '../view/font.js';
-import { buildSheet } from '../view/glyphset.js';
+import { WORLD_GLYPHS } from '../view/glyphset.js';
 import { createMapView } from '../view/mapview.js';
 import { createPanels } from '../view/panels.js';
 import { cssSize, gridLabel, layout } from '../view/screen.js';
-import { createTileset, loadImage } from '../view/tiles.js';
+import { createTileset } from '../view/tiles.js';
 import { createWorldView } from '../view/worldview.js';
 import { logLines } from '../world/describe.js';
 import { loadGame, newGame } from '../world/game.js';
@@ -49,9 +47,8 @@ const heroOptions = { race: params.get('race') ?? undefined, cls: params.get('cl
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
 
-const [oldTiles, font] = await Promise.all([loadImage(tilesUrl), loadPixelFont(fontUrl, 'FusionPixel12TW')]);
-const sheet = buildSheet(oldTiles); // 我們自己的 12×12 字元表；還沒重畫的字用舊的頂著
-const mapView = createMapView(sheet, ctx);
+const font = await loadPixelFont(fontUrl, 'FusionPixel12TW');
+const mapView = createMapView(ctx); // 主地圖用我們自己畫的 12×12 字（glyphset.js）
 const panels = createPanels(font);
 
 await showLoading(canvas, ctx, panels, '生成世界中');
@@ -81,8 +78,8 @@ const windows = createGameWindows({
   panels,
   game,
   data: DATA,
-  // 世界地圖 96×96 個字用 12 點會比畫面高，先照舊用 8×8 的 CP437 字元表
-  asciiMap: createAsciiMap(world, DATA, createTileset(oldTiles, { dots: 8, indexOf: cp437Index, colsOf: () => 1 })),
+  // 世界地圖 96×96 個字用 12 點會比畫面高，用另一套 8×8 的小字
+  asciiMap: createAsciiMap(world, DATA, createTileset(WORLD_GLYPHS)),
   // 主畫面看得到的範圍（附近地圖畫白框）
   camera: () => ({ ...camera(), w: screen.map.w / screen.tile, h: screen.map.h / screen.tile }),
   actions: () => actions,

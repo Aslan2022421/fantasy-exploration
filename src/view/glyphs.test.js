@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
-import { cp437Index } from './cp437.js';
 import { cellGlyph, DUNE_STEEP, MOUNTAIN_MARK, RELIEF, RELIEF_STEPS, reliefGlyph, slopeGlyph } from './glyphs.js';
+import { isOwnGlyph } from './glyphset.js';
 
 const base = { water: null, surface: 'relief', mountain: false, peak: false, cover: null, slope: 0, a: 0.5, b: 0.5 };
 const glyphs = (over = {}) => {
@@ -36,8 +36,8 @@ test('山坡：東高西低（西坡）是 /、西高東低（東坡）是 \\；
   expect(cellGlyph({ ...base, aspect: '/' }).glyph).toBe('/');
   expect(cellGlyph({ ...base, aspect: '/', peak: true }).glyph).toBe('▲');
   expect(cellGlyph({ ...base, aspect: null }).glyph).not.toMatch(/[/\\]/);
-  expect(cp437Index('/')).toBeGreaterThanOrEqual(0);
-  expect(cp437Index('\\')).toBeGreaterThanOrEqual(0);
+  expect(isOwnGlyph('/')).toBe(true);
+  expect(isOwnGlyph('\\')).toBe(true);
 });
 
 test('材質：沙地平坦處空白與波紋、坡陡是沙丘；岩石 ■、碎石 °', () => {
@@ -70,10 +70,9 @@ test('疊放順序：水文 > 生態覆蓋 > 山地 > 材質', () => {
   expect(cellGlyph({ ...base, cover: ',', peak: true, mountain: true }).ink).toBe('cover');
 });
 
-test('實際資料：四層用到的字元都在 CP437 字元表裡，覆蓋一種一個字、不重複', () => {
+test('實際資料：四層用到的字元都是我們畫過的，覆蓋一種一個字、不重複', () => {
   for (const t of DATA.terrains) {
-    for (const ch of [t.glyph, ...(t.glyphs ?? [])])
-      if (ch !== ' ') expect(cp437Index(ch), `${t.id} ${ch}`).toBeGreaterThan(0);
+    for (const ch of [t.glyph, ...(t.glyphs ?? [])]) if (ch !== ' ') expect(isOwnGlyph(ch), `${t.id} ${ch}`).toBe(true);
   }
   const coverGlyphs = DATA.covers.map((c) => c.glyph);
   expect(new Set(coverGlyphs).size).toBe(coverGlyphs.length);

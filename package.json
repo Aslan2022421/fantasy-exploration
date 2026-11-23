@@ -6,8 +6,7 @@
   "scripts": {
     "check": "biome check . && vitest run --reporter=agent",
     "play": "vite --host 127.0.0.1 --port 8765 --strictPort",
-    "build": "vite build",
-    "tiles": "node tools/cp437/make.mjs"
+    "build": "vite build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",

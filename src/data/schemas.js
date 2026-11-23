@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 export const Id = z.string().regex(/^[a-z][a-z0-9-]*$/, 'id 只能用小寫英文、數字與連字號');
 export const Color = z.string().regex(/^#[0-9a-f]{6}$/, '顏色寫成 #rrggbb');
-export const Glyph = z.string().length(1); // 地圖上的字元，必須在 CP437 表裡（另由資料檢查確認）
+export const Glyph = z.string().length(1); // 地圖上的字元，必須是 assets/glyphs 裡畫過的字（另由測試確認）
 
 // 四層共用：glyph 是說明與圖例裡的代表字，glyphs 是這一種會用到的字元（檢查與圖例用；空白只畫背景）
 const layerBase = { id: Id, name: z.string().min(1), glyph: Glyph, tile: z.string().nullable() };

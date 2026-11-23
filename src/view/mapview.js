@@ -3,8 +3,8 @@
 import { DOTS } from './cell.js';
 import { createTileset } from './tiles.js';
 
-export function createMapView(sheet, ctx) {
-  const tiles = createTileset(sheet);
+export function createMapView(ctx) {
+  const tiles = createTileset();
   let s = null; // 目前的畫面配置
 
   return {

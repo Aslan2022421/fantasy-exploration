@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cp437Index } from '../view/cp437.js';
+import { isOwnGlyph } from '../view/glyphset.js';
 import { buildData } from './build.js';
 import { DATA } from './load.js';
 
@@ -43,10 +43,10 @@ describe('實際的資料', () => {
     expect(palette).toHaveLength(DATA.surfaces.length + DATA.waters.length + DATA.covers.length);
   });
 
-  test('每種地形與物件的字元都在 CP437 字元表裡', () => {
-    for (const t of [...DATA.terrains, ...DATA.objects, ...DATA.species])
+  test('每種地形與物件的字元都是我們畫過的（物種的獸形另外測）', () => {
+    for (const t of [...DATA.terrains, ...DATA.objects])
       for (const ch of [t.glyph, ...(t.pattern ?? []).flatMap((row) => [...row])].filter((c) => c !== ' '))
-        expect(cp437Index(ch), `${t.id} 的字元 ${ch}`).toBeGreaterThan(0);
+        expect(isOwnGlyph(ch), `${t.id} 的字元 ${ch}`).toBe(true);
   });
 
   test('物件都有，樹與矮叢在物件層', () => {

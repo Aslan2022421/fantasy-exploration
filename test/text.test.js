@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { DATA } from '../src/data/load.js';
-import { cp437Index } from '../src/view/cp437.js';
+import { MAP_GLYPHS, WORLD_GLYPHS } from '../src/view/glyphset.js';
 import { CLIMATE_NAMES } from '../src/world/labels.js';
 import { fontCodepoints } from './cmap.js';
 
@@ -16,7 +16,7 @@ function sourceFiles(dir) {
   for (const e of readdirSync(new URL(dir, root), { withFileTypes: true })) {
     const p = `${dir}${e.name}`;
     if (e.isDirectory()) out.push(...sourceFiles(`${p}/`));
-    else if (e.name.endsWith('.js') && !e.name.endsWith('.test.js') && e.name !== 'cp437.js') out.push(p);
+    else if (e.name.endsWith('.js') && !e.name.endsWith('.test.js')) out.push(p);
   }
   return out;
 }
@@ -41,7 +41,7 @@ test('畫面上的中文都在介面字型裡', () => {
   const missing = new Set();
   for (const t of texts)
     for (const ch of t) if (ch.codePointAt(0) > 0x7f && !font.has(ch.codePointAt(0))) missing.add(ch);
-  // 地圖字元（@、•、地形字元等）走 CP437 字元表，不靠介面字型
-  for (const ch of [...missing]) if (cp437Index(ch) > 0) missing.delete(ch);
+  // 地圖字元（•、地形字元等）走我們自己畫的字元表，不靠介面字型
+  for (const ch of [...missing]) if (MAP_GLYPHS.has(ch) || WORLD_GLYPHS.has(ch)) missing.delete(ch);
   expect([...missing].join('')).toBe('');
 });

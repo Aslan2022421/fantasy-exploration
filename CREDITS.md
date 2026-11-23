@@ -2,14 +2,6 @@
 
 遊戲隨附或改作的外部素材。加新素材時在這裡補一筆，授權全文放在素材旁邊。
 
-## 地圖字元表
-
-- 檔案：`assets/tiles/cp437.png`
-- 來源：PxPlus IBM BIOS，出自 The Ultimate Oldschool PC Font Pack，(c) 2016-2020 VileR，<https://int10h.org/oldschool-pc-fonts/>
-- 授權：CC BY-SA 4.0，<https://creativecommons.org/licenses/by-sa/4.0/>；全文見 `tools/cp437/LICENSE-oldschool-pc-font-pack.txt`
-- 修改：把字型的 CP437 256 個字轉成 8×8 點陣、排成 16×16 的圖（`tools/cp437/make.mjs`）。這張字元表同樣以 CC BY-SA 4.0 釋出。
-- 原字型 `tools/cp437/PxPlus_IBM_BIOS.ttf` 只用來產生字元表，不隨遊戲散布。
-
 ## 介面字型
 
 - 檔案：`assets/fonts/fusion-pixel-12px-proportional-zh_tw.ttf`

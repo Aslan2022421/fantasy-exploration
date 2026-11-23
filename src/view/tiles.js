@@ -1,22 +1,12 @@
 // 地圖字元表：白字透明底的整張圖（glyphset.js 做的），畫的時候先依顏色染一份，再整格複製
 // 直接複製像素，所以 Windows 與 macOS 畫出來一樣
 
-import { DOTS } from './cell.js';
-import { glyphCols, glyphIndex } from './glyphset.js';
+import { MAP_GLYPHS } from './glyphset.js';
 
-// 載入一張圖（舊的 CP437 字元表 PNG），載好才 resolve
-export function loadImage(url) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = url;
-  });
-}
-
-// sheet：glyphset.js 的 buildSheet 做出來的畫布。世界地圖（M）還用舊的 8×8 CP437 字元表：
-// 傳 { dots: 8, indexOf: cp437Index, colsOf: () => 1 } 與舊的圖
-export function createTileset(sheet, { dots = DOTS, indexOf = glyphIndex, colsOf = glyphCols } = {}) {
+// set：glyphset.js 的一套字元（主地圖 MAP_GLYPHS、世界地圖 WORLD_GLYPHS）
+export function createTileset(set = MAP_GLYPHS) {
+  const sheet = set.buildSheet();
+  const { dots } = set;
   const tinted = new Map();
 
   function sheetFor(color) {
@@ -35,17 +25,17 @@ export function createTileset(sheet, { dots = DOTS, indexOf = glyphIndex, colsOf
     return out;
   }
 
-  // 在 (px, py) 畫一個字，size 是畫面上一格的實體像素（DOTS 的倍數）；放大的字寬 size、高 h（大生物蓋滿好幾格，h 省略就是正方形）
+  // 在 (px, py) 畫一個字，size 是畫面上一格的實體像素（dots 的倍數）；放大的字寬 size、高 h（大生物蓋滿好幾格，h 省略就是正方形）
   function draw(ctx, ch, px, py, size, color, background, h = size) {
     if (background) {
       ctx.fillStyle = background;
       ctx.fillRect(px, py, size, h);
     }
-    const index = indexOf(ch);
-    if (index <= 0 || ch === ' ') return;
+    const index = set.indexOf(ch);
+    if (index <= 0) return;
     const sx = (index % 16) * dots;
     const sy = Math.floor(index / 16) * dots;
-    ctx.drawImage(sheetFor(color), sx, sy, dots * colsOf(ch), dots, px, py, size, h); // 寬字佔字元表兩格
+    ctx.drawImage(sheetFor(color), sx, sy, dots * set.colsOf(ch), dots, px, py, size, h); // 寬字佔字元表兩格
   }
 
   return { draw };

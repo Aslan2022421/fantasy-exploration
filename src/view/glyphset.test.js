@@ -66,6 +66,8 @@ test('每個物種的獸形與冒險者的人形都畫了；介面與世界地�
     expect(glyphCols(sp.icon), `${sp.id} 佔 ${sp.footprint}`).toBe(w === 2 * h ? 2 : 1);
   }
   expect(isOwnGlyph('hero')).toBe(true);
+  for (const r of DATA.races.filter((x) => x.villager))
+    expect(isOwnGlyph(`villager-${r.id}`), `${r.id} 的村民`).toBe(true);
 });
 
 test('山坡的 / \\ 從角到角：山峰剪影一列往左下錯一格，稜線接得起來', () => {

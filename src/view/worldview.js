@@ -131,10 +131,12 @@ export function createWorldView(mapView, world, data) {
   // 生物（一隻）：物種的獸形（資料的 icon）與顏色，放大成佔地的寬 w、高 h 格，疊 height 層（物種資料自己寫的 2～3 層）；
   // 亮暗照錨點那格的地形
   function creatureLook(cr) {
-    // 村民（villagers.js）：☺，顏色照種族，疊 2 層
+    // 村民（villagers.js）：照種族畫人形（creatures.txt 的 villager-種族），顏色照種族，疊 2 層
     if (cr.npc) {
-      const color = villagerFg.get(cr.villager.race) ?? villagerFg.get('human');
-      return { glyph: '☺', fg: color[world.shadeAt(cr.member.x, cr.member.y)], height: 2, w: 1, h: 1 };
+      const race = villagerFg.has(cr.villager.race) ? cr.villager.race : 'human';
+      const color = villagerFg.get(race);
+      const glyph = `villager-${race}`;
+      return { glyph, fg: color[world.shadeAt(cr.member.x, cr.member.y)], height: 2, w: 1, h: 1 };
     }
     const sp = data.species[cr.species];
     const { w, h } = footprintSize(sp.footprint);

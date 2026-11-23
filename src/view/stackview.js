@@ -6,6 +6,7 @@
 // - 冒險者、路線、目標每個畫面另外畫；冒險者附近比他頭頂高的樹冠再補畫一次，站在樹冠下會被蓋住
 // 地圖內容改變時要呼叫 invalidate() 丟掉快取；只改了幾格（採集）用 invalidateCells
 
+import { DOTS } from './cell.js';
 import { COLORS } from './colors.js';
 import { drawMarks } from './marks.js';
 import {
@@ -17,7 +18,7 @@ import {
   PLAYER_LAYERS,
   shiftUp,
   slopeTilt,
-  upShiftCells,
+  UP_SHIFT_CELLS,
   wallSouth,
 } from './perspective.js';
 import { drawRoute } from './route.js';
@@ -93,7 +94,7 @@ export function createStackView(mapView, world, objects, look, { now = () => per
         bg: null,
         ground: h0,
         lift: l.dh,
-        px: objects[o].stackPx, // 每層錯開幾像素（家具較密；沒寫照預設）
+        px: objects[o].stackDots, // 每層錯開幾點（家具較密；沒寫照預設）
       };
       if (l.dh === 0) put(flat.h, { ...item, tilt: flat.tilt });
       else put(h0 + l.dh, { ...item, leaf: l.part === 'leaf' });
@@ -101,11 +102,11 @@ export function createStackView(mapView, world, objects, look, { now = () => per
   }
 
   // 這一項畫在哪：地面高度、往上幾層（物件），斜坡那層再往上坡偏；山峰剪影再往上整列
-  function offsetOf(it, k) {
-    const s = shiftOf(it.ground ?? it.h, it.lift ?? 0, k, it.px);
-    if (it.rowsUp) s.oy -= it.rowsUp * 8;
+  function offsetOf(it) {
+    const s = shiftOf(it.ground ?? it.h, it.lift ?? 0, it.px);
+    if (it.rowsUp) s.oy -= it.rowsUp * DOTS;
     if (it.tilt === undefined) return s;
-    const t = slopeTilt(it.tilt, k);
+    const t = slopeTilt(it.tilt);
     return { ox: s.ox + t.ox, oy: s.oy + t.oy };
   }
 
@@ -114,8 +115,7 @@ export function createStackView(mapView, world, objects, look, { now = () => per
     const x0 = cx * CHUNK;
     const y0 = cy * CHUNK;
     const buckets = [];
-    const k = layer.tile / 8;
-    const below = upShiftCells(k) + 1; // 東西往右上錯開，往下、往左多畫幾格
+    const below = UP_SHIFT_CELLS + 1; // 東西往右上錯開，往下、往左多畫幾格
     // 山峰剪影往上、往左右各延伸最多 PEAK_SPAN 格，旁邊分塊裡的山峰也要收進來
     for (let y = y0 - 1; y < y0 + CHUNK + below + PEAK_SPAN; y++) {
       for (let x = x0 - below; x <= x0 + CHUNK + PEAK_SPAN; x++) if (world.inside(x, y)) collect(x, y, buckets);
@@ -126,7 +126,7 @@ export function createStackView(mapView, world, objects, look, { now = () => per
       for (const pass of [true, false])
         for (const it of list) {
           if (!!it.bg !== pass) continue;
-          const { ox, oy } = offsetOf(it, k);
+          const { ox, oy } = offsetOf(it);
           layer.drawShifted(it.x - x0, it.y - y0, ox, oy, it.glyph, it.fg, it.bg, it.w, it.h2);
         }
     }
@@ -146,22 +146,22 @@ export function createStackView(mapView, world, objects, look, { now = () => per
   }
 
   // 地面高度 h 的東西、再往上 lift 層（物件、冒險者）錯開多少字元像素
-  function shiftOf(h, lift, k, px) {
-    const a = shiftUp(h, k);
-    const b = liftUp(lift, k, px);
+  function shiftOf(h, lift, px) {
+    const a = shiftUp(h);
+    const b = liftUp(lift, px);
     return { ox: a.ox + b.ox, oy: a.oy + b.oy };
   }
 
   // 世界格 (x, y) 的地面（或往上 lift 層）畫在地圖區哪裡（字元像素，左上角）
   function placeOf(f, x, y, h = groundHeight(world.tierAt(x, y)), lift = 0, px = undefined) {
-    const { ox, oy } = shiftOf(h, lift, mapView.tile() / 8, px);
-    return { px: (x - f.x) * 8 + ox, py: (y - f.y) * 8 + oy };
+    const { ox, oy } = shiftOf(h, lift, px);
+    return { px: (x - f.x) * DOTS + ox, py: (y - f.y) * DOTS + oy };
   }
 
   // 斜坡那層再加的偏移（跟 offsetOf 一樣）：tilt 沒給就不偏
   function tilted(p, tilt) {
     if (tilt === undefined) return p;
-    const t = slopeTilt(tilt, mapView.tile() / 8);
+    const t = slopeTilt(tilt);
     return { px: p.px + t.ox, py: p.py + t.oy };
   }
 
@@ -197,7 +197,7 @@ export function createStackView(mapView, world, objects, look, { now = () => per
       const cy1 = Math.min(Math.ceil(world.height / CHUNK) - 1, Math.floor((f.y + screen.rows) / CHUNK));
       for (let cy = cy0; cy <= cy1; cy++) {
         for (let cx = cx0; cx <= cx1; cx++)
-          mapView.blit(chunkAt(cx, cy), (cx * CHUNK - f.x) * 8, (cy * CHUNK - f.y) * 8);
+          mapView.blit(chunkAt(cx, cy), (cx * CHUNK - f.x) * DOTS, (cy * CHUNK - f.y) * DOTS);
       }
       drawMarks(
         mapView,
@@ -223,17 +223,17 @@ export function createStackView(mapView, world, objects, look, { now = () => per
 
   // 視窗格 → 世界格：滑鼠那一點（fx、fy 是地圖區的字元像素，沒給就用那格中心）最上面的地面是哪一格。
   // 東西只往右上錯開，所以只往左下找；找不到就用原位那格；世界外回傳 null
-  function cellAt(cam, vx, vy, fx = vx * 8 + 4, fy = vy * 8 + 4) {
+  function cellAt(cam, vx, vy, fx = (vx + 0.5) * DOTS, fy = (vy + 0.5) * DOTS) {
     const f = view ?? cam;
-    const gx = Math.floor(f.x + fx / 8);
-    const gy = Math.floor(f.y + fy / 8);
-    const below = upShiftCells(mapView.tile() / 8) + 1;
+    const gx = Math.floor(f.x + fx / DOTS);
+    const gy = Math.floor(f.y + fy / DOTS);
+    const below = UP_SHIFT_CELLS + 1;
     let best = null;
     for (let y = gy; y <= gy + below; y++) {
       for (let x = gx - below; x <= gx; x++) {
         if (!world.inside(x, y)) continue;
         const { px, py } = placeOf(f, x, y);
-        if (fx < px || fx >= px + 8 || fy < py || fy >= py + 8) continue;
+        if (fx < px || fx >= px + DOTS || fy < py || fy >= py + DOTS) continue;
         const h = groundHeight(world.tierAt(x, y));
         if (!best || h >= best.h) best = { x, y, h };
       }
@@ -245,17 +245,16 @@ export function createStackView(mapView, world, objects, look, { now = () => per
   // 世界格 → 視窗格（路線標籤用，可以是小數）
   function screenOf(cam, x, y) {
     const { px, py } = placeOf(view ?? cam, x, y);
-    return { vx: px / 8, vy: py / 8 };
+    return { vx: px / DOTS, vy: py / DOTS };
   }
 
   // 相機該到哪（左上角，可以是小數）：冒險者那格（含腳下地面往上錯開的量）落在地圖區正中間。
   // 不限制在世界裡，走到世界邊緣時外面是黑的
   function focus(screen, player) {
-    const k = screen.tile / 8;
-    const { ox, oy } = shiftUp(groundHeight(world.tierAt(player.x, player.y)), k);
+    const { ox, oy } = shiftUp(groundHeight(world.tierAt(player.x, player.y)));
     return {
-      x: player.x + 0.5 + ox / 8 - screen.map.w / screen.tile / 2,
-      y: player.y + 0.5 + oy / 8 - screen.map.h / screen.tile / 2,
+      x: player.x + 0.5 + ox / DOTS - screen.map.w / screen.tile / 2,
+      y: player.y + 0.5 + oy / DOTS - screen.map.h / screen.tile / 2,
     };
   }
 

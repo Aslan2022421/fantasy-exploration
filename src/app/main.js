@@ -8,7 +8,9 @@ import { createTurnLoop } from '../core/turns.js';
 import { DATA } from '../data/load.js';
 import { createAsciiMap } from '../view/asciimap.js';
 import { COLORS } from '../view/colors.js';
+import { cp437Index } from '../view/cp437.js';
 import { loadPixelFont } from '../view/font.js';
+import { buildSheet } from '../view/glyphset.js';
 import { createMapView } from '../view/mapview.js';
 import { createPanels } from '../view/panels.js';
 import { cssSize, gridLabel, layout } from '../view/screen.js';
@@ -47,8 +49,9 @@ const heroOptions = { race: params.get('race') ?? undefined, cls: params.get('cl
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
 
-const [image, font] = await Promise.all([loadImage(tilesUrl), loadPixelFont(fontUrl, 'FusionPixel12TW')]);
-const mapView = createMapView(image, ctx);
+const [oldTiles, font] = await Promise.all([loadImage(tilesUrl), loadPixelFont(fontUrl, 'FusionPixel12TW')]);
+const sheet = buildSheet(oldTiles); // 我們自己的 12×12 字元表；還沒重畫的字用舊的頂著
+const mapView = createMapView(sheet, ctx);
 const panels = createPanels(font);
 
 await showLoading(canvas, ctx, panels, '生成世界中');
@@ -78,7 +81,8 @@ const windows = createGameWindows({
   panels,
   game,
   data: DATA,
-  asciiMap: createAsciiMap(world, DATA, createTileset(image)),
+  // 世界地圖 96×96 個字用 12 點會比畫面高，先照舊用 8×8 的 CP437 字元表
+  asciiMap: createAsciiMap(world, DATA, createTileset(oldTiles, { dots: 8, indexOf: cp437Index })),
   // 主畫面看得到的範圍（附近地圖畫白框）
   camera: () => ({ ...camera(), w: screen.map.w / screen.tile, h: screen.map.h / screen.tile }),
   actions: () => actions,

@@ -12,7 +12,8 @@
 - `npm run check`：Biome 檢查＋全部測試。交出前必須通過。
 - `npm run play`：開發伺服器（http://127.0.0.1:8765）。網址加 `?nosave` 用記憶體存檔，不碰使用者的存檔。
 - `npm run build`：打包成單一檔 `dist/Fantasy Exploration.html`（檔名使用者定）（字型、字元表、程式全內嵌，約 10 MB），任何瀏覽器雙擊就能開，不需要伺服器。改完程式要給使用者玩時重跑一次。
-- `npm run tiles`：重新產生 CP437 字元表。
+- `npm run tiles`：重新產生舊的 CP437 字元表（還沒重畫的字靠它頂著）。
+- `node tools/shot.mjs <網址或打包檔> <輸出.png> [x,y,w,h] [按鍵…]`：用 1920×1080 一倍截遊戲畫面（打包檔的網址參數用環境變數 `SHOT_QUERY`）。
 - 已知限制：ROT.js 的 Display 每畫一格就重新染色，整張地圖重畫比自己的 `tiles.js` 慢 15～40 倍，地圖不用它。
 - 開發途中只跑跟改動有關的測試：`npx vitest run --sinceLastRun`（上次之後改過的，加上次失敗的）；只跑某個檔：`npx vitest run <檔名>`。
 - 用之前先讀已裝套件實際提供的功能（`node_modules` 裡的型別定義、README、`--help`），有現成的就不自己寫。
@@ -25,7 +26,7 @@
 - 一個檔案管一件事，超過 300 行就拆。測試放在被測檔案旁邊（`x.js` 配 `x.test.js`），跨檔的測試放 `test/`。
 - 存檔只透過 `src/core/store.js` 的介面，不直接碰 `localStorage`。
 - 存檔只存種子＋紀錄，地圖讀檔時重生。改了地形生成（`src/world/landform.js`、`terrain.js`，或 `data/terrain`、`data/biome`、`data/object`）就把 `src/world/world.js` 的 `WORLD_VERSION` 加一，否則舊紀錄會套到新地圖上錯位。
-- 地圖用 `assets/tiles/cp437.png` 蓋印章，介面字用 `src/view/font.js` 烘焙點陣；格子永遠是 8 的整數倍、文字 12 的整數倍。
+- 地圖用我們自己畫的 12×12 字元（`assets/glyphs/*.txt`，`src/view/glyphset.js` 做成字元表；還沒重畫的字用 `assets/tiles/cp437.png` 頂著）蓋印章，介面字用 `src/view/font.js` 烘焙點陣；格子與文字都是 12 的整數倍。地圖上的「字元像素」都以字元的點（`src/view/cell.js` 的 DOTS）為單位。
 - 註解用繁體中文，寫為什麼，不寫顯而易見的事。
 - 不使用區塊鏈、挖礦、虛擬貨幣的概念與用語。
 

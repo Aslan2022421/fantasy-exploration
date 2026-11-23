@@ -1,9 +1,10 @@
 // 地圖區：用字元表蓋印章（tiles.js：每種顏色先染一份再整格複製），畫在主畫布的地圖矩形裡
 
+import { DOTS } from './cell.js';
 import { createTileset } from './tiles.js';
 
-export function createMapView(image, ctx) {
-  const tiles = createTileset(image);
+export function createMapView(sheet, ctx) {
+  const tiles = createTileset(sheet);
   let s = null; // 目前的畫面配置
 
   return {
@@ -11,11 +12,11 @@ export function createMapView(image, ctx) {
     resize(screen) {
       s = screen;
     },
-    // 在地圖區第 (vx, vy) 格、再錯開 (ox, oy) 個字元像素（一格 8 個）畫一個字。bg 可省略，只畫字
+    // 在地圖區第 (vx, vy) 格、再錯開 (ox, oy) 個字元像素（一格 DOTS 個）畫一個字。bg 可省略，只畫字
     // 背景四邊各多塗 1 個字元像素：相鄰兩格錯開量四捨五入不同時，中間才不會露出細縫。
     // w、h：這個字蓋滿幾格寬、幾格高（大生物一隻一個字放大），省略是 1 格
     drawShifted(vx, vy, ox, oy, ch, fg, bg, w = 1, h = 1) {
-      const k = s.tile / 8;
+      const k = s.tile / DOTS;
       const px = Math.round(s.map.x + vx * s.tile + ox * k); // 錯開量可以是小數，落到整數像素才不會糊
       const py = Math.round(s.map.y + vy * s.tile + oy * k);
       if (bg) {
@@ -26,7 +27,7 @@ export function createMapView(image, ctx) {
     },
     // 塗一塊底色：剛好 w×h 格，不往四邊多塗（選定目標的標記用，底色跟字對齊）
     paint(vx, vy, ox, oy, color, w = 1, h = 1) {
-      const k = s.tile / 8;
+      const k = s.tile / DOTS;
       const px = Math.round(s.map.x + vx * s.tile + ox * k);
       const py = Math.round(s.map.y + vy * s.tile + oy * k);
       ctx.fillStyle = color;
@@ -36,7 +37,7 @@ export function createMapView(image, ctx) {
     // 畫好之後用 blit 整張貼上來。格子大小（tile）變了圖層就不能用，呼叫的人看 layer.tile 自己丟掉
     layer(w, h) {
       const tile = s.tile;
-      const k = tile / 8;
+      const k = tile / DOTS;
       const canvas = document.createElement('canvas');
       canvas.width = w * tile;
       canvas.height = h * tile;
@@ -58,14 +59,14 @@ export function createMapView(image, ctx) {
     },
     // 把圖層貼到地圖區，左上角在 (gx, gy) 字元像素（可以是小數，落到整數像素）
     blit(layer, gx, gy) {
-      const k = s.tile / 8;
+      const k = s.tile / DOTS;
       ctx.drawImage(layer.canvas, Math.round(s.map.x + gx * k), Math.round(s.map.y + gy * k));
     },
     tile: () => s.tile,
     // 畫一條線段：兩端是地圖區的字元像素，寬 width 個字元像素。
     // dash 是虛線的 [畫, 空]（字元像素），offset 是這段從虛線花紋的哪裡開始（接續上一段，花紋才連得起來）
     line(x1, y1, x2, y2, color, width, dash = null, offset = 0) {
-      const k = s.tile / 8;
+      const k = s.tile / DOTS;
       ctx.save();
       ctx.strokeStyle = color;
       ctx.lineWidth = Math.max(1, Math.round(width * k));
@@ -104,8 +105,8 @@ export function createMapView(image, ctx) {
       const px = (e.clientX - rect.left) * ratio - s.map.x;
       const py = (e.clientY - rect.top) * ratio - s.map.y;
       if (px < 0 || py < 0 || px >= s.map.w || py >= s.map.h) return null;
-      // fx、fy：滑鼠在地圖區的位置，以字元像素計（一格 8 個），錯開的疊層要用它找點到哪格
-      const k = s.tile / 8;
+      // fx、fy：滑鼠在地圖區的位置，以字元像素計（一格 DOTS 個），錯開的疊層要用它找點到哪格
+      const k = s.tile / DOTS;
       return { x: Math.floor(px / s.tile), y: Math.floor(py / s.tile), fx: px / k, fy: py / k };
     },
   };

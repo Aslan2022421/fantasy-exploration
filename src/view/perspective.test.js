@@ -48,23 +48,29 @@ test('地面高度：陸地每層 2 層，山地每圈 1 層；山地底色往�
   expect(mountainRingFactor(255)).toBe(1);
 });
 
-test('往上錯開的量是固定螢幕像素、接近垂直：每層往上 px、往右只偏 1 像素，總量有上限', () => {
-  for (const k of [1, 2, 3, 4]) {
-    const s = shiftUp(2, k);
-    expect(s.oy * k).toBeCloseTo(-2 * UP.px);
-    expect(s.ox * k).toBeCloseTo(2 * UP.leanPx);
-    expect(shiftUp(999, k).oy * k).toBeCloseTo(-UP.maxPx);
-    expect(liftUp(4, k).oy * k).toBeCloseTo(-4 * UP.objPx); // 樹每層錯得比地形多
-    expect(liftUp(4, k).ox * k).toBeCloseTo(4 * UP.objLeanPx);
+test('往上錯開的量以字元的點計、都是整點：地形每層往上 px、每 leanEvery 層往右 1 點，總量有上限', () => {
+  for (let h = 0; h <= 20; h++) {
+    const s = shiftUp(h);
+    expect(Number.isInteger(s.ox) && Number.isInteger(s.oy)).toBe(true);
   }
-  expect(shiftUp(0, 2)).toEqual({ ox: 0, oy: 0 });
+  expect(shiftUp(2)).toEqual({ ox: 1, oy: -2 * UP.px });
+  expect(shiftUp(3).ox).toBe(1); // 單數層不多偏
+  expect(shiftUp(999).oy).toBe(-UP.maxPx);
+  expect(shiftUp(0)).toEqual({ ox: 0, oy: 0 });
+});
+
+test('物件垂直往上疊、不往右偏，每層錯得比地形多；家具可以自己指定每層幾點', () => {
+  expect(liftUp(4)).toEqual({ ox: 0, oy: -4 * UP.objPx });
+  expect(UP.objPx).toBeGreaterThan(UP.px);
+  expect(liftUp(3, 2).oy).toBe(-6);
+  expect(liftUp(99).oy).toBe(-UP.maxLift * UP.objPx);
 });
 
 test('斜坡那層：往上一層，往上坡那側（東高往右、西高往左）偏', () => {
-  expect(slopeTilt(5, 1).ox).toBeGreaterThan(0);
-  expect(slopeTilt(-5, 1).ox).toBeLessThan(0);
-  expect(slopeTilt(0, 1).ox).toBe(0);
-  expect(slopeTilt(5, 1).oy).toBe(-UP.px);
+  expect(slopeTilt(5).ox).toBeGreaterThan(0);
+  expect(slopeTilt(-5).ox).toBeLessThan(0);
+  expect(slopeTilt(0).ox).toBe(0);
+  expect(slopeTilt(5).oy).toBe(-UP.px);
 });
 
 test('牆：比南、西、西南最低那格高才有，從那格的高度疊上來', () => {

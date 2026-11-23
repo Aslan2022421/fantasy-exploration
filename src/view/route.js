@@ -2,12 +2,13 @@
 // 每一點的高度取前後幾格的平均：爬坡時線慢慢升上去，從高山下來時落差攤成一段長斜坡，不會在岩壁那裡突然折下去
 // （代價是線跟格子差幾個像素）
 
+import { DOTS } from './cell.js';
 import { COLORS } from './colors.js';
 import { groundHeight } from './perspective.js';
 import { dimColor } from './shades.js';
 
-// 亮度隨高度、線寬、虛線的 [畫, 空]（字元像素）、高度取前後幾格平均
-export const PATH_LIGHT = { base: 0.75, perLayer: 0.025, max: 1.2, width: 1.5, dash: [3, 3], smooth: 5 };
+// 亮度隨高度、線寬、虛線的 [畫, 空]（字元的點）、高度取前後幾格平均
+export const PATH_LIGHT = { base: 0.75, perLayer: 0.025, max: 1.2, width: 2.25, dash: [4.5, 4.5], smooth: 5 };
 
 // placeOf(x, y, h)：世界格 (x, y) 在高度 h 時畫在地圖區哪裡（字元像素，左上角）
 export function drawRoute(mapView, world, placeOf, route, player) {
@@ -19,7 +20,7 @@ export function drawRoute(mapView, world, placeOf, route, player) {
     const near = raw.slice(Math.max(0, i - r), i + r + 1);
     const h = near.reduce((a, v) => a + v, 0) / near.length;
     const { px, py } = placeOf(c.x, c.y, h);
-    return { x: px + 4, y: py + 4, h };
+    return { x: px + DOTS / 2, y: py + DOTS / 2, h };
   });
   let walked = 0;
   for (let i = 1; i < pts.length; i++) {

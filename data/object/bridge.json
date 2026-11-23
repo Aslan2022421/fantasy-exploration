@@ -10,7 +10,7 @@
     "sizes": [1],
     "tile": null,
     "bridge": true,
-    "stackPx": 4
+    "stackDots": 2
   },
   {
     "id": "bridge-ns",
@@ -23,6 +23,6 @@
     "sizes": [1],
     "tile": null,
     "bridge": true,
-    "stackPx": 4
+    "stackDots": 2
   }
 ]

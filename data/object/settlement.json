@@ -148,7 +148,7 @@
     "color": "#b5976a",
     "passable": true,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -160,7 +160,7 @@
     "color": "#b5976a",
     "passable": false,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -172,7 +172,7 @@
     "color": "#b5976a",
     "passable": false,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -184,7 +184,7 @@
     "color": "#b5976a",
     "passable": true,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -196,7 +196,7 @@
     "color": "#c8c0d8",
     "passable": false,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -208,7 +208,7 @@
     "color": "#cdb060",
     "passable": false,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -220,7 +220,7 @@
     "color": "#b5976a",
     "passable": false,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -381,7 +381,7 @@
     "color": "#b5976a",
     "passable": true,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -393,7 +393,7 @@
     "color": "#b6c4c0",
     "passable": true,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -405,7 +405,7 @@
     "color": "#9aa4a8",
     "passable": false,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null
@@ -417,7 +417,7 @@
     "color": "#b5976a",
     "passable": false,
     "height": 2,
-    "stackPx": 4,
+    "stackDots": 2,
     "trunk": false,
     "sizes": [1],
     "tile": null

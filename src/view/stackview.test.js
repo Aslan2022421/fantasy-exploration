@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { DOTS as D } from './cell.js';
 import { groundHeight, LERP, liftUp, shiftUp } from './perspective.js';
 import { createStackView } from './stackview.js';
 
@@ -31,7 +32,6 @@ const look = { ground: () => ({ glyph: '.', fg: '#ffffff', bg: '#000000' }), obj
 let clock = 0;
 const view = createStackView(mapView, world, [], look, { now: () => clock });
 const screen = { cols: 20, rows: 20 };
-const K = 16 / 8; // 假的 mapView 一格 16 像素
 const draw = (cam, player, route = null) => {
   drawn.length = 0;
   return view.draw(screen, cam, { player, route });
@@ -46,8 +46,8 @@ test('路線是線：從冒險者連到每一步，跟著地面高度錯開，�
   expect(drawn.some((d) => d.ch === '•')).toBe(false);
   // 高度取前後幾格的平均：踏上台地那格（y 20）畫在平地與台地頂面之間，線一段一段慢慢往上錯開，不會突然折上去
   const at20 = lines[9]; // 第 10 段的終點是 y 20
-  const flat = 20 * 8 + shiftUp(groundHeight(1), K).oy + 4;
-  const top = 20 * 8 + shiftUp(groundHeight(4), K).oy + 4;
+  const flat = 20 * D + shiftUp(groundHeight(1)).oy + D / 2;
+  const top = 20 * D + shiftUp(groundHeight(4)).oy + D / 2;
   expect(at20.y2).toBeLessThan(flat);
   expect(at20.y2).toBeGreaterThan(top);
   expect(lines[11].color).not.toBe(lines[0].color);
@@ -102,10 +102,9 @@ test('山峰剪影：以山峰那格為底邊中央的三角形，頂點 ▲、�
   expect(calls.indexOf(stamp[0])).toBeGreaterThan(calls.findIndex((c) => c.gx === 8 && c.gy === 9)); // 畫在地形之後
 });
 
-test('樹往上每層錯得比地形多：預設大小（一格 16 像素）離地 4 層約兩格', () => {
-  const s = liftUp(4, K);
-  expect(-s.oy * K).toBeCloseTo(32); // 往上 32 螢幕像素＝兩格
-  expect(-liftUp(4, K).oy).toBeGreaterThan(-shiftUp(4, K).oy);
+test('樹往上每層錯得比地形多：預設大小（一格 24 像素、一點 2 像素）離地 4 層往上 32 像素', () => {
+  expect(-liftUp(4).oy * 2).toBe(32);
+  expect(-liftUp(4).oy).toBeGreaterThan(-shiftUp(4).oy);
 });
 
 test('相機置中：冒險者那格地面錯開後的中心剛好落在地圖區正中間，世界邊緣也一樣', () => {
@@ -115,9 +114,9 @@ test('相機置中：冒險者那格地面錯開後的中心剛好落在地圖�
     { x: 0, y: 0 },
   ]) {
     const f = view.focus(scr, p);
-    const s = shiftUp(groundHeight(tiers[p.y][p.x]), K);
-    expect((p.x - f.x) * 8 + s.ox + 4).toBeCloseTo((320 / 16 / 2) * 8);
-    expect((p.y - f.y) * 8 + s.oy + 4).toBeCloseTo((320 / 16 / 2) * 8);
+    const s = shiftUp(groundHeight(tiers[p.y][p.x]));
+    expect((p.x - f.x) * D + s.ox + D / 2).toBeCloseTo((320 / 16 / 2) * D);
+    expect((p.y - f.y) * D + s.oy + D / 2).toBeCloseTo((320 / 16 / 2) * D);
   }
   expect(view.focus(scr, { x: 0, y: 0 }).x).toBeLessThan(0); // 可以捲出世界
 });
@@ -135,19 +134,19 @@ test('冒險者疊兩層：最底層在腳下地面上，往上照地形的間�
   draw({ x: 0, y: 0 }, { x: 10, y: 22 });
   const p = drawn.filter((d) => d.ch === '@');
   // 最底層在腳下地面上，往上照地形的間距
-  const at = (h) => ({ px: 10 * 8 + shiftUp(h, K).ox, py: 22 * 8 + shiftUp(h, K).oy });
+  const at = (h) => ({ px: 10 * D + shiftUp(h).ox, py: 22 * D + shiftUp(h).oy });
   expect(p.map((d) => ({ px: d.px, py: d.py }))).toEqual([at(groundHeight(4)), at(groundHeight(4) + 1)]);
-  expect(shiftUp(3, K).ox).toBeGreaterThan(0); // 往右
-  expect(shiftUp(3, K).oy).toBeLessThan(0); // 往上
+  expect(shiftUp(3).ox).toBeGreaterThan(0); // 往右
+  expect(shiftUp(3).oy).toBeLessThan(0); // 往上
   expect(p.every((d) => d.bg === null)).toBe(true);
 });
 
 test('點畫面上看到台地頂面的那一點，選到台地那格；平地點哪格就是哪格', () => {
   draw({ x: 0, y: 0 }, { x: 10, y: 10 });
-  const s4 = shiftUp(groundHeight(4), K); // 台地 (5, 20) 的頂面畫在這裡
-  expect(view.cellAt({ x: 0, y: 0 }, 0, 0, 5 * 8 + s4.ox + 1, 20 * 8 + s4.oy + 1)).toEqual({ x: 5, y: 20 });
-  const s1 = shiftUp(groundHeight(1), K);
-  expect(view.cellAt({ x: 0, y: 0 }, 0, 0, 5 * 8 + s1.ox + 4, 5 * 8 + s1.oy + 4)).toEqual({ x: 5, y: 5 });
+  const s4 = shiftUp(groundHeight(4)); // 台地 (5, 20) 的頂面畫在這裡
+  expect(view.cellAt({ x: 0, y: 0 }, 0, 0, 5 * D + s4.ox + 1, 20 * D + s4.oy + 1)).toEqual({ x: 5, y: 20 });
+  const s1 = shiftUp(groundHeight(1));
+  expect(view.cellAt({ x: 0, y: 0 }, 0, 0, 5 * D + s1.ox + D / 2, 5 * D + s1.oy + D / 2)).toEqual({ x: 5, y: 5 });
 });
 
 test('相機平滑緩衝：目標一變先走一段，還沒到位回傳 true，大約半秒內到位', () => {

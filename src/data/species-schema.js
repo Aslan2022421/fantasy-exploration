@@ -53,7 +53,8 @@ export const SpeciesSchema = z
   .object({
     id: Id,
     name: z.string().min(1),
-    glyph: Glyph,
+    glyph: Glyph, // 介面文字與世界地圖用的字母
+    icon: z.string().regex(/^[a-z0-9-]+$/), // 主地圖畫的獸形（assets/glyphs/creatures.txt 的名字）
     color: Color,
     tile: z.string().nullable(),
     diet: z.enum(DIETS),

@@ -128,7 +128,7 @@ export function createWorldView(mapView, world, data) {
     };
   }
 
-  // 生物（一隻）：物種的字與顏色，放大成佔地的寬 w、高 h 格，疊 height 層（物種資料自己寫的 2～3 層）；
+  // 生物（一隻）：物種的獸形（資料的 icon）與顏色，放大成佔地的寬 w、高 h 格，疊 height 層（物種資料自己寫的 2～3 層）；
   // 亮暗照錨點那格的地形
   function creatureLook(cr) {
     // 村民（villagers.js）：☺，顏色照種族，疊 2 層
@@ -139,7 +139,7 @@ export function createWorldView(mapView, world, data) {
     const sp = data.species[cr.species];
     const { w, h } = footprintSize(sp.footprint);
     const level = world.shadeAt(cr.member.x, cr.member.y);
-    return { glyph: sp.glyph, fg: creatureFg[cr.species][level], height: sp.height, w, h };
+    return { glyph: sp.icon, fg: creatureFg[cr.species][level], height: sp.height, w, h };
   }
 
   // 礦坑的一格：畫資料 pattern 裡這一格的字（accent 的字暗一點），九格一起疊現在剩下的層數（越挖越矮）；

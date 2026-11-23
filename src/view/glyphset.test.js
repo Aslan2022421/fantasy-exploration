@@ -1,13 +1,17 @@
 import { expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
 import { DOTS } from './cell.js';
-import { GLYPHS, glyphIndex, isOwnGlyph, ORDER, parseGlyphs } from './glyphset.js';
+import { GLYPHS, glyphCols, glyphIndex, isOwnGlyph, ORDER, parseGlyphs } from './glyphset.js';
 
 test('字元檔的格式：第一行是字與說明，下面 12 行 # 與 .；行數或字元不對就丟錯', () => {
   const ok = `♣ 闊葉樹\n${'............\n'.repeat(DOTS)}`;
   expect(parseGlyphs(ok)[0]).toMatchObject({ ch: '♣', note: '闊葉樹' });
   expect(() => parseGlyphs(`♣ 少一行\n${'............\n'.repeat(DOTS - 1)}`)).toThrow(/要 12 行/);
   expect(() => parseGlyphs(`♣ 寫錯\n${'.....x......\n'.repeat(DOTS)}`)).toThrow(/不是 12 個/);
+  expect(parseGlyphs(`[dire-wolf] 恐狼\n${'............\n'.repeat(DOTS)}`)[0]).toMatchObject({
+    ch: 'dire-wolf',
+    note: '恐狼',
+  });
 });
 
 test('字元表照 CP437 的順序，新字接在後面；畫不出的字回傳 -1', () => {
@@ -31,6 +35,17 @@ test('地形層的字（四層用到的字、山坡與山峰剪影）都是我�
     for (const ch of [t.glyph, ...(t.glyphs ?? [])]) if (ch !== ' ' && !isOwnGlyph(ch)) missing.add(ch);
   for (const ch of '/\\^▲') if (!isOwnGlyph(ch)) missing.add(ch);
   expect([...missing].join('')).toBe('');
+});
+
+test('每個物種的獸形與冒險者的人形都畫了；介面與世界地圖用的字母照舊留在資料裡', () => {
+  for (const sp of DATA.species) {
+    expect(isOwnGlyph(sp.icon), `${sp.id} 的 ${sp.icon}`).toBe(true);
+    expect(sp.glyph).toMatch(/^[A-Za-z]$/);
+    // 佔 2×1 格的用寬字，其他用一格的字（放大時才不會被拉長）
+    const [w, h] = sp.footprint.split('x').map(Number);
+    expect(glyphCols(sp.icon), `${sp.id} 佔 ${sp.footprint}`).toBe(w === 2 * h ? 2 : 1);
+  }
+  expect(isOwnGlyph('hero')).toBe(true);
 });
 
 test('山坡的 / \\ 從角到角：山峰剪影一列往左下錯一格，稜線接得起來', () => {

@@ -2,7 +2,7 @@
 // 直接複製像素，所以 Windows 與 macOS 畫出來一樣
 
 import { DOTS } from './cell.js';
-import { glyphIndex } from './glyphset.js';
+import { glyphCols, glyphIndex } from './glyphset.js';
 
 // 載入一張圖（舊的 CP437 字元表 PNG），載好才 resolve
 export function loadImage(url) {
@@ -15,8 +15,8 @@ export function loadImage(url) {
 }
 
 // sheet：glyphset.js 的 buildSheet 做出來的畫布。世界地圖（M）還用舊的 8×8 CP437 字元表：
-// 傳 { dots: 8, indexOf: cp437Index } 與舊的圖
-export function createTileset(sheet, { dots = DOTS, indexOf = glyphIndex } = {}) {
+// 傳 { dots: 8, indexOf: cp437Index, colsOf: () => 1 } 與舊的圖
+export function createTileset(sheet, { dots = DOTS, indexOf = glyphIndex, colsOf = glyphCols } = {}) {
   const tinted = new Map();
 
   function sheetFor(color) {
@@ -45,7 +45,7 @@ export function createTileset(sheet, { dots = DOTS, indexOf = glyphIndex } = {})
     if (index <= 0 || ch === ' ') return;
     const sx = (index % 16) * dots;
     const sy = Math.floor(index / 16) * dots;
-    ctx.drawImage(sheetFor(color), sx, sy, dots, dots, px, py, size, h);
+    ctx.drawImage(sheetFor(color), sx, sy, dots * colsOf(ch), dots, px, py, size, h); // 寬字佔字元表兩格
   }
 
   return { draw };

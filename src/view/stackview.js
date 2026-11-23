@@ -214,7 +214,7 @@ export function createStackView(mapView, world, objects, look, { now = () => per
       for (let i = 0; i < PLAYER_LAYERS; i++) {
         const fg = fade(COLORS.player, pg, fadeAt(PLAYER_LAYERS - 1 - i));
         const { px, py } = placeOf(f, player.x, player.y, p0 + i);
-        mapView.drawShifted(0, 0, px, py, '@', fg, null);
+        mapView.drawShifted(0, 0, px, py, 'hero', fg, null); // 冒險者的人形（creatures.txt）
       }
       coverPlayer(f, player, p0 + PLAYER_LAYERS - 1);
     });

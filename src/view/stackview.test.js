@@ -132,7 +132,7 @@ test('分塊只畫一次：相機沒動時再畫，不再重畫分塊，只貼�
 
 test('冒險者疊兩層：最底層在腳下地面上，往上照地形的間距、只畫字', () => {
   draw({ x: 0, y: 0 }, { x: 10, y: 22 });
-  const p = drawn.filter((d) => d.ch === '@');
+  const p = drawn.filter((d) => d.ch === 'hero');
   // 最底層在腳下地面上，往上照地形的間距
   const at = (h) => ({ px: 10 * D + shiftUp(h).ox, py: 22 * D + shiftUp(h).oy });
   expect(p.map((d) => ({ px: d.px, py: d.py }))).toEqual([at(groundHeight(4)), at(groundHeight(4) + 1)]);

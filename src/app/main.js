@@ -82,7 +82,7 @@ const windows = createGameWindows({
   game,
   data: DATA,
   // 世界地圖 96×96 個字用 12 點會比畫面高，先照舊用 8×8 的 CP437 字元表
-  asciiMap: createAsciiMap(world, DATA, createTileset(oldTiles, { dots: 8, indexOf: cp437Index })),
+  asciiMap: createAsciiMap(world, DATA, createTileset(oldTiles, { dots: 8, indexOf: cp437Index, colsOf: () => 1 })),
   // 主畫面看得到的範圍（附近地圖畫白框）
   camera: () => ({ ...camera(), w: screen.map.w / screen.tile, h: screen.map.h / screen.tile }),
   actions: () => actions,

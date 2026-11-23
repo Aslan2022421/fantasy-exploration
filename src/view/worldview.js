@@ -128,20 +128,28 @@ export function createWorldView(mapView, world, data) {
     };
   }
 
+  // 朝向：字都面朝右畫，最近一次往左移的生物、村民左右翻過來畫（只是畫面，不進存檔；actions.js 比對動作前後的位置時記）
+  const facingLeft = new Set();
+  function face(id, dx) {
+    if (dx < 0) facingLeft.add(id);
+    else if (dx > 0) facingLeft.delete(id);
+  }
+
   // 生物（一隻）：物種的獸形（資料的 icon）與顏色，放大成佔地的寬 w、高 h 格，疊 height 層（物種資料自己寫的 2～3 層）；
-  // 亮暗照錨點那格的地形
+  // 亮暗照錨點那格的地形；flip 是面朝左
   function creatureLook(cr) {
+    const flip = facingLeft.has(cr.id);
     // 村民（villagers.js）：照種族畫人形（creatures.txt 的 villager-種族），顏色照種族，疊 2 層
     if (cr.npc) {
       const race = villagerFg.has(cr.villager.race) ? cr.villager.race : 'human';
       const color = villagerFg.get(race);
       const glyph = `villager-${race}`;
-      return { glyph, fg: color[world.shadeAt(cr.member.x, cr.member.y)], height: 2, w: 1, h: 1 };
+      return { glyph, fg: color[world.shadeAt(cr.member.x, cr.member.y)], height: 2, w: 1, h: 1, flip };
     }
     const sp = data.species[cr.species];
     const { w, h } = footprintSize(sp.footprint);
     const level = world.shadeAt(cr.member.x, cr.member.y);
-    return { glyph: sp.icon, fg: creatureFg[cr.species][level], height: sp.height, w, h };
+    return { glyph: sp.icon, fg: creatureFg[cr.species][level], height: sp.height, w, h, flip };
   }
 
   // 礦坑的一格：畫資料 pattern 裡這一格的字（accent 的字暗一點），九格一起疊現在剩下的層數（越挖越矮）；
@@ -195,11 +203,12 @@ export function createWorldView(mapView, world, data) {
     return { gx: world.heightAt(x + 1, y) - world.heightAt(x - 1, y) };
   }
 
-  return createStackView(mapView, world, objects, {
+  const view = createStackView(mapView, world, objects, {
     ground: groundLook,
     object: objectLook,
     creature: creatureLook,
     slope: slopeLook,
     peak: peakLook,
   });
+  return { ...view, face };
 }

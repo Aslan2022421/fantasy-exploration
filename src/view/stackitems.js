@@ -24,7 +24,18 @@ export function fade(a, b, f) {
 export function putCreature(cl, x, h0, bg, put) {
   for (let i = 0; i < cl.height; i++) {
     const fg = fade(cl.fg, bg, fadeAt(cl.height - 1 - i));
-    put(h0 + i, { x, glyph: cl.glyph, fg, bg: null, ground: h0, lift: i, px: UP.minePx, w: cl.w, h2: cl.h });
+    put(h0 + i, {
+      x,
+      glyph: cl.glyph,
+      fg,
+      bg: null,
+      ground: h0,
+      lift: i,
+      px: UP.minePx,
+      w: cl.w,
+      h2: cl.h,
+      flip: cl.flip,
+    });
   }
 }
 

@@ -26,7 +26,7 @@ test('選定礦坑後的路線：貼著佔的任一格就是到了，不標步�
   const actions = createActions({
     game,
     turns: { playersTurn: true, endTurn() {} },
-    worldView: { invalidateCells() {} },
+    worldView: { invalidateCells() {}, face() {} },
     describe: () => '',
     persist() {},
     redraw() {},
@@ -59,7 +59,7 @@ test('按 Q 攻擊一下，生物照時間接著動，不用再按別的鍵', ()
   const actions = createActions({
     game,
     turns,
-    worldView: { invalidateCells() {} },
+    worldView: { invalidateCells() {}, face() {} },
     describe: () => '',
     persist() {},
     redraw() {},

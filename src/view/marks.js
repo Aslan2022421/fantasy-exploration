@@ -24,9 +24,9 @@ export function drawMarks(mapView, world, objects, look, placeOf, { route, targe
       mapView.paint(0, 0, p.px, p.py, bg, w, h);
     };
     // 往上第 lift 層畫一個字（只畫字，不塗底色）
-    const ink = (x, y, lift, px, glyph, fg, w = 1, h = 1, tilt = undefined) => {
+    const ink = (x, y, lift, px, glyph, fg, w = 1, h = 1, tilt = undefined, flip = false) => {
       const p = placeOf(x, y, h0, lift, px, tilt);
-      mapView.drawShifted(0, 0, p.px, p.py, glyph, fg, null, w, h);
+      mapView.drawShifted(0, 0, p.px, p.py, glyph, fg, null, w, h, flip);
     };
 
     // 跟地圖同一條規則（stackview.js）：沒有物件或物件走得過去時，上面的生物、村民優先
@@ -37,7 +37,7 @@ export function drawMarks(mapView, world, objects, look, placeOf, { route, targe
       const cl = look.creature(cr);
       paint(a.x, a.y, cl.w, cl.h);
       for (let lift = 0; lift < cl.height; lift++)
-        ink(a.x, a.y, lift, UP.minePx, cl.glyph, fade(cl.fg, bg, cl.height - 1 - lift), cl.w, cl.h);
+        ink(a.x, a.y, lift, UP.minePx, cl.glyph, fade(cl.fg, bg, cl.height - 1 - lift), cl.w, cl.h, undefined, cl.flip);
       continue;
     }
     const tilt = tiltOf(c.x, c.y);

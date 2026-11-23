@@ -25,8 +25,9 @@ export function createTileset(set = MAP_GLYPHS) {
     return out;
   }
 
-  // 在 (px, py) 畫一個字，size 是畫面上一格的實體像素（dots 的倍數）；放大的字寬 size、高 h（大生物蓋滿好幾格，h 省略就是正方形）
-  function draw(ctx, ch, px, py, size, color, background, h = size) {
+  // 在 (px, py) 畫一個字，size 是畫面上一格的實體像素（dots 的倍數）；放大的字寬 size、高 h（大生物蓋滿好幾格，h 省略就是正方形）；
+  // flip 左右翻過來畫（面朝左的生物）
+  function draw(ctx, ch, px, py, size, color, background, h = size, flip = false) {
     if (background) {
       ctx.fillStyle = background;
       ctx.fillRect(px, py, size, h);
@@ -35,7 +36,16 @@ export function createTileset(set = MAP_GLYPHS) {
     if (index <= 0) return;
     const sx = (index % 16) * dots;
     const sy = Math.floor(index / 16) * dots;
-    ctx.drawImage(sheetFor(color), sx, sy, dots * set.colsOf(ch), dots, px, py, size, h); // 寬字佔字元表兩格
+    const sw = dots * set.colsOf(ch); // 寬字佔字元表兩格
+    if (!flip) {
+      ctx.drawImage(sheetFor(color), sx, sy, sw, dots, px, py, size, h);
+      return;
+    }
+    ctx.save();
+    ctx.translate(px + size, py);
+    ctx.scale(-1, 1);
+    ctx.drawImage(sheetFor(color), sx, sy, sw, dots, 0, 0, size, h);
+    ctx.restore();
   }
 
   return { draw };

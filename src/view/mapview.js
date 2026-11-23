@@ -14,8 +14,8 @@ export function createMapView(ctx) {
     },
     // 在地圖區第 (vx, vy) 格、再錯開 (ox, oy) 個字元像素（一格 DOTS 個）畫一個字。bg 可省略，只畫字
     // 背景四邊各多塗 1 個字元像素：相鄰兩格錯開量四捨五入不同時，中間才不會露出細縫。
-    // w、h：這個字蓋滿幾格寬、幾格高（大生物一隻一個字放大），省略是 1 格
-    drawShifted(vx, vy, ox, oy, ch, fg, bg, w = 1, h = 1) {
+    // w、h：這個字蓋滿幾格寬、幾格高（大生物一隻一個字放大），省略是 1 格；flip 左右翻過來畫（面朝左的生物）
+    drawShifted(vx, vy, ox, oy, ch, fg, bg, w = 1, h = 1, flip = false) {
       const k = s.tile / DOTS;
       const px = Math.round(s.map.x + vx * s.tile + ox * k); // 錯開量可以是小數，落到整數像素才不會糊
       const py = Math.round(s.map.y + vy * s.tile + oy * k);
@@ -23,7 +23,7 @@ export function createMapView(ctx) {
         ctx.fillStyle = bg;
         ctx.fillRect(px - k, py - k, w * s.tile + 2 * k, h * s.tile + 2 * k);
       }
-      tiles.draw(ctx, ch, px, py, w * s.tile, fg, null, h * s.tile);
+      tiles.draw(ctx, ch, px, py, w * s.tile, fg, null, h * s.tile, flip);
     },
     // 塗一塊底色：剛好 w×h 格，不往四邊多塗（選定目標的標記用，底色跟字對齊）
     paint(vx, vy, ox, oy, color, w = 1, h = 1) {
@@ -46,14 +46,14 @@ export function createMapView(ctx) {
       return {
         canvas,
         tile,
-        drawShifted(vx, vy, ox, oy, ch, fg, bg, w = 1, h = 1) {
+        drawShifted(vx, vy, ox, oy, ch, fg, bg, w = 1, h = 1, flip = false) {
           const px = Math.round(vx * tile + ox * k);
           const py = Math.round(vy * tile + oy * k);
           if (bg) {
             g.fillStyle = bg;
             g.fillRect(px - k, py - k, w * tile + 2 * k, h * tile + 2 * k);
           }
-          tiles.draw(g, ch, px, py, w * tile, fg, null, h * tile);
+          tiles.draw(g, ch, px, py, w * tile, fg, null, h * tile, flip);
         },
       };
     },

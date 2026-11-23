@@ -35,6 +35,7 @@ const COVER = { below: 3, left: 1 }; // 會蓋到冒險者的樹冠：往南幾�
 export function createStackView(mapView, world, objects, look, { now = () => performance.now() } = {}) {
   const chunks = new Map(); // "cx,cy" → 圖層
   let view = null; // { x, y 相機左上（小數）, t 上次畫的時間 }
+  const hero = { x: null, left: false }; // 冒險者上一次畫在哪一欄、是不是面朝左（往左走就翻過來畫）
 
   function collect(x, y, buckets) {
     const g = look.ground(x, y);
@@ -127,7 +128,7 @@ export function createStackView(mapView, world, objects, look, { now = () => per
         for (const it of list) {
           if (!!it.bg !== pass) continue;
           const { ox, oy } = offsetOf(it);
-          layer.drawShifted(it.x - x0, it.y - y0, ox, oy, it.glyph, it.fg, it.bg, it.w, it.h2);
+          layer.drawShifted(it.x - x0, it.y - y0, ox, oy, it.glyph, it.fg, it.bg, it.w, it.h2, it.flip);
         }
     }
     return layer;
@@ -209,12 +210,14 @@ export function createStackView(mapView, world, objects, look, { now = () => per
       );
       drawRoute(mapView, world, (x, y, h) => placeOf(f, x, y, h), overlay.route, player);
       // 冒險者疊 PLAYER_LAYERS 層，最底層在腳下那格的地面上，往上照地形的間距錯開；只畫字，下層往腳下底色壓淡
+      if (hero.x !== null && player.x !== hero.x) hero.left = player.x < hero.x;
+      hero.x = player.x;
       const p0 = groundHeight(world.tierAt(player.x, player.y));
       const pg = look.ground(player.x, player.y).bg;
       for (let i = 0; i < PLAYER_LAYERS; i++) {
         const fg = fade(COLORS.player, pg, fadeAt(PLAYER_LAYERS - 1 - i));
         const { px, py } = placeOf(f, player.x, player.y, p0 + i);
-        mapView.drawShifted(0, 0, px, py, 'hero', fg, null); // 冒險者的人形（creatures.txt）
+        mapView.drawShifted(0, 0, px, py, 'hero', fg, null, 1, 1, hero.left); // 冒險者的人形（creatures.txt）
       }
       coverPlayer(f, player, p0 + PLAYER_LAYERS - 1);
     });

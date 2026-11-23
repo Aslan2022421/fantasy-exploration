@@ -26,7 +26,7 @@ const mapView = {
   },
   blit: (_layer, gx, gy) => drawn.push({ blit: true, gx, gy }),
   line: (x1, y1, x2, y2, color, _w, dash, offset) => drawn.push({ line: true, x1, y1, x2, y2, color, dash, offset }),
-  drawShifted: (_vx, _vy, px, py, ch, _fg, bg) => drawn.push({ px, py, ch, bg }),
+  drawShifted: (_vx, _vy, px, py, ch, _fg, bg, _w, _h, flip) => drawn.push({ px, py, ch, bg, flip }),
 };
 const look = { ground: () => ({ glyph: '.', fg: '#ffffff', bg: '#000000' }), object: () => null, slope: () => null };
 let clock = 0;
@@ -159,4 +159,17 @@ test('相機平滑緩衝：目標一變先走一段，還沒到位回傳 true，
     frames++;
   }
   expect(frames * 16).toBeLessThan(LERP.tau * 8);
+});
+
+test('冒險者往左走就左右翻過來畫，往右走翻回來，上下走不變', () => {
+  const facing = () => drawn.filter((d) => d.ch === 'hero').every((d) => d.flip);
+  draw({ x: 0, y: 0 }, { x: 9, y: 10 });
+  draw({ x: 0, y: 0 }, { x: 10, y: 10 }); // 先往右走一步
+  expect(facing()).toBe(false);
+  draw({ x: 0, y: 0 }, { x: 9, y: 10 });
+  expect(facing()).toBe(true);
+  draw({ x: 0, y: 0 }, { x: 9, y: 11 });
+  expect(facing()).toBe(true);
+  draw({ x: 0, y: 0 }, { x: 10, y: 11 });
+  expect(facing()).toBe(false);
 });

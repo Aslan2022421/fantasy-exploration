@@ -10,6 +10,7 @@ import { DATA } from '../data/load.js';
 import { distanceTo } from '../world/chase.js';
 import { findPath, findPathNextTo, stepDirection } from '../world/path.js';
 import { changedCells } from './changed-cells.js';
+import { createMoverWatch } from './movers.js';
 import { createPlayback } from './playback.js';
 
 const STEP_MS = 70; // 自動走每一步間隔
@@ -45,23 +46,8 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     if (!now) targetId = null;
   }
 
-  // 平常遊蕩的生物與走動的村民（照時間算位置，不寫紀錄）：動作前後比一比附近誰換了位置，丟掉那些格子的畫面快取
-  const NEAR = 48; // 畫面看得到的範圍（格）
-  const movers = (p) => [...world.creaturesNear(p.x, p.y, NEAR), ...(world.npcsNear?.(p.x, p.y, NEAR) ?? [])];
-  function wandered(fn) {
-    const p = player();
-    const before = new Map(movers(p).map((c) => [c.id, c.cells]));
-    const r = fn();
-    const q = player();
-    const cells = [];
-    for (const c of movers(q)) {
-      const old = before.get(c.id);
-      if (old && old[0].x === c.cells[0].x && old[0].y === c.cells[0].y) continue;
-      cells.push(...(old ?? []), ...c.cells);
-    }
-    if (cells.length) worldView.invalidateCells(cells);
-    return r;
-  }
+  // 動作前後比對附近誰動了：丟畫面快取、記朝向（movers.js）
+  const wandered = createMoverWatch(world, worldView, player);
 
   // 做完之後，有生物移動就逐格播放（播放中不接受輸入）
   function played(fn) {

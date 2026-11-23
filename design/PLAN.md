@@ -226,7 +226,7 @@
 
 ## 製造與耐久（階段 9，v0.1.5）
 
-使用者照 Claude 的選擇定：這一版不做成長（規則草案第十三章是里程碑升級，升級另外整套談，「用鐵練技能」到時再處理）；鋼只用鐵和煤。程式在 `src/world/wear.js`（耐久）、`craft.js`（算紀錄）、`craft-apply.js`（照紀錄改狀態）、`describe-craft.js`（訊息），畫面在 `src/view/craft-view.js`、`src/app/bag-window.js`，資料在 `data/recipe/`、`data/material/crafted.json`，格式在 `src/data/recipe-schema.js`。
+使用者照 Claude 的選擇定：這一版不做成長（成長另外整套談，「用鐵練技能」到時再處理；規則草案第十四章寫的是 GM 判斷的里程碑升級，遊戲用不用沒定）；鋼只用鐵和煤。程式在 `src/world/wear.js`（耐久）、`craft.js`（算紀錄）、`craft-apply.js`（照紀錄改狀態）、`describe-craft.js`（訊息），畫面在 `src/view/craft-view.js`、`src/app/bag-window.js`，資料在 `data/recipe/`、`data/material/crafted.json`，格式在 `src/data/recipe-schema.js`。
 
 - 耐久（數字沿用舊版）：武器 200、盾牌 100、護甲 150，無護甲沒有。冒險者出手磨武器；被打中磨護甲；沒被打中、拿著盾牌磨盾牌。剩一半以下傷害、減免或盾牌防禦 −1，四分之一以下 −2。磨到上限壞掉（`break` 紀錄），主手空著是徒手（傷害 −3，提議）。耐久跟著那一件走：身上的記在 `hero.wear`，背包的記在 `hero.itemWear`。
 - 上限的帳（守恆）：做進成品的材料照算現存數量；燒掉的燃料、擲 1 損失的材料、用掉的補給品、壞掉與熔掉讓出的原料扣掉，礦坑、樹、草叢之後又會出現。成品回推原料照「做它的第一個配方」，「任一種木頭」扣現存最多的那種。

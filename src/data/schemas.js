@@ -103,8 +103,9 @@ export const ObjectSchema = z.object({
   passable: z.boolean(),
   // 疊幾層：樹的樹幹往上疊、最頂層是樹冠；1 層是平的，不疊
   height: z.number().int().min(0).max(6),
-  // 每層往上錯開幾點（字元的點，沒寫照物件的預設，perspective.js 的 UP.objPx）；室內的家具疊得密一點
-  stackDots: z.number().int().min(1).max(6).optional(),
+  // 每層往上錯開幾點（字元的點，沒寫照物件的預設，perspective.js 的 UP.objPx）；室內的家具疊得密一點。
+  // 上限是 UP.objPx：畫面往外多畫幾格（UP_SHIFT_CELLS）照它算，超過會被裁掉
+  stackDots: z.number().int().min(1).max(4).optional(),
   bridge: z.boolean().optional(), // 橋：底下是走不過去的水也能走
 
   // 礦坑：每處疊幾層（表現有多大），從錨點的雜湊在範圍裡挑；越挖越矮，這時 gather.uses 是每層挖幾次

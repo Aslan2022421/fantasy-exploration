@@ -72,7 +72,9 @@ export function drawMarks(mapView, world, objects, look, placeOf, { route, targe
       const cap = ol.cap?.[l.j];
       if (cap) color = dimColor(mixColor(color, cap.color, cap.mix), cap.light);
       const fg = fade(color, bg, trunk ? Math.min(l.j, 1) : l.j);
-      ink(c.x, c.y, l.dh, undefined, trunk ? ol.trunkGlyph : ol.glyph, fg, 1, 1, l.dh === 0 ? tilt : undefined);
+      // 每層錯開量跟地圖一樣照物件的 stackDots（家具較密；沒寫照預設）
+      const px = objects[o].stackDots;
+      ink(c.x, c.y, l.dh, px, trunk ? ol.trunkGlyph : ol.glyph, fg, 1, 1, l.dh === 0 ? tilt : undefined);
     }
   }
 }

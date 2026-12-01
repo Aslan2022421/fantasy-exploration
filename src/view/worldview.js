@@ -128,11 +128,15 @@ export function createWorldView(mapView, world, data) {
     };
   }
 
-  // 朝向：字都面朝右畫，最近一次往左移的生物、村民左右翻過來畫（只是畫面，不進存檔；actions.js 比對動作前後的位置時記）
+  // 朝向：字都面朝右畫，最近一次往左移的生物、村民左右翻過來畫（只是畫面，不進存檔；movers.js 比對動作前後的位置時記）。
+  // moves 是附近每一隻 id → 這次左右移了幾格；不在附近的忘掉，集合不會一直長
   const facingLeft = new Set();
-  function face(id, dx) {
-    if (dx < 0) facingLeft.add(id);
-    else if (dx > 0) facingLeft.delete(id);
+  function face(moves) {
+    for (const id of facingLeft) if (!moves.has(id)) facingLeft.delete(id);
+    for (const [id, dx] of moves) {
+      if (dx < 0) facingLeft.add(id);
+      else if (dx > 0) facingLeft.delete(id);
+    }
   }
 
   // 生物（一隻）：物種的獸形（資料的 icon）與顏色，放大成佔地的寬 w、高 h 格，疊 height 層（物種資料自己寫的 2～3 層）；

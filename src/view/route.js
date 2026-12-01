@@ -19,7 +19,12 @@ export function drawRoute(mapView, world, placeOf, route, player) {
   const pts = cells.map((c, i) => {
     const near = raw.slice(Math.max(0, i - r), i + r + 1);
     const h = near.reduce((a, v) => a + v, 0) / near.length;
-    const { px, py } = placeOf(c.x, c.y, h);
+    // 地面的錯開量每層落在整點上（往右每兩層才 1 點），平均出來的小數高度在上下兩個整層之間內插，線才平順
+    const lo = placeOf(c.x, c.y, Math.floor(h));
+    const hi = placeOf(c.x, c.y, Math.ceil(h));
+    const t = h - Math.floor(h);
+    const px = lo.px + (hi.px - lo.px) * t;
+    const py = lo.py + (hi.py - lo.py) * t;
     return { x: px + DOTS / 2, y: py + DOTS / 2, h };
   });
   let walked = 0;

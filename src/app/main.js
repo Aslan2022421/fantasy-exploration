@@ -34,7 +34,7 @@ import { createZoom } from './zoom.js';
 
 // 版本號後面接打包時的提交（vite.config.js 的 __BUILD__，例如 0.1.5·e2f8072），分得出是哪一次打包
 const BUILD = typeof __BUILD__ === 'undefined' ? 'dev' : __BUILD__;
-const VERSION = `0.1.5·${BUILD}`;
+const VERSION = `0.1.6·${BUILD}`;
 const SAVE_KEY = 'world';
 
 const params = new URLSearchParams(location.search);

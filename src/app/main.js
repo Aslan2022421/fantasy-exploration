@@ -21,6 +21,7 @@ import { clockOf, dayOf } from '../world/rules.js';
 import { talkLines } from '../world/talk.js';
 import { createActions } from './actions.js';
 import { runCreation } from './creation.js';
+import { footLines } from './foot.js';
 import { createGameWindows } from './game-windows.js';
 import { bindKeys } from './keys.js';
 import { showLoading } from './loading.js';
@@ -150,12 +151,17 @@ function render() {
   panels.status(
     ctx,
     screen,
-    `Fantasy Exploration v${VERSION}｜第 ${dayOf(s.time) + 1} 天 ${clockOf(s.time)}${fight}｜位置 ${p.x}, ${p.y}｜${where}｜${gridLabel(screen)}`,
+    `第 ${dayOf(s.time) + 1} 天 ${clockOf(s.time)}${fight}｜位置 ${p.x}, ${p.y}｜${where}｜${gridLabel(screen)}`,
   );
   maxLogScroll = panels.log(ctx, screen, entries(), logScroll);
+  panels.foot(ctx, screen, footLines({ world, state: s, player: p, examined, describe: describeCell }));
   if (!windows.open) {
-    const tip = hover && world.inside(hover.x, hover.y) ? { cell: hover, text: describeCell(hover) } : null;
-    drawMapLabels({ ctx, screen, panels, worldView, cam, route, target, tip });
+    const hc = hover && world.inside(hover.x, hover.y) ? world.cell(hover.x, hover.y) : null;
+    const tip = hc ? { cell: hover, text: describeCell(hover), place: !!(hc.settle || hc.nest) } : null;
+    // 右鍵查看的浮框：走路中不畫（會擋路），選定的格子在世界外也不畫
+    const lookText = examined && !actions.walking.length ? describeCell(examined) : null;
+    const look = lookText ? { cell: examined, text: lookText } : null;
+    drawMapLabels({ ctx, screen, panels, worldView, cam, route, target, tip, look });
   }
   windows.draw(ctx, screen);
 }

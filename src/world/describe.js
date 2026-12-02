@@ -35,7 +35,8 @@ export function describeRecord(rec) {
     case 'plan':
       return `決定走到 (${rec.target.x}, ${rec.target.y})，共 ${d.steps} 步`;
     case 'examine':
-      return `查看 (${rec.target.x}, ${rec.target.y})：${d.what}`;
+      // 訊息欄只寫第一句，完整的查看結果浮在地圖上那一格旁邊
+      return `查看 (${rec.target.x}, ${rec.target.y})：${d.what.split('。')[0]}`;
     case 'blocked':
       return '有東西擋住了路，停了下來。';
     case 'gather':

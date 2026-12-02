@@ -93,6 +93,40 @@ export function createPanels(font) {
       font.drawText(ctx, label, inner.x + pad * 2, bars.y, textScale, COLORS.text);
     },
 
+    // 地圖下面的兩行：rows = [{ label, text }]，標籤淡黃、內容超出就省略
+    foot(ctx, s, rows) {
+      const { foot, pad, textScale, lineHeight } = s;
+      frame(ctx, foot, COLORS.bg);
+      ctx.fillStyle = COLORS.line2;
+      ctx.fillRect(foot.x, foot.y, foot.w, 1);
+      const labelW = font.measure('目標　', textScale);
+      const measure = (ch) => font.measure(ch, textScale);
+      rows.forEach((r, i) => {
+        const y = foot.y + pad / 2 + i * lineHeight;
+        font.drawText(ctx, r.label, foot.x + pad * 2, y, textScale, COLORS.head);
+        const text = ellipsis(r.text, foot.w - pad * 4 - labelW, measure);
+        font.drawText(ctx, text, foot.x + pad * 2 + labelW, y, textScale, r.text === '無' ? COLORS.dim : COLORS.text);
+      });
+    },
+
+    // 地圖上那一格旁邊的多行浮框（右鍵查看）：先放右邊、放不下放左邊，上下也不超出地圖。
+    // lines：[{ text, color }]，寬度最多 maxW，超過就換行
+    floatBox(ctx, s, px, py, lines, maxW) {
+      const { pad, tile, map, lineHeight, textScale } = s;
+      const measure = (ch) => font.measure(ch, textScale);
+      const rows = lines.flatMap((l) => wrap(l.text, maxW, measure).map((text) => ({ text, color: l.color })));
+      const w = Math.min(maxW, Math.max(...rows.map((r) => font.measure(r.text, textScale)))) + pad * 4;
+      const h = rows.length * lineHeight + pad * 2;
+      let x = px + tile + pad;
+      if (x + w > map.x + map.w) x = px - w - pad;
+      x = Math.max(map.x + pad, Math.min(x, map.x + map.w - w - pad));
+      const y = Math.max(map.y + pad, Math.min(py - lineHeight, map.y + map.h - h - pad));
+      frame(ctx, { x, y, w, h }, COLORS.bg, COLORS.line2);
+      rows.forEach((r, i) => {
+        font.drawText(ctx, r.text, x + pad * 2, y + pad + i * lineHeight, textScale, r.color ?? COLORS.text);
+      });
+    },
+
     // 最新的在下面；scroll 是往上捲了幾行。回傳最多能捲幾行
     log(ctx, s, entries, scroll) {
       const { side, pad, textScale, lineHeight } = s;

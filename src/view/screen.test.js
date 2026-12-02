@@ -16,14 +16,15 @@ describe('畫面配置：固定 1920×1080，整數倍放大', () => {
     expect(s.textScale).toBe(2 * k); // 介面字 24 像素
   });
 
-  test('版面：頂部 24、長條列 24、右邊訊息欄 352，地圖區 1568×1032', () => {
+  test('版面：頂部 24、長條列 24、地圖區 1568×972、底下兩行 60、右邊訊息欄 352', () => {
     const s = layout(1920, 1080, 1);
     expect(s.top.h).toBe(24);
     expect(s.bars).toMatchObject({ y: 24, h: 24, w: 1920 });
-    expect(s.side.w).toBe(352);
-    expect(s.map).toMatchObject({ y: 48, w: 1568, h: 1032 });
+    expect(s.side).toMatchObject({ y: 48, w: 352, h: 1032 });
+    expect(s.map).toMatchObject({ y: 48, w: 1568, h: 972 });
     expect(s.map).toMatchObject({ w: MAP_AREA.w, h: MAP_AREA.h });
-    expect(s.top.h + s.bars.h + s.map.h).toBe(s.height);
+    expect(s.foot).toMatchObject({ y: 1020, w: 1568, h: 60 });
+    expect(s.top.h + s.bars.h + s.map.h + s.foot.h).toBe(s.height);
     expect(s.map.w + s.side.w).toBe(s.width);
   });
 
@@ -36,9 +37,9 @@ describe('畫面配置：固定 1920×1080，整數倍放大', () => {
   });
 
   test('G 鍵顯示的可視格數：整格數與每格畫布像素，放大倍數不影響', () => {
-    expect(gridLabel(layout(1920, 1080, 1))).toBe('可視 65×43 格、每格 24 像素');
-    expect(gridLabel(layout(1920, 1080, 2))).toBe('可視 65×43 格、每格 24 像素');
-    expect(gridLabel(layout(1920, 1080, 1, -1))).toBe('可視 130×86 格、每格 12 像素');
+    expect(gridLabel(layout(1920, 1080, 1))).toBe('可視 65×40 格、每格 24 像素');
+    expect(gridLabel(layout(1920, 1080, 2))).toBe('可視 65×40 格、每格 24 像素');
+    expect(gridLabel(layout(1920, 1080, 1, -1))).toBe('可視 130×81 格、每格 12 像素');
   });
 
   test('網頁上的大小：放得下就照實體像素，視窗太小就整張縮小', () => {

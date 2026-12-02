@@ -35,6 +35,7 @@ export function createGameWindows({ panels, game, data, asciiMap, camera, action
       if (hit) actions().raise(hit.attr);
     },
     menu: () => [
+      { time: null, text: `Fantasy Exploration v${version}`, color: COLORS.dim },
       {
         time: null,
         text: `這個世界的種子：${game.seed}（網址加 ?seed=${game.seed} 可以再開一次同一個世界）`,

@@ -78,7 +78,19 @@ export function createPanels(font) {
       ctx.fillStyle = COLORS.line;
       ctx.fillRect(0, top.h - 1, top.w, 1);
       const fitted = ellipsis(text, top.w - pad * 2, (ch) => font.measure(ch, textScale));
-      font.drawText(ctx, fitted, pad, pad / 2, textScale, COLORS.text);
+      font.drawText(ctx, fitted, pad, 0, textScale, COLORS.text);
+    },
+
+    // 狀態列下面的整寬長條：填滿的比例是 value / max，字壓在長條左邊（照舊版「生命 x / y」）
+    bar(ctx, s, label, value, max, color) {
+      const { bars, pad, textScale } = s;
+      frame(ctx, bars, COLORS.bg);
+      const inner = { x: bars.x + pad, y: bars.y + pad / 2, w: bars.w - pad * 2, h: bars.h - pad };
+      frame(ctx, inner, COLORS.dark, COLORS.line);
+      const ratio = Math.max(0, Math.min(1, max > 0 ? value / max : 0));
+      ctx.fillStyle = color;
+      ctx.fillRect(inner.x + 2, inner.y + 2, Math.round((inner.w - 4) * ratio), inner.h - 4);
+      font.drawText(ctx, label, inner.x + pad * 2, bars.y, textScale, COLORS.text);
     },
 
     // 最新的在下面；scroll 是往上捲了幾行。回傳最多能捲幾行

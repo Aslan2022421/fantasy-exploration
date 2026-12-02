@@ -32,13 +32,6 @@ import { createZoom } from './zoom.js';
 const BUILD = typeof __BUILD__ === 'undefined' ? 'dev' : __BUILD__;
 const VERSION = `0.1.5·${BUILD}`;
 const SAVE_KEY = 'world';
-const HELP = [
-  '方向鍵／WASD 移動，同時按兩鍵斜走；數字鍵盤八方向。',
-  '滑鼠指著地圖看是什麼；左鍵走過去；右鍵查看並選定目標，再點一下收起；空白鍵沿路線出發，走路中再按停下。',
-  'Q 對目標動手：樹是伐木，矮叢、草本是採集，生物是攻擊，村民是說話；沒貼著會先走過去。撞上樹幹或生物會選定它，撞上村民是說話。',
-  '每個動作（走一格、攻擊一次）花的時間看身高，生物看體型；你每做一個動作，生物照時間跟著動。R 休息 1 小時（每天一次）。',
-  'C 角色，B 裝備與背包，M 世界地圖，H 紀錄（Tab 換頁看世界歷史、生涯、圖鑑），Esc 選單（匯出試玩紀錄、重新建角）。＋／－ 放大縮小地圖。',
-];
 
 const params = new URLSearchParams(location.search);
 const store = params.has('nosave') ? memoryStore() : browserStore();
@@ -106,7 +99,7 @@ const actions = createActions({
 
 function entries() {
   return [
-    ...HELP.map((text) => ({ time: null, text, color: COLORS.dim })),
+    { time: null, text: 'Esc 選單裡有操作說明。', color: COLORS.dim },
     // 生物的回合播放中，訊息只顯示到播到的那一筆
     ...logLines(game.log.all().slice(0, actions.logUpTo ?? undefined)).map((l) => ({
       time: clockOf(l.time),
@@ -152,10 +145,12 @@ function render() {
   const s = game.state;
   const h = game.hero;
   const fight = s.combat ? '｜戰鬥中' : '';
+  // 介面字一行比 24 像素高一點：長條先畫，狀態列後畫，狀態列的字才不會被長條切掉
+  panels.bar(ctx, screen, `生命 ${s.hp} / ${h.hpMax}`, s.hp, h.hpMax, COLORS.hp);
   panels.status(
     ctx,
     screen,
-    `Fantasy Exploration v${VERSION}｜第 ${dayOf(s.time) + 1} 天 ${clockOf(s.time)}｜生命 ${s.hp}/${h.hpMax}${fight}｜位置 ${p.x}, ${p.y}｜${where}｜${gridLabel(screen)}`,
+    `Fantasy Exploration v${VERSION}｜第 ${dayOf(s.time) + 1} 天 ${clockOf(s.time)}${fight}｜位置 ${p.x}, ${p.y}｜${where}｜${gridLabel(screen)}`,
   );
   maxLogScroll = panels.log(ctx, screen, entries(), logScroll);
   if (!windows.open) {

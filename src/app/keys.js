@@ -1,6 +1,5 @@
 // 鍵盤（從 main.js 拆出來）：方向鍵走路、大視窗的鍵、縮放、Q 動手、空白鍵出發或停下、R 休息。
-// 生物的回合播放中只接受空白鍵、Esc（停下自動走）；Esc 在自動走路中先停下，沒開視窗時打開選單
-
+// 生物的回合播放中只接受空白鍵、Esc（停下自動走）
 import { createKeyboard } from './input.js';
 
 // env：{ windows, actions, zoom, resize(), render() }
@@ -17,9 +16,15 @@ export function bindKeys({ windows, actions, zoom, resize, render }) {
       if ((e.code === 'Space' || e.code === 'Escape') && actions.walking.length) actions.stop();
       return;
     }
+    // Esc 依情境：自動走路中先停下，有選定的目標先取消，都沒有才開選單
     if (e.code === 'Escape' && !windows.open && actions.walking.length) {
       e.preventDefault();
       actions.stop();
+      render();
+      return;
+    }
+    if (e.code === 'Escape' && !windows.open && actions.deselect()) {
+      e.preventDefault();
       render();
       return;
     }

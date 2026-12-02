@@ -43,8 +43,3 @@ export function lightLevel(tier, hs, steep = false) {
   const delta = steep ? Math.round((hs - 5) * 0.75) : Math.round((hs - 5) / 3);
   return Math.max(0, Math.min(LEVELS - 1, base + delta));
 }
-
-// 每一級的亮度倍率：最暗 0.3、最亮 1.2，低地暗、高地亮，差距拉大
-export function levelFactor(level) {
-  return 0.3 + level * (0.9 / (LEVELS - 1));
-}

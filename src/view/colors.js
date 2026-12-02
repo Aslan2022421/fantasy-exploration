@@ -10,6 +10,7 @@ export const COLORS = {
   head: '#c9bb7a', // 標題（淡黃）
   good: '#7fa874',
   bad: '#b8675c',
+  hp: '#5e2e2a', // 生命長條
   // 地圖（地形的顏色在 data/terrain）
   dark: '#080a0c', // 地圖外的空白
   player: '#ffffff',

@@ -3,11 +3,15 @@
 // 顏色種類有上限（地形數×明暗級數），字元表的染色快取（tiles.js 一種顏色一張，用到才染）不會無限長大
 
 import { Color } from 'rot-js';
-import { LEVELS, levelFactor } from '../world/hillshade.js';
+import { LEVELS } from '../world/hillshade.js';
 
 const BG_DIM = 0.2; // 水的背景是地形色的幾成亮
 // 陸地的背景只有少數幾種深色：地形色的 LAND_BG 成，明暗只分低、中、高三段，地形差異主要靠字的顏色
-const LAND_BG = 0.13;
+const LAND_BG = 0.22;
+// 字色的明暗倍數：最暗 0.55、最亮 1.2（地形的明暗級數照 hillshade.js，這裡只決定畫多亮）
+const SHADE_MIN = 0.55;
+const SHADE_MAX = 1.2;
+const levelFactor = (level) => SHADE_MIN + level * ((SHADE_MAX - SHADE_MIN) / (LEVELS - 1));
 const landBand = (level) => (level <= 2 ? 0.85 : level <= 5 ? 1 : 1.15);
 // 彩度只留幾成：地形種類靠色相分辨，畫面上最強的差異是亮暗
 export const SATURATION = 0.55;

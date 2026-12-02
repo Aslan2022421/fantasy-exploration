@@ -194,6 +194,13 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     },
     stop,
     look,
+    // Esc：取消選定的目標（連帶收起查看與路線）；本來就沒選定回傳 false
+    deselect() {
+      if (!examined) return false;
+      examined = null;
+      targetId = null;
+      return true;
+    },
     step(dx, dy) {
       stop();
       const to = { x: player().x + dx, y: player().y + dy };

@@ -1,10 +1,11 @@
 // 遊戲裡的大視窗內容（windows.js 管開關，這裡管每個視窗畫什麼、按鍵與滑鼠做什麼）：
 // H 紀錄與歷史（history-window.js）、B 裝備與背包（bag-window.js）、M 世界地圖（map-window.js）都是上方頁籤加內容；
-// C 角色、Esc 選單（匯出試玩紀錄、重新建角）
+// C 角色、Esc 選單（匯出試玩紀錄、重新建角、操作說明）
 
 import { COLORS } from '../view/colors.js';
 import { drawSheet } from '../view/sheet.js';
 import { bagWindow } from './bag-window.js';
+import { HELP } from './help.js';
 import { historyWindow } from './history-window.js';
 import { mapWindow } from './map-window.js';
 import { downloadPlaylog } from './playlog.js';
@@ -43,6 +44,9 @@ export function createGameWindows({ panels, game, data, asciiMap, camera, action
       ...(exported ? [{ time: null, text: `已匯出：${exported}`, color: COLORS.good }] : []),
       { time: null, text: '2　重新建角（開新遊戲）' },
       ...(restartArmed ? [{ time: null, text: '現在的存檔會被蓋掉。確定的話再按一次 2。', color: COLORS.bad }] : []),
+      { time: null, text: ' ' },
+      { time: null, text: '操作說明', color: COLORS.head },
+      ...HELP.map((text) => ({ time: null, text, color: COLORS.dim })),
     ],
     export: () => {
       exported = downloadPlaylog(game, version);

@@ -10,7 +10,11 @@ export const COLORS = {
   head: '#c9bb7a', // 標題（淡黃）
   good: '#7fa874',
   bad: '#b8675c',
-  hp: '#5e2e2a', // 生命長條
+  hp: '#2f7d32', // 生命長條（照 Qud 的綠）
+  lv: '#2c4a5a', // 等級與經驗長條
+  panelDark: '#081a1b', // 狀態列、長條底、訊息欄、最下面兩列的底（比地圖暗，照 Qud）
+  bright: '#e4f0ec', // 長條上的字、強調的值
+  key: '#8fb8b0', // 按鍵提示
   // 地圖（地形的顏色在 data/terrain）
   dark: '#080a0c', // 地圖外的空白
   player: '#ffffff',

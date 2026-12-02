@@ -16,16 +16,18 @@ describe('畫面配置：固定 1920×1080，整數倍放大', () => {
     expect(s.textScale).toBe(2 * k); // 介面字 24 像素
   });
 
-  test('版面：頂部 24、長條列 24、地圖區 1568×972、底下兩行 60、右邊訊息欄 352', () => {
+  test('版面（照 Qud）：狀態列 28、生命與等級長條各 28、地圖 1520×908、訊息欄 400、底下一行 28 與動作列 60', () => {
     const s = layout(1920, 1080, 1);
-    expect(s.top.h).toBe(24);
-    expect(s.bars).toMatchObject({ y: 24, h: 24, w: 1920 });
-    expect(s.side).toMatchObject({ y: 48, w: 352, h: 1032 });
-    expect(s.map).toMatchObject({ y: 48, w: 1568, h: 972 });
+    expect(s.top).toMatchObject({ y: 0, h: 28, w: 1920 });
+    expect(s.hpBar).toMatchObject({ y: 28, h: 28, w: 1520 });
+    expect(s.lvBar).toMatchObject({ y: 56, h: 28, w: 1520 });
+    expect(s.toolbar).toMatchObject({ x: 1520, y: 28, w: 400, h: 56 });
+    expect(s.map).toMatchObject({ y: 84, w: 1520, h: 908 });
     expect(s.map).toMatchObject({ w: MAP_AREA.w, h: MAP_AREA.h });
-    expect(s.foot).toMatchObject({ y: 1020, w: 1568, h: 60 });
-    expect(s.top.h + s.bars.h + s.map.h + s.foot.h).toBe(s.height);
-    expect(s.map.w + s.side.w).toBe(s.width);
+    expect(s.side).toMatchObject({ x: 1520, y: 84, w: 400, h: 908 });
+    expect(s.info).toMatchObject({ y: 992, h: 28, w: 1920 });
+    expect(s.acts).toMatchObject({ y: 1020, h: 60, w: 1920 });
+    expect(s.acts.y + s.acts.h).toBe(s.height);
   });
 
   test('地圖縮放：一格一次加減 12 像素（12、24、36、48），地圖區大小不變；文字不跟著變', () => {
@@ -37,9 +39,9 @@ describe('畫面配置：固定 1920×1080，整數倍放大', () => {
   });
 
   test('G 鍵顯示的可視格數：整格數與每格畫布像素，放大倍數不影響', () => {
-    expect(gridLabel(layout(1920, 1080, 1))).toBe('可視 65×40 格、每格 24 像素');
-    expect(gridLabel(layout(1920, 1080, 2))).toBe('可視 65×40 格、每格 24 像素');
-    expect(gridLabel(layout(1920, 1080, 1, -1))).toBe('可視 130×81 格、每格 12 像素');
+    expect(gridLabel(layout(1920, 1080, 1))).toBe('可視 63×37 格、每格 24 像素');
+    expect(gridLabel(layout(1920, 1080, 2))).toBe('可視 63×37 格、每格 24 像素');
+    expect(gridLabel(layout(1920, 1080, 1, -1))).toBe('可視 126×75 格、每格 12 像素');
   });
 
   test('網頁上的大小：放得下就照實體像素，視窗太小就整張縮小', () => {

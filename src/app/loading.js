@@ -9,6 +9,6 @@ export async function showLoading(canvas, ctx, panels, text) {
   const css = cssSize(s, window.innerWidth, window.innerHeight);
   canvas.style.width = `${css.w}px`;
   canvas.style.height = `${css.h}px`;
-  panels.status(ctx, s, text);
+  panels.status(ctx, s, [[{ text }]]);
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 }

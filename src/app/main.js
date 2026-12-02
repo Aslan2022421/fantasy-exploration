@@ -17,13 +17,14 @@ import { createWorldView } from '../view/worldview.js';
 import { logLines } from '../world/describe.js';
 import { loadGame, newGame } from '../world/game.js';
 import { describePlace, regionBiome, regionLabel } from '../world/place.js';
-import { clockOf, dayOf } from '../world/rules.js';
+import { clockOf } from '../world/rules.js';
 import { talkLines } from '../world/talk.js';
 import { createActions } from './actions.js';
-import { buttonAt, buttonBar, drawButtonBar } from './button-bar.js';
+import { buttonAt, drawButtons } from './button-bar.js';
 import { runCreation } from './creation.js';
-import { footLines } from './foot.js';
+import { canRest, footLines } from './foot.js';
 import { createGameWindows } from './game-windows.js';
+import { statusParts } from './hud.js';
 import { bindKeys } from './keys.js';
 import { showLoading } from './loading.js';
 import { bindMapMouse, drawMapLabels } from './mouse.js';
@@ -150,14 +151,21 @@ function render() {
 
   const s = game.state;
   const h = game.hero;
-  // 介面字一行比 24 像素高一點：長條先畫，狀態列後畫，狀態列的字才不會被長條切掉
-  panels.bar(ctx, screen, `生命 ${s.hp} / ${h.hpMax}`, s.hp, h.hpMax, COLORS.hp);
-  // 狀態列只放玩的時候要看的：時間、所在的生態（照舊版）；座標、區號、可視格數在 Esc 選單
-  panels.status(ctx, screen, `第 ${dayOf(s.time) + 1} 天 ${clockOf(s.time)}｜${regionBiome(world, DATA, p.x, p.y)}`);
-  maxLogScroll = panels.log(ctx, screen, entries(), logScroll);
-  const bar = buttonBar(screen, panels, { world, examined, open: windows.open });
-  panels.foot(ctx, screen, footLines({ world, state: s, player: p, examined, describe: describeCell }), bar.w);
-  buttonHits = drawButtonBar(ctx, screen, panels, bar);
+  // 照 Caves of Qud 的版面：介面字一行比 24 像素高一點，由下往上畫，上面那列的字才不會被下面那列的底蓋掉
+  panels.bar(ctx, screen, screen.lvBar, `等級 ${s.hero.level}　經驗：成長系統還沒做`, 0, 1, COLORS.lv);
+  panels.bar(ctx, screen, screen.hpBar, `生命 ${s.hp} / ${h.hpMax}`, s.hp, h.hpMax, COLORS.hp);
+  // 座標、區號、可視格數在 Esc 選單
+  panels.status(ctx, screen, statusParts(DATA, s, regionBiome(world, DATA, p.x, p.y)));
+  // 訊息欄照 Qud 每則前面一個「::」，時間留給 H 紀錄
+  maxLogScroll = panels.log(
+    ctx,
+    screen,
+    entries().map((e) => (e.time == null ? e : { ...e, time: '::' })),
+    logScroll,
+  );
+  const walking = actions.walking.length > 0;
+  panels.info(ctx, screen, footLines({ world, state: s, player: p, examined, describe: describeCell, walking }));
+  buttonHits = drawButtons({ ctx, s: screen, panels, world, examined, open: windows.open, canRest: canRest(s) });
   if (!windows.open) {
     drawPlaceNames({ ctx, screen, panels, world, data: DATA, worldView, cam, player: p });
     const hc = hover && world.inside(hover.x, hover.y) ? world.cell(hover.x, hover.y) : null;

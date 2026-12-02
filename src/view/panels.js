@@ -1,4 +1,4 @@
-// 文字面板：頂部狀態列、右側訊息欄、大視窗（H 紀錄、B 背包）、路線終點旁的步數。
+// 文字面板：頂部狀態列、生命與等級長條、地圖下面那一行、右側訊息欄、大視窗（H 紀錄、B 背包）、地圖上的浮框與地名。
 // 都畫在疊在地圖上面的那張 canvas，用烘焙點陣字
 
 import { COLORS } from './colors.js';
@@ -72,40 +72,57 @@ function ornateRule(ctx, font, x, y, w, scale, pad) {
 
 export function createPanels(font) {
   return {
-    status(ctx, s, text) {
+    // 最上面的狀態列（照 Qud）：parts 是 [[{ text, color }, ...], ...]，每一段之間用暗色的「::」隔開，放不下的段落從後面丟掉
+    status(ctx, s, parts) {
       const { top, pad, textScale } = s;
-      frame(ctx, top, COLORS.bg);
-      ctx.fillStyle = COLORS.line;
-      ctx.fillRect(0, top.h - 1, top.w, 1);
-      const fitted = ellipsis(text, top.w - pad * 2, (ch) => font.measure(ch, textScale));
-      font.drawText(ctx, fitted, pad, 0, textScale, COLORS.text);
+      frame(ctx, top, COLORS.panelDark);
+      const sep = ' :: ';
+      const sepW = font.measure(sep, textScale);
+      let x = pad * 2;
+      parts.forEach((segs, i) => {
+        const w = segs.reduce((sum, g) => sum + font.measure(g.text, textScale), 0);
+        if (x + w + (i ? sepW : 0) > top.w - pad * 2) return;
+        if (i) {
+          font.drawText(ctx, sep, x, 0, textScale, COLORS.line2);
+          x += sepW;
+        }
+        for (const g of segs) {
+          font.drawText(ctx, g.text, x, 0, textScale, g.color ?? COLORS.text);
+          x += font.measure(g.text, textScale);
+        }
+      });
     },
 
-    // 狀態列下面的整寬長條：填滿的比例是 value / max，字壓在長條左邊（照舊版「生命 x / y」）
-    bar(ctx, s, label, value, max, color) {
-      const { bars, pad, textScale } = s;
-      frame(ctx, bars, COLORS.bg);
-      const inner = { x: bars.x + pad, y: bars.y + pad / 2, w: bars.w - pad * 2, h: bars.h - pad };
-      frame(ctx, inner, COLORS.dark, COLORS.line);
+    // 長條（生命、等級）：rect 整條填底色，value / max 的比例填 color，字壓在左邊（照 Qud「HP: 21 / 21」）
+    bar(ctx, s, rect, label, value, max, color) {
+      const { pad, textScale } = s;
+      frame(ctx, rect, COLORS.panelDark);
       const ratio = Math.max(0, Math.min(1, max > 0 ? value / max : 0));
       ctx.fillStyle = color;
-      ctx.fillRect(inner.x + 2, inner.y + 2, Math.round((inner.w - 4) * ratio), inner.h - 4);
-      font.drawText(ctx, label, inner.x + pad * 2, bars.y, textScale, COLORS.text);
+      ctx.fillRect(rect.x, rect.y + 1, Math.round(rect.w * ratio), rect.h - 2);
+      font.drawText(ctx, label, rect.x + pad * 4, rect.y + s.scale, textScale, COLORS.bright);
     },
 
-    // 地圖下面的兩行：rows = [{ label, text }]，標籤淡黃、內容超出就省略；右邊讓出 reserve 給按鈕列
-    foot(ctx, s, rows, reserve = 0) {
-      const { foot, pad, textScale, lineHeight } = s;
-      frame(ctx, foot, COLORS.bg);
-      ctx.fillStyle = COLORS.line2;
-      ctx.fillRect(foot.x, foot.y, foot.w, 1);
-      const labelW = font.measure('目標　', textScale);
+    // 地圖下面那一行（照 Qud）：cols 是 [{ label, text, color, w 佔幾成 }]，各欄之間一條細線，標籤暗色、內容超出就省略
+    info(ctx, s, cols) {
+      const { info, pad, textScale } = s;
+      frame(ctx, info, COLORS.panelDark);
+      ctx.fillStyle = COLORS.line;
+      ctx.fillRect(info.x, info.y, info.w, 1);
       const measure = (ch) => font.measure(ch, textScale);
-      rows.forEach((r, i) => {
-        const y = foot.y + pad / 2 + i * lineHeight;
-        font.drawText(ctx, r.label, foot.x + pad * 2, y, textScale, COLORS.head);
-        const text = ellipsis(r.text, foot.w - pad * 8 - labelW - reserve, measure);
-        font.drawText(ctx, text, foot.x + pad * 2 + labelW, y, textScale, r.text === '無' ? COLORS.dim : COLORS.text);
+      let x = info.x;
+      cols.forEach((c, i) => {
+        const w = Math.round(info.w * c.w);
+        if (i) {
+          ctx.fillStyle = COLORS.line;
+          ctx.fillRect(x, info.y, 2, info.h);
+        }
+        const label = c.label ? `${c.label}：` : '';
+        const lw = font.measure(label, textScale);
+        font.drawText(ctx, label, x + pad * 2, info.y + s.scale, textScale, COLORS.dim);
+        const text = ellipsis(c.text, w - lw - pad * 4, measure);
+        font.drawText(ctx, text, x + pad * 2 + lw, info.y + s.scale, textScale, c.color ?? COLORS.text);
+        x += w;
       });
     },
 
@@ -130,15 +147,15 @@ export function createPanels(font) {
     // 最新的在下面；scroll 是往上捲了幾行。回傳最多能捲幾行
     log(ctx, s, entries, scroll) {
       const { side, pad, textScale, lineHeight } = s;
-      frame(ctx, side, COLORS.bg);
+      frame(ctx, side, COLORS.panelDark);
       ctx.fillStyle = COLORS.line2;
-      ctx.fillRect(side.x, side.y, 1, side.h);
-      const lines = visualLines(font, entries, side.w - pad * 2, textScale);
+      ctx.fillRect(side.x, side.y, 2, side.h);
+      const lines = visualLines(font, entries, side.w - pad * 8, textScale);
       const visible = Math.max(1, Math.floor((side.h - pad * 2) / lineHeight));
       const maxScroll = Math.max(0, lines.length - visible);
       const start = Math.max(0, lines.length - visible - Math.min(scroll, maxScroll));
       lines.slice(start, start + visible).forEach((line, i) => {
-        drawLine(ctx, font, line, side.x + pad, side.y + pad + i * lineHeight, textScale);
+        drawLine(ctx, font, line, side.x + pad * 4, side.y + pad * 2 + i * lineHeight, textScale);
       });
       return maxScroll;
     },

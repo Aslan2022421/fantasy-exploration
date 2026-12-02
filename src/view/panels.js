@@ -93,8 +93,8 @@ export function createPanels(font) {
       font.drawText(ctx, label, inner.x + pad * 2, bars.y, textScale, COLORS.text);
     },
 
-    // 地圖下面的兩行：rows = [{ label, text }]，標籤淡黃、內容超出就省略
-    foot(ctx, s, rows) {
+    // 地圖下面的兩行：rows = [{ label, text }]，標籤淡黃、內容超出就省略；右邊讓出 reserve 給按鈕列
+    foot(ctx, s, rows, reserve = 0) {
       const { foot, pad, textScale, lineHeight } = s;
       frame(ctx, foot, COLORS.bg);
       ctx.fillStyle = COLORS.line2;
@@ -104,7 +104,7 @@ export function createPanels(font) {
       rows.forEach((r, i) => {
         const y = foot.y + pad / 2 + i * lineHeight;
         font.drawText(ctx, r.label, foot.x + pad * 2, y, textScale, COLORS.head);
-        const text = ellipsis(r.text, foot.w - pad * 4 - labelW, measure);
+        const text = ellipsis(r.text, foot.w - pad * 8 - labelW - reserve, measure);
         font.drawText(ctx, text, foot.x + pad * 2 + labelW, y, textScale, r.text === '無' ? COLORS.dim : COLORS.text);
       });
     },
@@ -238,6 +238,16 @@ export function createPanels(font) {
       const ly = Math.max(map.y, py - lineHeight);
       frame(ctx, { x: lx - pad, y: ly, w: w + pad * 2, h: lineHeight }, COLORS.bg, COLORS.line2);
       font.drawText(ctx, label, lx, ly + scale, scale, color);
+    },
+
+    // 地名：以 cx 為中心、左上角的 y 由呼叫的人定（place-names.js），左右不超出地圖；不描框、底色半透明，據點用另一個顏色
+    mapName(ctx, s, cx, y, name, nest) {
+      const { pad, map, lineHeight, textScale: scale } = s;
+      const w = font.measure(name, scale);
+      const x = Math.max(map.x + pad * 2, Math.min(Math.round(cx - w / 2), map.x + map.w - w - pad * 2));
+      ctx.fillStyle = 'rgba(8, 10, 12, 0.6)';
+      ctx.fillRect(x - pad, y, w + pad * 2, lineHeight);
+      font.drawText(ctx, name, x, y + scale, scale, nest ? COLORS.bad : COLORS.head);
     },
   };
 }

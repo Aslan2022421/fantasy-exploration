@@ -16,16 +16,18 @@ import { createTileset } from '../view/tiles.js';
 import { createWorldView } from '../view/worldview.js';
 import { logLines } from '../world/describe.js';
 import { loadGame, newGame } from '../world/game.js';
-import { describePlace, regionLabel } from '../world/place.js';
+import { describePlace, regionBiome, regionLabel } from '../world/place.js';
 import { clockOf, dayOf } from '../world/rules.js';
 import { talkLines } from '../world/talk.js';
 import { createActions } from './actions.js';
+import { buttonAt, buttonBar, drawButtonBar } from './button-bar.js';
 import { runCreation } from './creation.js';
 import { footLines } from './foot.js';
 import { createGameWindows } from './game-windows.js';
 import { bindKeys } from './keys.js';
 import { showLoading } from './loading.js';
 import { bindMapMouse, drawMapLabels } from './mouse.js';
+import { drawPlaceNames } from './place-names.js';
 import { newSeed } from './seed.js';
 import { createZoom } from './zoom.js';
 
@@ -63,6 +65,7 @@ let screen;
 let hover = null; // 滑鼠指著的地圖格
 let logScroll = 0;
 let maxLogScroll = 0;
+let buttonHits = []; // 按鈕列的點擊範圍（button-bar.js）
 
 const player = () => game.state.player;
 const world = game.world; // 疊上採過的格子的世界
@@ -79,6 +82,9 @@ const windows = createGameWindows({
   actions: () => actions,
   entries,
   version: VERSION,
+  // Esc 選單裡的除錯資訊：座標、區號、地圖可視幾格
+  debugInfo: () =>
+    `位置 ${player().x}, ${player().y}｜${regionLabel(world, DATA, player().x, player().y)}｜${gridLabel(screen)}`,
   // 清掉存檔重新載入：載入時沒有存檔就會進建角
   restart() {
     store.remove(SAVE_KEY);
@@ -142,20 +148,18 @@ function render() {
     });
   }
 
-  const where = regionLabel(world, DATA, p.x, p.y);
   const s = game.state;
   const h = game.hero;
-  const fight = s.combat ? '｜戰鬥中' : '';
   // 介面字一行比 24 像素高一點：長條先畫，狀態列後畫，狀態列的字才不會被長條切掉
   panels.bar(ctx, screen, `生命 ${s.hp} / ${h.hpMax}`, s.hp, h.hpMax, COLORS.hp);
-  panels.status(
-    ctx,
-    screen,
-    `第 ${dayOf(s.time) + 1} 天 ${clockOf(s.time)}${fight}｜位置 ${p.x}, ${p.y}｜${where}｜${gridLabel(screen)}`,
-  );
+  // 狀態列只放玩的時候要看的：時間、所在的生態（照舊版）；座標、區號、可視格數在 Esc 選單
+  panels.status(ctx, screen, `第 ${dayOf(s.time) + 1} 天 ${clockOf(s.time)}｜${regionBiome(world, DATA, p.x, p.y)}`);
   maxLogScroll = panels.log(ctx, screen, entries(), logScroll);
-  panels.foot(ctx, screen, footLines({ world, state: s, player: p, examined, describe: describeCell }));
+  const bar = buttonBar(screen, panels, { world, examined, open: windows.open });
+  panels.foot(ctx, screen, footLines({ world, state: s, player: p, examined, describe: describeCell }), bar.w);
+  buttonHits = drawButtonBar(ctx, screen, panels, bar);
   if (!windows.open) {
+    drawPlaceNames({ ctx, screen, panels, world, data: DATA, worldView, cam, player: p });
     const hc = hover && world.inside(hover.x, hover.y) ? world.cell(hover.x, hover.y) : null;
     const tip = hc ? { cell: hover, text: describeCell(hover), place: !!(hc.settle || hc.nest) } : null;
     // 右鍵查看的浮框：走路中不畫（會擋路），選定的格子在世界外也不畫
@@ -195,13 +199,33 @@ window.addEventListener(
   { passive: true },
 );
 
-// 大視窗開著時，滑鼠點的是視窗（B 頁選裝備、C 頁點 +）
+// 點按鈕列：當成按那個鍵（keys.js 照同一套規則處理，Esc 一樣依情境）；
+// 大視窗開著時，其他地方點的是視窗（頁籤、B 頁選裝備、C 頁點 +）
 canvas.addEventListener('click', (e) => {
-  if (!windows.open || actions.busy) return;
+  if (actions.busy) return;
   const rect = canvas.getBoundingClientRect();
   const k = canvas.width / rect.width;
-  windows.click((e.clientX - rect.left) * k, (e.clientY - rect.top) * k, e.detail >= 2);
+  const x = (e.clientX - rect.left) * k;
+  const y = (e.clientY - rect.top) * k;
+  const code = buttonAt(buttonHits, x, y);
+  if (code) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code }));
+    return;
+  }
+  if (!windows.open) return;
+  windows.click(x, y, e.detail >= 2);
   render();
+});
+// 大視窗開著時，滑鼠移動交給視窗（M 世界地圖的懸停提示）
+canvas.addEventListener('mousemove', (e) => {
+  if (!windows.open) return;
+  const rect = canvas.getBoundingClientRect();
+  const k = canvas.width / rect.width;
+  if (windows.hover((e.clientX - rect.left) * k, (e.clientY - rect.top) * k)) render();
+});
+canvas.addEventListener('mouseleave', () => {
+  if (windows.open && windows.hover(null, null)) render();
 });
 
 bindMapMouse(mapView.canvas, {
@@ -248,6 +272,9 @@ window.__fe = {
   },
   get window() {
     return windows.open;
+  },
+  get buttons() {
+    return buttonHits;
   },
   version: VERSION,
 };

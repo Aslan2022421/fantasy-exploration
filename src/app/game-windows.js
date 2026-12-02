@@ -16,7 +16,18 @@ const inside = (r, x, y) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r
 // actions() 回傳 actions.js 的物件（視窗先建、actions 後建，所以用函式取）；entries() 是紀錄視窗的內容；
 // restart() 清掉存檔重新開始
 // asciiMap：世界地圖（asciimap.js）；camera()：主畫面左上角的世界格與看得到幾×幾格
-export function createGameWindows({ panels, game, data, asciiMap, camera, actions, entries, version, restart }) {
+export function createGameWindows({
+  panels,
+  game,
+  data,
+  asciiMap,
+  camera,
+  actions,
+  entries,
+  version,
+  debugInfo,
+  restart,
+}) {
   let exported = null; // 這次打開選單後匯出的檔名
   let restartArmed = false; // 選單裡按過一次「重新建角」，再按一次才清掉存檔
   let sheetHits = { plus: [] };
@@ -36,6 +47,7 @@ export function createGameWindows({ panels, game, data, asciiMap, camera, action
     },
     menu: () => [
       { time: null, text: `Fantasy Exploration v${version}`, color: COLORS.dim },
+      { time: null, text: debugInfo(), color: COLORS.dim },
       {
         time: null,
         text: `這個世界的種子：${game.seed}（網址加 ?seed=${game.seed} 可以再開一次同一個世界）`,

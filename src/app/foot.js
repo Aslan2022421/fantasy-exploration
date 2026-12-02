@@ -5,7 +5,7 @@ import { dayOf } from '../world/rules.js';
 const GATHER_VERBS = { mine: '挖礦', chop: '伐木', pick: '採集' };
 
 // 對那一格按 Q 會做什麼；做不了什麼回傳 null
-function qVerb(cell) {
+export function qVerb(cell) {
   if (cell.creature) return '攻擊';
   if (cell.npc) return '說話';
   const g = cell.object?.gather;

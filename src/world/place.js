@@ -105,10 +105,15 @@ function nestText(world, at) {
 // 世界地圖選中的地方（{ settle } 或 { nest }）：跟右鍵查看同一套句子
 export const placeSummary = (world, p) => (p.settle ? settleText(world, p) : nestText(world, p));
 
-// 狀態列：「區 1,1 溫帶森林」（世界層那一區的生態，不是腳下那一格的）
-export function regionLabel(world, data, x, y) {
+// 那一區的生態名稱（世界層那一區的，不是腳下那一格的）：狀態列用
+export function regionBiome(world, data, x, y) {
   const r = world.regionAt(x, y);
   if (!r) return '';
-  const biome = data.biomes.find((b) => b.id === r.biome);
-  return `區 ${r.zx},${r.zy} ${biome?.name ?? r.biome}`;
+  return data.biomes.find((b) => b.id === r.biome)?.name ?? r.biome;
+}
+
+// 「區 1,1 溫帶森林」：世界地圖、Esc 選單用
+export function regionLabel(world, data, x, y) {
+  const r = world.regionAt(x, y);
+  return r ? `區 ${r.zx},${r.zy} ${regionBiome(world, data, x, y)}` : '';
 }

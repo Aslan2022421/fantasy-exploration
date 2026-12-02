@@ -2,7 +2,10 @@
 // 自己畫的視窗（custom）：content[name](ctx, screen, body) 畫，content[name + 'Key'](code) 接鍵、
 // content[name + 'Click'](x, y, double) 接滑鼠、content[name + 'Scroll'](幾行) 接滾輪、
 // content[name + 'Title']() 換標題、content[name + 'Open']() 在打開時呼叫。
-// 文字視窗（Esc 選單）用方向鍵、PageUp／PageDown、滾輪捲動，數字鍵執行選項（actions）
+// 文字視窗（Esc 選單）用方向鍵、PageUp／PageDown、滾輪捲動，數字鍵執行選項（actions）。
+// 角色、裝備、紀錄、地圖四個視窗上方有共用的頁籤列（照舊版，標按鍵、可以點），點了換到那個視窗
+
+import { drawButtons, inside } from '../view/ui-kit.js';
 
 const WINDOWS = {
   KeyH: { name: 'history', title: '紀錄與歷史', custom: true },
@@ -16,6 +19,13 @@ const WINDOWS = {
   },
 };
 const SCROLL_KEYS = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 };
+// 共用頁籤列：照按鍵的順序
+export const WINDOW_TABS = [
+  { code: 'KeyC', label: '角色 C' },
+  { code: 'KeyB', label: '裝備 B' },
+  { code: 'KeyH', label: '紀錄 H' },
+  { code: 'KeyM', label: '地圖 M' },
+];
 
 // content：每個視窗的內容。文字視窗是 name() → entries；custom 的是 name(ctx, screen, body) 自己畫；
 // actions 指到的是 content 裡的函式
@@ -23,6 +33,7 @@ export function createWindows(panels, content) {
   let open = null; // WINDOWS 裡的一個
   let scroll = 0;
   let maxScroll = 0;
+  let tabHits = []; // 共用頁籤列的點擊範圍
 
   const show = (w) => {
     open = w;
@@ -50,7 +61,16 @@ export function createWindows(panels, content) {
     },
     // 滑鼠點在開著的視窗上（畫布像素）；double 是點兩下
     click(x, y, double) {
+      const tab = tabHits.find((t) => inside(t.rect, x, y));
+      if (tab) return show(WINDOWS[WINDOW_TABS[tab.i].code]);
       if (open?.custom) content[`${open.name}Click`]?.(x, y, double);
+    },
+    // 滑鼠在開著的視窗上移動（畫布像素；x 是 null 表示離開畫布）；有用到的視窗回傳 true，要重畫
+    hover(x, y) {
+      const fn = open?.custom && content[`${open.name}Hover`];
+      if (!fn) return false;
+      fn(x, y);
+      return true;
     },
     close() {
       open = null;
@@ -71,8 +91,18 @@ export function createWindows(panels, content) {
         return;
       }
       const title = content[`${open.name}Title`]?.() ?? open.title;
+      tabHits = [];
       if (open.custom) {
-        content[open.name](ctx, screen, panels.windowBox(ctx, screen, title));
+        let body = panels.windowBox(ctx, screen, title);
+        const cur = WINDOW_TABS.findIndex((t) => WINDOWS[t.code] === open);
+        if (cur >= 0) {
+          const labels = WINDOW_TABS.map((t) => t.label);
+          const t = drawButtons(ctx, screen, panels, body.x, body.y, labels, cur);
+          tabHits = t.hits;
+          const top = body.y + t.h + screen.pad * 4;
+          body = { ...body, y: top, h: body.y + body.h - top };
+        }
+        content[open.name](ctx, screen, body);
         return;
       }
       maxScroll = panels.window(ctx, screen, title, content[open.name](), scroll);

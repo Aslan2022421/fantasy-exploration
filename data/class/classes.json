@@ -83,5 +83,72 @@
       "shield": true
     },
     "abilities": ["神聖施法：祈禱這一版還沒做，只能拿法杖近戰。", "神聖防護（5 級）：自己的閃避 +3。"]
+  },
+  {
+    "id": "paladin",
+    "name": "聖騎士",
+    "icon": "‡",
+    "hp": 20,
+    "hpPerLevel": 8,
+    "mainAttrs": ["str", "cha"],
+    "skillChoices": ["melee", "religion", "influence", "medicine", "athletics"],
+    "kit": {
+      "weapons": ["longsword", "spear"],
+      "pick": "one",
+      "armors": ["chain", "scale"],
+      "shield": true
+    },
+    "abilities": ["神聖誓約：法術這一版還沒做，只有近戰。", "聖光庇護（5 級）：自己的閃避 +3。"]
+  },
+  {
+    "id": "barbarian",
+    "name": "野蠻人",
+    "icon": "♂",
+    "hp": 26,
+    "hpPerLevel": 10,
+    "ms": 10,
+    "mainAttrs": ["str", "wil"],
+    "skillChoices": ["athletics", "melee", "survival", "perception", "animal-handling"],
+    "kit": {
+      "weapons": ["battleaxe", "greatsword"],
+      "pick": "one",
+      "armors": ["leather"],
+      "shield": false
+    },
+    "abilities": ["狂怒：受傷後越打越猛（這一版還沒做）。"]
+  },
+  {
+    "id": "bard",
+    "name": "吟遊詩人",
+    "icon": "♪",
+    "hp": 14,
+    "hpPerLevel": 5,
+    "ms": 5,
+    "mainAttrs": ["cha", "dex"],
+    "skillChoices": ["influence", "lore", "insight", "perception", "stealth", "arcana"],
+    "kit": {
+      "weapons": ["shortsword", "dagger"],
+      "pick": "all",
+      "armors": ["leather"],
+      "shield": false
+    },
+    "abilities": ["吟唱：法術這一版還沒做，只有近戰。"]
+  },
+  {
+    "id": "druid",
+    "name": "德魯伊",
+    "icon": "§",
+    "hp": 15,
+    "hpPerLevel": 6,
+    "ms": 5,
+    "mainAttrs": ["wil", "per"],
+    "skillChoices": ["survival", "animal-handling", "medicine", "tracking", "religion"],
+    "kit": {
+      "weapons": ["staff"],
+      "pick": "one",
+      "armors": ["leather"],
+      "shield": false
+    },
+    "abilities": ["自然施法：法術這一版還沒做，只有近戰。"]
   }
 ]

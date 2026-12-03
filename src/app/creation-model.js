@@ -1,12 +1,21 @@
-// 建角的流程（不碰畫面，可在 Node 裡測）：七個步驟，每一步一份選項清單（creation-steps.js），選完往下一步；
+// 建角的流程（不碰畫面，可在 Node 裡測）：七個步驟（選了混血多一步挑兩個種族），每一步一份選項清單（creation-steps.js），選完往下一步；
 // 改了前面的選擇，後面不合用的才要重選（路徑列可以點回已經走過的步驟）。
 // 屬性看種族、職業的 2 點加在主要屬性；生命與速度照種族加職業，不擲身高體格（使用者定）
 
-import { buildSheet, CLASS_POINTS, classOf, defaultChoices, heroStats, raceOf, skillOptions } from '../world/hero.js';
-import { STEP_ROWS, stepRandom } from './creation-steps.js';
+import {
+  buildSheet,
+  CLASS_POINTS,
+  classOf,
+  defaultChoices,
+  heroStats,
+  raceAttrs,
+  skillOptions,
+} from '../world/hero.js';
+import { MIXED, STEP_ROWS, stepRandom } from './creation-steps.js';
 
 export const STEPS = [
   { id: 'race', name: '種族' },
+  { id: 'blood', name: '混血' },
   { id: 'class', name: '職業' },
   { id: 'points', name: '職業加點' },
   { id: 'background', name: '背景' },
@@ -18,6 +27,7 @@ export const STEPS = [
 export function createCreation(data, rng) {
   const c = {
     race: null,
+    blood: [], // 混血的兩個種族
     cls: null,
     bonus: {},
     background: null,
@@ -32,11 +42,14 @@ export function createCreation(data, rng) {
 
   const kit = () => classOf(data, c.cls).kit;
   const spent = () => Object.values(c.bonus).reduce((a, b) => a + b, 0);
-  const skillNeed = () => skillOptions(data, c.cls, c.background, c.race);
+  // 混血的話，兩個種族的第一個當 race、第二個當 race2
+  const races = () => (c.race === MIXED ? [c.blood[0] ?? null, c.blood[1] ?? null] : [c.race, null]);
+  const skillNeed = () => skillOptions(data, c.cls, c.background, ...races());
 
   // 每一步選完了沒有
   const valid = {
     race: () => !!c.race,
+    blood: () => c.race !== MIXED || c.blood.length === 2,
     class: () => !!c.cls,
     points: () => spent() === CLASS_POINTS,
     background: () => !!c.background,
@@ -52,13 +65,17 @@ export function createCreation(data, rng) {
     const i = STEPS.findIndex((s) => !valid[s.id]());
     return i < 0 ? STEPS.length - 1 : i;
   };
+  // 沒選混血時跳過「混血」那一步
   const go = (i) => {
-    step = Math.max(0, Math.min(i, reach()));
+    let to = Math.max(0, Math.min(i, reach()));
+    if (STEPS[to].id === 'blood' && c.race !== MIXED) to += i < step ? -1 : 1;
+    step = Math.max(0, Math.min(to, reach()));
     cursor = 0;
   };
 
   const choices = () => ({
-    race: c.race,
+    race: races()[0],
+    race2: races()[1],
     cls: c.cls,
     bonus: c.bonus,
     background: c.background,
@@ -94,10 +111,12 @@ export function createCreation(data, rng) {
 
   // 選到哪就算到哪：還沒選職業時只有種族的屬性；選了職業之後，沒選的照預設補上算出攻擊、防禦
   function preview() {
-    if (!c.race) return null;
-    if (!c.cls) return { attrs: { ...raceOf(data, c.race).attrs }, sheet: null, stats: null };
+    const [r1, r2] = races();
+    if (!r1) return null;
+    if (!c.cls) return { attrs: raceAttrs(data, r1, r2), sheet: null, stats: null };
     const merged = {
-      ...defaultChoices(data, { race: c.race, cls: c.cls }),
+      ...defaultChoices(data, { race: r1, cls: c.cls }),
+      race2: r2,
       bonus: c.bonus,
       weapon: c.weapon,
       armor: c.armor,
@@ -125,8 +144,8 @@ export function createCreation(data, rng) {
     reach,
     rows,
     preview,
+    baseAttrs: () => raceAttrs(data, ...races()), // 種族（混血是兩族平均）的屬性，還沒加職業的 2 點
     choices,
-    race: () => (c.race ? raceOf(data, c.race) : null),
     cls: () => (c.cls ? classOf(data, c.cls) : null),
     move(d) {
       const n = rows().length;
@@ -153,7 +172,7 @@ export function createCreation(data, rng) {
     goto(i) {
       if (i <= reach()) go(i);
     },
-    // R：這一步隨機選（身高體格那一步是重擲）
+    // R：這一步隨機選
     random() {
       const before = step;
       const at = stepRandom(STEPS[step].id, env);

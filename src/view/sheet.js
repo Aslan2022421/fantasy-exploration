@@ -2,7 +2,7 @@
 // 接著身體、生命、裝備三張卡；六張屬性卡（數值、修正值、用在哪些技能，有點數時卡上有「加 1」）；
 // 戰鬥數字的小格；技能卡（全部技能，沒學的變淡）；種族與職業能力。回傳點擊範圍 { plus: [{ rect, attr }] }
 
-import { heroStats, MAX_ATTR } from '../world/hero.js';
+import { heroStats, MAX_ATTR, raceAbilities, raceName } from '../world/hero.js';
 import { attrMod, diceText } from '../world/rules.js';
 import { wearText } from '../world/wear.js';
 import { COLORS } from './colors.js';
@@ -53,7 +53,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   panels.text(
     ctx,
     s,
-    `${race.icon} ${race.name}　${cls.icon} ${cls.name}　${hero.level} 級${bg ? `　背景：${bg.name}（${bg.feature}）` : ''}`,
+    `${hero.race2 ? '½' : race.icon} ${raceName(data, hero)}　${cls.icon} ${cls.name}　${hero.level} 級${bg ? `　背景：${bg.name}（${bg.feature}）` : ''}`,
     id.x,
     id.y,
     COLORS.head,
@@ -65,7 +65,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   y += idRect.h + gap;
 
   // 速度、生命、裝備
-  const [bodyR, lifeR, gearR] = row(s, b.x, y, b.w, 3, L * 4.6);
+  const [bodyR, lifeR, gearR] = row(s, b.x, y, b.w, 3, L * 4.4);
   let c = card(ctx, s, panels, bodyR, '速度');
   panels.text(ctx, s, `速度 ${h.qn}　移動 ${h.ms}`, c.x, c.y);
   panels.text(ctx, s, `一個動作約 ${h.ticks.toFixed(1)} 刻`, c.x, c.y + L, COLORS.dim);
@@ -85,7 +85,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   y += bodyR.h + gap;
 
   // 屬性卡
-  const attrRects = row(s, b.x, y, b.w, 6, L * 4.4);
+  const attrRects = row(s, b.x, y, b.w, 6, L * 3.6);
   ATTR_ORDER.forEach((k, i) => {
     const r = attrRects[i];
     const v = hero.attrs[k];
@@ -128,7 +128,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   y += L + gap;
 
   // 技能卡：全部技能，學過的亮
-  const per = 6;
+  const per = 9; // 一排 9 張，17 項技能排兩排（v0.1.7 版面變矮，能力卡才放得下）
   const skH = L * 2 + s.pad * 2;
   data.skills.forEach((sk, i) => {
     const r = row(s, b.x, y + Math.floor(i / per) * (skH + s.pad * 2), b.w, per, skH)[i % per];
@@ -152,7 +152,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
     return k < 0 ? [a, ''] : [a.slice(0, k), a.slice(k + 1)];
   };
   const groups = [
-    ['種族能力', race.abilities.map(split2)],
+    ['種族能力', raceAbilities(data, hero).map(split2)],
     ['職業能力', cls.abilities.map(split2)],
     [
       '背景',

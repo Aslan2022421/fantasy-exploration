@@ -22,6 +22,14 @@ function raceDetail(r) {
   ];
 }
 
+function mixedDetail() {
+  return [
+    head('½ 混血'),
+    line('下一步挑兩個種族。屬性、生命、速度、移動速度都取兩邊的平均；種族能力兩邊各取第一項。'),
+    line('有一邊是人類也算多才，多選一項技能。', COLORS.dim),
+  ];
+}
+
 function classDetail(data, k) {
   const weapons = k.kit.weapons.map((w) => itemText(data, w).name).join(k.kit.pick === 'all' ? '及' : '、');
   const armors = k.kit.armors.map((a) => itemText(data, a).name).join('或');
@@ -78,7 +86,9 @@ export function detailLines(data, m, stepId) {
   const row = m.rows()[m.cursor];
   const c = m.state;
   let main = [];
-  if (stepId === 'race' && row) main = raceDetail(data.races[data.raceIndex.get(row.key)]);
+  if ((stepId === 'race' || stepId === 'blood') && row?.key === 'mixed') main = mixedDetail();
+  else if ((stepId === 'race' || stepId === 'blood') && data.raceIndex.has(row?.key))
+    main = raceDetail(data.races[data.raceIndex.get(row.key)]);
   else if (stepId === 'class' && row) main = classDetail(data, data.classes[data.classIndex.get(row.key)]);
   else if (stepId === 'points')
     main = [

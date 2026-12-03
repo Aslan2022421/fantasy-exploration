@@ -58,7 +58,26 @@ test('預覽：選了種族就看得到屬性；選了職業就算得出攻擊�
   expect(m.preview()).toBeNull();
   pick(m, 'elf');
   expect(m.preview().attrs.dex).toBe(14);
-  pick(m, 'ok');
   pick(m, 'rogue');
   expect(m.preview().stats.sneak).toBe(1);
+});
+
+test('混血：多一步挑兩個種族，屬性與生命取平均；有一邊是人類也多選一項技能；沒選混血時跳過那一步', () => {
+  const m = createCreation(DATA, RNG.clone().setSeed(5));
+  pick(m, 'mixed');
+  expect(STEPS[m.step].id).toBe('blood');
+  pick(m, 'human');
+  pick(m, 'orc');
+  pick(m, 'elf'); // 已經選了兩個，選不了
+  expect(m.state.blood).toEqual(['human', 'orc']);
+  expect(m.preview().attrs.str).toBe(12); // 人類 10、獸人 15 → 12
+  pick(m, 'next');
+  pick(m, 'barbarian');
+  expect(m.preview().stats.hpMax).toBe(11 + 26); // 生命（10＋13）÷2＝11，野蠻人 26
+  m.back();
+  m.back();
+  expect(STEPS[m.step].id).toBe('blood');
+  m.back();
+  pick(m, 'dwarf'); // 改回單一種族：下一步直接是職業
+  expect(STEPS[m.step].id).toBe('class');
 });

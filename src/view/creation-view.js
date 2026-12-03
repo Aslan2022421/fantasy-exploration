@@ -58,7 +58,7 @@ function drawRows(ctx, s, panels, m, area) {
     let label = `${num}${mark}${r.icon ? `${r.icon} ` : ''}${r.label}`;
     const hit = { rect, i };
     if (r.attr) {
-      const base = m.race().attrs[r.attr];
+      const base = m.baseAttrs()[r.attr];
       const v = base + (c.bonus[r.attr] ?? 0);
       label += `　${v}（${signed(attrMod(v))}）`;
       // 右邊的 - 與 + 按鈕

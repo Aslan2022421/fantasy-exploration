@@ -34,17 +34,44 @@ export const raceOf = (data, id) => get(data.races, data.raceIndex, id) ?? data.
 export const classOf = (data, id) => get(data.classes, data.classIndex, id) ?? data.classes[0];
 
 // 種族帶來的生命、速度、移動速度、閃避加成
+// 混血（使用者定：種族＋種族）：sheet.race2 是第二個種族，屬性、生命、速度、移動速度、閃避加成都取兩邊的平均（捨去）
+const avg = (a, b) => Math.floor((a + b) / 2);
 export function raceStats(data, sheet) {
   const r = raceOf(data, sheet.race);
-  return { hp: r.hp, qn: r.qn, ms: r.ms, ev: r.ev ?? 0 };
+  const one = { hp: r.hp, qn: r.qn, ms: r.ms, ev: r.ev ?? 0 };
+  if (!sheet.race2) return one;
+  const s = raceOf(data, sheet.race2);
+  return { hp: avg(r.hp, s.hp), qn: avg(r.qn, s.qn), ms: avg(r.ms, s.ms), ev: avg(one.ev, s.ev ?? 0) };
+}
+
+export function raceAttrs(data, race, race2) {
+  const a = raceOf(data, race).attrs;
+  if (!race2) return { ...a };
+  const b = raceOf(data, race2).attrs;
+  return Object.fromEntries(Object.keys(a).map((k) => [k, avg(a[k], b[k])]));
+}
+
+// 「人類」或「人類與精靈的混血」
+export function raceName(data, sheet) {
+  const r = raceOf(data, sheet.race);
+  return sheet.race2 ? `${r.name}與${raceOf(data, sheet.race2).name}的混血` : r.name;
+}
+
+// 混血的種族能力：兩邊各取第一項
+export function raceAbilities(data, sheet) {
+  const r = raceOf(data, sheet.race);
+  if (!sheet.race2) return r.abilities;
+  return [r.abilities[0], raceOf(data, sheet.race2).abilities[0]].filter(Boolean);
 }
 
 // 這個職業的技能步驟要選幾項、從哪些選：背景已經有的不能再選；不夠選就開放其他還沒學的技能（規則草案第四章）
-export function skillOptions(data, cls, background, race) {
+// 混血有一邊是人類也算多才（race2 是混血的第二個種族）
+export function skillOptions(data, cls, background, race, race2 = null) {
   const c = classOf(data, cls);
   const bg = data.backgrounds[data.backgroundIndex.get(background)];
   const have = new Set(bg?.skills ?? []);
-  const need = 2 + (raceOf(data, race).extraSkill ? 1 : 0);
+  const versatile = raceOf(data, race).extraSkill || (race2 && raceOf(data, race2).extraSkill);
+  const need = 2 + (versatile ? 1 : 0);
   let options = c.skillChoices.filter((s) => !have.has(s));
   if (options.length < need)
     options = [...options, ...data.skills.map((s) => s.id).filter((s) => !have.has(s) && !options.includes(s))];
@@ -54,9 +81,10 @@ export function skillOptions(data, cls, background, race) {
 // choices：{ race, cls, bonus: { 屬性: 點數 }, background, skills: [職業技能], weapon, armor, shield }
 export function buildSheet(data, choices) {
   const r = raceOf(data, choices.race);
+  const race2 = choices.race2 && choices.race2 !== r.id ? raceOf(data, choices.race2).id : null;
   const c = classOf(data, choices.cls);
   const bg = data.backgrounds[data.backgroundIndex.get(choices.background)] ?? null;
-  const attrs = { ...r.attrs };
+  const attrs = raceAttrs(data, r.id, race2);
   for (const [k, n] of Object.entries(choices.bonus ?? {})) attrs[k] = Math.min(MAX_ATTR, attrs[k] + n);
   const skills = {};
   for (const s of [...(bg?.skills ?? []), ...(choices.skills ?? [])]) skills[s] = 1;
@@ -68,6 +96,7 @@ export function buildSheet(data, choices) {
   if (shieldId && twoHanded) items.push(shieldId);
   return {
     race: r.id,
+    ...(race2 ? { race2 } : {}), // 混血的第二個種族
     cls: c.id,
     background: bg?.id ?? null,
     level: 1,

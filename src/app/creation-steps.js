@@ -7,8 +7,10 @@ import { CLASS_POINTS, classOf } from '../world/hero.js';
 
 const pickOne = (rng, list) => list[Math.floor(rng.getUniform() * list.length)];
 
+// 種族清單最後一行是混血：選了之後下一步挑兩個種族
+export const MIXED = 'mixed';
 const race = ({ data, c, next }) =>
-  data.races.map((r) => ({
+  [...data.races, { id: MIXED, icon: '½', name: '混血' }].map((r) => ({
     key: r.id,
     icon: r.icon,
     label: r.name,
@@ -16,11 +18,37 @@ const race = ({ data, c, next }) =>
     act() {
       if (c.race !== r.id) {
         c.race = r.id;
+        c.blood = [];
         c.skills = []; // 人類多一項技能，換種族要重選
       }
       next();
     },
   }));
+
+// 混血：從種族裡挑兩個（點一下選、再點一下取消）
+function blood({ data, c, next }) {
+  return [
+    ...data.races.map((r) => ({
+      key: r.id,
+      icon: r.icon,
+      label: r.name,
+      on: c.blood.includes(r.id),
+      off: !c.blood.includes(r.id) && c.blood.length >= 2,
+      act() {
+        if (c.blood.includes(r.id)) c.blood = c.blood.filter((x) => x !== r.id);
+        else if (c.blood.length < 2) c.blood = [...c.blood, r.id];
+        c.skills = [];
+      },
+    })),
+    {
+      key: 'next',
+      next: true,
+      label: c.blood.length < 2 ? `已選 ${c.blood.length}／2` : '下一步',
+      off: c.blood.length < 2,
+      act: () => c.blood.length === 2 && next(),
+    },
+  ];
+}
 
 const cls = ({ data, c, setClass, next }) =>
   data.classes.map((k) => ({
@@ -135,12 +163,19 @@ function gear({ data, c, kit, next }) {
 
 const summary = ({ finish }) => [{ key: 'start', next: true, label: '開始冒險', act: finish }];
 
-export const STEP_ROWS = { race, class: cls, points, background, skills, gear, summary };
+export const STEP_ROWS = { race, blood, class: cls, points, background, skills, gear, summary };
 
 // R：這一步隨機選；回傳要把游標移到哪一行（null 不動）
 export function stepRandom(id, env) {
   const { data, c, rng } = env;
   if (id === 'summary') return null;
+  if (id === 'blood') {
+    const pool = data.races.map((r) => r.id);
+    c.blood = [];
+    while (c.blood.length < 2) c.blood.push(pool.splice(Math.floor(rng.getUniform() * pool.length), 1)[0]);
+    c.skills = [];
+    return null;
+  }
   if (id === 'points') {
     c.bonus = {};
     const main = classOf(data, c.cls).mainAttrs;

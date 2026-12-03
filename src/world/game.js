@@ -29,7 +29,7 @@ import { overlayWorld } from './overlays.js';
 import { newsFor } from './rumors.js';
 import { createSettleWatch } from './settle-watch.js';
 import { brokenSlots } from './wear.js';
-import { createWorld, startPosition, WORLD_VERSION } from './world.js';
+import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js';
 
 // 3：加上世界版本；4：狀態加上背包、現存數量、採過的格子；5：狀態加上見過的物種；
 // 6：時間改成刻（1 刻＝0.25 秒）、狀態加上冒險者、生命、戰鬥、動過的生物、休息；
@@ -233,7 +233,8 @@ export function newGame(seed, options = {}) {
     ? buildSheet(DATA, options.choices)
     : presetHero(DATA, options, RNG.clone().setSeed(streamSeed(seed, 'hero')));
   const hp = heroStats(DATA, hero).hpMax;
-  const at = startPosition(world);
+  // 測試模式：options.goto 是聚落種類，從最近那一座出發（找不到照常從起點村莊）
+  const at = (options.goto && testStart(world, options.goto)) || startPosition(world);
   const rec = log.append({ time: 0, actor: PLAYER, verb: 'start', data: { at, hero, hp } });
   return makeGame(seed, rng, world, log, apply(emptyState(), rec), null);
 }

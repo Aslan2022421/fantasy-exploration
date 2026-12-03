@@ -38,9 +38,12 @@ const VERSION = `0.1.6·${BUILD}`;
 const SAVE_KEY = 'world';
 
 const params = new URLSearchParams(location.search);
-const store = params.has('nosave') ? memoryStore() : browserStore();
+// 測試模式：網址加 ?goto=village（town、city、fort、fortress）從最近那一種聚落出發，
+// 不碰存檔、跳過建角（用預設角色）
+const goto = params.get('goto') ?? undefined;
+const store = params.has('nosave') || goto ? memoryStore() : browserStore();
 // 測試用：網址加 ?class=rogue&race=dwarf 換預設角色（只在開新遊戲時有用）
-const heroOptions = { race: params.get('race') ?? undefined, cls: params.get('class') ?? undefined };
+const heroOptions = { race: params.get('race') ?? undefined, cls: params.get('class') ?? undefined, goto };
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
 
@@ -53,7 +56,7 @@ const game = loadGame(store.load(SAVE_KEY, null)) ?? (await startNewGame());
 
 // 開新遊戲：先建角（網址有 ?class= 或 ?race= 時跳過，用預設選擇），選完才生成世界
 async function startNewGame() {
-  if (params.has('class') || params.has('race')) return newGame(newSeed(), heroOptions);
+  if (params.has('class') || params.has('race') || goto) return newGame(newSeed(), heroOptions);
   const choices = await runCreation({ canvas, ctx, panels, data: DATA });
   await showLoading(canvas, ctx, panels, '生成世界中');
   return newGame(newSeed(), { choices });

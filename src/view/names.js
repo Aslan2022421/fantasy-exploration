@@ -10,21 +10,21 @@ export const skillName = (data, id) => data.skills[data.skillIndex.get(id)]?.nam
 export const weaponOf = (data, id) => data.weapons[data.weaponIndex.get(id)] ?? null;
 export const armorOf = (data, id) => data.armors[data.armorIndex.get(id)] ?? null;
 
-// 「傷害 +0，斬，射程 20 格，雙手」
+// 「傷害 1d8，斬，命中 +2，破甲 +1，射程 20 格，雙手」
 export function weaponText(w) {
-  const parts = [`傷害 ${signed(w.damage)}`, TYPES[w.type]];
+  const parts = [`傷害 ${w.dice[0]}d${w.dice[1]}`, TYPES[w.type]];
+  if (w.acc) parts.push(`命中 ${signed(w.acc)}`);
+  if (w.pv) parts.push(`破甲 ${signed(w.pv)}`);
   if (w.range) parts.push(`射程 ${w.range} 格`);
   if (w.twoHanded) parts.push('雙手');
   if (w.finesse) parts.push('靈巧');
-  if (w.armorBreak) parts.push(`破甲 ${w.armorBreak}`);
   return parts.join('，');
 }
 
-// 「減免 3，潛行 -1」或「防禦 +1」
+// 「護甲 4，閃避 -2，潛行 -1」或盾牌「護甲 1，閃避 +3」
 export function armorText(data, a) {
-  if (a.kind === 'shield') return `防禦 ${signed(a.defense)}`;
   const pen = Object.entries(a.penalties).map(([id, v]) => `${skillName(data, id)} ${signed(v)}`);
-  return [`減免 ${a.reduction}`, ...pen].join('，');
+  return [`護甲 ${a.av}`, ...(a.ev ? [`閃避 ${signed(a.ev)}`] : []), ...pen].join('，');
 }
 
 // 一件裝備的名稱與說明（武器或護甲）

@@ -102,7 +102,7 @@ describe('怪物（混食）', () => {
       const engage = g.log.all().find((r) => r.verb === 'engage' && r.data.brawl);
       expect(engage).toBeTruthy();
       expect(describeRecord(engage)).toMatch(/撲向/);
-      expect(describeRecord(hit)).toMatch(/擲 \d+[+-]\d+＝\d+ 對防禦 \d+/);
+      expect(describeRecord(hit)).toMatch(/命中率 \d+%/);
       expect(sp(hit.data.species).diet).toBe('omnivore');
       expect(hit.data.victim).not.toBe(hit.data.species);
       expect(g.state.creatures[hit.target].hurtAt).toBe(hit.time);

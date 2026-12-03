@@ -12,7 +12,7 @@ import { foeStats } from './foes.js';
 import { visibleFrom } from './fov.js';
 import { creatureCells } from './herds.js';
 import { heroStats } from './hero.js';
-import { d12, dayOf, resolveAttack, TICKS_PER_HOUR } from './rules.js';
+import { dayOf, resolveAttack, TICKS_PER_HOUR } from './rules.js';
 import { WANDER } from './wander.js';
 import { wearFor } from './wear.js';
 
@@ -21,6 +21,7 @@ export { applyFight } from './fight-apply.js';
 export const ENGAGE_RANGE = 10; // 看得到這場戰鬥的距離：掠食生物撲上來、同群有反應
 export const ESCAPE_RANGE = 20; // 生物看得到冒險者的距離；打的都離超過這麼遠算脫離，逃的超過就停下
 const PLAYER = 'player';
+export const REST_SHARE = 0.25; // 休息 1 小時回生命上限的幾成
 
 // env：{ world, data, state()（現在的狀態）, record(entry), dice(tag)（這一筆的骰子）, startAt（起點）}
 export function createFight(env) {
@@ -166,12 +167,7 @@ export function createFight(env) {
 
   function creatureAttack(f, cause) {
     const h = hero();
-    const res = resolveAttack(env.dice('bite'), {
-      attack: f.stats.attack,
-      defense: h.defense(false),
-      damage: f.stats.damage,
-      armor: h.reduction,
-    });
+    const res = resolveAttack(env.dice('bite'), { ...f.stats, ev: h.ev, av: h.av });
     const hp = Math.max(0, st().hp - res.damage);
     const species = data.species[f.species].id;
     const p = { ...st().player };
@@ -235,7 +231,7 @@ export function createFight(env) {
       return null;
     },
     // 冒險者攻擊一隻生物（花一個動作的刻數）。牠還沒在打冒險者（不在戰鬥中、在逃、在打別的生物）就先惹上牠；
-    // 牠不在戰鬥中時是伏擊：這一下對方防禦值 −2、盜賊背襲。打不到（太遠、看不到）回傳 { refused }
+    // 牠不在戰鬥中時是伏擊：這一下對方閃避減半、盜賊背襲多穿透。打不到（太遠、看不到）回傳 { refused }
     attack(id, cause) {
       const f = foe(id);
       if (!f) return { refused: 'gone' };
@@ -250,11 +246,12 @@ export function createFight(env) {
       if (!st().combat?.foes.includes(id) || aimOf(id) !== PLAYER) provoke(id, unaware, cause);
       const first = unaware;
       const res = resolveAttack(env.dice('strike'), {
-        attack: h.attack,
-        defense: f.stats.defense - (first ? 2 : 0),
-        damage: h.damage,
-        armor: Math.max(0, f.stats.armor - h.weapon.armorBreak),
-        bonus: first ? h.sneak : 0,
+        acc: h.acc,
+        pv: h.pv,
+        dice: h.dice,
+        ev: first ? Math.ceil(f.stats.ev / 2) : f.stats.ev,
+        av: f.stats.av,
+        extra: first ? h.sneak : 0,
       });
       const hp = Math.max(0, f.hp - res.damage);
       const species = data.species[f.species].id;
@@ -273,17 +270,15 @@ export function createFight(env) {
       else advance(rec.id);
       return rec;
     },
-    // 休息 1 小時：回 1D12＋意志修正 HP，每天一次；戰鬥中不行
+    // 休息 1 小時：回生命上限的 REST_SHARE（進位），每天一次；戰鬥中不行
     rest(cause) {
       const s = st();
       if (s.combat) return { refused: 'combat' };
       const day = dayOf(s.time);
       if (s.restDay === day) return { refused: 'today' };
       const h = hero();
-      const roll = d12(env.dice('rest'));
-      const heal = Math.max(0, roll + h.mods.wil);
-      const hp = Math.min(h.hpMax, s.hp + heal);
-      return env.record({ verb: 'rest', data: { roll, heal, hp, day, duration: TICKS_PER_HOUR }, cause });
+      const hp = Math.min(h.hpMax, s.hp + Math.ceil(h.hpMax * REST_SHARE));
+      return env.record({ verb: 'rest', data: { heal: hp - s.hp, hp, day, duration: TICKS_PER_HOUR }, cause });
     },
   };
 }

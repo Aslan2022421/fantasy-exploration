@@ -3,9 +3,10 @@
 // gearChoices 排出能選的東西，drawGear 畫出來，回傳點擊範圍 { filters, rows, slots }
 
 import { equip, heroStats, unequip } from '../world/hero.js';
+import { diceText } from '../world/rules.js';
 import { wearText } from '../world/wear.js';
 import { COLORS } from './colors.js';
-import { armorOf, itemText, signed, weaponOf } from './names.js';
+import { armorOf, itemText, weaponOf } from './names.js';
 import { drawButtons, drawHelp, drawList, split } from './ui-kit.js';
 
 export const GEAR_FILTERS = ['全部', '身上', '武器', '防具', '材料', '補給品'];
@@ -47,22 +48,22 @@ export function gearChoices(data, hero, bag) {
 }
 export const filteredGear = (list, filter) => (filter ? list.filter((c) => c.filter === filter) : list);
 
-// 換上或脫下之後的差別：[「攻擊 1d12+2 → +3」⋯⋯]；不能換回傳原因
+// 換上或脫下之後的差別：[「命中 28 → 30」⋯⋯]；不能換回傳原因
 export function compare(data, hero, choice) {
   const next = choice.kind === 'unequip' ? unequip(hero, choice.slot) : equip(data, hero, choice.id);
   if (next.refused === 'twohand') return { refused: '拿著雙手武器，不能用盾牌。' };
   if (next.refused) return { refused: '這件不在背包裡。' };
   const a = heroStats(data, hero);
   const b = heroStats(data, next);
-  const diff = (name, x, y, fmt = signed) => (x === y ? null : `${name} ${fmt(x)} → ${fmt(y)}`);
-  const plain = (n) => `${n}`;
+  const diff = (name, x, y) => (x === y ? null : `${name} ${x} → ${y}`);
+  const dice = (h) => diceText(h.dice);
   return {
     lines: [
-      diff('攻擊 1d12', a.attack, b.attack),
-      diff('傷害 1d12', a.damage, b.damage),
-      diff('閃避', a.dodge, b.dodge, plain),
-      diff('格擋', a.parry, b.parry, plain),
-      diff('減免', a.reduction, b.reduction, plain),
+      diff('命中', a.acc, b.acc),
+      diff('傷害', dice(a), dice(b)),
+      diff('破甲', a.pv, b.pv),
+      diff('閃避', a.ev, b.ev),
+      diff('護甲', a.av, b.av),
       a.range !== b.range ? `射程 ${a.range} → ${b.range} 格` : null,
     ].filter(Boolean),
   };

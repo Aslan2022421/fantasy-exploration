@@ -61,9 +61,9 @@ test('守恆：採到的鐵礦做成長劍還算著上限，長劍壞掉才讓�
   expect(heroStats(DATA, s.hero).weapon.name).toBe('徒手');
 });
 
-test('耐久：剩一半傷害 −1、四分之一 −2；換裝時耐久跟著那一件走', () => {
-  const h0 = heroStats(DATA, hero).damage;
-  const worn = (n) => heroStats(DATA, { ...hero, wear: { weapon: n } }).damage;
+test('耐久：剩一半破甲 −1、四分之一 −2；換裝時耐久跟著那一件走', () => {
+  const h0 = heroStats(DATA, hero).pv;
+  const worn = (n) => heroStats(DATA, { ...hero, wear: { weapon: n } }).pv;
   expect(worn(99)).toBe(h0);
   expect(worn(100)).toBe(h0 - 1);
   expect(worn(150)).toBe(h0 - 2);

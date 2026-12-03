@@ -1,12 +1,13 @@
 // 戰鬥量測：1 級的預設角色對每種生物單挑，以及對一整群（物種隻數範圍的中間值）的勝率、出手次數、剩下的生命。
 // 簡化：生物一開始就全部貼著冒險者，不算走位；冒險者每次打最弱的那一隻。
-// 照時間輪流：冒險者每個動作的刻數看身高；生物貼著打，攻擊一律 9 刻（速度只管走路，這裡用不到）；同時到時冒險者先。
+// 照時間輪流：冒險者每個動作的刻數看身高；生物貼著打，攻擊一律 9 刻；同時到時冒險者先。
+// 用的是遊戲本身的規則（rules.js 的 resolveAttack、hero.js、foes.js），改了規則或數字重跑就知道勝率怎麼變
 // 用法：node tools/sim-combat.mjs [職業，預設 warrior] [每種幾場，預設 400] [身高 0 矮小／1 中等／2 高大，預設 1]
 
 import { RNG } from 'rot-js';
 import { foeStats, regenHp } from '../src/world/foes.js';
 import { heroStats, presetHero } from '../src/world/hero.js';
-import { resolveAttack } from '../src/world/rules.js';
+import { diceText, resolveAttack } from '../src/world/rules.js';
 import { loadData } from './data.mjs';
 
 const data = loadData();
@@ -15,7 +16,7 @@ const RUNS = Number(process.argv[3] ?? 400);
 const height = Number(process.argv[4] ?? 1);
 const rng = RNG.clone().setSeed(20261117);
 
-// 體格固定「普通」（生命 18），只看規則本身
+// 體格固定「普通」，只看規則本身
 const sheet = { ...presetHero(data, { cls }, rng), physique: 1, height };
 const hero = heroStats(data, sheet);
 
@@ -32,24 +33,13 @@ function fight(stats, count, sp) {
     const soonest = live.reduce((a, b) => (b.next < a.next ? b : a));
     if (heroNext <= soonest.next) {
       const target = live.sort((a, b) => hpNow(a, heroNext) - hpNow(b, heroNext))[0];
-      const r = resolveAttack(rng, {
-        attack: hero.attack,
-        defense: stats.defense,
-        damage: hero.damage,
-        armor: stats.armor,
-      });
+      const r = resolveAttack(rng, { acc: hero.acc, pv: hero.pv, dice: hero.dice, ev: stats.ev, av: stats.av });
       target.hp = hpNow(target, heroNext) - r.damage;
       target.hurtAt = heroNext;
       heroNext += hero.ticks;
       swings++;
     } else {
-      const r = resolveAttack(rng, {
-        attack: stats.attack,
-        defense: hero.defense(false),
-        damage: stats.damage,
-        armor: hero.reduction,
-      });
-      hp -= r.damage;
+      hp -= resolveAttack(rng, { ...stats, ev: hero.ev, av: hero.av }).damage;
       soonest.next += stats.attackTicks; // 貼著打，不走路
       if (hp <= 0) return { win: false, swings };
     }
@@ -77,9 +67,9 @@ function measure(stats, count, sp) {
 }
 
 console.log(
-  `${sheet.race} ${cls}（每個動作 ${hero.ticks} 刻）：生命 ${hero.hpMax}，攻擊 +${hero.attack}，傷害 1d12+${hero.damage}，防禦 ${hero.defense(false)}，減免 ${hero.reduction}；每種 ${RUNS} 場`,
+  `${sheet.race} ${cls}（每個動作 ${hero.ticks} 刻）：生命 ${hero.hpMax}，命中 ${hero.acc}，傷害 ${diceText(hero.dice)}，破甲 ${hero.pv}，閃避 ${hero.ev}，護甲 ${hero.av}；每種 ${RUNS} 場`,
 );
-console.log('物種　　　　生命 攻擊 防禦 護甲 傷害 走｜單挑：勝率 出手 剩血｜一群幾隻：勝率 出手 剩血');
+console.log('物種　　　　生命 命中 閃避 護甲 破甲 傷害 走｜單挑：勝率 出手 剩血｜一群幾隻：勝率 出手 剩血');
 for (const sp of data.species) {
   const s = foeStats(sp);
   const n = Math.ceil((sp.count[0] + sp.count[1]) / 2);
@@ -88,6 +78,6 @@ for (const sp of data.species) {
   const name = sp.name.padEnd(5, '　');
   const col = (v, w = 4) => String(v).padStart(w);
   console.log(
-    `${name} ${col(s.hp)} ${col(s.attack)} ${col(s.defense)} ${col(s.armor)} ${col(s.damage)} ${col(s.moveTicks, 3)}｜${col(one.rate)}% ${col(one.swings)} ${col(one.left)}｜${n} 隻：${col(pack.rate, 3)}% ${col(pack.swings)} ${col(pack.left)}`,
+    `${name} ${col(s.hp)} ${col(s.acc)} ${col(s.ev)} ${col(s.av)} ${col(s.pv)} ${col(diceText(s.dice, s.bonus), 5)} ${col(s.moveTicks, 3)}｜${col(one.rate)}% ${col(one.swings)} ${col(one.left)}｜${n} 隻：${col(pack.rate, 3)}% ${col(pack.swings)} ${col(pack.left)}`,
   );
 }

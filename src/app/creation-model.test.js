@@ -68,5 +68,5 @@ test('預覽：選了種族就看得到屬性；選了職業就算得出攻擊�
   expect(m.preview().attrs.dex).toBe(14);
   pick(m, 'ok');
   pick(m, 'rogue');
-  expect(m.preview().stats.sneak).toBe(4);
+  expect(m.preview().stats.sneak).toBe(1);
 });

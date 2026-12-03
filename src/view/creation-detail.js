@@ -2,7 +2,7 @@
 // 回傳 [{ text, color }]，由 creation-view.js 排版
 
 import { ACTION_TICKS, bodyIndex, HEIGHTS, PHYSIQUES, START_HP } from '../world/hero.js';
-import { attrMod } from '../world/rules.js';
+import { attrMod, diceText } from '../world/rules.js';
 import { COLORS } from './colors.js';
 import { ATTR_NAMES, ATTR_ORDER, itemText, signed, skillName } from './names.js';
 
@@ -80,10 +80,8 @@ function previewLines(data, p, showSkills) {
   if (!p.stats) return out;
   const h = p.stats;
   out.push(
-    line(`生命 ${h.hpMax}　每個動作 ${h.ticks} 刻　攻擊 1d12${signed(h.attack)}　傷害 1d12${signed(h.damage)}`),
-    line(
-      `防禦 閃避 ${h.dodge}／格擋 ${h.parry}　減免 ${h.reduction}　${h.weapon.name}、${h.armor.name}${h.shield ? '、盾牌' : ''}`,
-    ),
+    line(`生命 ${h.hpMax}　每個動作 ${h.ticks} 刻　命中 ${h.acc}　傷害 ${diceText(h.dice)}　破甲 ${h.pv}`),
+    line(`閃避 ${h.ev}　護甲 ${h.av}　${h.weapon.name}、${h.armor.name}${h.shield ? '、盾牌' : ''}`),
   );
   const skills = showSkills ? Object.keys(p.sheet.skills).map((s) => skillName(data, s)) : [];
   if (skills.length) out.push(line(`技能：${skills.join('、')}`, COLORS.dim));

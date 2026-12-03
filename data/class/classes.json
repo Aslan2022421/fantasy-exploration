@@ -13,7 +13,7 @@
       "armors": ["scale", "chain"],
       "shield": true
     },
-    "abilities": ["武器訓練：選定的武器類別攻擊 +1。", "守護者（5 級）：使用格擋時防禦值 +2。"]
+    "abilities": ["武器訓練：選定的武器類別命中 +3。", "守護者（5 級）：拿盾牌時閃避再 +3。"]
   },
   {
     "id": "ranger",
@@ -32,9 +32,9 @@
     "hpPerLevel": 3,
     "mainAttrs": ["dex", "int"],
     "skillChoices": ["stealth", "thievery", "perception", "insight", "influence", "craft"],
-    "sneak": 4,
+    "sneak": 1,
     "kit": { "weapons": ["shortsword", "dagger"], "pick": "all", "armors": ["leather"], "shield": false },
-    "abilities": ["背襲：敵人沒察覺時，命中額外傷害 +4。", "致命背襲（20 級）：背襲額外傷害 +6。"]
+    "abilities": ["背襲：敵人沒察覺時，命中多一次穿透。", "致命背襲（20 級）：背襲再多一次穿透。"]
   },
   {
     "id": "mage",
@@ -54,6 +54,6 @@
     "mainAttrs": ["wil", "cha"],
     "skillChoices": ["religion", "medicine", "insight", "influence", "lore"],
     "kit": { "weapons": ["staff"], "pick": "one", "armors": ["cloth", "leather"], "shield": true },
-    "abilities": ["神聖施法：祈禱這一版還沒做，只能拿法杖近戰。", "神聖防護（5 級）：自己的防禦值 +2。"]
+    "abilities": ["神聖施法：祈禱這一版還沒做，只能拿法杖近戰。", "神聖防護（5 級）：自己的閃避 +3。"]
   }
 ]

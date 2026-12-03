@@ -3,7 +3,7 @@
 // - 戰鬥中每次輪到牠，重挑一次最近的目標（冒險者靠得比牠正在打的那隻近，就轉過來打冒險者）
 // - 被打的照自己的食性反應，跟被冒險者打時一樣：草食的只有被打的那隻還手、看得到的同伴逃開；掠食和混食的看得到的都還手
 // - 冒險者看不到其中一方，那一隻就停在當下（leave，照狀態擺著）
-// 判定跟冒險者一樣：1D12＋攻擊 ≥ 對方的防禦值，傷害減護甲（rules.js 的 resolveAttack）
+// 判定跟冒險者一樣：命中對閃避、破甲對護甲（rules.js 的 resolveAttack）
 
 import { chaseSteps, distanceTo, gapBetween, nearestCell } from './chase.js';
 import { visibleFrom } from './fov.js';
@@ -55,12 +55,7 @@ export function createBrawl(ctx) {
   }
 
   function hit(f, t, view, cause) {
-    const res = resolveAttack(dice('maul'), {
-      attack: f.stats.attack,
-      defense: t.stats.defense,
-      damage: f.stats.damage,
-      armor: t.stats.armor,
-    });
+    const res = resolveAttack(dice('maul'), { ...f.stats, ev: t.stats.ev, av: t.stats.av });
     const hp = Math.max(0, t.hp - res.damage);
     const rec = record({
       verb: 'attack',

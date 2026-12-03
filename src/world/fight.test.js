@@ -49,7 +49,7 @@ function fightUntilDone(game, firstId, actions = 400) {
 describe('戰鬥', () => {
   beforeAll(() => newGame(SEED), 30000);
 
-  test('對生物按 Q 就開戰，那一群一起加入；打到結束，紀錄寫出擲骰與總值', () => {
+  test('對生物按 Q 就開戰，那一群一起加入；打到結束，紀錄寫出命中率', () => {
     const g = newGame(SEED);
     const cr = nearestCreature(g);
     fightUntilDone(g, cr.id);
@@ -60,7 +60,7 @@ describe('戰鬥', () => {
     const engage = g.log.all().find((r) => r.verb === 'engage');
     expect(engage.data.foes.map((f) => f.id)).toContain(cr.id);
     const hit = g.log.all().find((r) => r.verb === 'attack');
-    expect(describeRecord(hit)).toMatch(/擲 \d+[+-]\d+＝\d+ 對防禦 \d+/);
+    expect(describeRecord(hit)).toMatch(/命中率 \d+%/);
   }, 30000);
 
   test('倒下的生物從地圖上消失；存檔再讀檔、從頭重放結果一樣', () => {

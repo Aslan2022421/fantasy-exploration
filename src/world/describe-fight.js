@@ -1,10 +1,9 @@
-// 戰鬥的紀錄寫成給玩家看的一行字：擲骰與總值都寫出來，看得出為什麼打中、為什麼沒打中
+// 戰鬥的紀錄寫成給玩家看的一行字：命中率、穿透幾次、每次的傷害都寫出來
 
 import { DATA } from '../data/load.js';
 
 const sp = (id) => DATA.species[DATA.speciesIndex.get(id)];
 const nameOf = (id) => sp(id)?.name ?? id;
-const signed = (n) => (n < 0 ? `-${-n}` : `+${n}`);
 
 const REFUSE = {
   range: '搆不到。近戰要貼著對方，遠程要看得到、在射程內。',
@@ -22,10 +21,7 @@ const REFUSE = {
   full: '生命是滿的，用不著。',
 };
 
-function rollText(d) {
-  return `擲 ${d.roll}${signed(d.total - d.roll)}＝${d.total} 對防禦 ${d.defense}`;
-}
-
+// 「命中率 72%，命中，穿透 2 次（4＋6）」：命中率與每次穿透擲出的傷害都寫出來，看得出為什麼痛、為什麼不痛
 function attackText(rec) {
   const d = rec.data;
   const player = rec.actor === 'player';
@@ -34,12 +30,14 @@ function attackText(rec) {
   // 生物打生物（混食的怪物）：被打的那隻叫 victim
   const victim = d.victim ? nameOf(d.victim) : null;
   const head = player ? `你攻擊${foe}` : victim ? `${foe}${form}${victim}` : `${foe}${form}你`;
-  if (!d.hit) return `${head}：${rollText(d)}，沒打中。`;
-  const crit = d.crit ? '致命攻擊！' : '';
+  if (!d.hit) return `${head}：命中率 ${d.chance}%，沒打中。`;
+  const crit = d.crit ? '暴擊！' : '';
   const sneak = d.sneak ? '（背襲）' : '';
   const hurt = victim ?? (player ? foe : null);
   const left = hurt ? (d.hp <= 0 ? `${hurt}倒下了。` : `${hurt}剩 ${d.hp} 生命。`) : `你剩 ${d.hp} 生命。`;
-  return `${head}：${rollText(d)}，命中。${crit}傷害 ${d.damage}${sneak}，${left}`;
+  if (!d.pens) return `${head}：命中率 ${d.chance}%，命中，${crit}但沒穿透護甲，沒有傷害。`;
+  const parts = d.rolls.length > 1 ? `（${d.rolls.join('＋')}）` : '';
+  return `${head}：命中率 ${d.chance}%，命中，${crit}穿透 ${d.pens} 次${sneak}，傷害 ${d.damage}${parts}，${left}`;
 }
 
 function engageText(d) {
@@ -81,7 +79,7 @@ export function describeFight(rec) {
     case 'down':
       return '你倒下了……醒來時回到了起點。';
     case 'rest':
-      return `休息 1 小時，回復 ${d.heal} 生命（擲 ${d.roll}${signed(d.heal - d.roll)}），現在 ${d.hp} 生命。`;
+      return `休息 1 小時，回復 ${d.heal} 生命，現在 ${d.hp} 生命。`;
     case 'refuse':
       return REFUSE[d.reason] ?? '做不到。';
     default:

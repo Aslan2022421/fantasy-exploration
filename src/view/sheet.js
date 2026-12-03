@@ -3,7 +3,7 @@
 // 戰鬥數字的小格；技能卡（全部技能，沒學的變淡）；種族與職業能力。回傳點擊範圍 { plus: [{ rect, attr }] }
 
 import { HEIGHTS, heroStats, MAX_ATTR, PHYSIQUES } from '../world/hero.js';
-import { attrMod } from '../world/rules.js';
+import { attrMod, diceText } from '../world/rules.js';
 import { wearText } from '../world/wear.js';
 import { COLORS } from './colors.js';
 import { ATTR_NAMES, ATTR_ORDER, itemText, RANKS, signed } from './names.js';
@@ -111,11 +111,11 @@ export function drawSheet(ctx, s, panels, data, state, body) {
 
   // 戰鬥數字
   const fights = [
-    ['攻擊', `1d12${signed(h.attack)}`],
-    ['傷害', `1d12${signed(h.damage)}`],
-    ['閃避', h.dodge],
-    ['格擋', h.parry],
-    ['減免', h.reduction],
+    ['命中', h.acc],
+    ['傷害', diceText(h.dice)],
+    ['破甲', h.pv],
+    ['閃避', h.ev],
+    ['護甲', h.av],
     ['射程', `${h.range} 格`],
     ['每個動作', `${h.ticks} 刻`],
   ];
@@ -124,7 +124,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
     drawTile(ctx, s, panels, tiles[i], label, v);
   });
   y += tiles[0].h + s.pad;
-  panels.text(ctx, s, '被近戰打時自動用閃避、格擋裡高的那個，被遠程打只能閃避。', b.x, y, COLORS.dim);
+  panels.text(ctx, s, '命中對閃避決定打不打得中；破甲對護甲決定穿透幾次，每穿透一次擲一次傷害。', b.x, y, COLORS.dim);
   y += L + gap;
 
   // 技能卡：全部技能，學過的亮

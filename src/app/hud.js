@@ -1,9 +1,8 @@
 // 最上面狀態列的內容（照 Caves of Qud）：冒險者是誰、時間、戰鬥數字、所在的地方，每段用「::」隔開
 
 import { COLORS } from '../view/colors.js';
-import { signed } from '../view/names.js';
 import { heroStats } from '../world/hero.js';
-import { clockOf, dayOf } from '../world/rules.js';
+import { clockOf, dayOf, diceText } from '../world/rules.js';
 
 const stat = (label, value) => [
   { text: `${label} `, color: COLORS.dim },
@@ -18,8 +17,8 @@ export function statusParts(data, state, place) {
   return [
     [{ text: `${race.icon} ${race.name}${cls.name}`, color: COLORS.head }],
     [{ text: `第 ${dayOf(state.time) + 1} 天 ${clockOf(state.time)}`, color: COLORS.text }],
-    [...stat('攻擊', signed(h.attack)), { text: ' ' }, ...stat('傷害', signed(h.damage))],
-    [...stat('閃避', h.dodge), { text: ' ' }, ...stat('格擋', h.parry), { text: ' ' }, ...stat('減免', h.reduction)],
+    [...stat('命中', h.acc), { text: ' ' }, ...stat('傷害', diceText(h.dice)), { text: ' ' }, ...stat('破甲', h.pv)],
+    [...stat('閃避', h.ev), { text: ' ' }, ...stat('護甲', h.av)],
     stat('每動作', `${h.ticks} 刻`),
     [{ text: place, color: COLORS.good }],
   ];

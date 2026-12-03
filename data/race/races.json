@@ -51,6 +51,7 @@
   {
     "id": "halfling",
     "name": "半身人",
+    "ev": 3,
     "icon": "¤",
     "villager": {
       "color": "#d0b888",

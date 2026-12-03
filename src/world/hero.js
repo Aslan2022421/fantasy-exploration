@@ -11,18 +11,26 @@ export const PHYSIQUES = ['瘦小', '普通', '結實', '魁梧'];
 export const ACTION_TICKS = [12, 9, 6];
 export const START_HP = [14, 18, 22, 26];
 export const CLASS_POINTS = 2;
-// 主手空著（武器壞掉）：規則草案沒有徒手，比匕首（−2）再弱一點（提議）
+// 主手空著（武器壞掉）：比匕首再弱一點（提議）
 export const UNARMED = {
   id: null,
   name: '徒手',
   category: 'unarmed',
-  damage: -3,
+  dice: [1, 3],
+  acc: 0,
+  pv: 0,
   type: 'blunt',
   finesse: false,
   twoHanded: false,
-  armorBreak: 0,
   traits: [],
 };
+// 戰鬥數字的基本值（v0.1.7，雛形 tools/proto-combat.mjs 量過）
+export const BASE = { acc: 20, ev: 10, pv: 4 };
+const ACC_PER_MOD = 3; // 命中：每點屬性修正 +3
+const ACC_PER_SKILL = 4; // 命中：武器戰鬥（遠程是遠程武器）每級 +4
+const EV_PER_MOD = 2; // 閃避：每點敏捷修正 +2
+const EV_PER_SKILL = 2; // 閃避：運動每級 +2
+const TRAINING_ACC = 3; // 戰士的武器訓練
 export const MAX_ATTR = 20;
 
 const get = (list, index, id) => list[index.get(id)];
@@ -175,12 +183,14 @@ export function heroStats(data, sheet) {
   const shield = sheet.gear.shield && !weapon.twoHanded ? get(data.armors, data.armorIndex, sheet.gear.shield) : null;
   const skill = (id) => (sheet.skills[id] ?? 0) + (armor.penalties[id] ?? 0);
   const ranged = weapon.range != null;
-  const fine = weapon.finesse ? Math.max(m.str, m.dex) : m.str;
-  const training = c.training && c.training === weapon.category ? 1 : 0;
-  // 磨損、破損：武器傷害、護甲減免、盾牌防禦各減 1、2（wear.js），最少 0
-  const shieldDef = Math.max(0, (shield?.defense ?? 0) - (shield ? slotPenalty(sheet, 'shield') : 0));
-  const dodge = 7 + m.dex + skill('athletics') + shieldDef;
-  const parry = 7 + fine + skill('melee') + shieldDef;
+  // 近戰用力量（靈巧武器取力量、敏捷高的），遠程用敏捷；遠程的破甲不加屬性
+  const hitMod = ranged ? m.dex : weapon.finesse ? Math.max(m.str, m.dex) : m.str;
+  const training = c.training && c.training === weapon.category ? TRAINING_ACC : 0;
+  // 磨損、破損：武器破甲、護甲 AV、盾牌的 AV 與閃避各減 1、2（wear.js），最少 0
+  const shieldWear = shield ? slotPenalty(sheet, 'shield') : 0;
+  const shieldAv = shield ? Math.max(0, shield.av - shieldWear) : 0;
+  const shieldEv = shield ? Math.max(0, shield.ev - shieldWear) : 0;
+  const race = raceOf(data, sheet.race);
   return {
     mods: m,
     weapon,
@@ -188,13 +198,14 @@ export function heroStats(data, sheet) {
     shield,
     ranged,
     range: weapon.range ?? 1,
-    attack: (ranged ? m.dex + skill('ranged') : fine + skill('melee')) + training,
-    damage: weapon.damage + (ranged ? 0 : fine) - slotPenalty(sheet, 'weapon'),
-    reduction: Math.max(0, armor.reduction - slotPenalty(sheet, 'armor')),
-    dodge,
-    parry,
-    // 被近戰打時自動用較高的；被遠程打只能閃避
-    defense: (vsRanged) => (vsRanged ? dodge : Math.max(dodge, parry)),
+    acc: BASE.acc + ACC_PER_MOD * hitMod + ACC_PER_SKILL * skill(ranged ? 'ranged' : 'melee') + weapon.acc + training,
+    ev: Math.max(
+      1,
+      BASE.ev + EV_PER_MOD * m.dex + EV_PER_SKILL * skill('athletics') + armor.ev + shieldEv + (race.ev ?? 0),
+    ),
+    av: Math.max(0, armor.av - slotPenalty(sheet, 'armor')) + shieldAv,
+    pv: Math.max(0, BASE.pv + (ranged ? 0 : Math.max(0, hitMod)) + weapon.pv - slotPenalty(sheet, 'weapon')),
+    dice: weapon.dice,
     sneak: c.sneak ?? 0,
     hpMax: START_HP[sheet.physique] + c.hpPerLevel * (sheet.level - 1),
     ticks: ACTION_TICKS[sheet.height],

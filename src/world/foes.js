@@ -1,22 +1,27 @@
-// 生物換成規則草案的怪物欄位（HP、Attack、Defense、Armor、Damage、Speed），用階段 4 的數值塊（data/blocks.js）。
-// 比例拿規則草案的森林狼對照階段 4 的狼來定：狼換出來 HP 15、Attack +3、Defense +3。
+// 生物的戰鬥數字：用階段 4 的數值塊（data/blocks.js，Dungeon World 的建怪問答）換算（v0.1.7，雛形 tools/proto-combat.mjs 量過）。
+// 生命＝數值塊生命 ×3；命中看傷害骰；閃避看體型（越大越好打中）；護甲 AV＝數值塊護甲 ×2；
+// 破甲 PV＝基本 4＋正的傷害加值＋穿刺；每穿透一次擲一次傷害骰，弱小（負的傷害加值）每次少幾點、最少 1。
 // 速度每種生物自己寫（資料的 moveTicks：走一格幾刻），只管走路；攻擊一律 ATTACK_TICKS 刻
 
 import { buildBlock } from '../data/blocks.js';
+import { diceText } from './rules.js';
 
-const ATTACK_BY_DIE = { 4: 1, 6: 2, 8: 3, 10: 4, 12: 5 };
-const DAMAGE_BY_DIE = { 4: -4, 6: -3, 8: -2, 10: -1, 12: 0 }; // 讓 1d12 的平均接近原本的骰子
-const DEFENSE_BY_SIZE = { tiny: 5, small: 4, human: 3, large: 2, huge: 1 }; // 越大越好打中
+const ACC_BY_DIE = { 4: 14, 6: 17, 8: 20, 10: 23, 12: 26 };
+const EV_BY_SIZE = { tiny: 18, small: 14, human: 10, large: 7, huge: 5 };
+const HP_PER_BLOCK = 3;
+const BASE_PV = 4;
 export const ATTACK_TICKS = 9; // 生物攻擊一次幾刻
 
 export function foeStats(sp, env = {}) {
   const b = buildBlock(sp.answers, env);
   return {
-    hp: Math.ceil(b.hp * 2.5),
-    attack: ATTACK_BY_DIE[b.die],
-    defense: 7 + DEFENSE_BY_SIZE[sp.answers.size],
-    damage: DAMAGE_BY_DIE[b.die] + b.bonus,
-    armor: b.armor,
+    hp: b.hp * HP_PER_BLOCK,
+    acc: ACC_BY_DIE[b.die],
+    ev: EV_BY_SIZE[sp.answers.size],
+    av: b.armor * 2,
+    pv: BASE_PV + Math.max(0, b.bonus) + (b.piercing ?? 0),
+    dice: [1, b.die],
+    bonus: Math.min(0, b.bonus),
     moveTicks: sp.moveTicks,
     attackTicks: ATTACK_TICKS,
   };
@@ -31,10 +36,7 @@ export function regenHp(sp, max, hp, hurtAt, time) {
   return Math.min(max, hp + Math.floor(ticks / regen.every) * regen.amount);
 }
 
-const signed = (n) => (n < 0 ? `-${-n}` : `+${n}`);
-
-// 右鍵查看用：「攻擊 +3，防禦 10，護甲 1，傷害 1d12-2，走一格 6 刻」
+// 右鍵查看用：「命中 20，閃避 7，護甲 2，破甲 4，傷害 1d8，走一格 6 刻」
 export function foeText(stats) {
-  const dmg = stats.damage ? signed(stats.damage) : '';
-  return `攻擊 ${signed(stats.attack)}，防禦 ${stats.defense}，護甲 ${stats.armor}，傷害 1d12${dmg}，走一格 ${stats.moveTicks} 刻`;
+  return `命中 ${stats.acc}，閃避 ${stats.ev}，護甲 ${stats.av}，破甲 ${stats.pv}，傷害 ${diceText(stats.dice, stats.bonus)}，走一格 ${stats.moveTicks} 刻`;
 }

@@ -3,10 +3,10 @@ import { describe, expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
 import { foeStats } from './foes.js';
 import { buildSheet, equip, heroStats, presetHero, raise, skillOptions } from './hero.js';
-import { attrMod, clockOf, dayOf, resolveAttack, TICKS_PER_DAY } from './rules.js';
+import { attrMod, clockOf, dayOf, hitChance, penetrations, resolveAttack, TICKS_PER_DAY } from './rules.js';
 
-// 照順序回傳指定點數的假骰子
-const fixed = (...rolls) => ({ getUniformInt: () => rolls.shift() });
+// 假骰子：getUniform 照順序回傳 us，getUniformInt 照順序回傳 ints
+const fixed = (us, ints) => ({ getUniform: () => us.shift(), getUniformInt: () => ints.shift() });
 
 describe('判定規則', () => {
   test('屬性修正值照規則草案的表', () => {
@@ -14,16 +14,46 @@ describe('判定規則', () => {
     for (const [v, m] of Object.entries(table)) expect(attrMod(Number(v))).toBe(m);
   });
 
-  test('攻擊：達到防禦值就命中，傷害扣護甲最低 0；自然 12 多擲一顆', () => {
-    expect(resolveAttack(fixed(6), { attack: 4, defense: 11, damage: 2, armor: 1 })).toMatchObject({ hit: false });
-    expect(resolveAttack(fixed(7, 5), { attack: 4, defense: 11, damage: 2, armor: 1 })).toMatchObject({
-      total: 11,
+  test('命中率：命中 20 對閃避 10 約一半、命中越高越準，但不會到 100%；閃避越高越難中', () => {
+    expect(hitChance(20, 10)).toBeGreaterThan(0.45);
+    expect(hitChance(20, 10)).toBeLessThan(0.6);
+    expect(hitChance(40, 10)).toBeGreaterThan(hitChance(20, 10));
+    expect(hitChance(400, 10)).toBeLessThan(0.98); // 2.5% 必失手
+    expect(hitChance(0, 40)).toBeGreaterThan(0.02); // 2.5% 必中
+    expect(hitChance(20, 20)).toBeLessThan(hitChance(20, 10));
+  });
+
+  test('攻擊：擲出必失手就沒打中；命中後照穿透次數擲傷害骰，沒穿透沒有傷害；背襲多穿透', () => {
+    const base = { acc: 20, ev: 10, pv: 4, av: 2, dice: [1, 8] };
+    expect(resolveAttack(fixed([0.01], []), base)).toMatchObject({ hit: false, damage: 0 });
+    // 必中（暴擊）：0.03；穿透骰 3 顆都是 −1（全失敗）＝0 次，暴擊 +1；傷害骰 5
+    expect(resolveAttack(fixed([0.03], [-1, -1, -1, 5]), base)).toMatchObject({
       hit: true,
-      damage: 6,
+      crit: true,
+      pens: 1,
+      damage: 5,
     });
-    expect(resolveAttack(fixed(7, 1), { attack: 4, defense: 11, damage: -2, armor: 3 }).damage).toBe(0);
-    const crit = resolveAttack(fixed(12, 3, 4), { attack: 0, defense: 10, damage: 0, armor: 0, bonus: 4 });
-    expect(crit).toMatchObject({ crit: true, dice: [3, 4], damage: 11 });
+    // 一般命中：攻方擲 15、守方擲 4、6；不暴擊；穿透骰 3、−1、−1（一顆成功）＝1 次；背襲 +1；傷害 2、7
+    const r = resolveAttack(fixed([0.5, 0.9], [15, 4, 6, 3, -1, -1, 2, 7]), { ...base, extra: 1 });
+    expect(r).toMatchObject({ hit: true, crit: false, pens: 2, rolls: [2, 7], damage: 9 });
+    // 沒穿透：命中但 3 顆都失敗
+    expect(resolveAttack(fixed([0.5, 0.9], [15, 4, 6, -1, -1, -1]), base)).toMatchObject({
+      hit: true,
+      pens: 0,
+      damage: 0,
+    });
+  });
+
+  test('穿透：3 顆全成功再來一輪、破甲少 2；破甲高很多時穿透比較多次', () => {
+    expect(penetrations(fixed([], [8, 0, 8, 0, 8, 0, -1, -1, -1]), 0, 0)).toBe(1); // 3 顆爆骰 8＋0 全成功，第二輪全失敗
+    const rng = RNG.clone().setSeed(7);
+    const avg = (pv, av) => {
+      let n = 0;
+      for (let i = 0; i < 2000; i++) n += penetrations(rng, pv, av);
+      return n / 2000;
+    };
+    expect(avg(10, 2)).toBeGreaterThan(avg(4, 2));
+    expect(avg(4, 8)).toBeLessThan(avg(4, 2));
   });
 
   test('時鐘：開局是第 1 天早上 8 點，16 小時後換天', () => {
@@ -54,10 +84,9 @@ describe('冒險者與生物的數字', () => {
     expect(sheet.skills).toEqual({ melee: 1, athletics: 1, perception: 1, influence: 1 });
     expect(sheet).toMatchObject({ height: 0, physique: 2, background: 'mercenary', points: 0, items: [] });
     const h = heroStats(DATA, sheet);
-    // 攻擊＝力量 +3＋武器戰鬥 1＋武器訓練 1；格擋＝7＋3＋1＋盾 1；閃避＝7−2＋運動 1−0＋盾 1
-    expect(h).toMatchObject({ attack: 5, damage: 3, reduction: 3, parry: 12, dodge: 7, ticks: 12, hpMax: 22 });
-    expect(h.defense(false)).toBe(12);
-    expect(h.defense(true)).toBe(7); // 遠程只能閃避
+    // 命中＝20＋力量 +3×3＋武器戰鬥 1×4＋武器訓練 3＝36；閃避＝10＋敏捷 −2×2＋運動 1×2＋鱗甲 −2＋盾 3＝9；
+    // 護甲＝鱗甲 4＋盾 1；破甲＝4＋力量 3
+    expect(h).toMatchObject({ acc: 36, ev: 9, av: 5, pv: 7, dice: [1, 8], ticks: 12, hpMax: 22 });
   });
 
   test('人類多才多選一項技能；背景給過的技能不能再選', () => {
@@ -95,22 +124,24 @@ describe('冒險者與生物的數字', () => {
 
   test('盜賊用靈巧武器取敏捷，有背襲', () => {
     const rogue = heroStats(DATA, presetHero(DATA, { cls: 'rogue', race: 'elf' }, RNG.clone().setSeed(1)));
-    // 精靈敏捷 14＋1＝15（+2）；短劍 −1
-    expect(rogue).toMatchObject({ damage: 1, sneak: 4, ranged: false });
+    // 精靈敏捷 14＋1＝15（+2）；短劍 1d6、破甲 +1：破甲＝4＋2＋1；背襲多 1 次穿透
+    expect(rogue).toMatchObject({ pv: 7, dice: [1, 6], sneak: 1, ranged: false });
   });
 
-  test('狼換成規則草案的欄位：HP 15、Attack +3、防禦值 10、Damage -2、Armor 1；走一格看自己的速度，攻擊一律 9 刻', () => {
+  test('狼：生命＝數值塊 6×3、命中看傷害骰 d8、閃避看體型、護甲＝1×2、破甲 4；走一格看自己的速度，攻擊一律 9 刻', () => {
     const wolf = DATA.species[DATA.speciesIndex.get('wolf')];
     expect(foeStats(wolf)).toEqual({
-      hp: 15,
-      attack: 3,
-      defense: 10,
-      damage: -2,
-      armor: 1,
+      hp: 18,
+      acc: 20,
+      ev: 10,
+      av: 2,
+      pv: 4,
+      dice: [1, 8],
+      bonus: 0,
       moveTicks: 6,
       attackTicks: 9,
     });
     const elephant = DATA.species[DATA.speciesIndex.get('elephant')];
-    expect(foeStats(elephant)).toMatchObject({ moveTicks: 9, attackTicks: 9 });
+    expect(foeStats(elephant)).toMatchObject({ ev: 5, moveTicks: 9, attackTicks: 9 });
   });
 });

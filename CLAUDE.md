@@ -25,6 +25,7 @@
 - 一個檔案管一件事，超過 300 行就拆。測試放在被測檔案旁邊（`x.js` 配 `x.test.js`），跨檔的測試放 `test/`。
 - 存檔只透過 `src/core/store.js` 的介面，不直接碰 `localStorage`。
 - 存檔只存種子＋紀錄，地圖讀檔時重生。改了地形生成（`src/world/landform.js`、`terrain.js`，或 `data/terrain`、`data/biome`、`data/object`）就把 `src/world/world.js` 的 `WORLD_VERSION` 加一，否則舊紀錄會套到新地圖上錯位。
+- 改了紀錄或狀態的資料形狀（某個動詞的 `data` 多了、少了或改了欄位，`game-state.js` 的狀態欄位變了）就把 `src/world/game.js` 的 `SAVE_FORMAT` 加一；否則舊存檔讀進來，套用或寫成訊息時會讀到不存在的欄位而出錯。
 - 地圖用我們自己畫的字元蓋印章（不用別人的字型）：主地圖 12×12（`assets/glyphs/*.txt`）、世界地圖 8×8（`assets/glyphs/world/*.txt`），`src/view/glyphset.js` 做成字元表；新的字照同一套規則畫在字元檔裡，介面字用 `src/view/font.js` 烘焙點陣；格子與文字都是 12 的整數倍。地圖上的「字元像素」都以字元的點（`src/view/cell.js` 的 DOTS）為單位。
 - 註解用繁體中文，寫為什麼，不寫顯而易見的事。
 - 不使用區塊鏈、挖礦、虛擬貨幣的概念與用語。

@@ -186,13 +186,12 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     // 脫下身上那一格（weapon、shield、armor）放回背包，一樣花一個動作；記成 equip（data 帶 off：脫下的那件）
     unequip: (slot, cause = null) =>
       swapGear(unequipSheet(state.hero, slot), { item: null, off: state.hero.gear[slot] }, cause),
-    // 花經驗把一項技能或屬性升 1 級（kind 是 'skill' 或 'attr'，不花時間）；經驗不夠或到上限回傳 { refused }
+    // 把可用經驗投進一項技能或屬性（可以只投一部分，滿一級就升；不花時間）；沒有可用經驗或到上限回傳 { refused }
     train(kind, id) {
-      const r = trainSheet(state.hero, kind, id);
+      const r = trainSheet(state.hero, kind, id, state.growth.total - state.growth.spent);
       if (r.refused) return r;
-      if (state.growth.total - state.growth.spent < r.cost) return { refused: 'xp' };
-      const { attrs, skills } = r.sheet;
-      return record({ verb: 'train', data: { kind, id, cost: r.cost, attrs, skills } });
+      const { attrs, skills, xpIn } = r.sheet;
+      return record({ verb: 'train', data: { kind, id, cost: r.cost, leveled: r.leveled, attrs, skills, xpIn } });
     },
     plan(to, steps) {
       return record({ verb: 'plan', target: to, data: { steps } });

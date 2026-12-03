@@ -11,7 +11,7 @@ const WINDOWS = {
   KeyH: { name: 'history', title: '紀錄與歷史', custom: true },
   KeyB: { name: 'bag', title: '裝備與背包', custom: true },
   KeyC: { name: 'sheet', title: '角色', custom: true },
-  KeyK: { name: 'skills', title: '技能與屬性（K 或 Esc 關閉）', custom: true },
+  KeyK: { name: 'skills', title: '技能（K 或 Esc 關閉）', custom: true },
   KeyM: { name: 'map', title: '世界地圖（M 或 Esc 關閉）', custom: true },
   Escape: {
     name: 'menu',

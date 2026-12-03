@@ -30,6 +30,7 @@ export function createGameWindows({
   let exported = null; // 這次打開選單後匯出的檔名
   let restartArmed = false; // 選單裡按過一次「重新建角」，再按一次才清掉存檔
   const world = game.world;
+  let sheetHits = []; // 角色頁屬性卡的「投入」
   const env = { panels, game, world, data, entries, asciiMap, camera };
 
   const windows = createWindows(panels, {
@@ -38,7 +39,14 @@ export function createGameWindows({
     ...mapWindow(env),
     ...skillWindow({ panels, game, data, actions }),
     sheet: (c, s, body) => {
-      drawSheet(c, s, panels, data, game.state, body);
+      sheetHits = drawSheet(c, s, panels, data, game.state, body).hits;
+    },
+    // 點屬性卡的「投入」：把可用經驗投進那項屬性
+    sheetClick(x, y) {
+      const hit = sheetHits.find(
+        (h) => x >= h.rect.x && y >= h.rect.y && x < h.rect.x + h.rect.w && y < h.rect.y + h.rect.h,
+      );
+      if (hit) actions().train('attr', hit.attr);
     },
     menu: () => [
       { time: null, text: `Fantasy Exploration v${version}`, color: COLORS.dim },

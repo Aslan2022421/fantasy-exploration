@@ -1,18 +1,17 @@
-// K 技能視窗的按鍵與滑鼠（windows.js 的 skills、skillsKey、skillsClick、skillsScroll）：
-// ↑↓ 選、Enter 升 1 級（花經驗，actions.train），點一下選、點兩下升級
+// K 技能視窗的按鍵與滑鼠（windows.js 的 skills、skillsKey、skillsClick、skillsOpen）：
+// ↑↓ 選、Enter 把可用經驗投進去（actions.train，可以只投一部分），點一下選、點兩下投入
 import { drawSkills } from '../view/skill-view.js';
 import { inside } from '../view/ui-kit.js';
 
-const REASONS = { xp: '經驗不夠。', max: '已經練到上限 20。', gone: '這一項不能練。' };
+const REASONS = { xp: '沒有可用經驗。', max: '已經練到上限 20。', gone: '這一項不能練。' };
 
 export function skillWindow({ panels, game, data, actions }) {
   const ui = { cursor: 0, message: null };
   let hits = { rows: [], count: 1 };
-  const rows = () => hits.count;
   const trainAt = (i) => {
-    const kind = i < 6 ? 'attr' : 'skill';
-    const id = kind === 'attr' ? ['str', 'dex', 'int', 'per', 'wil', 'cha'][i] : data.skills[i - 6]?.id;
-    const r = actions().train(kind, id);
+    const id = data.skills[i]?.id;
+    if (!id) return;
+    const r = actions().train('skill', id);
     ui.message = r.refused ? (REASONS[r.refused] ?? '做不到。') : null;
   };
   return {
@@ -23,8 +22,9 @@ export function skillWindow({ panels, game, data, actions }) {
       ui.message = null;
     },
     skillsKey(code) {
+      const n = hits.count;
       if (code === 'ArrowUp' || code === 'ArrowDown') {
-        ui.cursor = (ui.cursor + (code === 'ArrowUp' ? -1 : 1) + rows()) % rows();
+        ui.cursor = (ui.cursor + (code === 'ArrowUp' ? -1 : 1) + n) % n;
         ui.message = null;
       } else if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') trainAt(ui.cursor);
       else return false;

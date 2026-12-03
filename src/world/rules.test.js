@@ -116,12 +116,34 @@ describe('冒險者與生物的數字', () => {
     expect(equip(DATA, bow, 'shield')).toEqual({ refused: 'twohand' });
   });
 
-  test('花經驗升 1 級：屬性與技能同一個價格，k 升到 k+1 要 4×(k+1)²；到 20 就不能再升', () => {
+  test('投入經驗：屬性與技能同一個價格，k 升到 k+1 要 4×(k+1)²；可以只投一部分，滿了升級；到 20 不能再升', () => {
     const sheet = buildSheet(DATA, dwarfWarrior);
-    expect(train(sheet, 'attr', 'dex')).toMatchObject({ sheet: { attrs: { dex: 7 } }, cost: 4 * 7 ** 2 });
-    expect(train(sheet, 'skill', 'melee')).toMatchObject({ sheet: { skills: { melee: 5 } }, cost: 100 });
-    expect(train(sheet, 'skill', 'lore')).toMatchObject({ sheet: { skills: { lore: 1 } }, cost: 4 });
-    expect(train({ ...sheet, attrs: { ...sheet.attrs, str: 20 } }, 'attr', 'str')).toEqual({ refused: 'max' });
+    const plenty = 10 ** 6;
+    expect(train(sheet, 'attr', 'dex', plenty)).toMatchObject({
+      sheet: { attrs: { dex: 7 } },
+      cost: 4 * 7 ** 2,
+      leveled: true,
+    });
+    expect(train(sheet, 'skill', 'lore', plenty)).toMatchObject({
+      sheet: { skills: { lore: 1 } },
+      cost: 4,
+      leveled: true,
+    });
+    // 武器戰鬥 4 → 5 要 100：先投 40（沒滿，等級不變），再投 100 只用掉剩下的 60、升到 5 級、投入歸零
+    const part = train(sheet, 'skill', 'melee', 40);
+    expect(part).toMatchObject({
+      cost: 40,
+      leveled: false,
+      sheet: { skills: { melee: 4 }, xpIn: { 'skill:melee': 40 } },
+    });
+    const full = train(part.sheet, 'skill', 'melee', 100);
+    expect(full).toMatchObject({
+      cost: 60,
+      leveled: true,
+      sheet: { skills: { melee: 5 }, xpIn: { 'skill:melee': 0 } },
+    });
+    expect(train(sheet, 'skill', 'melee', 0)).toEqual({ refused: 'xp' });
+    expect(train({ ...sheet, attrs: { ...sheet.attrs, str: 20 } }, 'attr', 'str', plenty)).toEqual({ refused: 'max' });
   });
 
   test('盜賊用靈巧武器取敏捷，有背襲', () => {

@@ -69,7 +69,7 @@ export function apply(state, rec) {
     case 'train':
       return {
         ...state,
-        hero: { ...state.hero, attrs: rec.data.attrs, skills: rec.data.skills },
+        hero: { ...state.hero, attrs: rec.data.attrs, skills: rec.data.skills, xpIn: rec.data.xpIn },
         growth: { ...state.growth, spent: state.growth.spent + rec.data.cost },
         hp: rec.data.hp ?? state.hp,
       };

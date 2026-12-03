@@ -191,17 +191,29 @@ export function unequip(sheet, slot) {
   };
 }
 
-// 花經驗把一項技能或屬性升 1 級（kind 是 'skill' 或 'attr'）：回傳 { sheet, cost }；到上限回傳 { refused: 'max' }。
-// 經驗夠不夠由 game.js 看（成長的經驗記在狀態，不在 sheet）
-export function train(sheet, kind, id) {
+// 已經投進一項技能或屬性、還沒滿一級的經驗（sheet.xpIn 的鍵是「skill:melee」「attr:str」）
+export const investedIn = (sheet, kind, id) => sheet.xpIn?.[`${kind}:${id}`] ?? 0;
+
+// 把可用經驗投進一項技能或屬性（kind 是 'skill' 或 'attr'；可以只投一部分，使用者定）：
+// 最多投到這一級滿（價格見 growth.js 的 trainCost），滿了就升 1 級、投入歸零。
+// 回傳 { sheet, cost 這次投了多少, leveled }；到上限、沒有可用經驗回傳 { refused }
+export function train(sheet, kind, id, free) {
   const now = kind === 'attr' ? sheet.attrs[id] : (sheet.skills[id] ?? 0);
   if (now == null) return { refused: 'gone' };
   if (now >= STAT_CAP) return { refused: 'max' };
+  if (!(free > 0)) return { refused: 'xp' };
+  const key = `${kind}:${id}`;
+  const have = investedIn(sheet, kind, id);
+  const need = trainCost(now);
+  const cost = Math.min(free, need - have);
+  const leveled = have + cost >= need;
+  const xpIn = { ...(sheet.xpIn ?? {}), [key]: leveled ? 0 : have + cost };
+  const level = leveled ? now + 1 : now;
   const next =
     kind === 'attr'
-      ? { ...sheet, attrs: { ...sheet.attrs, [id]: now + 1 } }
-      : { ...sheet, skills: { ...sheet.skills, [id]: now + 1 } };
-  return { sheet: next, cost: trainCost(now) };
+      ? { ...sheet, xpIn, attrs: { ...sheet.attrs, [id]: level } }
+      : { ...sheet, xpIn, skills: { ...sheet.skills, [id]: level } };
+  return { sheet: next, cost, leveled };
 }
 
 // 從 sheet 算出戰鬥要用的數字

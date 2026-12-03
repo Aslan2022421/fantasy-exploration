@@ -4,6 +4,7 @@ import { DATA } from '../data/load.js';
 import { describeCraft } from './describe-craft.js';
 import { describeFight } from './describe-fight.js';
 import { describeNest } from './describe-nest.js';
+import { trainCost } from './growth.js';
 
 const UNITS = { mineral: '塊', wood: '段', plant: '株', animal: '份' };
 
@@ -39,7 +40,9 @@ export function describeRecord(rec) {
     case 'levelup':
       return `升到 ${d.level} 級！生命上限 +${d.hp}。`;
     case 'train':
-      return `花 ${d.cost} 經驗，${trainName(d)}升到 ${d.kind === 'attr' ? d.attrs[d.id] : d.skills[d.id]} 級。`;
+      return d.leveled
+        ? `投入 ${d.cost} 經驗，${trainName(d)}升到 ${d.kind === 'attr' ? d.attrs[d.id] : d.skills[d.id]} 級。`
+        : `投入 ${d.cost} 經驗到${trainName(d)}（${d.xpIn[`${d.kind}:${d.id}`]} / ${trainCost(d.kind === 'attr' ? d.attrs[d.id] : (d.skills[d.id] ?? 0))}）。`;
     case 'move':
       return `往${DIR_NAMES[d.dir] ?? '?'}走`;
     case 'plan':

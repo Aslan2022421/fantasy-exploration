@@ -1,10 +1,11 @@
 // K 技能視窗：上面一行經驗（可用多少、累積多少、等級與下一級）；左邊是 6 項屬性與 17 項技能，
-// 每項一行：名稱、20 格的進度格（到幾級塗滿幾格）、升下一級的價格（經驗不夠變暗）；右邊是選中那一項的說明。
+// 每項一行：名稱、技能是 20 格的進度格（到幾級塗滿幾格）、屬性是數值與修正（使用者定）、升下一級的價格（經驗不夠變暗）；右邊是選中那一項的說明。
 // 回傳點擊範圍 { rows: [{ rect, i }] }
 
 import { LEVEL_CAP, levelNeed, rankName, STAT_CAP, trainCost } from '../world/growth.js';
+import { attrMod } from '../world/rules.js';
 import { COLORS } from './colors.js';
-import { ATTR_NAMES, ATTR_ORDER } from './names.js';
+import { ATTR_NAMES, ATTR_ORDER, signed } from './names.js';
 import { drawHelp, split } from './ui-kit.js';
 
 const HELP = '↑↓ 或點一下選　Enter 或點兩下升 1 級（花經驗）　K 或 Esc 關閉';
@@ -72,12 +73,18 @@ export function drawSkills(ctx, s, panels, data, state, body, ui) {
     const cost = max ? null : trainCost(r.level);
     const afford = cost != null && cost <= free;
     panels.text(ctx, s, r.name, left.x + s.pad * 2, y, r.level ? COLORS.text : COLORS.dim);
-    // 進度格：20 格，到幾級塗滿幾格
     const cx = left.x + nameW;
-    const cy = y + Math.round((rowH - cellH) / 2);
-    for (let k = 0; k < STAT_CAP; k++) {
-      ctx.fillStyle = k < r.level ? (r.kind === 'attr' ? COLORS.head : COLORS.good) : COLORS.line;
-      ctx.fillRect(cx + k * (cellW + 3), cy, cellW, cellH);
+    if (r.kind === 'attr') {
+      // 屬性維持數值（使用者定）：「16（修正 +3）」
+      panels.text(ctx, s, `${r.level}`, cx, y, COLORS.head);
+      panels.text(ctx, s, `（修正 ${signed(attrMod(r.level))}）`, cx + panels.measure('00 ', s), y, COLORS.dim);
+    } else {
+      // 技能的進度格：20 格，到幾級塗滿幾格
+      const cy = y + Math.round((rowH - cellH) / 2);
+      for (let k = 0; k < STAT_CAP; k++) {
+        ctx.fillStyle = k < r.level ? COLORS.good : COLORS.line;
+        ctx.fillRect(cx + k * (cellW + 3), cy, cellW, cellH);
+      }
     }
     const tail = max ? '已到上限' : `升級 ${cost.toLocaleString()}`;
     const tw = panels.measure(tail, s);

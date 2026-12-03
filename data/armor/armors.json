@@ -1,16 +1,62 @@
 [
-  { "id": "no-armor", "name": "無護甲", "kind": "armor", "av": 0, "penalties": {} },
-  { "id": "cloth", "name": "布甲", "kind": "armor", "av": 1, "penalties": {} },
-  { "id": "leather", "name": "皮甲", "kind": "armor", "av": 2, "penalties": {} },
-  { "id": "scale", "name": "鱗甲", "kind": "armor", "av": 4, "ev": -2, "penalties": { "stealth": -1 } },
-  { "id": "chain", "name": "鎖子甲", "kind": "armor", "av": 5, "ev": -3, "penalties": { "stealth": -2 } },
+  {
+    "id": "no-armor",
+    "name": "無護甲",
+    "kind": "armor",
+    "av": 0,
+    "penalties": {}
+  },
+  {
+    "id": "cloth",
+    "name": "布甲",
+    "kind": "armor",
+    "av": 1,
+    "penalties": {}
+  },
+  {
+    "id": "leather",
+    "name": "皮甲",
+    "kind": "armor",
+    "av": 2,
+    "penalties": {}
+  },
+  {
+    "id": "scale",
+    "name": "鱗甲",
+    "kind": "armor",
+    "av": 4,
+    "ev": -2,
+    "penalties": {
+      "stealth": -4
+    }
+  },
+  {
+    "id": "chain",
+    "name": "鎖子甲",
+    "kind": "armor",
+    "av": 5,
+    "ev": -3,
+    "penalties": {
+      "stealth": -8
+    }
+  },
   {
     "id": "plate",
     "name": "板甲",
     "kind": "armor",
     "av": 7,
     "ev": -5,
-    "penalties": { "stealth": -2, "athletics": -1 }
+    "penalties": {
+      "stealth": -8,
+      "athletics": -4
+    }
   },
-  { "id": "shield", "name": "盾牌", "kind": "shield", "av": 1, "ev": 3, "penalties": {} }
+  {
+    "id": "shield",
+    "name": "盾牌",
+    "kind": "shield",
+    "av": 1,
+    "ev": 3,
+    "penalties": {}
+  }
 ]

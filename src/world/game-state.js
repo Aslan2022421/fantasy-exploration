@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { applyCraft } from './craft-apply.js';
 import { applyFight } from './fight.js';
 import { applyGather } from './gather.js';
+import { applyXp, emptyGrowth } from './growth.js';
 import { applyNest } from './nest-apply.js';
 import { addWear } from './wear.js';
 
@@ -22,6 +23,8 @@ export const StateSchema = z.object({
   restDay: z.number(), // 哪一天休息過
   nests: z.record(z.string(), z.object({}).passthrough()), // 動過的據點（nest-overlay.js）
   settles: z.record(z.string(), z.object({}).passthrough()), // 動過的聚落（settle-overlay.js）
+  // 成長（growth.js）：total 累積的經驗（決定等級）、spent 花掉的、firsts「第一次」的記號（採集記次數）
+  growth: z.object({ total: z.number(), spent: z.number(), firsts: Counts }),
 });
 export const emptyState = () => ({
   player: { x: 0, y: 0 },
@@ -37,6 +40,7 @@ export const emptyState = () => ({
   restDay: -1,
   nests: {},
   settles: {},
+  growth: emptyGrowth(),
 });
 
 // 一筆紀錄對狀態的影響；沒列到的動作（查看、決定路線、被擋住）不改變狀態
@@ -57,8 +61,18 @@ export function apply(state, rec) {
       if (d.wear) Object.assign(hero, { wear: d.wear, itemWear: d.itemWear });
       return { ...state, hero, time: rec.time + d.duration };
     }
-    case 'raise':
-      return { ...state, hero: { ...state.hero, attrs: rec.data.attrs, points: rec.data.points } };
+    // 成長（growth.js）：拿到經驗、升級（生命跟著加）、花經驗升技能或屬性
+    case 'xp':
+      return { ...state, growth: applyXp(state.growth, rec.data.gains) };
+    case 'levelup':
+      return { ...state, hero: { ...state.hero, level: rec.data.level }, hp: state.hp + rec.data.hp };
+    case 'train':
+      return {
+        ...state,
+        hero: { ...state.hero, attrs: rec.data.attrs, skills: rec.data.skills },
+        growth: { ...state.growth, spent: state.growth.spent + rec.data.cost },
+        hp: rec.data.hp ?? state.hp,
+      };
     default: {
       const next = applyCraft(state, rec) ?? applyFight(state, rec) ?? applyNest(state, rec) ?? state;
       // 出手、挨打磨到的裝備（wear.js）

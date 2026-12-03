@@ -1,12 +1,13 @@
-// C 角色頁（照舊版第三十七版的卡片）：最上面一張身分卡（種族、職業、等級、背景，還有沒加的屬性點時提示）；
-// 接著身體、生命、裝備三張卡；六張屬性卡（數值、修正值、用在哪些技能，有點數時卡上有「加 1」）；
-// 戰鬥數字的小格；技能卡（全部技能，沒學的變淡）；種族與職業能力。回傳點擊範圍 { plus: [{ rect, attr }] }
+// C 角色頁（照舊版第三十七版的卡片）：最上面一張身分卡（種族、職業、等級、背景，有可用經驗時提示按 K）；
+// 接著速度、生命、裝備三張卡；六張屬性卡（數值、修正值、用在哪些技能）；戰鬥數字的小格；
+// 學過的技能卡（等級與階段）；種族與職業能力。升技能、屬性在 K 技能視窗
 
-import { heroStats, MAX_ATTR, raceAbilities, raceIcon, raceName } from '../world/hero.js';
+import { rankName } from '../world/growth.js';
+import { heroStats, raceAbilities, raceIcon, raceName } from '../world/hero.js';
 import { attrMod, diceText } from '../world/rules.js';
 import { wearText } from '../world/wear.js';
 import { COLORS } from './colors.js';
-import { ATTR_NAMES, ATTR_ORDER, itemText, RANKS, signed } from './names.js';
+import { ATTR_NAMES, ATTR_ORDER, itemText, signed } from './names.js';
 import { drawHelp, drawTile } from './ui-kit.js';
 
 const GAP = 3; // 卡片間距（pad 的倍數）
@@ -40,8 +41,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   const h = heroStats(data, hero);
   const cls = data.classes[data.classIndex.get(hero.cls)];
   const bg = hero.background ? data.backgrounds[data.backgroundIndex.get(hero.background)] : null;
-  const b = drawHelp(ctx, s, panels, body, '有屬性點時點屬性卡上的「加 1」　C 或 Esc 關閉');
-  const plus = [];
+  const b = drawHelp(ctx, s, panels, body, '升技能、屬性按 K　C 或 Esc 關閉');
   const L = s.lineHeight;
   const gap = s.pad * GAP;
   let y = b.y;
@@ -57,9 +57,10 @@ export function drawSheet(ctx, s, panels, data, state, body) {
     id.y,
     COLORS.head,
   );
-  if (hero.points > 0) {
-    const t = `還有 ${hero.points} 點屬性可以加`;
-    panels.text(ctx, s, t, idRect.x + idRect.w - panels.measure(t, s) - s.pad * 3, id.y, COLORS.good);
+  const free = state.growth.total - state.growth.spent;
+  if (free > 0) {
+    const t = `可用經驗 ${free}（按 K 升級）`;
+    panels.text(ctx, s, t, idRect.x + idRect.w - panels.measure(t, s) - s.pad * 3, id.y - L * 1.2, COLORS.good);
   }
   y += idRect.h + gap;
 
@@ -99,12 +100,6 @@ export function drawSheet(ctx, s, panels, data, state, body) {
       uses = next;
     }
     panels.text(ctx, s, uses, cc.x, cc.y + L, COLORS.dim);
-    if (hero.points > 0 && v < MAX_ATTR) {
-      const t = '[ 加 1 ]';
-      const rect = { x: cc.x, y: cc.y + L * 2, w: panels.measure(t, s), h: L };
-      panels.text(ctx, s, t, rect.x, rect.y, COLORS.good);
-      plus.push({ rect, attr: k });
-    }
   });
   y += attrRects[0].h + gap;
 
@@ -142,7 +137,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
     const rank = hero.skills[sk.id];
     panels.box(ctx, r, COLORS.panel2, COLORS.line2);
     panels.text(ctx, s, sk.name, r.x + s.pad * 2, r.y + s.pad, COLORS.head);
-    panels.text(ctx, s, `${RANKS[rank]}　${signed(rank)}`, r.x + s.pad * 2, r.y + s.pad + L, COLORS.text);
+    panels.text(ctx, s, `${rank} 級　${rankName(rank)}`, r.x + s.pad * 2, r.y + s.pad + L, COLORS.text);
   });
   y += Math.max(1, Math.ceil(learned.length / per)) * (skH + s.pad * 2) + gap;
 
@@ -178,5 +173,4 @@ export function drawSheet(ctx, s, panels, data, state, body) {
       ay += s.pad * 2;
     }
   });
-  return { plus };
 }

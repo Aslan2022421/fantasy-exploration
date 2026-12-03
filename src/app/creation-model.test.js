@@ -33,7 +33,7 @@ test('一步一步選完：種族 → 職業 → 加點 → 背景 → 技能 �
   expect(sheet).toMatchObject({ race: 'dwarf', cls: 'warrior', background: 'hunter' });
   expect(sheet.attrs.str).toBe(16);
   expect(sheet.gear).toMatchObject({ weapon: 'battleaxe', armor: 'chain', shield: 'shield' });
-  expect(sheet.skills).toEqual({ survival: 1, tracking: 1, melee: 1, athletics: 1 });
+  expect(sheet.skills).toEqual({ survival: 4, tracking: 4, melee: 4, athletics: 4 }); // 建角學到的技能從 4 級開始
 });
 
 test('路徑只能點回走過的步驟；改了背景，跟它重複的技能要重選', () => {

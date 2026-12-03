@@ -221,9 +221,9 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       stop();
       return fightAct(() => game[kind](key));
     },
-    // C 頁點屬性後面的 +（用掉一點升級的屬性點，不花時間）
-    raise(attr) {
-      const r = game.raise(attr);
+    // K 技能視窗：花經驗把技能或屬性升 1 級（不花時間）
+    train(kind, id) {
+      const r = game.train(kind, id);
       if (!r.refused) persist();
       return r;
     },

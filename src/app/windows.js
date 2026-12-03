@@ -1,4 +1,4 @@
-// 大視窗（H 紀錄與歷史、B 裝備與背包、C 角色、M 地圖、Esc 選單）：同一時間只開一個，按自己的鍵或 Esc 關掉。
+// 大視窗（H 紀錄與歷史、B 裝備與背包、C 角色、K 技能、M 地圖、Esc 選單）：同一時間只開一個，按自己的鍵或 Esc 關掉。
 // 自己畫的視窗（custom）：content[name](ctx, screen, body) 畫，content[name + 'Key'](code) 接鍵、
 // content[name + 'Click'](x, y, double) 接滑鼠、content[name + 'Scroll'](幾行) 接滾輪、
 // content[name + 'Title']() 換標題、content[name + 'Open']() 在打開時呼叫。
@@ -11,6 +11,7 @@ const WINDOWS = {
   KeyH: { name: 'history', title: '紀錄與歷史', custom: true },
   KeyB: { name: 'bag', title: '裝備與背包', custom: true },
   KeyC: { name: 'sheet', title: '角色', custom: true },
+  KeyK: { name: 'skills', title: '技能與屬性（K 或 Esc 關閉）', custom: true },
   KeyM: { name: 'map', title: '世界地圖（M 或 Esc 關閉）', custom: true },
   Escape: {
     name: 'menu',
@@ -22,6 +23,7 @@ const SCROLL_KEYS = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 };
 // 共用頁籤列：照按鍵的順序
 export const WINDOW_TABS = [
   { code: 'KeyC', label: '角色 C' },
+  { code: 'KeyK', label: '技能 K' },
   { code: 'KeyB', label: '裝備 B' },
   { code: 'KeyH', label: '紀錄 H' },
   { code: 'KeyM', label: '地圖 M' },

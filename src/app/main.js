@@ -16,6 +16,7 @@ import { createTileset } from '../view/tiles.js';
 import { createWorldView } from '../view/worldview.js';
 import { logLines } from '../world/describe.js';
 import { loadGame, newGame } from '../world/game.js';
+import { LEVEL_CAP, levelNeed } from '../world/growth.js';
 import { describePlace, regionBiome, regionLabel } from '../world/place.js';
 import { clockOf } from '../world/rules.js';
 import { talkLines } from '../world/talk.js';
@@ -155,7 +156,15 @@ function render() {
   const s = game.state;
   const h = game.hero;
   // 照 Caves of Qud 的版面：介面字一行比 24 像素高一點，由下往上畫，上面那列的字才不會被下面那列的底蓋掉
-  panels.bar(ctx, screen, screen.lvBar, `等級 ${s.hero.level}　經驗：成長系統還沒做`, 0, 1, COLORS.lv);
+  // 等級長條：這一級到下一級的進度；可用經驗（還沒花的）寫在後面
+  const lvNow = levelNeed(s.hero.level);
+  const lvNext = s.hero.level < LEVEL_CAP ? levelNeed(s.hero.level + 1) : lvNow;
+  const free = s.growth.total - s.growth.spent;
+  const lvText =
+    s.hero.level < LEVEL_CAP
+      ? `等級 ${s.hero.level}　經驗 ${s.growth.total} / ${lvNext}　可用 ${free}（K 升級）`
+      : `等級 ${s.hero.level}（最高）　經驗 ${s.growth.total}　可用 ${free}（K 升級）`;
+  panels.bar(ctx, screen, screen.lvBar, lvText, s.growth.total - lvNow, Math.max(1, lvNext - lvNow), COLORS.lv);
   panels.bar(ctx, screen, screen.hpBar, `生命 ${s.hp} / ${h.hpMax}`, s.hp, h.hpMax, COLORS.hp);
   // 座標、區號、可視格數在 Esc 選單
   panels.status(ctx, screen, statusParts(DATA, s, regionBiome(world, DATA, p.x, p.y)));

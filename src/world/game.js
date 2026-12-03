@@ -15,12 +15,14 @@ import { nearAnvil, planBreak, planCraft, planRepair, planSmelt, planUse } from 
 import { createFight } from './fight.js';
 import { apply, emptyState, StateSchema } from './game-state.js';
 import { planGather, sourceAt, touches } from './gather.js';
+import { levelOf, xpFrom } from './growth.js';
 import {
   buildSheet,
+  classOf,
   equip as equipSheet,
   heroStats,
   presetHero,
-  raise as raiseSheet,
+  train as trainSheet,
   unequip as unequipSheet,
 } from './hero.js';
 import { tryMove } from './move.js';
@@ -37,7 +39,7 @@ import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js
 // 7：戰鬥改成照時間一步一步輪流（每個動作的刻數看身高、體型）；8：戰鬥加上逃的、最後看到冒險者的位置；
 // 9：建角（冒險者加上背景、背包裡的裝備、屬性點）；10：混食的怪物打其他生物（戰鬥記各自在打誰、生物受傷的時間）；
 // 11：據點（隱藏人口、擲對抗、清光與重生、寶箱）；12：聚落（隱藏人口）
-export const SAVE_FORMAT = 13;
+export const SAVE_FORMAT = 14;
 export const SIGHT_RANGE = 10; // 走到離一群生物幾格內，算第一次見到那個物種
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -69,6 +71,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
   const world = overlayWorld(baseWorld, DATA, { state: () => state, creatures: () => shown ?? state.creatures });
 
   function record(entry) {
+    const before = state;
     const rec = log.append({ time: state.time, actor: PLAYER, ...entry });
     state = apply(state, rec);
     if ((rec.id + 1) % CHECKPOINT_EVERY === 0) {
@@ -78,7 +81,20 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     if (rec.data?.wear)
       for (const slot of brokenSlots(state.hero))
         record({ verb: 'break', data: planBreak(DATA, state, slot), cause: rec.id });
+    award(rec, before);
     return rec;
+  }
+  // 這一筆帶來的經驗（growth.js）記成一筆 xp；累積到下一級的門檻就升級，生命照職業的每級生命加上去
+  function award(rec, before) {
+    if (!state.hero) return;
+    const gains = xpFrom(rec, before, world, DATA);
+    if (!gains.length) return;
+    const xp = record({ verb: 'xp', data: { gains }, cause: rec.id });
+    const level = levelOf(state.growth.total);
+    if (level > state.hero.level) {
+      const per = classOf(DATA, state.hero.cls).hpPerLevel;
+      record({ verb: 'levelup', data: { level, hp: per * (level - state.hero.level) }, cause: xp.id });
+    }
   }
   const craftDice = () => RNG.clone().setSeed(diceSeed(seed, `craft:${log.size}`));
   const paceDice = () => RNG.clone().setSeed(diceSeed(seed, `pace:${log.size}`)); // 這個動作花的刻數浮動多少
@@ -170,11 +186,13 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     // 脫下身上那一格（weapon、shield、armor）放回背包，一樣花一個動作；記成 equip（data 帶 off：脫下的那件）
     unequip: (slot, cause = null) =>
       swapGear(unequipSheet(state.hero, slot), { item: null, off: state.hero.gear[slot] }, cause),
-    // 用掉一點升級的屬性點（不花時間）
-    raise(attr) {
-      const next = raiseSheet(state.hero, attr);
-      if (next.refused) return next;
-      return record({ verb: 'raise', data: { attr, attrs: next.attrs, points: next.points } });
+    // 花經驗把一項技能或屬性升 1 級（kind 是 'skill' 或 'attr'，不花時間）；經驗不夠或到上限回傳 { refused }
+    train(kind, id) {
+      const r = trainSheet(state.hero, kind, id);
+      if (r.refused) return r;
+      if (state.growth.total - state.growth.spent < r.cost) return { refused: 'xp' };
+      const { attrs, skills } = r.sheet;
+      return record({ verb: 'train', data: { kind, id, cost: r.cost, attrs, skills } });
     },
     plan(to, steps) {
       return record({ verb: 'plan', target: to, data: { steps } });

@@ -2,6 +2,7 @@
 // 上限的帳（gather.js 的「現存數量」）：做進成品裡的材料照算；燒掉的燃料、用掉的補給品、壞掉或熔掉讓出的原料扣掉，
 // 原料在礦坑、樹、草叢又會出現。成品回推原料照「做它的第一個配方」；「任一種木頭」扣現存最多的那種
 
+import { skillTier } from './growth.js';
 import { heroStats } from './hero.js';
 import { d12 } from './rules.js';
 import { maxOf } from './wear.js';
@@ -84,7 +85,7 @@ export function planCraft(data, state, recipeId, anvil, rng) {
   if (c.refused) return c;
   const r = c.recipe;
   const m = heroStats(data, state.hero).mods;
-  const mod = (state.hero.skills.craft ?? 0) + Math.max(m.int, m.dex);
+  const mod = skillTier(state.hero.skills.craft) + Math.max(m.int, m.dex);
   const roll = d12(rng);
   const ok = r.dc <= 8 || roll + mod >= r.dc;
   const lost = !ok && roll === 1;
@@ -152,7 +153,7 @@ export function planUse(data, state, material, rng) {
   const max = heroStats(data, state.hero).hpMax;
   if (state.hp >= max) return { refused: 'full' };
   const roll = d12(rng);
-  const heal = roll + (state.hero.skills.medicine ?? 0) + (m.heal ?? 0);
+  const heal = roll + skillTier(state.hero.skills.medicine) + (m.heal ?? 0);
   return {
     material,
     roll,

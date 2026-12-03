@@ -25,11 +25,21 @@ const itemName = (id) =>
 
 const DIR_NAMES = { n: '北', ne: '東北', e: '東', se: '東南', s: '南', sw: '西南', w: '西', nw: '西北' };
 
+const trainName = (d) =>
+  d.kind === 'attr' ? ATTR_NAMES[d.id] : (DATA.skills[DATA.skillIndex.get(d.id)]?.name ?? d.id);
+
 export function describeRecord(rec) {
   const d = rec.data ?? {};
   switch (rec.verb) {
     case 'start':
       return '來到這片土地。';
+    // 成長（growth.js）：「經驗 +25（第一次看到狼）」；採集這類小額的照樣寫，讓人看得出經驗從哪來
+    case 'xp':
+      return `經驗 +${d.gains.reduce((s, x) => s + x.amount, 0)}（${d.gains.map((x) => x.reason).join('、')}）`;
+    case 'levelup':
+      return `升到 ${d.level} 級！生命上限 +${d.hp}。`;
+    case 'train':
+      return `花 ${d.cost} 經驗，${trainName(d)}升到 ${d.kind === 'attr' ? d.attrs[d.id] : d.skills[d.id]} 級。`;
     case 'move':
       return `往${DIR_NAMES[d.dir] ?? '?'}走`;
     case 'plan':
@@ -44,8 +54,6 @@ export function describeRecord(rec) {
       return `遠遠看見${speciesName(d.species)}（一群 ${d.count} 隻）。`;
     case 'equip':
       return d.item ? `換上了${itemName(d.item)}。` : `脫下了${itemName(d.off)}。`;
-    case 'raise':
-      return `${ATTR_NAMES[d.attr] ?? d.attr}加 1 點，現在 ${d.attrs?.[d.attr]}。`;
     default: {
       // 回傳 null 是不寫出來（生物移動），undefined 是不認得的動詞
       let text = describeFight(rec);

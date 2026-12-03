@@ -2,7 +2,6 @@
 
 export const ATTR_NAMES = { str: '力量', dex: '敏捷', int: '智力', per: '感知', wil: '意志', cha: '魅力' };
 export const ATTR_ORDER = ['str', 'dex', 'int', 'per', 'wil', 'cha'];
-export const RANKS = ['無訓練', '初學', '專家', '大師'];
 const TYPES = { slash: '斬', pierce: '刺', blunt: '鈍' };
 
 export const signed = (n) => (n < 0 ? `-${-n}` : `+${n}`);

@@ -4,6 +4,7 @@
 
 import { checkCraft, planRepair, planSmelt } from '../world/craft.js';
 import { amounts, itemName, madeName, materialName } from '../world/describe-craft.js';
+import { skillTier } from '../world/growth.js';
 import { heroStats } from '../world/hero.js';
 import { SLOTS, wearText } from '../world/wear.js';
 import { COLORS } from './colors.js';
@@ -42,7 +43,7 @@ function needList(data, state, r) {
 export function craftRows(data, state, anvil) {
   const out = [];
   const m = heroStats(data, state.hero).mods;
-  const mod = (state.hero.skills.craft ?? 0) + Math.max(m.int, m.dex);
+  const mod = skillTier(state.hero.skills.craft) + Math.max(m.int, m.dex);
   for (const r of data.recipes) {
     const c = checkCraft(data, state, r.id, anvil);
     const chance = r.dc <= 8 ? 100 : Math.round((Math.max(0, Math.min(12, 13 - (r.dc - mod))) / 12) * 100);

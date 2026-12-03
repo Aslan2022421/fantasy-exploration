@@ -2,7 +2,7 @@ import { RNG } from 'rot-js';
 import { describe, expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
 import { foeStats } from './foes.js';
-import { buildSheet, equip, heroStats, presetHero, raise, skillOptions } from './hero.js';
+import { buildSheet, equip, heroStats, presetHero, skillOptions, train } from './hero.js';
 import { attrMod, clockOf, dayOf, hitChance, penetrations, resolveAttack, TICKS_PER_DAY } from './rules.js';
 
 // 假骰子：getUniform 照順序回傳 us，getUniformInt 照順序回傳 ints
@@ -80,10 +80,10 @@ describe('冒險者與生物的數字', () => {
   test('建角：屬性看種族、職業的 2 點加在主要屬性；背景與職業的技能；生命與速度照種族加職業', () => {
     const sheet = buildSheet(DATA, dwarfWarrior);
     expect(sheet.attrs).toEqual({ str: 16, dex: 6, int: 10, per: 8, wil: 13, cha: 9 });
-    expect(sheet.skills).toEqual({ melee: 1, athletics: 1, perception: 1, influence: 1 });
-    expect(sheet).toMatchObject({ background: 'mercenary', points: 0, items: [] });
+    expect(sheet.skills).toEqual({ melee: 4, athletics: 4, perception: 4, influence: 4 }); // 學到的技能從 4 級開始
+    expect(sheet).toMatchObject({ background: 'mercenary', items: [] });
     const h = heroStats(DATA, sheet);
-    // 命中＝20＋力量 +3×3＋武器戰鬥 1×4＋武器訓練 3＝36；閃避＝10＋敏捷 −2×2＋運動 1×2＋鱗甲 −2＋盾 3＝9；
+    // 命中＝20＋力量 +3×3＋武器戰鬥 4×1＋武器訓練 3＝36；閃避＝10＋敏捷 −2×2＋運動 4×0.5＋鱗甲 −2＋盾 3＝9；
     // 護甲＝鱗甲 4＋盾 1；破甲＝4＋力量 3；生命＝矮人 13＋戰士 20；速度 95、移動 90
     expect(h).toMatchObject({ acc: 36, ev: 9, av: 5, pv: 7, dice: [1, 8], hpMax: 33, qn: 95, ms: 90 });
     expect(h.ticks).toBeCloseTo(900 / 95); // 一個動作
@@ -116,11 +116,12 @@ describe('冒險者與生物的數字', () => {
     expect(equip(DATA, bow, 'shield')).toEqual({ refused: 'twohand' });
   });
 
-  test('升級的屬性點：有點數才能加，最多 20', () => {
-    const sheet = { ...buildSheet(DATA, dwarfWarrior), points: 1 };
-    expect(raise(sheet, 'dex')).toMatchObject({ attrs: { dex: 7 }, points: 0 });
-    expect(raise({ ...sheet, points: 0 }, 'dex')).toEqual({ refused: 'points' });
-    expect(raise({ ...sheet, attrs: { ...sheet.attrs, str: 20 } }, 'str')).toEqual({ refused: 'max' });
+  test('花經驗升 1 級：屬性與技能同一個價格，k 升到 k+1 要 4×(k+1)²；到 20 就不能再升', () => {
+    const sheet = buildSheet(DATA, dwarfWarrior);
+    expect(train(sheet, 'attr', 'dex')).toMatchObject({ sheet: { attrs: { dex: 7 } }, cost: 4 * 7 ** 2 });
+    expect(train(sheet, 'skill', 'melee')).toMatchObject({ sheet: { skills: { melee: 5 } }, cost: 100 });
+    expect(train(sheet, 'skill', 'lore')).toMatchObject({ sheet: { skills: { lore: 1 } }, cost: 4 });
+    expect(train({ ...sheet, attrs: { ...sheet.attrs, str: 20 } }, 'attr', 'str')).toEqual({ refused: 'max' });
   });
 
   test('盜賊用靈巧武器取敏捷，有背襲', () => {

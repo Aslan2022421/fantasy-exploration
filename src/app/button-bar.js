@@ -8,6 +8,7 @@ import { qVerb } from './foot.js';
 
 const TOOLS = [
   { code: 'KeyC', label: '角色', key: 'C', win: 'sheet' },
+  { code: 'KeyK', label: '技能', key: 'K', win: 'skills' },
   { code: 'KeyB', label: '裝備', key: 'B', win: 'bag' },
   { code: 'KeyH', label: '紀錄', key: 'H', win: 'history' },
   { code: 'KeyM', label: '地圖', key: 'M', win: 'map' },

@@ -3,6 +3,7 @@
 // 屬性由種族決定（總和 60），職業的 2 點只能加在職業的兩項主要屬性（使用者定）。
 // 生命與速度不看身高體格，照種族的基礎值加職業（使用者定，v0.1.7）
 
+import { START_SKILL, STAT_CAP, trainCost } from './growth.js';
 import { actTicks, attrMod, stepTicks } from './rules.js';
 import { slotPenalty } from './wear.js';
 
@@ -23,11 +24,11 @@ export const UNARMED = {
 // 戰鬥數字的基本值（v0.1.7，雛形 tools/proto-combat.mjs 量過）
 export const BASE = { acc: 20, ev: 10, pv: 4 };
 const ACC_PER_MOD = 3; // 命中：每點屬性修正 +3
-const ACC_PER_SKILL = 4; // 命中：武器戰鬥（遠程是遠程武器）每級 +4
+const ACC_PER_SKILL = 1; // 命中：武器戰鬥（遠程是遠程武器）每級 +1（技能 0～20 級，v0.1.7）
 const EV_PER_MOD = 2; // 閃避：每點敏捷修正 +2
-const EV_PER_SKILL = 2; // 閃避：運動每級 +2
+const EV_PER_SKILL = 0.5; // 閃避：運動每級 +0.5（捨去）
 const TRAINING_ACC = 3; // 戰士的武器訓練
-export const MAX_ATTR = 20;
+export const MAX_ATTR = STAT_CAP;
 
 const get = (list, index, id) => list[index.get(id)];
 export const raceOf = (data, id) => get(data.races, data.raceIndex, id) ?? data.races[0];
@@ -93,7 +94,7 @@ export function buildSheet(data, choices) {
   const attrs = raceAttrs(data, r.id, race2);
   for (const [k, n] of Object.entries(choices.bonus ?? {})) attrs[k] = Math.min(MAX_ATTR, attrs[k] + n);
   const skills = {};
-  for (const s of [...(bg?.skills ?? []), ...(choices.skills ?? [])]) skills[s] = 1;
+  for (const s of [...(bg?.skills ?? []), ...(choices.skills ?? [])]) skills[s] = START_SKILL;
   // 起始裝備：拿在手上的是選的那把；pick all 的其他武器放背包；雙手武器配盾牌時盾牌放背包
   const weapon = choices.weapon ?? c.kit.weapons[0];
   const items = c.kit.pick === 'all' ? c.kit.weapons.filter((w) => w !== weapon) : [];
@@ -110,7 +111,6 @@ export function buildSheet(data, choices) {
     skills, // 技能 → 等級（初學 1、專家 2、大師 3）
     gear: { weapon, armor: choices.armor ?? c.kit.armors[0], shield: twoHanded ? null : shieldId },
     items, // 背包裡的裝備（id）
-    points: 0, // 還沒加的屬性點（升級時給，屬性後面出現＋）
   };
 }
 
@@ -191,11 +191,17 @@ export function unequip(sheet, slot) {
   };
 }
 
-// 加 1 點屬性（升級的點數）：沒有點數或到 20 回傳 { refused }
-export function raise(sheet, attr) {
-  if (!(sheet.points > 0)) return { refused: 'points' };
-  if (sheet.attrs[attr] >= MAX_ATTR) return { refused: 'max' };
-  return { ...sheet, attrs: { ...sheet.attrs, [attr]: sheet.attrs[attr] + 1 }, points: sheet.points - 1 };
+// 花經驗把一項技能或屬性升 1 級（kind 是 'skill' 或 'attr'）：回傳 { sheet, cost }；到上限回傳 { refused: 'max' }。
+// 經驗夠不夠由 game.js 看（成長的經驗記在狀態，不在 sheet）
+export function train(sheet, kind, id) {
+  const now = kind === 'attr' ? sheet.attrs[id] : (sheet.skills[id] ?? 0);
+  if (now == null) return { refused: 'gone' };
+  if (now >= STAT_CAP) return { refused: 'max' };
+  const next =
+    kind === 'attr'
+      ? { ...sheet, attrs: { ...sheet.attrs, [id]: now + 1 } }
+      : { ...sheet, skills: { ...sheet.skills, [id]: now + 1 } };
+  return { sheet: next, cost: trainCost(now) };
 }
 
 // 從 sheet 算出戰鬥要用的數字
@@ -226,7 +232,10 @@ export function heroStats(data, sheet) {
     ranged,
     range: weapon.range ?? 1,
     acc: BASE.acc + ACC_PER_MOD * hitMod + ACC_PER_SKILL * skill(ranged ? 'ranged' : 'melee') + weapon.acc + training,
-    ev: Math.max(1, BASE.ev + EV_PER_MOD * m.dex + EV_PER_SKILL * skill('athletics') + armor.ev + shieldEv + race.ev),
+    ev: Math.max(
+      1,
+      BASE.ev + EV_PER_MOD * m.dex + Math.floor(EV_PER_SKILL * skill('athletics')) + armor.ev + shieldEv + race.ev,
+    ),
     av: Math.max(0, armor.av - slotPenalty(sheet, 'armor')) + shieldAv,
     pv: Math.max(0, BASE.pv + (ranged ? 0 : Math.max(0, hitMod)) + weapon.pv - slotPenalty(sheet, 'weapon')),
     dice: weapon.dice,

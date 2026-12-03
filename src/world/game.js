@@ -26,6 +26,7 @@ import {
 import { tryMove } from './move.js';
 import { createNestWatch } from './nest-watch.js';
 import { overlayWorld } from './overlays.js';
+import { paced } from './rules.js';
 import { newsFor } from './rumors.js';
 import { createSettleWatch } from './settle-watch.js';
 import { brokenSlots } from './wear.js';
@@ -80,6 +81,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     return rec;
   }
   const craftDice = () => RNG.clone().setSeed(diceSeed(seed, `craft:${log.size}`));
+  const paceDice = () => RNG.clone().setSeed(diceSeed(seed, `pace:${log.size}`)); // 這個動作花的刻數浮動多少
   // 製造、修理、熔煉、用掉補給品（craft.js）：做不到回傳 { refused }，做了記一筆
   const craftAct = (verb, plan, cause) => (plan.refused ? plan : after(record({ verb, data: plan, cause })));
   const anvil = () => nearAnvil(world, DATA, state.player);
@@ -87,7 +89,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
   function swapGear(next, what, cause) {
     if (next.refused) return next;
     const { gear, items, wear, itemWear } = next;
-    const duration = heroStats(DATA, state.hero).ticks;
+    const duration = paced(heroStats(DATA, state.hero).ticks, paceDice());
     const rec = record({ verb: 'equip', data: { ...what, gear, items, wear, itemWear, duration }, cause });
     fight.afterMove(rec.id);
     return after(rec);
@@ -135,12 +137,12 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       shown = creatures;
     },
     fight,
-    // 移動一步；擋住回傳 null，不記錄。走一格花的刻數看身高，戰鬥內外一樣；戰鬥中走完生物接著動
+    // 移動一步；擋住回傳 null，不記錄。走一格花的刻數照速度與移動速度，戰鬥內外一樣；戰鬥中走完生物接著動
     move(dir, cause = null) {
       const from = state.player;
       const to = tryMove(world, from, dir);
       if (to.x === from.x && to.y === from.y) return null;
-      const duration = heroStats(DATA, state.hero).ticks;
+      const duration = paced(heroStats(DATA, state.hero).moveTicks, paceDice());
       const rec = record({ verb: 'move', data: { from, to, dir, duration }, cause });
       // 走到離一群生物 SIGHT_RANGE 格內，第一次見到這個物種就記一筆（起因是這一步，不花時間）
       for (const { herd, near } of world.herdsNear(to.x, to.y, SIGHT_RANGE)) {

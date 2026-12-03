@@ -7,7 +7,7 @@
 
 import { chaseSteps, distanceTo, gapBetween, nearestCell } from './chase.js';
 import { visibleFrom } from './fov.js';
-import { resolveAttack } from './rules.js';
+import { paced, resolveAttack } from './rules.js';
 
 export const PLAYER = 'player';
 
@@ -67,7 +67,7 @@ export function createBrawl(ctx) {
         hp,
         species: spOf(f).id,
         victim: spOf(t).id,
-        ticks: f.stats.attackTicks,
+        ticks: paced(f.stats.attackTicks, dice('pace')),
         aim: t.id,
         at: t.member,
         cells: t.cells,

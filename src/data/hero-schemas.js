@@ -5,7 +5,6 @@ import { z } from 'zod';
 const Id = z.string().regex(/^[a-z][a-z0-9-]*$/, 'id 只能用小寫英文、數字與連字號');
 export const ATTRS = ['str', 'dex', 'int', 'per', 'wil', 'cha'];
 const Attr = z.enum(ATTRS);
-const Span = z.tuple([z.number().int().min(1).max(12), z.number().int().min(1).max(12)]);
 
 export const SkillSchema = z.object({ id: Id, name: z.string().min(1), attrs: z.array(Attr).min(1) });
 
@@ -32,14 +31,15 @@ export const ArmorSchema = z.object({
   penalties: z.record(Id, z.number().int().max(0)).default({}), // 技能 → 修正（潛行 −1 等）
 });
 
-// 身高三格（矮小、中等、高大）、體格四格（瘦小、普通、結實、魁梧）：1d12 落在哪個範圍；null 是這個種族沒有
+// 種族：屬性、生命基礎值、速度與移動速度（v0.1.7 起不再擲身高體格）
 export const RaceSchema = z.object({
   id: Id,
   name: z.string().min(1),
   icon: z.string().length(1), // 介面上的代表字元
   attrs: z.record(Attr, z.number().int().min(1).max(20)), // 初始屬性，六項總和 60（使用者定）
-  height: z.tuple([Span.nullable(), Span.nullable(), Span.nullable()]),
-  physique: z.tuple([Span.nullable(), Span.nullable(), Span.nullable(), Span.nullable()]),
+  hp: z.number().int().positive(), // 生命的種族基礎值（加上職業的 1 級生命）
+  qn: z.number().int().positive(), // 速度（管所有動作，100 是一個動作 9 刻）
+  ms: z.number().int().positive(), // 移動速度（只管走路）
   extraSkill: z.boolean().default(false), // 人類的多才
   ev: z.number().int().default(0), // 閃避加成（半身人個子小）
   description: z.string().default(''),
@@ -57,7 +57,10 @@ export const ClassSchema = z.object({
   id: Id,
   name: z.string().min(1),
   icon: z.string().length(1),
+  hp: z.number().int().positive(), // 1 級的職業生命（加上種族基礎值）
   hpPerLevel: z.number().int().positive(),
+  qn: z.number().int().default(0), // 速度加減
+  ms: z.number().int().default(0), // 移動速度加減
   mainAttrs: z.array(Attr).length(2), // 建角時職業的 2 點只能加在這兩項
   skillChoices: z.array(Id).min(2),
   training: Id.optional(), // 戰士的武器訓練：類別

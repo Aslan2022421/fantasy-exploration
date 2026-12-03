@@ -18,11 +18,12 @@ describe('世界紀錄', () => {
     expect(g.log.get(0)).toMatchObject({ id: 0, verb: 'start', time: 0, cause: null });
   });
 
-  test('移動記一筆、時間往前走一格的刻數（看身高）；撞牆不記', () => {
+  test('移動記一筆、時間往前走一格的刻數（照速度與移動速度，浮動 ±10%）；撞牆不記', () => {
     const g = newGame(SEED);
     const rec = g.move('e') ?? g.move('w');
     expect(rec.verb).toBe('move');
-    expect(g.state.time).toBe(g.hero.ticks);
+    expect(g.state.time).toBe(rec.data.duration);
+    expect(Math.abs(rec.data.duration - g.hero.moveTicks)).toBeLessThanOrEqual(Math.ceil(g.hero.moveTicks * 0.1));
     expect(g.state.player).toEqual(rec.data.to);
     // 一直往北走，總會撞到東西或走到世界邊緣，之後的移動不記
     const size = g.log.size;

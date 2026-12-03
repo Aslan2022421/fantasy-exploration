@@ -1,13 +1,12 @@
-// 建角的流程（不碰畫面，可在 Node 裡測）：八個步驟，每一步一份選項清單（creation-steps.js），選完往下一步；
+// 建角的流程（不碰畫面，可在 Node 裡測）：七個步驟，每一步一份選項清單（creation-steps.js），選完往下一步；
 // 改了前面的選擇，後面不合用的才要重選（路徑列可以點回已經走過的步驟）。
-// 順序照規則草案第三章；屬性看種族、職業的 2 點加在主要屬性（使用者定）
+// 屬性看種族、職業的 2 點加在主要屬性；生命與速度照種族加職業，不擲身高體格（使用者定）
 
 import { buildSheet, CLASS_POINTS, classOf, defaultChoices, heroStats, raceOf, skillOptions } from '../world/hero.js';
 import { STEP_ROWS, stepRandom } from './creation-steps.js';
 
 export const STEPS = [
   { id: 'race', name: '種族' },
-  { id: 'body', name: '身高體格' },
   { id: 'class', name: '職業' },
   { id: 'points', name: '職業加點' },
   { id: 'background', name: '背景' },
@@ -19,7 +18,6 @@ export const STEPS = [
 export function createCreation(data, rng) {
   const c = {
     race: null,
-    rolls: null,
     cls: null,
     bonus: {},
     background: null,
@@ -39,7 +37,6 @@ export function createCreation(data, rng) {
   // 每一步選完了沒有
   const valid = {
     race: () => !!c.race,
-    body: () => !!c.rolls,
     class: () => !!c.cls,
     points: () => spent() === CLASS_POINTS,
     background: () => !!c.background,
@@ -63,7 +60,6 @@ export function createCreation(data, rng) {
   const choices = () => ({
     race: c.race,
     cls: c.cls,
-    rolls: c.rolls,
     bonus: c.bonus,
     background: c.background,
     skills: c.skills,
@@ -99,11 +95,9 @@ export function createCreation(data, rng) {
   // 選到哪就算到哪：還沒選職業時只有種族的屬性；選了職業之後，沒選的照預設補上算出攻擊、防禦
   function preview() {
     if (!c.race) return null;
-    if (!c.cls || !c.rolls) return { attrs: { ...raceOf(data, c.race).attrs }, sheet: null, stats: null };
-    const fixed = { getUniform: () => 0, getUniformInt: (a) => a };
+    if (!c.cls) return { attrs: { ...raceOf(data, c.race).attrs }, sheet: null, stats: null };
     const merged = {
-      ...defaultChoices(data, { race: c.race, cls: c.cls }, fixed),
-      rolls: c.rolls,
+      ...defaultChoices(data, { race: c.race, cls: c.cls }),
       bonus: c.bonus,
       weapon: c.weapon,
       armor: c.armor,

@@ -95,4 +95,12 @@ export function resolveAttack(rng, { acc, ev, pv, av, dice, bonus = 0, extra = 0
   return { chance, hit, crit, pens, rolls, damage: rolls.reduce((s, x) => s + x, 0) };
 }
 
+// ---- 速度（v0.1.7，照 Caves of Qud；冒險者、生物、村民同一套）----
+// 速度 QN 管所有動作、移動速度 MS 只管走路。QN 100 時一個動作 9 刻；走一格是一個動作再乘 100÷MS。
+// 每次實際花的刻數照 Qud 浮動 ±10%（paced）
+export const BASE_ACTION_TICKS = 9;
+export const actTicks = (qn) => (BASE_ACTION_TICKS * 100) / qn;
+export const stepTicks = (qn, ms) => actTicks(qn) * (100 / ms);
+export const paced = (ticks, rng) => Math.max(1, Math.round(ticks * (0.9 + rng.getUniform() * 0.2)));
+
 export const diceText = (dice, bonus = 0) => `${dice[0]}d${dice[1]}${bonus ? (bonus > 0 ? `+${bonus}` : bonus) : ''}`;

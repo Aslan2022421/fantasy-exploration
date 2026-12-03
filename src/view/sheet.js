@@ -2,7 +2,7 @@
 // 接著身體、生命、裝備三張卡；六張屬性卡（數值、修正值、用在哪些技能，有點數時卡上有「加 1」）；
 // 戰鬥數字的小格；技能卡（全部技能，沒學的變淡）；種族與職業能力。回傳點擊範圍 { plus: [{ rect, attr }] }
 
-import { HEIGHTS, heroStats, MAX_ATTR, PHYSIQUES } from '../world/hero.js';
+import { heroStats, MAX_ATTR } from '../world/hero.js';
 import { attrMod, diceText } from '../world/rules.js';
 import { wearText } from '../world/wear.js';
 import { COLORS } from './colors.js';
@@ -64,12 +64,12 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   }
   y += idRect.h + gap;
 
-  // 身體、生命、裝備
+  // 速度、生命、裝備
   const [bodyR, lifeR, gearR] = row(s, b.x, y, b.w, 3, L * 4.6);
-  let c = card(ctx, s, panels, bodyR, '身體');
-  panels.text(ctx, s, `身高 ${HEIGHTS[hero.height]}（擲 ${hero.rolls.height}）`, c.x, c.y);
-  panels.text(ctx, s, `每個動作花 ${h.ticks} 刻`, c.x, c.y + L, COLORS.dim);
-  panels.text(ctx, s, `體格 ${PHYSIQUES[hero.physique]}（擲 ${hero.rolls.physique}）`, c.x, c.y + L * 2);
+  let c = card(ctx, s, panels, bodyR, '速度');
+  panels.text(ctx, s, `速度 ${h.qn}　移動 ${h.ms}`, c.x, c.y);
+  panels.text(ctx, s, `一個動作約 ${h.ticks.toFixed(1)} 刻`, c.x, c.y + L, COLORS.dim);
+  panels.text(ctx, s, `走一格約 ${h.moveTicks.toFixed(1)} 刻`, c.x, c.y + L * 2, COLORS.dim);
   c = card(ctx, s, panels, lifeR, '生命');
   panels.text(ctx, s, `${state.hp}／${h.hpMax}`, c.x, c.y, COLORS.head);
   const ratio = state.hp / h.hpMax;
@@ -117,7 +117,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
     ['閃避', h.ev],
     ['護甲', h.av],
     ['射程', `${h.range} 格`],
-    ['每個動作', `${h.ticks} 刻`],
+    ['速度', h.qn],
   ];
   const tiles = row(s, b.x, y, b.w, fights.length, L * 2 + s.pad * 2);
   fights.forEach(([label, v], i) => {

@@ -1,15 +1,11 @@
 // 冒險者：建角的選擇（choices）組成 sheet，寫進開局紀錄（只放 id 與數字）；各種數值由這裡從 sheet 算出來。
-// 建角順序照規則草案第三章：種族 → 擲身高、體格 → 職業 → 職業的 2 點 → 背景 → 職業技能 → 裝備。
-// 屬性由種族決定（總和 60），職業的 2 點只能加在職業的兩項主要屬性（使用者定）
+// 建角順序：種族 → 職業 → 職業的 2 點 → 背景 → 職業技能 → 裝備。
+// 屬性由種族決定（總和 60），職業的 2 點只能加在職業的兩項主要屬性（使用者定）。
+// 生命與速度不看身高體格，照種族的基礎值加職業（使用者定，v0.1.7）
 
-import { attrMod, d12 } from './rules.js';
+import { actTicks, attrMod, stepTicks } from './rules.js';
 import { slotPenalty } from './wear.js';
 
-export const HEIGHTS = ['矮小', '中等', '高大'];
-export const PHYSIQUES = ['瘦小', '普通', '結實', '魁梧'];
-// 每個動作（走一格、攻擊一次、換裝備）花幾刻，看身高（使用者定）；戰鬥內外都一樣
-export const ACTION_TICKS = [12, 9, 6];
-export const START_HP = [14, 18, 22, 26];
 export const CLASS_POINTS = 2;
 // 主手空著（武器壞掉）：比匕首再弱一點（提議）
 export const UNARMED = {
@@ -37,13 +33,11 @@ const get = (list, index, id) => list[index.get(id)];
 export const raceOf = (data, id) => get(data.races, data.raceIndex, id) ?? data.races[0];
 export const classOf = (data, id) => get(data.classes, data.classIndex, id) ?? data.classes[0];
 
-// 1d12 落在種族表的哪一格
-export function bodyIndex(table, roll) {
-  const i = table.findIndex((r) => r && roll >= r[0] && roll <= r[1]);
-  return i < 0 ? table.findIndex(Boolean) : i;
+// 種族帶來的生命、速度、移動速度、閃避加成
+export function raceStats(data, sheet) {
+  const r = raceOf(data, sheet.race);
+  return { hp: r.hp, qn: r.qn, ms: r.ms, ev: r.ev ?? 0 };
 }
-
-export const rollBody = (rng) => ({ height: d12(rng), physique: d12(rng) });
 
 // 這個職業的技能步驟要選幾項、從哪些選：背景已經有的不能再選；不夠選就開放其他還沒學的技能（規則草案第四章）
 export function skillOptions(data, cls, background, race) {
@@ -57,7 +51,7 @@ export function skillOptions(data, cls, background, race) {
   return { need, options };
 }
 
-// choices：{ race, cls, rolls: { height, physique }, bonus: { 屬性: 點數 }, background, skills: [職業技能], weapon, armor, shield }
+// choices：{ race, cls, bonus: { 屬性: 點數 }, background, skills: [職業技能], weapon, armor, shield }
 export function buildSheet(data, choices) {
   const r = raceOf(data, choices.race);
   const c = classOf(data, choices.cls);
@@ -81,15 +75,12 @@ export function buildSheet(data, choices) {
     skills, // 技能 → 等級（初學 1、專家 2、大師 3）
     gear: { weapon, armor: choices.armor ?? c.kit.armors[0], shield: twoHanded ? null : shieldId },
     items, // 背包裡的裝備（id）
-    height: bodyIndex(r.height, choices.rolls.height),
-    physique: bodyIndex(r.physique, choices.rolls.physique),
-    rolls: { ...choices.rolls },
     points: 0, // 還沒加的屬性點（升級時給，屬性後面出現＋）
   };
 }
 
 // 不走建角畫面時（網址 ?class=&race=、測試）的預設選擇：主要屬性各 +1、清單前面的技能、第一組裝備、能帶盾牌就帶
-export function defaultChoices(data, { race, cls } = {}, rng) {
+export function defaultChoices(data, { race, cls } = {}) {
   const r = raceOf(data, race);
   const c = classOf(data, cls);
   const background = data.backgrounds[0]?.id ?? null;
@@ -97,7 +88,6 @@ export function defaultChoices(data, { race, cls } = {}, rng) {
   return {
     race: r.id,
     cls: c.id,
-    rolls: rollBody(rng),
     bonus: Object.fromEntries(c.mainAttrs.map((k) => [k, 1])),
     background,
     skills: options.slice(0, need),
@@ -107,7 +97,7 @@ export function defaultChoices(data, { race, cls } = {}, rng) {
   };
 }
 
-export const presetHero = (data, options, rng) => buildSheet(data, defaultChoices(data, options, rng));
+export const presetHero = (data, options) => buildSheet(data, defaultChoices(data, options));
 
 // 換上背包裡的一件裝備：回傳新的 sheet；不能換回傳 { refused }。
 // 武器換主手（雙手武器會把盾牌收進背包）；護甲換身上；盾牌換副手（拿雙手武器時不行）
@@ -190,7 +180,9 @@ export function heroStats(data, sheet) {
   const shieldWear = shield ? slotPenalty(sheet, 'shield') : 0;
   const shieldAv = shield ? Math.max(0, shield.av - shieldWear) : 0;
   const shieldEv = shield ? Math.max(0, shield.ev - shieldWear) : 0;
-  const race = raceOf(data, sheet.race);
+  const race = raceStats(data, sheet);
+  const qn = race.qn + (c.qn ?? 0);
+  const ms = race.ms + (c.ms ?? 0);
   return {
     mods: m,
     weapon,
@@ -199,15 +191,15 @@ export function heroStats(data, sheet) {
     ranged,
     range: weapon.range ?? 1,
     acc: BASE.acc + ACC_PER_MOD * hitMod + ACC_PER_SKILL * skill(ranged ? 'ranged' : 'melee') + weapon.acc + training,
-    ev: Math.max(
-      1,
-      BASE.ev + EV_PER_MOD * m.dex + EV_PER_SKILL * skill('athletics') + armor.ev + shieldEv + (race.ev ?? 0),
-    ),
+    ev: Math.max(1, BASE.ev + EV_PER_MOD * m.dex + EV_PER_SKILL * skill('athletics') + armor.ev + shieldEv + race.ev),
     av: Math.max(0, armor.av - slotPenalty(sheet, 'armor')) + shieldAv,
     pv: Math.max(0, BASE.pv + (ranged ? 0 : Math.max(0, hitMod)) + weapon.pv - slotPenalty(sheet, 'weapon')),
     dice: weapon.dice,
     sneak: c.sneak ?? 0,
-    hpMax: START_HP[sheet.physique] + c.hpPerLevel * (sheet.level - 1),
-    ticks: ACTION_TICKS[sheet.height],
+    hpMax: race.hp + c.hp + c.hpPerLevel * (sheet.level - 1),
+    qn,
+    ms,
+    ticks: actTicks(qn), // 一個動作（攻擊、換裝備）的基本刻數，實際照 rules.js 的 paced 浮動
+    moveTicks: stepTicks(qn, ms), // 走一格
   };
 }

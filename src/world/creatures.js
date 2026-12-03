@@ -5,7 +5,7 @@
 
 import { foeStats, regenHp } from './foes.js';
 import { creatureCells } from './herds.js';
-import { wanderAt } from './wander.js';
+import { WANDER, wanderAt } from './wander.js';
 
 // 從生物 id 找回牠那一群
 export function herdOf(world, id) {
@@ -35,10 +35,50 @@ export function withCreatures(world, data, getCreatures, getClock, getNests = ()
   const inSettle = (x, y) => !!world.inSettleArea?.(x, y);
   const animalAvoid = (x, y) => inSettle(x, y) || !!world.inNestArea?.(x, y);
   function wanderOpts(herd, sp) {
+    const taken = (x, y) => takenByEarlier(herd).has(idx(x, y));
     if (herd.nest && world.nestRange)
-      return { radius: world.nestRange(world.nestById(herd.nest)) + 4, avoid: inSettle };
-    if (sp.diet !== 'omnivore') return { avoid: animalAvoid };
-    return { avoid: inSettle };
+      return { radius: world.nestRange(world.nestById(herd.nest)) + 4, avoid: inSettle, taken };
+    if (sp.diet !== 'omnivore') return { avoid: animalAvoid, taken };
+    return { avoid: inSettle, taken };
+  }
+
+  // 兩群的遊蕩範圍重疊時不疊在一起：照群的編號排先後，後面的群避開前面的群現在站的格子（以及打過、照狀態擺的生物）；
+  // 每一群也都不踩別群的落腳原位（放不下時整群退回原位，原位一定要空著）。
+  // 只看遊蕩範圍碰得到的前面幾群（兩群落腳處的距離不超過兩邊的遊蕩半徑加起來）；前面那群的位置也照它自己讓過更前面的群之後算，
+  // 編號一路變小、只往碰得到的群追，所以算得完；同一刻、同一個冒險者位置只算一次
+  const SPREAD = 6; // 一群裡各隻離落腳處最遠幾格（herds.js 散在 2～5 格內，加上體型）
+  const radiusOf = (h, sp) => wanderOpts(h, sp).radius ?? (WANDER[sp.diet] ?? WANDER.herbivore).radius;
+  const earlier = new Map();
+  function takenByEarlier(herd) {
+    const { time, hero } = getClock();
+    const key = `${herd.id}|${time}|${hero.x},${hero.y}`;
+    let set = earlier.get(key);
+    if (set) return set;
+    const cs = overlay();
+    set = new Set(moved.keys());
+    const home = herd.members[0];
+    const mine = radiusOf(herd, data.species[herd.species]);
+    // 據點那群的半徑最大到據點範圍＋4；先抓一大圈，再照兩邊各自的半徑篩
+    for (const { herd: h } of world.herdsNear(home.x, home.y, mine + 64)) {
+      if (h === herd) continue;
+      const sp = data.species[h.species];
+      const far = Math.max(Math.abs(h.members[0].x - home.x), Math.abs(h.members[0].y - home.y));
+      if (far > mine + radiusOf(h, sp) + 2 * SPREAD) continue;
+      const size = herdSize(h);
+      // 別群的落腳原位
+      h.members.forEach((b, m) => {
+        if (m < size && !cs[`${h.id}#${m}`]) for (const c of creatureCells(sp, b)) set.add(idx(c.x, c.y));
+      });
+      if (!(h.id < herd.id)) continue;
+      const opts = wanderOpts(h, sp);
+      h.members.forEach((_, m) => {
+        if (cs[`${h.id}#${m}`] || m >= size) return;
+        for (const c of creatureCells(sp, wanderAt(world, sp, h, m, time, hero, opts))) set.add(idx(c.x, c.y));
+      });
+    }
+    if (earlier.size > 4000) earlier.clear();
+    earlier.set(key, set);
+    return set;
   }
   const memberOf = (id) => Number(id.split('#')[1]);
 

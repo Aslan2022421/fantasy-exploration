@@ -1,5 +1,5 @@
 // 戰鬥（規則草案第七章轉成遊戲版，見 design/PLAN.md「戰鬥」）：開戰、一步一步照時間輪流、逃開與跟丟、結束、倒下、休息。
-// 每個動作花幾刻：冒險者走一格、攻擊一次都看身高；生物走一格看自己的速度、攻擊一律 9 刻。冒險者每做完一個動作，
+// 每個動作花幾刻：冒險者與生物都照速度 QN 與移動速度 MS（rules.js），每次浮動 ±10%。冒險者每做完一個動作，
 // 時間往前走，下一個動作時間比現在早的生物就一個一個動（同時到時冒險者先），所以存檔時一定停在冒險者要動的時候。
 // 視線：看得到這場戰鬥的才有反應。草食的那一群只有被打的那隻還手，其他看得到的逃開；掠食的看得到的都上來打。
 // 打的生物看得到冒險者就往他走，看不到就往最後看到他的地方走，走到了還看不到就跟丟、離開戰鬥。
@@ -12,7 +12,7 @@ import { foeStats } from './foes.js';
 import { visibleFrom } from './fov.js';
 import { creatureCells } from './herds.js';
 import { heroStats } from './hero.js';
-import { dayOf, resolveAttack, TICKS_PER_HOUR } from './rules.js';
+import { dayOf, paced, resolveAttack, TICKS_PER_HOUR } from './rules.js';
 import { WANDER } from './wander.js';
 import { wearFor } from './wear.js';
 
@@ -152,7 +152,7 @@ export function createFight(env) {
         to,
         path: [to],
         species: sp.id,
-        ticks: f.stats.moveTicks,
+        ticks: paced(f.stats.moveTicks, env.dice('pace')),
         seenAt,
         cells: [...f.cells, ...creatureCells(sp, to)],
         ...(aim !== undefined ? { aim } : {}),
@@ -179,7 +179,7 @@ export function createFight(env) {
         ...res,
         hp,
         species,
-        ticks: f.stats.attackTicks,
+        ticks: paced(f.stats.attackTicks, env.dice('pace')),
         seenAt: p,
         aim: PLAYER,
         wear: wearFor(st().hero, { hit: res.hit }),
@@ -261,7 +261,7 @@ export function createFight(env) {
         species,
         sneak: first && h.sneak > 0 && res.hit,
         cells: f.cells,
-        duration: h.ticks,
+        duration: paced(h.ticks, env.dice('pace')),
         wear: wearFor(st().hero, { attacking: true }),
         ...nestLoss(f, hp),
       };

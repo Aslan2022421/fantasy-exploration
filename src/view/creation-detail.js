@@ -1,7 +1,6 @@
 // 建角畫面右欄的內容：游標那一行的說明，以及「選完的樣子」（屬性、生命、攻擊、防禦）。
 // 回傳 [{ text, color }]，由 creation-view.js 排版
 
-import { ACTION_TICKS, bodyIndex, HEIGHTS, PHYSIQUES, START_HP } from '../world/hero.js';
 import { attrMod, diceText } from '../world/rules.js';
 import { COLORS } from './colors.js';
 import { ATTR_NAMES, ATTR_ORDER, itemText, signed, skillName } from './names.js';
@@ -9,7 +8,6 @@ import { ATTR_NAMES, ATTR_ORDER, itemText, signed, skillName } from './names.js'
 const head = (text) => ({ text, color: COLORS.head });
 const line = (text, color = COLORS.text) => ({ text, color });
 const gap = () => ({ text: ' ' });
-const span = (r) => (r ? (r[0] === r[1] ? `${r[0]}` : `${r[0]}～${r[1]}`) : '—');
 
 function raceDetail(r) {
   return [
@@ -18,22 +16,9 @@ function raceDetail(r) {
     gap(),
     line(ATTR_ORDER.map((k) => `${ATTR_NAMES[k]} ${r.attrs[k]}（${signed(attrMod(r.attrs[k]))}）`).join('　')),
     gap(),
-    line(`身高（1d12）：${HEIGHTS.map((h, i) => `${h} ${span(r.height[i])}`).join('、')}`, COLORS.dim),
-    line(`體格（1d12）：${PHYSIQUES.map((p, i) => `${p} ${span(r.physique[i])}`).join('、')}`, COLORS.dim),
+    line(`生命基礎 ${r.hp}　速度 ${r.qn}　移動 ${r.ms}${r.ev ? `　閃避 ${signed(r.ev)}` : ''}`, COLORS.dim),
     gap(),
     ...r.abilities.map((a) => line(`種族能力｜${a}`)),
-  ];
-}
-
-function bodyDetail(r, rolls) {
-  const h = bodyIndex(r.height, rolls.height);
-  const p = bodyIndex(r.physique, rolls.physique);
-  return [
-    head('身高與體格'),
-    line(`身高：擲 ${rolls.height} → ${HEIGHTS[h]}，每個動作（走一格、攻擊一次）花 ${ACTION_TICKS[h]} 刻`),
-    line(`體格：擲 ${rolls.physique} → ${PHYSIQUES[p]}，初始生命 ${START_HP[p]}`),
-    gap(),
-    line('身高越高動作越快；體格越壯生命越多。', COLORS.dim),
   ];
 }
 
@@ -43,7 +28,7 @@ function classDetail(data, k) {
   return [
     head(`${k.icon} ${k.name}`),
     line(
-      `每級生命 +${k.hpPerLevel}　主要屬性：${k.mainAttrs.map((a) => ATTR_NAMES[a]).join('、')}（職業的 2 點加在這兩項）`,
+      `生命 +${k.hp}、每級 +${k.hpPerLevel}${k.qn ? `　速度 ${signed(k.qn)}` : ''}${k.ms ? `　移動 ${signed(k.ms)}` : ''}　主要屬性：${k.mainAttrs.map((a) => ATTR_NAMES[a]).join('、')}（職業的 2 點加在這兩項）`,
     ),
     line(`可選技能：${k.skillChoices.map((s) => skillName(data, s)).join('、')}`),
     line(`裝備：${weapons}；${armors}${k.kit.shield ? '；可帶盾牌' : ''}`),
@@ -80,7 +65,7 @@ function previewLines(data, p, showSkills) {
   if (!p.stats) return out;
   const h = p.stats;
   out.push(
-    line(`生命 ${h.hpMax}　每個動作 ${h.ticks} 刻　命中 ${h.acc}　傷害 ${diceText(h.dice)}　破甲 ${h.pv}`),
+    line(`生命 ${h.hpMax}　速度 ${h.qn}　移動 ${h.ms}　命中 ${h.acc}　傷害 ${diceText(h.dice)}　破甲 ${h.pv}`),
     line(`閃避 ${h.ev}　護甲 ${h.av}　${h.weapon.name}、${h.armor.name}${h.shield ? '、盾牌' : ''}`),
   );
   const skills = showSkills ? Object.keys(p.sheet.skills).map((s) => skillName(data, s)) : [];
@@ -94,7 +79,6 @@ export function detailLines(data, m, stepId) {
   const c = m.state;
   let main = [];
   if (stepId === 'race' && row) main = raceDetail(data.races[data.raceIndex.get(row.key)]);
-  else if (stepId === 'body') main = bodyDetail(m.race(), c.rolls);
   else if (stepId === 'class' && row) main = classDetail(data, data.classes[data.classIndex.get(row.key)]);
   else if (stepId === 'points')
     main = [

@@ -3,11 +3,11 @@
 // 一行選項：{ key, label, icon, group, on（選中）, off（不能選）, attr / skill / item, next（下一步那一行）, act(), add(), sub() }
 
 import { ATTR_NAMES } from '../view/names.js';
-import { CLASS_POINTS, classOf, rollBody } from '../world/hero.js';
+import { CLASS_POINTS, classOf } from '../world/hero.js';
 
 const pickOne = (rng, list) => list[Math.floor(rng.getUniform() * list.length)];
 
-const race = ({ data, c, rng, next }) =>
+const race = ({ data, c, next }) =>
   data.races.map((r) => ({
     key: r.id,
     icon: r.icon,
@@ -16,24 +16,11 @@ const race = ({ data, c, rng, next }) =>
     act() {
       if (c.race !== r.id) {
         c.race = r.id;
-        c.rolls = rollBody(rng);
         c.skills = []; // 人類多一項技能，換種族要重選
       }
       next();
     },
   }));
-
-// 重擲不限次數（使用者定）
-const body = ({ c, rng, next }) => [
-  { key: 'ok', label: '就這樣', act: next },
-  {
-    key: 'reroll',
-    label: '重擲',
-    act() {
-      c.rolls = rollBody(rng);
-    },
-  },
-];
 
 const cls = ({ data, c, setClass, next }) =>
   data.classes.map((k) => ({
@@ -148,16 +135,12 @@ function gear({ data, c, kit, next }) {
 
 const summary = ({ finish }) => [{ key: 'start', next: true, label: '開始冒險', act: finish }];
 
-export const STEP_ROWS = { race, body, class: cls, points, background, skills, gear, summary };
+export const STEP_ROWS = { race, class: cls, points, background, skills, gear, summary };
 
-// R：這一步隨機選（身高體格那一步是重擲）；回傳要把游標移到哪一行（null 不動）
+// R：這一步隨機選；回傳要把游標移到哪一行（null 不動）
 export function stepRandom(id, env) {
   const { data, c, rng } = env;
   if (id === 'summary') return null;
-  if (id === 'body') {
-    body(env)[1].act();
-    return null;
-  }
   if (id === 'points') {
     c.bonus = {};
     const main = classOf(data, c.cls).mainAttrs;

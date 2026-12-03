@@ -69,7 +69,6 @@ describe('冒險者與生物的數字', () => {
   const dwarfWarrior = {
     race: 'dwarf',
     cls: 'warrior',
-    rolls: { height: 5, physique: 8 }, // 矮人身高 1～9 矮小、體格 6～10 結實
     bonus: { str: 2 },
     background: 'mercenary',
     skills: ['perception', 'influence'],
@@ -78,15 +77,17 @@ describe('冒險者與生物的數字', () => {
     shield: true,
   };
 
-  test('建角：屬性看種族、職業的 2 點加在主要屬性；背景與職業的技能；身高體格照種族表', () => {
+  test('建角：屬性看種族、職業的 2 點加在主要屬性；背景與職業的技能；生命與速度照種族加職業', () => {
     const sheet = buildSheet(DATA, dwarfWarrior);
     expect(sheet.attrs).toEqual({ str: 16, dex: 6, int: 10, per: 8, wil: 13, cha: 9 });
     expect(sheet.skills).toEqual({ melee: 1, athletics: 1, perception: 1, influence: 1 });
-    expect(sheet).toMatchObject({ height: 0, physique: 2, background: 'mercenary', points: 0, items: [] });
+    expect(sheet).toMatchObject({ background: 'mercenary', points: 0, items: [] });
     const h = heroStats(DATA, sheet);
     // 命中＝20＋力量 +3×3＋武器戰鬥 1×4＋武器訓練 3＝36；閃避＝10＋敏捷 −2×2＋運動 1×2＋鱗甲 −2＋盾 3＝9；
-    // 護甲＝鱗甲 4＋盾 1；破甲＝4＋力量 3
-    expect(h).toMatchObject({ acc: 36, ev: 9, av: 5, pv: 7, dice: [1, 8], ticks: 12, hpMax: 22 });
+    // 護甲＝鱗甲 4＋盾 1；破甲＝4＋力量 3；生命＝矮人 13＋戰士 20；速度 95、移動 90
+    expect(h).toMatchObject({ acc: 36, ev: 9, av: 5, pv: 7, dice: [1, 8], hpMax: 33, qn: 95, ms: 90 });
+    expect(h.ticks).toBeCloseTo(900 / 95); // 一個動作
+    expect(h.moveTicks).toBeCloseTo((900 / 95) * (100 / 90)); // 走一格
   });
 
   test('人類多才多選一項技能；背景給過的技能不能再選', () => {
@@ -128,9 +129,9 @@ describe('冒險者與生物的數字', () => {
     expect(rogue).toMatchObject({ pv: 7, dice: [1, 6], sneak: 1, ranged: false });
   });
 
-  test('狼：生命＝數值塊 6×3、命中看傷害骰 d8、閃避看體型、護甲＝1×2、破甲 4；走一格看自己的速度，攻擊一律 9 刻', () => {
+  test('狼：生命＝數值塊 6×3、命中看傷害骰 d8、閃避看體型、護甲＝1×2、破甲 4；撲擊型掠食者速度 120、移動 150', () => {
     const wolf = DATA.species[DATA.speciesIndex.get('wolf')];
-    expect(foeStats(wolf)).toEqual({
+    expect(foeStats(wolf)).toMatchObject({
       hp: 18,
       acc: 20,
       ev: 10,
@@ -138,10 +139,13 @@ describe('冒險者與生物的數字', () => {
       pv: 4,
       dice: [1, 8],
       bonus: 0,
-      moveTicks: 6,
-      attackTicks: 9,
+      qn: 120,
+      ms: 150,
     });
+    expect(foeStats(wolf).attackTicks).toBeCloseTo(7.5); // 900÷120
+    expect(foeStats(wolf).moveTicks).toBeCloseTo(5); // 7.5×100÷150
+    // 大象：巨大的草食，速度 85、移動 100（原本走一格 9 刻）
     const elephant = DATA.species[DATA.speciesIndex.get('elephant')];
-    expect(foeStats(elephant)).toMatchObject({ ev: 5, moveTicks: 9, attackTicks: 9 });
+    expect(foeStats(elephant)).toMatchObject({ ev: 5, qn: 85, ms: 100 });
   });
 });

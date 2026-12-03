@@ -19,7 +19,7 @@ export function statusParts(data, state, place) {
     [{ text: `第 ${dayOf(state.time) + 1} 天 ${clockOf(state.time)}`, color: COLORS.text }],
     [...stat('命中', h.acc), { text: ' ' }, ...stat('傷害', diceText(h.dice)), { text: ' ' }, ...stat('破甲', h.pv)],
     [...stat('閃避', h.ev), { text: ' ' }, ...stat('護甲', h.av)],
-    stat('每動作', `${h.ticks} 刻`),
+    [...stat('速度', h.qn), { text: ' ' }, ...stat('移動', h.ms)],
     [{ text: place, color: COLORS.good }],
   ];
 }

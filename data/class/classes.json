@@ -3,7 +3,8 @@
     "id": "warrior",
     "name": "戰士",
     "icon": "♠",
-    "hpPerLevel": 5,
+    "hp": 20,
+    "hpPerLevel": 8,
     "mainAttrs": ["str", "dex"],
     "skillChoices": ["melee", "athletics", "perception", "animal-handling", "influence"],
     "training": "blade",
@@ -19,41 +20,68 @@
     "id": "ranger",
     "name": "遊俠",
     "icon": "»",
-    "hpPerLevel": 4,
+    "hp": 16,
+    "hpPerLevel": 6,
+    "ms": 10,
     "mainAttrs": ["dex", "per"],
     "skillChoices": ["ranged", "survival", "tracking", "navigation", "perception", "animal-handling"],
-    "kit": { "weapons": ["longbow", "shortsword"], "pick": "all", "armors": ["leather"], "shield": false },
+    "kit": {
+      "weapons": ["longbow", "shortsword"],
+      "pick": "all",
+      "armors": ["leather"],
+      "shield": false
+    },
     "abilities": ["荒野行者：擔任尋路者時，隊伍的導航檢定 +1。"]
   },
   {
     "id": "rogue",
     "name": "盜賊",
     "icon": "†",
-    "hpPerLevel": 3,
+    "hp": 14,
+    "hpPerLevel": 5,
+    "qn": 5,
+    "ms": 10,
     "mainAttrs": ["dex", "int"],
     "skillChoices": ["stealth", "thievery", "perception", "insight", "influence", "craft"],
     "sneak": 1,
-    "kit": { "weapons": ["shortsword", "dagger"], "pick": "all", "armors": ["leather"], "shield": false },
+    "kit": {
+      "weapons": ["shortsword", "dagger"],
+      "pick": "all",
+      "armors": ["leather"],
+      "shield": false
+    },
     "abilities": ["背襲：敵人沒察覺時，命中多一次穿透。", "致命背襲（20 級）：背襲再多一次穿透。"]
   },
   {
     "id": "mage",
     "name": "法師",
     "icon": "☼",
-    "hpPerLevel": 2,
+    "hp": 10,
+    "hpPerLevel": 4,
     "mainAttrs": ["int", "per"],
     "skillChoices": ["arcana", "lore", "craft", "perception", "medicine"],
-    "kit": { "weapons": ["staff"], "pick": "one", "armors": ["cloth"], "shield": false },
+    "kit": {
+      "weapons": ["staff"],
+      "pick": "one",
+      "armors": ["cloth"],
+      "shield": false
+    },
     "abilities": ["奧術施法：法術這一版還沒做，只能拿法杖近戰。"]
   },
   {
     "id": "priest",
     "name": "牧師",
     "icon": "♥",
-    "hpPerLevel": 3,
+    "hp": 15,
+    "hpPerLevel": 6,
     "mainAttrs": ["wil", "cha"],
     "skillChoices": ["religion", "medicine", "insight", "influence", "lore"],
-    "kit": { "weapons": ["staff"], "pick": "one", "armors": ["cloth", "leather"], "shield": true },
+    "kit": {
+      "weapons": ["staff"],
+      "pick": "one",
+      "armors": ["cloth", "leather"],
+      "shield": true
+    },
     "abilities": ["神聖施法：祈禱這一版還沒做，只能拿法杖近戰。", "神聖防護（5 級）：自己的閃避 +3。"]
   }
 ]

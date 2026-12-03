@@ -24,7 +24,7 @@ function raceDetail(r) {
 
 function mixedDetail() {
   return [
-    head('½ 混血'),
+    head('混血'),
     line('下一步挑兩個種族。屬性、生命、速度、移動速度都取兩邊的平均；種族能力兩邊各取第一項。'),
     line('有一邊是人類也算多才，多選一項技能。', COLORS.dim),
   ];

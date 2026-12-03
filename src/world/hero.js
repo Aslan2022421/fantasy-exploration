@@ -57,6 +57,12 @@ export function raceName(data, sheet) {
   return sheet.race2 ? `${r.name}與${raceOf(data, sheet.race2).name}的混血` : r.name;
 }
 
+// 代表字元：混血是兩個種族的字並排（「◇Ω」）
+export function raceIcon(data, sheet) {
+  const r = raceOf(data, sheet.race);
+  return sheet.race2 ? `${r.icon}${raceOf(data, sheet.race2).icon}` : r.icon;
+}
+
 // 混血的種族能力：兩邊各取第一項
 export function raceAbilities(data, sheet) {
   const r = raceOf(data, sheet.race);

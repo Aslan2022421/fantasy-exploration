@@ -1,6 +1,6 @@
 // 地圖上的滑鼠：
 // - 懸停：在那格旁邊顯示一個小提示框，寫那裡是什麼
-// - 右鍵：查看那一格兼選定成目標，完整的查看結果浮在那格旁邊（訊息欄只記一行），地圖上畫出走過去的路線；
+// - 右鍵：查看那一格兼選定成目標，那格旁邊浮一個小框（是什麼、幾步），完整的查看結果寫在訊息欄，地圖上畫出走過去的路線；
 //   再按同一格或 Esc 收起
 // - 左鍵：走過去。不管有沒有畫出路線、查看有沒有開著，都直接走
 // 這裡只接事件、換算成地圖格，要做什麼由 main.js 給的 handlers 決定
@@ -27,8 +27,8 @@ export function tooltipText(description) {
   return description.split('。')[0];
 }
 
-// 地圖上的標籤：路線終點的「幾步／走不到」、懸停那格旁邊的提示框（tip：{ cell, text } 或 null），
-// 以及右鍵查看的浮框（look：{ cell, text } 或 null，完整的查看結果一句一行，步數併在最後一行）
+// 地圖上的標籤：路線終點的「幾步／走不到」、懸停那格旁邊的一行提示（tip：{ cell, text, place } 或 null），
+// 以及右鍵查看的小框（look：{ cell, text } 或 null，只寫是什麼與幾步，不擋地圖；完整說明在訊息欄）
 export function drawMapLabels({ ctx, screen, panels, worldView, cam, route, target, tip, look }) {
   const place = (c) => {
     const at = worldView.screenOf(cam, c.x, c.y);
@@ -38,15 +38,12 @@ export function drawMapLabels({ ctx, screen, panels, worldView, cam, route, targ
   // 已經貼著目標（撞上去選定的物件）：不標步數，懸停照常出提示框
   const steps = route && target && !(route.reachable && route.steps.length === 0);
   if (look) {
-    const lines = look.text
-      .split('。')
-      .filter(Boolean)
-      .map((text, i) => ({ text, color: i === 0 ? COLORS.head : COLORS.text }));
+    const lines = [{ text: tooltipText(look.text), color: COLORS.head }];
     if (steps && at(target, look.cell)) {
       lines.push({ text: route.reachable ? `${route.steps.length} 步（空白鍵出發）` : '走不到', color: COLORS.path });
     }
     const { px, py } = place(look.cell);
-    panels.floatBox(ctx, screen, px, py, lines, Math.floor(screen.map.w / 3));
+    panels.floatBox(ctx, screen, px, py, lines, Math.floor(screen.map.w / 4));
   }
   // 沒有浮框時，步數照舊標在終點旁；懸停的正是終點就合成一個框
   const merged = !look && steps && tip && at(tip.cell, target);
@@ -58,16 +55,12 @@ export function drawMapLabels({ ctx, screen, panels, worldView, cam, route, targ
   }
   if (tip && !merged && !(look && at(tip.cell, look.cell))) {
     const { px, py } = place(tip.cell);
-    panels.floatBox(ctx, screen, px, py, hoverLines(tip.text, tip.place), Math.floor(screen.map.w / 3));
+    panels.routeLabel(ctx, screen, px, py, hoverText(tip.text, tip.place), COLORS.text);
   }
 }
 
-// 懸停框（照舊版的地圖提示）：是什麼；在聚落或據點裡多一行它的現況（人口、經濟、壯大與否）；最後一行生態與高度。
-// place：那一格是不是在聚落或據點裡
-export function hoverLines(text, place) {
+// 懸停提示只有一行：是什麼；在聚落或據點裡接上它的現況（人口、經濟、壯大與否）。place：那一格是不是在聚落或據點裡
+export function hoverText(text, place) {
   const s = text.split('。').filter(Boolean);
-  const lines = [{ text: s[0], color: COLORS.head }];
-  if (place && s.length > 2) lines.push({ text: s[1] });
-  if (s.length > 1) lines.push({ text: s.at(-1), color: COLORS.dim });
-  return lines;
+  return place && s.length > 2 ? `${s[0]}｜${s[1]}` : s[0];
 }

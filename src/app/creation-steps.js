@@ -10,7 +10,7 @@ const pickOne = (rng, list) => list[Math.floor(rng.getUniform() * list.length)];
 // 種族清單最後一行是混血：選了之後下一步挑兩個種族
 export const MIXED = 'mixed';
 const race = ({ data, c, next }) =>
-  [...data.races, { id: MIXED, icon: '½', name: '混血' }].map((r) => ({
+  [...data.races, { id: MIXED, icon: '', name: '混血（兩個種族）' }].map((r) => ({
     key: r.id,
     icon: r.icon,
     label: r.name,

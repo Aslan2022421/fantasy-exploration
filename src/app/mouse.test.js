@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { drawMapLabels, hoverLines, tooltipText } from './mouse.js';
+import { drawMapLabels, hoverText, tooltipText } from './mouse.js';
 
 const recorder = (calls) => ({
   routeLabel: (_ctx, _s, px, py, text) => calls.push({ px, py, text }),
@@ -12,7 +12,7 @@ test('懸停提示只取查看結果的第一句', () => {
   expect(tooltipText('你自己')).toBe('你自己');
 });
 
-test('地圖標籤：有路線時標步數，有懸停時在那格旁邊出提示框', () => {
+test('地圖標籤：有路線時標步數，有懸停時在那格旁邊出一行提示', () => {
   const calls = [];
   drawMapLabels({
     ctx: null,
@@ -26,7 +26,7 @@ test('地圖標籤：有路線時標步數，有懸停時在那格旁邊出提�
   });
   expect(calls).toEqual([
     { px: 48, py: 48, text: '3 步' },
-    { px: 120, py: 144, text: '細草，泥土，平原／溫帶森林' },
+    { px: 120, py: 144, text: '細草，泥土，平原' },
   ]);
 });
 
@@ -45,18 +45,14 @@ test('懸停的正是路線終點：合成一個框', () => {
   expect(calls.map((c) => c.text)).toEqual(['18 步｜雪，山地']);
 });
 
-test('懸停框：是什麼、聚落或據點的現況、生態與高度', () => {
-  const texts = (lines) => lines.map((l) => l.text);
-  expect(texts(hoverLines('細草，泥土，平原。溫帶森林，高度 3', false))).toEqual([
-    '細草，泥土，平原',
-    '溫帶森林，高度 3',
-  ]);
+test('懸停提示一行：是什麼；在聚落或據點裡接上現況', () => {
+  expect(hoverText('細草，泥土，平原。溫帶森林，高度 3', false)).toBe('細草，泥土，平原');
   const village = '松鴉村。村莊，人口穩定，經濟貧窮。泥土，平原。草原，高度 2';
-  expect(texts(hoverLines(village, true))).toEqual(['松鴉村', '村莊，人口穩定，經濟貧窮', '草原，高度 2']);
-  expect(texts(hoverLines('你自己', false))).toEqual(['你自己']);
+  expect(hoverText(village, true)).toBe('松鴉村｜村莊，人口穩定，經濟貧窮');
+  expect(hoverText('你自己', false)).toBe('你自己');
 });
 
-test('右鍵查看：完整結果一句一行浮在那格旁邊，步數併在最後一行，不另外標', () => {
+test('右鍵查看：那格旁邊的小框只寫是什麼與幾步（完整說明在訊息欄），不另外標步數', () => {
   const calls = [];
   drawMapLabels({
     ctx: null,
@@ -69,5 +65,5 @@ test('右鍵查看：完整結果一句一行浮在那格旁邊，步數併在�
     tip: null,
     look: { cell: { x: 2, y: 1 }, text: '狼（一群 4 隻）。攻擊 +3。草原，高度 2' },
   });
-  expect(calls.map((c) => c.text)).toEqual(['狼（一群 4 隻）／攻擊 +3／草原，高度 2／2 步（空白鍵出發）']);
+  expect(calls.map((c) => c.text)).toEqual(['狼（一群 4 隻）／2 步（空白鍵出發）']);
 });

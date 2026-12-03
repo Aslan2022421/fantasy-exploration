@@ -2,7 +2,7 @@
 // 接著身體、生命、裝備三張卡；六張屬性卡（數值、修正值、用在哪些技能，有點數時卡上有「加 1」）；
 // 戰鬥數字的小格；技能卡（全部技能，沒學的變淡）；種族與職業能力。回傳點擊範圍 { plus: [{ rect, attr }] }
 
-import { heroStats, MAX_ATTR, raceAbilities, raceName } from '../world/hero.js';
+import { heroStats, MAX_ATTR, raceAbilities, raceIcon, raceName } from '../world/hero.js';
 import { attrMod, diceText } from '../world/rules.js';
 import { wearText } from '../world/wear.js';
 import { COLORS } from './colors.js';
@@ -38,7 +38,6 @@ const row = (s, x, y, w, n, h) => {
 export function drawSheet(ctx, s, panels, data, state, body) {
   const hero = state.hero;
   const h = heroStats(data, hero);
-  const race = data.races[data.raceIndex.get(hero.race)];
   const cls = data.classes[data.classIndex.get(hero.cls)];
   const bg = hero.background ? data.backgrounds[data.backgroundIndex.get(hero.background)] : null;
   const b = drawHelp(ctx, s, panels, body, '有屬性點時點屬性卡上的「加 1」　C 或 Esc 關閉');
@@ -53,7 +52,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   panels.text(
     ctx,
     s,
-    `${hero.race2 ? '½' : race.icon} ${raceName(data, hero)}　${cls.icon} ${cls.name}　${hero.level} 級${bg ? `　背景：${bg.name}（${bg.feature}）` : ''}`,
+    `${raceIcon(data, hero)} ${raceName(data, hero)}　${cls.icon} ${cls.name}　${hero.level} 級${bg ? `　背景：${bg.name}（${bg.feature}）` : ''}`,
     id.x,
     id.y,
     COLORS.head,
@@ -65,7 +64,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   y += idRect.h + gap;
 
   // 速度、生命、裝備
-  const [bodyR, lifeR, gearR] = row(s, b.x, y, b.w, 3, L * 4.4);
+  const [bodyR, lifeR, gearR] = row(s, b.x, y, b.w, 3, L * 4.6);
   let c = card(ctx, s, panels, bodyR, '速度');
   panels.text(ctx, s, `速度 ${h.qn}　移動 ${h.ms}`, c.x, c.y);
   panels.text(ctx, s, `一個動作約 ${h.ticks.toFixed(1)} 刻`, c.x, c.y + L, COLORS.dim);
@@ -85,7 +84,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   y += bodyR.h + gap;
 
   // 屬性卡
-  const attrRects = row(s, b.x, y, b.w, 6, L * 3.6);
+  const attrRects = row(s, b.x, y, b.w, 6, L * 4);
   ATTR_ORDER.forEach((k, i) => {
     const r = attrRects[i];
     const v = hero.attrs[k];
@@ -123,28 +122,29 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   fights.forEach(([label, v], i) => {
     drawTile(ctx, s, panels, tiles[i], label, v);
   });
-  y += tiles[0].h + s.pad;
-  panels.text(ctx, s, '命中對閃避決定打不打得中；破甲對護甲決定穿透幾次，每穿透一次擲一次傷害。', b.x, y, COLORS.dim);
-  y += L + gap;
+  y += tiles[0].h + gap;
 
-  // 技能卡：全部技能，學過的亮
-  const per = 9; // 一排 9 張，17 項技能排兩排（v0.1.7 版面變矮，能力卡才放得下）
+  // 技能：只列學過的（照 Qud，沒學的不佔版面），一排最多 8 張；沒學的寫一行有幾項
+  const learned = data.skills.filter((sk) => (hero.skills[sk.id] ?? 0) > 0);
+  const per = 8;
   const skH = L * 2 + s.pad * 2;
-  data.skills.forEach((sk, i) => {
+  panels.text(
+    ctx,
+    s,
+    `技能（學過 ${learned.length} 項，其餘 ${data.skills.length - learned.length} 項還沒學）`,
+    b.x,
+    y,
+    COLORS.dim,
+  );
+  y += L + s.pad;
+  learned.forEach((sk, i) => {
     const r = row(s, b.x, y + Math.floor(i / per) * (skH + s.pad * 2), b.w, per, skH)[i % per];
-    const rank = hero.skills[sk.id] ?? 0;
-    panels.box(ctx, r, rank ? COLORS.panel2 : COLORS.bg, rank ? COLORS.line2 : COLORS.line);
-    panels.text(ctx, s, sk.name, r.x + s.pad * 2, r.y + s.pad, rank ? COLORS.head : COLORS.line2);
-    panels.text(
-      ctx,
-      s,
-      `${RANKS[rank]}　${signed(rank)}`,
-      r.x + s.pad * 2,
-      r.y + s.pad + L,
-      rank ? COLORS.text : COLORS.line2,
-    );
+    const rank = hero.skills[sk.id];
+    panels.box(ctx, r, COLORS.panel2, COLORS.line2);
+    panels.text(ctx, s, sk.name, r.x + s.pad * 2, r.y + s.pad, COLORS.head);
+    panels.text(ctx, s, `${RANKS[rank]}　${signed(rank)}`, r.x + s.pad * 2, r.y + s.pad + L, COLORS.text);
   });
-  y += Math.ceil(data.skills.length / per) * (skH + s.pad * 2) + s.pad;
+  y += Math.max(1, Math.ceil(learned.length / per)) * (skH + s.pad * 2) + gap;
 
   // 能力：種族、職業、背景三張卡；資料寫成「名稱：說明」，名稱一行、說明換行排在下面
   const split2 = (a) => {
@@ -168,8 +168,10 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   groups.forEach(([title, items], i) => {
     const cc = card(ctx, s, panels, abRects[i], title);
     let ay = cc.y;
+    const bottom = abRects[i].y + abRects[i].h - s.pad * 2;
     for (const [name, desc] of items) {
-      if (ay + L > abRects[i].y + abRects[i].h - s.pad) break;
+      // 名稱加一行說明放不下就不畫（不畫出框）
+      if (ay + L * (desc ? 2 : 1) > bottom) break;
       panels.text(ctx, s, name, cc.x, ay, COLORS.head);
       ay += L;
       if (desc) ay += panels.para(ctx, s, desc, cc.x, ay, cc.w, COLORS.text);

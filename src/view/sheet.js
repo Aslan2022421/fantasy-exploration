@@ -3,7 +3,7 @@
 // 學過的技能卡（等級與階段）；種族與職業能力。屬性卡上點「投入」把經驗投進屬性；升技能在 K 技能視窗。
 // 回傳點擊範圍 { hits: [{ rect, attr }] }
 
-import { rankName, STAT_CAP, trainCost } from '../world/growth.js';
+import { rankName, STAT_CAP, trainCost, xpText } from '../world/growth.js';
 import { heroStats, investedIn, raceAbilities, raceIcon, raceName } from '../world/hero.js';
 import { attrMod, diceText } from '../world/rules.js';
 import { wearText } from '../world/wear.js';
@@ -67,7 +67,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   );
   const free = state.growth.total - state.growth.spent;
   if (free > 0) {
-    const t = `可用經驗 ${free}（按 K 升級）`;
+    const t = `可用經驗 ${xpText(free)}（按 K 升級）`;
     panels.text(ctx, s, t, idRect.x + idRect.w - panels.measure(t, s) - s.pad * 3, id.y - L * 1.2, COLORS.good);
   }
   y += idRect.h + gap;
@@ -110,7 +110,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
     panels.text(ctx, s, uses, cc.x, cc.y + L, COLORS.dim);
     // 投入經驗（屬性維持數值顯示，使用者定）：「投入 40 / 576」，有可用經驗時可以點
     if (v < STAT_CAP) {
-      const t = `投入 ${investedIn(hero, 'attr', k)} / ${trainCost(v)}`;
+      const t = `投入 ${xpText(investedIn(hero, 'attr', k))} / ${trainCost(v)}`;
       const rect = { x: cc.x, y: cc.y + L * 2, w: cc.w, h: L };
       panels.text(ctx, s, t, rect.x, rect.y, free > 0 ? COLORS.good : COLORS.dim);
       hits.push({ rect, attr: k });

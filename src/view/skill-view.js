@@ -5,7 +5,7 @@
 // - 右邊是選中那一項的說明
 // 回傳點擊範圍 { rows: [{ rect, i, minus, plus }], count }
 
-import { LEVEL_CAP, levelNeed, rankName, STAT_CAP, trainCost } from '../world/growth.js';
+import { LEVEL_CAP, levelNeed, rankName, STAT_CAP, trainCost, xpText } from '../world/growth.js';
 import { investedIn } from '../world/hero.js';
 import { COLORS } from './colors.js';
 import { ATTR_NAMES } from './names.js';
@@ -68,7 +68,8 @@ export function drawSkills(ctx, s, panels, data, state, body, ui) {
   const span = Math.max(1, next - now);
   const half = Math.floor((b.w - s.pad * 4) / 2);
   const top = { x: b.x, y: b.y, w: half, h: L };
-  const lvText = level < LEVEL_CAP ? `經驗 ${g.total} / ${next}　→ ${level + 1} 級` : `經驗 ${g.total}（最高等級）`;
+  const lvText =
+    level < LEVEL_CAP ? `經驗 ${xpText(g.total)} / ${next}　→ ${level + 1} 級` : `經驗 ${xpText(g.total)}（最高等級）`;
   gauge(ctx, s, panels, top, (g.total - now) / span, COLORS.lv, lvText);
   gauge(
     ctx,
@@ -77,7 +78,7 @@ export function drawSkills(ctx, s, panels, data, state, body, ui) {
     { ...top, x: b.x + half + s.pad * 4 },
     free / span,
     COLORS.good,
-    `可用經驗 ${free}`,
+    `可用經驗 ${xpText(free)}`,
     COLORS.bright,
   );
 
@@ -107,7 +108,16 @@ export function drawSkills(ctx, s, panels, data, state, body, ui) {
     if (lv >= STAT_CAP) gauge(ctx, s, panels, bar, 1, COLORS.line2, '已到上限 20', COLORS.dim);
     else {
       const need = trainCost(lv);
-      gauge(ctx, s, panels, bar, have / need, COLORS.good, `${have} / ${need}`, have ? COLORS.bright : COLORS.dim);
+      gauge(
+        ctx,
+        s,
+        panels,
+        bar,
+        have / need,
+        COLORS.good,
+        `${xpText(have)} / ${need}`,
+        have ? COLORS.bright : COLORS.dim,
+      );
     }
     hits.push({ rect, i, minus, plus });
     y += rowH;
@@ -129,10 +139,10 @@ export function drawSkills(ctx, s, panels, data, state, body, ui) {
     if (lv >= STAT_CAP) line('已經練到上限 20。', COLORS.dim);
     else {
       const left = trainCost(lv) - investedIn(hero, 'skill', sk.id);
-      line(`升到 ${lv + 1} 級還差 ${left} 經驗。`);
-      if (free > 0) line(`按 ＋ 投入 ${Math.min(free, left)}。`, COLORS.good);
+      line(`升到 ${lv + 1} 級還差 ${xpText(left)} 經驗。`);
+      if (free > 0) line(`按 ＋ 投入 ${xpText(Math.min(free, left))}。`, COLORS.good);
       const back = investedIn(hero, 'skill', sk.id);
-      if (back > 0) line(`按 － 拿回這一級投的 ${back}。`, COLORS.dim);
+      if (back > 0) line(`按 － 拿回這一級投的 ${xpText(back)}。`, COLORS.dim);
     }
   }
   if (ui.message) {

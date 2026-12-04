@@ -22,6 +22,8 @@ export function levelOf(total) {
 
 // 技能或屬性從 k 級升到 k+1 級的價格（兩者共用）：4→5 是 100、10→11 是 484、19→20 是 1,600
 export const trainCost = (k) => 40 * (k + 1) ** 2;
+// 經驗會有小數（打倒生物是生命÷20），加總會留下浮點尾數：畫面上一律到小數一位
+export const xpText = (n) => String(Math.round(n * 10) / 10);
 
 // 技能的階段名稱
 export function rankName(level) {

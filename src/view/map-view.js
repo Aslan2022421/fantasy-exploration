@@ -33,10 +33,16 @@ export function drawMap(ctx, s, panels, env, ui, body) {
   const t = drawTabs(ctx, s, panels, body, MAP_TABS, ui.tab);
   const b = drawHelp(ctx, s, panels, t.body, HELP);
   const p = game.state.player;
+  // 地圖最小每格 8 點，視窗比地圖矮時會超出下緣：裁在視窗內
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(b.x, b.y, b.w, b.h);
+  ctx.clip();
   const map =
     ui.tab === 0
       ? asciiMap.drawRegion(ctx, s, b, p, env.camera(), game.log.size)
       : asciiMap.drawWorld(ctx, s, b, p, game.chronicle.known());
+  ctx.restore();
   const pz = { zx: Math.floor(p.x / world.zoneSize), zy: Math.floor(p.y / world.zoneSize) };
   const places = map.places.map((pl) => ({ ...pl, where: whereFrom(pl, pz) }));
   places.sort((a, c) => Math.hypot(a.zx - pz.zx, a.zy - pz.zy) - Math.hypot(c.zx - pz.zx, c.zy - pz.zy));

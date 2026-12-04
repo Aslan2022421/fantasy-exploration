@@ -4,7 +4,7 @@ import { DATA } from '../data/load.js';
 import { describeCraft } from './describe-craft.js';
 import { describeFight } from './describe-fight.js';
 import { describeNest } from './describe-nest.js';
-import { trainCost } from './growth.js';
+import { trainCost, xpText } from './growth.js';
 
 const UNITS = { mineral: '塊', wood: '段', plant: '株', animal: '份' };
 
@@ -36,7 +36,7 @@ export function describeRecord(rec) {
       return '來到這片土地。';
     // 成長（growth.js）：「經驗 +25（第一次看到狼）」；採集這類小額的照樣寫，讓人看得出經驗從哪來
     case 'xp':
-      return `經驗 +${d.gains.reduce((s, x) => s + x.amount, 0)}（${d.gains.map((x) => x.reason).join('、')}）`;
+      return `經驗 +${xpText(d.gains.reduce((s, x) => s + x.amount, 0))}（${d.gains.map((x) => x.reason).join('、')}）`;
     case 'levelup':
       return `升到 ${d.level} 級！生命上限 +${d.hp}。`;
     case 'train':

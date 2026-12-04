@@ -16,7 +16,7 @@ import { createTileset } from '../view/tiles.js';
 import { createWorldView } from '../view/worldview.js';
 import { logLines } from '../world/describe.js';
 import { loadGame, newGame } from '../world/game.js';
-import { LEVEL_CAP, levelNeed } from '../world/growth.js';
+import { LEVEL_CAP, levelNeed, xpText } from '../world/growth.js';
 import { describePlace, regionBiome, regionLabel } from '../world/place.js';
 import { clockOf } from '../world/rules.js';
 import { talkLines } from '../world/talk.js';
@@ -159,11 +159,12 @@ function render() {
   // 等級長條：這一級到下一級的進度；可用經驗（還沒花的）寫在後面
   const lvNow = levelNeed(s.hero.level);
   const lvNext = s.hero.level < LEVEL_CAP ? levelNeed(s.hero.level + 1) : lvNow;
-  const free = s.growth.total - s.growth.spent;
+  const free = xpText(s.growth.total - s.growth.spent);
+  const total = xpText(s.growth.total);
   const lvText =
     s.hero.level < LEVEL_CAP
-      ? `等級 ${s.hero.level}　經驗 ${s.growth.total} / ${lvNext}　可用 ${free}（K 升級）`
-      : `等級 ${s.hero.level}（最高）　經驗 ${s.growth.total}　可用 ${free}（K 升級）`;
+      ? `等級 ${s.hero.level}　經驗 ${total} / ${lvNext}　可用 ${free}（K 升級）`
+      : `等級 ${s.hero.level}（最高）　經驗 ${total}　可用 ${free}（K 升級）`;
   panels.bar(ctx, screen, screen.lvBar, lvText, s.growth.total - lvNow, Math.max(1, lvNext - lvNow), COLORS.lv);
   panels.bar(ctx, screen, screen.hpBar, `生命 ${s.hp} / ${h.hpMax}`, s.hp, h.hpMax, COLORS.hp);
   // 座標、區號、可視格數在 Esc 選單

@@ -8,6 +8,7 @@
 import { LEVEL_CAP, levelNeed, rankName, STAT_CAP, trainCost } from '../world/growth.js';
 import { investedIn } from '../world/hero.js';
 import { COLORS } from './colors.js';
+import { ATTR_NAMES } from './names.js';
 import { drawHelp, split } from './ui-kit.js';
 
 const HELP = '↑↓ 選　＋ 或 → 投入可用經驗（可以只投一部分）　－ 或 ← 拿回這一級投的　K 或 Esc 關閉';
@@ -103,10 +104,7 @@ export function drawSkills(ctx, s, panels, data, state, body, ui) {
     const have = investedIn(hero, 'skill', sk.id);
     button(ctx, s, panels, minus, '－', have > 0);
     button(ctx, s, panels, plus, '＋', free > 0 && lv < STAT_CAP);
-    // 沒學的技能平常不畫投入條，選到那一列才畫（主畫面照 Qud，不攤一堆空條）
-    if (!lv && i !== ui.cursor && !have) {
-      // 不畫
-    } else if (lv >= STAT_CAP) gauge(ctx, s, panels, bar, 1, COLORS.line2, '已到上限 20', COLORS.dim);
+    if (lv >= STAT_CAP) gauge(ctx, s, panels, bar, 1, COLORS.line2, '已到上限 20', COLORS.dim);
     else {
       const need = trainCost(lv);
       gauge(ctx, s, panels, bar, have / need, COLORS.good, `${have} / ${need}`, have ? COLORS.bright : COLORS.dim);
@@ -124,6 +122,8 @@ export function drawSkills(ctx, s, panels, data, state, body, ui) {
   if (sk) {
     const lv = hero.skills[sk.id] ?? 0;
     line(`${sk.name}　${lv} 級（${rankName(lv)}）`, COLORS.head);
+    line(`相關屬性：${sk.attrs.map((a) => ATTR_NAMES[a]).join('、')}`, COLORS.dim);
+    ry += L * 0.5;
     line(EFFECTS[sk.id] ?? '目前還沒有作用（技能的效果之後一項一項加）。');
     ry += L * 0.5;
     if (lv >= STAT_CAP) line('已經練到上限 20。', COLORS.dim);

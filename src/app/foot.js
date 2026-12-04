@@ -23,7 +23,7 @@ export function footLines({ world, state, player, examined, describe, walking })
   if (state.combat) effects.push('戰鬥中');
   if (!canRest(state)) effects.push('今天休息過了');
 
-  let target = '';
+  let target = '無';
   if (examined) {
     const cell = world.cell(examined.x, examined.y);
     const what = (describe(examined) ?? '').split('。')[0];
@@ -37,9 +37,8 @@ export function footLines({ world, state, player, examined, describe, walking })
       ? '[Q] 動手  [空白] 出發  [Esc] 取消'
       : '[右鍵] 查看並選定  [左鍵] 走過去';
   return [
-    // 沒有內容的欄整欄不寫（照 Qud：沒事就不佔眼睛）
-    { label: effects.length ? '狀態效果' : '', text: effects.join('、'), color: COLORS.bad, w: 0.3 },
-    { label: examined ? '目標' : '', text: target, color: COLORS.head, w: 0.45 },
+    { label: '狀態效果', text: effects.join('、') || '無', color: effects.length ? COLORS.bad : COLORS.dim, w: 0.3 },
+    { label: '目標', text: target, color: examined ? COLORS.head : COLORS.dim, w: 0.45 },
     { label: '', text: keys, color: COLORS.key, w: 0.25 },
   ];
 }

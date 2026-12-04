@@ -10,7 +10,7 @@ import { armorOf, itemText, weaponOf } from './names.js';
 import { drawButtons, drawHelp, drawList, split } from './ui-kit.js';
 
 export const GEAR_FILTERS = ['全部', '身上', '武器', '防具', '材料', '補給品'];
-const HELP = 'Tab 換頁　← → 分類　Enter 換上、脫下、使用　B 或 Esc 關閉';
+const HELP = 'Tab 換頁　← → 換分類　↑↓ 或滑鼠選　Enter 或點兩下 換上、脫下、使用（花一個動作）　B 或 Esc 關閉';
 const SLOT_NAMES = { weapon: '主手', shield: '副手', armor: '身上' };
 const MATERIAL_GROUPS = [
   ['mineral', '礦物', '塊'],
@@ -69,23 +69,15 @@ export function compare(data, hero, choice) {
   };
 }
 
-function slotBox(ctx, s, panels, data, rect, label, id, note, on) {
+function slotBox(ctx, s, panels, data, rect, label, id, note, wear, on) {
   panels.box(ctx, rect, on ? COLORS.panel2 : COLORS.bg, on ? COLORS.head : COLORS.line);
   const x = rect.x + s.pad * 2;
   panels.text(ctx, s, label, x, rect.y + s.pad, COLORS.dim);
   if (!id || id === 'no-armor')
     return panels.text(ctx, s, note ?? '（空）', x, rect.y + s.pad + s.lineHeight, COLORS.line2);
-  // 只寫部位與名稱；耐久與數值在選中時的說明（照 Qud，細節要查才出現）
-  panels.text(ctx, s, itemText(data, id).name, x, rect.y + s.pad + s.lineHeight, COLORS.head);
-  if (note)
-    panels.text(
-      ctx,
-      s,
-      note,
-      x + panels.measure(`${itemText(data, id).name}　`, s),
-      rect.y + s.pad + s.lineHeight,
-      COLORS.bad,
-    );
+  const it = itemText(data, id);
+  panels.text(ctx, s, wear ? `${it.name}　${wear}` : it.name, x, rect.y + s.pad + s.lineHeight, COLORS.head);
+  panels.text(ctx, s, note ?? it.text, x, rect.y + s.pad + s.lineHeight * 2, note ? COLORS.bad : COLORS.text);
 }
 
 // 選中那一件：名稱、說明、耐久、換上或脫下之後的差別、能做什麼
@@ -134,7 +126,7 @@ export function drawGear(ctx, s, panels, data, state, ui, body) {
   const cur = list[ui.cursor];
 
   // 左：三個裝備格（點了選中那一件）
-  const slotH = s.lineHeight * 2 + s.pad * 2;
+  const slotH = s.lineHeight * 3 + s.pad * 2;
   const slots = [];
   let y = left.y;
   for (const slot of ['weapon', 'shield', 'armor']) {
@@ -143,7 +135,7 @@ export function drawGear(ctx, s, panels, data, state, ui, body) {
     const note =
       slot === 'weapon' && !id ? '徒手' : slot === 'shield' && h.weapon.twoHanded && id ? '雙手武器，盾牌不能用' : null;
     const on = cur?.kind === 'unequip' && cur.slot === slot;
-    slotBox(ctx, s, panels, data, rect, SLOT_NAMES[slot], id, note, on);
+    slotBox(ctx, s, panels, data, rect, SLOT_NAMES[slot], id, note, wearText(slot, id, hero.wear?.[slot] ?? 0), on);
     slots.push({ rect, slot });
     y += slotH + s.pad * 2;
   }

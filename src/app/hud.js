@@ -1,24 +1,15 @@
-// 最上面狀態列的內容（照 Caves of Qud）：冒險者是誰、時間、戰鬥數字、所在的地方，每段用「::」隔開
+// 最上面狀態列的內容（照 Caves of Qud）：冒險者是誰、時間、所在的地方，每段用「::」隔開；戰鬥數字在 C 角色頁
 
 import { COLORS } from '../view/colors.js';
-import { heroStats, raceIcon, raceName } from '../world/hero.js';
-import { clockOf, dayOf, diceText } from '../world/rules.js';
-
-const stat = (label, value) => [
-  { text: `${label} `, color: COLORS.dim },
-  { text: String(value), color: COLORS.bright },
-];
+import { raceIcon, raceName } from '../world/hero.js';
+import { clockOf, dayOf } from '../world/rules.js';
 
 export function statusParts(data, state, place) {
   const hero = state.hero;
-  const h = heroStats(data, hero);
   const cls = data.classes[data.classIndex.get(hero.cls)];
   return [
     [{ text: `${raceIcon(data, hero)} ${raceName(data, hero)}${cls.name}`, color: COLORS.head }],
     [{ text: `第 ${dayOf(state.time) + 1} 天 ${clockOf(state.time)}`, color: COLORS.text }],
-    [...stat('命中', h.acc), { text: ' ' }, ...stat('傷害', diceText(h.dice)), { text: ' ' }, ...stat('破甲', h.pv)],
-    [...stat('閃避', h.ev), { text: ' ' }, ...stat('護甲', h.av)],
-    [...stat('速度', h.qn), { text: ' ' }, ...stat('移動', h.ms)],
     [{ text: place, color: COLORS.good }],
   ];
 }

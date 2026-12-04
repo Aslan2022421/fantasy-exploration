@@ -1,5 +1,5 @@
 // C 角色頁（照舊版第三十七版的卡片）：最上面一張身分卡（種族、職業、等級、背景，有可用經驗時提示按 K）；
-// 接著速度、生命、裝備三張卡；六張屬性卡（數值、修正值、用在哪些技能）；戰鬥數字的小格；
+// 接著速度、裝備兩張卡（生命在畫面上方的長條）；六張屬性卡（數值、修正值、投入）；戰鬥數字的小格；
 // 學過的技能卡（等級與階段）；種族與職業能力。屬性卡上點「投入」把經驗投進屬性；升技能在 K 技能視窗。
 // 回傳點擊範圍 { hits: [{ rect, attr }] }
 
@@ -20,16 +20,6 @@ function card(ctx, s, panels, rect, title) {
   return { x: rect.x + s.pad * 2, y: rect.y + s.pad + s.lineHeight * 1.2, w: rect.w - s.pad * 4 };
 }
 
-// 進度條（生命）
-function bar(ctx, s, x, y, w, ratio, color) {
-  const h = Math.max(4, Math.round(s.lineHeight * 0.4));
-  ctx.fillStyle = COLORS.line;
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, Math.round(w * Math.max(0, Math.min(1, ratio))), h);
-  return h;
-}
-
 // 一排 n 張等寬的卡：回傳每張的 rect
 const row = (s, x, y, w, n, h) => {
   const gap = s.pad * GAP;
@@ -42,13 +32,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   const h = heroStats(data, hero);
   const cls = data.classes[data.classIndex.get(hero.cls)];
   const bg = hero.background ? data.backgrounds[data.backgroundIndex.get(hero.background)] : null;
-  const b = drawHelp(
-    ctx,
-    s,
-    panels,
-    body,
-    '點屬性卡的「投入」把可用經驗投進屬性（可以只投一部分）　升技能按 K　C 或 Esc 關閉',
-  );
+  const b = drawHelp(ctx, s, panels, body, '點「投入」把經驗投進屬性　C 或 Esc 關閉');
   const hits = [];
   const L = s.lineHeight;
   const gap = s.pad * GAP;
@@ -60,7 +44,7 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   panels.text(
     ctx,
     s,
-    `${raceIcon(data, hero)} ${raceName(data, hero)}　${cls.icon} ${cls.name}　${hero.level} 級${bg ? `　背景：${bg.name}（${bg.feature}）` : ''}`,
+    `${raceIcon(data, hero)} ${raceName(data, hero)}　${cls.icon} ${cls.name}　${hero.level} 級`,
     id.x,
     id.y,
     COLORS.head,
@@ -72,16 +56,10 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   }
   y += idRect.h + gap;
 
-  // 速度、生命、裝備
-  const [bodyR, lifeR, gearR] = row(s, b.x, y, b.w, 3, L * 4.6);
+  // 速度、裝備（生命在上面的長條）
+  const [bodyR, gearR] = row(s, b.x, y, b.w, 2, L * 4.6);
   let c = card(ctx, s, panels, bodyR, '速度');
   panels.text(ctx, s, `速度 ${h.qn}　移動 ${h.ms}`, c.x, c.y);
-  panels.text(ctx, s, `一個動作約 ${h.ticks.toFixed(1)} 刻`, c.x, c.y + L, COLORS.dim);
-  panels.text(ctx, s, `走一格約 ${h.moveTicks.toFixed(1)} 刻`, c.x, c.y + L * 2, COLORS.dim);
-  c = card(ctx, s, panels, lifeR, '生命');
-  panels.text(ctx, s, `${state.hp}／${h.hpMax}`, c.x, c.y, COLORS.head);
-  const ratio = state.hp / h.hpMax;
-  bar(ctx, s, c.x, c.y + L * 1.3, c.w, ratio, ratio > 0.5 ? COLORS.good : COLORS.bad);
   c = card(ctx, s, panels, gearR, '裝備（B 換）');
   ['weapon', 'shield', 'armor'].forEach((slot, i) => {
     const gid = hero.gear[slot];
@@ -93,28 +71,20 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   y += bodyR.h + gap;
 
   // 屬性卡
-  const attrRects = row(s, b.x, y, b.w, 6, L * 4.5);
+  const attrRects = row(s, b.x, y, b.w, 6, L * 3.5);
   ATTR_ORDER.forEach((k, i) => {
     const r = attrRects[i];
     const v = hero.attrs[k];
     const cc = card(ctx, s, panels, r, ATTR_NAMES[k]);
     panels.text(ctx, s, `${v}`, cc.x, cc.y, COLORS.head);
     panels.text(ctx, s, `修正 ${signed(attrMod(v))}`, cc.x + panels.measure('00　', s), cc.y, COLORS.text);
-    // 用在哪些技能：放得下幾個寫幾個
-    let uses = '';
-    for (const sk of data.skills.filter((x) => x.attrs.includes(k))) {
-      const next = uses ? `${uses}、${sk.name}` : sk.name;
-      if (panels.measure(next, s) > cc.w) break;
-      uses = next;
-    }
-    panels.text(ctx, s, uses, cc.x, cc.y + L, COLORS.dim);
     // 投入經驗（屬性維持數值顯示，使用者定）：「投入 40 / 576」，有可用經驗時可以點
     if (v < STAT_CAP) {
       const t = `投入 ${investedIn(hero, 'attr', k)} / ${trainCost(v)}`;
-      const rect = { x: cc.x, y: cc.y + L * 2, w: cc.w, h: L };
+      const rect = { x: cc.x, y: cc.y + L, w: cc.w, h: L };
       panels.text(ctx, s, t, rect.x, rect.y, free > 0 ? COLORS.good : COLORS.dim);
       hits.push({ rect, attr: k });
-    } else panels.text(ctx, s, '已到上限 20', cc.x, cc.y + L * 2, COLORS.dim);
+    } else panels.text(ctx, s, '已到上限 20', cc.x, cc.y + L, COLORS.dim);
   });
   y += attrRects[0].h + gap;
 

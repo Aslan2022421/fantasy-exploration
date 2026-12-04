@@ -1,8 +1,7 @@
-// M 視窗：上方頁籤（附近、整個世界），左邊地圖（asciimap.js），右邊是地圖上的地方清單、選中那個地方的現況、圖例。
+// M 視窗：上方頁籤（附近、整個世界），左邊地圖（asciimap.js），右邊是地圖上的地方清單、選中那個地方的現況。
 // 點地圖上的地方或清單選它，選中的在地圖上框起來。回傳 { tabs, rows, map: { f, places, cell } }
 
 import { placeSummary, regionLabel } from '../world/place.js';
-import { LEGEND } from './asciimap.js';
 import { INK } from './asciimap-cells.js';
 import { COLORS } from './colors.js';
 import { drawHelp, drawList, drawTabs } from './ui-kit.js';
@@ -33,10 +32,16 @@ export function drawMap(ctx, s, panels, env, ui, body) {
   const t = drawTabs(ctx, s, panels, body, MAP_TABS, ui.tab);
   const b = drawHelp(ctx, s, panels, t.body, HELP);
   const p = game.state.player;
+  // 地圖最小每格 8 點，視窗比地圖矮時會超出下緣：裁在視窗內
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(b.x, b.y, b.w, b.h);
+  ctx.clip();
   const map =
     ui.tab === 0
       ? asciiMap.drawRegion(ctx, s, b, p, env.camera(), game.log.size)
       : asciiMap.drawWorld(ctx, s, b, p, game.chronicle.known());
+  ctx.restore();
   const pz = { zx: Math.floor(p.x / world.zoneSize), zy: Math.floor(p.y / world.zoneSize) };
   const places = map.places.map((pl) => ({ ...pl, where: whereFrom(pl, pz) }));
   places.sort((a, c) => Math.hypot(a.zx - pz.zx, a.zy - pz.zy) - Math.hypot(c.zx - pz.zx, c.zy - pz.zy));
@@ -72,17 +77,6 @@ export function drawMap(ctx, s, panels, env, ui, body) {
   info.forEach((line, i) => {
     y += panels.para(ctx, s, line, rx, y, rw, i ? COLORS.text : COLORS.head);
   });
-  y += s.lineHeight;
-
-  // 圖例：兩欄
-  const colW = Math.floor(rw / 2);
-  const rowsLeft = Math.ceil(LEGEND.length / 2);
-  LEGEND.forEach(([ch, fg, name], i) => {
-    const lx = rx + (i < rowsLeft ? 0 : colW);
-    const ly = y + (i % rowsLeft) * s.lineHeight;
-    if (ly + s.lineHeight > b.y + b.h) return;
-    asciiMap.tiles.draw(ctx, ch, lx, ly + 2, 16, fg, null);
-    panels.text(ctx, s, name, lx + 24, ly);
-  });
+  // 不放圖例：指著地圖時懸停說明就寫那裡是什麼（照 Qud）
   return { tabs: t.hits, rows: l.hits, map, places };
 }

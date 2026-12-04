@@ -44,7 +44,7 @@
   {
     "id": "wanderer",
     "name": "流浪者",
-    "skills": ["navigation", "survival"],
+    "skills": ["survival"],
     "feature": "熟悉旅行、野營與地方習俗",
     "gear": ["旅行工具", "地圖"]
   },

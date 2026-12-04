@@ -116,29 +116,29 @@ describe('冒險者與生物的數字', () => {
     expect(equip(DATA, bow, 'shield')).toEqual({ refused: 'twohand' });
   });
 
-  test('投入經驗：屬性與技能同一個價格，k 升到 k+1 要 4×(k+1)²；可以只投一部分，滿了升級；到 20 不能再升', () => {
+  test('投入經驗：屬性與技能同一個價格，k 升到 k+1 要 40×(k+1)²；可以只投一部分，滿了升級；到 20 不能再升', () => {
     const sheet = buildSheet(DATA, dwarfWarrior);
     const plenty = 10 ** 6;
     expect(train(sheet, 'attr', 'dex', plenty)).toMatchObject({
       sheet: { attrs: { dex: 7 } },
-      cost: 4 * 7 ** 2,
+      cost: 40 * 7 ** 2,
       leveled: true,
     });
     expect(train(sheet, 'skill', 'lore', plenty)).toMatchObject({
       sheet: { skills: { lore: 1 } },
-      cost: 4,
+      cost: 40,
       leveled: true,
     });
-    // 精準 4 → 5 要 100：先投 40（沒滿，等級不變），再投 100 只用掉剩下的 60、升到 5 級、投入歸零
+    // 精準 4 → 5 要 1000：先投 40（沒滿，等級不變），再投 1000 只用掉剩下的 960、升到 5 級、投入歸零
     const part = train(sheet, 'skill', 'precision', 40);
     expect(part).toMatchObject({
       cost: 40,
       leveled: false,
       sheet: { skills: { precision: 4 }, xpIn: { 'skill:precision': 40 } },
     });
-    const full = train(part.sheet, 'skill', 'precision', 100);
+    const full = train(part.sheet, 'skill', 'precision', 1000);
     expect(full).toMatchObject({
-      cost: 60,
+      cost: 960,
       leveled: true,
       sheet: { skills: { precision: 5 }, xpIn: { 'skill:precision': 0 } },
     });

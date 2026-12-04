@@ -21,7 +21,7 @@ export function levelOf(total) {
 }
 
 // 技能或屬性從 k 級升到 k+1 級的價格（兩者共用）：4→5 是 100、10→11 是 484、19→20 是 1,600
-export const trainCost = (k) => 4 * (k + 1) ** 2;
+export const trainCost = (k) => 40 * (k + 1) ** 2;
 
 // 技能的階段名稱
 export function rankName(level) {
@@ -60,7 +60,7 @@ export function xpFrom(rec, state, world, data) {
     case 'attack': {
       if (rec.actor !== 'player' || !(d.hp <= 0)) return [];
       const sp = data.species[data.speciesIndex.get(d.species)];
-      return sp ? [{ amount: Math.ceil(foeStats(sp).hp / 10), reason: `打倒${sp.name}` }] : [];
+      return sp ? [{ amount: foeStats(sp).hp / 20, reason: `打倒${sp.name}` }] : [];
     }
     case 'nestclear':
       return [{ amount: 150, reason: '清光一處據點' }];

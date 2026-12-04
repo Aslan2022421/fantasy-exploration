@@ -24,7 +24,7 @@
     "hpPerLevel": 6,
     "ms": 10,
     "mainAttrs": ["dex", "per"],
-    "skillChoices": ["precision", "survival", "tracking", "navigation", "perception", "animal-handling"],
+    "skillChoices": ["precision", "survival", "tracking", "perception", "animal-handling"],
     "kit": {
       "weapons": ["longbow", "shortsword"],
       "pick": "all",

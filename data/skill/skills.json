@@ -7,7 +7,6 @@
   { "id": "thievery", "name": "盜竊", "attrs": ["dex", "int"] },
   { "id": "survival", "name": "生存", "attrs": ["per", "wil"] },
   { "id": "tracking", "name": "追蹤", "attrs": ["per", "int"] },
-  { "id": "navigation", "name": "導航", "attrs": ["per", "int"] },
   { "id": "perception", "name": "察覺", "attrs": ["per"] },
   { "id": "lore", "name": "學識", "attrs": ["int"] },
   { "id": "arcana", "name": "奧術", "attrs": ["int", "per"] },

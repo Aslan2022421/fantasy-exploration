@@ -10,8 +10,8 @@ test('等級門檻照縮放的三次方曲線：2 級 83、5 級 1,473、10 級 
   expect(levelOf(10 ** 9)).toBe(20);
 });
 
-test('技能與屬性的價格 4×(k+1)²；階段名稱', () => {
-  expect([4, 10, 19].map(trainCost)).toEqual([100, 484, 1600]);
+test('技能與屬性的價格 40×(k+1)²；階段名稱', () => {
+  expect([0, 4, 10, 19].map(trainCost)).toEqual([40, 1000, 4840, 16000]);
   expect([0, 4, 8, 14, 20].map(rankName)).toEqual(['無訓練', '初學', '專家', '大師', '大師']);
 });
 
@@ -34,11 +34,11 @@ test('花經驗升技能：經驗不夠拒絕；夠了扣掉、等級不變', ()
   for (let i = 0; i < 160; i++) g.move('e') ?? g.move('n') ?? g.move('s');
   const level = g.state.hero.level;
   const free = g.state.growth.total - g.state.growth.spent;
-  if (free >= 4) {
+  if (free >= 40) {
     const before = g.state.hero.skills.lore ?? 0;
-    g.train('skill', 'lore'); // 0 → 1 要 4
+    g.train('skill', 'lore'); // 0 → 1 要 40
     expect(g.state.hero.skills.lore).toBe(before + 1);
-    expect(g.state.growth.spent).toBe(4);
+    expect(g.state.growth.spent).toBe(40);
     expect(g.state.hero.level).toBe(level);
     // 投一部分再拿回來：可用經驗回到原本
     const free2 = g.state.growth.total - g.state.growth.spent;

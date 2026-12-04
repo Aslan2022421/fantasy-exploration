@@ -79,7 +79,7 @@ export const ClassSchema = z.object({
 export const BackgroundSchema = z.object({
   id: Id,
   name: z.string().min(1),
-  skills: z.array(Id).length(2), // 兩項初學技能
+  skills: z.array(Id).min(1).max(2), // 初學技能（背景重做前，流浪者暫時只有一項）
   feature: z.string().min(1), // 背景特性
   gear: z.array(z.string()), // 背景裝備或人脈（這一版只是描述，遊戲裡還沒有這些物品）
 });

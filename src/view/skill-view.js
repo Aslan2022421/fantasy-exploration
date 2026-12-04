@@ -1,6 +1,6 @@
 // K 技能視窗（只有技能；屬性在 C 角色頁，使用者定）：
 // - 上面兩條：累積經驗（到下一級的進度）、可用經驗（還沒投出去的，條長照這一級到下一級的量比）
-// - 每項技能一行：名稱、等級、－、一條投入條（這一級投了多少／升級要多少，條上寫「已投入 / 需要」）、＋；滿了就升一級（使用者定）
+// - 每項技能一行：名稱、等級、緊貼著的 － ＋、一條投入條（這一級投了多少／升級要多少，條上寫「已投入 / 需要」）；滿了就升一級（使用者定）
 //   ＋ 把可用經驗投進去，－ 把這一級投的拿回來
 // - 右邊是選中那一項的說明
 // 回傳點擊範圍 { rows: [{ rect, i, minus, plus }], count }
@@ -86,7 +86,7 @@ export function drawSkills(ctx, s, panels, data, state, body, ui) {
   const rowH = Math.round(L * 1.15);
   const nameW = panels.measure('技能名稱　20 級　', s);
   const btnW = rowH;
-  const barW = left.w - nameW - btnW * 2 - s.pad * 8;
+  const barW = left.w - nameW - btnW * 2 - s.pad * 6;
   const hits = [];
   let y = left.y;
   data.skills.forEach((sk, i) => {
@@ -99,8 +99,8 @@ export function drawSkills(ctx, s, panels, data, state, body, ui) {
     panels.text(ctx, s, `${lv} 級`, tx + panels.measure('技能名稱　', s), y + s.scale, lv ? COLORS.head : COLORS.dim);
     const inner = { y: y + Math.round(rowH * 0.12), h: Math.round(rowH * 0.76) };
     const minus = { x: left.x + nameW, w: btnW, ...inner };
-    const bar = { x: minus.x + btnW + s.pad * 2, w: barW, ...inner };
-    const plus = { x: bar.x + barW + s.pad * 2, w: btnW, ...inner };
+    const plus = { x: minus.x + btnW + s.pad, w: btnW, ...inner };
+    const bar = { x: plus.x + btnW + s.pad * 3, w: barW, ...inner };
     const have = investedIn(hero, 'skill', sk.id);
     button(ctx, s, panels, minus, '－', have > 0);
     button(ctx, s, panels, plus, '＋', free > 0 && lv < STAT_CAP);

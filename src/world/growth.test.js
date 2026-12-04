@@ -30,7 +30,7 @@ test('走進沒去過的區給經驗、同一區不再給；經驗記成紀錄�
 
 test('花經驗升技能：經驗不夠拒絕；夠了扣掉、等級不變', () => {
   const g = newGame(20261112);
-  expect(g.train('skill', 'melee')).toEqual({ refused: 'xp' });
+  expect(g.train('skill', 'precision')).toEqual({ refused: 'xp' });
   for (let i = 0; i < 160; i++) g.move('e') ?? g.move('n') ?? g.move('s');
   const level = g.state.hero.level;
   const free = g.state.growth.total - g.state.growth.spent;
@@ -40,5 +40,14 @@ test('花經驗升技能：經驗不夠拒絕；夠了扣掉、等級不變', ()
     expect(g.state.hero.skills.lore).toBe(before + 1);
     expect(g.state.growth.spent).toBe(4);
     expect(g.state.hero.level).toBe(level);
+    // 投一部分再拿回來：可用經驗回到原本
+    const free2 = g.state.growth.total - g.state.growth.spent;
+    if (free2 > 0 && free2 < 100) {
+      g.train('skill', 'precision');
+      expect(g.state.hero.xpIn['skill:precision']).toBe(free2);
+      g.untrain('skill', 'precision');
+      expect(g.state.growth.total - g.state.growth.spent).toBe(free2);
+      expect(loadGame(g.serialize(), { fromCheckpoint: false }).state.growth).toEqual(g.state.growth);
+    }
   }
 }, 60000);

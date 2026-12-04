@@ -191,7 +191,7 @@ export function unequip(sheet, slot) {
   };
 }
 
-// 已經投進一項技能或屬性、還沒滿一級的經驗（sheet.xpIn 的鍵是「skill:melee」「attr:str」）
+// 已經投進一項技能或屬性、還沒滿一級的經驗（sheet.xpIn 的鍵是「skill:precision」「attr:str」）
 export const investedIn = (sheet, kind, id) => sheet.xpIn?.[`${kind}:${id}`] ?? 0;
 
 // 把可用經驗投進一項技能或屬性（kind 是 'skill' 或 'attr'；可以只投一部分，使用者定）：
@@ -214,6 +214,13 @@ export function train(sheet, kind, id, free) {
       ? { ...sheet, xpIn, attrs: { ...sheet.attrs, [id]: level } }
       : { ...sheet, xpIn, skills: { ...sheet.skills, [id]: level } };
   return { sheet: next, cost, leveled };
+}
+
+// 把這一級已經投進去、還沒滿的經驗拿回來（K 視窗的「－」）；練滿的級數不退。沒投過回傳 { refused }
+export function untrain(sheet, kind, id) {
+  const refund = investedIn(sheet, kind, id);
+  if (!refund) return { refused: 'none' };
+  return { sheet: { ...sheet, xpIn: { ...sheet.xpIn, [`${kind}:${id}`]: 0 } }, refund };
 }
 
 // 從 sheet 算出戰鬥要用的數字
@@ -243,7 +250,7 @@ export function heroStats(data, sheet) {
     shield,
     ranged,
     range: weapon.range ?? 1,
-    acc: BASE.acc + ACC_PER_MOD * hitMod + ACC_PER_SKILL * skill(ranged ? 'ranged' : 'melee') + weapon.acc + training,
+    acc: BASE.acc + ACC_PER_MOD * hitMod + ACC_PER_SKILL * skill('precision') + weapon.acc + training,
     ev: Math.max(
       1,
       BASE.ev + EV_PER_MOD * m.dex + Math.floor(EV_PER_SKILL * skill('athletics')) + armor.ev + shieldEv + race.ev,

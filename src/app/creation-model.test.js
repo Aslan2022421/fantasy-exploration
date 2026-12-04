@@ -19,10 +19,10 @@ test('一步一步選完：種族 → 職業 → 加點 → 背景 → 技能 �
   expect(m.state.bonus).toEqual({ str: 2 });
   pick(m, 'next');
   pick(m, 'hunter');
-  pick(m, 'melee');
+  pick(m, 'precision');
   pick(m, 'athletics');
   pick(m, 'perception'); // 矮人只能選 2 項
-  expect(m.state.skills).toEqual(['melee', 'athletics']);
+  expect(m.state.skills).toEqual(['precision', 'athletics']);
   pick(m, 'next');
   pick(m, 'w:battleaxe');
   pick(m, 'a:chain');
@@ -33,7 +33,7 @@ test('一步一步選完：種族 → 職業 → 加點 → 背景 → 技能 �
   expect(sheet).toMatchObject({ race: 'dwarf', cls: 'warrior', background: 'hunter' });
   expect(sheet.attrs.str).toBe(16);
   expect(sheet.gear).toMatchObject({ weapon: 'battleaxe', armor: 'chain', shield: 'shield' });
-  expect(sheet.skills).toEqual({ survival: 4, tracking: 4, melee: 4, athletics: 4 }); // 建角學到的技能從 4 級開始
+  expect(sheet.skills).toEqual({ survival: 4, tracking: 4, precision: 4, athletics: 4 }); // 建角學到的技能從 4 級開始
 });
 
 test('路徑只能點回走過的步驟；改了背景，跟它重複的技能要重選', () => {
@@ -48,8 +48,10 @@ test('路徑只能點回走過的步驟；改了背景，跟它重複的技能�
   m.random();
   expect(m.state.skills).toHaveLength(3); // 人類多才
   pick(m, 'next');
-  m.goto(3); // 回到背景
+  m.goto(STEPS.findIndex((s) => s.id === 'background')); // 回到背景
+  expect(STEPS[m.step].id).toBe('background');
   pick(m, 'hunter'); // 獵人給生存、追蹤：跟它重複的技能拿掉
+  expect(m.state.background).toBe('hunter');
   expect(m.state.skills.some((s) => ['survival', 'tracking'].includes(s))).toBe(false);
 });
 

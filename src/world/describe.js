@@ -43,6 +43,8 @@ export function describeRecord(rec) {
       return d.leveled
         ? `投入 ${d.cost} 經驗，${trainName(d)}升到 ${d.kind === 'attr' ? d.attrs[d.id] : d.skills[d.id]} 級。`
         : `投入 ${d.cost} 經驗到${trainName(d)}（${d.xpIn[`${d.kind}:${d.id}`]} / ${trainCost(d.kind === 'attr' ? d.attrs[d.id] : (d.skills[d.id] ?? 0))}）。`;
+    case 'untrain':
+      return `從${trainName(d)}取回 ${d.refund} 經驗。`;
     case 'move':
       return `往${DIR_NAMES[d.dir] ?? '?'}走`;
     case 'plan':

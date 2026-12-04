@@ -6,7 +6,7 @@
     "hp": 20,
     "hpPerLevel": 8,
     "mainAttrs": ["str", "dex"],
-    "skillChoices": ["melee", "athletics", "perception", "animal-handling", "influence"],
+    "skillChoices": ["precision", "athletics", "perception", "animal-handling", "influence", "intimidation"],
     "training": "blade",
     "kit": {
       "weapons": ["longsword", "spear", "battleaxe"],
@@ -24,7 +24,7 @@
     "hpPerLevel": 6,
     "ms": 10,
     "mainAttrs": ["dex", "per"],
-    "skillChoices": ["ranged", "survival", "tracking", "navigation", "perception", "animal-handling"],
+    "skillChoices": ["precision", "survival", "tracking", "navigation", "perception", "animal-handling"],
     "kit": {
       "weapons": ["longbow", "shortsword"],
       "pick": "all",
@@ -42,7 +42,17 @@
     "qn": 5,
     "ms": 10,
     "mainAttrs": ["dex", "int"],
-    "skillChoices": ["stealth", "thievery", "perception", "insight", "influence", "craft"],
+    "skillChoices": [
+      "stealth",
+      "thievery",
+      "perception",
+      "insight",
+      "influence",
+      "craft",
+      "deception",
+      "deftness",
+      "mobility"
+    ],
     "sneak": 1,
     "kit": {
       "weapons": ["shortsword", "dagger"],
@@ -91,7 +101,7 @@
     "hp": 20,
     "hpPerLevel": 8,
     "mainAttrs": ["str", "cha"],
-    "skillChoices": ["melee", "religion", "influence", "medicine", "athletics"],
+    "skillChoices": ["precision", "religion", "influence", "medicine", "athletics", "intimidation"],
     "kit": {
       "weapons": ["longsword", "spear"],
       "pick": "one",
@@ -108,7 +118,7 @@
     "hpPerLevel": 10,
     "ms": 10,
     "mainAttrs": ["str", "wil"],
-    "skillChoices": ["athletics", "melee", "survival", "perception", "animal-handling"],
+    "skillChoices": ["athletics", "precision", "survival", "perception", "animal-handling", "intimidation"],
     "kit": {
       "weapons": ["battleaxe", "greatsword"],
       "pick": "one",
@@ -125,7 +135,7 @@
     "hpPerLevel": 5,
     "ms": 5,
     "mainAttrs": ["cha", "dex"],
-    "skillChoices": ["influence", "lore", "insight", "perception", "stealth", "arcana"],
+    "skillChoices": ["influence", "lore", "insight", "perception", "stealth", "arcana", "performance", "deception"],
     "kit": {
       "weapons": ["shortsword", "dagger"],
       "pick": "all",

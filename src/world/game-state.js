@@ -66,6 +66,12 @@ export function apply(state, rec) {
       return { ...state, growth: applyXp(state.growth, rec.data.gains) };
     case 'levelup':
       return { ...state, hero: { ...state.hero, level: rec.data.level }, hp: state.hp + rec.data.hp };
+    case 'untrain':
+      return {
+        ...state,
+        hero: { ...state.hero, xpIn: rec.data.xpIn },
+        growth: { ...state.growth, spent: state.growth.spent - rec.data.refund },
+      };
     case 'train':
       return {
         ...state,

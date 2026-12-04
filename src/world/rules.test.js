@@ -2,7 +2,7 @@ import { RNG } from 'rot-js';
 import { describe, expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
 import { foeStats } from './foes.js';
-import { buildSheet, equip, heroStats, presetHero, skillOptions, train } from './hero.js';
+import { buildSheet, equip, heroStats, presetHero, skillOptions, train, untrain } from './hero.js';
 import { attrMod, clockOf, dayOf, hitChance, penetrations, resolveAttack, TICKS_PER_DAY } from './rules.js';
 
 // 假骰子：getUniform 照順序回傳 us，getUniformInt 照順序回傳 ints
@@ -65,7 +65,7 @@ describe('判定規則', () => {
 });
 
 describe('冒險者與生物的數字', () => {
-  // 矮人戰士：力量 14＋2＝16（+3）、敏捷 6（−2）；傭兵背景給武器戰鬥、運動；長劍、鱗甲、盾牌
+  // 矮人戰士：力量 14＋2＝16（+3）、敏捷 6（−2）；傭兵背景給精準、運動；長劍、鱗甲、盾牌
   const dwarfWarrior = {
     race: 'dwarf',
     cls: 'warrior',
@@ -80,10 +80,10 @@ describe('冒險者與生物的數字', () => {
   test('建角：屬性看種族、職業的 2 點加在主要屬性；背景與職業的技能；生命與速度照種族加職業', () => {
     const sheet = buildSheet(DATA, dwarfWarrior);
     expect(sheet.attrs).toEqual({ str: 16, dex: 6, int: 10, per: 8, wil: 13, cha: 9 });
-    expect(sheet.skills).toEqual({ melee: 4, athletics: 4, perception: 4, influence: 4 }); // 學到的技能從 4 級開始
+    expect(sheet.skills).toEqual({ precision: 4, athletics: 4, perception: 4, influence: 4 }); // 學到的技能從 4 級開始
     expect(sheet).toMatchObject({ background: 'mercenary', items: [] });
     const h = heroStats(DATA, sheet);
-    // 命中＝20＋力量 +3×3＋武器戰鬥 4×1＋武器訓練 3＝36；閃避＝10＋敏捷 −2×2＋運動 4×0.5＋鱗甲 −2＋盾 3＝9；
+    // 命中＝20＋力量 +3×3＋精準 4×1＋武器訓練 3＝36；閃避＝10＋敏捷 −2×2＋運動 4×0.5＋鱗甲 −2＋盾 3＝9；
     // 護甲＝鱗甲 4＋盾 1；破甲＝4＋力量 3；生命＝矮人 13＋戰士 20；速度 95、移動 90
     expect(h).toMatchObject({ acc: 36, ev: 9, av: 5, pv: 7, dice: [1, 8], hpMax: 33, qn: 95, ms: 90 });
     expect(h.ticks).toBeCloseTo(900 / 95); // 一個動作
@@ -93,7 +93,7 @@ describe('冒險者與生物的數字', () => {
   test('人類多才多選一項技能；背景給過的技能不能再選', () => {
     const { need, options } = skillOptions(DATA, 'warrior', 'mercenary', 'human');
     expect(need).toBe(3);
-    expect(options).not.toContain('melee');
+    expect(options).not.toContain('precision');
     expect(options).not.toContain('athletics');
     expect(skillOptions(DATA, 'warrior', 'mercenary', 'dwarf').need).toBe(2);
   });
@@ -129,20 +129,26 @@ describe('冒險者與生物的數字', () => {
       cost: 4,
       leveled: true,
     });
-    // 武器戰鬥 4 → 5 要 100：先投 40（沒滿，等級不變），再投 100 只用掉剩下的 60、升到 5 級、投入歸零
-    const part = train(sheet, 'skill', 'melee', 40);
+    // 精準 4 → 5 要 100：先投 40（沒滿，等級不變），再投 100 只用掉剩下的 60、升到 5 級、投入歸零
+    const part = train(sheet, 'skill', 'precision', 40);
     expect(part).toMatchObject({
       cost: 40,
       leveled: false,
-      sheet: { skills: { melee: 4 }, xpIn: { 'skill:melee': 40 } },
+      sheet: { skills: { precision: 4 }, xpIn: { 'skill:precision': 40 } },
     });
-    const full = train(part.sheet, 'skill', 'melee', 100);
+    const full = train(part.sheet, 'skill', 'precision', 100);
     expect(full).toMatchObject({
       cost: 60,
       leveled: true,
-      sheet: { skills: { melee: 5 }, xpIn: { 'skill:melee': 0 } },
+      sheet: { skills: { precision: 5 }, xpIn: { 'skill:precision': 0 } },
     });
-    expect(train(sheet, 'skill', 'melee', 0)).toEqual({ refused: 'xp' });
+    // －：拿回這一級投的 40，等級不變；沒投過不能拿
+    expect(untrain(part.sheet, 'skill', 'precision')).toMatchObject({
+      refund: 40,
+      sheet: { skills: { precision: 4 }, xpIn: { 'skill:precision': 0 } },
+    });
+    expect(untrain(sheet, 'skill', 'precision')).toEqual({ refused: 'none' });
+    expect(train(sheet, 'skill', 'precision', 0)).toEqual({ refused: 'xp' });
     expect(train({ ...sheet, attrs: { ...sheet.attrs, str: 20 } }, 'attr', 'str', plenty)).toEqual({ refused: 'max' });
   });
 

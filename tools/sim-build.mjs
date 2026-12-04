@@ -19,8 +19,8 @@ const mod = (v) => Math.floor((v - 10) / 2);
 const cost = (k) => 10 * (k + 1); // 從 k 升到 k+1
 
 // 流派（提議的例子）：戰士的「劍盾」流——武器戰鬥、運動練到 20，力量、敏捷練到 20
-const BUILD = ['melee', 'athletics', 'str', 'dex'];
-const START = { melee: 4, athletics: 4, str: 11, dex: 11 }; // 人類戰士：屬性 10 各加職業 1 點；技能起始 4 級
+const BUILD = ['precision', 'athletics', 'str', 'dex'];
+const START = { precision: 4, athletics: 4, str: 11, dex: 11 }; // 人類戰士：屬性 10 各加職業 1 點；技能起始 4 級
 const MAX = 20;
 const totalCost = BUILD.reduce((s, k) => {
   let c = 0;
@@ -33,7 +33,7 @@ function hero(lv, level) {
   return {
     hp: 10 + 20 + 8 * (level - 1),
     ticks: 9,
-    acc: 20 + 3 * mod(lv.str) + lv.melee + 3,
+    acc: 20 + 3 * mod(lv.str) + lv.precision + 3,
     ev: Math.max(1, 10 + 2 * mod(lv.dex) + lv.athletics * 0.5 - 2 + 3),
     av: 5,
     pv: 4 + Math.max(0, mod(lv.str)),
@@ -102,7 +102,7 @@ for (const r of results) {
   const lose = one.filter((x) => x.w < 70).map((x) => `${x.name} ${x.w}%`);
   const packLose = pack.filter((x) => x.w < 70).map((x) => `${x.name}×${x.n} ${x.w}%`);
   console.log(
-    `投入 ${Math.round(r.at * 100)}%（${r.spent}）→ ${r.level} 級｜武器戰鬥 ${r.lv.melee} 運動 ${r.lv.athletics} 力量 ${r.lv.str} 敏捷 ${r.lv.dex}｜生命 ${h.hp} 命中 ${h.acc} 閃避 ${h.ev} 破甲 ${h.pv}`,
+    `投入 ${Math.round(r.at * 100)}%（${r.spent}）→ ${r.level} 級｜精準 ${r.lv.precision} 運動 ${r.lv.athletics} 力量 ${r.lv.str} 敏捷 ${r.lv.dex}｜生命 ${h.hp} 命中 ${h.acc} 閃避 ${h.ev} 破甲 ${h.pv}`,
   );
   console.log(
     `  單挑：${one.filter((x) => x.w >= 70).length}/30 種勝率 ≥70%；還打不贏的：${lose.join('、') || '沒有'}`,

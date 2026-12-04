@@ -221,9 +221,14 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       stop();
       return fightAct(() => game[kind](key));
     },
-    // K 技能視窗：花經驗把技能或屬性升 1 級（不花時間）
+    // K 技能視窗、C 角色頁：把可用經驗投進一項（可以只投一部分），或把這一級投的拿回來（不花時間）
     train(kind, id) {
       const r = game.train(kind, id);
+      if (!r.refused) persist();
+      return r;
+    },
+    untrain(kind, id) {
+      const r = game.untrain(kind, id);
       if (!r.refused) persist();
       return r;
     },

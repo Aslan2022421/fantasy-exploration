@@ -1,7 +1,8 @@
 [
   { "id": "athletics", "name": "運動", "attrs": ["str", "dex"] },
-  { "id": "melee", "name": "武器戰鬥", "attrs": ["str", "dex"] },
-  { "id": "ranged", "name": "遠程武器", "attrs": ["dex"] },
+  { "id": "precision", "name": "精準", "attrs": ["dex", "per"] },
+  { "id": "deftness", "name": "靈巧", "attrs": ["dex"] },
+  { "id": "mobility", "name": "機動", "attrs": ["dex"] },
   { "id": "stealth", "name": "潛行", "attrs": ["dex"] },
   { "id": "thievery", "name": "盜竊", "attrs": ["dex", "int"] },
   { "id": "survival", "name": "生存", "attrs": ["per", "wil"] },
@@ -13,7 +14,10 @@
   { "id": "medicine", "name": "醫療", "attrs": ["per", "int"] },
   { "id": "craft", "name": "工藝", "attrs": ["int", "dex"] },
   { "id": "influence", "name": "交涉", "attrs": ["cha"] },
+  { "id": "deception", "name": "欺瞞", "attrs": ["cha", "int"] },
+  { "id": "intimidation", "name": "威嚇", "attrs": ["cha", "str"] },
+  { "id": "performance", "name": "表演", "attrs": ["cha"] },
   { "id": "insight", "name": "洞察", "attrs": ["per", "wil"] },
-  { "id": "animal-handling", "name": "動物應對", "attrs": ["per", "cha"] },
+  { "id": "animal-handling", "name": "馴養", "attrs": ["per", "cha"] },
   { "id": "religion", "name": "信仰", "attrs": ["int", "wil"] }
 ]

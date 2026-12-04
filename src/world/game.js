@@ -24,6 +24,7 @@ import {
   presetHero,
   train as trainSheet,
   unequip as unequipSheet,
+  untrain as untrainSheet,
 } from './hero.js';
 import { tryMove } from './move.js';
 import { createNestWatch } from './nest-watch.js';
@@ -39,8 +40,8 @@ import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js
 // 7：戰鬥改成照時間一步一步輪流（每個動作的刻數看身高、體型）；8：戰鬥加上逃的、最後看到冒險者的位置；
 // 9：建角（冒險者加上背景、背包裡的裝備、屬性點）；10：混食的怪物打其他生物（戰鬥記各自在打誰、生物受傷的時間）；
 // 11：據點（隱藏人口、擲對抗、清光與重生、寶箱）；12：聚落（隱藏人口）；
-// 15：投入經驗可以只投一部分（train 紀錄帶 leveled、xpIn）
-export const SAVE_FORMAT = 15;
+// 15：投入經驗可以只投一部分（train 紀錄帶 leveled、xpIn）；16：技能清單改了（精準、靈巧、機動、欺瞞、威嚇、表演）、取回投入（untrain）
+export const SAVE_FORMAT = 16;
 export const SIGHT_RANGE = 10; // 走到離一群生物幾格內，算第一次見到那個物種
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -193,6 +194,12 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       if (r.refused) return r;
       const { attrs, skills, xpIn } = r.sheet;
       return record({ verb: 'train', data: { kind, id, cost: r.cost, leveled: r.leveled, attrs, skills, xpIn } });
+    },
+    // 把這一級投進去、還沒滿的經驗拿回來，變回可用經驗；沒投過回傳 { refused }
+    untrain(kind, id) {
+      const r = untrainSheet(state.hero, kind, id);
+      if (r.refused) return r;
+      return record({ verb: 'untrain', data: { kind, id, refund: r.refund, xpIn: r.sheet.xpIn } });
     },
     plan(to, steps) {
       return record({ verb: 'plan', target: to, data: { steps } });

@@ -1,0 +1,18 @@
+// 休息 1 小時（生存，design/FREEBUFF.md 定稿第 7 題）：野外（不在聚落、據點）回 25% + 1%×生存等級，
+// 聚落與據點裡照原本的 25%；生存 8 級每天可以休息兩次、16 級三次。從 fight.js 拆出來，讓那個檔留得下戰鬥。
+// 回傳 { refused } 或要寫進紀錄的 { verb: 'rest', data }；不擲骰、不改狀態
+
+import { dayOf, TICKS_PER_HOUR } from './rules.js';
+import { restShare, restsPerDay } from './skill-effects.js';
+
+export function planRest(world, state, hpMax) {
+  if (state.combat) return { refused: 'combat' };
+  const day = dayOf(state.time);
+  const used = state.restDay === day ? (state.rests ?? 1) : 0; // 舊紀錄沒寫次數的當成一次
+  const level = state.hero?.skills?.survival ?? 0;
+  if (used >= restsPerDay(level)) return { refused: 'today' };
+  const p = state.player;
+  const wild = !(world.inSettleArea?.(p.x, p.y) || world.inNestArea?.(p.x, p.y));
+  const hp = Math.min(hpMax, state.hp + Math.ceil(hpMax * restShare(level, wild)));
+  return { verb: 'rest', data: { heal: hp - state.hp, hp, day, rests: used + 1, wild, duration: TICKS_PER_HOUR } };
+}

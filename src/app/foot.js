@@ -2,6 +2,7 @@
 
 import { COLORS } from '../view/colors.js';
 import { dayOf } from '../world/rules.js';
+import { restsPerDay } from '../world/skill-effects.js';
 
 const GATHER_VERBS = { mine: '挖礦', chop: '伐木', pick: '採集' };
 
@@ -14,14 +15,15 @@ export function qVerb(cell) {
   return null;
 }
 
-// 今天還能不能休息
-export const canRest = (state) => state.restDay !== dayOf(state.time);
+// 今天已經休息過幾次（生存 8 級兩次、16 級三次）
+export const restsUsed = (state) => (state.restDay === dayOf(state.time) ? (state.rests ?? 1) : 0);
+export const canRest = (state) => restsUsed(state) < restsPerDay(state.hero?.skills?.survival ?? 0);
 
 // state：game.state；examined：選定的那一格或 null；describe(cell)：查看那一格的文字；walking：正在自動走
 export function footLines({ world, state, player, examined, describe, walking }) {
   const effects = [];
   if (state.combat) effects.push('戰鬥中');
-  if (!canRest(state)) effects.push('今天休息過了');
+  if (!canRest(state)) effects.push('今天的休息用完了');
 
   let target = '無';
   if (examined) {

@@ -14,7 +14,7 @@ function gatherText(d) {
   const verb = { mine: d.done ? '挖空' : '挖', chop: '砍倒', pick: '採下' }[d.action];
   if (!d.got) return `${verb}${obj}，什麼都沒${d.action === 'mine' ? '挖到' : '得到'}。`;
   const m = DATA.materials[DATA.materialIndex.get(d.got.material)];
-  const got = `${d.got.amount} ${UNITS[m?.category] ?? '個'}${m?.name ?? d.got.material}`;
+  const got = `${d.got.amount} ${UNITS[m?.category] ?? '個'}${m?.name ?? d.got.material}${d.bonus ? '（生存多 1 份）' : ''}`;
   return `${verb}${obj}，${d.action === 'mine' ? '挖到' : '得到'} ${got}。`;
 }
 

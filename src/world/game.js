@@ -44,9 +44,10 @@ import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js
 // 11：據點（隱藏人口、擲對抗、清光與重生、寶箱）；12：聚落（隱藏人口）；
 // 15：投入經驗可以只投一部分（train 紀錄帶 leveled、xpIn）；16：技能清單改了（精準、靈巧、機動、欺瞞、威嚇、表演）、取回投入（untrain）；
 // 18：測試控制台（setstat、teleport、spawn、chest、openchest、wait；狀態加上 spawned、chests）；
-// 19：掉肉與皮（loot 紀錄）、D12 換成成功率（craft、use、open、nestroll 的 data 欄位改了）
-export const SAVE_FORMAT = 19;
-// 走到離一群生物幾格內算第一次見到：照察覺（skill-effects.js 的視野半徑），跟掠食撲上來用同一把尺
+// 19：掉肉與皮（loot 紀錄）、D12 換成成功率（craft、use、open、nestroll 的 data 欄位改了）；
+// 20：休息帶次數（狀態加 rests）、採集帶 bonus（生存多 1 份）、攻擊帶 ambush（潛行伏擊減防）
+export const SAVE_FORMAT = 20;
+// 走到離一群生物幾格內算第一次見到：照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
 export const CHECKPOINT_EVERY = 100;
 export { apply };
 

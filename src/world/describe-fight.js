@@ -9,7 +9,7 @@ const REFUSE = {
   range: '搆不到。近戰要貼著對方，遠程要看得到、在射程內。',
   combat: '戰鬥中不能休息。',
   twohand: '拿著雙手武器，不能用盾牌。',
-  today: '今天已經休息過了。',
+  today: '今天的休息次數用完了。',
   gone: '對方已經不在了。',
   // 製造（craft.js）
   busy: '戰鬥中做不了這件事。',
@@ -33,11 +33,12 @@ function attackText(rec) {
   if (!d.hit) return `${head}：命中率 ${d.chance}%，沒打中。`;
   const crit = d.crit ? '暴擊！' : '';
   const sneak = d.sneak ? '（背襲）' : '';
+  const ambush = d.ambush ? `（伏擊：防護少 ${d.ambush}）` : '';
   const hurt = victim ?? (player ? foe : null);
   const left = hurt ? (d.hp <= 0 ? `${hurt}倒下了。` : `${hurt}剩 ${d.hp} 生命。`) : `你剩 ${d.hp} 生命。`;
-  if (!d.pens) return `${head}：命中率 ${d.chance}%，命中，${crit}但沒穿透護甲，沒有傷害。`;
+  if (!d.pens) return `${head}：命中率 ${d.chance}%，命中，${crit}${ambush}但沒穿透護甲，沒有傷害。`;
   const parts = d.rolls.length > 1 ? `（${d.rolls.join('＋')}）` : '';
-  return `${head}：命中率 ${d.chance}%，命中，${crit}穿透 ${d.pens} 次${sneak}，傷害 ${d.damage}${parts}，${left}`;
+  return `${head}：命中率 ${d.chance}%，命中，${crit}${ambush}穿透 ${d.pens} 次${sneak}，傷害 ${d.damage}${parts}，${left}`;
 }
 
 function engageText(d) {
@@ -79,7 +80,7 @@ export function describeFight(rec) {
     case 'down':
       return '你倒下了……醒來時回到了起點。';
     case 'rest':
-      return `休息 1 小時，回復 ${d.heal} 生命，現在 ${d.hp} 生命。`;
+      return `${d.wild ? '在野外' : ''}休息 1 小時，回復 ${d.heal} 生命，現在 ${d.hp} 生命。`;
     case 'refuse':
       return REFUSE[d.reason] ?? '做不到。';
     default:

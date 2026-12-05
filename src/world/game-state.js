@@ -23,6 +23,7 @@ export const StateSchema = z.object({
   creatures: z.record(z.string(), z.object({}).passthrough()), // 動過的生物（creatures.js）
   combat: z.object({}).passthrough().nullable(), // 戰鬥中（fight.js）
   restDay: z.number(), // 哪一天休息過
+  rests: z.number(), // 那一天休息過幾次（生存 8 級兩次、16 級三次）
   nests: z.record(z.string(), z.object({}).passthrough()), // 動過的據點（nest-overlay.js）
   settles: z.record(z.string(), z.object({}).passthrough()), // 動過的聚落（settle-overlay.js）
   // 測試控制台生成的東西：不屬於任何一群的生物（不會遊蕩、倒下後不重生）與放下的寶箱（console-chest.js）
@@ -43,6 +44,7 @@ export const emptyState = () => ({
   creatures: {},
   combat: null,
   restDay: -1,
+  rests: 0,
   nests: {},
   settles: {},
   spawned: {},

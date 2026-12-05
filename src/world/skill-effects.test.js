@@ -1,11 +1,27 @@
-// 察覺、機動、靈巧接到現有行為（design/FREEBUFF.md 定稿第 3、4、6 題）
+// 察覺、機動、靈巧、潛行、生存、學識接到現有行為（design/FREEBUFF.md 定稿第 3、4、5、6、7、10 題）
 import { RNG } from 'rot-js';
 import { describe, expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
 import { planCraft, planUse } from './craft.js';
+import { newGame } from './game.js';
+import { bonusRoll } from './gather.js';
+import { emptyGrowth, xpFrom } from './growth.js';
 import { heroStats, presetHero } from './hero.js';
-import { deftnessFactor, handTicks, mobilityMs, sightRange } from './skill-effects.js';
+import { planRest } from './rest.js';
+import {
+  ambushAv,
+  deftnessFactor,
+  gatherBonus,
+  handTicks,
+  loreFactor,
+  mobilityMs,
+  noticeRange,
+  restShare,
+  restsPerDay,
+  sightRange,
+} from './skill-effects.js';
 
+const SEED = 20261112;
 const hero = presetHero(DATA, { race: 'human', cls: 'warrior' }, RNG.clone().setSeed(1));
 const state = (skills = {}, bag = {}) => ({
   bag: { ...bag },
@@ -86,5 +102,100 @@ describe('靈巧：手工動作變快', () => {
     const use = planUse(DATA, s, 'bandage');
     const fastUse = planUse(DATA, { ...s, hero: { ...s.hero, skills: { ...s.hero.skills, deftness: 20 } } }, 'bandage');
     expect(fastUse.duration).toBeLessThan(use.duration);
+  });
+});
+
+describe('潛行：生物發現你的距離、伏擊減防', () => {
+  test('發現距離每級少 4%，最低 50%', () => {
+    expect(noticeRange(10, 0)).toBe(10);
+    expect(noticeRange(10, 5)).toBe(8);
+    expect(noticeRange(10, 20)).toBe(5);
+    expect(noticeRange(10, 30)).toBe(5); // 最低 50%
+  });
+
+  test('伏擊減防 2 起、每 5 級 +1，最多 6', () => {
+    expect(ambushAv(0)).toBe(2);
+    expect(ambushAv(4)).toBe(2);
+    expect(ambushAv(5)).toBe(3);
+    expect(ambushAv(20)).toBe(6);
+    expect(ambushAv(30)).toBe(6);
+  });
+
+  test('偷襲還沒察覺的那一隻：這一擊的紀錄寫出伏擊減了多少防護', () => {
+    const g = newGame(SEED);
+    const skills = { ...g.state.hero.skills, stealth: 20 };
+    g.command({ verb: 'setstat', data: { kind: 'skill', id: 'stealth', skills } });
+    const p = g.state.player;
+    const cr = g.world.herdsNear(p.x, p.y, 200).sort((a, b) => a.near.d - b.near.d)[0];
+    const first = g.world.creatureById(`${cr.herd.id}#0`);
+    const at = first.cells[0];
+    const spot = [
+      { x: at.x + 1, y: at.y },
+      { x: at.x - 1, y: at.y },
+      { x: at.x, y: at.y + 1 },
+      { x: at.x, y: at.y - 1 },
+    ].find((c) => g.world.isPassable(c.x, c.y) && !g.world.creatureAt(c.x, c.y));
+    g.command({ verb: 'teleport', data: { to: spot } });
+    const rec = g.attack(first.id);
+    expect(rec.data.ambush).toBe(6);
+  }, 60000);
+});
+
+describe('生存：野外休息與次數', () => {
+  const wild = { inSettleArea: () => false, inNestArea: () => false };
+  const town = { inSettleArea: () => true, inNestArea: () => false };
+  const st = (over = {}) => ({
+    combat: null,
+    time: 0,
+    hp: 5,
+    player: { x: 0, y: 0 },
+    restDay: -1,
+    rests: 0,
+    hero: { skills: { survival: 0 } },
+    ...over,
+  });
+  const at = (level) => st({ hero: { skills: { survival: level } } });
+
+  test('野外回 25% + 1%×等級，聚落裡照原本的 25%', () => {
+    expect(restShare(0)).toBe(0.25);
+    expect(restShare(8)).toBeCloseTo(0.33);
+    expect(restShare(20, false)).toBe(0.25);
+    expect(planRest(wild, at(8), 40).data).toMatchObject({ heal: 14, wild: true }); // ceil(40 × 0.33)
+    expect(planRest(town, at(8), 40).data).toMatchObject({ heal: 10, wild: false });
+    expect(planRest(wild, st({ hp: 35 }), 40).data.heal).toBe(5); // 回到滿就不再多
+  });
+
+  test('8 級每天兩次、16 級三次', () => {
+    expect(restsPerDay(0)).toBe(1);
+    expect(restsPerDay(8)).toBe(2);
+    expect(restsPerDay(16)).toBe(3);
+    expect(planRest(wild, at(8), 40).data.rests).toBe(1);
+    expect(planRest(wild, { ...at(8), restDay: 0, rests: 2 }, 40)).toEqual({ refused: 'today' });
+    expect(planRest(wild, { ...at(16), restDay: 0, rests: 2 }, 40).data.rests).toBe(3);
+    expect(planRest(wild, { ...at(20), combat: {} }, 40)).toEqual({ refused: 'combat' });
+  });
+
+  test('採集同一處多 1 份的機率 2%×等級；0 級不擲', () => {
+    expect(gatherBonus(0)).toBe(0);
+    expect(gatherBonus(10)).toBeCloseTo(0.2);
+    expect(bonusRoll({ getUniform: () => 0.1 }, gatherBonus(20))).toBe(true);
+    expect(bonusRoll({ getUniform: () => 0.5 }, gatherBonus(20))).toBe(false);
+    expect(bonusRoll({ getUniform: () => 0 }, 0)).toBe(false);
+  });
+});
+
+describe('學識：探索經驗加成', () => {
+  const state = (lore) => ({ growth: emptyGrowth(), hero: { skills: { lore } } });
+  const world = { zoneSize: 96, settlesNear: () => [], nestsNear: () => [] };
+  const spot = { verb: 'spot', data: { species: 'wolf' } };
+  const move = { verb: 'move', data: { to: { x: 100, y: 100 } } };
+
+  test('每級 +3%，只加探索（看到生物、走進新的一區），不加擊殺', () => {
+    expect(loreFactor(0)).toBe(1);
+    expect(loreFactor(20)).toBeCloseTo(1.6);
+    expect(xpFrom(spot, state(0), world, DATA)[0].amount).toBe(25);
+    expect(xpFrom(spot, state(10), world, DATA)[0].amount).toBe(32.5);
+    expect(xpFrom(spot, state(20), world, DATA)[0].amount).toBe(40);
+    expect(xpFrom(move, state(10), world, DATA)[0].amount).toBe(13); // 10 × 1.3
   });
 });

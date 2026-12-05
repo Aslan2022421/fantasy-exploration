@@ -12,7 +12,9 @@ import { foeStats } from './foes.js';
 import { visibleFrom } from './fov.js';
 import { creatureCells } from './herds.js';
 import { heroStats } from './hero.js';
-import { dayOf, paced, resolveAttack, TICKS_PER_HOUR } from './rules.js';
+import { planRest } from './rest.js';
+import { paced, resolveAttack } from './rules.js';
+import { ambushAv, noticeRange } from './skill-effects.js';
 import { WANDER } from './wander.js';
 import { wearFor } from './wear.js';
 
@@ -21,14 +23,16 @@ export { applyFight } from './fight-apply.js';
 export const ENGAGE_RANGE = 10; // 看得到這場戰鬥的距離的預設值（有給 env.sight 就照察覺的視野半徑）：掠食生物撲上來、同群有反應
 export const ESCAPE_RANGE = 20; // 生物看得到冒險者的距離；打的都離超過這麼遠算脫離，逃的超過就停下
 const PLAYER = 'player';
-export const REST_SHARE = 0.25; // 休息 1 小時回生命上限的幾成
+// 休息 1 小時回多少、一天幾次是生存的事（rest.js 與 skill-effects.js）
 
 // env：{ world, data, state()（現在的狀態）, record(entry), dice(tag)（這一筆的骰子）, sight()（視野半徑）, startAt（起點）}
 export function createFight(env) {
   const { world, data } = env;
   const st = () => env.state();
   const hero = () => heroStats(data, st().hero);
-  const sight = () => env.sight?.() ?? ENGAGE_RANGE; // 幾格內看得到彼此：照察覺（skill-effects.js）
+  const sight = () => env.sight?.() ?? ENGAGE_RANGE; // 冒險者幾格內看得到：照察覺（skill-effects.js）
+  // 生物幾格內發現冒險者：照冒險者的潛行縮短（同一個視野半徑，最低 50%）
+  const notice = () => noticeRange(sight(), st().hero.skills.stealth ?? 0);
 
   function foe(id) {
     const info = world.creatureById(id);
@@ -71,7 +75,7 @@ export function createFight(env) {
     const p = st().player;
     return world
       .liveMembers(herd)
-      .filter((id) => !inCombat(id) && distanceTo(foe(id).cells, p) <= sight() && seenIn(view, foe(id).cells));
+      .filter((id) => !inCombat(id) && distanceTo(foe(id).cells, p) <= notice() && seenIn(view, foe(id).cells));
   }
 
   // target 被冒險者打到：草食的只有牠還手、看得到的同伴逃開；掠食的看得到的都加入
@@ -210,7 +214,7 @@ export function createFight(env) {
         continue;
       }
       if (diet !== 'predator' || world.inSettleArea?.(p.x, p.y)) continue; // 在聚落裡（安全區）不撲上來
-      view ??= visibleFrom(world, data, p, sight());
+      view ??= visibleFrom(world, data, p, notice());
       const ids = watchers(herd, view);
       if (!ids.length) continue;
       env.record({
@@ -246,12 +250,14 @@ export function createFight(env) {
       const unaware = !inCombat(id);
       if (!st().combat?.foes.includes(id) || aimOf(id) !== PLAYER) provoke(id, unaware, cause);
       const first = unaware;
+      // 伏擊：還沒察覺的那一隻閃避減半、防護照潛行減（2～6），盜賊背襲多穿透
+      const ambush = first ? ambushAv(st().hero.skills.stealth ?? 0) : 0;
       const res = resolveAttack(env.dice('strike'), {
         acc: h.acc,
         pv: h.pv,
         dice: h.dice,
         ev: first ? Math.ceil(f.stats.ev / 2) : f.stats.ev,
-        av: f.stats.av,
+        av: Math.max(0, f.stats.av - ambush),
         extra: first ? h.sneak : 0,
       });
       const hp = Math.max(0, f.hp - res.damage);
@@ -261,6 +267,7 @@ export function createFight(env) {
         hp,
         species,
         sneak: first && h.sneak > 0 && res.hit,
+        ambush,
         cells: f.cells,
         duration: paced(h.ticks, env.dice('pace')),
         wear: wearFor(st().hero, { attacking: true }),
@@ -271,15 +278,10 @@ export function createFight(env) {
       else advance(rec.id);
       return rec;
     },
-    // 休息 1 小時：回生命上限的 REST_SHARE（進位），每天一次；戰鬥中不行
+    // 休息 1 小時（rest.js）：野外照生存多回一點、生存 8／16 級每天多休息幾次；戰鬥中不行
     rest(cause) {
-      const s = st();
-      if (s.combat) return { refused: 'combat' };
-      const day = dayOf(s.time);
-      if (s.restDay === day) return { refused: 'today' };
-      const h = hero();
-      const hp = Math.min(h.hpMax, s.hp + Math.ceil(h.hpMax * REST_SHARE));
-      return env.record({ verb: 'rest', data: { heal: hp - s.hp, hp, day, duration: TICKS_PER_HOUR }, cause });
+      const plan = planRest(world, st(), hero().hpMax);
+      return plan.refused ? plan : env.record({ ...plan, cause });
     },
   };
 }

@@ -7,6 +7,10 @@
 
 import { MAX_SIZE, PART_TRUNK } from './footprint.js';
 import { mineLayers } from './objects.js';
+import { gatherBonus } from './skill-effects.js';
+
+// 多 1 份的骰：機率 0 就不擲（不花掉亂數，沒學生存的採集結果跟以前一樣）
+export const bonusRoll = (rng, chance) => chance > 0 && rng.getUniform() < chance;
 
 // 上限係數：現存 n、上限 cap
 export const capFactor = (n, cap) => Math.max(0, 1 - n / cap) ** 2;
@@ -150,7 +154,10 @@ export function planGather(world, data, state, src, rng) {
       : rng.getUniformInt(def.uses[0], def.uses[1]);
   const left = fresh ? firstLeft() : prev.left;
   const material = drawOne(comp, data, state.stock, rng);
-  const amount = material ? rng.getUniformInt(def.amount[0], def.amount[1]) : 0;
+  let amount = material ? rng.getUniformInt(def.amount[0], def.amount[1]) : 0;
+  // 生存（skill-effects.js）：同一處多 1 份的機率 2%×等級；0 級不擲，舊的採集結果不變
+  const more = amount > 0 && bonusRoll(rng, gatherBonus(state.hero?.skills?.survival ?? 0));
+  if (more) amount += 1;
   const remain = left - 1;
   const cells = { [key]: layered ? { o: src.object, left: remain, comp, per } : { o: src.object, left: remain, comp } };
   let done = null;
@@ -172,6 +179,7 @@ export function planGather(world, data, state, src, rng) {
     at: { x: src.x, y: src.y },
     read: fresh ? comp : null, // 這次才讀出來的組成（寫成文字用）
     got: material ? { material, amount } : null,
+    bonus: more,
     done,
     cells,
     duration: gatherTime(def, data, material, comp),

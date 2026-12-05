@@ -98,7 +98,13 @@ export function applyFight(state, rec) {
     case 'down':
       return { ...state, combat: null, player: { ...d.at }, hp: d.hp };
     case 'rest':
-      return { ...state, hp: d.hp, restDay: d.day, time: state.time + (d.duration ?? TICKS_PER_HOUR) };
+      return {
+        ...state,
+        hp: d.hp,
+        restDay: d.day,
+        rests: d.rests ?? 1,
+        time: state.time + (d.duration ?? TICKS_PER_HOUR),
+      };
     default:
       return null;
   }

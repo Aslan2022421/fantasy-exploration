@@ -5,6 +5,7 @@
 // 純函式：經驗從哪一筆紀錄來、給多少，都照紀錄與當時的狀態算（game.js 寫成 xp、levelup 紀錄，重放一樣）
 
 import { foeStats } from './foes.js';
+import { loreFactor } from './skill-effects.js';
 
 export const LEVEL_CAP = 20;
 export const STAT_CAP = 20; // 屬性與技能的上限
@@ -44,9 +45,14 @@ export function xpFrom(rec, state, world, data) {
   const firsts = state.growth?.firsts ?? {};
   const first = (key, amount, reason) => (firsts[key] ? [] : [{ amount, reason, key }]);
   const d = rec.data ?? {};
+  // 學識：只加探索的經驗（看到生物、走進新的一區、找到聚落與據點），打倒的不加（skill-effects.js）
+  const explore = (list) => {
+    const f = loreFactor(state.hero?.skills?.lore ?? 0);
+    return f === 1 ? list : list.map((x) => ({ ...x, amount: Math.round(x.amount * f * 10) / 10 }));
+  };
   switch (rec.verb) {
     case 'spot':
-      return [{ amount: 25, reason: `第一次看到${nameOf(data, d.species)}` }];
+      return explore([{ amount: 25, reason: `第一次看到${nameOf(data, d.species)}` }]);
     case 'move': {
       if (rec.actor && rec.actor !== 'player') return [];
       const out = [];
@@ -57,7 +63,7 @@ export function xpFrom(rec, state, world, data) {
         out.push(...first(`settle:${s.id}`, 30, `找到${s.name}`));
       for (const n of world.nestsNear?.(d.to.x, d.to.y, 6) ?? [])
         out.push(...first(`nest:${n.id}`, 40, `找到${data.nests[n.kind]?.name ?? '據點'}`));
-      return out;
+      return explore(out);
     }
     case 'attack': {
       if (rec.actor !== 'player' || !(d.hp <= 0)) return [];

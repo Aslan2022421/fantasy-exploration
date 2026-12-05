@@ -55,9 +55,11 @@ export const TerrainSchema = z.discriminatedUnion('layer', [
 export const MaterialSchema = z.object({
   id: Id,
   name: z.string().min(1),
-  category: z.enum(['mineral', 'wood', 'plant', 'animal', 'metal', 'supply']),
+  // meat、pelt 是動物身上的（打死才割下來，不算全世界的上限）；animal 是原地採到的
+  category: z.enum(['mineral', 'wood', 'plant', 'animal', 'meat', 'pelt', 'metal', 'supply']),
   cap: z.number().int().positive().optional(),
   heal: z.number().int().optional(),
+  healBase: z.number().int().positive().optional(),
   hardness: z.number().positive().optional(),
   density: z.number().positive().optional(),
   ignition: z.number().optional(),

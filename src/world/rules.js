@@ -4,7 +4,10 @@
 // 屬性值 → 屬性修正值：1 是 −5、2～3 是 −4，每 2 點一級，10～11 是 0，20 是 +5
 export const attrMod = (v) => Math.floor((v - 10) / 2);
 
-export const d12 = (rng) => rng.getUniformInt(1, 12);
+// 非戰鬥的成功率（v0.1-combat 定稿，取代 D12）：基礎＋每級＋屬性修正−難度懲罰，夾在 5～95%。
+// 製造用 base 45、技能每級 5；其他（開鎖、談判、開箱、對抗）用 base 50、每級 3（見 design/FREEBUFF.md）
+export const checkChance = (base, per, level, mod, dc) =>
+  Math.max(5, Math.min(95, base + per * (level ?? 0) + 3 * (mod ?? 0) - 5 * (dc - 12)));
 
 // 時間：1 刻＝0.25 秒，1 回合（6 秒）＝24 刻
 export const TICKS_PER_HOUR = 4 * 60 * 60;

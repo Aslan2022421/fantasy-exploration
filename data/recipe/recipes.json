@@ -145,5 +145,12 @@
     "needs": [{ "material": "aloe", "n": 2 }],
     "dc": 8,
     "ticks": 120
+  },
+  {
+    "id": "leather",
+    "makes": { "item": "leather" },
+    "needs": [{ "category": "pelt", "n": 3 }],
+    "dc": 8,
+    "ticks": 240
   }
 ]

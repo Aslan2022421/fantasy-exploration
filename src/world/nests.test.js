@@ -98,18 +98,18 @@ describe('據點的放置', () => {
 });
 
 describe('據點跟著冒險者的動作變', () => {
-  test('看到據點時擲一次 D12 對抗，隔不到 1 小時不再擲；人口照輸贏增減；存讀檔一樣', () => {
+  test('看到據點時擲一次對抗（成功率相減），隔不到 1 小時不再擲；人口照輸贏增減；存讀檔一樣', () => {
     const n = nests[0];
     const g = gameAt(spotOutside(newGame(SEED).world, n, 6));
     for (let i = 0; i < 6; i++) g.move(i % 2 ? 'n' : 's') ?? g.move(i % 2 ? 'e' : 'w');
     const rolls = g.log.all().filter((r) => r.verb === 'nestroll' && r.data.nest === n.id);
     expect(rolls).toHaveLength(1);
     const d = rolls[0].data;
-    expect(d.win).toBe(d.roll + d.mod > d.opp + d.oppMod);
+    expect(d.win).toBe(d.roll <= d.chance);
     const step = Math.round(defOf(n).popMax * NEST.share);
     expect(Math.abs(d.pop - d.before)).toBeLessThanOrEqual(step * 2);
     expect(g.state.nests[n.id].pop).toBe(d.pop);
-    expect(describeRecord(rolls[0])).toMatch(/據點擲 \d+[+-]\d+＝\d+ 對 \d+[+-]\d+＝\d+/);
+    expect(describeRecord(rolls[0])).toMatch(/據點成功率 \d+%（擲 \d+）/);
     const saved = structuredClone(g.serialize());
     expect(loadGame(saved)?.state).toEqual(g.state);
   }, 60000);
@@ -141,7 +141,7 @@ describe('據點跟著冒險者的動作變', () => {
     expect(g.world.liveMembers(herd).length).toBe(Math.min(herd.members.length, n.pop0 - size));
   }, 60000);
 
-  test('寶箱：貼著按 Q 打開，擲 1D12＋標籤修正對表，東西進背包；開過就不能再開', () => {
+  test('寶箱：貼著按 Q 打開，開箱檢定成功拿好的一列，東西進背包；開過就不能再開', () => {
     const w0 = newGame(SEED).world;
     const n = nests[0];
     const c = n.chest;
@@ -161,11 +161,11 @@ describe('據點跟著冒險者的動作變', () => {
     expect(g.sourceAt(c)?.chest).toBe(n.id);
     const rec = g.gather(c);
     expect(rec.verb).toBe('open');
-    expect(rec.data.total).toBe(rec.data.roll + rec.data.mod);
+    expect(rec.data.ok).toBe(rec.data.roll < rec.data.chance);
     const got = Object.entries(rec.data.got);
     if (rec.data.item) expect(g.state.hero.items).toContain(rec.data.item);
     else for (const [m, k] of got) expect(g.state.bag[m]).toBe(k);
-    expect(describeRecord(rec)).toMatch(/打開.+的寶箱：擲/);
+    expect(describeRecord(rec)).toMatch(/打開.+的寶箱：成功率/);
     expect(g.sourceAt(c)).toBeNull();
     expect(g.gather(c)).toBeNull();
     expect(DATA.objects[g.world.objectAt(c.x, c.y)].id).toBe('nest-chest-open');

@@ -3,8 +3,17 @@
 import { DATA } from '../data/load.js';
 
 const SLOT_NAMES = { weapon: '主手', shield: '副手', armor: '身上' };
-const UNITS = { mineral: '塊', wood: '段', plant: '株', animal: '份', metal: '個', supply: '份' };
-const signed = (n) => (n < 0 ? `-${-n}` : `+${n}`);
+const UNITS = {
+  mineral: '塊',
+  wood: '段',
+  plant: '株',
+  animal: '份',
+  meat: '份',
+  pelt: '張',
+  metal: '個',
+  supply: '份',
+};
+const _signed = (n) => (n < 0 ? `-${-n}` : `+${n}`);
 
 export const itemName = (id) =>
   DATA.weapons[DATA.weaponIndex.get(id)]?.name ?? DATA.armors[DATA.armorIndex.get(id)]?.name ?? id;
@@ -27,7 +36,7 @@ export function describeCraft(rec) {
   const d = rec.data ?? {};
   switch (rec.verb) {
     case 'craft': {
-      const roll = d.dc <= 8 ? '' : `（擲 ${d.roll}${signed(d.mod)}＝${d.roll + d.mod} 對難度 ${d.dc}）`;
+      const roll = `（成功率 ${d.chance}%，擲 ${d.roll}）`;
       if (d.ok)
         return `做出${d.made.item ? '' : ' '}${madeName(d.made)}${roll}，用掉${amounts({ ...d.spent, ...d.burned })}。`;
       if (d.lost) return `做${recipeName(d.recipe)}失敗了${roll}，弄壞了${amounts(d.spent)}。`;
@@ -38,9 +47,11 @@ export function describeCraft(rec) {
     case 'smelt':
       return `把${itemName(d.item)}熔掉，拿回${amounts(d.got) || '一點渣，什麼都沒剩'}。`;
     case 'use':
-      return `用了一份${materialName(d.material)}，回 ${d.heal} 點生命（擲 ${d.roll}），現在 ${d.hp}。`;
+      return `用了一份${materialName(d.material)}，回 ${d.heal} 點生命，現在 ${d.hp}。`;
     case 'break':
       return `${SLOT_NAMES[d.slot] ?? ''}的${itemName(d.item)}壞掉了。`;
+    case 'loot':
+      return Object.keys(d.got).length ? `割下${amounts(d.got)}。` : null;
     default:
       return undefined;
   }

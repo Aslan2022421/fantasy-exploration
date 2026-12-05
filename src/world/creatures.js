@@ -97,16 +97,19 @@ export function withCreatures(world, data, getCreatures, getClock, getNests = ()
     if (!s || s.dead) return null;
     const ch = getCreatures()[id];
     if (ch?.dead) return null;
-    const sp = data.species[data.speciesIndex.get(s.species)];
+    // 其他生物群的 species 是資料的索引（數字），這裡也照同一套；speciesId 留著字串給紀錄與訊息用
+    const index = data.speciesIndex.get(s.species);
+    const sp = data.species[index];
     if (!sp) return null;
     const at = { x: s.x, y: s.y };
     return {
       id,
       spawned: true,
-      species: s.species,
+      species: index,
+      speciesId: s.species,
       cells: creatureCells(sp, at),
       member: at,
-      herd: { id, species: s.species, env: {}, nest: null, members: [at], spawned: true },
+      herd: { id, species: index, env: {}, nest: null, members: [at], spawned: true },
       hp: ch?.hp ?? s.hp,
     };
   }

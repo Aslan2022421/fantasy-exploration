@@ -2,9 +2,8 @@
 // 上限的帳（gather.js 的「現存數量」）：做進成品裡的材料照算；燒掉的燃料、用掉的補給品、壞掉或熔掉讓出的原料扣掉，
 // 原料在礦坑、樹、草叢又會出現。成品回推原料照「做它的第一個配方」；「任一種木頭」扣現存最多的那種
 
-import { skillTier } from './growth.js';
 import { heroStats } from './hero.js';
-import { d12 } from './rules.js';
+import { checkChance } from './rules.js';
 import { maxOf } from './wear.js';
 
 export const REPAIR_SHARE = 0.25; // 修理花做它的主料的幾成（無條件進位）
@@ -21,18 +20,33 @@ const add = (map, id, n) => {
 };
 const isRaw = (data, id) => !!data.materials[data.materialIndex.get(id)]?.cap;
 
-// 一類材料裡挑一種：pickFrom 那份數量（背包或現存）最多的；一樣多照 id 排
-function pickCategory(data, category, pickFrom, need = 0) {
-  const ids = data.materials.filter((m) => m.category === category).map((m) => m.id);
-  const ok = ids.filter((id) => (pickFrom[id] ?? 0) >= need);
-  const list = ok.length ? ok : ids;
-  return list.sort((a, b) => (pickFrom[b] ?? 0) - (pickFrom[a] ?? 0) || a.localeCompare(b))[0];
+// 一類材料裡照數量湊：pickFrom（背包或現存）最多的先拿，一種不夠就跟別種湊（3 張皮可以 2 張鹿皮＋1 張狼皮）。
+// 一樣多照 id 排；湊不到需要的量就照拿得到的，交給 has() 判斷材料夠不夠
+function pickSpread(data, category, pickFrom, need) {
+  const ids = data.materials
+    .filter((m) => m.category === category)
+    .map((m) => m.id)
+    .sort((a, b) => (pickFrom[b] ?? 0) - (pickFrom[a] ?? 0) || a.localeCompare(b));
+  const out = {};
+  let left = need;
+  for (const id of ids) {
+    if (left <= 0) break;
+    const take = Math.min(left, pickFrom[id] ?? 0);
+    if (take > 0) {
+      add(out, id, take);
+      left -= take;
+    }
+  }
+  return out;
 }
 
-// 配方的材料換成實際的材料 id：{ id: 數量 }（category 從 pickFrom 挑）
+// 配方的材料換成實際的材料 id：{ id: 數量 }（category 從 pickFrom 湊）
 function resolve(data, needs, pickFrom, times = 1) {
   const out = {};
-  for (const n of needs) add(out, n.material ?? pickCategory(data, n.category, pickFrom, n.n * times), n.n * times);
+  for (const n of needs) {
+    if (n.material) add(out, n.material, n.n * times);
+    else for (const [id, k] of Object.entries(pickSpread(data, n.category, pickFrom, n.n * times))) add(out, id, k);
+  }
   return out;
 }
 
@@ -78,17 +92,18 @@ export function checkCraft(data, state, recipeId, anvil) {
   return { recipe: r, spend, burn };
 }
 
-// 製造：擲 1D12＋工藝等級＋（智力、敏捷取高的修正值），達到難度成功；難度 8 有材料就直接成功。
-// 失敗：時間多花一倍、材料不扣；擲出 1 又失敗：做進去的材料損失一半（無條件進位）、燃料照燒
+// 製造（v0.1-combat 定稿，取代 D12）：成功率＝45＋5×工藝等級＋3×（智力、敏捷修正取高的）−5×(難度−12)，夾 5～95%。
+// 失敗：時間多花一倍、材料不扣；擲到最差的 5% 又失敗：做進去的材料損失一半（無條件進位）、燃料照燒
 export function planCraft(data, state, recipeId, anvil, rng) {
   const c = checkCraft(data, state, recipeId, anvil);
   if (c.refused) return c;
   const r = c.recipe;
   const m = heroStats(data, state.hero).mods;
-  const mod = skillTier(state.hero.skills.craft) + Math.max(m.int, m.dex);
-  const roll = d12(rng);
-  const ok = r.dc <= 8 || roll + mod >= r.dc;
-  const lost = !ok && roll === 1;
+  const mod = Math.max(m.int, m.dex);
+  const chance = checkChance(45, 5, state.hero.skills.craft, mod, r.dc);
+  const roll = Math.round(rng.getUniform() * 100);
+  const ok = roll < chance;
+  const lost = !ok && roll < 5;
   const spent = ok
     ? c.spend
     : lost
@@ -96,6 +111,7 @@ export function planCraft(data, state, recipeId, anvil, rng) {
       : {};
   return {
     recipe: r.id,
+    chance,
     roll,
     mod,
     dc: r.dc,
@@ -145,18 +161,22 @@ export function planSmelt(data, state, index, anvil) {
   return { index, item: id, got, released, duration: SMELT_TICKS };
 }
 
-// 用掉一份補給品（繃帶、草藥膏）：回 1D12＋醫療等級＋補給品自己的加值，不超過上限；戰鬥中不行
-export function planUse(data, state, material, rng) {
+// 用掉一份補給品（v0.1-combat 定稿，取代 D12）：回「基礎×(1＋0.08×醫療等級)＋感知修正」，最少 1、不超過上限；
+// 基礎寫在材料資料的 healBase（繃帶 6、草藥膏 10），沒寫的用 6；戰鬥中不行
+export const BASE_HEAL = 6;
+export function planUse(data, state, material) {
   const m = data.materials[data.materialIndex.get(material)];
   if (m?.category !== 'supply' || !(state.bag[material] > 0)) return { refused: 'gone' };
   if (state.combat) return { refused: 'busy' };
-  const max = heroStats(data, state.hero).hpMax;
+  const stats = heroStats(data, state.hero);
+  const max = stats.hpMax;
   if (state.hp >= max) return { refused: 'full' };
-  const roll = d12(rng);
-  const heal = roll + skillTier(state.hero.skills.medicine) + (m.heal ?? 0);
+  const heal = Math.max(
+    1,
+    Math.round((m.healBase ?? BASE_HEAL) * (1 + 0.08 * (state.hero.skills.medicine ?? 0)) + stats.mods.per),
+  );
   return {
     material,
-    roll,
     heal,
     hp: Math.min(max, state.hp + heal),
     released: rawOf(data, { material }, 1, state.stock),

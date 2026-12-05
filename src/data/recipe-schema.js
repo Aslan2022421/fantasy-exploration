@@ -8,7 +8,7 @@ import { z } from 'zod';
 const Need = z
   .object({
     material: z.string().optional(),
-    category: z.enum(['wood', 'plant', 'mineral', 'metal']).optional(),
+    category: z.enum(['wood', 'plant', 'mineral', 'metal', 'meat', 'pelt']).optional(),
     n: z.number().int().positive(),
   })
   .refine((x) => !!x.material !== !!x.category, '材料要寫 material 或 category 其中一個');

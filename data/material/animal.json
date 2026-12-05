@@ -1,0 +1,407 @@
+[
+  {
+    "id": "meat-mammoth",
+    "name": "長毛象肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "長毛象"
+  },
+  {
+    "id": "pelt-mammoth",
+    "name": "長毛象皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "長毛象"
+  },
+  {
+    "id": "meat-elk",
+    "name": "麋鹿肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "麋鹿"
+  },
+  {
+    "id": "pelt-elk",
+    "name": "麋鹿皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "麋鹿"
+  },
+  {
+    "id": "meat-giant-elk",
+    "name": "巨麋鹿肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "巨麋鹿"
+  },
+  {
+    "id": "pelt-giant-elk",
+    "name": "巨麋鹿皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "巨麋鹿"
+  },
+  {
+    "id": "meat-deer",
+    "name": "鹿肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "鹿"
+  },
+  {
+    "id": "pelt-deer",
+    "name": "鹿皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "鹿"
+  },
+  {
+    "id": "meat-boar",
+    "name": "野豬肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "野豬"
+  },
+  {
+    "id": "pelt-boar",
+    "name": "野豬皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "野豬"
+  },
+  {
+    "id": "meat-camel",
+    "name": "駱駝肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "駱駝"
+  },
+  {
+    "id": "pelt-camel",
+    "name": "駱駝皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "駱駝"
+  },
+  {
+    "id": "meat-elephant",
+    "name": "大象肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "大象"
+  },
+  {
+    "id": "pelt-elephant",
+    "name": "大象皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "大象"
+  },
+  {
+    "id": "meat-ape",
+    "name": "猿肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "猿"
+  },
+  {
+    "id": "pelt-ape",
+    "name": "猿皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "猿"
+  },
+  {
+    "id": "meat-goat",
+    "name": "山羊肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "山羊"
+  },
+  {
+    "id": "pelt-goat",
+    "name": "山羊皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "山羊"
+  },
+  {
+    "id": "meat-polar-bear",
+    "name": "北極熊肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "北極熊"
+  },
+  {
+    "id": "pelt-polar-bear",
+    "name": "北極熊皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "北極熊"
+  },
+  {
+    "id": "meat-winter-wolf",
+    "name": "冬狼肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "冬狼"
+  },
+  {
+    "id": "pelt-winter-wolf",
+    "name": "冬狼皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "冬狼"
+  },
+  {
+    "id": "meat-wolf",
+    "name": "狼肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "狼"
+  },
+  {
+    "id": "pelt-wolf",
+    "name": "狼皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "狼"
+  },
+  {
+    "id": "meat-brown-bear",
+    "name": "棕熊肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "棕熊"
+  },
+  {
+    "id": "pelt-brown-bear",
+    "name": "棕熊皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "棕熊"
+  },
+  {
+    "id": "meat-dire-wolf",
+    "name": "恐狼肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "恐狼"
+  },
+  {
+    "id": "pelt-dire-wolf",
+    "name": "恐狼皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "恐狼"
+  },
+  {
+    "id": "meat-black-bear",
+    "name": "黑熊肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "黑熊"
+  },
+  {
+    "id": "pelt-black-bear",
+    "name": "黑熊皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "黑熊"
+  },
+  {
+    "id": "meat-giant-spider",
+    "name": "巨蜘蛛肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "巨蜘蛛"
+  },
+  {
+    "id": "pelt-giant-spider",
+    "name": "巨蜘蛛皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "巨蜘蛛"
+  },
+  {
+    "id": "meat-panther",
+    "name": "黑豹肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "黑豹"
+  },
+  {
+    "id": "pelt-panther",
+    "name": "黑豹皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "黑豹"
+  },
+  {
+    "id": "meat-jackal",
+    "name": "胡狼肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "胡狼"
+  },
+  {
+    "id": "pelt-jackal",
+    "name": "胡狼皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "胡狼"
+  },
+  {
+    "id": "meat-giant-scorpion",
+    "name": "巨蠍肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "巨蠍"
+  },
+  {
+    "id": "pelt-giant-scorpion",
+    "name": "巨蠍皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "巨蠍"
+  },
+  {
+    "id": "meat-hyena",
+    "name": "鬣狗肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "鬣狗"
+  },
+  {
+    "id": "pelt-hyena",
+    "name": "鬣狗皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "鬣狗"
+  },
+  {
+    "id": "meat-lion",
+    "name": "獅子肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "獅子"
+  },
+  {
+    "id": "pelt-lion",
+    "name": "獅子皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "獅子"
+  },
+  {
+    "id": "meat-tiger",
+    "name": "老虎肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "老虎"
+  },
+  {
+    "id": "pelt-tiger",
+    "name": "老虎皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "老虎"
+  },
+  {
+    "id": "meat-giant-constrictor-snake",
+    "name": "巨蟒肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "巨蟒"
+  },
+  {
+    "id": "pelt-giant-constrictor-snake",
+    "name": "巨蟒皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "巨蟒"
+  },
+  {
+    "id": "meat-crocodile",
+    "name": "鱷魚肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "鱷魚"
+  },
+  {
+    "id": "pelt-crocodile",
+    "name": "鱷魚皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "鱷魚"
+  },
+  {
+    "id": "meat-giant-frog",
+    "name": "巨蛙肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "巨蛙"
+  },
+  {
+    "id": "pelt-giant-frog",
+    "name": "巨蛙皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "巨蛙"
+  },
+  {
+    "id": "meat-giant-eagle",
+    "name": "巨鷹肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "巨鷹"
+  },
+  {
+    "id": "pelt-giant-eagle",
+    "name": "巨鷹皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "巨鷹"
+  },
+  {
+    "id": "meat-saber-toothed-tiger",
+    "name": "劍齒虎肉",
+    "category": "meat",
+    "edible": true,
+    "value": 1,
+    "source": "劍齒虎"
+  },
+  {
+    "id": "pelt-saber-toothed-tiger",
+    "name": "劍齒虎皮",
+    "category": "pelt",
+    "value": 2,
+    "source": "劍齒虎"
+  }
+]

@@ -2,15 +2,18 @@
 // - 外面那群全倒了：記一筆清光（人口在每隻倒下時已經扣過，標籤跟著換）
 // - 清光後過了 NEST.respawn 刻、人口還沒用完：重生新的一群（舊的倒下紀錄清掉）
 // - 看得到據點（圖樣任一格）、離上次擲隔了 NEST.rollEvery 刻：擲一次 D12 對抗（暫定：看到時才結算，加入劇情戰役時要再改）
-//   據點 1D12＋標籤修正 對 世界系統 1D12＋NEST.worldMod，平手算世界系統贏；贏輸增減人口上限的 NEST.share，自然 12 加倍。
-//   據點 SETTLE.rival 格內有聚落時，對手換成那座聚落（1D12＋人口標籤修正）；據點贏而且自然 12，聚落人口減上限的 SETTLE.loss
-// 寶箱：第一次打開才擲 1D12＋標籤修正，對據點資料的寶箱表
+//   v0.1-combat 定稿取代 D12：兩邊照共用檢定的形狀算成功率（以 50 為 50%），相減後擲一次均勻亂數看誰贏；
+//   兩邊差 6 以上時贏面 5%／95% 封頂；擲到最兩端 5% 算「自然 12」加倍。贏輸增減人口上限的 NEST.share。
+//   據點 SETTLE.rival 格內有聚落時，對手換成那座聚落（照它的人口標籤修正）；據點贏又擲到自然 12，聚落人口減上限的 SETTLE.loss
+// 寶箱：第一次打開才做開箱檢定（盜竊），成功拿寶箱表上最好的一列、失敗拿普通的一列（chest.js）
 // 結果都先算好再寫成紀錄（狀態怎麼改在 nest-apply.js），骰子用「主種子＋紀錄編號」開
 
+import { chestOption, chestRow } from './chest.js';
 import { PART_TRUNK } from './footprint.js';
 import { visibleFrom } from './fov.js';
+import { heroStats } from './hero.js';
 import { NEST, nestArea, tagOf } from './nests.js';
-import { d12 } from './rules.js';
+import { checkChance } from './rules.js';
 import { gapBetweenRects, POP_TAGS, popTagIndex, SETTLE } from './settlements.js';
 
 export const OPEN_TICKS = 18; // 打開寶箱花幾刻
@@ -60,20 +63,23 @@ export function createNestWatch(env) {
     const def = defOf(n);
     const dice = env.dice('nest');
     const tag = tagOf(s.pop, def.popMax);
-    const a = d12(dice);
-    const b = d12(dice);
-    // 對手：附近有聚落時是聚落（1D12＋人口標籤修正），不然是世界系統；平手算對手贏
+    // 對手的修正：附近有聚落時是聚落（人口標籤修正），不然是世界系統
     const town = rivalOf(n);
     const sdef = town && data.settlements[town.kind];
     const oppMod = town ? world.settleTag(town).mod : NEST.worldMod;
-    const win = a + tag.mod > b + oppMod;
-    const crit = (win ? a : b) === 12;
+    // 兩邊照共用檢定的形狀算（技能當 0），差 6 以上封頂 5%／95%；平手（差 0）剛好一半
+    const mine = checkChance(50, 0, 0, tag.mod, 12);
+    const theirs = checkChance(50, 0, 0, oppMod, 12);
+    const chance = Math.max(5, Math.min(95, 50 + (mine - theirs)));
+    const roll = dice.getUniformInt(1, 100);
+    const win = roll <= chance;
+    const crit = win ? roll <= 5 : roll > 95;
     const step = Math.max(1, Math.round(def.popMax * NEST.share)) * (crit ? 2 : 1);
     const pop = Math.max(0, Math.min(def.popMax, s.pop + (win ? step : -step)));
     // 據點贏而且自然 12：聚落的人口減上限的 SETTLE.loss
     const before = town ? world.settleState(town.id).pop : null;
     const settlePop =
-      town && win && a === 12 ? Math.max(0, before - Math.max(1, Math.round(sdef.pop[1] * SETTLE.loss))) : before;
+      town && win && crit ? Math.max(0, before - Math.max(1, Math.round(sdef.pop[1] * SETTLE.loss))) : before;
     const herd = herdOf(n);
     env.record({
       verb: 'nestroll',
@@ -81,9 +87,10 @@ export function createNestWatch(env) {
       data: {
         nest: n.id,
         kind: def.id,
-        roll: a,
+        chance,
+        roll,
         mod: tag.mod,
-        opp: b,
+        opp: theirs,
         oppMod,
         win,
         ...(town
@@ -134,16 +141,18 @@ export function createNestWatch(env) {
       if (world.nestState(at.nest.id).opened) return null;
       return { x, y, chest: at.nest.id, cells: [{ x, y }] };
     },
-    // 打開寶箱（要貼著、不在戰鬥中，呼叫的人先檢查）：擲 1D12＋標籤修正對寶箱表
+    // 打開寶箱（要貼著、不在戰鬥中，呼叫的人先檢查）：開箱檢定（盜竊對難度 12），成功拿好的一列、失敗拿普通的
     open(src, cause) {
       const n = world.nestById(src.chest);
       const def = defOf(n);
       const dice = env.dice('chest');
-      const tag = tagOf(world.nestState(n.id).pop, def.popMax);
-      const roll = d12(dice);
-      const total = roll + tag.mod;
-      const row = def.chest.find((r) => total <= r.upTo) ?? def.chest[def.chest.length - 1];
-      const option = row.options[dice.getUniformInt(0, row.options.length - 1)];
+      const mods = heroStats(data, st().hero).mods;
+      const skill = st().hero.skills.thievery ?? 0;
+      const chance = checkChance(50, 3, skill, Math.max(mods.dex, mods.int), 12);
+      const roll = Math.round(dice.getUniform() * 100);
+      const ok = roll < chance;
+      const { index, row } = chestRow(def, ok);
+      const option = chestOption(dice, row);
       const got = {};
       let item = null;
       if (option.item) item = option.item;
@@ -157,9 +166,10 @@ export function createNestWatch(env) {
         data: {
           nest: n.id,
           kind: def.id,
+          chance,
           roll,
-          mod: tag.mod,
-          total,
+          ok,
+          row: index,
           got,
           item,
           duration: OPEN_TICKS,

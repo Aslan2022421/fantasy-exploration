@@ -2,6 +2,7 @@
 // 執行只把結果寫成一筆紀錄（ctx.inject），狀態由 console-apply.js 照紀錄套；這裡不碰畫面、不碰瀏覽器，
 // 所以 Node 裡可以用同一套指令測。數字都是暫定：等級上限照 STAT_CAP、一次生成 10 隻、一次跳 30 天
 
+import { chestOption, chestRow } from './chest.js';
 import { chestKey } from './console-chest.js';
 import { foeStats } from './foes.js';
 import { STAT_CAP } from './growth.js';
@@ -60,14 +61,13 @@ function nextSpawnId(ctx) {
   return max + 1;
 }
 
-// 寶箱內容照據點寶箱的抽法抽一次（拿第一份有寶箱表的據點種類），抽到什麼寫進紀錄
+// 寶箱內容照據點寶箱的抽法抽一次（拿第一份有寶箱表的據點種類），抽到什麼寫進紀錄。
+// 控制台放的寶箱當成檢定過了，拿最好的一列，測試時看得到東西
 function rollLoot(ctx) {
   const defs = Object.values(ctx.data.nests).filter((d) => d.chest?.length);
   const def = defs[0];
   const dice = ctx.dice('chest');
-  const roll = dice.getUniformInt(1, 12);
-  const row = def.chest.find((r) => roll <= r.upTo) ?? def.chest[def.chest.length - 1];
-  const option = row.options[dice.getUniformInt(0, row.options.length - 1)];
+  const option = chestOption(dice, chestRow(def, true).row);
   if (option.item) return { got: {}, item: option.item };
   const wood = Object.values(ctx.data.materials).find((m) => m.category === 'wood')?.id;
   const material = option.wood ? wood : option.material;

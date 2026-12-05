@@ -3,7 +3,7 @@
 import { DATA } from '../data/load.js';
 
 const UNITS = { mineral: '塊', wood: '段', plant: '株', animal: '份' };
-const signed = (n) => (n < 0 ? `-${-n}` : `+${n}`);
+const _signed = (n) => (n < 0 ? `-${-n}` : `+${n}`);
 const nestDef = (id) => DATA.nests[DATA.nestIndex.get(id)];
 const nestName = (id) => nestDef(id)?.name ?? id;
 const speciesName = (nestId) => {
@@ -28,7 +28,7 @@ export function describeNest(rec) {
   switch (rec.verb) {
     case 'nestroll': {
       const opp = d.settleName ? `${d.settleName} ` : '';
-      const roll = `據點擲 ${d.roll}${signed(d.mod)}＝${d.roll + d.mod} 對 ${opp}${d.opp}${signed(d.oppMod)}＝${d.opp + d.oppMod}`;
+      const roll = `據點成功率 ${d.chance}%（擲 ${d.roll}）對 ${opp}`;
       const how = d.pop === d.before ? '看起來沒什麼變化' : d.win ? '範圍擴大了' : '範圍縮小了';
       const town =
         d.settleName && d.settleTag !== d.settleTagBefore
@@ -41,7 +41,7 @@ export function describeNest(rec) {
     case 'nestspawn':
       return `${nestName(d.kind)}又出來一群${speciesName(d.kind)}（${d.size} 隻）。`;
     case 'open':
-      return `打開${nestName(d.kind)}的寶箱：擲 ${d.roll}${signed(d.mod)}＝${d.total}，得到${gotText(d)}。`;
+      return `打開${nestName(d.kind)}的寶箱：成功率 ${d.chance}%（擲 ${d.roll}），得到${gotText(d)}。`;
     // 聚落（階段 7）
     case 'talk':
       return `跟${d.settleName}的${d.name}說話。`;

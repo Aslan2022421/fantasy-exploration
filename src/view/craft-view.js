@@ -4,8 +4,8 @@
 
 import { checkCraft, planRepair, planSmelt } from '../world/craft.js';
 import { amounts, itemName, madeName, materialName } from '../world/describe-craft.js';
-import { skillTier } from '../world/growth.js';
 import { heroStats } from '../world/hero.js';
+import { checkChance } from '../world/rules.js';
 import { SLOTS, wearText } from '../world/wear.js';
 import { COLORS } from './colors.js';
 import { drawButtons, drawHelp, drawList, split } from './ui-kit.js';
@@ -19,7 +19,7 @@ const WHY = {
   norecipe: '這件還做不出來，也修不了。',
   full: '生命是滿的，用不著。',
 };
-const CATEGORY = { wood: '木頭', plant: '植物', mineral: '礦石', metal: '金屬錠' };
+const CATEGORY = { wood: '木頭', plant: '植物', mineral: '礦石', metal: '金屬錠', pelt: '皮', meat: '肉' };
 const minutes = (ticks) => `約 ${Math.max(1, Math.round(ticks / 240))} 分鐘`;
 
 function groupOf(data, r) {
@@ -43,10 +43,10 @@ function needList(data, state, r) {
 export function craftRows(data, state, anvil) {
   const out = [];
   const m = heroStats(data, state.hero).mods;
-  const mod = skillTier(state.hero.skills.craft) + Math.max(m.int, m.dex);
+  const mod = Math.max(m.int, m.dex);
   for (const r of data.recipes) {
     const c = checkCraft(data, state, r.id, anvil);
-    const chance = r.dc <= 8 ? 100 : Math.round((Math.max(0, Math.min(12, 13 - (r.dc - mod))) / 12) * 100);
+    const chance = checkChance(45, 5, state.hero.skills.craft, mod, r.dc);
     const info = [
       { text: '材料', color: COLORS.head },
       ...needList(data, state, r).map((n) => ({
@@ -54,8 +54,8 @@ export function craftRows(data, state, anvil) {
         color: n.have >= n.need ? COLORS.good : COLORS.bad,
       })),
       { text: ' ' },
-      { text: `難度 ${r.dc}，你加 ${mod}，成功率 ${chance}%${r.dc <= 8 ? '（有材料就成功）' : ''}` },
-      { text: `花 ${minutes(r.ticks)}；失敗時間加倍、材料不扣，擲出 1 損失一半`, color: COLORS.dim },
+      { text: `難度 ${r.dc}，成功率 ${chance}%` },
+      { text: `花 ${minutes(r.ticks)}；失敗時間加倍、材料不扣，最差 5% 損失一半`, color: COLORS.dim },
       {
         text: r.anvil ? (anvil ? '要鐵砧：旁邊就有。' : '要鐵砧：旁邊沒有。') : '不用鐵砧，到哪都能做。',
         color: r.anvil && !anvil ? COLORS.bad : COLORS.dim,

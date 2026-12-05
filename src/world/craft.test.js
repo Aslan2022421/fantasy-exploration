@@ -26,11 +26,13 @@ test('鐵錠要鐵砧與材料；燒掉的煤讓出上限，做進鐵錠的鐵�
   expect(planCraft(DATA, s, 'iron-ingot', false, rng(1)).refused).toBe('anvil');
   expect(planCraft(DATA, base({ 'iron-ore': 1, coal: 1 }), 'iron-ingot', true, rng(1)).refused).toBe('materials');
   const plan = planCraft(DATA, s, 'iron-ingot', true, rng(1));
-  expect(plan.ok).toBe(true); // 難度 8 有材料就成功
-  const after = run(s, 'craft', plan);
+  expect(plan.chance).toBe(65); // 45 + 5×工藝 4 級，難度 8 再加 20
+  const ok = plan.ok ? plan : planCraft(DATA, s, 'iron-ingot', true, rng(99));
+  expect(ok.ok).toBe(true);
+  const after = run(s, 'craft', ok);
   expect(after.bag).toMatchObject({ 'iron-ore': 0, coal: 0, 'iron-ingot': 1 });
   expect(after.stock).toMatchObject({ 'iron-ore': 2, coal: 0 });
-  expect(after.time).toBe(plan.duration);
+  expect(after.time).toBe(ok.duration);
 });
 
 test('難度高的會失敗：沒做成材料不扣、時間加倍；擲 1 失敗損失一半材料', () => {
@@ -46,7 +48,12 @@ test('難度高的會失敗：沒做成材料不扣、時間加倍；擲 1 失�
 
 test('守恆：採到的鐵礦做成長劍還算著上限，長劍壞掉才讓出；煤做鐵錠時就讓出', () => {
   let s = base({ 'iron-ore': 6, coal: 3, 'oak-wood': 1 });
-  for (let i = 0; i < 3; i++) s = run(s, 'craft', planCraft(DATA, s, 'iron-ingot', true, rng(i)));
+  // 製造有成功率了，失敗會重試：一直做到背包裡有 3 個鐵錠
+  for (let k = 0; (s.bag['iron-ingot'] ?? 0) < 3; k++) {
+    const p = planCraft(DATA, s, 'iron-ingot', true, rng(k));
+    if (p.refused) throw new Error(`鐵錠做不了：${p.refused}`);
+    s = run(s, 'craft', p);
+  }
   let p = planCraft(DATA, s, 'longsword', true, rng(7));
   for (let k = 8; !p.ok; k++) p = planCraft(DATA, s, 'longsword', true, rng(k));
   s = run(s, 'craft', p);

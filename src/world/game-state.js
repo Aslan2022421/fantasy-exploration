@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { applyConsole } from './console-apply.js';
 import { applyCraft } from './craft-apply.js';
+import { applyLoot } from './drops.js';
 import { applyFight } from './fight.js';
 import { applyGather } from './gather.js';
 import { applyXp, emptyGrowth } from './growth.js';
@@ -87,7 +88,12 @@ export function apply(state, rec) {
       };
     default: {
       const next =
-        applyConsole(state, rec) ?? applyCraft(state, rec) ?? applyFight(state, rec) ?? applyNest(state, rec) ?? state;
+        applyConsole(state, rec) ??
+        applyCraft(state, rec) ??
+        applyLoot(state, rec) ??
+        applyFight(state, rec) ??
+        applyNest(state, rec) ??
+        state;
       // 出手、挨打磨到的裝備（wear.js）
       return rec.data?.wear ? addWear(next, rec.data.wear) : next;
     }

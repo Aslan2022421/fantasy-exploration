@@ -89,7 +89,9 @@ describe('傳送、生成、寶箱、跳時間', () => {
   });
 
   test('adv-chest 放寶箱、Q 打開拿到東西', () => {
-    const bagBefore = Object.values(game.state.bag).reduce((a, b) => a + b, 0);
+    // 控制台寶箱當成檢定過了，拿最好的一列，所以可能是一件裝備而不是材料：背包加身上的都算
+    const count = () => Object.values(game.state.bag).reduce((a, b) => a + b, 0) + game.state.hero.items.length;
+    const bagBefore = count();
     expect(fe('adv-chest 1')).toMatchObject({ ok: true });
     const key = Object.keys(game.state.chests)[0];
     const chest = game.state.chests[key];
@@ -101,7 +103,7 @@ describe('傳送、生成、寶箱、跳時間', () => {
     const rec = game.gather({ x: chest.x, y: chest.y });
     expect(rec?.verb).toBe('openchest');
     expect(game.state.chests[key].opened).toBe(true);
-    expect(Object.values(game.state.bag).reduce((a, b) => a + b, 0)).toBeGreaterThan(bagBefore);
+    expect(count()).toBeGreaterThan(bagBefore);
   });
 
   test('adv-time 跳時間；超過一天要確認', () => {

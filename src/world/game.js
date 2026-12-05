@@ -10,16 +10,16 @@ import { z } from 'zod';
 import { createLog, RecordSchema } from '../core/records.js';
 import { createStreams, diceSeed, streamSeed } from '../core/rng.js';
 import { DATA } from '../data/load.js';
+import { createAward } from './award.js';
 import { createChronicle } from './chronicle.js';
 import { consoleChestAt, openChest } from './console-chest.js';
 import { nearAnvil, planBreak, planCraft, planRepair, planSmelt, planUse } from './craft.js';
+import { createDrops } from './drops.js';
 import { createFight } from './fight.js';
 import { apply, emptyState, StateSchema } from './game-state.js';
 import { planGather, sourceAt, touches } from './gather.js';
-import { levelOf, xpFrom } from './growth.js';
 import {
   buildSheet,
-  classOf,
   equip as equipSheet,
   heroStats,
   presetHero,
@@ -42,8 +42,9 @@ import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js
 // 9：建角（冒險者加上背景、背包裡的裝備、屬性點）；10：混食的怪物打其他生物（戰鬥記各自在打誰、生物受傷的時間）；
 // 11：據點（隱藏人口、擲對抗、清光與重生、寶箱）；12：聚落（隱藏人口）；
 // 15：投入經驗可以只投一部分（train 紀錄帶 leveled、xpIn）；16：技能清單改了（精準、靈巧、機動、欺瞞、威嚇、表演）、取回投入（untrain）；
-// 18：測試控制台（setstat、teleport、spawn、chest、openchest、wait；狀態加上 spawned、chests）
-export const SAVE_FORMAT = 18;
+// 18：測試控制台（setstat、teleport、spawn、chest、openchest、wait；狀態加上 spawned、chests）；
+// 19：掉肉與皮（loot 紀錄）、D12 換成成功率（craft、use、open、nestroll 的 data 欄位改了）
+export const SAVE_FORMAT = 19;
 export const SIGHT_RANGE = 10; // 走到離一群生物幾格內，算第一次見到那個物種
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -85,21 +86,11 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     if (rec.data?.wear)
       for (const slot of brokenSlots(state.hero))
         record({ verb: 'break', data: planBreak(DATA, state, slot), cause: rec.id });
-    award(rec, before);
+    award.award(rec, before);
+    drops.afterAttack(rec);
     return rec;
   }
-  // 這一筆帶來的經驗（growth.js）記成一筆 xp；累積到下一級的門檻就升級，生命照職業的每級生命加上去
-  function award(rec, before) {
-    if (!state.hero) return;
-    const gains = xpFrom(rec, before, world, DATA);
-    if (!gains.length) return;
-    const xp = record({ verb: 'xp', data: { gains }, cause: rec.id });
-    const level = levelOf(state.growth.total);
-    if (level > state.hero.level) {
-      const per = classOf(DATA, state.hero.cls).hpPerLevel;
-      record({ verb: 'levelup', data: { level, hp: per * (level - state.hero.level) }, cause: xp.id });
-    }
-  }
+  const award = createAward({ data: DATA, world, state: () => state, record });
   const craftDice = () => RNG.clone().setSeed(diceSeed(seed, `craft:${log.size}`));
   const paceDice = () => RNG.clone().setSeed(diceSeed(seed, `pace:${log.size}`)); // 這個動作花的刻數浮動多少
   // 製造、修理、熔煉、用掉補給品（craft.js）：做不到回傳 { refused }，做了記一筆
@@ -123,6 +114,13 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     record,
     dice: (tag) => RNG.clone().setSeed(diceSeed(seed, `${tag}:${log.size}`)),
     startAt: log.get(0).data.at,
+  });
+  // 打倒動物掉肉與皮（drops.js），骰子用「主種子＋這筆紀錄的編號」開
+  const drops = createDrops({
+    data: DATA,
+    state: () => state,
+    record,
+    dice: () => RNG.clone().setSeed(diceSeed(seed, `loot:${log.size}`)),
   });
   const nests = createNestWatch({
     world,
@@ -247,7 +245,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     craft: (id, cause = null) => craftAct('craft', planCraft(DATA, state, id, anvil(), craftDice()), cause),
     repair: (slot, cause = null) => craftAct('repair', planRepair(DATA, state, slot, anvil()), cause),
     smelt: (index, cause = null) => craftAct('smelt', planSmelt(DATA, state, index, anvil()), cause),
-    use: (material, cause = null) => craftAct('use', planUse(DATA, state, material, craftDice()), cause),
+    use: (material, cause = null) => craftAct('use', planUse(DATA, state, material), cause),
     // 村民說話的內容（talk.js 的 extra）：這個人現在會講的傳聞（說話不花時間，跟剛記下的那筆一樣），
     // 加上誰讓據點沒有怪物
     talkExtra(npc) {

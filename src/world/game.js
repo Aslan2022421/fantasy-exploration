@@ -33,6 +33,7 @@ import { overlayWorld } from './overlays.js';
 import { paced } from './rules.js';
 import { newsFor } from './rumors.js';
 import { createSettleWatch } from './settle-watch.js';
+import { handTicks } from './skill-effects.js';
 import { brokenSlots } from './wear.js';
 import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js';
 
@@ -45,7 +46,7 @@ import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js
 // 18：測試控制台（setstat、teleport、spawn、chest、openchest、wait；狀態加上 spawned、chests）；
 // 19：掉肉與皮（loot 紀錄）、D12 換成成功率（craft、use、open、nestroll 的 data 欄位改了）
 export const SAVE_FORMAT = 19;
-export const SIGHT_RANGE = 10; // 走到離一群生物幾格內，算第一次見到那個物種
+// 走到離一群生物幾格內算第一次見到：照察覺（skill-effects.js 的視野半徑），跟掠食撲上來用同一把尺
 export const CHECKPOINT_EVERY = 100;
 export { apply };
 
@@ -100,7 +101,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
   function swapGear(next, what, cause) {
     if (next.refused) return next;
     const { gear, items, wear, itemWear } = next;
-    const duration = paced(heroStats(DATA, state.hero).ticks, paceDice());
+    const duration = paced(handTicks(heroStats(DATA, state.hero).ticks, state.hero.skills.deftness ?? 0), paceDice());
     const rec = record({ verb: 'equip', data: { ...what, gear, items, wear, itemWear, duration }, cause });
     fight.afterMove(rec.id);
     return after(rec);
@@ -113,6 +114,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     state: () => state,
     record,
     dice: (tag) => RNG.clone().setSeed(diceSeed(seed, `${tag}:${log.size}`)),
+    sight: () => heroStats(DATA, state.hero).sight, // 視野半徑照察覺，不是固定 10 格
     startAt: log.get(0).data.at,
   });
   // 打倒動物掉肉與皮（drops.js），骰子用「主種子＋這筆紀錄的編號」開
@@ -160,10 +162,11 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       const from = state.player;
       const to = tryMove(world, from, dir);
       if (to.x === from.x && to.y === from.y) return null;
-      const duration = paced(heroStats(DATA, state.hero).moveTicks, paceDice());
+      const stats = heroStats(DATA, state.hero); // 一步只算一次：走一格的刻數與視野半徑
+      const duration = paced(stats.moveTicks, paceDice());
       const rec = record({ verb: 'move', data: { from, to, dir, duration }, cause });
-      // 走到離一群生物 SIGHT_RANGE 格內，第一次見到這個物種就記一筆（起因是這一步，不花時間）
-      for (const { herd, near } of world.herdsNear(to.x, to.y, SIGHT_RANGE)) {
+      // 走到離一群生物視野半徑內，第一次見到這個物種就記一筆（起因是這一步，不花時間）
+      for (const { herd, near } of world.herdsNear(to.x, to.y, stats.sight)) {
         const id = DATA.species[herd.species].id;
         if (state.seen[id] !== undefined) continue;
         record({

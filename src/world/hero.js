@@ -5,6 +5,7 @@
 
 import { START_SKILL, STAT_CAP, trainCost } from './growth.js';
 import { actTicks, attrMod, stepTicks } from './rules.js';
+import { mobilityMs, sightRange } from './skill-effects.js';
 import { slotPenalty } from './wear.js';
 
 export const CLASS_POINTS = 2;
@@ -242,7 +243,7 @@ export function heroStats(data, sheet) {
   const shieldEv = shield ? Math.max(0, shield.ev - shieldWear) : 0;
   const race = raceStats(data, sheet);
   const qn = race.qn + (c.qn ?? 0);
-  const ms = race.ms + (c.ms ?? 0);
+  const ms = race.ms + (c.ms ?? 0) + mobilityMs(skill('mobility'));
   return {
     mods: m,
     weapon,
@@ -262,6 +263,7 @@ export function heroStats(data, sheet) {
     hpMax: race.hp + c.hp + c.hpPerLevel * (sheet.level - 1),
     qn,
     ms,
+    sight: sightRange(skill('perception'), m.per), // 視野半徑（格），spot、掠食撲上來都用這一把尺
     ticks: actTicks(qn), // 一個動作（攻擊、換裝備）的基本刻數，實際照 rules.js 的 paced 浮動
     moveTicks: stepTicks(qn, ms), // 走一格
   };

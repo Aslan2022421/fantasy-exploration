@@ -6,6 +6,7 @@ import { checkCraft, planRepair, planSmelt } from '../world/craft.js';
 import { amounts, itemName, madeName, materialName } from '../world/describe-craft.js';
 import { heroStats } from '../world/hero.js';
 import { checkChance } from '../world/rules.js';
+import { handTicks } from '../world/skill-effects.js';
 import { SLOTS, wearText } from '../world/wear.js';
 import { COLORS } from './colors.js';
 import { drawButtons, drawHelp, drawList, split } from './ui-kit.js';
@@ -55,7 +56,11 @@ export function craftRows(data, state, anvil) {
       })),
       { text: ' ' },
       { text: `難度 ${r.dc}，成功率 ${chance}%` },
-      { text: `花 ${minutes(r.ticks)}；失敗時間加倍、材料不扣，最差 5% 損失一半`, color: COLORS.dim },
+      {
+        // 靈巧會縮短手工動作（skill-effects.js）
+        text: `花 ${minutes(handTicks(r.ticks, state.hero.skills.deftness ?? 0))}；失敗時間加倍、材料不扣，最差 5% 損失一半`,
+        color: COLORS.dim,
+      },
       {
         text: r.anvil ? (anvil ? '要鐵砧：旁邊就有。' : '要鐵砧：旁邊沒有。') : '不用鐵砧，到哪都能做。',
         color: r.anvil && !anvil ? COLORS.bad : COLORS.dim,

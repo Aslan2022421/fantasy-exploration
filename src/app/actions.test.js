@@ -33,7 +33,7 @@ test('選定礦坑後的路線：貼著佔的任一格就是到了，不標步�
   });
   actions.look(anchor);
   expect(actions.shownPath()).toEqual({ steps: [], reachable: true });
-}, 30000);
+}, 60000); // 建世界很重，全套一起跑（很多 worker 同時生世界）時單檔要留久一點
 
 test('按 Q 攻擊一下，生物照時間接著動，不用再按別的鍵', () => {
   const game = newGame(20261112);

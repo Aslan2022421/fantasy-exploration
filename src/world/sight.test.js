@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
 import { describeRecord } from './describe.js';
-import { loadGame, newGame, SIGHT_RANGE } from './game.js';
+import { loadGame, newGame } from './game.js';
 import { findPathNextTo, stepDirection } from './path.js';
 import { describePlace } from './place.js';
 
@@ -27,7 +27,7 @@ function walkTo(game, herd) {
 describe('看見生物', () => {
   beforeAll(() => newGame(SEED), 30000);
 
-  test('走到離一群 SIGHT_RANGE 格內，第一次見到那個物種記一筆 spot，起因是那一步，不花時間', () => {
+  test('走到離一群視野半徑內，第一次見到那個物種記一筆 spot，起因是那一步，不花時間', () => {
     const g = newGame(SEED);
     const herd = nearestHerd(g);
     expect(herd).not.toBeNull();
@@ -73,7 +73,7 @@ describe('看見生物', () => {
     expect(describeRecord(rec)).toContain('搆不到');
   });
 
-  test('視野的距離是 10 格', () => {
-    expect(SIGHT_RANGE).toBe(10);
+  test('視野照察覺：建角後（察覺 4 級、人類感知 9）是 10 格', () => {
+    expect(newGame(SEED).hero.sight).toBe(10);
   });
 });

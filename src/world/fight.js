@@ -18,16 +18,17 @@ import { wearFor } from './wear.js';
 
 export { applyFight } from './fight-apply.js';
 
-export const ENGAGE_RANGE = 10; // 看得到這場戰鬥的距離：掠食生物撲上來、同群有反應
+export const ENGAGE_RANGE = 10; // 看得到這場戰鬥的距離的預設值（有給 env.sight 就照察覺的視野半徑）：掠食生物撲上來、同群有反應
 export const ESCAPE_RANGE = 20; // 生物看得到冒險者的距離；打的都離超過這麼遠算脫離，逃的超過就停下
 const PLAYER = 'player';
 export const REST_SHARE = 0.25; // 休息 1 小時回生命上限的幾成
 
-// env：{ world, data, state()（現在的狀態）, record(entry), dice(tag)（這一筆的骰子）, startAt（起點）}
+// env：{ world, data, state()（現在的狀態）, record(entry), dice(tag)（這一筆的骰子）, sight()（視野半徑）, startAt（起點）}
 export function createFight(env) {
   const { world, data } = env;
   const st = () => env.state();
   const hero = () => heroStats(data, st().hero);
+  const sight = () => env.sight?.() ?? ENGAGE_RANGE; // 幾格內看得到彼此：照察覺（skill-effects.js）
 
   function foe(id) {
     const info = world.creatureById(id);
@@ -70,13 +71,13 @@ export function createFight(env) {
     const p = st().player;
     return world
       .liveMembers(herd)
-      .filter((id) => !inCombat(id) && distanceTo(foe(id).cells, p) <= ENGAGE_RANGE && seenIn(view, foe(id).cells));
+      .filter((id) => !inCombat(id) && distanceTo(foe(id).cells, p) <= sight() && seenIn(view, foe(id).cells));
   }
 
   // target 被冒險者打到：草食的只有牠還手、看得到的同伴逃開；掠食的看得到的都加入
   function provoke(target, ambush, cause) {
     const f = foe(target);
-    const view = visibleFrom(world, data, st().player, ENGAGE_RANGE);
+    const view = visibleFrom(world, data, st().player, sight());
     const others = watchers(f.herd, view).filter((id) => id !== target);
     const herbivore = data.species[f.species].diet === 'herbivore';
     const fighters = herbivore ? [target] : [target, ...others];
@@ -209,7 +210,7 @@ export function createFight(env) {
         continue;
       }
       if (diet !== 'predator' || world.inSettleArea?.(p.x, p.y)) continue; // 在聚落裡（安全區）不撲上來
-      view ??= visibleFrom(world, data, p, ENGAGE_RANGE);
+      view ??= visibleFrom(world, data, p, sight());
       const ids = watchers(herd, view);
       if (!ids.length) continue;
       env.record({

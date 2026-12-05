@@ -4,6 +4,7 @@
 
 import { heroStats } from './hero.js';
 import { checkChance } from './rules.js';
+import { handTicks } from './skill-effects.js';
 import { maxOf } from './wear.js';
 
 export const REPAIR_SHARE = 0.25; // 修理花做它的主料的幾成（無條件進位）
@@ -120,7 +121,8 @@ export function planCraft(data, state, recipeId, anvil, rng) {
     spent,
     burned: ok || lost ? c.burn : {},
     made: ok ? r.makes : null,
-    duration: ok ? r.ticks : r.ticks * 2,
+    // 失敗時間加倍；靈巧縮短手工動作（取整）
+    duration: handTicks(r.ticks * (ok ? 1 : 2), state.hero.skills.deftness ?? 0),
   };
 }
 
@@ -141,7 +143,7 @@ export function planRepair(data, state, slot, anvil) {
     item: id,
     spent,
     released: rawOf(data, { material: Object.keys(spent)[0] }, Object.values(spent)[0], state.stock),
-    duration: REPAIR_TICKS,
+    duration: handTicks(REPAIR_TICKS, state.hero.skills.deftness ?? 0),
   };
 }
 
@@ -158,7 +160,7 @@ export function planSmelt(data, state, index, anvil) {
   let back = {};
   for (const [m, n] of Object.entries(got)) back = { ...back, ...rawOf(data, { material: m }, n, state.stock) };
   const released = minus(rawOf(data, { item: id }, 1, state.stock), back);
-  return { index, item: id, got, released, duration: SMELT_TICKS };
+  return { index, item: id, got, released, duration: handTicks(SMELT_TICKS, state.hero.skills.deftness ?? 0) };
 }
 
 // 用掉一份補給品（v0.1-combat 定稿，取代 D12）：回「基礎×(1＋0.08×醫療等級)＋感知修正」，最少 1、不超過上限；
@@ -180,7 +182,7 @@ export function planUse(data, state, material) {
     heal,
     hp: Math.min(max, state.hp + heal),
     released: rawOf(data, { material }, 1, state.stock),
-    duration: USE_TICKS,
+    duration: handTicks(USE_TICKS, state.hero.skills.deftness ?? 0),
   };
 }
 

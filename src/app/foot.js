@@ -23,7 +23,11 @@ export const canRest = (state) => restsUsed(state) < restsPerDay(state.hero?.ski
 export function footLines({ world, state, player, examined, describe, walking }) {
   const effects = [];
   if (state.combat) effects.push('戰鬥中');
+  // 一天能休息不只一次時（生存 8 級起），休息過就寫出用掉幾次，不然看不出還剩幾次
+  const max = restsPerDay(state.hero?.skills?.survival ?? 0);
+  const used = restsUsed(state);
   if (!canRest(state)) effects.push('今天的休息用完了');
+  else if (max > 1 && used > 0) effects.push(`今天已休息 ${used}/${max} 次`);
 
   let target = '無';
   if (examined) {

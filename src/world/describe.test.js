@@ -20,3 +20,10 @@ test('起因不同就不併', () => {
   const lines = logLines([move(1, 'e', null), move(2, 'e', 9)]);
   expect(lines).toHaveLength(2);
 });
+
+test('休息：滿血時寫「生命是滿的」，不是「回復 0 生命」', () => {
+  const rest = { verb: 'rest', data: { heal: 0, hp: 30, day: 0, rests: 1, wild: true, duration: 14400 } };
+  expect(describeRecord(rest)).toBe('在野外休息 1 小時，生命是滿的，現在 30 生命。');
+  const hurt = { ...rest, data: { ...rest.data, heal: 7 } };
+  expect(describeRecord(hurt)).toBe('在野外休息 1 小時，回復 7 生命，現在 30 生命。');
+});

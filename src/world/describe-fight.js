@@ -80,7 +80,8 @@ export function describeFight(rec) {
     case 'down':
       return '你倒下了……醒來時回到了起點。';
     case 'rest':
-      return `${d.wild ? '在野外' : ''}休息 1 小時，回復 ${d.heal} 生命，現在 ${d.hp} 生命。`;
+      // 滿血時休息只推進時間（生物重生、天色），寫「回覆 0 生命」看起來像壞掉
+      return `${d.wild ? '在野外' : ''}休息 1 小時，${d.heal ? `回復 ${d.heal} 生命` : '生命是滿的'}，現在 ${d.hp} 生命。`;
     case 'refuse':
       return REFUSE[d.reason] ?? '做不到。';
     default:

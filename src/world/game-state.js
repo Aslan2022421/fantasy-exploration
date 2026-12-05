@@ -18,11 +18,13 @@ export const StateSchema = z.object({
   stock: Counts, // 現存數量（算上限用）：採到的都算，之後消耗了才扣
   cells: z.record(z.string(), z.object({}).passthrough()), // 採過的格子（changes.js）
   seen: z.record(z.string(), z.number()), // 見過的物種 → 第一次見到是哪一筆紀錄
+  know: z.record(z.string(), z.object({}).passthrough()), // 看透的物種（observe）：{ lore 看得懂數字, judge 強弱 }
   hero: z.object({}).passthrough().nullable(), // 冒險者的 sheet（hero.js）
   hp: z.number(),
   creatures: z.record(z.string(), z.object({}).passthrough()), // 動過的生物（creatures.js）
   combat: z.object({}).passthrough().nullable(), // 戰鬥中（fight.js）
   restDay: z.number(), // 哪一天休息過
+  prayDay: z.number(), // 哪一天祈禱過（信仰，每天一次）
   rests: z.number(), // 那一天休息過幾次（生存 8 級兩次、16 級三次）
   nests: z.record(z.string(), z.object({}).passthrough()), // 動過的據點（nest-overlay.js）
   settles: z.record(z.string(), z.object({}).passthrough()), // 動過的聚落（settle-overlay.js）
@@ -39,11 +41,13 @@ export const emptyState = () => ({
   stock: {},
   cells: {},
   seen: {},
+  know: {},
   hero: null,
   hp: 0,
   creatures: {},
   combat: null,
   restDay: -1,
+  prayDay: -1,
   rests: 0,
   nests: {},
   settles: {},

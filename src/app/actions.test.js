@@ -66,6 +66,7 @@ test('按 Q 攻擊一下，生物照時間接著動，不用再按別的鍵', ()
   });
   const target = game.world.creatureById(cr.id);
   actions.look({ x: target.member.x, y: target.member.y });
+  turns.playersTurn = true; // 第一次看到這個物種，查看本身也會花掉一個動作；下一拍才攻擊
   actions.actOnTarget();
   const verbs = game.log.all().map((r) => r.verb);
   const at = verbs.lastIndexOf('attack');

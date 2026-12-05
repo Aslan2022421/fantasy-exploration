@@ -97,6 +97,38 @@ export function applyFight(state, rec) {
       return { ...state, combat: null };
     case 'down':
       return { ...state, combat: null, player: { ...d.at }, hp: d.hp };
+    // 查看生物（observe.js）：看懂的記進 know，之後看同一個物種不用再花時間
+    case 'observe': {
+      const old = state.know?.[d.species] ?? {};
+      return {
+        ...state,
+        know: {
+          ...state.know,
+          [d.species]: { lore: d.lore || !!old.lore, judge: d.judge ?? old.judge ?? null },
+        },
+        time: state.time + (d.duration ?? 0),
+      };
+    }
+    // 威嚇（combat-acts.js）：過了那一群轉頭逃跑，這場戰鬥就標成威嚇過了
+    case 'intimidate': {
+      const c = state.combat;
+      const time = state.time + (d.duration ?? 0);
+      if (!c) return { ...state, time };
+      const ids = d.foes.map((f) => f.id);
+      if (!d.ok) return { ...state, combat: { ...c, intimidated: true }, time };
+      return {
+        ...state,
+        combat: {
+          ...c,
+          foes: c.foes.filter((id) => !ids.includes(id)),
+          flee: [...new Set([...c.flee, ...ids])],
+          intimidated: true,
+        },
+        time,
+      };
+    }
+    case 'pray':
+      return { ...state, hp: d.hp, prayDay: d.day, time: state.time + (d.duration ?? 0) };
     case 'rest':
       return {
         ...state,

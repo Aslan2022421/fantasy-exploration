@@ -43,10 +43,9 @@ import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js
 // 9：建角（冒險者加上背景、背包裡的裝備、屬性點）；10：混食的怪物打其他生物（戰鬥記各自在打誰、生物受傷的時間）；
 // 11：據點（隱藏人口、擲對抗、清光與重生、寶箱）；12：聚落（隱藏人口）；
 // 15：投入經驗可以只投一部分（train 紀錄帶 leveled、xpIn）；16：技能清單改了（精準、靈巧、機動、欺瞞、威嚇、表演）、取回投入（untrain）；
-// 18：測試控制台（setstat、teleport、spawn、chest、openchest、wait；狀態加上 spawned、chests）；
-// 19：掉肉與皮（loot 紀錄）、D12 換成成功率（craft、use、open、nestroll 的 data 欄位改了）；
-// 20：休息帶次數（狀態加 rests）、採集帶 bonus（生存多 1 份）、攻擊帶 ambush（潛行伏擊減防）
-export const SAVE_FORMAT = 20;
+// 18：測試控制台；19：掉肉與皮、D12 換成功率；20：休息帶次數、採集帶 bonus、攻擊帶 ambush；
+// 21：查看生物（observe，狀態加 know）、威嚇與祈禱（狀態加 prayDay）
+export const SAVE_FORMAT = 21;
 // 走到離一群生物幾格內算第一次見到：照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -187,6 +186,9 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     // 攻擊一隻生物（不在戰鬥中就先開戰），生物接著動；打不到回傳 { refused }
     attack: (id, cause = null) => after(fight.attack(id, cause)),
     rest: (cause = null) => after(fight.rest(cause)),
+    observe: (id, cause = null) => fight.observe(id, cause),
+    intimidate: (cause = null) => after(fight.intimidate(cause)),
+    pray: (cause = null) => after(fight.pray(cause)),
     // 換上背包裡的一件裝備，花一個動作的刻數（戰鬥中生物接著動）；不能換回傳 { refused }
     equip: (item, cause = null) => swapGear(equipSheet(DATA, state.hero, item), { item }, cause),
     // 脫下身上那一格（weapon、shield、armor）放回背包，一樣花一個動作；記成 equip（data 帶 off：脫下的那件）

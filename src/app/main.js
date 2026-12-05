@@ -24,7 +24,7 @@ import { createActions } from './actions.js';
 import { buttonAt, drawButtons } from './button-bar.js';
 import { runCreation } from './creation.js';
 import { bindDebugGlobals } from './debug-globals.js';
-import { canRest, footLines } from './foot.js';
+import { footLines } from './foot.js';
 import { createGameWindows } from './game-windows.js';
 import { statusParts } from './hud.js';
 import { bindKeys } from './keys.js';
@@ -181,7 +181,7 @@ function render() {
   );
   const walking = actions.walking.length > 0;
   panels.info(ctx, screen, footLines({ world, state: s, player: p, examined, describe: describeCell, walking }));
-  buttonHits = drawButtons({ ctx, s: screen, panels, world, examined, open: windows.open, canRest: canRest(s) });
+  buttonHits = drawButtons({ ctx, s: screen, panels, world, examined, open: windows.open, state: s });
   if (!windows.open) {
     drawPlaceNames({ ctx, screen, panels, world, data: DATA, worldView, cam, player: p });
     const hc = hover && world.inside(hover.x, hover.y) ? world.cell(hover.x, hover.y) : null;
@@ -202,7 +202,7 @@ function mapCellAt(e) {
 
 function describeCell(cell) {
   if (cell.x === player().x && cell.y === player().y) return '你自己';
-  return describePlace(world, cell.x, cell.y);
+  return describePlace(world, cell.x, cell.y, game.state.know);
 }
 
 bindKeys({ windows, actions, zoom, resize, render });

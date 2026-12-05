@@ -1,4 +1,4 @@
-// 鍵盤（從 main.js 拆出來）：方向鍵走路、大視窗的鍵、縮放、Q 動手、空白鍵出發或停下、R 休息。
+// 鍵盤（從 main.js 拆出來）：方向鍵走路、大視窗的鍵、縮放、Q 動手、空白鍵出發或停下、R 休息、F 威嚇、P 祈禱。
 // 生物的回合播放中只接受空白鍵、Esc（停下自動走）
 import { createKeyboard } from './input.js';
 
@@ -40,12 +40,16 @@ export function bindKeys({ windows, actions, zoom, resize, render }) {
       if (zoom.press(e)) resize();
       return;
     }
-    if (e.code === 'KeyQ' || e.code === 'Space' || e.code === 'KeyR') {
+    if (['KeyQ', 'Space', 'KeyR', 'KeyF', 'KeyP'].includes(e.code)) {
       e.preventDefault();
-      // 空白鍵：走路中停下；選定了目標、畫出路線時出發
+      // 空白鍵：走路中停下；選定了目標、畫出路線時出發。F 威嚇、P 祈禱
       if (e.code === 'KeyQ') actions.actOnTarget();
       else if (e.code === 'KeyR') {
         if (!e.repeat && !windows.open) actions.rest();
+      } else if (e.code === 'KeyF') {
+        if (!e.repeat && !windows.open) actions.extra('intimidate');
+      } else if (e.code === 'KeyP') {
+        if (!e.repeat && !windows.open) actions.extra('pray');
       } else if (actions.walking.length) actions.stop();
       else if (!windows.open && !e.repeat) actions.startRoute();
       render();

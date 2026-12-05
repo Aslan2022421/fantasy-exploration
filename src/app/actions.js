@@ -1,10 +1,7 @@
 // 冒險者的動作：走一步、點地圖自動走、選定目標（查看）、Q 對目標動手（挖礦、伐木、採集、攻擊生物）、
-// 戰鬥中結束回合、休息。花時間的動作要輪到冒險者才做，做完把回合交回排程；每個動作都寫進紀錄
-// - 右鍵選定一格當目標並查看；能採的來源換成那處（樹冠換成樹幹那格），同一格再選一次就收起
-// - 撞上能採的來源（樹幹）或生物不動手，只選定成目標；撞上村民是說話
-// - Q：沒貼著目標先走到旁邊再動手（遠程武器在射程內直接射）；沒選目標時採腳下那處（矮叢、草本）；
-//   採完還能採就留著當目標
-// - 戰鬥中每走一格、每攻擊一次，生物照時間跟著動（逐格播放）；生物開始撲上來時自動走路停下
+// 戰鬥中結束回合、休息（F 威嚇、P 祈禱同一條）。花時間的動作要輪到冒險者才做，做完把回合交回排程；每個動作都寫進紀錄
+// - 右鍵選定並查看（生物第一次見到要先花時間看：學識、洞察）；撞上樹幹或生物只選定，撞上村民是說話
+// - Q：沒貼著目標先走到旁邊再動手（遠程武器在射程內直接射）；沒選目標時採腳下那處。戰鬥中走一步、攻擊一次，生物都接著動
 
 import { DATA } from '../data/load.js';
 import { distanceTo } from '../world/chase.js';
@@ -175,6 +172,7 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     }
     examined = at;
     targetId = cr?.id ?? null;
+    if (cr?.id && !cr.id.startsWith('npc:') && act(() => game.observe(cr.id))?.verb === 'observe') return; // 看透了
     note(() => game.examine(cell, describe(cell)));
   }
 
@@ -215,6 +213,10 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     rest() {
       stop();
       return fightAct(() => game.rest());
+    },
+    extra(kind) {
+      stop();
+      return fightAct(() => game[kind]());
     },
     // B 視窗：equip 換裝、craft 製造、repair 修理、smelt 熔煉、use 補給品（game 的同名方法），都花時間
     bag(kind, key) {

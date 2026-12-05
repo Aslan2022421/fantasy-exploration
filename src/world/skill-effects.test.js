@@ -3,7 +3,7 @@ import { RNG } from 'rot-js';
 import { describe, expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
 import { planCraft, planUse } from './craft.js';
-import { newGame } from './game.js';
+import { loadGame, newGame } from './game.js';
 import { bonusRoll } from './gather.js';
 import { emptyGrowth, xpFrom } from './growth.js';
 import { heroStats, presetHero } from './hero.js';
@@ -13,12 +13,15 @@ import {
   deftnessFactor,
   gatherBonus,
   handTicks,
+  loreChance,
   loreFactor,
   mobilityMs,
   noticeRange,
+  prayShare,
   restShare,
   restsPerDay,
   sightRange,
+  tameRange,
 } from './skill-effects.js';
 
 const SEED = 20261112;
@@ -198,4 +201,45 @@ describe('學識：探索經驗加成', () => {
     expect(xpFrom(spot, state(20), world, DATA)[0].amount).toBe(40);
     expect(xpFrom(move, state(10), world, DATA)[0].amount).toBe(13); // 10 × 1.3
   });
+});
+
+describe('查看、威嚇、祈禱、馴養', () => {
+  test('學識看得懂數字的機率、馴養的距離、祈禱的回血量', () => {
+    expect(loreChance(0)).toBeCloseTo(0.2);
+    expect(loreChance(10)).toBeCloseTo(0.6);
+    expect(loreChance(20)).toBe(1);
+    expect(tameRange(0)).toBe(0);
+    expect(tameRange(9)).toBe(1);
+    expect(tameRange(20)).toBe(4);
+    expect(prayShare(0)).toBeCloseTo(0.1);
+    expect(prayShare(10)).toBeCloseTo(0.2);
+    expect(prayShare(20, true)).toBeCloseTo(0.35);
+  });
+
+  test('查看生物花一個動作，看懂了記進狀態；存讀檔結果一樣', () => {
+    const g = newGame(SEED);
+    const p = g.state.player;
+    const cr = g.world.herdsNear(p.x, p.y, 200).sort((a, b) => a.near.d - b.near.d)[0];
+    const id = `${cr.herd.id}#0`;
+    const t0 = g.state.time;
+    const rec = g.observe(id);
+    expect(rec.verb).toBe('observe');
+    expect(g.state.time).toBeGreaterThan(t0);
+    const species = DATA.species[cr.herd.species].id;
+    expect(g.state.know[species]).toBeTruthy();
+    expect(loadGame(g.serialize())?.state.know).toEqual(g.state.know);
+    // 看透了就說 already known，沒看懂還能再看一次
+    const again = g.observe(id);
+    if (g.state.know[species].lore) expect(again).toEqual({ refused: 'known' });
+    else expect(again.verb).toBe('observe');
+  }, 60000);
+
+  test('祈禱每天一次、戰鬥中不行；不在戰鬥中不能威嚇', () => {
+    const g = newGame(SEED);
+    const rec = g.pray();
+    expect(rec.verb).toBe('pray');
+    expect(rec.data.duration).toBeGreaterThan(0);
+    expect(g.pray()).toEqual({ refused: 'today' });
+    expect(g.intimidate()).toEqual({ refused: 'combat' });
+  }, 60000);
 });

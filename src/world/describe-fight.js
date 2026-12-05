@@ -19,6 +19,7 @@ const REFUSE = {
   nometal: '這件不是金屬做的，熔不了。',
   fine: '這件不用修。',
   full: '生命是滿的，用不著。',
+  once: '這場戰鬥已經威嚇過了。',
 };
 
 // 「命中率 72%，命中，穿透 2 次（4＋6）」：命中率與每次穿透擲出的傷害都寫出來，看得出為什麼痛、為什麼不痛
@@ -79,6 +80,20 @@ export function describeFight(rec) {
       return d.quiet ? null : '你甩開了敵人，脫離戰鬥。';
     case 'down':
       return '你倒下了……醒來時回到了起點。';
+    // 查看生物（observe.js）：看得懂數字、只看出強弱、或什麼都看不出
+    case 'observe': {
+      const judge = { strong: '牠比你強', even: '牠跟你差不多', weak: '牠比你弱' }[d.judge];
+      const what = d.lore ? '你看懂了牠的生命與戰鬥數字。' : judge ? `你只看得出${judge}。` : '你看不出什麼。';
+      return `你看了${nameOf(d.species)}一會兒：${what}`;
+    }
+    // 威嚇（combat-acts.js）：過了整群轉頭就跑
+    case 'intimidate': {
+      const names = [...new Set(d.foes.map((f) => nameOf(f.species)))].join('、');
+      return d.ok ? `你大吼一聲，${names}轉頭就跑（${d.chance}%）。` : `你大吼一聲，${names}沒被嚇退（${d.chance}%）。`;
+    }
+    // 信仰（combat-acts.js）：每天一次，回 10% + 1%×等級，聚落裡再 +5%
+    case 'pray':
+      return `你低頭祈禱，${d.heal ? `回復 ${d.heal} 生命` : '生命是滿的'}，現在 ${d.hp} 生命。`;
     case 'rest':
       // 滿血時休息只推進時間（生物重生、天色），寫「回覆 0 生命」看起來像壞掉
       return `${d.wild ? '在野外' : ''}休息 1 小時，${d.heal ? `回復 ${d.heal} 生命` : '生命是滿的'}，現在 ${d.hp} 生命。`;

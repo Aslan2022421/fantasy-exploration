@@ -1,20 +1,21 @@
 // 戰鬥（規則草案第七章轉成遊戲版，見 design/PLAN.md「戰鬥」）：開戰、一步一步照時間輪流、逃開與跟丟、結束、倒下、休息。
 // 每個動作花幾刻：冒險者與生物都照速度 QN 與移動速度 MS（rules.js），每次浮動 ±10%。冒險者每做完一個動作，
 // 時間往前走，下一個動作時間比現在早的生物就一個一個動（同時到時冒險者先），所以存檔時一定停在冒險者要動的時候。
-// 視線：看得到這場戰鬥的才有反應。草食的那一群只有被打的那隻還手，其他看得到的逃開；掠食的看得到的都上來打。
-// 打的生物看得到冒險者就往他走，看不到就往最後看到他的地方走，走到了還看不到就跟丟、離開戰鬥。
-// 混食的怪物也會打其他種族的生物（brawl.js），同一場戰鬥裡照同一個時間輪流；每隻生物記著自己在打誰（combat.target）。
-// 每一步都先算好結果再寫成紀錄（狀態怎麼改在 fight-apply.js）。休息「每天一次」的天照時鐘算（rules.js 的 dayOf）
+// 視線：看得到這場戰鬥的才有反應（生物那邊照冒險者的潛行縮短）。草食只有被打的那隻還手、其他看得到的逃開；
+// 掠食看得到的都上來打，打的生物看不到就往最後看到他的地方走，跟丟就離開戰鬥。
+// 混食的怪物也會打其他種族的生物（brawl.js），同一場戰鬥照同一個時間輪流；每隻記著自己在打誰（combat.target）。
+// 每一步都先算好再寫成紀錄（狀態怎麼改在 fight-apply.js）；查看、威嚇、祈禱在 combat-acts.js
 
 import { createBrawl } from './brawl.js';
 import { chaseSteps, distanceTo, fleeStep, touching } from './chase.js';
+import { createCombatActs } from './combat-acts.js';
 import { foeStats } from './foes.js';
 import { visibleFrom } from './fov.js';
 import { creatureCells } from './herds.js';
 import { heroStats } from './hero.js';
 import { planRest } from './rest.js';
 import { paced, resolveAttack } from './rules.js';
-import { ambushAv, noticeRange } from './skill-effects.js';
+import { ambushAv, noticeRange, tameRange } from './skill-effects.js';
 import { WANDER } from './wander.js';
 import { wearFor } from './wear.js';
 
@@ -54,6 +55,8 @@ export function createFight(env) {
     if (hp > 0 || !f.herd.nest || !world.nestState) return {};
     return { nest: { id: f.herd.nest, pop: Math.max(0, world.nestState(f.herd.nest).pop - 1) } };
   };
+  // 查看生物、威嚇、祈禱（combat-acts.js）：都花一個動作，戰鬥中的生物接著動
+  const acts = createCombatActs({ data, world, st, hero, foe, record: env.record, dice: env.dice, advance });
   const brawl = createBrawl({
     nestLoss,
     world,
@@ -71,11 +74,11 @@ export function createFight(env) {
   });
 
   // 一群裡現在看得到冒險者、還沒在戰鬥中的（10 格內）
-  function watchers(herd, view) {
+  function watchers(herd, view, range = notice()) {
     const p = st().player;
     return world
       .liveMembers(herd)
-      .filter((id) => !inCombat(id) && distanceTo(foe(id).cells, p) <= notice() && seenIn(view, foe(id).cells));
+      .filter((id) => !inCombat(id) && distanceTo(foe(id).cells, p) <= range && seenIn(view, foe(id).cells));
   }
 
   // target 被冒險者打到：草食的只有牠還手、看得到的同伴逃開；掠食的看得到的都加入
@@ -214,8 +217,10 @@ export function createFight(env) {
         continue;
       }
       if (diet !== 'predator' || world.inSettleArea?.(p.x, p.y)) continue; // 在聚落裡（安全區）不撲上來
-      view ??= visibleFrom(world, data, p, notice());
-      const ids = watchers(herd, view);
+      // 馴養：掠食者撲上來的距離每 5 級 −1 格（本來就要比察覺的視野半徑近）
+      const reach = Math.max(1, notice() - tameRange(st().hero.skills['animal-handling'] ?? 0));
+      view ??= visibleFrom(world, data, p, reach);
+      const ids = watchers(herd, view, reach);
       if (!ids.length) continue;
       env.record({
         verb: 'engage',
@@ -229,6 +234,7 @@ export function createFight(env) {
     hero,
     foe,
     liveFoes,
+    ...acts,
     // 冒險者走了一步之後：戰鬥中讓生物跟上；不在戰鬥中就看有沒有掠食、混食生物撲上來
     afterMove(cause) {
       if (st().combat) return advance(cause);

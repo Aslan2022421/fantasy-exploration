@@ -25,14 +25,18 @@ const traitText = (t) =>
     'poison-immune': '不受一般毒素影響',
   })[t.id];
 
-export function creatureText({ herd, species, hp }) {
+const JUDGE = { strong: '看起來比你強', even: '看起來跟你差不多', weak: '看起來比你弱' };
+
+// know 是狀態裡這個物種的觀察結果（observe.js）：看得懂數字才寫生命與戰鬥數字，洞察過了多一句強弱
+export function creatureText({ herd, species, hp }, know = null) {
   const sp = DATA.species[species];
   const adapt = buildBlock(sp.answers, herd.env)
     .adaptations.map((a) => ADAPTATION_NAMES[a])
     .join('、');
   const traits = (sp.traits ?? []).map(traitText).join('、');
   const stats = foeStats(sp, herd.env);
-  const head = `${sp.name}（一群 ${herd.members.length} 隻，生命 ${hp ?? stats.hp}/${stats.hp}）`;
+  const numbers = know?.lore ? `，生命 ${hp ?? stats.hp}/${stats.hp}` : '';
+  const head = `${sp.name}（一群 ${herd.members.length} 隻${numbers}）`;
   const tail = [
     `食性：${DIET_NAMES[sp.diet]}`,
     `本能：${sp.instinct}`,
@@ -40,7 +44,8 @@ export function creatureText({ herd, species, hp }) {
     ...(adapt ? [`特質：${adapt}`] : []),
     ...(traits ? [`特性：${traits}`] : []),
   ].join('；');
-  return `${head}。${foeText(stats)}。${tail}`;
+  const judge = JUDGE[know?.judge];
+  return `${head}。${judge ? `${judge}。` : ''}${know?.lore ? `${foeText(stats)}。` : ''}${tail}`;
 }
 
 // 地面叫什麼：有水寫水文（結冰的淺水寫冰），不然寫材質
@@ -50,7 +55,7 @@ export function groundName(c) {
 
 // 查看一格，照四層寫：「細草，泥土，平原。溫帶森林（溫和、普通），高度 132」；
 // 有物件時寫在最前面：「闊葉樹，長在泥土上，平原。⋯⋯」；深水、淺水不寫地貌；世界外回傳 null
-export function describePlace(world, x, y) {
+export function describePlace(world, x, y, know = null) {
   const c = world.cell(x, y);
   if (!c) return null;
   const b = c.biome;
@@ -63,7 +68,9 @@ export function describePlace(world, x, y) {
   const ground = groundName(c);
   const lake = c.water && c.water.style !== 'swamp';
   const landform = lake ? '' : `，${c.landform.name}`;
-  if (c.creature) return `${creatureText(c.creature)}。${ground}${landform}。${b.name}（${climate}），高度 ${c.height}`;
+  const k = c.creature ? (know?.[DATA.species[c.creature.species].id] ?? null) : null;
+  if (c.creature)
+    return `${creatureText(c.creature, k)}。${ground}${landform}。${b.name}（${climate}），高度 ${c.height}`;
   if (c.npc) return `${npcText(c.npc)}。可以說話（Q 或撞上去）。${settleText(world, c.settle)}`;
   let what;
   const state = c.picked ? '（採過了）' : c.worked ? '（挖過了）' : '';

@@ -58,10 +58,19 @@ describe('看見生物', () => {
     const herd = nearestHerd(g);
     const cr = g.world.creatureAt(herd.near.x, herd.near.y);
     for (const c of cr.cells) expect(g.world.isPassable(c.x, c.y)).toBe(false);
-    const text = describePlace(g.world, cr.member.x, cr.member.y);
     const sp = DATA.species[cr.species];
-    expect(text.startsWith(`${sp.name}（一群 ${cr.herd.members.length} 隻，生命 `)).toBe(true);
-    expect(text).toContain(`本能：${sp.instinct}`);
+    // 還沒查看過：寫得出名字與隻數，看不出生命與戰鬥數字（學識負責那一項）
+    const unseen = describePlace(g.world, cr.member.x, cr.member.y);
+    expect(unseen.startsWith(`${sp.name}（一群 ${cr.herd.members.length} 隻）`)).toBe(true);
+    expect(unseen).not.toContain('命中');
+    // 查看過（學識看懂數字、洞察看出強弱）：寫出生命、戰鬥數字與強弱
+    const known = describePlace(g.world, cr.member.x, cr.member.y, {
+      [sp.id]: { lore: true, judge: 'even' },
+    });
+    expect(known.startsWith(`${sp.name}（一群 ${cr.herd.members.length} 隻，生命 `)).toBe(true);
+    expect(known).toContain('看起來跟你差不多');
+    expect(known).toContain('命中');
+    expect(known).toContain(`本能：${sp.instinct}`);
   });
 
   test('做不到的事記一筆 refuse，不改狀態', () => {

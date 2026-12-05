@@ -4,7 +4,7 @@
 
 import { COLORS } from '../view/colors.js';
 import { inside } from '../view/ui-kit.js';
-import { qVerb } from './foot.js';
+import { canRest, qVerb } from './foot.js';
 
 const TOOLS = [
   { code: 'KeyC', label: '角色', key: 'C', win: 'sheet' },
@@ -43,17 +43,19 @@ function drawToolbar(ctx, s, panels, open) {
 }
 
 // 最下面：「動作：」後面一排大按鈕
-function drawActions(ctx, s, panels, verb, canRest) {
+function drawActions(ctx, s, panels, verb, canRest, inCombat) {
   const { acts: a, pad } = s;
   panels.box(ctx, a, COLORS.panelDark);
   panels.text(ctx, s, '動作：', a.x + pad * 4, a.y + Math.round((a.h - s.lineHeight) / 2), COLORS.dim);
   const list = [
     { code: 'KeyQ', text: `${verb ?? '動手'}  <Q>`, dim: !verb },
+    { code: 'KeyF', text: '威嚇  <F>', dim: !inCombat },
     { code: 'KeyR', text: '休息  <R>', dim: !canRest },
+    { code: 'KeyP', text: '祈禱  <P>', dim: false },
     { code: 'Space', text: '沿路線出發  <空白>', dim: false },
   ];
   const x0 = a.x + pad * 4 + panels.measure('動作：　', s);
-  const w = Math.floor((a.w - x0 - pad * 4) / 4);
+  const w = Math.floor((a.w - x0 - pad * 4) / list.length);
   return list.map((b, i) => {
     const rect = { x: x0 + i * w, y: a.y + pad, w: w - pad * 2, h: a.h - pad * 2 };
     button(ctx, s, panels, rect, b.text, false, b.dim);
@@ -62,10 +64,10 @@ function drawActions(ctx, s, panels, verb, canRest) {
 }
 
 // 回傳所有按鈕的 [{ rect, code }]
-export function drawButtons({ ctx, s, panels, world, examined, open, canRest }) {
+export function drawButtons({ ctx, s, panels, world, examined, open, state }) {
   const cell = examined ? world.cell(examined.x, examined.y) : null;
   const verb = cell ? qVerb(cell) : null;
-  return [...drawToolbar(ctx, s, panels, open), ...drawActions(ctx, s, panels, verb, canRest)];
+  return [...drawToolbar(ctx, s, panels, open), ...drawActions(ctx, s, panels, verb, canRest(state), !!state.combat)];
 }
 
 export const buttonAt = (hits, x, y) => hits.find((b) => inside(b.rect, x, y))?.code ?? null;

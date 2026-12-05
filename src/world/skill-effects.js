@@ -33,3 +33,18 @@ export const gatherBonus = (level = 0) => SURVIVAL.gatherPer * Math.max(0, level
 // 學識：探索經驗（第一次看到生物、走進新的一區、找到聚落與據點）× (1 + 0.03L)，不加擊殺
 export const LORE_PER_LEVEL = 0.03;
 export const loreFactor = (level = 0) => 1 + LORE_PER_LEVEL * Math.max(0, level);
+// 學識：查看生物時看得懂生命與戰鬥數字，機率 20% + 4%×等級（20 級一定看得懂）
+export const loreChance = (level = 0) => Math.min(1, 0.2 + 0.04 * Math.max(0, level));
+
+// 洞察：查看時判斷對方強弱的共用檢定難度，體型越大越難看清（大 +4、巨大 +8）
+export const INSIGHT_DC = { base: 12, large: 4, huge: 8 };
+
+// 馴養：掠食者撲上來的距離每 5 級 −1 格；4 級起草食動物不因為你靠近而逃
+export const TAME = { calm: 4, perLevels: 5 };
+export const tameRange = (level = 0) => Math.floor(Math.max(0, level) / TAME.perLevels);
+
+// 威嚇：共用檢定的難度 12，體型大的加（大 +4、巨大 +8）；每場戰鬥一次
+export const INTIMIDATE_DC = { base: 12, large: 4, huge: 8 };
+
+// 信仰：每天祈禱一次，回 10% + 1%×等級，在聚落裡再 +5%（神殿還沒有資料，聚落裡就算）
+export const prayShare = (level = 0, temple = false) => 0.1 + 0.01 * Math.max(0, level) + (temple ? 0.05 : 0);

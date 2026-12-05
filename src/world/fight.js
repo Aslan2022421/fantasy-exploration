@@ -114,9 +114,10 @@ export function createFight(env) {
     if (!st().combat) return;
     joinHunters(cause);
     const p = st().player;
-    const live = liveFoes();
+    // 逃的也算「還在附近」：威嚇過的那一群要真的跑遠才脫戰，不然下一歩又撲上來
+    const around = [...st().combat.foes, ...st().combat.flee].filter((id) => world.creatureById(id));
     // 只有怪物打其他生物、沒牽涉到冒險者的打鬥，結束時不寫「你甩開了敵人」
-    if (!live.length || !live.some((id) => distanceTo(foe(id).cells, p) <= ESCAPE_RANGE))
+    if (!around.length || !around.some((id) => distanceTo(foe(id).cells, p) <= ESCAPE_RANGE))
       env.record({ verb: 'escape', data: { quiet: !st().combat.hero }, cause });
   }
 

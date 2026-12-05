@@ -21,9 +21,13 @@ describe('查看：學識看得懂數字', () => {
     expect(planObserve(DATA, hero, state({ lore: 20 }), wolf, rng(0.99)).lore).toBe(true);
   });
 
-  test('看透的物種不用再花時間', () => {
-    const know = { wolf: { lore: true, judge: 'even' } };
-    expect(planObserve(DATA, hero, state({}, know), wolf, rng(0.5))).toEqual({ refused: 'known' });
+  test('看懂數字就不用再花時間（強弱只判第一次）', () => {
+    expect(planObserve(DATA, hero, state({}, { wolf: { lore: true, judge: 'even' } }), wolf, rng(0.5))).toEqual({
+      refused: 'known',
+    });
+    expect(planObserve(DATA, hero, state({}, { wolf: { lore: true, judge: null } }), wolf, rng(0.5))).toEqual({
+      refused: 'known',
+    });
   });
 });
 

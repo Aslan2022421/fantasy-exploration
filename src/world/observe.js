@@ -15,6 +15,7 @@ export const knowOf = (state, species) => state.know?.[species] ?? null;
 export function planObserve(data, hero, state, info, rng) {
   const sp = data.species[info.species];
   const known = knowOf(state, sp.id);
+  // 看懂數字就不用再看（強弱只判第一次：沒看出來就是沒看出來），免得反覆查看刷判斷
   if (known?.lore) return { refused: 'known' };
   const skills = state.hero?.skills ?? {};
   const lore = rng.getUniform() < loreChance(skills.lore ?? 0);

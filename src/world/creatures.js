@@ -15,10 +15,11 @@ export function herdOf(world, id) {
 }
 
 // getCreatures()：狀態裡打過的生物；getClock()：{ time, hero }（現在的時間、冒險者站的格子）；
-// getNests()：狀態裡的據點（world 是疊過據點的世界，nest-overlay.js）。
+// getNests()：狀態裡的據點（world 是疊過據點的世界，nest-overlay.js）；
+// getSpawned()：測試控制台生成的生物（不屬於任何一群，不會遊蕩，id 是「spawn:1」這種）。
 // 據點那一群（herd.nest）：出來幾隻看據點狀態的 size（沒有就照人口截），編號超過的當作不在；
 // 遊蕩半徑照據點現在的範圍＋4。動物遊蕩時不走進據點的圖樣與範圍
-export function withCreatures(world, data, getCreatures, getClock, getNests = () => null) {
+export function withCreatures(world, data, getCreatures, getClock, getNests = () => null, getSpawned = () => ({})) {
   let builtFrom = null;
   let moved = new Map(); // 格子編號 → 打過、還活著的那一隻（照狀態擺）
   let clock = { time: -1, hx: 0, hy: 0 }; // 遊蕩的位置是照這個時間與冒險者位置算的
@@ -89,13 +90,37 @@ export function withCreatures(world, data, getCreatures, getClock, getNests = ()
     return { id, herd, member, species: herd.species, cells: creatureCells(sp, member), hp };
   };
 
+  // 測試控制台生成的生物：位置固定（不走）、照狀態記生命與倒下；假的 herd 讓戰鬥的「同群有反應」只算牠自己
+  const SPAWN = 'spawn:';
+  function spawnedInfo(id) {
+    const s = getSpawned()[id];
+    if (!s || s.dead) return null;
+    const ch = getCreatures()[id];
+    if (ch?.dead) return null;
+    const sp = data.species[data.speciesIndex.get(s.species)];
+    if (!sp) return null;
+    const at = { x: s.x, y: s.y };
+    return {
+      id,
+      spawned: true,
+      species: s.species,
+      cells: creatureCells(sp, at),
+      member: at,
+      herd: { id, species: s.species, env: {}, nest: null, members: [at], spawned: true },
+      hp: ch?.hp ?? s.hp,
+    };
+  }
+
   let builtNests = null;
+  let builtSpawned = null;
   function overlay() {
     const cs = getCreatures();
     const ns = getNests();
-    if (cs !== builtFrom || ns !== builtNests) {
+    const sp = getSpawned();
+    if (cs !== builtFrom || ns !== builtNests || sp !== builtSpawned) {
       builtFrom = cs;
       builtNests = ns;
+      builtSpawned = sp;
       moved = new Map();
       for (const [id, ch] of Object.entries(cs)) {
         if (ch.dead) continue;
@@ -103,6 +128,10 @@ export function withCreatures(world, data, getCreatures, getClock, getNests = ()
         if (!herd || memberOf(id) >= herdSize(herd)) continue;
         const it = info(id, herd, { x: ch.x, y: ch.y }, ch);
         for (const c of it.cells) moved.set(idx(c.x, c.y), it);
+      }
+      for (const id of Object.keys(sp)) {
+        const it = spawnedInfo(id);
+        if (it) for (const c of it.cells) moved.set(idx(c.x, c.y), it);
       }
     }
     return cs;
@@ -159,6 +188,7 @@ export function withCreatures(world, data, getCreatures, getClock, getNests = ()
   }
 
   function creatureById(id) {
+    if (id.startsWith(SPAWN)) return spawnedInfo(id);
     const ch = overlay()[id];
     if (ch?.dead) return null;
     const herd = herdOf(world, id);
@@ -174,8 +204,9 @@ export function withCreatures(world, data, getCreatures, getClock, getNests = ()
     ...world,
     creatureAt,
     creatureById,
-    // 一群裡還活著的每一隻（據點那群只算出來的那幾隻）
+    // 一群裡還活著的每一隻（據點那群只算出來的那幾隻；控制台生成的只算牠自己）
     liveMembers(herd) {
+      if (herd.spawned) return spawnedInfo(herd.id) ? [herd.id] : [];
       const cs = overlay();
       const size = herdSize(herd);
       return herd.members.map((_, m) => `${herd.id}#${m}`).filter((id, m) => m < size && !cs[id]?.dead);

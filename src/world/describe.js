@@ -59,6 +59,21 @@ export function describeRecord(rec) {
       return `遠遠看見${speciesName(d.species)}（一群 ${d.count} 隻）。`;
     case 'equip':
       return d.item ? `換上了${itemName(d.item)}。` : `脫下了${itemName(d.off)}。`;
+    // 測試控制台（console.js）：前面寫「（測試）」，跟玩家自己做出來的事分開
+    case 'setstat':
+      return d.kind === 'attr'
+        ? `（測試）${ATTR_NAMES[d.id]}設為 ${d.attrs[d.id]}`
+        : `（測試）${trainName(d)}設為 ${d.skills[d.id]} 級`;
+    case 'teleport':
+      return `（測試）傳送到 (${d.to.x}, ${d.to.y})`;
+    case 'spawn':
+      return `（測試）生成 ${d.spawned.length} 隻${speciesName(d.spawned[0]?.species)}`;
+    case 'chest':
+      return `（測試）在 (${d.x}, ${d.y}) 放了一個寶箱`;
+    case 'openchest':
+      return `（測試）打開寶箱${d.item ? `，得到${itemName(d.item)}` : ''}`;
+    case 'wait':
+      return `（測試）時間往前跳 ${Math.round(d.duration / 240)} 分鐘`;
     default: {
       // 回傳 null 是不寫出來（生物移動），undefined 是不認得的動詞
       let text = describeFight(rec);

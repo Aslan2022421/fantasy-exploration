@@ -4,6 +4,7 @@
 // → 生物的遊蕩與打過的狀態（creatures.js）→ 村民（villagers.js）
 
 import { withChanges } from './changes.js';
+import { withConsoleChests } from './console-chest.js';
 import { withCreatures } from './creatures.js';
 import { withNests } from './nest-overlay.js';
 import { withSettlements } from './settle-overlay.js';
@@ -14,13 +15,21 @@ export function overlayWorld(base, data, get) {
   const st = get.state;
   const clock = () => ({ time: st().time, hero: st().player }); // 生物、村民照時間走動，不會走到冒險者身上
   const changed = withChanges(base, data, () => st().cells);
-  const nests = withNests(changed, data, () => st().nests);
+  const chests = withConsoleChests(changed, data, () => st().chests);
+  const nests = withNests(chests, data, () => st().nests);
   const settles = withSettlements(
     nests,
     data,
     () => st().settles,
     () => st().cells,
   );
-  const creatures = withCreatures(settles, data, get.creatures, clock, () => st().nests);
+  const creatures = withCreatures(
+    settles,
+    data,
+    get.creatures,
+    clock,
+    () => st().nests,
+    () => st().spawned,
+  );
   return withVillagers(creatures, data, clock);
 }

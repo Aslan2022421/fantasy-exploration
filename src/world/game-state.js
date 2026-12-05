@@ -1,6 +1,7 @@
 // 遊戲狀態的格式與「一筆紀錄怎麼改狀態」（apply）。狀態只由「種子＋紀錄」決定，這裡不擲骰，只照紀錄套
 
 import { z } from 'zod';
+import { applyConsole } from './console-apply.js';
 import { applyCraft } from './craft-apply.js';
 import { applyFight } from './fight.js';
 import { applyGather } from './gather.js';
@@ -23,6 +24,9 @@ export const StateSchema = z.object({
   restDay: z.number(), // 哪一天休息過
   nests: z.record(z.string(), z.object({}).passthrough()), // 動過的據點（nest-overlay.js）
   settles: z.record(z.string(), z.object({}).passthrough()), // 動過的聚落（settle-overlay.js）
+  // 測試控制台生成的東西：不屬於任何一群的生物（不會遊蕩、倒下後不重生）與放下的寶箱（console-chest.js）
+  spawned: z.record(z.string(), z.object({}).passthrough()),
+  chests: z.record(z.string(), z.object({}).passthrough()),
   // 成長（growth.js）：total 累積的經驗（決定等級）、spent 花掉的、firsts「第一次」的記號（採集記次數）
   growth: z.object({ total: z.number(), spent: z.number(), firsts: Counts }),
 });
@@ -40,6 +44,8 @@ export const emptyState = () => ({
   restDay: -1,
   nests: {},
   settles: {},
+  spawned: {},
+  chests: {},
   growth: emptyGrowth(),
 });
 
@@ -80,7 +86,8 @@ export function apply(state, rec) {
         hp: rec.data.hp ?? state.hp,
       };
     default: {
-      const next = applyCraft(state, rec) ?? applyFight(state, rec) ?? applyNest(state, rec) ?? state;
+      const next =
+        applyConsole(state, rec) ?? applyCraft(state, rec) ?? applyFight(state, rec) ?? applyNest(state, rec) ?? state;
       // 出手、挨打磨到的裝備（wear.js）
       return rec.data?.wear ? addWear(next, rec.data.wear) : next;
     }

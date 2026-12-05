@@ -23,6 +23,7 @@ import { talkLines } from '../world/talk.js';
 import { createActions } from './actions.js';
 import { buttonAt, drawButtons } from './button-bar.js';
 import { runCreation } from './creation.js';
+import { bindDebugGlobals } from './debug-globals.js';
 import { canRest, footLines } from './foot.js';
 import { createGameWindows } from './game-windows.js';
 import { statusParts } from './hud.js';
@@ -42,7 +43,8 @@ const params = new URLSearchParams(location.search);
 // 測試模式：網址加 ?goto=village（town、city、fort、fortress）從最近那一種聚落出發，
 // 不碰存檔、跳過建角（用預設角色）
 const goto = params.get('goto') ?? undefined;
-const store = params.has('nosave') || goto ? memoryStore() : browserStore();
+// ?cmd= 是測試控制台的指令（console-url.js），一樣用記憶體存檔，不蓋掉玩家的存檔
+const store = params.has('nosave') || goto || params.has('cmd') ? memoryStore() : browserStore();
 // 測試用：網址加 ?class=rogue&race=dwarf 換預設角色（只在開新遊戲時有用）
 const heroOptions = { race: params.get('race') ?? undefined, cls: params.get('class') ?? undefined, goto };
 const canvas = document.getElementById('screen');
@@ -57,7 +59,8 @@ const game = loadGame(store.load(SAVE_KEY, null)) ?? (await startNewGame());
 
 // 開新遊戲：先建角（網址有 ?class= 或 ?race= 時跳過，用預設選擇），選完才生成世界
 async function startNewGame() {
-  if (params.has('class') || params.has('race') || goto) return newGame(newSeed(), heroOptions);
+  // ?cmd= 是測試控制台的指令，也要跳過建角（用預設角色），不然指令下在還沒有冒險者的時候
+  if (params.has('class') || params.has('race') || params.has('cmd') || goto) return newGame(newSeed(), heroOptions);
   const choices = await runCreation({ canvas, ctx, panels, data: DATA });
   await showLoading(canvas, ctx, panels, '生成世界中');
   return newGame(newSeed(), { choices });
@@ -277,25 +280,15 @@ bindMapMouse(mapView.canvas, {
 window.addEventListener('resize', resize);
 resize();
 
-// 給測試與除錯看的狀態（Playwright 讀這裡）
-window.__fe = {
+// 測試控制台（fe('…')、?cmd=…）與 Playwright 看的 __fe；成功的指令自己會寫紀錄，訊息欄看得到
+bindDebugGlobals({
   game,
+  data: DATA,
   mapView,
   actions,
-  get player() {
-    return player();
-  },
-  get screen() {
-    return screen;
-  },
-  get walking() {
-    return actions.walking.length;
-  },
-  get window() {
-    return windows.open;
-  },
-  get buttons() {
-    return buttonHits;
-  },
+  screen: () => screen,
+  buttonHits: () => buttonHits,
+  windows,
   version: VERSION,
-};
+  onRun: () => render(),
+});

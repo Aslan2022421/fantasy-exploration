@@ -11,6 +11,7 @@ import { createLog, RecordSchema } from '../core/records.js';
 import { createStreams, diceSeed, streamSeed } from '../core/rng.js';
 import { DATA } from '../data/load.js';
 import { createChronicle } from './chronicle.js';
+import { consoleChestAt, openChest } from './console-chest.js';
 import { nearAnvil, planBreak, planCraft, planRepair, planSmelt, planUse } from './craft.js';
 import { createFight } from './fight.js';
 import { apply, emptyState, StateSchema } from './game-state.js';
@@ -40,8 +41,9 @@ import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js
 // 7：戰鬥改成照時間一步一步輪流（每個動作的刻數看身高、體型）；8：戰鬥加上逃的、最後看到冒險者的位置；
 // 9：建角（冒險者加上背景、背包裡的裝備、屬性點）；10：混食的怪物打其他生物（戰鬥記各自在打誰、生物受傷的時間）；
 // 11：據點（隱藏人口、擲對抗、清光與重生、寶箱）；12：聚落（隱藏人口）；
-// 15：投入經驗可以只投一部分（train 紀錄帶 leveled、xpIn）；16：技能清單改了（精準、靈巧、機動、欺瞞、威嚇、表演）、取回投入（untrain）
-export const SAVE_FORMAT = 17;
+// 15：投入經驗可以只投一部分（train 紀錄帶 leveled、xpIn）；16：技能清單改了（精準、靈巧、機動、欺瞞、威嚇、表演）、取回投入（untrain）；
+// 18：測試控制台（setstat、teleport、spawn、chest、openchest、wait；狀態加上 spawned、chests）
+export const SAVE_FORMAT = 18;
 export const SIGHT_RANGE = 10; // 走到離一群生物幾格內，算第一次見到那個物種
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -201,6 +203,8 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       if (r.refused) return r;
       return record({ verb: 'untrain', data: { kind, id, refund: r.refund, xpIn: r.sheet.xpIn } });
     },
+    // 測試控制台（console.js）寫紀錄用：跟一般動作一樣寫一筆再套上去，不另外花時間（時間寫在紀錄的 data 裡）
+    command: (entry) => after(record({ actor: 'console', ...entry })),
     plan(to, steps) {
       return record({ verb: 'plan', target: to, data: { steps } });
     },
@@ -211,12 +215,16 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       return record({ verb: 'blocked', data: {}, cause });
     },
     // 這格能不能採：回傳那處來源（樹冠會換成樹幹那格；據點還沒開的寶箱也算，Q 是打開）或 null
-    sourceAt: (at) => nests.chestAt(at.x, at.y) ?? sourceAt(world, DATA, at.x, at.y),
+    sourceAt: (at) =>
+      consoleChestAt(state, at.x, at.y) ?? nests.chestAt(at.x, at.y) ?? sourceAt(world, DATA, at.x, at.y),
     // 採 at 那處來源一次（寶箱是打開）：要站在旁邊（或上面）、不在戰鬥中。不能採回傳 null，不記錄。
     // 每次採集的骰子用「主種子＋這筆紀錄的編號」開，讀檔從檢查點接著做也一樣
     gather(at, cause = null) {
-      const chest = nests.chestAt(at.x, at.y);
-      if (chest) return state.combat || !touches(chest, state.player) ? null : after(nests.open(chest, cause));
+      const chest = consoleChestAt(state, at.x, at.y) ?? nests.chestAt(at.x, at.y);
+      if (chest) {
+        const open = openChest(chest, state, { data: DATA, cause, record, openNest: () => nests.open(chest, cause) });
+        return open && after(open);
+      }
       const src = sourceAt(world, DATA, at.x, at.y);
       const p = state.player;
       if (state.combat || !src || !touches(src, p)) return null;

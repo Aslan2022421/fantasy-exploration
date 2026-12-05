@@ -22,7 +22,10 @@ const speciesName = (id) => DATA.species[DATA.speciesIndex.get(id)]?.name ?? id;
 
 const ATTR_NAMES = { str: '力量', dex: '敏捷', int: '智力', per: '感知', wil: '意志', cha: '魅力' };
 const itemName = (id) =>
-  DATA.weapons[DATA.weaponIndex.get(id)]?.name ?? DATA.armors[DATA.armorIndex.get(id)]?.name ?? id;
+  DATA.weapons[DATA.weaponIndex.get(id)]?.name ??
+  DATA.armors[DATA.armorIndex.get(id)]?.name ??
+  DATA.materials[DATA.materialIndex.get(id)]?.name ??
+  id;
 
 const DIR_NAMES = { n: '北', ne: '東北', e: '東', se: '東南', s: '南', sw: '西南', w: '西', nw: '西北' };
 
@@ -59,6 +62,11 @@ export function describeRecord(rec) {
       return `遠遠看見${speciesName(d.species)}（一群 ${d.count} 隻）。`;
     case 'equip':
       return d.item ? `換上了${itemName(d.item)}。` : `脫下了${itemName(d.off)}。`;
+    case 'trade':
+      if (d.refused) return null;
+      return d.kind === 'buy'
+        ? `在${d.settleName}的雜貨鋪買了${itemName(d.item)}，花了 ${d.price} 枚錢（剩 ${d.money}）。`
+        : `在${d.settleName}的雜貨鋪賣掉 ${d.qty} 個${itemName(d.item)}，拿到 ${d.price * d.qty} 枚錢（現在 ${d.money}）。`;
     // 測試控制台（console.js）：前面寫「（測試）」，跟玩家自己做出來的事分開
     case 'setstat':
       return d.kind === 'attr'

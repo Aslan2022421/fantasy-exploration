@@ -214,9 +214,9 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       stop();
       return fightAct(() => game.rest());
     },
-    extra(kind) {
+    extra(kind, ...args) {
       stop();
-      return fightAct(() => game[kind]());
+      return fightAct(() => game[kind](...args));
     },
     // B 視窗：equip 換裝、craft 製造、repair 修理、smelt 熔煉、use 補給品（game 的同名方法），都花時間
     bag(kind, key) {

@@ -4,10 +4,11 @@
 // 人口只在據點的對抗裡變（nest-watch.js）
 
 import { ECON_TAGS, SETTLE } from './settlements.js';
+import { planBuy, planSell } from './trade.js';
 
 // env：{ world, state()（現在的狀態）, record(entry), news(聚落, 村民 id) 這個人現在會講的傳聞 }
 export function createSettleWatch(env) {
-  const { world } = env;
+  const { world, data } = env;
   return {
     // 採集之前：附近聚落現在的經濟標籤
     econBefore(at) {
@@ -40,6 +41,22 @@ export function createSettleWatch(env) {
         data: { npc: id, name: v.villager.name, settle: v.settle.id, settleName: v.settle.name, heard },
         cause,
       });
+    },
+    // 買賣：玩家要站在聚落裡才能交易；kind 是 'buy' 或 'sell'，item 是材料 id 或 stockOf 的 entry
+    trade(kind, item, cause) {
+      const p = env.state().player;
+      const at = world.cell?.(p.x, p.y)?.settle ?? null;
+      if (!at?.settle) return null;
+      const settle = at.settle;
+      const plan = kind === 'buy' ? planBuy(data, env.state(), item) : planSell(data, env.state(), item);
+      if (plan.refused)
+        return env.record({
+          verb: 'trade',
+          data: { kind, settle: settle.id, settleName: settle.name, ...plan },
+          cause,
+        });
+      // refused 的 plan 仍帶 refused 欄位；上一行會把 refused 寫進紀錄？apply 不處理 refused → 安全
+      return env.record({ verb: 'trade', data: { kind, settle: settle.id, settleName: settle.name, ...plan }, cause });
     },
   };
 }

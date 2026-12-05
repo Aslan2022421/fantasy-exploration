@@ -16,6 +16,7 @@ export const StateSchema = z.object({
   time: z.number(), // 刻
   bag: Counts, // 背包：材料 → 幾個
   stock: Counts, // 現存數量（算上限用）：採到的都算，之後消耗了才扣
+  money: z.number(), // 錢幣（聚落經濟）
   cells: z.record(z.string(), z.object({}).passthrough()), // 採過的格子（changes.js）
   seen: z.record(z.string(), z.number()), // 見過的物種 → 第一次見到是哪一筆紀錄
   know: z.record(z.string(), z.object({}).passthrough()), // 看透的物種（observe）：{ lore 看得懂數字, judge 強弱 }
@@ -39,6 +40,7 @@ export const emptyState = () => ({
   time: 0,
   bag: {},
   stock: {},
+  money: 0,
   cells: {},
   seen: {},
   know: {},
@@ -73,6 +75,15 @@ export function apply(state, rec) {
       const hero = { ...state.hero, gear: d.gear, items: d.items };
       if (d.wear) Object.assign(hero, { wear: d.wear, itemWear: d.itemWear });
       return { ...state, hero, time: rec.time + d.duration };
+    }
+    case 'trade': {
+      const d = rec.data;
+      if (d.refused) return state;
+      const next = { ...state, money: d.money };
+      if (d.bag) next.bag = d.bag;
+      if (d.stock) next.stock = d.stock;
+      if (d.items) next.hero = { ...state.hero, items: d.items, itemWear: d.itemWear };
+      return next;
     }
     // 成長（growth.js）：拿到經驗、升級（生命跟著加）、花經驗升技能或屬性
     case 'xp':

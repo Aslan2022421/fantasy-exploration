@@ -9,6 +9,7 @@ import { HELP } from './help.js';
 import { historyWindow } from './history-window.js';
 import { mapWindow } from './map-window.js';
 import { downloadPlaylog } from './playlog.js';
+import { shopWindow } from './shop-window.js';
 import { skillWindow } from './skill-window.js';
 import { createWindows } from './windows.js';
 
@@ -38,6 +39,7 @@ export function createGameWindows({
     ...bagWindow({ panels, game, data, actions }),
     ...mapWindow(env),
     ...skillWindow({ panels, game, data, actions }),
+    ...shopWindow({ panels, game, data, actions }),
     sheet: (c, s, body) => {
       sheetHits = drawSheet(c, s, panels, data, game.state, body).hits;
     },

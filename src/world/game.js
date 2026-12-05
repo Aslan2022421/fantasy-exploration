@@ -43,9 +43,8 @@ import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js
 // 9：建角（冒險者加上背景、背包裡的裝備、屬性點）；10：混食的怪物打其他生物（戰鬥記各自在打誰、生物受傷的時間）；
 // 11：據點（隱藏人口、擲對抗、清光與重生、寶箱）；12：聚落（隱藏人口）；
 // 15：投入經驗可以只投一部分（train 紀錄帶 leveled、xpIn）；16：技能清單改了（精準、靈巧、機動、欺瞞、威嚇、表演）、取回投入（untrain）；
-// 18：測試控制台；19：掉肉與皮、D12 換成功率；20：休息帶次數、採集帶 bonus、攻擊帶 ambush；
-// 21：查看生物（observe，狀態加 know）、威嚇與祈禱（狀態加 prayDay）
-export const SAVE_FORMAT = 21;
+// 18：測試控制台；19：掉肉與皮、D12 換成功率；20：休息帶次數、採集帶 bonus、攻擊帶 ambush；21：查看生物（observe，狀態加 know）、威嚇與祈禱（狀態加 prayDay）；22：錢幣與雜貨鋪（狀態加 money）
+export const SAVE_FORMAT = 22;
 // 走到離一群生物幾格內算第一次見到：照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -134,7 +133,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
   // 歷史（事件、統計、走過的區）與傳聞：從紀錄算，不進存檔
   const chronicle = createChronicle(log, baseWorld.zoneSize);
   const news = (s, speaker) => newsFor(chronicle, s, speaker, state.time, baseWorld.zoneSize);
-  const settles = createSettleWatch({ world, state: () => state, record, news });
+  const settles = createSettleWatch({ world, state: () => state, record, news, data: DATA });
   // 花時間的動作做完之後：據點看一次（清光、重生、看到時擲對抗）
   const after = (rec) => {
     if (rec && !rec.refused) nests.afterAction(rec.id);
@@ -246,6 +245,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     },
     // 跟村民說話（不花時間、不改狀態）：要貼著；回傳紀錄或 null
     talk: (id, cause = null) => settles.talk(id, cause),
+    trade: (kind, item, cause = null) => settles.trade(kind, item, cause),
     chronicle,
     nearAnvil: anvil,
     craft: (id, cause = null) => craftAct('craft', planCraft(DATA, state, id, anvil(), craftDice()), cause),

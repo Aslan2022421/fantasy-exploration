@@ -16,6 +16,9 @@ const START_TICKS = 8 * TICKS_PER_HOUR; // 開局是第 1 天早上 8 點
 
 // 第幾天（從 0 起）與時鐘「08:00:06」
 export const dayOf = (ticks) => Math.floor((ticks + START_TICKS) / TICKS_PER_DAY);
+// 一天裡的哪一分鐘（0～1440，有小數）：村民的作息照這個算
+export const MINUTE_TICKS = TICKS_PER_HOUR / 60;
+export const minuteOfDay = (ticks) => ((((ticks + START_TICKS) / MINUTE_TICKS) % 1440) + 1440) % 1440;
 export function clockOf(ticks) {
   const s = Math.floor((ticks + START_TICKS) / 4) % (24 * 3600);
   const two = (n) => String(n).padStart(2, '0');

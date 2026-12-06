@@ -25,12 +25,20 @@ export function fieldsAndGroves(grid, W, H, kind, rnd, inner) {
   };
   const [flo, fhi] = FIELDS[kind];
   const fields = flo + Math.floor(rnd(70) * (fhi - flo + 1));
+  const tryField = (w, h, salt) =>
+    tryPlace(w, h, salt, (x, y) => {
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) grid[j][i] = (j - y) % 2 ? FIELD : 'crops';
+    });
   for (let f = 0; f < fields; f++) {
     const w = 6 + Math.floor(rnd(71 + f) * 5);
     const h = 3 + Math.floor(rnd(81 + f) * 3);
-    tryPlace(w, h, 3000 + f * 400, (x, y) => {
-      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) grid[j][i] = (j - y) % 2 ? FIELD : 'crops';
-    });
+    // 房子與巷子把空地切碎時大田放不下：換小一點的（村裡至少要有田，村民才有地方上工）
+    for (const [fw, fh] of [
+      [w, h],
+      [Math.max(4, w >> 1), Math.max(2, h - 1)],
+      [3, 2],
+    ])
+      if (tryField(fw, fh, 3000 + f * 400)) break;
   }
   const [glo, ghi] = GROVES[kind];
   const groves = glo + Math.floor(rnd(90) * (ghi - glo + 1));

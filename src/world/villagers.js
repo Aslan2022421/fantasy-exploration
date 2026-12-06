@@ -1,15 +1,16 @@
-// 村民（階段 7，先只有對話）：人數照聚落現在的人口標籤；種族人類 70%、矮人 15%、精靈 15%；名字照種族從字表組。
-// 每人有一張床（照民房的順序分），位置由「種子＋這個人＋現在的時間」算出來，不寫紀錄、不進存檔：
-// 每隔一段時間換一個去處，偶數段回家（小屋站在門內旁邊、大房子站在自己的床上）、奇數段到室外的路或空地，
-// 沿著圖樣裡的最短路走過去；走一格的刻數照種族的速度與移動速度。
+// 村民（階段 7）：人數照聚落現在的人口標籤；種族人類 70%、矮人 15%、精靈 15%；名字照種族從字表組。
+// 每人有一張床（照民房的順序分）。位置由「種子＋這個人＋現在的時間」算出來，不寫紀錄、不進存檔：
+// 照一天的作息換場所——夜裡與清晨在家，白天到田裡（一部分顧市集的攤位），中午與傍晚到廣場的井邊，
+// 時間一到就沿著圖樣裡的最短路從上一處走過去，走到就待著；走一格的刻數照種族的速度與移動速度。
 // 村民擋路；冒險者站的格子村民不會走上去
 
 import { hash01 } from './noise.js';
-import { stepTicks } from './rules.js';
+import { minuteOfDay, stepTicks, TICKS_PER_HOUR } from './rules.js';
 import { walkable } from './settle-layouts.js';
 import { popTagIndex } from './settlements.js';
 
-export const VILLAGER = { period: [240, 720], moveTicks: 9 }; // moveTicks：找不到種族資料時用
+export const VILLAGER = { moveTicks: 9 }; // moveTicks：找不到種族資料時用
+const MINUTE_TICKS = TICKS_PER_HOUR / 60;
 const RACES = [
   ['human', 0.7],
   ['dwarf', 0.85],
@@ -65,39 +66,96 @@ function pathIn(layout, from, to) {
   return [];
 }
 
-// 室外能站的格子（路與空地），第一次用到才列
-const outdoorCache = new WeakMap();
-function outdoors(layout) {
-  let list = outdoorCache.get(layout);
-  if (!list) {
-    list = [];
-    for (let j = 1; j < layout.h - 1; j++)
-      for (let i = 1; i < layout.w - 1; i++) if (['road', 'ground'].includes(layout.grid[j][i])) list.push({ i, j });
-    outdoorCache.set(layout, list);
-  }
-  return list;
+// 作息表（分鐘）：00:00～07:00 與 21:00 以後在家，07:00～12:00、13:00～18:00 上工，
+// 12:00～13:00 與 18:00～21:00 到廣場。時間到就從上一段的場所走過去
+const SCHEDULE = [
+  { from: 0, at: 'home' },
+  { from: 7 * 60, at: 'work' },
+  { from: 12 * 60, at: 'plaza' },
+  { from: 13 * 60, at: 'work' },
+  { from: 18 * 60, at: 'plaza' },
+  { from: 21 * 60, at: 'home' },
+];
+
+// 現在的時刻落在哪一段：at 是這一段的場所、prev 是上一段的（從那裡走過來）、start 是這一段從幾點開始
+export function scheduleAt(minute) {
+  let k = 0;
+  for (let i = 0; i < SCHEDULE.length; i++) if (minute >= SCHEDULE[i].from) k = i;
+  return {
+    index: k,
+    at: SCHEDULE[k].at,
+    prev: SCHEDULE[(k + SCHEDULE.length - 1) % SCHEDULE.length].at,
+    start: SCHEDULE[k].from,
+  };
 }
 
-// 第 k 段要去哪（圖樣裡的座標）
-function spotOf(seed, s, v, k) {
-  // 在家：小屋站在門內旁邊那一格，大房子站在自己的床上（舊版）
-  const home = s.layout.homes[v.home];
-  if (k % 2 === 0) return home.spot ?? home.beds[v.bed];
-  const list = outdoors(s.layout);
-  return list[Math.floor(hash01(seed, s.x0 + v.i, s.y0 + k, 9420) * list.length)];
+// 每座聚落的場所（第一次用到才列，不進存檔）：田、市集（攤位旁）、廣場（井邊兩格內）
+const anchorCache = new WeakMap();
+function anchorsOf(layout) {
+  let a = anchorCache.get(layout);
+  if (a) return a;
+  const p = layout.plaza;
+  const fields = [];
+  const stalls = [];
+  const plaza = [];
+  for (let j = 0; j < layout.h; j++)
+    for (let i = 0; i < layout.w; i++) {
+      const code = layout.grid[j][i];
+      if (code === 'stall') stalls.push({ i, j });
+      if (!walkable(code)) continue;
+      if (code === 'field' || code === 'crops') fields.push({ i, j });
+      if (Math.max(Math.abs(i - p.i), Math.abs(j - p.j)) <= 2 && (code === 'road' || code === 'ground'))
+        plaza.push({ i, j });
+    }
+  // 市集：站在攤位旁邊那一格（攤位本身擋路）；沒有攤位的村莊就用廣場
+  const market = [];
+  for (const st of stalls)
+    for (const [di, dj] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const c = { i: st.i + di, j: st.j + dj };
+      if (walkable(layout.grid[c.j]?.[c.i]) && !market.some((m) => m.i === c.i && m.j === c.j)) market.push(c);
+    }
+  a = {
+    fields,
+    market: market.length ? market : plaza,
+    plaza: plaza.length ? plaza : [{ i: p.i, j: p.j }],
+  };
+  anchorCache.set(layout, a);
+  return a;
+}
+
+// 這個人上工的場所：多數下田，一部分顧攤位；沒有田或攤位就待在廣場
+export function workKindOf(seed, s, v) {
+  const a = anchorsOf(s.layout);
+  if (a.fields.length && hash01(seed, s.x0 + v.i, s.y0, 9430) < 0.7) return 'fields';
+  return a.market.length ? 'market' : 'plaza';
+}
+
+// 某個人在某種場所的固定落點（圖樣裡的座標）：同一個人每天同一個地方
+export function anchorOf(seed, s, v, kind) {
+  const a = anchorsOf(s.layout);
+  if (kind === 'home') {
+    const home = s.layout.homes[v.home];
+    return home.spot ?? home.beds[v.bed] ?? s.layout.plaza;
+  }
+  const list = kind === 'work' ? a[workKindOf(seed, s, v)] : (a[kind] ?? a.plaza);
+  const k = Math.floor(hash01(seed, s.x0 + v.i, s.y0, 9440) * list.length);
+  return list[Math.min(list.length - 1, k)];
 }
 
 // 這個人在 time 時站在哪（世界座標）；hero 是冒險者站的格子
 export function villagerAt(seed, s, v, time, hero) {
-  const [lo, hi] = VILLAGER.period;
-  const period = lo + Math.floor(hash01(seed, s.x0 + v.i, s.y0, 9421) * (hi - lo + 1));
-  const phase = Math.floor(hash01(seed, s.x0 + v.i, s.y0, 9422) * period);
-  const t = Math.max(0, time) + phase;
-  const k = Math.floor(t / period);
-  const from = spotOf(seed, s, v, k - 1);
-  const to = spotOf(seed, s, v, k);
-  const steps = pathIn(s.layout, from, to);
-  const n = Math.min(steps.length, Math.floor((t - k * period) / (v.ticks ?? VILLAGER.moveTicks)));
+  const minute = minuteOfDay(time);
+  const slot = scheduleAt(minute);
+  const from = anchorOf(seed, s, v, slot.prev);
+  const to = anchorOf(seed, s, v, slot.at);
+  const steps = from.i === to.i && from.j === to.j ? [] : pathIn(s.layout, from, to);
+  const since = (minute - slot.start) * MINUTE_TICKS;
+  const n = Math.min(steps.length, Math.floor(since / (v.ticks ?? VILLAGER.moveTicks)));
   const world = (c) => ({ x: s.x0 + c.i, y: s.y0 + c.j });
   const isHero = (c) => hero && s.x0 + c.i === hero.x && s.y0 + c.j === hero.y;
   for (const c of [n ? steps[n - 1] : from, n > 1 ? steps[n - 2] : from, from, steps[n], to])

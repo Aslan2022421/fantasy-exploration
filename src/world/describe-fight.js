@@ -11,6 +11,7 @@ const REFUSE = {
   combat: '戰鬥中不能休息。',
   twohand: '拿著雙手武器，不能用盾牌。',
   today: '今天的休息次數用完了。',
+  performed: '今天已經在這座聚落表演過了。',
   gone: '對方已經不在了。',
   // 製造（craft.js）
   busy: '戰鬥中做不了這件事。',

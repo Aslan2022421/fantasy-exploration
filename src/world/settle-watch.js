@@ -1,14 +1,32 @@
 // 聚落跟著冒險者的動作變（見 design/PLAN.md「聚落」）：
 // - 採光一處來源前後，附近聚落的經濟標籤變了就各記一筆（不改狀態，訊息欄寫一行）
 // - 跟村民說話：要貼著，記一筆（不花時間、不改狀態），寫下聽到哪幾則傳聞
+// - 雜貨鋪：買、賣（第一批）；談價（交涉）與表演換錢、累積好感度（第二批）
 // 人口只在據點的對抗裡變（nest-watch.js）
 
+import {
+  clampRegard,
+  haggleChance,
+  haggleOff,
+  hagglesToday,
+  PERFORM,
+  performedToday,
+  performIncome,
+  performRegard,
+  regardOf,
+} from './regard.js';
+import { dayOf } from './rules.js';
 import { ECON_TAGS, SETTLE } from './settlements.js';
 import { planBuy, planSell } from './trade.js';
 
-// env：{ world, state()（現在的狀態）, record(entry), news(聚落, 村民 id) 這個人現在會講的傳聞 }
+// env：{ world, state()（現在的狀態）, record(entry), news(聚落, 村民 id) 這個人現在會講的傳聞, dice() 談價的骰子 }
 export function createSettleWatch(env) {
   const { world, data } = env;
+  // 冒險者現在站的那座聚落（不在聚落裡回 null）
+  const settleHere = () => {
+    const p = env.state().player;
+    return world.cell?.(p.x, p.y)?.settle?.settle ?? null;
+  };
   return {
     // 採集之前：附近聚落現在的經濟標籤
     econBefore(at) {
@@ -44,19 +62,73 @@ export function createSettleWatch(env) {
     },
     // 買賣：玩家要站在聚落裡才能交易；kind 是 'buy' 或 'sell'，item 是材料 id 或 stockOf 的 entry
     trade(kind, item, cause) {
-      const p = env.state().player;
-      const at = world.cell?.(p.x, p.y)?.settle ?? null;
-      if (!at?.settle) return null;
-      const settle = at.settle;
-      const plan = kind === 'buy' ? planBuy(data, env.state(), item) : planSell(data, env.state(), item);
-      if (plan.refused)
-        return env.record({
-          verb: 'trade',
-          data: { kind, settle: settle.id, settleName: settle.name, ...plan },
-          cause,
-        });
-      // refused 的 plan 仍帶 refused 欄位；上一行會把 refused 寫進紀錄？apply 不處理 refused → 安全
-      return env.record({ verb: 'trade', data: { kind, settle: settle.id, settleName: settle.name, ...plan }, cause });
+      const settle = settleHere();
+      if (!settle) return null;
+      const plan =
+        kind === 'buy' ? planBuy(data, env.state(), item, settle.id) : planSell(data, env.state(), item, settle.id);
+      return env.record({
+        verb: 'trade',
+        data: { kind, settle: settle.id, settleName: settle.name, ...plan },
+        cause,
+      });
+    },
+    // 談價（交涉）：一天可以談好幾次，但同一天每多一次難度 +2；談成買價便宜 10%（14 級起 25%），
+    // 好感度成功 +1、失敗 −1。折扣記在 state.haggle，跟好感度的折扣取高的那一項
+    haggle(cause) {
+      const settle = settleHere();
+      if (!settle) return null;
+      const state = env.state();
+      const day = dayOf(state.time);
+      const chance = haggleChance(state, settle.id, day);
+      const roll = env.dice().getUniformInt(1, 100);
+      const ok = roll <= chance;
+      const n = hagglesToday(state, settle.id, day) + 1;
+      const off = ok ? haggleOff(state) : (state.haggle?.[settle.id]?.off ?? 0);
+      const regard = { ...state.regard, [settle.id]: clampRegard(regardOf(state, settle.id) + (ok ? 1 : -1)) };
+      return env.record({
+        verb: 'haggle',
+        target: { ...settle.plaza },
+        data: {
+          settle: settle.id,
+          settleName: settle.name,
+          chance,
+          roll,
+          ok,
+          off,
+          n,
+          day,
+          regard,
+          regardNow: regard[settle.id],
+        },
+        cause,
+      });
+    },
+    // 表演：一天在同一座聚落一次，花半小時；拿到錢、每 5 級好感度 +1
+    perform(cause) {
+      const settle = settleHere();
+      if (!settle) return null;
+      const state = env.state();
+      const day = dayOf(state.time);
+      if (performedToday(state, settle.id, day)) return { refused: 'performed' };
+      const income = performIncome(state, settle.kind);
+      const gain = performRegard(state.hero?.skills?.performance ?? 0);
+      const regard = { ...state.regard, [settle.id]: clampRegard(regardOf(state, settle.id) + gain) };
+      return env.record({
+        verb: 'perform',
+        target: { ...settle.plaza },
+        data: {
+          settle: settle.id,
+          settleName: settle.name,
+          income,
+          money: (state.money ?? 0) + income,
+          gain,
+          regard,
+          regardNow: regard[settle.id],
+          day,
+          duration: PERFORM.ticks,
+        },
+        cause,
+      });
     },
   };
 }

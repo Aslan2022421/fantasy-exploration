@@ -67,6 +67,18 @@ export function describeRecord(rec) {
       return d.kind === 'buy'
         ? `在${d.settleName}的雜貨鋪買了${itemName(d.item)}，花了 ${d.price} 枚錢（剩 ${d.money}）。`
         : `在${d.settleName}的雜貨鋪賣掉 ${d.qty} 個${itemName(d.item)}，拿到 ${d.price * d.qty} 枚錢（現在 ${d.money}）。`;
+    // 談價（regard.js）：成功率、擲多少、折扣與好感度都寫出來
+    case 'haggle': {
+      const roll = `成功率 ${d.chance}%，擲 ${d.roll}`;
+      return d.ok
+        ? `在${d.settleName}跟商人談價（${roll}）：買價便宜 ${Math.round(d.off * 100)}%，好感度 ${d.regardNow}。`
+        : `在${d.settleName}跟商人談價沒談成（${roll}），對方不太高興，好感度 ${d.regardNow}。`;
+    }
+    // 表演（regard.js）：賺多少錢、好感度加多少
+    case 'perform': {
+      const gain = d.gain ? `，好感度 +${d.gain}（${d.regardNow}）` : `，好感度 ${d.regardNow}`;
+      return `在${d.settleName}表演，賺了 ${d.income} 枚錢（現在 ${d.money}）${gain}。`;
+    }
     // 測試控制台（console.js）：前面寫「（測試）」，跟玩家自己做出來的事分開
     case 'setstat':
       return d.kind === 'attr'

@@ -1,18 +1,21 @@
 // 雜貨鋪的買賣（聚落經濟第一批）：賣背包裡的材料（整疊一起賣，照 prices.js 的單價）、
-// 買裝備與補給（一次一件）。第一批貨源無限、價格固定；錢記在狀態的 money，不放 bag（bag 是採來的材料、要跟 stock 對帳）。
+// 買裝備與補給（一次一件）。貨源無限；錢記在狀態的 money，不放 bag（bag 是採來的材料、要跟 stock 對帳）。
+// 第二批：價格照聚落的 id 算好感度與談成的折扣（regard.js）；沒給 id 就照原價（測試、舊呼叫）。
 // 純函式：回傳要寫進 trade 紀錄的 data 或 { refused }；apply 只照抄結果（game-state.js）
 
 import { materialPrice, shopStock } from './prices.js';
+import { buyPrice, sellPrice } from './regard.js';
 
 // 這座聚落現在賣什麼（視窗與買東西共用）
 export const stockOf = (data, kind) => shopStock(data, kind);
 
 // 賣：item 是材料 id，整疊賣掉
-export function planSell(data, state, item) {
+export function planSell(data, state, item, settleId = null) {
   const n = state.bag?.[item] ?? 0;
   const m = data.materials[data.materialIndex.get(item)];
   if (!n || !m) return { refused: 'materials' };
-  const price = materialPrice(m);
+  const base = materialPrice(m);
+  const price = settleId ? sellPrice(base, state, settleId) : base;
   return {
     kind: 'sell',
     item,
@@ -25,12 +28,13 @@ export function planSell(data, state, item) {
   };
 }
 
-// 買：entry 是 stockOf 的一項；錢不夠回 refused: money
-export function planBuy(_data, state, entry) {
+// 買：entry 是 stockOf 的一項（price 是原價）；錢不夠回 refused: money
+export function planBuy(_data, state, entry, settleId = null) {
   if (!entry) return { refused: 'gone' };
+  const price = settleId ? buyPrice(entry.price, state, settleId) : entry.price;
   const money = state.money ?? 0;
-  if (money < entry.price) return { refused: 'money' };
-  const out = { kind: 'buy', item: entry.item, qty: 1, price: entry.price, money: money - entry.price };
+  if (money < price) return { refused: 'money' };
+  const out = { kind: 'buy', item: entry.item, qty: 1, price, money: money - price };
   if (entry.type === 'supply') {
     return {
       ...out,

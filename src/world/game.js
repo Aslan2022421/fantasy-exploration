@@ -35,9 +35,9 @@ import { handTicks } from './skill-effects.js';
 import { brokenSlots } from './wear.js';
 import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js';
 
-// 存檔格式：3 起每動一次形狀加一版。23 食物與傷勢、24 門鎖與陷阱；各版差異見 design/FREEBUFF.md
+// 存檔格式：3 起每動一次形狀加一版。23 食物與傷勢、24 門鎖與陷阱、25 好感度與談價；各版差異見 design/FREEBUFF.md
 // （6 時間改刻；9 建角；11 據點；12 聚落；18 控制台；19 掉肉皮；20 休息次數；21 查看與祈禱；22 錢幣）
-export const SAVE_FORMAT = 24;
+export const SAVE_FORMAT = 25;
 // 走到離一群生物幾格內算第一次見到：照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -121,7 +121,8 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
   // 歷史（事件、統計、走過的區）與傳聞：從紀錄算，不進存檔
   const chronicle = createChronicle(log, baseWorld.zoneSize);
   const news = (s, speaker) => newsFor(chronicle, s, speaker, state.time, baseWorld.zoneSize);
-  const settles = createSettleWatch({ world, state: () => state, record, news, data: DATA });
+  const dealDice = () => RNG.clone().setSeed(diceSeed(seed, `deal:${log.size}`)); // 談價的骰子：主種子＋紀錄編號
+  const settles = createSettleWatch({ world, state: () => state, record, news, data: DATA, dice: dealDice });
   // 花時間的動作做完之後：據點看一次（清光、重生、看到時擲對抗）
   const after = (rec) => {
     if (rec && !rec.refused) nests.afterAction(rec.id);
@@ -239,9 +240,11 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       settles.econAfter(before, rec.id);
       return after(rec);
     },
-    // 跟村民說話（不花時間、不改狀態）：要貼著；回傳紀錄或 null
+    // 村民說話、買賣、談價（交涉）與表演（聚落經濟第二批）
     talk: (id, cause = null) => settles.talk(id, cause),
     trade: (kind, item, cause = null) => settles.trade(kind, item, cause),
+    haggle: settles.haggle,
+    perform: settles.perform,
     chronicle,
     nearAnvil: anvil,
     craft: (id, cause = null) => craftAct('craft', planCraft(DATA, state, id, anvil(), craftDice()), cause),
@@ -250,11 +253,8 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     use: (material, cause = null) => craftAct('use', planUse(DATA, state, material), cause),
     eat: (material, cause = null) => craftAct('eat', planEat(DATA, state, material), cause),
     treat: (material, cause = null) => craftAct('treat', planTreat(DATA, state, material, craftDice()), cause),
-    // 村民說話的內容（talk.js 的 extra）：這個人現在會講的傳聞（說話不花時間，跟剛記下的那筆一樣），
-    // 加上誰讓據點沒有怪物
-    talkExtra(npc) {
-      return { news: news(npc.settle, npc.id), clearedBy: (nestId) => chronicle.clearedBy(nestId) };
-    },
+    // 村民說話的內容（talk.js 的 extra）：這個人現在會講的傳聞、誰讓據點沒有怪物
+    talkExtra: (npc) => ({ news: news(npc.settle, npc.id), clearedBy: (nestId) => chronicle.clearedBy(nestId) }),
     nests,
     doorAt: doors.doorAt,
     unlock: doors.unlock,

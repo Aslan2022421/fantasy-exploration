@@ -18,6 +18,9 @@ export const StateSchema = z.object({
   bag: Counts, // 背包：材料 → 幾個
   stock: Counts, // 現存數量（算上限用）：採到的都算，之後消耗了才扣
   money: z.number(), // 錢幣（聚落經濟）
+  regard: z.record(z.string(), z.number()), // 好感度：聚落 id → −5～10（regard.js）
+  haggle: z.record(z.string(), z.object({}).passthrough()), // 今天談價的次數與折扣：聚落 id → { day, n, off }
+  perform: z.record(z.string(), z.object({}).passthrough()), // 今天表演過的聚落：聚落 id → { day }
   cells: z.record(z.string(), z.object({}).passthrough()), // 採過的格子（changes.js）
   seen: z.record(z.string(), z.number()), // 見過的物種 → 第一次見到是哪一筆紀錄
   know: z.record(z.string(), z.object({}).passthrough()), // 看透的物種（observe）：{ lore 看得懂數字, judge 強弱 }
@@ -46,6 +49,9 @@ export const emptyState = () => ({
   bag: {},
   stock: {},
   money: 0,
+  regard: {},
+  haggle: {},
+  perform: {},
   cells: {},
   seen: {},
   know: {},
@@ -105,6 +111,25 @@ function step(state, rec) {
       if (d.stock) next.stock = d.stock;
       if (d.items) next.hero = { ...state.hero, items: d.items, itemWear: d.itemWear };
       return next;
+    }
+    // 談價（regard.js）：好感度與今天談成的折扣；表演：拿錢、好感度、花半小時
+    case 'haggle': {
+      const d = rec.data;
+      return {
+        ...state,
+        regard: d.regard,
+        haggle: { ...state.haggle, [d.settle]: { day: d.day, n: d.n, off: d.off } },
+      };
+    }
+    case 'perform': {
+      const d = rec.data;
+      return {
+        ...state,
+        money: d.money,
+        regard: d.regard,
+        perform: { ...state.perform, [d.settle]: { day: d.day } },
+        time: rec.time + d.duration,
+      };
     }
     // 成長（growth.js）：拿到經驗、升級（生命跟著加）、花經驗升技能或屬性
     case 'xp':

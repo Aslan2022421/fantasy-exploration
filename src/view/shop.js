@@ -1,7 +1,8 @@
-// 雜貨鋪視窗的內容：錢與兩段清單（買：這座聚落賣的裝備與補給；賣：背包裡的材料，整疊賣）。
-// 只排文字，畫在 panels.windowBox 的 body 裡
+// 雜貨鋪視窗的內容：錢與好感度、兩段清單（買：這座聚落賣的裝備與補給；賣：背包裡的材料，整疊賣）。
+// 第二批：價格照好感度與談成的折扣算（regard.js），下面寫 H 談價、P 表演。只排文字，畫在 panels.windowBox 的 body 裡
 
 import { materialPrice, shopStock } from '../world/prices.js';
+import { buyPrice, priceOff, regardBonus, regardOf, sellPrice } from '../world/regard.js';
 import { COLORS } from './colors.js';
 
 function matName(data, id) {
@@ -20,20 +21,26 @@ export function shopLines(data, state, settle) {
     out.push({ kind: 'info', text: '不在聚落裡，不能交易。' });
     return out;
   }
-  out.push({ kind: 'info', text: `錢：${state.money ?? 0} 枚` });
+  const regard = regardOf(state, settle.id);
+  const off = Math.round(priceOff(state, settle.id) * 100);
+  const bonus = Math.round(regardBonus(regard) * 100);
+  out.push({ kind: 'info', text: `錢：${state.money ?? 0} 枚　好感度：${regard}` });
+  out.push({ kind: 'info', text: `買價 -${off}%　賣價 +${bonus}%` });
   out.push({ kind: 'head', text: '買（Enter）' });
   for (const e of shopStock(data, settle.kind)) {
     const name = itemName(data, e.item);
-    out.push({ kind: 'buy', entry: e, item: e.item, text: `　${name}　${e.price} 枚` });
+    out.push({ kind: 'buy', entry: e, item: e.item, text: `　${name}　${buyPrice(e.price, state, settle.id)} 枚` });
   }
   out.push({ kind: 'head', text: '賣（Enter，整疊賣）' });
   const bag = state.bag ?? {};
   for (const m of data.materials) {
     const n = bag[m.id] ?? 0;
     if (!n) continue;
-    out.push({ kind: 'sell', item: m.id, text: `　${m.name} ×${n}　${materialPrice(m) * n} 枚` });
+    const unit = sellPrice(materialPrice(m), state, settle.id);
+    out.push({ kind: 'sell', item: m.id, text: `　${m.name} ×${n}　${unit * n} 枚` });
   }
   if (!Object.keys(bag).some((k) => bag[k] > 0)) out.push({ kind: 'info', text: '　（背包是空的）' });
+  out.push({ kind: 'info', text: 'H 談價　P 表演　Tab 切換買賣' });
   return out;
 }
 
@@ -60,5 +67,6 @@ export function drawShop(ctx, s, panels, data, state, settle, body, ui) {
       y += lh;
     }
   }
+  if (ui.message) panels.text(ctx, s, ui.message, body.x + s.pad, y + s.pad, COLORS.bad);
   return { rows, count: rows.length };
 }

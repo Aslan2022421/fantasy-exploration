@@ -1,4 +1,5 @@
 // 雜貨鋪視窗（T）：站在聚落裡才能交易；買賣都走 actions().extra('trade', ...)（花一個動作，紀錄套用）。
+// 第二批：H 談價（交涉）、P 表演（一天一次換錢與好感度），價格照好感度與談成的折扣算。
 // 左邊是錢與清單（買／賣），上下選、Tab 切換買賣、Enter 或點兩下成交、Esc／T 關閉
 
 import { drawShop } from '../view/shop.js';
@@ -34,6 +35,16 @@ export function shopWindow({ panels, game, data, actions }) {
     },
     shopKey(code) {
       const n = hits.count;
+      if (code === 'KeyH' || code === 'KeyP') {
+        const act = actions();
+        const r = code === 'KeyH' ? act.extra('haggle') : act.extra('perform');
+        if (!r) return true;
+        if (r.refused) ui.message = REFUSE[r.refused] ?? REFUSE.none;
+        else if (code === 'KeyH')
+          ui.message = r.data.ok ? `談成，買價便宜 ${Math.round(r.data.off * 100)}%。` : '沒談成，對方不太高興。';
+        else ui.message = `表演賺了 ${r.data.income} 枚錢。`;
+        return true;
+      }
       if (code === 'Tab') {
         ui.mode = ui.mode === 'buy' ? 'sell' : 'buy';
         ui.cursor = 0;
@@ -67,5 +78,6 @@ const REFUSE = {
   materials: '背包裡沒有這個材料。',
   gone: '這個東西沒了。',
   settle: '要在聚落裡才能交易。',
+  performed: '今天已經在這座聚落表演過了。',
   none: '做不到。',
 };

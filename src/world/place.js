@@ -87,7 +87,8 @@ export function describePlace(world, x, y, know = null) {
 // 村民：「艾德（人類，松鴉村的村民）」
 function npcText(npc) {
   const race = DATA.races[DATA.raceIndex.get(npc.villager.race)]?.name ?? '';
-  return `${npc.villager.name}（${race}，${npc.settle.name}的村民）`;
+  const job = npc.villager.roleName ?? '村民';
+  return `${npc.villager.name}（${race}，${npc.settle.name}的${job}）`;
 }
 
 // 聚落的圖樣或範圍裡：「松鴉村。村莊，人口穩定，經濟貧窮，資源：木材。村民抱怨附近的樹越來越少。」

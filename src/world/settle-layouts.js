@@ -13,6 +13,7 @@ import { BED, GROUND, INDOOR, KEEP, OUTROAD, ROAD, WELL, walkable } from './sett
 import { fieldsAndGroves } from './settle-fields.js';
 import { furnishRoom } from './settle-furnish.js';
 import { gateToward, makeRnd, SHAPE, STEPS4, streetPath, wallShape, widen } from './settle-shape.js';
+import { placeShop } from './settle-shop.js';
 import { keepPockets, reachable } from './settle-walls.js';
 
 export * from './settle-codes.js';
@@ -193,10 +194,13 @@ export function buildSettlement(def, seed, x0, y0, tag, opts) {
     const s = spotsFor(w, h, salt, nearCenter).find((o) => fits(o.hx, o.hy, w, h));
     return s ? build(s.hx, s.hy, b, beds, salt + 1) : null;
   };
+  // 店（雜貨鋪）：每座聚落一間，店主站在櫃檯（桌子）旁邊
+  const shops = placeShop(place, grid);
 
   // 村莊先蓋民房（住得下人最要緊），鐵匠舖、穀倉在民房之後有空間才蓋
   const publics = kind !== 'village' ? PUBLIC[kind] : tag >= 2 ? ['inn'] : [];
   // 旅店、兵營有床的也住人（旅店老闆、士兵），床位算進去
+
   const homes = [];
   let bedsSoFar = 0;
   for (let k = 0; k < publics.length; k++) {
@@ -290,5 +294,5 @@ export function buildSettlement(def, seed, x0, y0, tag, opts) {
         const ok = STEPS4.every(([di, dj]) => [ROAD, WELL].includes(get(i + di, j + dj)));
         if (ok) set(i, j, 'stall');
       }
-  return keepPockets({ grid, w: W, h: H, plaza: { i: cx, j: cy + 1 }, gates, homes, form: opts.form });
+  return keepPockets({ grid, w: W, h: H, plaza: { i: cx, j: cy + 1 }, gates, homes, shops, form: opts.form });
 }

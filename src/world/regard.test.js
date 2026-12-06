@@ -4,6 +4,7 @@ import { newGame } from './game.js';
 import { apply, emptyState } from './game-state.js';
 import { presetHero } from './hero.js';
 import { buyPrice, haggleChance, haggleDc, performIncome, performRegard, priceOff, sellPrice } from './regard.js';
+import { shopkeeperOf } from './shopkeeper.js';
 
 const hero = (over = {}) => ({
   cls: 'warrior',
@@ -81,6 +82,9 @@ describe('好感度與表演的紀錄', () => {
     const game = newGame(20261112);
     const id = game.world.startVillage.id;
     const money = game.state.money;
+    // 談價要找店主：站到櫃檯旁邊（不然會被 shopkeeper.js 擋下）
+    const keeper = shopkeeperOf(game.world.seed, DATA, game.world.startVillage);
+    game.state.player = { ...game.state.player, x: keeper.member.x + 1, y: keeper.member.y };
     expect(game.haggle().verb).toBe('haggle');
     expect(game.state.haggle[id].n).toBe(1);
     const rec = game.perform();

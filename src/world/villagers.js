@@ -8,6 +8,7 @@ import { hash01 } from './noise.js';
 import { minuteOfDay, stepTicks, TICKS_PER_HOUR } from './rules.js';
 import { walkable } from './settle-layouts.js';
 import { popTagIndex } from './settlements.js';
+import { shopkeeperOf } from './shopkeeper.js';
 
 export const VILLAGER = { moveTicks: 9 }; // moveTicks：找不到種族資料時用
 const MINUTE_TICKS = TICKS_PER_HOUR / 60;
@@ -185,6 +186,13 @@ export function withVillagers(world, data, getClock) {
         const it = { npc: true, id: `npc:${v.id}`, villager: v, settle: s, member: at, cells: [at] };
         p.list.push(it);
         if (!p.cells.has(`${at.x},${at.y}`)) p.cells.set(`${at.x},${at.y}`, it);
+      }
+      // 店主守著櫃檯，不照村民的作息走；站的那一格照樣擋路
+      const shop = shopkeeperOf(world.seed, data, s);
+      if (shop) {
+        p.list.push(shop);
+        const key = `${shop.member.x},${shop.member.y}`;
+        if (!p.cells.has(key)) p.cells.set(key, shop);
       }
       placed.set(s.id, p);
     }

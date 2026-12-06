@@ -17,6 +17,7 @@ import {
 } from './regard.js';
 import { dayOf } from './rules.js';
 import { ECON_TAGS, SETTLE } from './settlements.js';
+import { shopAccess } from './shopkeeper.js';
 import { planBuy, planSell } from './trade.js';
 
 // env：{ world, state()（現在的狀態）, record(entry), news(聚落, 村民 id) 這個人現在會講的傳聞, dice() 談價的骰子 }
@@ -26,6 +27,11 @@ export function createSettleWatch(env) {
   const settleHere = () => {
     const p = env.state().player;
     return world.cell?.(p.x, p.y)?.settle?.settle ?? null;
+  };
+  // 買賣、談價只能找店主：打烊或離店太遠就拒絕（理由給視窗與訊息欄）
+  const shopRefused = () => {
+    const access = shopAccess(world, data, env.state());
+    return access.canTrade ? null : { refused: access.reason ?? 'shop' };
   };
   return {
     // 採集之前：附近聚落現在的經濟標籤
@@ -64,6 +70,8 @@ export function createSettleWatch(env) {
     trade(kind, item, cause) {
       const settle = settleHere();
       if (!settle) return null;
+      const refused = shopRefused();
+      if (refused) return refused;
       const plan =
         kind === 'buy' ? planBuy(data, env.state(), item, settle.id) : planSell(data, env.state(), item, settle.id);
       return env.record({
@@ -77,6 +85,8 @@ export function createSettleWatch(env) {
     haggle(cause) {
       const settle = settleHere();
       if (!settle) return null;
+      const refused = shopRefused();
+      if (refused) return refused;
       const state = env.state();
       const day = dayOf(state.time);
       const chance = haggleChance(state, settle.id, day);

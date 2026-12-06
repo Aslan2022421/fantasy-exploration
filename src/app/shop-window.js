@@ -1,17 +1,14 @@
-// 雜貨鋪視窗（T）：站在聚落裡才能交易；買賣都走 actions().extra('trade', ...)（花一個動作，紀錄套用）。
+// 雜貨鋪視窗（T）：要貼著店主或在店裡、而且店開著才能交易；買賣都走 actions().extra('trade', ...)（花一個動作，紀錄套用）。
 // 第二批：H 談價（交涉）、P 表演（一天一次換錢與好感度），價格照好感度與談成的折扣算。
 // 左邊是錢與清單（買／賣），上下選、Tab 切換買賣、Enter 或點兩下成交、Esc／T 關閉
 
 import { drawShop } from '../view/shop.js';
+import { shopAccess } from '../world/shopkeeper.js';
 
 export function shopWindow({ panels, game, data, actions }) {
   const ui = { cursor: 0, mode: 'buy', message: null };
   let hits = { rows: [], count: 0, modes: [] };
-  const settleOf = () => {
-    const p = game.state.player;
-    const c = game.world.cell?.(p.x, p.y);
-    return c?.settle?.settle ?? null;
-  };
+  const accessOf = () => shopAccess(game.world, data, game.state);
   const tradeAt = (i) => {
     const row = hits.rows.find((r) => r.i === i);
     if (!row) return;
@@ -26,7 +23,7 @@ export function shopWindow({ panels, game, data, actions }) {
   };
   return {
     shop(c, s, body) {
-      hits = drawShop(c, s, panels, data, game.state, settleOf(), body, ui);
+      hits = drawShop(c, s, panels, data, game.state, accessOf(), body, ui);
     },
     shopOpen() {
       ui.cursor = 0;
@@ -78,6 +75,9 @@ const REFUSE = {
   materials: '背包裡沒有這個材料。',
   gone: '這個東西沒了。',
   settle: '要在聚落裡才能交易。',
+  shop: '這裡沒有店。',
+  closed: '店打烊了（營業時間 08:00～18:00）。',
+  far: '要貼著店主或走進店裡才能交易。',
   performed: '今天已經在這座聚落表演過了。',
   none: '做不到。',
 };

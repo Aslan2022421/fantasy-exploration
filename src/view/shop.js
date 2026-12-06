@@ -14,11 +14,21 @@ function itemName(data, id) {
   );
 }
 
-// 這座聚落賣什麼 + 背包裡能賣的材料：回傳 [{ kind: 'buy'|'sell', ... }]
-export function shopLines(data, state, settle) {
+// 這座聚落賣什麼 + 背包裡能賣的材料：回傳 [{ kind: 'buy'|'sell', ... }]。
+// access 是 shopkeeper.js 的 shopAccess：不在聚落、打烊了、離店主太遠都只寫一行原因
+export function shopLines(data, state, access) {
   const out = [];
+  const settle = access?.settle;
   if (!settle) {
     out.push({ kind: 'info', text: '不在聚落裡，不能交易。' });
+    return out;
+  }
+  if (!access.open) {
+    out.push({ kind: 'info', text: `${settle.name}的店打烊了（營業時間 08:00～18:00）。` });
+    return out;
+  }
+  if (!access.canTrade) {
+    out.push({ kind: 'info', text: `店主${access.keeper.villager.name}在櫃檯旁，走近一點或走進店裡再交易。` });
     return out;
   }
   const regard = regardOf(state, settle.id);
@@ -45,8 +55,8 @@ export function shopLines(data, state, settle) {
 }
 
 // 畫出清單，回傳 { rows, count }；rows 是可選的行（buy/sell），cursor 是 rows 裡的索引
-export function drawShop(ctx, s, panels, data, state, settle, body, ui) {
-  const lines = shopLines(data, state, settle);
+export function drawShop(ctx, s, panels, data, state, access, body, ui) {
+  const lines = shopLines(data, state, access);
   const rows = [];
   let y = body.y;
   const lh = s.lineHeight;

@@ -131,7 +131,8 @@ test('村民：人數照人口標籤，站在圖樣裡能走的格子，擋路�
   expect(people.length).toBeGreaterThanOrEqual(lo);
   expect(people.length).toBeLessThanOrEqual(hi);
   const near = world.npcsNear(s.x0, s.y0, 5);
-  expect(near.length).toBe(people.length);
+  // 村民加店主（shopkeeper.js，站在店裡的櫃檯旁）
+  expect(near.length).toBe(people.length + (s.layout.shops?.length ? 1 : 0));
   for (const v of near) {
     const c = v.cells[0];
     expect(walkable(s.layout.grid[c.y - s.y0][c.x - s.x0])).toBe(true);

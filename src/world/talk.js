@@ -19,6 +19,11 @@ export function talkLines(world, data, npc, extra = {}) {
   const v = npc.villager;
   const race = data.races[data.raceIndex.get(v.race)]?.name ?? '';
   const lines = [`「我是${v.name}，住在${s.name}。」`];
+  // 店主：職業與開店
+  if (v.role === 'merchant') {
+    lines.push(`「我是這裡的${v.roleName}，店裡的貨都是我在張羅。」`);
+    lines.push('「早上八點到傍晚六點開店，要買東西就按 T。」');
+  }
   const econ = world.settleEcon(s);
   lines.push(`「${econ.sign ? `最近${econ.sign.replace('村民', '大家')}。` : ECON_LINES[econ.tag]}」`);
 
@@ -44,5 +49,5 @@ export function talkLines(world, data, npc, extra = {}) {
     else lines.push(`「${where}住著${sp}，最好別靠近。」`);
   }
   for (const n of extra.news ?? []) lines.push(n.text);
-  return { title: `${v.name}（${race}）`, lines };
+  return { title: `${v.name}（${race}${v.roleName ? `，${v.roleName}` : ''}）`, lines };
 }

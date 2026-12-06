@@ -36,6 +36,8 @@ export const BUILDINGS = {
   temple: { wall: 'temple', w: 5, h: 4, doors: 1, items: ['altar', 'chair', 'chair', 'chair', 'chair'] },
   barracks: { wall: 'barracks', w: 7, h: 3, doors: 1, items: ['bed', 'bed', 'bed', 'bed', 'bed', 'cabinet'] },
   inn: { wall: 'inn', w: 6, h: 4, doors: 1, items: ['bed', 'bed', 'bed', 'table', 'chair', 'chair', 'barrel'] },
+  // 雜貨鋪：每座聚落一間（城市也只有一間店長），桌子當櫃檯，店主站在桌子旁邊
+  shop: { wall: 'hall', w: 4, h: 3, doors: 1, spot: true, items: ['table', 'chair', 'cabinet', 'crate', 'barrel'] },
   smithy: { wall: 'smithy', w: 5, h: 4, doors: 1, items: ['anvil', 'barrel', 'crate', 'table'] }, // 鐵匠舖：金屬的製造、修理、熔煉要貼著鐵砧
   castle: {
     wall: 'castle',

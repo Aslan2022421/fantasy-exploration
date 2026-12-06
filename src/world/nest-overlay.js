@@ -11,13 +11,14 @@ const SPILL = NEST.rangeBase + NEST.rangeSpan; // 範圍最多伸出圖樣這麼
 const DARK = 0.6; // dark 的據點範圍裡，顏色壓暗成幾成
 const DARK_INSIDE = 0.7; // 陰暗的沼澤圖樣裡
 
-export function withNests(world, data, getNests) {
+export function withNests(world, data, getNests, getDoors = () => ({})) {
   const GRAVEL = data.surfaceIndex.get('gravel');
   const DIRT = data.surfaceIndex.get('dirt');
   const REEDS = data.coverIndex.get('reeds');
   const ROAD = data.surfaceIndex.get('road');
   const CHEST = data.objectIndex.get('nest-chest');
   const CHEST_OPEN = data.objectIndex.get('nest-chest-open');
+  const STONE_DOOR = data.objectIndex.get('stone-door');
 
   // 據點現在的狀態（沒動過的照開局）
   function nestState(id) {
@@ -78,6 +79,14 @@ export function withNests(world, data, getNests) {
     const o = world.objectAt(x, y);
     return o === CHEST && opened(x, y) ? CHEST_OPEN : o;
   };
+  // 墓室的石門：{ x, y, nest, key, open } 或 null；開過的記在狀態的 doors（doors.js）
+  function doorAt(x, y) {
+    if (world.objectAt(x, y) !== STONE_DOOR) return null; // 先看字，免得每格都去翻附近的區
+    const at = nestAt(x, y);
+    if (!at?.inside) return null;
+    const key = `${x},${y}`;
+    return { x, y, nest: at.nest.id, key, open: !!getDoors()[key]?.open };
+  }
 
   return {
     ...world,
@@ -97,6 +106,12 @@ export function withNests(world, data, getNests) {
     },
     surfaceAt,
     objectAt,
+    doorAt,
+    // 上鎖的門擋路（走路、尋路都看這個）
+    groundPassable(x, y) {
+      const d = doorAt(x, y);
+      return d && !d.open ? false : world.groundPassable(x, y);
+    },
     groundAt: (x, y) => ringLook(x, y)?.s ?? world.groundAt(x, y),
     coverAt(x, y) {
       const r = ringLook(x, y);
@@ -113,6 +128,7 @@ export function withNests(world, data, getNests) {
         ...c,
         ...(r ? { surface: data.surfaces[r.s], cover: r.k < 0 ? null : data.covers[r.k] } : {}),
         object: o < 0 ? null : data.objects[o],
+        door: doorAt(x, y),
         nest: at,
       };
     },

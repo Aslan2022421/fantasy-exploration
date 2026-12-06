@@ -80,6 +80,13 @@ export function describeRecord(rec) {
       return `（測試）在 (${d.x}, ${d.y}) 放了一個寶箱`;
     case 'openchest':
       return `（測試）打開寶箱${d.item ? `，得到${itemName(d.item)}` : ''}`;
+    // 盜竊（doors.js）：「撬開墓室的石門」；撬不開時機關射一支箭
+    case 'unlock': {
+      const roll = `成功率 ${d.chance}%，擲 ${d.roll}`;
+      if (d.ok) return `撬開墓室的石門（${roll}）。`;
+      const trap = d.trap ? `門上的機關射出一支箭，受到 ${d.trap} 點傷害，現在 ${d.hp}。` : '';
+      return `沒撬開墓室的石門（${roll}）。${trap}`;
+    }
     case 'wait':
       return `（測試）時間往前跳 ${Math.round(d.duration / 240)} 分鐘`;
     default: {

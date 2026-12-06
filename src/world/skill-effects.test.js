@@ -7,6 +7,7 @@ import { loadGame, newGame } from './game.js';
 import { bonusRoll } from './gather.js';
 import { emptyGrowth, xpFrom } from './growth.js';
 import { heroStats, presetHero } from './hero.js';
+import { stepCost } from './move.js';
 import { planRest } from './rest.js';
 import {
   ambushAv,
@@ -15,6 +16,8 @@ import {
   handTicks,
   loreChance,
   loreFactor,
+  medicineRest,
+  mobilityEscape,
   mobilityMs,
   noticeRange,
   prayShare,
@@ -22,6 +25,7 @@ import {
   restsPerDay,
   sightRange,
   tameRange,
+  travelTicks,
 } from './skill-effects.js';
 
 const SEED = 20261112;
@@ -63,6 +67,12 @@ describe('機動：只加移動速度 MS', () => {
     expect(mobilityMs(0)).toBe(0);
     expect(mobilityMs(4)).toBe(4);
     expect(mobilityMs(25)).toBe(20);
+  });
+
+  test('脫離戰鬥的距離每 2 級少 1 格，最多到一半', () => {
+    expect(mobilityEscape(0)).toBe(20);
+    expect(mobilityEscape(5)).toBe(18);
+    expect(mobilityEscape(20)).toBe(10);
   });
 
   test('走一格變快、攻擊不變（QN 沒動）', () => {
@@ -144,6 +154,28 @@ describe('潛行：生物發現你的距離、伏擊減防', () => {
   }, 60000);
 });
 
+describe('運動：地形多花的時間', () => {
+  test('涉水 5 成、高草 2 成半、上坡 2 成半；每級少 3%、最低一半', () => {
+    expect(travelTicks(10, 0, {})).toBe(10);
+    expect(travelTicks(10, 0, { water: true })).toBe(15);
+    expect(travelTicks(10, 0, { cover: true, uphill: true })).toBe(15);
+    expect(travelTicks(10, 10, { water: true })).toBeCloseTo(10 * (1 + 0.5 * 0.7));
+    expect(travelTicks(10, 20, { water: true })).toBe(12.5);
+  });
+
+  test('走一步照那格的地形算：淺水、蘆葦、上坡', () => {
+    const world = {
+      cell: (x, y) => (x === 1 ? { water: { passable: true } } : y === 1 ? { cover: { id: 'reeds' } } : {}),
+      tierAt: (x) => (x === 3 ? 2 : 1),
+    };
+    const from = { x: 0, y: 0 };
+    expect(stepCost(world, from, { x: 1, y: 0 }, 10, 0)).toBe(15);
+    expect(stepCost(world, from, { x: 0, y: 1 }, 10, 0)).toBe(12.5);
+    expect(stepCost(world, from, { x: 3, y: 0 }, 10, 0)).toBe(12.5);
+    expect(stepCost(world, from, { x: 1, y: 0 }, 10, 20)).toBe(12.5);
+  });
+});
+
 describe('生存：野外休息與次數', () => {
   const wild = { inSettleArea: () => false, inNestArea: () => false };
   const town = { inSettleArea: () => true, inNestArea: () => false };
@@ -158,6 +190,12 @@ describe('生存：野外休息與次數', () => {
     ...over,
   });
   const at = (level) => st({ hero: { skills: { survival: level } } });
+
+  test('醫療每級再多 1% 休息回血', () => {
+    expect(medicineRest(0)).toBe(0);
+    expect(medicineRest(10)).toBeCloseTo(0.1);
+    expect(planRest(wild, st({ hero: { skills: { survival: 8, medicine: 10 } } }), 40).data.heal).toBe(18);
+  });
 
   test('野外回 25% + 1%×等級，聚落裡照原本的 25%', () => {
     expect(restShare(0)).toBe(0.25);

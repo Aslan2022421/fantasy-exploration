@@ -1,7 +1,7 @@
-// 冒險者的動作：走一步、點地圖自動走、選定目標（查看）、Q 對目標動手（挖礦、伐木、採集、攻擊生物）、
+// 冒險者的動作：走一步、點地圖自動走、選定目標（查看）、Q 對目標動手（挖礦、伐木、採集、撬鎖、攻擊生物）、
 // 戰鬥中結束回合、休息（F 威嚇、P 祈禱同一條）。花時間的動作要輪到冒險者才做，做完把回合交回排程；每個動作都寫進紀錄
 // - 右鍵選定並查看（生物第一次見到要先花時間看：學識、洞察）；撞上樹幹或生物只選定，撞上村民是說話
-// - Q：沒貼著目標先走到旁邊再動手（遠程武器在射程內直接射）；沒選目標時採腳下那處。戰鬥中走一步、攻擊一次，生物都接著動
+// - Q：沒貼著目標先走到旁邊再動手（遠程武器在射程內直接射）；沒目標時採腳下那處；戰鬥中一步、一擊，生物接著動
 
 import { DATA } from '../data/load.js';
 import { distanceTo } from '../world/chase.js';
@@ -153,14 +153,22 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     followTarget();
     talk(world.npcById(v.id));
   }
-
+  // 走到旁邊再做 run；走不到回傳 false（撬鎖、採集、攻擊、說話共用）
+  function approach(target, run) {
+    const steps = findPathNextTo(world, player(), target);
+    if (steps === null) return false;
+    if (steps.length) walk(steps, target, run);
+    else run(null);
+    return true;
+  }
+  // 撬開墓室的石門（盜竊對難度 16；撬不開會觸發機關）
+  const unlockAt = (door, cause = null) => fightAct(() => game.unlock({ x: door.x, y: door.y }, cause), door, cause);
   // 攻擊一隻生物（花一個動作的刻數，生物接著動）；牠還活著就繼續當目標
   function attackAt(cr, cause = null) {
     targetId = cr.id;
     fightAct(() => game.attack(cr.id, cause), { x: cr.x, y: cr.y }, cause);
     followTarget();
   }
-
   function look(cell) {
     const src = game.sourceAt(cell);
     const cr = src ? null : (creatureSrc(cell) ?? npcSrc(cell));
@@ -175,7 +183,6 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     if (cr?.id && !cr.id.startsWith('npc:') && act(() => game.observe(cr.id))?.verb === 'observe') return; // 看透了
     note(() => game.examine(cell, describe(cell)));
   }
-
   return {
     get examined() {
       return examined;
@@ -253,29 +260,17 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       if (targetId) followTarget();
       // 村民：貼著就說話，不然先走到旁邊
       const v = npcSrc(examined);
-      if (v) {
-        const steps = findPathNextTo(world, player(), v);
-        if (steps === null) return;
-        if (steps.length) walk(steps, v, (cause) => talkTo(npcSrc(examined) ?? v, cause));
-        else talkTo(v);
-        return;
-      }
+      if (v) return void approach(v, (cause) => talkTo(npcSrc(examined) ?? v, cause));
       const cr = creatureSrc(examined);
       if (cr) {
         // 遠程武器看得到、在射程內就直接射；不然先走到旁邊
         if (game.hero.ranged && game.fight.foe(cr.id) && inRange(cr)) return attackAt(cr);
-        const steps = findPathNextTo(world, player(), cr);
-        if (steps === null) return;
-        if (steps.length) walk(steps, cr, (cause) => attackAt(cr, cause));
-        else attackAt(cr);
-        return;
+        return void approach(cr, (cause) => attackAt(cr, cause));
       }
+      const door = examined && game.doorAt(examined);
+      if (door) return void approach(door, (cause) => unlockAt(door, cause));
       const src = (examined && game.sourceAt(examined)) || game.sourceAt(player());
-      if (!src) return;
-      const steps = findPathNextTo(world, player(), src);
-      if (steps === null) return;
-      if (steps.length) walk(steps, src, (cause) => gatherAt(src, cause));
-      else gatherAt(src);
+      if (src) approach(src, (cause) => gatherAt(src, cause));
     },
     // 要畫的路線：走路中顯示剩下的路，否則顯示目標怎麼走（能採的來源走到旁邊；礦坑貼著佔的任一格就算，跟 Q 一樣）
     shownPath() {
@@ -286,6 +281,11 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       if (cr && !cr.id.startsWith('npc:') && game.hero.ranged && game.fight.foe(cr.id) && inRange(cr)) return null;
       if (cr) {
         const steps = findPathNextTo(world, player(), cr);
+        return { steps: steps ?? [], reachable: steps !== null };
+      }
+      const door = game.doorAt(examined);
+      if (door) {
+        const steps = findPathNextTo(world, player(), door);
         return { steps: steps ?? [], reachable: steps !== null };
       }
       const src = game.sourceAt(examined);

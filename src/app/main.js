@@ -20,6 +20,7 @@ import { LEVEL_CAP, levelNeed, xpText } from '../world/growth.js';
 import { describePlace, regionBiome, regionLabel } from '../world/place.js';
 import { clockOf } from '../world/rules.js';
 import { talkLines } from '../world/talk.js';
+import { tracksAt } from '../world/tracks.js';
 import { createActions } from './actions.js';
 import { buttonAt, drawButtons } from './button-bar.js';
 import { runCreation } from './creation.js';
@@ -202,7 +203,11 @@ function mapCellAt(e) {
 
 function describeCell(cell) {
   if (cell.x === player().x && cell.y === player().y) return '你自己';
-  return describePlace(world, cell.x, cell.y, game.state.know);
+  const text = describePlace(world, cell.x, cell.y, game.state.know);
+  const c = world.cell(cell.x, cell.y);
+  if (!text || c?.creature || c?.npc) return text;
+  const tracks = tracksAt(world, cell.x, cell.y, game.state.hero?.skills?.tracking ?? 0);
+  return tracks ? `${text} ${tracks.text}` : text;
 }
 
 bindKeys({ windows, actions, zoom, resize, render });

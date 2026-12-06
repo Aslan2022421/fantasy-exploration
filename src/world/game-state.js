@@ -32,6 +32,7 @@ export const StateSchema = z.object({
   prayDay: z.number(), // 哪一天祈禱過（信仰，每天一次）
   rests: z.number(), // 那一天休息過幾次（生存 8 級兩次、16 級三次）
   nests: z.record(z.string(), z.object({}).passthrough()), // 動過的據點（nest-overlay.js）
+  doors: z.record(z.string(), z.object({}).passthrough()), // 開過的門與機關（doors.js）：{ open, sprung }
   settles: z.record(z.string(), z.object({}).passthrough()), // 動過的聚落（settle-overlay.js）
   // 測試控制台生成的東西：不屬於任何一群的生物（不會遊蕩、倒下後不重生）與放下的寶箱（console-chest.js）
   spawned: z.record(z.string(), z.object({}).passthrough()),
@@ -59,6 +60,7 @@ export const emptyState = () => ({
   prayDay: -1,
   rests: 0,
   nests: {},
+  doors: {},
   settles: {},
   spawned: {},
   chests: {},
@@ -115,6 +117,10 @@ function step(state, rec) {
         hero: { ...state.hero, xpIn: rec.data.xpIn },
         growth: { ...state.growth, spent: state.growth.spent - rec.data.refund },
       };
+    case 'unlock': {
+      const d = rec.data;
+      return { ...state, doors: d.doors, hp: d.hp, time: rec.time + d.duration };
+    }
     case 'train':
       return {
         ...state,

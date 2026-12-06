@@ -16,7 +16,7 @@ import { creatureCells } from './herds.js';
 import { heroStats } from './hero.js';
 import { planRest } from './rest.js';
 import { paced, resolveAttack } from './rules.js';
-import { ambushAv, noticeRange, tameRange } from './skill-effects.js';
+import { ambushAv, mobilityEscape, noticeRange, tameRange } from './skill-effects.js';
 import { WANDER } from './wander.js';
 import { wearFor } from './wear.js';
 
@@ -117,8 +117,10 @@ export function createFight(env) {
     const p = st().player;
     // 逃的也算「還在附近」：威嚇過的那一群要真的跑遠才脫戰，不然下一歩又撲上來
     const around = [...st().combat.foes, ...st().combat.flee].filter((id) => world.creatureById(id));
-    // 只有怪物打其他生物、沒牽涉到冒險者的打鬥，結束時不寫「你甩開了敵人」
-    if (!around.length || !around.some((id) => distanceTo(foe(id).cells, p) <= ESCAPE_RANGE))
+    // 只有怪物打其他生物、沒牽涉到冒險者的打鬥，結束時不寫「你甩開了敵人」。
+    // 冒險者這邊照機動縮短要跑的距離（20 − floor(L/2)）
+    const away = mobilityEscape(st().hero.skills.mobility ?? 0);
+    if (!around.length || !around.some((id) => distanceTo(foe(id).cells, p) <= away))
       env.record({ verb: 'escape', data: { quiet: !st().combat.hero }, cause });
   }
 

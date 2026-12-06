@@ -2,7 +2,7 @@
 import { RNG } from 'rot-js';
 import { expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
-import { planBreak, planCraft, planRepair, planSmelt, planUse, rawOf } from './craft.js';
+import { planBreak, planCraft, planRepair, planSmelt, planUse, rawOf, repairShare, smeltShare } from './craft.js';
 import { apply } from './game-state.js';
 import { equip, heroStats, presetHero, unequip } from './hero.js';
 import { addWear, brokenSlots, DURABILITY } from './wear.js';
@@ -85,6 +85,30 @@ test('耐久：剩一半破甲 −1、四分之一 −2；換裝時耐久跟著�
   expect(off.itemWear.at(-1)).toBe(30);
   expect(heroStats(DATA, off).weapon.name).toBe('徒手');
   expect(unequip(off, 'weapon').refused).toBe('empty');
+});
+
+test('工藝讓修理省料（最低一成）、熔煉多回收（最多八成）', () => {
+  expect(repairShare(0)).toBe(0.25);
+  expect(repairShare(10)).toBe(0.2);
+  expect(repairShare(20)).toBe(0.15);
+  expect(repairShare(60)).toBe(0.1);
+  expect(smeltShare(0)).toBe(0.5);
+  expect(smeltShare(10)).toBe(0.6);
+  expect(smeltShare(20)).toBe(0.7);
+  expect(smeltShare(60)).toBe(0.8);
+  const s = {
+    ...base({ 'iron-ingot': 9, flax: 2 }),
+    hero: {
+      ...hero,
+      skills: { ...hero.skills, craft: 20 },
+      gear: { ...hero.gear, weapon: 'longsword' },
+      wear: { weapon: 50 },
+      items: ['longsword'],
+    },
+    stock: { 'iron-ore': 6, 'oak-wood': 1 },
+  };
+  expect(planRepair(DATA, s, 'weapon', true).spent).toEqual({ 'iron-ingot': 1 }); // 3 × 0.15 → 進位 1
+  expect(planSmelt(DATA, s, 0, true).got).toEqual({ 'iron-ingot': 2 }); // 3 × 0.7 → 捨去 2
 });
 
 test('修理花主料的兩成五、修回滿；熔煉拿回一半金屬錠；繃帶回生命、用掉的亞麻讓出上限', () => {

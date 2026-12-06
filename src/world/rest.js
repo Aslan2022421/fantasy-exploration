@@ -4,20 +4,21 @@
 
 import { hpCap } from './body.js';
 import { dayOf, TICKS_PER_HOUR } from './rules.js';
-import { restShare, restsPerDay } from './skill-effects.js';
+import { medicineRest, restShare, restsPerDay } from './skill-effects.js';
 
 export function planRest(world, state, hpMax) {
   if (state.combat) return { refused: 'combat' };
   const day = dayOf(state.time);
   const used = state.restDay === day ? (state.rests ?? 1) : 0; // 舊紀錄沒寫次數的當成一次
   const level = state.hero?.skills?.survival ?? 0;
+  const medicine = state.hero?.skills?.medicine ?? 0;
   if (used >= restsPerDay(level)) return { refused: 'today' };
   const p = state.player;
   const wild = !(world.inSettleArea?.(p.x, p.y) || world.inNestArea?.(p.x, p.y));
   // 飽食見底就睡不著：休息照樣過一小時，只是回不了生命
   const hungry = typeof state.food === 'number' && state.food <= 0;
   const cap = hpCap(hpMax, state.wounds);
-  const heal = hungry ? 0 : Math.ceil(hpMax * restShare(level, wild));
+  const heal = hungry ? 0 : Math.ceil(hpMax * (restShare(level, wild) + medicineRest(medicine)));
   const hp = Math.min(cap, state.hp + heal);
   return {
     verb: 'rest',

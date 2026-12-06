@@ -10,6 +10,12 @@ import { maxOf } from './wear.js';
 
 export const REPAIR_SHARE = 0.25; // 修理花做它的主料的幾成（無條件進位）
 export const SMELT_SHARE = 0.5; // 熔煉拿回金屬錠的幾成（無條件捨去）
+// 工藝：修理每級少 0.5%（最低一成），熔煉每級多 1%（最多八成）
+export const CRAFT_SHARE = { repairPer: 0.005, repairMin: 0.1, smeltPer: 0.01, smeltMax: 0.8 };
+export const repairShare = (level = 0) =>
+  Math.max(CRAFT_SHARE.repairMin, REPAIR_SHARE - CRAFT_SHARE.repairPer * Math.max(0, level));
+export const smeltShare = (level = 0) =>
+  Math.min(CRAFT_SHARE.smeltMax, SMELT_SHARE + CRAFT_SHARE.smeltPer * Math.max(0, level));
 export const REPAIR_TICKS = 240;
 export const SMELT_TICKS = 240;
 export const USE_TICKS = 60;
@@ -127,7 +133,8 @@ export function planCraft(data, state, recipeId, anvil, rng) {
   };
 }
 
-// 修理身上那一格：花主料的兩成五（無條件進位），修回滿；金屬的要鐵砧。沒有配方的（還做不出來的皮甲）修不了
+// 修理身上那一格：花主料的兩成五（工藝每級少 0.5%，最低一成；無條件進位），修回滿；金屬的要鐵砧。
+// 沒有配方的（還做不出來的皮甲）修不了
 export function planRepair(data, state, slot, anvil) {
   const id = state.hero.gear[slot];
   const used = state.hero.wear?.[slot] ?? 0;
@@ -137,7 +144,11 @@ export function planRepair(data, state, slot, anvil) {
   if (!r) return { refused: 'norecipe' };
   if (r.anvil && !anvil) return { refused: 'anvil' };
   const main = r.needs[0];
-  const spent = resolve(data, [{ ...main, n: Math.ceil(main.n * REPAIR_SHARE) }], state.bag);
+  const spent = resolve(
+    data,
+    [{ ...main, n: Math.ceil(main.n * repairShare(state.hero.skills.craft ?? 0)) }],
+    state.bag,
+  );
   if (!has(state.bag, spent)) return { refused: 'materials' };
   return {
     slot,
@@ -148,7 +159,8 @@ export function planRepair(data, state, slot, anvil) {
   };
 }
 
-// 熔煉背包裡第 index 件金屬裝備：拿回做它的金屬錠的一半（無條件捨去），其餘的原料讓出上限；要鐵砧
+// 熔煉背包裡第 index 件金屬裝備：拿回做它的金屬錠的一半（工藝每級多 1%，最多八成；無條件捨去），
+// 其餘的原料讓出上限；要鐵砧
 export function planSmelt(data, state, index, anvil) {
   const id = state.hero.items[index];
   const r = id && recipeFor(data, { item: id });
@@ -157,7 +169,7 @@ export function planSmelt(data, state, index, anvil) {
   if (state.combat) return { refused: 'busy' };
   if (!anvil) return { refused: 'anvil' };
   const got = {};
-  for (const n of metal) add(got, n.material, Math.floor(n.n * SMELT_SHARE));
+  for (const n of metal) add(got, n.material, Math.floor(n.n * smeltShare(state.hero.skills.craft ?? 0)));
   let back = {};
   for (const [m, n] of Object.entries(got)) back = { ...back, ...rawOf(data, { material: m }, n, state.stock) };
   const released = minus(rawOf(data, { item: id }, 1, state.stock), back);

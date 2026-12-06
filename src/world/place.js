@@ -78,7 +78,8 @@ export function describePlace(world, x, y, know = null) {
   const grows = ['chop', 'pick'].includes(c.object?.gather?.action) || c.object?.id === 'stump';
   // 樹寫樹種與類名：「雲杉（針葉樹）」，同一個字的不同樹靠這裡分得出來
   const family = c.object?.family ? `（${c.object.family}）` : '';
-  if (c.object) what = `${c.object.name}${family}${state}，${grows ? '長在' : '在'}${ground}上${landform}`;
+  const lock = c.door && !c.door.open ? '（上鎖，Q 撬鎖）' : '';
+  if (c.object) what = `${c.object.name}${family}${state}${lock}，${grows ? '長在' : '在'}${ground}上${landform}`;
   else what = `${c.cover ? `${c.cover.name}，` : ''}${ground}${landform}`;
   return `${settleText(world, c.settle)}${nestText(world, c.nest)}${what}${blocked}。${b.name}（${climate}），高度 ${c.height}`;
 }

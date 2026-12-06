@@ -7,9 +7,19 @@ export const SIGHT = { base: 9, perLevels: 2, min: 6, max: 20 };
 export const sightRange = (level = 0, perMod = 0) =>
   Math.max(SIGHT.min, Math.min(SIGHT.max, SIGHT.base + Math.floor(level / SIGHT.perLevels) + perMod));
 
-// 機動每級 +1 MS，上限 +20；QN 不動（QN 一動是全動作變快，太強）
-export const MOBILITY_CAP = 20;
+// 機動每級 +1 MS，上限 +20；QN 不動（QN 一動是全動作變快，太強）。
+// 脫離戰鬥的距離 20 − floor(L/2)：跑得快的人不用跑那麼遠就甩得掉
+const MOBILITY_CAP = 20;
 export const mobilityMs = (level = 0) => Math.min(MOBILITY_CAP, Math.max(0, level));
+export const mobilityEscape = (level = 0) => 20 - Math.floor(Math.max(0, level) / 2);
+
+// 運動：地形多花的刻數（涉水 5 成、穿越高草與蘆葦 2 成半、上坡 2 成半），每級少 3%，最低一半
+export const TERRAIN = { water: 0.5, cover: 0.25, uphill: 0.25, perLevel: 0.03, min: 0.5 };
+export const terrainFactor = (level = 0) => Math.max(TERRAIN.min, 1 - TERRAIN.perLevel * Math.max(0, level));
+export function travelTicks(base, level = 0, { water = false, cover = false, uphill = false } = {}) {
+  const extra = (water ? TERRAIN.water : 0) + (cover ? TERRAIN.cover : 0) + (uphill ? TERRAIN.uphill : 0);
+  return base * (1 + extra * terrainFactor(level));
+}
 
 // 靈巧每級 −2% 手工動作的刻數，最低 0.6（製造、修理、熔煉、用補給品、換裝備）
 export const DEFT = { perLevel: 0.02, min: 0.6 };
@@ -22,6 +32,10 @@ export const noticeRange = (range = 0, level = 0) =>
   Math.max(1, Math.round(range * Math.max(STEALTH.min, 1 - STEALTH.perLevel * Math.max(0, level))));
 export const ambushAv = (level = 0) =>
   Math.min(STEALTH.avMax, STEALTH.avBase + Math.floor(Math.max(0, level) / STEALTH.avPer));
+
+// 醫療：休息回血每級再多 1%（跟生存的野外加成相加；聚落裡只加醫療這一段）
+export const MEDICINE_REST = 0.01;
+export const medicineRest = (level = 0) => MEDICINE_REST * Math.max(0, level);
 
 // 生存：野外休息回 25% + 1%×L；8 級每天兩次、16 級三次；採集同一處多 1 份的機率 2%×L
 export const SURVIVAL = { base: 0.25, perLevel: 0.01, two: 8, three: 16, gatherPer: 0.02 };

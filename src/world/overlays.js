@@ -16,7 +16,12 @@ export function overlayWorld(base, data, get) {
   const clock = () => ({ time: st().time, hero: st().player }); // 生物、村民照時間走動，不會走到冒險者身上
   const changed = withChanges(base, data, () => st().cells);
   const chests = withConsoleChests(changed, data, () => st().chests);
-  const nests = withNests(chests, data, () => st().nests);
+  const nests = withNests(
+    chests,
+    data,
+    () => st().nests,
+    () => st().doors,
+  );
   const settles = withSettlements(
     nests,
     data,

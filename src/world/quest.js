@@ -77,12 +77,14 @@ export function offerOf(world, data, s, state) {
   };
 }
 
-// 委託的目標達成了嗎：清據點看人口，送口信看 done
+// 委託的目標達成了嗎：清據點看有沒有清光的紀錄（clearAt；人口是隱藏人口，清光後不一定變成 0），送口信看 done
 export function questMet(world, q) {
   if (!q) return false;
   if (q.kind === 'deliver') return !!q.done;
   const n = world.nestById(q.target);
-  return !!n && world.nestState(q.target).pop <= 0;
+  if (!n) return false;
+  const st = world.nestState(q.target);
+  return st.clearedAt != null || st.pop <= 0;
 }
 
 // 現在這個人能不能跟給委託的店主說話：在店裡（或貼著店主）而且店開著

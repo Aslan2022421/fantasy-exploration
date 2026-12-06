@@ -47,8 +47,8 @@ describe('店主的委託與期限', () => {
       game.quest.arrive(target.plaza);
       expect(game.state.quest.done).toBe(true);
     } else {
-      // 模擬清掉：據點人口 0（真的清掉時 nest-watch 會寫進 state.nests）
-      game.state.nests[q.target] = { ...(game.state.nests[q.target] ?? {}), pop: 0 };
+      // 模擬清掉：nest-watch 會寫 clearedAt，隱藏人口不一定變成 0（真正的完成判定看 clearedAt）
+      game.state.nests[q.target] = { ...(game.state.nests[q.target] ?? {}), pop: 52, clearedAt: game.state.time };
     }
     expect(game.quest.met()).toBe(true);
     // 還在櫃檯旁

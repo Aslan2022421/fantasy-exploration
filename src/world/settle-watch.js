@@ -4,6 +4,7 @@
 // - 雜貨鋪：買、賣（第一批）；談價（交涉）與表演換錢、累積好感度（第二批）
 // 人口只在據點的對抗裡變（nest-watch.js）
 
+import { createQuest } from './quest.js';
 import {
   clampRegard,
   haggleChance,
@@ -28,6 +29,8 @@ export function createSettleWatch(env) {
     const p = env.state().player;
     return world.cell?.(p.x, p.y)?.settle?.settle ?? null;
   };
+  // 委託（quest.js）：店主給、限期回店領
+  const quest = createQuest({ world, data, state: env.state, record: env.record });
   // 買賣、談價只能找店主：打烊或離店太遠就拒絕（理由給視窗與訊息欄）
   const shopRefused = () => {
     const access = shopAccess(world, data, env.state());
@@ -114,6 +117,7 @@ export function createSettleWatch(env) {
       });
     },
     // 表演：一天在同一座聚落一次，花半小時；拿到錢、每 5 級好感度 +1
+    quest,
     perform(cause) {
       const settle = settleHere();
       if (!settle) return null;

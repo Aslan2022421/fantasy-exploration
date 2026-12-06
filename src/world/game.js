@@ -1,6 +1,5 @@
 // 遊戲世界：狀態只由「種子＋紀錄」決定。每個動作先寫一筆紀錄，再用 apply 套到狀態上；讀檔照做一遍結果一樣。
-// 每隔 CHECKPOINT_EVERY 筆存一次檢查點（狀態＋亂數）；地圖不存，用種子重生。存檔記下世界版本，
-// 地形生成一改舊紀錄就對不上；冒險者站在走不過去的格子上也算不相容
+// 每隔 CHECKPOINT_EVERY 筆存一次檢查點（狀態＋亂數）；地圖不存，用種子重生。存檔記下世界版本，地形生成一改舊紀錄就對不上；冒險者站在走不過去的格子上也算不相容
 
 import { RNG } from 'rot-js';
 import { z } from 'zod';
@@ -35,9 +34,8 @@ import { handTicks } from './skill-effects.js';
 import { brokenSlots } from './wear.js';
 import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js';
 
-// 存檔格式：3 起每動一次形狀加一版。23 食物與傷勢、24 門鎖與陷阱、25 好感度與談價；各版差異見 design/FREEBUFF.md
-// （6 時間改刻；9 建角；11 據點；12 聚落；18 控制台；19 掉肉皮；20 休息次數；21 查看與祈禱；22 錢幣）
-export const SAVE_FORMAT = 25;
+// 存檔格式：3 起每動一次形狀加一版。23 食物與傷勢、24 門鎖與陷阱、25 好感度、26 委託；各版差異見 design/FREEBUFF.md
+export const SAVE_FORMAT = 26;
 // 走到離一群生物幾格內算第一次見到：照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -173,6 +171,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
         });
       }
       fight.afterMove(rec.id);
+      settles.quest.arrive(to);
       return after(rec);
     },
     // 做不到的事記一筆（不改狀態）：reason 是 range、combat、today、gone
@@ -244,6 +243,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     talk: (id, cause = null) => settles.talk(id, cause),
     trade: (kind, item, cause = null) => settles.trade(kind, item, cause),
     haggle: settles.haggle,
+    quest: settles.quest,
     perform: settles.perform,
     chronicle,
     nearAnvil: anvil,

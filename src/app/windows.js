@@ -13,6 +13,7 @@ const WINDOWS = {
   KeyC: { name: 'sheet', title: '角色', custom: true },
   KeyK: { name: 'skills', title: '技能（K 或 Esc 關閉）', custom: true },
   KeyT: { name: 'shop', title: '雜貨鋪（T 或 Esc 關閉）', custom: true },
+  KeyJ: { name: 'quest', title: '委託（J 或 Esc 關閉）', custom: true },
   KeyM: { name: 'map', title: '世界地圖（M 或 Esc 關閉）', custom: true },
   Escape: {
     name: 'menu',

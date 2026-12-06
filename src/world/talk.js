@@ -22,7 +22,7 @@ export function talkLines(world, data, npc, extra = {}) {
   // 店主：職業與開店
   if (v.role === 'merchant') {
     lines.push(`「我是這裡的${v.roleName}，店裡的貨都是我在張羅。」`);
-    lines.push('「早上八點到傍晚六點開店，要買東西就按 T。」');
+    lines.push('「早上八點到傍晚六點開店，要買東西就按 T；有跑腿的事按 J 看委託。」');
   }
   const econ = world.settleEcon(s);
   lines.push(`「${econ.sign ? `最近${econ.sign.replace('村民', '大家')}。` : ECON_LINES[econ.tag]}」`);

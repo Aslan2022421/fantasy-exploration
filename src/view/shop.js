@@ -50,7 +50,7 @@ export function shopLines(data, state, access) {
     out.push({ kind: 'sell', item: m.id, text: `　${m.name} ×${n}　${unit * n} 枚` });
   }
   if (!Object.keys(bag).some((k) => bag[k] > 0)) out.push({ kind: 'info', text: '　（背包是空的）' });
-  out.push({ kind: 'info', text: 'H 談價　P 表演　Tab 切換買賣' });
+  out.push({ kind: 'info', text: 'H 談價　P 表演　J 委託　Tab 切換買賣' });
   return out;
 }
 

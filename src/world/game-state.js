@@ -9,6 +9,7 @@ import { applyFight } from './fight.js';
 import { applyGather } from './gather.js';
 import { applyXp, emptyGrowth } from './growth.js';
 import { applyNest } from './nest-apply.js';
+import { applyQuest } from './quest.js';
 import { addWear } from './wear.js';
 
 const Counts = z.record(z.string(), z.number());
@@ -21,6 +22,8 @@ export const StateSchema = z.object({
   regard: z.record(z.string(), z.number()), // 好感度：聚落 id → −5～10（regard.js）
   haggle: z.record(z.string(), z.object({}).passthrough()), // 今天談價的次數與折扣：聚落 id → { day, n, off }
   perform: z.record(z.string(), z.object({}).passthrough()), // 今天表演過的聚落：聚落 id → { day }
+  quest: z.object({}).passthrough().nullable(), // 現在這一筆委託（quest.js）；沒有是 null
+  quests: z.record(z.string(), z.number()), // 各店完成過幾筆（下一筆委託照這個換）
   cells: z.record(z.string(), z.object({}).passthrough()), // 採過的格子（changes.js）
   seen: z.record(z.string(), z.number()), // 見過的物種 → 第一次見到是哪一筆紀錄
   know: z.record(z.string(), z.object({}).passthrough()), // 看透的物種（observe）：{ lore 看得懂數字, judge 強弱 }
@@ -52,6 +55,8 @@ export const emptyState = () => ({
   regard: {},
   haggle: {},
   perform: {},
+  quest: null,
+  quests: {},
   cells: {},
   seen: {},
   know: {},
@@ -157,6 +162,7 @@ function step(state, rec) {
       const next =
         applyConsole(state, rec) ??
         applyCraft(state, rec) ??
+        applyQuest(state, rec) ??
         applyLoot(state, rec) ??
         applyFight(state, rec) ??
         applyNest(state, rec) ??

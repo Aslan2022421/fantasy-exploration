@@ -22,6 +22,45 @@ export function questWhat(q) {
   return q.kind === 'deliver' ? `把口信送到${q.targetName}` : `清掉${q.targetName}的怪物`;
 }
 
+// 視窗裡要寫的字（抽出來給測試看）：access 是 shopAccess 的結果
+export function questLines(world, access, q, offer) {
+  const out = [];
+  const push = (text, color) => out.push({ time: null, text, color });
+  if (q) {
+    push(`委託：${questWhat(q)}`, COLORS.head);
+    push(`　期限　${when(q.due)}`);
+    push(`　報酬　${q.reward} 枚錢、${q.settleName}好感度 +${q.regard}`);
+    const met = questMet(world, q);
+    if (q.kind === 'deliver') push(met ? '　口信已經送到了。' : `　還沒到${q.targetName}。`);
+    else push(met ? '　怪物已經清掉了。' : '　那一處還在。');
+    if (access.settle?.id === q.settle && access.canTrade)
+      push(met ? '　Enter 領取。' : '　先完成才能領取。', met ? COLORS.good : COLORS.dim);
+    else push(`　完成後回${q.settleName}的店裡領取。`, COLORS.dim);
+    return out;
+  }
+  if (!access.settle) {
+    push('不在聚落裡。');
+    return out;
+  }
+  if (!access.open) {
+    push(`${access.settle.name}的店打烊了（營業時間 08:00～18:00）。`);
+    return out;
+  }
+  if (!access.canTrade) {
+    push(`店主${access.keeper.villager.name}在櫃檯旁，走近一點或走進店裡。`);
+    return out;
+  }
+  if (!offer) {
+    push('店主說：附近暫時沒有要跑一趟的事。');
+    return out;
+  }
+  push(`委託：${questWhat(offer)}`, COLORS.head);
+  push(`　期限　${when(offer.due)}`);
+  push(`　報酬　${offer.reward} 枚錢、${access.settle.name}好感度 +${offer.regard}`);
+  push('　Enter 接下。', COLORS.good);
+  return out;
+}
+
 export function questWindow({ panels, game, data }) {
   const ui = { message: null };
   const snap = () => {
@@ -30,44 +69,7 @@ export function questWindow({ panels, game, data }) {
     const q = state.quest;
     return { state, access, q, offer: q ? null : game.quest.offer() };
   };
-  const lines = (s) => {
-    const out = [];
-    const push = (text, color) => out.push({ time: null, text, color });
-    const { access, q, offer } = s;
-    if (q) {
-      push(`委託：${questWhat(q)}`, COLORS.head);
-      push(`　期限　${when(q.due)}`);
-      push(`　報酬　${q.reward} 枚錢、${q.settleName}好感度 +${q.regard}`);
-      const met = questMet(game.world, q);
-      if (q.kind === 'deliver') push(met ? '　口信已經送到了。' : `　還沒到${q.targetName}。`);
-      else push(met ? '　怪物已經清掉了。' : '　那一處還在。');
-      if (access.settle?.id === q.settle && access.canTrade)
-        push(met ? '　Enter 領取。' : '　回這裡領取前要先完成。', met ? COLORS.good : COLORS.dim);
-      else push(`　完成後回${q.settleName}的店裡領取。`, COLORS.dim);
-      return out;
-    }
-    if (!access.settle) {
-      push('不在聚落裡。');
-      return out;
-    }
-    if (!access.open) {
-      push(`${access.settle.name}的店打烊了（營業時間 08:00～18:00）。`);
-      return out;
-    }
-    if (!access.canTrade) {
-      push(`店主${access.keeper.villager.name}在櫃檯旁，走近一點或走進店裡。`);
-      return out;
-    }
-    if (!offer) {
-      push('店主說：附近暫時沒有要跑一趟的事。');
-      return out;
-    }
-    push(`委託：${questWhat(offer)}`, COLORS.head);
-    push(`　期限　${when(offer.due)}`);
-    push(`　報酬　${offer.reward} 枚錢、${access.settle.name}好感度 +${offer.regard}`);
-    push('　Enter 接下。', COLORS.good);
-    return out;
-  };
+  const lines = (s) => questLines(game.world, s.access, s.q, s.offer);
   return {
     quest(c, s, body) {
       panels.lines(c, s, body, lines(snap()), 0);

@@ -2,6 +2,7 @@
 // 上限的帳（gather.js 的「現存數量」）：做進成品裡的材料照算；燒掉的燃料、用掉的補給品、壞掉或熔掉讓出的原料扣掉，
 // 原料在礦坑、樹、草叢又會出現。成品回推原料照「做它的第一個配方」；「任一種木頭」扣現存最多的那種
 
+import { FOOD_MAX, foodValue, hpCap, isFood } from './body.js';
 import { heroStats } from './hero.js';
 import { checkChance } from './rules.js';
 import { handTicks } from './skill-effects.js';
@@ -171,7 +172,7 @@ export function planUse(data, state, material) {
   if (m?.category !== 'supply' || !(state.bag[material] > 0)) return { refused: 'gone' };
   if (state.combat) return { refused: 'busy' };
   const stats = heroStats(data, state.hero);
-  const max = stats.hpMax;
+  const max = hpCap(stats.hpMax, state.wounds); // 有傷勢時回不到原本的上限（要先包紮）
   if (state.hp >= max) return { refused: 'full' };
   const heal = Math.max(
     1,
@@ -183,6 +184,66 @@ export function planUse(data, state, material) {
     hp: Math.min(max, state.hp + heal),
     released: rawOf(data, { material }, 1, state.stock),
     duration: handTicks(USE_TICKS, state.hero.skills.deftness ?? 0),
+  };
+}
+
+// 吃東西（食物，design/FREEBUFF.md 第 7 題）：生肉、寒地漿果回飽食度，生存越高生肉越有營養；吃飽了吃不下
+export const EAT_TICKS = 60;
+export function planEat(data, state, material) {
+  const m = data.materials[data.materialIndex.get(material)];
+  if (!isFood(m) || !(state.bag?.[material] > 0)) return { refused: 'gone' };
+  if (state.combat) return { refused: 'busy' };
+  const food = state.food ?? 0;
+  if (food >= FOOD_MAX) return { refused: 'food-full' };
+  const next = Math.min(FOOD_MAX, Math.round((food + foodValue(m, state.hero.skills?.survival ?? 0)) * 10) / 10);
+  return {
+    material,
+    food: next,
+    gain: Math.round((next - food) * 10) / 10,
+    released: rawOf(data, { material }, 1, state.stock),
+    duration: handTicks(EAT_TICKS, state.hero.skills.deftness ?? 0),
+  };
+}
+
+// 包紮（醫療，design/FREEBUFF.md 第 12 題）：挑最重的一處傷，成功率 50＋4×醫療＋屬性修正，難度照傷勢；
+// 成功降一級（降到 0 就癒合）、回一點生命；失敗白花一份補給品、時間加倍
+export const TREAT_TICKS = 120;
+export const TREAT_DC = 12;
+export function planTreat(data, state, material, rng) {
+  const m = data.materials[data.materialIndex.get(material)];
+  if (m?.category !== 'supply' || !(state.bag?.[material] > 0)) return { refused: 'gone' };
+  const wounds = state.wounds ?? [];
+  if (!wounds.length) return { refused: 'nowound' };
+  if (state.combat) return { refused: 'busy' };
+  let index = 0;
+  wounds.forEach((w, i) => {
+    if (w.sev > wounds[index].sev) index = i;
+  });
+  const sev = wounds[index].sev;
+  const level = state.hero.skills.medicine ?? 0;
+  const stats = heroStats(data, state.hero);
+  const dc = TREAT_DC + 2 * (sev - 1);
+  const chance = checkChance(50, 4, level, Math.max(stats.mods.per, stats.mods.int), dc);
+  const roll = rng.getUniformInt(1, 100);
+  const ok = roll <= chance;
+  const next = ok
+    ? wounds.map((w, i) => (i === index ? { ...w, sev: w.sev - 1 } : w)).filter((w) => w.sev > 0)
+    : wounds;
+  const heal = ok ? Math.max(1, Math.round(((m.healBase ?? BASE_HEAL) / 2 + 2 * sev) * (1 + 0.08 * level))) : 0;
+  return {
+    material,
+    part: wounds[index].part,
+    index,
+    sev,
+    sevAfter: ok ? sev - 1 : sev,
+    chance,
+    roll,
+    ok,
+    heal,
+    hp: Math.min(hpCap(stats.hpMax, next), state.hp + heal),
+    wounds: next,
+    released: rawOf(data, { material }, 1, state.stock),
+    duration: handTicks(TREAT_TICKS * (ok ? 1 : 2), state.hero.skills.deftness ?? 0),
   };
 }
 

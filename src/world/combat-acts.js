@@ -1,6 +1,7 @@
 // 戰鬥裡三個「花一個動作」的指令（design/FREEBUFF.md 定稿第 10、16、18、20 題）：查看生物、威嚇、祈禱。
 // 從 fight.js 拆出來，讓那個檔留得下戰鬥本身；fight 把內部的 foe、advance、record 與骰子傳進來
 
+import { hpCap } from './body.js';
 import { planObserve } from './observe.js';
 import { checkChance, dayOf, paced, TICKS_PER_HOUR } from './rules.js';
 import { INTIMIDATE_DC, prayShare } from './skill-effects.js';
@@ -55,7 +56,8 @@ export function createCombatActs({ data, world, st, hero, foe, record, dice, adv
       if (s.prayDay === day) return { refused: 'today' };
       const h = hero();
       const temple = !!world.inSettleArea?.(s.player.x, s.player.y);
-      const hp = Math.min(h.hpMax, s.hp + Math.ceil(h.hpMax * prayShare(skills().religion ?? 0, temple)));
+      const cap = hpCap(h.hpMax, s.wounds);
+      const hp = Math.min(cap, s.hp + Math.ceil(h.hpMax * prayShare(skills().religion ?? 0, temple)));
       return record({
         verb: 'pray',
         data: { heal: hp - s.hp, hp, day, temple, duration: TICKS_PER_HOUR / 4 },

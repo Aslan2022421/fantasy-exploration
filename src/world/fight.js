@@ -4,8 +4,9 @@
 // 視線：看得到這場戰鬥的才有反應（生物那邊照冒險者的潛行縮短）。草食只有被打的那隻還手、其他看得到的逃開；
 // 掠食看得到的都上來打，打的生物看不到就往最後看到他的地方走，跟丟就離開戰鬥。
 // 混食的怪物也會打其他種族的生物（brawl.js），同一場戰鬥照同一個時間輪流；每隻記著自己在打誰（combat.target）。
-// 每一步都先算好再寫成紀錄（狀態怎麼改在 fight-apply.js）；查看、威嚇、祈禱在 combat-acts.js
+// 每一步都先算好再寫成紀錄（狀態怎麼改在 fight-apply.js）；查看、威嚇、祈禱在 combat-acts.js；重擊留下的傷勢在 body.js
 
+import { woundFrom } from './body.js';
 import { createBrawl } from './brawl.js';
 import { chaseSteps, distanceTo, fleeStep, touching } from './chase.js';
 import { createCombatActs } from './combat-acts.js';
@@ -178,6 +179,7 @@ export function createFight(env) {
     const h = hero();
     const res = resolveAttack(env.dice('bite'), { ...f.stats, ev: h.ev, av: h.av });
     const hp = Math.max(0, st().hp - res.damage);
+    const wound = woundFrom(res.damage, h.hpMax, st().wounds, env.dice('wound')); // 重擊留下傷勢（body.js）
     const species = data.species[f.species].id;
     const p = { ...st().player };
     const rec = env.record({
@@ -187,6 +189,7 @@ export function createFight(env) {
       data: {
         ...res,
         hp,
+        ...(wound && { wound }),
         species,
         ticks: paced(f.stats.attackTicks, env.dice('pace')),
         seenAt: p,

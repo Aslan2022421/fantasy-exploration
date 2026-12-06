@@ -2,6 +2,7 @@
 // 聚落與據點裡照原本的 25%；生存 8 級每天可以休息兩次、16 級三次。從 fight.js 拆出來，讓那個檔留得下戰鬥。
 // 回傳 { refused } 或要寫進紀錄的 { verb: 'rest', data }；不擲骰、不改狀態
 
+import { hpCap } from './body.js';
 import { dayOf, TICKS_PER_HOUR } from './rules.js';
 import { restShare, restsPerDay } from './skill-effects.js';
 
@@ -13,6 +14,13 @@ export function planRest(world, state, hpMax) {
   if (used >= restsPerDay(level)) return { refused: 'today' };
   const p = state.player;
   const wild = !(world.inSettleArea?.(p.x, p.y) || world.inNestArea?.(p.x, p.y));
-  const hp = Math.min(hpMax, state.hp + Math.ceil(hpMax * restShare(level, wild)));
-  return { verb: 'rest', data: { heal: hp - state.hp, hp, day, rests: used + 1, wild, duration: TICKS_PER_HOUR } };
+  // 飽食見底就睡不著：休息照樣過一小時，只是回不了生命
+  const hungry = typeof state.food === 'number' && state.food <= 0;
+  const cap = hpCap(hpMax, state.wounds);
+  const heal = hungry ? 0 : Math.ceil(hpMax * restShare(level, wild));
+  const hp = Math.min(cap, state.hp + heal);
+  return {
+    verb: 'rest',
+    data: { heal: hp - state.hp, hp, day, rests: used + 1, wild, hungry, duration: TICKS_PER_HOUR },
+  };
 }

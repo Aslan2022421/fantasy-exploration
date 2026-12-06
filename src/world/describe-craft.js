@@ -1,6 +1,7 @@
 // 製造、修理、熔煉、用掉補給品、裝備壞掉的紀錄寫成給玩家看的一行字；不是這幾種回傳 undefined
 
 import { DATA } from '../data/load.js';
+import { woundText } from './body.js';
 
 const SLOT_NAMES = { weapon: '主手', shield: '副手', armor: '身上' };
 const UNITS = {
@@ -48,6 +49,16 @@ export function describeCraft(rec) {
       return `把${itemName(d.item)}熔掉，拿回${amounts(d.got) || '一點渣，什麼都沒剩'}。`;
     case 'use':
       return `用了一份${materialName(d.material)}，回 ${d.heal} 點生命，現在 ${d.hp}。`;
+    // 吃東西（body.js）
+    case 'eat':
+      return `吃了一份${materialName(d.material)}，飽食回到 ${d.food}。`;
+    // 包紮（醫療，craft.js 的 planTreat）：成功降一級，降到 0 就癒合
+    case 'treat': {
+      const roll = `成功率 ${d.chance}%，擲 ${d.roll}`;
+      if (!d.ok) return `包紮${d.part}的${woundText(d.sev)}沒成（${roll}），白花了一份${materialName(d.material)}。`;
+      const after = d.sevAfter ? `好轉成${woundText(d.sevAfter)}` : '傷口癒合了';
+      return `包紮${d.part}的${woundText(d.sev)}（${roll}）：${after}，回 ${d.heal} 點生命，現在 ${d.hp}。`;
+    }
     case 'break':
       return `${SLOT_NAMES[d.slot] ?? ''}的${itemName(d.item)}壞掉了。`;
     case 'loot':

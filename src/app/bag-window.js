@@ -19,7 +19,7 @@ export function bagWindow({ panels, game, data, actions }) {
   const choices = () => {
     const st = game.state;
     return page === 0
-      ? filteredGear(gearChoices(data, st.hero, st.bag), ui[0].filter)
+      ? filteredGear(gearChoices(data, st.hero, st.bag, st.wounds?.length > 0), ui[0].filter)
       : filtered(craftRows(data, st, game.nearAnvil()), ui[1].filter);
   };
   const run = (c) => {
@@ -27,7 +27,7 @@ export function bagWindow({ panels, game, data, actions }) {
     if (page === 0) {
       if (c.kind === 'equip') actions().bag('equip', c.id);
       else if (c.kind === 'unequip') actions().bag('unequip', c.slot);
-      else if (c.kind === 'use') actions().bag('use', c.id);
+      else if (c.kind === 'use' || c.kind === 'treat' || c.kind === 'eat') actions().bag(c.kind, c.id);
     } else if (c.ok) actions().bag(c.kind, c.key);
   };
   const setFilter = (f) => {

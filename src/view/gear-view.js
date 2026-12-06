@@ -2,6 +2,7 @@
 // 換上或脫下之後的差別；右邊是背包依分類分組的清單（身上、武器、防具、礦物、木材⋯⋯）。
 // gearChoices 排出能選的東西，drawGear 畫出來，回傳點擊範圍 { filters, rows, slots }
 
+import { isFood } from '../world/body.js';
 import { equip, heroStats, unequip } from '../world/hero.js';
 import { diceText } from '../world/rules.js';
 import { wearText } from '../world/wear.js';
@@ -16,13 +17,15 @@ const MATERIAL_GROUPS = [
   ['mineral', '礦物', '塊'],
   ['wood', '木材', '段'],
   ['plant', '植物', '株'],
-  ['animal', '動物部位', '份'],
+  ['meat', '肉', '份'],
+  ['pelt', '獸皮', '張'],
   ['metal', '金屬錠', '個'],
   ['supply', '補給品', '份'],
 ];
 
-// 能選的東西：[{ kind, group 分組標題, filter 屬於哪個篩選, ... }]；kind 是 unequip、equip、use（補給品）、none（材料只看）
-export function gearChoices(data, hero, bag) {
+// 能選的東西：[{ kind, group 分組標題, filter 屬於哪個篩選, ... }]；
+// kind 是 unequip、equip、use（補給品回生命）、treat（有傷時包紮）、eat（肉與漿果）、none（材料只看）
+export function gearChoices(data, hero, bag, wounded = false) {
   const out = [];
   for (const slot of ['weapon', 'shield', 'armor']) {
     const id = hero.gear[slot];
@@ -37,7 +40,7 @@ export function gearChoices(data, hero, bag) {
   for (const [cat, title, unit] of MATERIAL_GROUPS)
     for (const m of data.materials.filter((x) => x.category === cat && bag[x.id] > 0))
       out.push({
-        kind: cat === 'supply' ? 'use' : 'none',
+        kind: cat === 'supply' ? (wounded ? 'treat' : 'use') : isFood(m) ? 'eat' : 'none',
         id: m.id,
         name: m.name,
         count: `${bag[m.id]} ${unit}`,
@@ -84,9 +87,14 @@ function slotBox(ctx, s, panels, data, rect, label, id, note, wear, on) {
 function detail(ctx, s, panels, data, state, cur, x, y, w) {
   const hero = state.hero;
   if (!cur) return panels.text(ctx, s, '這一類沒有東西。', x, y, COLORS.dim);
-  if (cur.kind === 'none' || cur.kind === 'use') {
+  if (cur.kind === 'none' || cur.kind === 'use' || cur.kind === 'treat' || cur.kind === 'eat') {
     panels.text(ctx, s, `${cur.name}　${cur.count}`, x, y, COLORS.head);
-    const hint = cur.kind === 'use' ? 'Enter 或點兩下使用（戰鬥外，回生命）。' : '材料：拿去 B 的「製作」頁用。';
+    const hint = {
+      use: 'Enter 或點兩下使用（戰鬥外，回生命）。',
+      treat: '身上有傷：Enter 或點兩下包紮（醫療檢定，成功降一級）。',
+      eat: 'Enter 或點兩下吃掉（回飽食度，生肉照生存多回一點）。',
+      none: '材料：拿去 B 的「製作」頁用。',
+    }[cur.kind];
     return panels.para(ctx, s, hint, x, y + s.lineHeight * 1.5, w, COLORS.dim);
   }
   const it = itemText(data, cur.id);
@@ -122,7 +130,7 @@ export function drawGear(ctx, s, panels, data, state, ui, body) {
   const f = drawButtons(ctx, s, panels, b.x, b.y, GEAR_FILTERS, ui.filter, { strong: false });
   const top = b.y + f.h + s.pad * 3;
   const { left, right } = split(ctx, s, { x: b.x, y: top, w: b.w, h: b.y + b.h - top }, 0.42);
-  const list = filteredGear(gearChoices(data, hero, state.bag), ui.filter);
+  const list = filteredGear(gearChoices(data, hero, state.bag, state.wounds?.length > 0), ui.filter);
   const cur = list[ui.cursor];
 
   // 左：三個裝備格（點了選中那一件）
@@ -151,7 +159,7 @@ export function drawGear(ctx, s, panels, data, state, ui, body) {
       rows.push({ heading: c.group });
       group = c.group;
     }
-    if (c.kind === 'none' || c.kind === 'use') rows.push({ text: c.name, note: c.count, color: COLORS.text });
+    if (c.kind !== 'equip' && c.kind !== 'unequip') rows.push({ text: c.name, note: c.count, color: COLORS.text });
     else {
       const it = itemText(data, c.id);
       const used = c.kind === 'unequip' ? (hero.wear?.[c.slot] ?? 0) : (hero.itemWear?.[c.index] ?? 0);

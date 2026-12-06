@@ -3,6 +3,7 @@
 // 學過的技能卡（等級與階段）；種族與職業能力。屬性卡上點「投入」把經驗投進屬性；升技能在 K 技能視窗。
 // 回傳點擊範圍 { hits: [{ rect, attr }] }
 
+import { hpCap } from '../world/body.js';
 import { rankName, STAT_CAP, trainCost, xpText } from '../world/growth.js';
 import { heroStats, investedIn, raceAbilities, raceIcon, raceName } from '../world/hero.js';
 import { attrMod, diceText } from '../world/rules.js';
@@ -79,8 +80,16 @@ export function drawSheet(ctx, s, panels, data, state, body) {
   panels.text(ctx, s, `一個動作約 ${h.ticks.toFixed(1)} 刻`, c.x, c.y + L, COLORS.dim);
   panels.text(ctx, s, `走一格約 ${h.moveTicks.toFixed(1)} 刻`, c.x, c.y + L * 2, COLORS.dim);
   c = card(ctx, s, panels, lifeR, '生命');
-  panels.text(ctx, s, `${state.hp}／${h.hpMax}`, c.x, c.y, COLORS.head);
-  const ratio = state.hp / h.hpMax;
+  const cap = hpCap(h.hpMax, state.wounds);
+  panels.text(
+    ctx,
+    s,
+    `${state.hp}／${cap}${state.wounds?.length ? `（傷 ${state.wounds.length} 處）` : ''}`,
+    c.x,
+    c.y,
+    COLORS.head,
+  );
+  const ratio = state.hp / cap;
   bar(ctx, s, c.x, c.y + L * 1.3, c.w, ratio, ratio > 0.5 ? COLORS.good : COLORS.bad);
   c = card(ctx, s, panels, gearR, '裝備（B 換）');
   ['weapon', 'shield', 'armor'].forEach((slot, i) => {

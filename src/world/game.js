@@ -1,9 +1,6 @@
-// 遊戲世界：狀態只由「種子＋紀錄」決定。
-// 每個動作先寫成一筆紀錄，再用 apply 套到狀態上；讀檔時把紀錄照做一遍，結果一定跟當初一樣。
-// 每隔 CHECKPOINT_EVERY 筆存一次檢查點（狀態＋各條亂數），讀檔從最近的檢查點接著做。
-// 地圖不存：世界用種子重生（world.js），所以存檔只有種子、紀錄與檢查點。
-// 地形生成一改，舊紀錄就對不上新地圖：存檔記下世界版本（WORLD_VERSION），不同就不讀；
-// 讀出來冒險者站在走不過去的格子上，也當成不相容
+// 遊戲世界：狀態只由「種子＋紀錄」決定。每個動作先寫成一筆紀錄，再用 apply 套到狀態上；讀檔照做一遍結果一樣。
+// 每隔 CHECKPOINT_EVERY 筆存一次檢查點（狀態＋各條亂數），讀檔從最近的檢查點接著做。地圖不存，用種子重生；
+// 存檔記下世界版本（WORLD_VERSION），地形生成一改舊紀錄就對不上，冒險者站在走不過去的格子上也算不相容
 
 import { RNG } from 'rot-js';
 import { z } from 'zod';
@@ -13,7 +10,7 @@ import { DATA } from '../data/load.js';
 import { createAward } from './award.js';
 import { createChronicle } from './chronicle.js';
 import { consoleChestAt, openChest } from './console-chest.js';
-import { nearAnvil, planBreak, planCraft, planRepair, planSmelt, planUse } from './craft.js';
+import { nearAnvil, planBreak, planCraft, planEat, planRepair, planSmelt, planTreat, planUse } from './craft.js';
 import { createDrops } from './drops.js';
 import { createFight } from './fight.js';
 import { apply, emptyState, StateSchema } from './game-state.js';
@@ -44,7 +41,8 @@ import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js
 // 11：據點（隱藏人口、擲對抗、清光與重生、寶箱）；12：聚落（隱藏人口）；
 // 15：投入經驗可以只投一部分（train 紀錄帶 leveled、xpIn）；16：技能清單改了（精準、靈巧、機動、欺瞞、威嚇、表演）、取回投入（untrain）；
 // 18：測試控制台；19：掉肉與皮、D12 換成功率；20：休息帶次數、採集帶 bonus、攻擊帶 ambush；21：查看生物（observe，狀態加 know）、威嚇與祈禱（狀態加 prayDay）；22：錢幣與雜貨鋪（狀態加 money）
-export const SAVE_FORMAT = 22;
+// 23：食物與傷勢（狀態加 food、starve、wounds；紀錄多加 eat、treat，攻擊紀錄帶 wound）
+export const SAVE_FORMAT = 23;
 // 走到離一群生物幾格內算第一次見到：照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -252,6 +250,8 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     repair: (slot, cause = null) => craftAct('repair', planRepair(DATA, state, slot, anvil()), cause),
     smelt: (index, cause = null) => craftAct('smelt', planSmelt(DATA, state, index, anvil()), cause),
     use: (material, cause = null) => craftAct('use', planUse(DATA, state, material), cause),
+    eat: (material, cause = null) => craftAct('eat', planEat(DATA, state, material), cause),
+    treat: (material, cause = null) => craftAct('treat', planTreat(DATA, state, material, craftDice()), cause),
     // 村民說話的內容（talk.js 的 extra）：這個人現在會講的傳聞（說話不花時間，跟剛記下的那筆一樣），
     // 加上誰讓據點沒有怪物
     talkExtra(npc) {

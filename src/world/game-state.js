@@ -1,6 +1,7 @@
 // 遊戲狀態的格式與「一筆紀錄怎麼改狀態」（apply）。狀態只由「種子＋紀錄」決定，這裡不擲骰，只照紀錄套
 
 import { z } from 'zod';
+import { FOOD_START, tick } from './body.js';
 import { applyConsole } from './console-apply.js';
 import { applyCraft } from './craft-apply.js';
 import { applyLoot } from './drops.js';
@@ -22,6 +23,9 @@ export const StateSchema = z.object({
   know: z.record(z.string(), z.object({}).passthrough()), // 看透的物種（observe）：{ lore 看得懂數字, judge 強弱 }
   hero: z.object({}).passthrough().nullable(), // 冒險者的 sheet（hero.js）
   hp: z.number(),
+  food: z.number(), // 飽食度 0～100（body.js）
+  starve: z.number(), // 飽食 0 時累積的刻數，滿一小時掉 1 點生命
+  wounds: z.array(z.object({ sev: z.number(), part: z.string() })), // 傷勢：壓低生命上限，包紮會好
   creatures: z.record(z.string(), z.object({}).passthrough()), // 動過的生物（creatures.js）
   combat: z.object({}).passthrough().nullable(), // 戰鬥中（fight.js）
   restDay: z.number(), // 哪一天休息過
@@ -46,6 +50,9 @@ export const emptyState = () => ({
   know: {},
   hero: null,
   hp: 0,
+  food: 0,
+  starve: 0,
+  wounds: [],
   creatures: {},
   combat: null,
   restDay: -1,
@@ -58,11 +65,23 @@ export const emptyState = () => ({
   growth: emptyGrowth(),
 });
 
-// 一筆紀錄對狀態的影響；沒列到的動作（查看、決定路線、被擋住）不改變狀態
+// 一筆紀錄對狀態的影響；沒列到的動作（查看、決定路線、被擋住）不改變狀態。
+// 套完之後照時間往前走一步（body.js 的 tick：飽食、餓、傷勢的上限）
 export function apply(state, rec) {
+  return tick(step(state, rec), state);
+}
+
+function step(state, rec) {
   switch (rec.verb) {
     case 'start':
-      return { ...state, player: { ...rec.data.at }, time: rec.time, hero: rec.data.hero, hp: rec.data.hp };
+      return {
+        ...state,
+        player: { ...rec.data.at },
+        time: rec.time,
+        hero: rec.data.hero,
+        hp: rec.data.hp,
+        food: FOOD_START,
+      };
     case 'move':
       return { ...state, player: { ...rec.data.to }, time: rec.time + rec.data.duration };
     case 'gather':

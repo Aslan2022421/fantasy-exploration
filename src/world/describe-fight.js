@@ -1,6 +1,7 @@
 // 戰鬥的紀錄寫成給玩家看的一行字：命中率、穿透幾次、每次的傷害都寫出來
 
 import { DATA } from '../data/load.js';
+import { woundText } from './body.js';
 
 const sp = (id) => DATA.species[DATA.speciesIndex.get(id)];
 const nameOf = (id) => sp(id)?.name ?? id;
@@ -19,6 +20,8 @@ const REFUSE = {
   nometal: '這件不是金屬做的，熔不了。',
   fine: '這件不用修。',
   full: '生命是滿的，用不著。',
+  'food-full': '吃飽了，吃不下。',
+  nowound: '身上沒有傷口。',
   once: '這場戰鬥已經威嚇過了。',
 };
 
@@ -39,7 +42,8 @@ function attackText(rec) {
   const left = hurt ? (d.hp <= 0 ? `${hurt}倒下了。` : `${hurt}剩 ${d.hp} 生命。`) : `你剩 ${d.hp} 生命。`;
   if (!d.pens) return `${head}：命中率 ${d.chance}%，命中，${crit}${ambush}但沒穿透護甲，沒有傷害。`;
   const parts = d.rolls.length > 1 ? `（${d.rolls.join('＋')}）` : '';
-  return `${head}：命中率 ${d.chance}%，命中，${crit}${ambush}穿透 ${d.pens} 次${sneak}，傷害 ${d.damage}${parts}，${left}`;
+  const wound = d.wound ? `你受了${woundText(d.wound.sev)}（${d.wound.part}）。` : '';
+  return `${head}：命中率 ${d.chance}%，命中，${crit}${ambush}穿透 ${d.pens} 次${sneak}，傷害 ${d.damage}${parts}，${left}${wound}`;
 }
 
 function engageText(d) {
@@ -96,6 +100,7 @@ export function describeFight(rec) {
       return `你低頭祈禱，${d.heal ? `回復 ${d.heal} 生命` : '生命是滿的'}，現在 ${d.hp} 生命。`;
     case 'rest':
       // 滿血時休息只推進時間（生物重生、天色），寫「回覆 0 生命」看起來像壞掉
+      if (d.hungry) return `肚子餓，${d.wild ? '在野外' : ''}休息 1 小時也回不了生命，現在 ${d.hp} 生命。`;
       return `${d.wild ? '在野外' : ''}休息 1 小時，${d.heal ? `回復 ${d.heal} 生命` : '生命是滿的'}，現在 ${d.hp} 生命。`;
     case 'refuse':
       return REFUSE[d.reason] ?? '做不到。';

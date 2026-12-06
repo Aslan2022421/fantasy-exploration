@@ -73,7 +73,14 @@ export function applyFight(state, rec) {
           nests,
           combat: c && { ...c, ambush: false, hero: true },
         };
-      if (rec.target === PLAYER) return { ...state, hp: d.hp, combat: later(rec.actor) };
+      // 冒險者挨打：生命照紀錄，重擊會多一處傷勢（上限由 body.js 的 tick 壓低）
+      if (rec.target === PLAYER)
+        return {
+          ...state,
+          hp: d.hp,
+          wounds: d.wound ? [...(state.wounds ?? []), d.wound] : state.wounds,
+          combat: later(rec.actor),
+        };
       return { ...state, creatures: hurt(rec.target), nests, combat: later(rec.actor) }; // 生物打生物
     }
     case 'cmove':
@@ -95,8 +102,9 @@ export function applyFight(state, rec) {
     case 'victory':
     case 'escape':
       return { ...state, combat: null };
+    // 倒下：被帶回起點、傷勢包好了，也吃了點東西
     case 'down':
-      return { ...state, combat: null, player: { ...d.at }, hp: d.hp };
+      return { ...state, combat: null, player: { ...d.at }, hp: d.hp, wounds: [], starve: 0, food: 50 };
     // 查看生物（observe.js）：看懂的記進 know，之後看同一個物種不用再花時間
     case 'observe': {
       const old = state.know?.[d.species] ?? {};

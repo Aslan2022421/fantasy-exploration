@@ -31,6 +31,7 @@ import { paced } from './rules.js';
 import { newsFor } from './rumors.js';
 import { createSettleWatch } from './settle-watch.js';
 import { handTicks } from './skill-effects.js';
+import { createTalkExtra } from './talk-extra.js';
 import { brokenSlots } from './wear.js';
 import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js';
 
@@ -253,15 +254,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     use: (material, cause = null) => craftAct('use', planUse(DATA, state, material), cause),
     eat: (material, cause = null) => craftAct('eat', planEat(DATA, state, material), cause),
     treat: (material, cause = null) => craftAct('treat', planTreat(DATA, state, material, craftDice()), cause),
-    // 村民說話的內容（talk.js 的 extra）：這個人現在會講的傳聞、誰讓據點沒有怪物、剛收到小委託的謝詞
-    talkExtra: (npc) => {
-      const last = log.all().at(-1);
-      return {
-        news: news(npc.settle, npc.id),
-        clearedBy: (nestId) => chronicle.clearedBy(nestId),
-        thanks: last?.verb === 'questclaim' && last.data.kind === 'errand' && last.data.target === npc.id,
-      };
-    },
+    talkExtra: createTalkExtra({ news, chronicle, log }), // 傳聞、誰讓據點沒有怪物、剛收到小委託的謝詞
     nests,
     doorAt: doors.doorAt,
     unlock: doors.unlock,

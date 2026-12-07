@@ -100,10 +100,6 @@ export function questAccess(world, data, state, q) {
 export function createQuest(env) {
   const { world, data } = env;
   const active = () => env.state().quest ?? null;
-  const giver = () => {
-    const q = active();
-    return q ? questAccess(world, data, env.state(), q) : null;
-  };
   // 過了期限就記一筆失敗、清掉委託（開視窗或領取時看）
   function expire() {
     const q = active();
@@ -166,7 +162,7 @@ export function createQuest(env) {
     deliver(id) {
       if (expire()) return null;
       const q = active();
-      if (!q || q.kind !== 'errand' || q.done || q.target !== id) return null;
+      if (q?.kind !== 'errand' || q.done || q.target !== id) return null;
       const regard = { ...env.state().regard, [q.settle]: clampRegard(regardOf(env.state(), q.settle) + q.regard) };
       return env.record({
         verb: 'questclaim',
@@ -184,7 +180,7 @@ export function createQuest(env) {
     // 走進送口信的目標聚落：記一筆（不花時間）；清據點不用記，領的時候看人口
     arrive(to) {
       const q = active();
-      if (!q || q.kind !== 'deliver' || q.done) return null;
+      if (q?.kind !== 'deliver' || q.done) return null;
       const at = world.settleAt?.(to.x, to.y);
       if (!at?.inside || at.settle.id !== q.target) return null;
       return env.record({ verb: 'questdone', data: { settle: q.target, quest: q.target } });

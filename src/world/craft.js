@@ -2,7 +2,7 @@
 // 上限的帳（gather.js 的「現存數量」）：做進成品裡的材料照算；燒掉的燃料、用掉的補給品、壞掉或熔掉讓出的原料扣掉，
 // 原料在礦坑、樹、草叢又會出現。成品回推原料照「做它的第一個配方」；「任一種木頭」扣現存最多的那種
 
-import { FOOD_MAX, foodValue, hpCap, isFood } from './body.js';
+import { effLevel, FOOD_MAX, foodValue, hpCap, isFood } from './body.js';
 import { heroStats } from './hero.js';
 import { checkChance } from './rules.js';
 import { handTicks } from './skill-effects.js';
@@ -110,7 +110,7 @@ export function planCraft(data, state, recipeId, anvil, rng) {
   const r = c.recipe;
   const m = heroStats(data, state.hero).mods;
   const mod = Math.max(m.int, m.dex);
-  const chance = checkChance(45, 5, state.hero.skills.craft, mod, r.dc);
+  const chance = checkChance(45, 5, effLevel(state.food, state.hero.skills.craft), mod, r.dc);
   const roll = Math.round(rng.getUniform() * 100);
   const ok = roll < chance;
   const lost = !ok && roll < 5;
@@ -131,7 +131,7 @@ export function planCraft(data, state, recipeId, anvil, rng) {
     burned: ok || lost ? c.burn : {},
     made: ok ? r.makes : null,
     // 失敗時間加倍；靈巧縮短手工動作（取整）
-    duration: handTicks(r.ticks * (ok ? 1 : 2), state.hero.skills.deftness ?? 0),
+    duration: handTicks(r.ticks * (ok ? 1 : 2), effLevel(state.food, state.hero.skills.deftness ?? 0)),
   };
 }
 
@@ -157,7 +157,7 @@ export function planRepair(data, state, slot, anvil) {
     item: id,
     spent,
     released: rawOf(data, { material: Object.keys(spent)[0] }, Object.values(spent)[0], state.stock),
-    duration: handTicks(REPAIR_TICKS, state.hero.skills.deftness ?? 0),
+    duration: handTicks(REPAIR_TICKS, effLevel(state.food, state.hero.skills.deftness ?? 0)),
   };
 }
 
@@ -175,7 +175,13 @@ export function planSmelt(data, state, index, anvil) {
   let back = {};
   for (const [m, n] of Object.entries(got)) back = { ...back, ...rawOf(data, { material: m }, n, state.stock) };
   const released = minus(rawOf(data, { item: id }, 1, state.stock), back);
-  return { index, item: id, got, released, duration: handTicks(SMELT_TICKS, state.hero.skills.deftness ?? 0) };
+  return {
+    index,
+    item: id,
+    got,
+    released,
+    duration: handTicks(SMELT_TICKS, effLevel(state.food, state.hero.skills.deftness ?? 0)),
+  };
 }
 
 // 用掉一份補給品（v0.1-combat 定稿，取代 D12）：回「基礎×(1＋0.08×醫療等級)＋感知修正」，最少 1、不超過上限；
@@ -190,14 +196,16 @@ export function planUse(data, state, material) {
   if (state.hp >= max) return { refused: 'full' };
   const heal = Math.max(
     1,
-    Math.round((m.healBase ?? BASE_HEAL) * (1 + 0.08 * (state.hero.skills.medicine ?? 0)) + stats.mods.per),
+    Math.round(
+      (m.healBase ?? BASE_HEAL) * (1 + 0.08 * effLevel(state.food, state.hero.skills.medicine)) + stats.mods.per,
+    ),
   );
   return {
     material,
     heal,
     hp: Math.min(max, state.hp + heal),
     released: rawOf(data, { material }, 1, state.stock),
-    duration: handTicks(USE_TICKS, state.hero.skills.deftness ?? 0),
+    duration: handTicks(USE_TICKS, effLevel(state.food, state.hero.skills.deftness ?? 0)),
   };
 }
 
@@ -209,13 +217,16 @@ export function planEat(data, state, material) {
   if (state.combat) return { refused: 'busy' };
   const food = state.food ?? 0;
   if (food >= FOOD_MAX) return { refused: 'food-full' };
-  const next = Math.min(FOOD_MAX, Math.round((food + foodValue(m, state.hero.skills?.survival ?? 0)) * 10) / 10);
+  const next = Math.min(
+    FOOD_MAX,
+    Math.round((food + foodValue(m, effLevel(state.food, state.hero.skills?.survival ?? 0))) * 10) / 10,
+  );
   return {
     material,
     food: next,
     gain: Math.round((next - food) * 10) / 10,
     released: rawOf(data, { material }, 1, state.stock),
-    duration: handTicks(EAT_TICKS, state.hero.skills.deftness ?? 0),
+    duration: handTicks(EAT_TICKS, effLevel(state.food, state.hero.skills.deftness ?? 0)),
   };
 }
 
@@ -234,7 +245,7 @@ export function planTreat(data, state, material, rng) {
     if (w.sev > wounds[index].sev) index = i;
   });
   const sev = wounds[index].sev;
-  const level = state.hero.skills.medicine ?? 0;
+  const level = effLevel(state.food, state.hero.skills.medicine ?? 0);
   const stats = heroStats(data, state.hero);
   const dc = TREAT_DC + 2 * (sev - 1);
   const chance = checkChance(50, 4, level, Math.max(stats.mods.per, stats.mods.int), dc);
@@ -257,7 +268,7 @@ export function planTreat(data, state, material, rng) {
     hp: Math.min(hpCap(stats.hpMax, next), state.hp + heal),
     wounds: next,
     released: rawOf(data, { material }, 1, state.stock),
-    duration: handTicks(TREAT_TICKS * (ok ? 1 : 2), state.hero.skills.deftness ?? 0),
+    duration: handTicks(TREAT_TICKS * (ok ? 1 : 2), effLevel(state.food, state.hero.skills.deftness ?? 0)),
   };
 }
 

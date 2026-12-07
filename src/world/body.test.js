@@ -2,7 +2,18 @@
 import { RNG } from 'rot-js';
 import { expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
-import { FOOD_MAX, foodRate, hpCap, tick, woundFrom, woundLoss } from './body.js';
+import {
+  effLevel,
+  FOOD_MAX,
+  foodRate,
+  foodStage,
+  hpCap,
+  hungerFactor,
+  hungerName,
+  tick,
+  woundFrom,
+  woundLoss,
+} from './body.js';
 import { planEat, planTreat } from './craft.js';
 import { apply } from './game-state.js';
 import { heroStats, presetHero } from './hero.js';
@@ -44,14 +55,28 @@ test('飽食照時間掉，生存越高越耐餓；吃一份生肉回飽食、�
   expect(planEat(DATA, base({ bag: {} }), 'meat-boar').refused).toBe('gone');
 });
 
-test('飽食 0 時每小時掉 1 點生命，不會餓死；吃東西把餓的刻數歸零', () => {
-  const hungry = run(base({ food: 0, hp: 10 }), 'rest', { hp: 10, day: 0, rests: 1, duration: TICKS_PER_HOUR * 4 });
-  expect(hungry.food).toBe(0);
-  expect(hungry.hp).toBe(6);
-  const near = run(base({ food: 0, hp: 2 }), 'move', { to: { x: 1, y: 0 }, duration: TICKS_PER_HOUR * 5 });
-  expect(near.hp).toBe(1);
-  const plan = planEat(DATA, base({ food: 0, bag: { 'meat-boar': 1 } }), 'meat-boar');
-  expect(run(base({ food: 0, starve: 1800, bag: { 'meat-boar': 1 } }), 'eat', plan).starve).toBe(0);
+test('飢餓四段：飽、普通、餓、極餓；餓與極餓技能打折，飽食見底不再扣生命', () => {
+  expect([100, 70, 69, 40, 39, 15, 14, 0].map(foodStage)).toEqual([
+    'full',
+    'full',
+    'ok',
+    'ok',
+    'hungry',
+    'hungry',
+    'starving',
+    'starving',
+  ]);
+  expect([100, 50, 20, 0].map(hungerFactor)).toEqual([1, 1, 0.75, 0.5]);
+  expect(hungerName(10)).toBe('極餓');
+  expect(effLevel(0, 8)).toBe(4);
+  expect(effLevel(20, 8)).toBe(6);
+  // 不再每小時扣生命：極餓走兩個小時也只掉飽食
+  const walked = run(base({ food: 0, hp: 10 }), 'move', { to: { x: 1, y: 0 }, duration: TICKS_PER_HOUR * 2 });
+  expect(walked.food).toBe(0);
+  expect(walked.hp).toBe(10);
+  // 餓的時候命中照技能打折：同一套裝備，極餓的命中比飽的時候低
+  expect(heroStats(DATA, hero, hungerFactor(0)).acc).toBeLessThan(heroStats(DATA, hero, 1).acc);
+  expect(heroStats(DATA, hero, hungerFactor(50)).acc).toBe(heroStats(DATA, hero, 1).acc);
 });
 
 test('傷勢壓低生命上限，最多四成；重擊才留下傷勢', () => {

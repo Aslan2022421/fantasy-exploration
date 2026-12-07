@@ -224,15 +224,16 @@ export function untrain(sheet, kind, id) {
   return { sheet: { ...sheet, xpIn: { ...sheet.xpIn, [`${kind}:${id}`]: 0 } }, refund };
 }
 
-// 從 sheet 算出戰鬥要用的數字
-export function heroStats(data, sheet) {
+// 從 sheet 算出戰鬥要用的數字。hunger 是飢餓的係數（body.js 的 hungerFactor）：技能等級打折，
+// 屬性與裝備的修正不打折（極餓 ⋯×0.5，暫定）
+export function heroStats(data, sheet, hunger = 1) {
   const c = classOf(data, sheet.cls);
   const m = Object.fromEntries(Object.entries(sheet.attrs).map(([k, v]) => [k, attrMod(v)]));
   const weapon = get(data.weapons, data.weaponIndex, sheet.gear.weapon) ?? UNARMED;
   const armor = get(data.armors, data.armorIndex, sheet.gear.armor) ?? get(data.armors, data.armorIndex, 'no-armor');
   // 雙手武器佔兩手，盾牌不能用
   const shield = sheet.gear.shield && !weapon.twoHanded ? get(data.armors, data.armorIndex, sheet.gear.shield) : null;
-  const skill = (id) => (sheet.skills[id] ?? 0) + (armor.penalties[id] ?? 0);
+  const skill = (id) => Math.round((sheet.skills[id] ?? 0) * hunger) + (armor.penalties[id] ?? 0);
   const ranged = weapon.range != null;
   // 近戰用力量（靈巧武器取力量、敏捷高的），遠程用敏捷；遠程的破甲不加屬性
   const hitMod = ranged ? m.dex : weapon.finesse ? Math.max(m.str, m.dex) : m.str;

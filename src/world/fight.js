@@ -6,7 +6,7 @@
 // 混食的怪物也會打其他種族的生物（brawl.js），同一場戰鬥照同一個時間輪流；每隻記著自己在打誰（combat.target）。
 // 每一步都先算好再寫成紀錄（狀態怎麼改在 fight-apply.js）；查看、威嚇、祈禱在 combat-acts.js；重擊留下的傷勢在 body.js
 
-import { woundFrom } from './body.js';
+import { hungerFactor, woundFrom } from './body.js';
 import { createBrawl } from './brawl.js';
 import { chaseSteps, distanceTo, fleeStep, touching } from './chase.js';
 import { createCombatActs } from './combat-acts.js';
@@ -31,7 +31,7 @@ const PLAYER = 'player';
 export function createFight(env) {
   const { world, data } = env;
   const st = () => env.state();
-  const hero = () => heroStats(data, st().hero);
+  const hero = () => heroStats(data, st().hero, hungerFactor(st().food)); // 餓的時候技能打折（body.js）
   const sight = () => env.sight?.() ?? ENGAGE_RANGE; // 冒險者幾格內看得到：照察覺（skill-effects.js）
   // 生物幾格內發現冒險者：照冒險者的潛行縮短（同一個視野半徑，最低 50%）
   const notice = () => noticeRange(sight(), st().hero.skills.stealth ?? 0);

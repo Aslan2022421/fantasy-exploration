@@ -3,6 +3,7 @@
 // 皮 25＋2.5×等級＋1×感知修正（上限 95）。怪物沒有肉皮資料，所以自然不掉。
 // 骰子由呼叫的人給，結果整筆寫進 loot 紀錄，重放時只照紀錄套
 
+import { effLevel } from './body.js';
 import { attrMod } from './rules.js';
 
 export const DROP_RATE = {
@@ -10,9 +11,9 @@ export const DROP_RATE = {
   pelt: { base: 25, perLevel: 2.5, perPer: 1, cap: 95 },
 };
 
-// 現在這兩種各掉幾 %：{ meat, pelt }
-export function dropChances(hero) {
-  const level = hero?.skills?.tracking ?? 0;
+// 現在這兩種各掉幾 %：{ meat, pelt }（追蹤照飢餓打折；沒給 food 的呼叫照全額）
+export function dropChances(hero, food = 100) {
+  const level = effLevel(food, hero?.skills?.tracking ?? 0);
   const per = attrMod(hero?.attrs?.per ?? 10);
   return Object.fromEntries(
     Object.entries(DROP_RATE).map(([kind, r]) => [kind, Math.min(r.cap, r.base + r.perLevel * level + r.perPer * per)]),
@@ -24,7 +25,7 @@ export function dropChances(hero) {
 export function planDrops(data, state, species, rng) {
   const ids = { meat: `meat-${species}`, pelt: `pelt-${species}` };
   if (!data.materialIndex.has(ids.meat) || !data.materialIndex.has(ids.pelt)) return null;
-  const chances = dropChances(state.hero);
+  const chances = dropChances(state.hero, state.food ?? 100);
   const out = { species, got: {} };
   for (const kind of ['meat', 'pelt']) {
     const chance = chances[kind];

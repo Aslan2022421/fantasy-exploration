@@ -2,7 +2,7 @@
 // 換上或脫下之後的差別；右邊是背包依分類分組的清單（身上、武器、防具、礦物、木材⋯⋯）。
 // gearChoices 排出能選的東西，drawGear 畫出來，回傳點擊範圍 { filters, rows, slots }
 
-import { isFood } from '../world/body.js';
+import { hungerFactor, isFood } from '../world/body.js';
 import { equip, heroStats, unequip } from '../world/hero.js';
 import { diceText } from '../world/rules.js';
 import { wearText } from '../world/wear.js';
@@ -52,13 +52,14 @@ export function gearChoices(data, hero, bag, wounded = false) {
 }
 export const filteredGear = (list, filter) => (filter ? list.filter((c) => c.filter === filter) : list);
 
-// 換上或脫下之後的差別：[「命中 28 → 30」⋯⋯]；不能換回傳原因
-export function compare(data, hero, choice) {
+// 換上或脫下之後的差別：[「命中 28 → 30」⋯⋯]；不能換回傳原因。food 讓比出來的數字跟實際戰鬥一致
+export function compare(data, hero, choice, food = 100) {
   const next = choice.kind === 'unequip' ? unequip(hero, choice.slot) : equip(data, hero, choice.id);
   if (next.refused === 'twohand') return { refused: '拿著雙手武器，不能用盾牌。' };
   if (next.refused) return { refused: '這件不在背包裡。' };
-  const a = heroStats(data, hero);
-  const b = heroStats(data, next);
+  const hunger = hungerFactor(food);
+  const a = heroStats(data, hero, hunger);
+  const b = heroStats(data, next, hunger);
   const diff = (name, x, y) => (x === y ? null : `${name} ${x} → ${y}`);
   const dice = (h) => diceText(h.dice);
   return {
@@ -114,7 +115,7 @@ function detail(ctx, s, panels, data, state, cur, x, y, w) {
   const wt = wearText(slot, cur.id, used);
   if (wt) ly += panels.para(ctx, s, wt, x, ly, w, COLORS.dim);
   ly += s.lineHeight * 0.5;
-  const c = compare(data, hero, cur);
+  const c = compare(data, hero, cur, state.food ?? 100);
   const verb = cur.kind === 'unequip' ? '脫下' : '換上';
   const lines = c.refused ? [c.refused] : c.lines.length ? [`${verb}之後：`, ...c.lines] : [`${verb}之後數字不變。`];
   lines.forEach((l, i) => {
@@ -126,7 +127,7 @@ function detail(ctx, s, panels, data, state, cur, x, y, w) {
 // ui：{ cursor, filter }
 export function drawGear(ctx, s, panels, data, state, ui, body) {
   const hero = state.hero;
-  const h = heroStats(data, hero);
+  const h = heroStats(data, hero, hungerFactor(state.food));
   const b = drawHelp(ctx, s, panels, body, HELP);
   const f = drawButtons(ctx, s, panels, b.x, b.y, GEAR_FILTERS, ui.filter, { strong: false });
   const top = b.y + f.h + s.pad * 3;

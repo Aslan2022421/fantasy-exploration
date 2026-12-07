@@ -2,6 +2,7 @@
 // 好感度記在 state.regard（聚落 id → −5～10）；今天談過幾次記在 state.haggle（同一天第二次起難度 +2），
 // 表演一天一次記在 state.perform。價格的換算只在這裡，買賣（trade.js）與雜貨鋪視窗共用。
 
+import { effLevel } from './body.js';
 import { attrMod, checkChance, dayOf } from './rules.js';
 
 // 好感度：買價最多便宜 20%（每點 2%）、賣價最多多 10%（每點 1%）
@@ -17,7 +18,7 @@ export const hagglesToday = (state, id, day = dayOf(state.time ?? 0)) =>
   state.haggle?.[id]?.day === day ? (state.haggle[id].n ?? 0) : 0;
 export const haggleDc = (state, id, day) => HAGGLE.dc + HAGGLE.repeat * hagglesToday(state, id, day);
 export const haggleChance = (state, id, day) => {
-  const level = state.hero?.skills?.influence ?? 0;
+  const level = effLevel(state.food ?? 100, state.hero?.skills?.influence ?? 0);
   const cha = attrMod(state.hero?.attrs?.cha ?? 10);
   return checkChance(50, 3, level, cha, haggleDc(state, id, day));
 };

@@ -3,7 +3,7 @@
 // 學過的技能卡（等級與階段）；種族與職業能力。屬性卡上點「投入」把經驗投進屬性；升技能在 K 技能視窗。
 // 回傳點擊範圍 { hits: [{ rect, attr }] }
 
-import { hpCap } from '../world/body.js';
+import { hpCap, hungerFactor } from '../world/body.js';
 import { rankName, STAT_CAP, trainCost, xpText } from '../world/growth.js';
 import { heroStats, investedIn, raceAbilities, raceIcon, raceName } from '../world/hero.js';
 import { attrMod, diceText } from '../world/rules.js';
@@ -40,7 +40,7 @@ const row = (s, x, y, w, n, h) => {
 
 export function drawSheet(ctx, s, panels, data, state, body) {
   const hero = state.hero;
-  const h = heroStats(data, hero);
+  const h = heroStats(data, hero, hungerFactor(state.food));
   const cls = data.classes[data.classIndex.get(hero.cls)];
   const bg = hero.background ? data.backgrounds[data.backgroundIndex.get(hero.background)] : null;
   const b = drawHelp(

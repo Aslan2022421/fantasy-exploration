@@ -8,6 +8,7 @@
 // 寶箱：第一次打開才做開箱檢定（盜竊），成功拿寶箱表上最好的一列、失敗拿普通的一列（chest.js）
 // 結果都先算好再寫成紀錄（狀態怎麼改在 nest-apply.js），骰子用「主種子＋紀錄編號」開
 
+import { effLevel } from './body.js';
 import { chestOption, chestRow } from './chest.js';
 import { PART_TRUNK } from './footprint.js';
 import { visibleFrom } from './fov.js';
@@ -147,7 +148,7 @@ export function createNestWatch(env) {
       const def = defOf(n);
       const dice = env.dice('chest');
       const mods = heroStats(data, st().hero).mods;
-      const skill = st().hero.skills.thievery ?? 0;
+      const skill = effLevel(st().food, st().hero.skills.thievery ?? 0);
       const chance = checkChance(50, 3, skill, Math.max(mods.dex, mods.int), 12);
       const roll = Math.round(dice.getUniform() * 100);
       const ok = roll < chance;

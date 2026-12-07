@@ -2,6 +2,7 @@
 // 製造（配方）、修理（身上磨損的）、熔煉（背包裡的金屬裝備）、用掉補給品。
 // craftRows 排出全部的項目；drawCraft 畫出來，回傳點擊範圍 { filters, rows }
 
+import { effLevel, hungerFactor } from '../world/body.js';
 import { checkCraft, planRepair, planSmelt } from '../world/craft.js';
 import { amounts, itemName, madeName, materialName } from '../world/describe-craft.js';
 import { heroStats } from '../world/hero.js';
@@ -46,11 +47,11 @@ function needList(data, state, r) {
 // 回傳 [{ kind, key, group, title, ok, why, info: [{ text, color }] }]；kind 是 game 的方法名
 export function craftRows(data, state, anvil) {
   const out = [];
-  const m = heroStats(data, state.hero).mods;
+  const m = heroStats(data, state.hero, hungerFactor(state.food)).mods;
   const mod = Math.max(m.int, m.dex);
   for (const r of data.recipes) {
     const c = checkCraft(data, state, r.id, anvil);
-    const chance = checkChance(45, 5, state.hero.skills.craft, mod, r.dc);
+    const chance = checkChance(45, 5, effLevel(state.food, state.hero.skills.craft), mod, r.dc);
     const info = [
       { text: '材料', color: COLORS.head },
       ...needList(data, state, r).map((n) => ({
@@ -110,11 +111,12 @@ export function craftRows(data, state, anvil) {
       info,
     });
   });
-  const full = state.hp >= heroStats(data, h).hpMax;
+  const full = state.hp >= heroStats(data, h, hungerFactor(state.food)).hpMax;
   for (const mt of data.materials.filter((x) => x.category === 'supply' && state.bag[x.id] > 0)) {
     const info = [
       { text: `背包裡有 ${state.bag[mt.id]} 份。` },
-      { text: `回 1D12＋醫療${mt.heal ? `＋${mt.heal}` : ''} 點生命，戰鬥外用。` },
+      // 回血量照醫療等級與感知修正算（craft.js 的 planUse），這裡只寫基礎值
+      { text: `基礎回 ${mt.healBase ?? 6} 點生命，醫療越高回越多，戰鬥外用。` },
     ];
     const why = full ? WHY.full : state.combat ? WHY.busy : null;
     out.push({ kind: 'use', key: mt.id, group: 4, title: `用${materialName(mt.id)}`, ok: !why, why, info });

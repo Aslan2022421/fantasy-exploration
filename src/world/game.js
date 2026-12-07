@@ -2,18 +2,18 @@
 // 每隔 CHECKPOINT_EVERY 筆存一次檢查點（狀態＋亂數）；地圖不存，用種子重生。存檔記下世界版本，地形生成一改舊紀錄就對不上；冒險者站在走不過去的格子上也算不相容
 
 import { RNG } from 'rot-js';
-import { z } from 'zod';
-import { createLog, RecordSchema } from '../core/records.js';
+import { createLog } from '../core/records.js';
 import { createStreams, diceSeed, streamSeed } from '../core/rng.js';
 import { DATA } from '../data/load.js';
 import { createAward } from './award.js';
+import { effLevel, hungerFactor } from './body.js';
 import { createChronicle } from './chronicle.js';
 import { consoleChestAt, openChest } from './console-chest.js';
 import { nearAnvil, planBreak, planCraft, planEat, planRepair, planSmelt, planTreat, planUse } from './craft.js';
 import { createDoors } from './doors.js';
 import { createDrops } from './drops.js';
 import { createFight } from './fight.js';
-import { apply, emptyState, StateSchema } from './game-state.js';
+import { apply, emptyState } from './game-state.js';
 import { planGather, sourceAt, touches } from './gather.js';
 import {
   buildSheet,
@@ -29,27 +29,18 @@ import { createNestWatch } from './nest-watch.js';
 import { overlayWorld } from './overlays.js';
 import { paced } from './rules.js';
 import { newsFor } from './rumors.js';
+import { CHECKPOINT_EVERY, SAVE_FORMAT, SaveSchema } from './save.js';
 import { createSettleWatch } from './settle-watch.js';
 import { handTicks } from './skill-effects.js';
 import { createTalkExtra } from './talk-extra.js';
 import { brokenSlots } from './wear.js';
 import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js';
 
-// 存檔格式：3 起每動一次形狀加一版。23 食物與傷勢、24 門鎖與陷阱、25 好感度、26 委託、27 村民小委託；各版差異見 design/FREEBUFF.md
-export const SAVE_FORMAT = 27;
-// 走到離一群生物幾格內算第一次見到：照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
-export const CHECKPOINT_EVERY = 100;
+export { CHECKPOINT_EVERY, SAVE_FORMAT } from './save.js';
+// 存檔的形狀在 save.js（格式版號的沿革也寫在那）；走到離一群生物幾格內算第一次見到：
+// 照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
 export { apply };
 
-export const SaveSchema = z.object({
-  format: z.literal(SAVE_FORMAT),
-  world: z.literal(WORLD_VERSION),
-  seed: z.number(),
-  records: z.array(RecordSchema),
-  checkpoint: z
-    .object({ at: z.number(), state: StateSchema, rng: z.record(z.string(), z.array(z.number())) })
-    .nullable(),
-});
 const GATHER_TICKS = 4; // 採集資料的時間單位是「中等身高走一格」＝4 刻
 const PLAYER = 'player';
 // 世界只由種子決定、建好後不會被改（區的快取除外），同一個種子重用上一次建好的（96×96 區建一次要 2 秒）
@@ -88,7 +79,11 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
   function swapGear(next, what, cause) {
     if (next.refused) return next;
     const { gear, items, wear, itemWear } = next;
-    const duration = paced(handTicks(heroStats(DATA, state.hero).ticks, state.hero.skills.deftness ?? 0), paceDice());
+    const hunger = hungerFactor(state.food);
+    const duration = paced(
+      handTicks(heroStats(DATA, state.hero, hunger).ticks, effLevel(state.food, state.hero.skills.deftness ?? 0)),
+      paceDice(),
+    );
     const rec = record({ verb: 'equip', data: { ...what, gear, items, wear, itemWear, duration }, cause });
     fight.afterMove(rec.id);
     return after(rec);
@@ -100,7 +95,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     state: () => state,
     record,
     dice: (tag) => RNG.clone().setSeed(diceSeed(seed, `${tag}:${log.size}`)),
-    sight: () => heroStats(DATA, state.hero).sight, // 視野半徑照察覺，不是固定 10 格
+    sight: () => heroStats(DATA, state.hero, hungerFactor(state.food)).sight, // 視野半徑照察覺，不是固定 10 格
     startAt: log.get(0).data.at,
   });
   // 打倒動物掉肉與皮（drops.js），骰子用「主種子＋這筆紀錄的編號」開
@@ -145,7 +140,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       return state;
     },
     get hero() {
-      return heroStats(DATA, state.hero);
+      return heroStats(DATA, state.hero, hungerFactor(state.food));
     },
     // 畫面播放用：暫時讓世界照 creatures 顯示生物（只在播放中、不接受輸入時用），null 回到現在的狀態
     showCreatures(creatures) {
@@ -157,8 +152,12 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       const from = state.player;
       const to = tryMove(world, from, dir);
       if (to.x === from.x && to.y === from.y) return null;
-      const stats = heroStats(DATA, state.hero); // 一步只算一次：走一格的刻數與視野半徑
-      const duration = paced(stepCost(world, from, to, stats.moveTicks, state.hero.skills.athletics), paceDice());
+      // 一步只算一次：走一格的刻數與視野半徑（餓的時候技能打折）
+      const stats = heroStats(DATA, state.hero, hungerFactor(state.food));
+      const duration = paced(
+        stepCost(world, from, to, stats.moveTicks, effLevel(state.food, state.hero.skills.athletics)),
+        paceDice(),
+      );
       const rec = record({ verb: 'move', data: { from, to, dir, duration }, cause });
       // 走到離一群生物視野半徑內，第一次見到這個物種就記一筆（起因是這一步，不花時間）
       for (const { herd, near } of world.herdsNear(to.x, to.y, stats.sight)) {

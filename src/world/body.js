@@ -1,5 +1,6 @@
-// 食物與傷勢（design/FREEBUFF.md 定稿第 7、12 題）：飽食度照時間掉，飽食見底會失血；
-// 挨重擊留下傷勢，傷勢壓低生命上限；繃帶、草藥膏包紮（醫療）把傷養好。數字都是暫定。
+// 食物與傷勢（design/FREEBUFF.md 定稿第 7、12 題；第二輪第 3 題改成階段懲罰）：飽食度照時間掉，
+// 掉到哪一段就按哪一段打折——飽與普通不影響，餓時技能效果 ×0.75、極餓 ×0.5（照 DF 的極餓減半，暫定），
+// 不再每小時扣生命。挨重擊留下傷勢，傷勢壓低生命上限；繃帶、草藥膏包紮（醫療）把傷養好。
 // 狀態只在 apply 的時候照紀錄往前走（game-state.js 的 tick），所以讀檔重放結果一樣。
 
 import { DATA } from '../data/load.js';
@@ -11,7 +12,21 @@ export const FOOD_START = FOOD_MAX; // 開局是吃飽的
 export const FOOD_PER_HOUR = 2; // 每小時掉幾點飽食（暫定）
 export const FOOD_PER_LEVEL = 0.05; // 生存每級少掉這些
 export const FOOD_MIN_RATE = 1; // 再怎麼會打獵，每小時至少掉這些
-export const STARVE_HP_HOUR = 1; // 飽食 0 時每小時掉幾點生命（暫定，不會餓死）
+// 飢餓四段（暫定）：飽 70 以上、普通 40～69、餓 15～39、極餓 15 以下；factor 是技能效果打幾折
+export const HUNGER = {
+  full: 70,
+  ok: 40,
+  hungry: 15,
+  factor: { full: 1, ok: 1, hungry: 0.75, starving: 0.5 },
+  names: { full: '飽', ok: '普通', hungry: '餓', starving: '極餓' },
+};
+// 沒給飽食度（舊紀錄、還沒開局的呼叫）就當成吃飽的，不要誤判成極餓
+export const foodStage = (food = 100) =>
+  food >= HUNGER.full ? 'full' : food >= HUNGER.ok ? 'ok' : food >= HUNGER.hungry ? 'hungry' : 'starving';
+export const hungerFactor = (food = 100) => HUNGER.factor[foodStage(food)];
+export const hungerName = (food = 100) => HUNGER.names[foodStage(food)];
+// 技能效果打幾折：等級乘上飢餓的係數（四捨五入）；屬性、裝備的修正不打折
+export const effLevel = (food = 100, level = 0) => Math.round(Math.max(0, level) * hungerFactor(food));
 export const WOUND_SHARE = 0.04; // 每一級傷勢壓低生命上限的幾成
 export const WOUND_CAP = 0.4; // 傷勢最多壓低四成
 export const WOUND_MAX = 4; // 最多同時幾處
@@ -48,23 +63,17 @@ export function woundFrom(damage, hpMax, wounds, rng) {
   return sev ? { sev, part: PARTS[rng.getUniformInt(0, PARTS.length - 1)] } : null;
 }
 
-// 時間往前走：飽食照生存掉，飽食 0 時累積餓的刻數、每小時掉 1 點生命；生命不超過傷勢壓低的上限
+// 時間往前走：飽食照生存掉（極餓不再扣生命，傷害從技能效果來）；生命不超過傷勢壓低的上限
 export function tick(state, before) {
   if (typeof state.food !== 'number' || !state.hero) return state;
   const ticks = state.time - (before?.time ?? state.time);
-  let { food, starve, hp } = { food: state.food, starve: state.starve ?? 0, hp: state.hp };
+  let { food, hp } = state;
   if (ticks > 0) {
     const level = state.hero.skills?.survival ?? 0;
     food = Math.max(0, Math.round((food - (ticks / TICKS_PER_HOUR) * foodRate(level)) * 100) / 100);
-    starve = food > 0 ? 0 : starve + ticks;
-    const hours = Math.floor(starve / TICKS_PER_HOUR);
-    if (hours > 0) {
-      hp = Math.max(1, hp - hours * STARVE_HP_HOUR);
-      starve -= hours * TICKS_PER_HOUR;
-    }
   }
   const cap = hpCap(heroStats(DATA, state.hero).hpMax, state.wounds);
   if (hp > cap) hp = cap;
-  if (food === state.food && starve === (state.starve ?? 0) && hp === state.hp) return state;
-  return { ...state, food, starve, hp };
+  if (food === state.food && hp === state.hp) return state;
+  return { ...state, food, hp };
 }

@@ -2,6 +2,7 @@
 // 撬不開會觸發門上的機關受傷，機關只射一次。開過的門記在狀態的 doors，走路與尋路都照它擋不擋。
 // 目前只有墓地墓室那種石門（據點圖樣裡的 stone-door）上鎖，聚落裡的石門照舊走得過去。數字都是暫定。
 
+import { effLevel } from './body.js';
 import { heroStats } from './hero.js';
 import { checkChance, TICKS_PER_HOUR } from './rules.js';
 
@@ -33,7 +34,7 @@ export function planUnlock(world, data, state, x, y, rng) {
   if (Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) > 1) return { refused: 'range' };
   if (doorOpen(state, door.key)) return { refused: 'open' };
   const before = state.doors?.[door.key] ?? {};
-  const skill = state.hero.skills.thievery ?? 0;
+  const skill = effLevel(state.food, state.hero.skills.thievery ?? 0);
   const mods = heroStats(data, state.hero).mods;
   const chance = checkChance(50, 3, skill, Math.max(mods.dex, mods.int), DOOR.dc);
   const roll = Math.round(rng.getUniform() * 100);

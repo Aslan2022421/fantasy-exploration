@@ -10,6 +10,21 @@ test('每種紀錄都寫得出一行', () => {
   expect(describeRecord({ verb: 'plan', target: { x: 3, y: 4 }, data: { steps: 7 } })).toBe('決定走到 (3, 4)，共 7 步');
 });
 
+test('委託的紀錄寫中文，不把動詞名（questtake、questclaim）印出來', () => {
+  const take = (quest) => describeRecord({ verb: 'questtake', data: { quest } });
+  expect(take({ kind: 'errand', what: '一籃菜', targetName: '艾文', settleName: '野莓村' })).toBe(
+    '接下了野莓村的委託：把一籃菜帶給艾文。',
+  );
+  expect(take({ kind: 'deliver', targetName: '麥穗村', settleName: '雙橋鎮' })).toBe(
+    '接下了雙橋鎮的委託：送口信到麥穗村。',
+  );
+  expect(take({ kind: 'clear', targetName: '廢棄的堡壘', settleName: '野莓村' })).toBe(
+    '接下了野莓村的委託：清掉廢棄的堡壘的怪物。',
+  );
+  expect(describeRecord({ verb: 'questclaim', data: { reward: 6 } })).toBe('交了委託，拿到 6 枚錢。');
+  expect(describeRecord({ verb: 'questfail', data: {} })).toBe('委託過了期限，作廢了。');
+});
+
 test('連續同方向、同起因的移動併成一行', () => {
   const lines = logLines([move(1, 'e', 0), move(2, 'e', 0), move(3, 'e', 0), move(4, 's', 0), move(5, 'e', 0)]);
   expect(lines.map((l) => l.text)).toEqual(['往東走 3 步', '往南走', '往東走']);

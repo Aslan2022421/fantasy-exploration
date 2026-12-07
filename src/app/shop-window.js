@@ -1,5 +1,6 @@
 // 雜貨鋪視窗（T）：要貼著店主或在店裡、而且店開著才能交易；買賣都走 actions().extra('trade', ...)（花一個動作，紀錄套用）。
 // 第二批：H 談價（交涉）、P 表演（一天一次換錢與好感度），價格照好感度與談成的折扣算。
+// 第二輪 B1：談價成敗都不再動好感度，所以談價的提示只寫折扣，不寫對方高不高興。
 // 左邊是錢與清單（買／賣），上下選、Tab 切換買賣、Enter 或點兩下成交、Esc／T 關閉
 
 import { drawShop } from '../view/shop.js';
@@ -38,7 +39,7 @@ export function shopWindow({ panels, game, data, actions }) {
         if (!r) return true;
         if (r.refused) ui.message = REFUSE[r.refused] ?? REFUSE.none;
         else if (code === 'KeyH')
-          ui.message = r.data.ok ? `談成，買價便宜 ${Math.round(r.data.off * 100)}%。` : '沒談成，對方不太高興。';
+          ui.message = r.data.ok ? `談成，買價便宜 ${Math.round(r.data.off * 100)}%。` : '沒談成，改天再試。';
         else ui.message = `表演賺了 ${r.data.income} 枚錢。`;
         return true;
       }

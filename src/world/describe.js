@@ -74,6 +74,23 @@ export function describeRecord(rec) {
         ? `在${d.settleName}跟商人談價（${roll}）：買價便宜 ${Math.round(d.off * 100)}%。`
         : `在${d.settleName}跟商人談價沒談成（${roll}），改天再試。`;
     }
+    // 委託（quest.js）：接下、送到、交掉、過期各寫一句（原本這幾筆會顯示英文動詞名）
+    case 'questtake': {
+      const q = d.quest ?? {};
+      const what =
+        q.kind === 'errand'
+          ? `把${q.what}帶給${q.targetName}`
+          : q.kind === 'deliver'
+            ? `送口信到${q.targetName}`
+            : `清掉${q.targetName}的怪物`;
+      return `接下了${q.settleName}的委託：${what}。`;
+    }
+    case 'questdone':
+      return '口信送到了。';
+    case 'questclaim':
+      return `交了委託，拿到 ${d.reward} 枚錢。`;
+    case 'questfail':
+      return '委託過了期限，作廢了。';
     // 好感度（regard.js）：清掉附近的據點、打倒會攻擊人的生物
     case 'regard': {
       const why = d.why === 'nest' ? '清掉了附近的據點' : '打倒會攻擊人的生物';

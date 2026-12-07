@@ -11,6 +11,7 @@ const UNITS = {
   animal: '份',
   meat: '份',
   pelt: '張',
+  leather: '張',
   metal: '個',
   supply: '份',
 };
@@ -27,7 +28,9 @@ export function amounts(map) {
     .map(([id, n]) => `${n} ${UNITS[DATA.materials[DATA.materialIndex.get(id)]?.category] ?? '個'}${materialName(id)}`)
     .join('、');
 }
-export const madeName = (m) => (m.item ? itemName(m.item) : `${m.n} ${UNITS.metal}${materialName(m.material)}`);
+// 材料的單位照它自己的分類（金屬錠是「個」、皮革是「張」）
+const unitOf = (id) => UNITS[DATA.materials[DATA.materialIndex.get(id)]?.category] ?? '個';
+export const madeName = (m) => (m.item ? itemName(m.item) : `${m.n} ${unitOf(m.material)}${materialName(m.material)}`);
 const recipeName = (id) => {
   const r = DATA.recipes[DATA.recipeIndex.get(id)];
   return r ? (r.makes.item ? itemName(r.makes.item) : materialName(r.makes.material)) : id;

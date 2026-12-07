@@ -19,6 +19,7 @@ const MATERIAL_GROUPS = [
   ['plant', '植物', '株'],
   ['meat', '肉', '份'],
   ['pelt', '獸皮', '張'],
+  ['leather', '皮革', '張'],
   ['metal', '金屬錠', '個'],
   ['supply', '補給品', '份'],
 ];

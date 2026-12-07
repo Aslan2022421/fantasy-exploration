@@ -147,10 +147,17 @@
     "ticks": 120
   },
   {
-    "id": "leather",
-    "makes": { "item": "leather" },
+    "id": "cure-leather",
+    "makes": { "material": "cured-leather", "n": 3 },
     "needs": [{ "category": "pelt", "n": 3 }],
     "dc": 8,
-    "ticks": 240
+    "ticks": 360
+  },
+  {
+    "id": "leather-armor",
+    "makes": { "item": "leather" },
+    "needs": [{ "material": "cured-leather", "n": 3 }],
+    "dc": 8,
+    "ticks": 480
   }
 ]

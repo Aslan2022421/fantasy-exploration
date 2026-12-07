@@ -68,6 +68,22 @@ test('守恆：採到的鐵礦做成長劍還算著上限，長劍壞掉才讓�
   expect(heroStats(DATA, s.hero).weapon.name).toBe('徒手');
 });
 
+test('只有皮能混著湊：3 張皮可以 2 張鹿皮＋1 張狼皮；木頭要同一種', () => {
+  const ok = (s, id) => {
+    for (let k = 0; k < 40; k++) {
+      const p = planCraft(DATA, s, id, false, rng(k));
+      if (p.ok) return p;
+    }
+    throw new Error(`${id} 一直沒做成`);
+  };
+  const s = base({ 'pelt-deer': 2, 'pelt-wolf': 1 });
+  expect(ok(s, 'cure-leather').spent).toEqual({ 'pelt-deer': 2, 'pelt-wolf': 1 });
+  const mixed = base({ 'oak-wood': 1, 'pine-wood': 1 });
+  expect(planCraft(DATA, mixed, 'staff', false, rng(1)).refused).toBe('materials');
+  const one = base({ 'oak-wood': 2 });
+  expect(ok(one, 'staff').spent).toEqual({ 'oak-wood': 2 });
+});
+
 test('耐久：剩一半破甲 −1、四分之一 −2；換裝時耐久跟著那一件走', () => {
   const h0 = heroStats(DATA, hero).pv;
   const worn = (n) => heroStats(DATA, { ...hero, wear: { weapon: n } }).pv;

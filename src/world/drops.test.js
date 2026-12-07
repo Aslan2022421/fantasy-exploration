@@ -82,16 +82,22 @@ describe('掉下來的東西進背包', () => {
     expect(DATA.materials.filter((m) => m.category === 'meat')).toHaveLength(27);
   });
 
-  test('皮甲做得出來：3 張皮換一件，任何動物的皮都算', () => {
-    const recipe = DATA.recipes[DATA.recipeIndex.get('leather')];
-    expect(recipe.makes.item).toBe('leather');
-    expect(recipe.needs[0].category).toBe('pelt');
+  test('皮甲做得出來：皮先鞣成皮革，3 張皮革做一件；任何動物的皮都能混著鞣', () => {
+    const cure = DATA.recipes[DATA.recipeIndex.get('cure-leather')];
+    expect(cure.makes.material).toBe('cured-leather');
+    const armor = DATA.recipes[DATA.recipeIndex.get('leather-armor')];
+    expect(armor.makes.item).toBe('leather');
+    expect(armor.needs[0].material).toBe('cured-leather');
     const s = { ...at(), bag: { 'pelt-deer': 2, 'pelt-wolf': 1 }, stock: {} };
-    const plan = planCraft(DATA, s, 'leather', false, uniform(0.1));
+    const tan = planCraft(DATA, s, 'cure-leather', false, uniform(0.1));
+    expect(tan.ok).toBe(true);
+    expect(tan.spent).toEqual({ 'pelt-deer': 2, 'pelt-wolf': 1 });
+    const tanned = apply(s, { id: 1, time: 0, actor: 'player', verb: 'craft', target: null, data: tan });
+    expect(tanned.bag['cured-leather']).toBe(3);
+    const plan = planCraft(DATA, tanned, 'leather-armor', false, uniform(0.1));
     expect(plan.ok).toBe(true);
-    expect(plan.spent).toEqual({ 'pelt-deer': 2, 'pelt-wolf': 1 });
-    expect(apply(s, { id: 1, time: 0, actor: 'player', verb: 'craft', target: null, data: plan }).hero.items).toContain(
-      'leather',
-    );
+    expect(plan.spent).toEqual({ 'cured-leather': 3 });
+    const made = apply(tanned, { id: 2, time: 0, actor: 'player', verb: 'craft', target: null, data: plan });
+    expect(made.hero.items).toContain('leather');
   });
 });

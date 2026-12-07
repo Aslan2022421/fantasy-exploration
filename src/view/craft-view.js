@@ -24,7 +24,10 @@ const CATEGORY = { wood: '木頭', plant: '植物', mineral: '礦石', metal: '�
 const minutes = (ticks) => `約 ${Math.max(1, Math.round(ticks / 240))} 分鐘`;
 
 function groupOf(data, r) {
-  if (r.makes.material) return data.materials[data.materialIndex.get(r.makes.material)].category === 'metal' ? 1 : 4;
+  if (r.makes.material) {
+    const category = data.materials[data.materialIndex.get(r.makes.material)].category;
+    return category === 'metal' ? 1 : category === 'leather' ? 3 : 4; // 皮革歸到護甲那一類
+  }
   return data.weaponIndex.has(r.makes.item) ? 2 : 3;
 }
 

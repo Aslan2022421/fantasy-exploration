@@ -100,6 +100,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
   });
   // 打倒動物掉肉與皮（drops.js），骰子用「主種子＋這筆紀錄的編號」開
   const drops = createDrops({
+    world,
     data: DATA,
     state: () => state,
     record,

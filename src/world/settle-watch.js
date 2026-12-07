@@ -85,8 +85,8 @@ export function createSettleWatch(env) {
         cause,
       });
     },
-    // 談價（交涉）：一天可以談好幾次，但同一天每多一次難度 +2；談成買價便宜 10%（14 級起 25%），
-    // 好感度成功 +1、失敗 −1。折扣記在 state.haggle，跟好感度的折扣取高的那一項
+    // 談價（交涉）：一天可以談好幾次，但同一天每多一次難度 +2；談成買價便宜 10%（14 級起 25%）。
+    // 第二輪 B1 起談價不再動好感度（好感度只從清據點、打倒會攻擊人的生物與完成委託來）
     haggle(cause) {
       const settle = settleHere();
       if (!settle) return null;
@@ -99,7 +99,7 @@ export function createSettleWatch(env) {
       const ok = roll <= chance;
       const n = hagglesToday(state, settle.id, day) + 1;
       const off = ok ? haggleOff(state) : (state.haggle?.[settle.id]?.off ?? 0);
-      const regard = { ...state.regard, [settle.id]: clampRegard(regardOf(state, settle.id) + (ok ? 1 : -1)) };
+      const regard = state.regard; // 照舊寫進紀錄，但談價不再改它
       return env.record({
         verb: 'haggle',
         target: { ...settle.plaza },

@@ -10,6 +10,7 @@ import { applyGather } from './gather.js';
 import { applyXp, emptyGrowth } from './growth.js';
 import { applyNest } from './nest-apply.js';
 import { applyQuest } from './quest.js';
+import { applyRegard } from './regard.js';
 import { addWear } from './wear.js';
 
 const Counts = z.record(z.string(), z.number());
@@ -161,6 +162,7 @@ function step(state, rec) {
     default: {
       const next =
         applyConsole(state, rec) ??
+        applyRegard(state, rec) ??
         applyCraft(state, rec) ??
         applyQuest(state, rec) ??
         applyLoot(state, rec) ??

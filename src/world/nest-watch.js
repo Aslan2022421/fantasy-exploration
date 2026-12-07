@@ -14,6 +14,7 @@ import { PART_TRUNK } from './footprint.js';
 import { visibleFrom } from './fov.js';
 import { heroStats } from './hero.js';
 import { NEST, nestArea, tagOf } from './nests.js';
+import { regardAt } from './regard.js';
 import { checkChance } from './rules.js';
 import { gapBetweenRects, POP_TAGS, popTagIndex, SETTLE } from './settlements.js';
 
@@ -35,6 +36,8 @@ export function createNestWatch(env) {
     // 一隻都沒出來過（人口 0、還沒生）不算清光
     if (!Object.keys(st().creatures).some((id) => id.startsWith(`${herd.id}#`))) return;
     env.record({ verb: 'nestclear', target: center(n), data: { nest: n.id, kind: defOf(n).id, area: area(n) }, cause });
+    // 清掉據點讓附近聚落的好感度變好（第二輪 B1：好感度從紀錄來）
+    for (const r of regardAt(world, st(), center(n), 'nest')) env.record({ ...r, cause });
   }
 
   function respawn(n, s, cause) {

@@ -67,12 +67,17 @@ export function describeRecord(rec) {
       return d.kind === 'buy'
         ? `在${d.settleName}的雜貨鋪買了${itemName(d.item)}，花了 ${d.price} 枚錢（剩 ${d.money}）。`
         : `在${d.settleName}的雜貨鋪賣掉 ${d.qty} 個${itemName(d.item)}，拿到 ${d.price * d.qty} 枚錢（現在 ${d.money}）。`;
-    // 談價（regard.js）：成功率、擲多少、折扣與好感度都寫出來
+    // 談價（regard.js）：成功率、擲多少、折扣（第二輪 B1 起不動好感度）
     case 'haggle': {
       const roll = `成功率 ${d.chance}%，擲 ${d.roll}`;
       return d.ok
-        ? `在${d.settleName}跟商人談價（${roll}）：買價便宜 ${Math.round(d.off * 100)}%，好感度 ${d.regardNow}。`
-        : `在${d.settleName}跟商人談價沒談成（${roll}），對方不太高興，好感度 ${d.regardNow}。`;
+        ? `在${d.settleName}跟商人談價（${roll}）：買價便宜 ${Math.round(d.off * 100)}%。`
+        : `在${d.settleName}跟商人談價沒談成（${roll}），改天再試。`;
+    }
+    // 好感度（regard.js）：清掉附近的據點、打倒會攻擊人的生物
+    case 'regard': {
+      const why = d.why === 'nest' ? '清掉了附近的據點' : '打倒會攻擊人的生物';
+      return `${why}，${d.settleName}的好感度 +${d.add}（${d.total}）。`;
     }
     // 表演（regard.js）：賺多少錢、好感度加多少
     case 'perform': {

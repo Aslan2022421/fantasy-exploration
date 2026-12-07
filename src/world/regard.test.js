@@ -3,7 +3,17 @@ import { DATA } from '../data/load.js';
 import { newGame } from './game.js';
 import { apply, emptyState } from './game-state.js';
 import { presetHero } from './hero.js';
-import { buyPrice, haggleChance, haggleDc, performIncome, performRegard, priceOff, sellPrice } from './regard.js';
+import {
+  applyRegard,
+  buyPrice,
+  haggleChance,
+  haggleDc,
+  performIncome,
+  performRegard,
+  priceOff,
+  regardAt,
+  sellPrice,
+} from './regard.js';
 import { shopkeeperOf } from './shopkeeper.js';
 
 const hero = (over = {}) => ({
@@ -65,6 +75,22 @@ describe('談價與表演', () => {
   });
 });
 
+describe('好感度從紀錄來（第二輪 B1）', () => {
+  const world = { settlesNear: () => [{ id: 'v', name: '野莓村', plaza: { x: 2, y: 3 } }] };
+
+  it('清據點 +2、打倒會攻擊人的生物 +1，只算 48 格內的聚落，最多 10', () => {
+    const state = { regard: { v: 3 } };
+    const nest = regardAt(world, state, { x: 0, y: 0 }, 'nest')[0];
+    expect(nest.verb).toBe('regard');
+    expect(nest.data).toEqual({ settle: 'v', settleName: '野莓村', why: 'nest', add: 2, total: 5 });
+    expect(applyRegard(state, { ...nest, id: 1 }).regard.v).toBe(5);
+    const kill = regardAt(world, { regard: { v: 10 } }, { x: 0, y: 0 }, 'kill')[0];
+    expect(kill.data.total).toBe(10);
+    const fresh = regardAt(world, { regard: {} }, { x: 0, y: 0 }, 'kill')[0];
+    expect(applyRegard({ regard: {} }, { ...fresh, id: 2 }).regard.v).toBe(1);
+  });
+});
+
 describe('好感度與表演的紀錄', () => {
   it('談價記下折扣與好感度', () => {
     const state = { ...emptyState(), hero: presetHero(DATA, {}) };
@@ -85,8 +111,11 @@ describe('好感度與表演的紀錄', () => {
     // 談價要找店主：站到櫃檯旁邊（不然會被 shopkeeper.js 擋下）
     const keeper = shopkeeperOf(game.world.seed, DATA, game.world.startVillage);
     game.state.player = { ...game.state.player, x: keeper.member.x + 1, y: keeper.member.y };
+    const regardBefore = structuredClone(game.state.regard);
     expect(game.haggle().verb).toBe('haggle');
     expect(game.state.haggle[id].n).toBe(1);
+    // 第二輪 B1：談價成敗都不再動好感度
+    expect(game.state.regard).toEqual(regardBefore);
     const rec = game.perform();
     expect(rec.verb).toBe('perform');
     expect(game.state.money).toBe(money + rec.data.income);

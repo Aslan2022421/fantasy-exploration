@@ -4,6 +4,7 @@
 // 骰子由呼叫的人給，結果整筆寫進 loot 紀錄，重放時只照紀錄套
 
 import { effLevel } from './body.js';
+import { regardAt } from './regard.js';
 import { attrMod } from './rules.js';
 
 export const DROP_RATE = {
@@ -36,14 +37,20 @@ export function planDrops(data, state, species, rng) {
   return out;
 }
 
-// 遊戲每記完一筆就問一次（game.js）：打倒動物就寫一筆 loot。骰子由呼叫的人給（主種子＋紀錄編號）
-// env：{ data, state(), record(entry), dice() }
+// 遊戲每記完一筆就問一次（game.js）：打倒動物就寫一筆 loot；打倒會攻擊人的生物讓附近聚落好感度 +1
+// （第二輪 B1：好感度只從紀錄來）。骰子由呼叫的人給（主種子＋紀錄編號）
+// env：{ world, data, state(), record(entry), dice() }
 export function createDrops(env) {
   return {
     afterAttack(rec) {
       if (rec.verb !== 'attack' || rec.data?.hp > 0 || rec.actor !== 'player') return;
       const plan = planDrops(env.data, env.state(), rec.data.species, env.dice());
       if (plan) env.record({ verb: 'loot', target: rec.target, data: plan, cause: rec.id });
+      const sp = env.data.species[env.data.speciesIndex.get(rec.data.species)];
+      if (sp && sp.diet !== 'herbivore') {
+        const at = rec.data.cells?.[0] ?? env.state().player;
+        for (const r of regardAt(env.world, env.state(), at, 'kill')) env.record({ ...r, cause: rec.id });
+      }
     },
   };
 }

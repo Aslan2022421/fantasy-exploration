@@ -5,6 +5,7 @@ import { describeCraft } from './describe-craft.js';
 import { describeFight } from './describe-fight.js';
 import { describeNest } from './describe-nest.js';
 import { trainCost, xpText } from './growth.js';
+import { questWhat } from './quest.js';
 
 const UNITS = { mineral: '塊', wood: '段', plant: '株', animal: '份' };
 
@@ -77,13 +78,7 @@ export function describeRecord(rec) {
     // 委託（quest.js）：接下、送到、交掉、過期各寫一句（原本這幾筆會顯示英文動詞名）
     case 'questtake': {
       const q = d.quest ?? {};
-      const what =
-        q.kind === 'errand'
-          ? `把${q.what}帶給${q.targetName}`
-          : q.kind === 'deliver'
-            ? `送口信到${q.targetName}`
-            : `清掉${q.targetName}的怪物`;
-      return `接下了${q.settleName}的委託：${what}。`;
+      return `接下了${q.settleName}的委託：${questWhat(q)}。`;
     }
     case 'questdone':
       return '口信送到了。';
@@ -93,7 +88,7 @@ export function describeRecord(rec) {
       return '委託過了期限，作廢了。';
     // 好感度（regard.js）：清掉附近的據點、打倒會攻擊人的生物
     case 'regard': {
-      const why = d.why === 'nest' ? '清掉了附近的據點' : '打倒會攻擊人的生物';
+      const why = { nest: '清掉了附近的據點', kill: '打倒會攻擊人的生物' }[d.why] ?? d.why;
       return `${why}，${d.settleName}的好感度 +${d.add}（${d.total}）。`;
     }
     // 表演（regard.js）：賺多少錢、好感度加多少

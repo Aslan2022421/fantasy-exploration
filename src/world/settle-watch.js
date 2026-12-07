@@ -99,7 +99,6 @@ export function createSettleWatch(env) {
       const ok = roll <= chance;
       const n = hagglesToday(state, settle.id, day) + 1;
       const off = ok ? haggleOff(state) : (state.haggle?.[settle.id]?.off ?? 0);
-      const regard = state.regard; // 照舊寫進紀錄，但談價不再改它
       return env.record({
         verb: 'haggle',
         target: { ...settle.plaza },
@@ -112,8 +111,6 @@ export function createSettleWatch(env) {
           off,
           n,
           day,
-          regard,
-          regardNow: regard[settle.id],
         },
         cause,
       });

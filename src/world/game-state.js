@@ -31,7 +31,6 @@ export const StateSchema = z.object({
   hero: z.object({}).passthrough().nullable(), // 冒險者的 sheet（hero.js）
   hp: z.number(),
   food: z.number(), // 飽食度 0～100（body.js）
-  starve: z.number(), // 飽食 0 時累積的刻數，滿一小時掉 1 點生命
   wounds: z.array(z.object({ sev: z.number(), part: z.string() })), // 傷勢：壓低生命上限，包紮會好
   creatures: z.record(z.string(), z.object({}).passthrough()), // 動過的生物（creatures.js）
   combat: z.object({}).passthrough().nullable(), // 戰鬥中（fight.js）
@@ -64,7 +63,6 @@ export const emptyState = () => ({
   hero: null,
   hp: 0,
   food: 0,
-  starve: 0,
   wounds: [],
   creatures: {},
   combat: null,
@@ -118,14 +116,10 @@ function step(state, rec) {
       if (d.items) next.hero = { ...state.hero, items: d.items, itemWear: d.itemWear };
       return next;
     }
-    // 談價（regard.js）：好感度與今天談成的折扣；表演：拿錢、好感度、花半小時
+    // 談價（regard.js）：今天談成的次數與折扣（第二輪 B1 起不動好感度）；表演：拿錢、好感度、花半小時
     case 'haggle': {
       const d = rec.data;
-      return {
-        ...state,
-        regard: d.regard,
-        haggle: { ...state.haggle, [d.settle]: { day: d.day, n: d.n, off: d.off } },
-      };
+      return { ...state, haggle: { ...state.haggle, [d.settle]: { day: d.day, n: d.n, off: d.off } } };
     }
     case 'perform': {
       const d = rec.data;

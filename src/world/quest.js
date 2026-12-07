@@ -17,6 +17,13 @@ export const QUEST = {
   clearShare: 0.6, // 附近有據點也有聚落時，六成給清據點
 };
 
+// 一筆委託在做什麼（視窗與訊息欄共用）
+export function questWhat(q) {
+  if (q.kind === 'deliver') return `把口信送到${q.targetName}`;
+  if (q.kind === 'errand') return `把${q.what}帶給${q.targetName}`;
+  return `清掉${q.targetName}的怪物`;
+}
+
 const center = (n) => ({ x: n.x0 + n.w / 2, y: n.y0 + n.h / 2 });
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const byDistance = (c) => (a, b) => far(center(a), c) - far(center(b), c);

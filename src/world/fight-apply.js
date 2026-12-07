@@ -104,7 +104,7 @@ export function applyFight(state, rec) {
       return { ...state, combat: null };
     // 倒下：被帶回起點、傷勢包好了，也吃了點東西
     case 'down':
-      return { ...state, combat: null, player: { ...d.at }, hp: d.hp, wounds: [], starve: 0, food: 50 };
+      return { ...state, combat: null, player: { ...d.at }, hp: d.hp, wounds: [], food: 50 };
     // 查看生物（observe.js）：看懂的記進 know，之後看同一個物種不用再花時間
     case 'observe': {
       const old = state.know?.[d.species] ?? {};

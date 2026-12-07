@@ -92,16 +92,16 @@ describe('好感度從紀錄來（第二輪 B1）', () => {
 });
 
 describe('好感度與表演的紀錄', () => {
-  it('談價記下折扣與好感度', () => {
-    const state = { ...emptyState(), hero: presetHero(DATA, {}) };
+  it('談價只記下折扣與次數，不動好感度', () => {
+    const state = { ...emptyState(), hero: presetHero(DATA, {}), regard: { v: 3 } };
     const next = apply(state, {
       id: 1,
       time: 0,
       verb: 'haggle',
-      data: { settle: 'v', day: 0, n: 1, off: 0.1, regard: { v: 1 } },
+      data: { settle: 'v', day: 0, n: 1, off: 0.1 },
     });
     expect(next.haggle.v).toEqual({ day: 0, n: 1, off: 0.1 });
-    expect(next.regard.v).toBe(1);
+    expect(next.regard.v).toBe(3);
   });
 
   it('在起點村莊談價與表演：遊戲接線、一天一次', () => {

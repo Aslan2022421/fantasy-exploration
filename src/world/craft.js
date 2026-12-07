@@ -31,12 +31,14 @@ const isRaw = (data, id) => !!data.materials[data.materialIndex.get(id)]?.cap;
 // 一類材料裡照數量湊：**只有皮可以混著湊**（使用者定：3 張皮可以 2 張鹿皮＋1 張狼皮），
 // 木頭、礦石等照舊要同一種（取 pickFrom 最多的那一種）。一樣多照 id 排；
 // 湊不到需要的量就照拿得到的，交給 has() 判斷材料夠不夠
+const byStock = (pickFrom) => (a, b) => (pickFrom[b] ?? 0) - (pickFrom[a] ?? 0) || a.localeCompare(b);
 function pickSpread(data, category, pickFrom, need) {
   const ids = data.materials
     .filter((m) => m.category === category)
     .map((m) => m.id)
-    .sort((a, b) => (pickFrom[b] ?? 0) - (pickFrom[a] ?? 0) || a.localeCompare(b));
-  if (category !== 'pelt') return ids.length ? { [ids[0]]: need } : {};
+    .sort(byStock(pickFrom));
+  if (!ids.length) return {};
+  if (category !== 'pelt') return { [ids[0]]: need };
   const out = {};
   let left = need;
   for (const id of ids) {

@@ -16,7 +16,7 @@ test('委託的紀錄寫中文，不把動詞名（questtake、questclaim）印�
     '接下了野莓村的委託：把一籃菜帶給艾文。',
   );
   expect(take({ kind: 'deliver', targetName: '麥穗村', settleName: '雙橋鎮' })).toBe(
-    '接下了雙橋鎮的委託：送口信到麥穗村。',
+    '接下了雙橋鎮的委託：把口信送到麥穗村。',
   );
   expect(take({ kind: 'clear', targetName: '廢棄的堡壘', settleName: '野莓村' })).toBe(
     '接下了野莓村的委託：清掉廢棄的堡壘的怪物。',

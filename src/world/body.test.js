@@ -29,7 +29,6 @@ const base = (patch = {}) => ({
   combat: null,
   time: 0,
   food: 100,
-  starve: 0,
   wounds: [],
   ...patch,
 });

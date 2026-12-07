@@ -57,14 +57,13 @@ export function applyCraft(state, rec) {
         hp: d.hp,
         time: done,
       };
-    // 吃東西（body.js）：吃飽了就把餓的刻數歸零
+    // 吃東西（body.js）：飽食度照紀錄裡的數字
     case 'eat':
       return {
         ...state,
         bag: take(state.bag, { [d.material]: 1 }),
         stock: take(state.stock, d.released, true),
         food: d.food,
-        starve: 0,
         time: done,
       };
     // 包紮（醫療）：紀錄裡寫好包完的傷勢、回多少生命

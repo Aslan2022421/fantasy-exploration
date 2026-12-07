@@ -2,7 +2,7 @@
 // 在任何地方按 J 都看得到手上的委託；接與領都要貼著店主（或在店裡）而且店開著
 
 import { COLORS } from '../view/colors.js';
-import { questMet } from '../world/quest.js';
+import { questMet, questWhat } from '../world/quest.js';
 import { clockOf, dayOf } from '../world/rules.js';
 import { shopAccess } from '../world/shopkeeper.js';
 
@@ -17,13 +17,6 @@ const REFUSE = {
 };
 
 const when = (ticks) => `第 ${dayOf(ticks)} 天 ${clockOf(ticks).slice(0, 5)}`;
-
-// 一筆委託在做什麼
-export function questWhat(q) {
-  if (q.kind === 'deliver') return `把口信送到${q.targetName}`;
-  if (q.kind === 'errand') return `把${q.what}帶給${q.targetName}`;
-  return `清掉${q.targetName}的怪物`;
-}
 
 // 視窗裡要寫的字（抽出來給測試看）：access 是 shopAccess 的結果
 export function questLines(world, access, q, offer) {

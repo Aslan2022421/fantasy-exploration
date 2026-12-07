@@ -34,8 +34,8 @@ import { handTicks } from './skill-effects.js';
 import { brokenSlots } from './wear.js';
 import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js';
 
-// 存檔格式：3 起每動一次形狀加一版。23 食物與傷勢、24 門鎖與陷阱、25 好感度、26 委託；各版差異見 design/FREEBUFF.md
-export const SAVE_FORMAT = 26;
+// 存檔格式：3 起每動一次形狀加一版。23 食物與傷勢、24 門鎖與陷阱、25 好感度、26 委託、27 村民小委託；各版差異見 design/FREEBUFF.md
+export const SAVE_FORMAT = 27;
 // 走到離一群生物幾格內算第一次見到：照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
 export const CHECKPOINT_EVERY = 100;
 export { apply };
@@ -253,8 +253,15 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     use: (material, cause = null) => craftAct('use', planUse(DATA, state, material), cause),
     eat: (material, cause = null) => craftAct('eat', planEat(DATA, state, material), cause),
     treat: (material, cause = null) => craftAct('treat', planTreat(DATA, state, material, craftDice()), cause),
-    // 村民說話的內容（talk.js 的 extra）：這個人現在會講的傳聞、誰讓據點沒有怪物
-    talkExtra: (npc) => ({ news: news(npc.settle, npc.id), clearedBy: (nestId) => chronicle.clearedBy(nestId) }),
+    // 村民說話的內容（talk.js 的 extra）：這個人現在會講的傳聞、誰讓據點沒有怪物、剛收到小委託的謝詞
+    talkExtra: (npc) => {
+      const last = log.all().at(-1);
+      return {
+        news: news(npc.settle, npc.id),
+        clearedBy: (nestId) => chronicle.clearedBy(nestId),
+        thanks: last?.verb === 'questclaim' && last.data.kind === 'errand' && last.data.target === npc.id,
+      };
+    },
     nests,
     doorAt: doors.doorAt,
     unlock: doors.unlock,

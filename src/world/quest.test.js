@@ -16,8 +16,8 @@ function setup() {
 describe('店主的委託與期限', () => {
   it('貼著店主才看得到委託，同一時刻給的同一筆；接下後不能再接', () => {
     const { game, s } = setup();
-    // 站回廣場：太遠，沒有委託可接
-    game.state.player = { ...s.plaza };
+    // 走到聚落外：太遠，沒有委託可接（廣場可能貼著顧攤位的村民，不能拿來測「太遠」）
+    game.state.player = { x: s.x0 - 5, y: s.y0 - 5 };
     expect(game.quest.offer()).toBeNull();
     expect(game.quest.take().refused).toBe('giver');
     // 回到櫃檯旁

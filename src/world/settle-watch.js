@@ -29,7 +29,7 @@ export function createSettleWatch(env) {
     const p = env.state().player;
     return world.cell?.(p.x, p.y)?.settle?.settle ?? null;
   };
-  // 委託（quest.js）：店主給、限期回店領
+  // 委託（quest.js）：店主給、限期回店領；村民在田裡或攤位給小委託
   const quest = createQuest({ world, data, state: env.state, record: env.record });
   // 買賣、談價只能找店主：打烊或離店太遠就拒絕（理由給視窗與訊息欄）
   const shopRefused = () => {
@@ -62,12 +62,14 @@ export function createSettleWatch(env) {
       if (!v || Math.max(Math.abs(v.member.x - p.x), Math.abs(v.member.y - p.y)) > 1) return null;
       // heard：這次聽到的傳聞（事件的紀錄編號），地圖照這個標出聽過的地方
       const heard = (env.news?.(v.settle, id) ?? []).map((n) => n.id);
-      return env.record({
+      const rec = env.record({
         verb: 'talk',
         target: { ...v.member },
         data: { npc: id, name: v.villager.name, settle: v.settle.id, settleName: v.settle.name, heard },
         cause,
       });
+      // 跟村民小委託的收件人說到話：當場結清、對方給謝禮（quest.js）
+      return quest.deliver(id) ?? rec;
     },
     // 買賣：玩家要站在聚落裡才能交易；kind 是 'buy' 或 'sell'，item 是材料 id 或 stockOf 的 entry
     trade(kind, item, cause) {

@@ -6,6 +6,7 @@ import { hash01 } from './noise.js';
 import { clampRegard, regardOf } from './regard.js';
 import { dayOf, TICKS_PER_DAY } from './rules.js';
 import { shopAccess } from './shopkeeper.js';
+import { errandAccess } from './villager-quest.js';
 
 export const QUEST = {
   nestRadius: 160, // 附近這麼多格內的據點可以當目標
@@ -77,10 +78,12 @@ export function offerOf(world, data, s, state) {
   };
 }
 
-// 委託的目標達成了嗎：清據點看有沒有清光的紀錄（clearAt；人口是隱藏人口，清光後不一定變成 0），送口信看 done
+// 委託的目標達成了嗎：清據點看有沒有清光的紀錄（clearAt；人口是隱藏人口，清光後不一定變成 0），送口信看 done；
+// 村民小委託送到就當場結清，不會停在「已完成、待領取」
 export function questMet(world, q) {
   if (!q) return false;
   if (q.kind === 'deliver') return !!q.done;
+  if (q.kind === 'errand') return !!q.done;
   const n = world.nestById(q.target);
   if (!n) return false;
   const st = world.nestState(q.target);
@@ -112,17 +115,25 @@ export function createQuest(env) {
       return active();
     },
     offer() {
+      // 站在田裡或攤位旁時，村民的小委託優先於店主的委託
+      const errand = errandAccess(world, data, env.state());
+      if (errand) return errand.offer;
       const access = shopAccess(world, data, env.state());
       if (!access.canTrade) return null;
       return offerOf(world, data, access.settle, env.state());
     },
-    // 接下店主現在這一筆；已經有一筆、沒有委託、不在店裡都回 { refused }
+    // 接下現在這一筆（村民小委託或店主的）；已經有一筆、沒有委託、不在給委託的人旁邊都回 { refused }
     take() {
       if (active()) return { refused: 'active' };
+      const errand = errandAccess(world, data, env.state());
       const access = shopAccess(world, data, env.state());
-      const q = access.canTrade ? offerOf(world, data, access.settle, env.state()) : null;
-      if (!access.canTrade) return { refused: access.open ? 'giver' : 'closed' };
-      if (!q) return { refused: 'none' };
+      const q = errand ? errand.offer : access.canTrade ? offerOf(world, data, access.settle, env.state()) : null;
+      if (!q) {
+        if (errand) return { refused: 'none' };
+        if (!access.settle) return { refused: 'giver' };
+        if (!access.open) return { refused: 'closed' };
+        return { refused: access.canTrade ? 'none' : 'giver' };
+      }
       const rec = env.record({ verb: 'questtake', data: { quest: q } });
       return { rec, quest: q };
     },
@@ -137,6 +148,7 @@ export function createQuest(env) {
       if (expire()) return { refused: 'expired' };
       const q = active();
       if (!q) return { refused: 'none' };
+      if (q.kind === 'errand') return { refused: 'errand' };
       const access = questAccess(world, data, env.state(), q);
       if (!access) {
         const here = shopAccess(world, data, env.state());
@@ -149,6 +161,25 @@ export function createQuest(env) {
         data: { settle: q.settle, kind: q.kind, target: q.target, reward: q.reward, regard },
       });
       return { rec, quest: q };
+    },
+    // 村民小委託：跟收件人說到話就結清，由對方給謝禮（不另記完成狀態）
+    deliver(id) {
+      if (expire()) return null;
+      const q = active();
+      if (!q || q.kind !== 'errand' || q.done || q.target !== id) return null;
+      const regard = { ...env.state().regard, [q.settle]: clampRegard(regardOf(env.state(), q.settle) + q.regard) };
+      return env.record({
+        verb: 'questclaim',
+        data: {
+          settle: q.settle,
+          kind: q.kind,
+          target: q.target,
+          giver: q.giver,
+          reward: q.reward,
+          regard,
+          count: false, // 村民小委託不算店主那一筆
+        },
+      });
     },
     // 走進送口信的目標聚落：記一筆（不花時間）；清據點不用記，領的時候看人口
     arrive(to) {
@@ -175,7 +206,7 @@ export function applyQuest(state, rec) {
         quest: null,
         money: (state.money ?? 0) + d.reward,
         regard: d.regard,
-        quests: { ...state.quests, [d.settle]: (state.quests?.[d.settle] ?? 0) + 1 },
+        quests: d.count === false ? state.quests : { ...state.quests, [d.settle]: (state.quests?.[d.settle] ?? 0) + 1 },
       };
     }
     case 'questfail':

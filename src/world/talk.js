@@ -12,13 +12,14 @@ const ECON_LINES = [
   '這幾年大家都過得很好。',
 ];
 
-// npc：withVillagers 的村民；extra：{ news: [{ text }] 傳聞, clearedBy(據點 id) 是誰讓那裡沒有怪物 }。
-// 回傳 { title, lines: [字串] }
+// npc：withVillagers 的村民；extra：{ news: [{ text }] 傳聞, clearedBy(據點 id) 是誰讓那裡沒有怪物,
+// thanks: 剛剛送完村民小委託 }。回傳 { title, lines: [字串] }
 export function talkLines(world, data, npc, extra = {}) {
   const s = npc.settle;
   const v = npc.villager;
   const race = data.races[data.raceIndex.get(v.race)]?.name ?? '';
   const lines = [`「我是${v.name}，住在${s.name}。」`];
+  if (extra.thanks) lines.push('「謝謝你跑這一趟，這點謝禮收下。」');
   // 店主：職業與開店
   if (v.role === 'merchant') {
     lines.push(`「我是這裡的${v.roleName}，店裡的貨都是我在張羅。」`);

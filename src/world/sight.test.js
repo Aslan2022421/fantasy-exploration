@@ -59,17 +59,19 @@ describe('看見生物', () => {
     const cr = g.world.creatureAt(herd.near.x, herd.near.y);
     for (const c of cr.cells) expect(g.world.isPassable(c.x, c.y)).toBe(false);
     const sp = DATA.species[cr.species];
-    // 還沒查看過：寫得出名字與隻數，看不出生命與戰鬥數字（學識負責那一項）
+    // 還沒查看過：生命與戰鬥數字一律寫出來（第二輪第 1 題），學識那一層的「會掉什麼」還沒有
     const unseen = describePlace(g.world, cr.member.x, cr.member.y);
-    expect(unseen.startsWith(`${sp.name}（一群 ${cr.herd.members.length} 隻）`)).toBe(true);
-    expect(unseen).not.toContain('命中');
-    // 查看過（學識看懂數字、洞察看出強弱）：寫出生命、戰鬥數字與強弱
+    expect(unseen.startsWith(`${sp.name}（一群 ${cr.herd.members.length} 隻，生命 `)).toBe(true);
+    expect(unseen).toContain('命中');
+    expect(unseen).not.toContain('會掉：');
+    // 查看過（學識看懂、洞察看出強弱）：多一層會掉什麼與弱點
     const known = describePlace(g.world, cr.member.x, cr.member.y, {
       [sp.id]: { lore: true, judge: 'even' },
     });
     expect(known.startsWith(`${sp.name}（一群 ${cr.herd.members.length} 隻，生命 `)).toBe(true);
     expect(known).toContain('看起來跟你差不多');
     expect(known).toContain('命中');
+    expect(known).toContain('會掉：');
     expect(known).toContain(`本能：${sp.instinct}`);
   });
 

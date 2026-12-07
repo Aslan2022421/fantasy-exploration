@@ -1,11 +1,23 @@
 import { expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
-import { describePlace, groundName, regionLabel } from './place.js';
+import { creatureText, describePlace, groundName, regionLabel } from './place.js';
 import { createWorld, startPosition } from './world.js';
 
 const SMALL = { zonesX: 3, zonesY: 3 }; // 3×3 區的小世界（96×96 建一次要 2 秒）
 
 const world = createWorld(20261112, DATA, SMALL);
+
+test('查看生物一律寫生命與戰鬥數字；學識看懂了再寫會掉什麼、弱點', () => {
+  const species = DATA.speciesIndex.get('wolf');
+  const herd = { env: {}, members: [1, 2, 3] };
+  const plain = creatureText({ herd, species }, null);
+  expect(plain).toContain('一群 3 隻，生命 ');
+  expect(plain).toContain('命中 ');
+  expect(plain).not.toContain('會掉：');
+  const lore = creatureText({ herd, species }, { lore: true, judge: null });
+  expect(lore).toContain('會掉：狼肉、狼皮');
+  expect(lore).toContain('弱點：');
+});
 
 test('查看一格寫出地面、地貌、生態、氣候與高度', () => {
   const p = startPosition(world);

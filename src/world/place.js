@@ -27,7 +27,17 @@ const traitText = (t) =>
 
 const JUDGE = { strong: '看起來比你強', even: '看起來跟你差不多', weak: '看起來比你弱' };
 
-// know 是狀態裡這個物種的觀察結果（observe.js）：看得懂數字才寫生命與戰鬥數字，洞察過了多一句強弱
+// 學識看懂之後多一層：會掉什麼、弱點（都從現有的資料與數字推出來，不另外編數字）
+function loreText(sp, stats) {
+  const drops = [`meat-${sp.id}`, `pelt-${sp.id}`]
+    .map((id) => DATA.materials[DATA.materialIndex.get(id)]?.name)
+    .filter(Boolean);
+  const weak = stats.av <= 0 ? '沒有護甲，一下就穿' : stats.ev <= 7 ? `體型大，閃避只有 ${stats.ev}` : null;
+  return `會掉：${drops.length ? drops.join('、') : '沒有能剝下來的肉或皮'}；弱點：${weak ?? '沒有明顯的弱點'}`;
+}
+
+// know 是狀態裡這個物種的觀察結果（observe.js）：生命與戰鬥數字一律顯示（照 Qud，常用資訊不能拿掉），
+// 學識看懂了多一層「會掉什麼、弱點」，洞察過了多一句強弱
 export function creatureText({ herd, species, hp }, know = null) {
   const sp = DATA.species[species];
   const adapt = buildBlock(sp.answers, herd.env)
@@ -35,8 +45,7 @@ export function creatureText({ herd, species, hp }, know = null) {
     .join('、');
   const traits = (sp.traits ?? []).map(traitText).join('、');
   const stats = foeStats(sp, herd.env);
-  const numbers = know?.lore ? `，生命 ${hp ?? stats.hp}/${stats.hp}` : '';
-  const head = `${sp.name}（一群 ${herd.members.length} 隻${numbers}）`;
+  const head = `${sp.name}（一群 ${herd.members.length} 隻，生命 ${hp ?? stats.hp}/${stats.hp}）`;
   const tail = [
     `食性：${DIET_NAMES[sp.diet]}`,
     `本能：${sp.instinct}`,
@@ -45,7 +54,8 @@ export function creatureText({ herd, species, hp }, know = null) {
     ...(traits ? [`特性：${traits}`] : []),
   ].join('；');
   const judge = JUDGE[know?.judge];
-  return `${head}。${judge ? `${judge}。` : ''}${know?.lore ? `${foeText(stats)}。` : ''}${tail}`;
+  const lore = know?.lore ? `${loreText(sp, stats)}。` : '';
+  return `${head}。${judge ? `${judge}。` : ''}${foeText(stats)}。${lore}${tail}`;
 }
 
 // 地面叫什麼：有水寫水文（結冰的淺水寫冰），不然寫材質

@@ -105,3 +105,25 @@ test('播放中 skip()：畫面直接跳到結果，之後不再往下演', () =
   expect(redraw).toHaveBeenCalled();
   vi.useRealTimers();
 });
+
+test('同時走時訊息只往前播：先出手的那筆顯示了，後面的移動畫面不收回', () => {
+  const records = [
+    {
+      id: 11,
+      verb: 'cmove',
+      actor: 'a',
+      data: {
+        path: [
+          { x: 1, y: 0 },
+          { x: 2, y: 0 },
+          { x: 3, y: 0 },
+        ],
+      },
+    },
+    { id: 12, verb: 'cmove', actor: 'b', data: { to: { x: 1, y: 0 } } },
+    { id: 13, verb: 'attack', actor: 'b', target: 'player', data: { hp: 9 } },
+  ];
+  const ups = framesFrom(records, { a: { x: 0, y: 0 }, b: { x: 0, y: 0 } }).map((f) => f.upTo);
+  for (let i = 1; i < ups.length; i++) expect(ups[i]).toBeGreaterThanOrEqual(ups[i - 1]);
+  expect(ups.at(-1)).toBe(14);
+});

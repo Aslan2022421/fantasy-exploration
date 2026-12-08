@@ -40,18 +40,20 @@ export function framesFrom(records, before) {
     pauses.push({ after: walks.get(rec.actor)?.length ?? 0, rec, apply });
   }
 
+  // 訊息只往前播：同時走時紀錄的順序跟畫面的順序不一樣，已經顯示的訊息不再收回
   const frames = [];
+  let upTo = 0;
   const at = (r) => {
     for (const p of pauses) {
       if (p.after !== r) continue;
       p.apply?.();
-      frames.push({ creatures: cur, upTo: p.rec.id + 1, ms: p.rec.verb === 'attack' ? HIT_MS : 0 });
+      upTo = Math.max(upTo, p.rec.id + 1);
+      frames.push({ creatures: cur, upTo, ms: p.rec.verb === 'attack' ? HIT_MS : 0 });
     }
   };
   const rounds = Math.max(0, ...[...walks.values()].map((list) => list.length));
   for (let r = 0; r < rounds; r++) {
     at(r);
-    let upTo = 0;
     for (const [id, list] of walks) {
       const step = list[r];
       if (!step) continue;
@@ -68,12 +70,18 @@ export function framesFrom(records, before) {
 export function createPlayback({ game, redraw, invalidate }) {
   let timer = null;
   let upTo = null;
+  let shown = {}; // 畫面上現在畫的生物（播放中途的位置）
 
+  // 演到一半跳到結果時，中途那幾格與結果那幾格的畫面快取都要丟掉，不然會留殘影
   function finish() {
     clearTimeout(timer);
     timer = null;
     upTo = null;
+    const ids = Object.keys(shown);
+    invalidate(ids);
     game.showCreatures(null);
+    invalidate(ids);
+    shown = {};
     redraw();
   }
 
@@ -91,7 +99,7 @@ export function createPlayback({ game, redraw, invalidate }) {
       if (!records.some((r) => r.verb === 'cmove')) return;
       const frames = framesFrom(records, before);
       let i = 0;
-      let shown = before;
+      shown = before;
       game.showCreatures(before);
       upTo = fromId;
       const next = () => {

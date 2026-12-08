@@ -4,15 +4,15 @@
 // 視線：看得到這場戰鬥的才有反應（生物那邊照冒險者的潛行縮短）。草食只有被打的那隻還手、其他看得到的逃開；
 // 掠食看得到的都上來打，打的生物看不到就往最後看到他的地方走，跟丟就離開戰鬥。
 // 混食的怪物也會打其他種族的生物（brawl.js），同一場戰鬥照同一個時間輪流；每隻記著自己在打誰（combat.target）。
-// 每一步都先算好再寫成紀錄（狀態怎麼改在 fight-apply.js）；查看、威嚇、祈禱在 combat-acts.js；重擊留下的傷勢在 body.js
+// 每一步都先算好再寫成紀錄（狀態怎麼改在 fight-apply.js）；生物走一步、離開、咬在 creature-acts.js；查看、威嚇、祈禱在 combat-acts.js；重擊留下的傷勢在 body.js
 
-import { hungerFactor, woundFrom } from './body.js';
+import { hungerFactor } from './body.js';
 import { createBrawl } from './brawl.js';
 import { chaseSteps, distanceTo, fleeStep, touching } from './chase.js';
 import { createCombatActs } from './combat-acts.js';
+import { createCreatureActs } from './creature-acts.js';
 import { foeStats } from './foes.js';
 import { visibleFrom } from './fov.js';
-import { creatureCells } from './herds.js';
 import { heroStats } from './hero.js';
 import { planRest } from './rest.js';
 import { paced, resolveAttack } from './rules.js';
@@ -58,6 +58,15 @@ export function createFight(env) {
   };
   // 查看生物、威嚇、祈禱（combat-acts.js）：都花一個動作，戰鬥中的生物接著動
   const acts = createCombatActs({ data, world, st, hero, foe, record: env.record, dice: env.dice, advance });
+  // 生物走一步、離開戰鬥、咬冒險者各寫一筆（creature-acts.js）
+  const { step, leave, creatureAttack } = createCreatureActs({
+    data,
+    st,
+    hero,
+    record: env.record,
+    dice: env.dice,
+    startAt: env.startAt,
+  });
   const brawl = createBrawl({
     nestLoss,
     world,
@@ -69,8 +78,8 @@ export function createFight(env) {
     inCombat,
     record: env.record,
     dice: env.dice,
-    step: (...a) => step(...a),
-    leave: (...a) => leave(...a),
+    step,
+    leave,
     range: ENGAGE_RANGE,
   });
 
@@ -150,57 +159,6 @@ export function createFight(env) {
     const threat = from === PLAYER ? p : foe(from)?.member;
     if (!threat || distanceTo(f.cells, threat) > ESCAPE_RANGE || !seenIn(view, f.cells)) return leave(f, 'fled', cause);
     step(f, fleeStep(world, data.species[f.species], id, f.member, threat, p) ?? f.member, null, cause);
-  }
-
-  // aim：這一步之後牠在打誰（改了才要寫；逃的不寫）
-  function step(f, to, seenAt, cause, aim) {
-    const sp = data.species[f.species];
-    return env.record({
-      verb: 'cmove',
-      actor: f.id,
-      // path：走過的格子（畫面逐格播放用）；cells：起點與終點佔的格子（丟畫面快取用）
-      data: {
-        from: f.member,
-        to,
-        path: [to],
-        species: sp.id,
-        ticks: paced(f.stats.moveTicks, env.dice('pace')),
-        seenAt,
-        cells: [...f.cells, ...creatureCells(sp, to)],
-        ...(aim !== undefined ? { aim } : {}),
-      },
-      cause,
-    });
-  }
-
-  function leave(f, reason, cause) {
-    env.record({ verb: 'leave', actor: f.id, data: { reason, species: data.species[f.species].id }, cause });
-  }
-
-  function creatureAttack(f, cause) {
-    const h = hero();
-    const res = resolveAttack(env.dice('bite'), { ...f.stats, ev: h.ev, av: h.av });
-    const hp = Math.max(0, st().hp - res.damage);
-    const wound = woundFrom(res.damage, h.hpMax, st().wounds, env.dice('wound')); // 重擊留下傷勢（body.js）
-    const species = data.species[f.species].id;
-    const p = { ...st().player };
-    const rec = env.record({
-      verb: 'attack',
-      actor: f.id,
-      target: PLAYER,
-      data: {
-        ...res,
-        hp,
-        ...(wound && { wound }),
-        species,
-        ticks: paced(f.stats.attackTicks, env.dice('pace')),
-        seenAt: p,
-        aim: PLAYER,
-        wear: wearFor(st().hero, { hit: res.hit }),
-      },
-      cause,
-    });
-    if (hp <= 0) env.record({ verb: 'down', data: { at: env.startAt, from: p, hp: h.hpMax }, cause: rec.id });
   }
 
   // 附近看得到冒險者的掠食生物撲上來（不在戰鬥中時開戰，在戰鬥中時加入）；

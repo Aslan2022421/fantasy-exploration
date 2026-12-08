@@ -1,4 +1,4 @@
-// 查看生物：學識看得懂數字（20% + 4%×L）、洞察判斷強弱（design/FREEBUFF.md 定稿第 10、18 題）
+// 查看生物：學識看得懂數字（20% + 4%×L）、洞察判斷強弱
 import { RNG } from 'rot-js';
 import { describe, expect, test } from 'vitest';
 import { DATA } from '../data/load.js';

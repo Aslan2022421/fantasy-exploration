@@ -1,8 +1,8 @@
 // 據點跟著冒險者的動作變（見 design/PLAN.md「據點」）。冒險者每做完一個動作看一次附近的據點：
 // - 外面那群全倒了：記一筆清光（人口在每隻倒下時已經扣過，標籤跟著換）
 // - 清光後過了 NEST.respawn 刻、人口還沒用完：重生新的一群（舊的倒下紀錄清掉）
-// - 看得到據點（圖樣任一格）、離上次擲隔了 NEST.rollEvery 刻：擲一次 D12 對抗（暫定：看到時才結算，加入劇情戰役時要再改）
-//   v0.1-combat 定稿取代 D12：兩邊照共用檢定的形狀算成功率（以 50 為 50%），相減後擲一次均勻亂數看誰贏；
+// - 看得到據點（圖樣任一格）、離上次擲隔了 NEST.rollEvery 刻：擲一次對抗（暫定：看到時才結算，加入劇情戰役時要再改）
+//   兩邊照共用檢定的形狀算成功率（以 50 為 50%），相減後擲一次均勻亂數看誰贏；
 //   兩邊差 6 以上時贏面 5%／95% 封頂；擲到最兩端 5% 算「自然 12」加倍。贏輸增減人口上限的 NEST.share。
 //   據點 SETTLE.rival 格內有聚落時，對手換成那座聚落（照它的人口標籤修正）；據點贏又擲到自然 12，聚落人口減上限的 SETTLE.loss
 // 寶箱：第一次打開才做開箱檢定（盜竊），成功拿寶箱表上最好的一列、失敗拿普通的一列（chest.js）
@@ -36,7 +36,7 @@ export function createNestWatch(env) {
     // 一隻都沒出來過（人口 0、還沒生）不算清光
     if (!Object.keys(st().creatures).some((id) => id.startsWith(`${herd.id}#`))) return;
     env.record({ verb: 'nestclear', target: center(n), data: { nest: n.id, kind: defOf(n).id, area: area(n) }, cause });
-    // 清掉據點讓附近聚落的好感度變好（第二輪 B1：好感度從紀錄來）
+    // 清掉據點讓附近聚落的好感度變好（好感度從紀錄來）
     for (const r of regardAt(world, st(), center(n), 'nest')) env.record({ ...r, cause });
   }
 

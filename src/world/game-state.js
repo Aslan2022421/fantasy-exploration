@@ -116,7 +116,7 @@ function step(state, rec) {
       if (d.items) next.hero = { ...state.hero, items: d.items, itemWear: d.itemWear };
       return next;
     }
-    // 談價（regard.js）：今天談成的次數與折扣（第二輪 B1 起不動好感度）；表演：拿錢、好感度、花半小時
+    // 談價（regard.js）：今天談成的次數與折扣（不動好感度）；表演：拿錢、好感度、花半小時
     case 'haggle': {
       const d = rec.data;
       return { ...state, haggle: { ...state.haggle, [d.settle]: { day: d.day, n: d.n, off: d.off } } };

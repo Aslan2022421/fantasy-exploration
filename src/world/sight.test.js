@@ -59,7 +59,7 @@ describe('看見生物', () => {
     const cr = g.world.creatureAt(herd.near.x, herd.near.y);
     for (const c of cr.cells) expect(g.world.isPassable(c.x, c.y)).toBe(false);
     const sp = DATA.species[cr.species];
-    // 還沒查看過：生命與戰鬥數字一律寫出來（第二輪第 1 題），學識那一層的「會掉什麼」還沒有
+    // 還沒查看過：生命與戰鬥數字一律寫出來，學識那一層的「會掉什麼」還沒有
     const unseen = describePlace(g.world, cr.member.x, cr.member.y);
     expect(unseen.startsWith(`${sp.name}（一群 ${cr.herd.members.length} 隻，生命 `)).toBe(true);
     expect(unseen).toContain('命中');

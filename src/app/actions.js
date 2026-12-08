@@ -3,24 +3,20 @@
 // - 右鍵選定並查看（生物第一次見到要先花時間看：學識、洞察）；撞上樹幹或生物只選定，撞上村民是說話
 // - Q：沒貼著目標先走到旁邊再動手（遠程武器在射程內直接射）；沒目標時採腳下那處；戰鬥中一步、一擊，生物接著動
 
-import { DATA } from '../data/load.js';
-import { distanceTo } from '../world/chase.js';
 import { findPath, findPathNextTo, stepDirection } from '../world/path.js';
+import { createTargets } from './action-targets.js';
 import { changedCells } from './changed-cells.js';
 import { createMoverWatch } from './movers.js';
 import { createPlayback } from './playback.js';
-
-const STEP_MS = 70; // 自動走每一步間隔
+import { createWalker } from './walker.js';
 
 // persist()：存檔並把訊息欄捲回最新；redraw()：重畫；describe(cell)：查看的文字；talk(npc)：打開對話框
 export function createActions({ game, turns, worldView, describe, persist, redraw, talk = () => {} }) {
   const world = game.world;
   const player = () => game.state.player;
   const same = (a, b) => a && b && a.x === b.x && a.y === b.y;
-  let walking = []; // 自動走剩下的路線
-  let walkPlan = null; // 這次自動走是哪一筆「決定」引起的
-  let walkTimer = null;
-  let onArrive = null; // 走到了之後要做的事
+  const targets = createTargets({ game, world, player });
+  const { creatureSrc, npcSrc, inRange } = targets;
   let examined = null; // 查看中、選定成目標的那一格
   let targetId = null; // 選定的是生物時記牠的 id（牠會移動，格子跟著換）
   const playback = createPlayback({
@@ -82,44 +78,15 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     persist();
   }
 
-  function stop() {
-    clearInterval(walkTimer);
-    walkTimer = null;
-    walking = [];
-    walkPlan = null;
-    onArrive = null;
+  // 寫了紀錄（沒被拒絕）才存檔，結果原樣回傳
+  function saved(r) {
+    if (!r.refused) persist();
+    return r;
   }
 
-  function walk(steps, to, arrive = null) {
-    stop();
-    note(() => {
-      walkPlan = game.plan(to, steps.length).id;
-    });
-    walking = steps.slice();
-    onArrive = arrive;
-    // 每一拍走一步；走完的下一拍（又輪到冒險者時）才做走到之後的事
-    walkTimer = setInterval(() => {
-      if (!turns.playersTurn || playback.busy) return; // 還沒輪到或還在播放，下一拍再走
-      if (!walking.length) {
-        const then = onArrive;
-        const cause = walkPlan;
-        stop();
-        then?.(cause);
-      } else {
-        const fighting = !!game.state.combat;
-        const plan = walkPlan;
-        const rec = act(() => game.move(stepDirection(player(), walking[0]), plan));
-        if (rec) {
-          walking.shift();
-          if (!fighting && game.state.combat) stop(); // 生物撲上來了
-        } else {
-          note(() => game.blocked(plan));
-          stop();
-        }
-      }
-      redraw();
-    }, STEP_MS);
-  }
+  // 自動走（walker.js）：stop 收起路線，walk 照路線走、走完做 arrive
+  const walker = createWalker({ game, turns, act, note, busy: () => playback.busy, player, redraw: () => redraw() });
+  const { stop, walk } = walker;
 
   // 採 src 一次；變了的格子丟掉畫面快取
   function gatherAt(src, cause = null) {
@@ -129,21 +96,6 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     if (game.sourceAt(src)) examined = { x: src.x, y: src.y };
   }
 
-  // 這格上的生物當成一處目標：{ id, x, y（那一隻的錨點）, cells, species（資料的 id）}，不是生物回傳 null
-  function creatureSrc(cell) {
-    const cr = cell && world.creatureAt(cell.x, cell.y);
-    return cr
-      ? { id: cr.id, x: cr.member.x, y: cr.member.y, cells: cr.cells, species: DATA.species[cr.species].id }
-      : null;
-  }
-
-  const inRange = (cr) => distanceTo(cr.cells, player()) <= game.hero.range;
-
-  // 這格上的村民：{ id, x, y, cells } 或 null
-  function npcSrc(cell) {
-    const v = cell && world.npcAt?.(cell.x, cell.y);
-    return v ? { id: v.id, x: v.member.x, y: v.member.y, cells: v.cells } : null;
-  }
   // 跟村民說話（要貼著）：記一筆、打開對話框，村民留著當目標
   function talkTo(v, cause = null) {
     const rec = game.talk(v.id, cause);
@@ -195,7 +147,7 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       return playback.upTo;
     },
     get walking() {
-      return walking;
+      return walker.steps;
     },
     stop,
     look,
@@ -231,16 +183,8 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       return fightAct(() => game[kind](key));
     },
     // K 技能視窗、C 角色頁：把可用經驗投進一項（可以只投一部分），或把這一級投的拿回來（不花時間）
-    train(kind, id) {
-      const r = game.train(kind, id);
-      if (!r.refused) persist();
-      return r;
-    },
-    untrain(kind, id) {
-      const r = game.untrain(kind, id);
-      if (!r.refused) persist();
-      return r;
-    },
+    train: (kind, id) => saved(game.train(kind, id)),
+    untrain: (kind, id) => saved(game.untrain(kind, id)),
     go(cell) {
       examined = null;
       targetId = null;
@@ -249,7 +193,7 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     },
     // 空白鍵：有選定的目標、畫出路線時出發，走到路線終點；能採的來源與生物走到旁邊，不動手（動手按 Q）
     startRoute() {
-      if (!examined || walking.length) return false;
+      if (!examined || walker.steps.length) return false;
       const target = examined;
       const route = this.shownPath();
       if (!route?.reachable || !route.steps.length) return false;
@@ -272,29 +216,9 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       const src = (examined && game.sourceAt(examined)) || game.sourceAt(player());
       if (src) approach(src, (cause) => gatherAt(src, cause));
     },
-    // 要畫的路線：走路中顯示剩下的路，否則顯示目標怎麼走（能採的來源走到旁邊；礦坑貼著佔的任一格就算，跟 Q 一樣）
+    // 要畫的路線（action-targets.js）
     shownPath() {
-      if (walking.length) return { steps: walking, reachable: true };
-      if (!examined) return null;
-      const cr = creatureSrc(examined) ?? npcSrc(examined);
-      // 拿遠程武器、目標在射程內又看得到：站著就能射，不畫路線與步數（線會擋住視線），只標出目標
-      if (cr && !cr.id.startsWith('npc:') && game.hero.ranged && game.fight.foe(cr.id) && inRange(cr)) return null;
-      if (cr) {
-        const steps = findPathNextTo(world, player(), cr);
-        return { steps: steps ?? [], reachable: steps !== null };
-      }
-      const door = game.doorAt(examined);
-      if (door) {
-        const steps = findPathNextTo(world, player(), door);
-        return { steps: steps ?? [], reachable: steps !== null };
-      }
-      const src = game.sourceAt(examined);
-      if (src) {
-        const steps = findPathNextTo(world, player(), src);
-        return { steps: steps ?? [], reachable: steps !== null };
-      }
-      const steps = findPath(world, player(), examined);
-      return { steps, reachable: steps.length > 0 };
+      return targets.shownPath(examined, walker.steps);
     },
   };
 }

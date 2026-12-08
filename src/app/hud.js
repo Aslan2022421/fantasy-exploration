@@ -2,6 +2,7 @@
 
 import { COLORS } from '../view/colors.js';
 import { hungerFactor, hungerName, woundLoss } from '../world/body.js';
+import { LEVEL_CAP, levelNeed, xpText } from '../world/growth.js';
 import { heroStats, raceIcon, raceName } from '../world/hero.js';
 import { clockOf, dayOf, diceText } from '../world/rules.js';
 
@@ -9,6 +10,20 @@ const stat = (label, value) => [
   { text: `${label} `, color: COLORS.dim },
   { text: String(value), color: COLORS.bright },
 ];
+
+// 等級長條：這一級到下一級的進度；可用經驗（還沒花的）寫在後面。回傳 { text, value, max }
+export function levelBar(state) {
+  const { level } = state.hero;
+  const now = levelNeed(level);
+  const next = level < LEVEL_CAP ? levelNeed(level + 1) : now;
+  const free = xpText(state.growth.total - state.growth.spent);
+  const total = xpText(state.growth.total);
+  const text =
+    level < LEVEL_CAP
+      ? `等級 ${level}　經驗 ${total} / ${next}　可用 ${free}（K 升級）`
+      : `等級 ${level}（最高）　經驗 ${total}　可用 ${free}（K 升級）`;
+  return { text, value: state.growth.total - now, max: Math.max(1, next - now) };
+}
 
 export function statusParts(data, state, place) {
   const hero = state.hero;

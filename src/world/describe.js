@@ -68,14 +68,14 @@ export function describeRecord(rec) {
       return d.kind === 'buy'
         ? `在${d.settleName}的雜貨鋪買了${itemName(d.item)}，花了 ${d.price} 枚錢（剩 ${d.money}）。`
         : `在${d.settleName}的雜貨鋪賣掉 ${d.qty} 個${itemName(d.item)}，拿到 ${d.price * d.qty} 枚錢（現在 ${d.money}）。`;
-    // 談價（regard.js）：成功率、擲多少、折扣（第二輪 B1 起不動好感度）
+    // 談價（regard.js）：成功率、擲多少、折扣（不動好感度）
     case 'haggle': {
       const roll = `成功率 ${d.chance}%，擲 ${d.roll}`;
       return d.ok
         ? `在${d.settleName}跟商人談價（${roll}）：買價便宜 ${Math.round(d.off * 100)}%。`
         : `在${d.settleName}跟商人談價沒談成（${roll}），改天再試。`;
     }
-    // 委託（quest.js）：接下、送到、交掉、過期各寫一句（原本這幾筆會顯示英文動詞名）
+    // 委託（quest.js）：接下、送到、交掉、過期各寫一句
     case 'questtake': {
       const q = d.quest ?? {};
       return `接下了${q.settleName}的委託：${questWhat(q)}。`;

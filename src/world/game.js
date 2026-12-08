@@ -9,21 +9,15 @@ import { createAward } from './award.js';
 import { effLevel, hungerFactor } from './body.js';
 import { createChronicle } from './chronicle.js';
 import { consoleChestAt, openChest } from './console-chest.js';
-import { nearAnvil, planBreak, planCraft, planEat, planRepair, planSmelt, planTreat, planUse } from './craft.js';
+import { planBreak } from './craft.js';
+import { createCraftActs } from './craft-acts.js';
 import { createDoors } from './doors.js';
 import { createDrops } from './drops.js';
 import { createFight } from './fight.js';
 import { apply, emptyState } from './game-state.js';
 import { planGather, sourceAt, touches } from './gather.js';
-import {
-  buildSheet,
-  equip as equipSheet,
-  heroStats,
-  presetHero,
-  train as trainSheet,
-  unequip as unequipSheet,
-  untrain as untrainSheet,
-} from './hero.js';
+import { buildSheet, heroStats, presetHero } from './hero.js';
+import { createHeroActs } from './hero-acts.js';
 import { stepCost, tryMove } from './move.js';
 import { createNestWatch } from './nest-watch.js';
 import { overlayWorld } from './overlays.js';
@@ -31,14 +25,12 @@ import { paced } from './rules.js';
 import { newsFor } from './rumors.js';
 import { CHECKPOINT_EVERY, SAVE_FORMAT, SaveSchema } from './save.js';
 import { createSettleWatch } from './settle-watch.js';
-import { handTicks } from './skill-effects.js';
 import { createTalkExtra } from './talk-extra.js';
 import { brokenSlots } from './wear.js';
 import { createWorld, startPosition, testStart, WORLD_VERSION } from './world.js';
 
 export { CHECKPOINT_EVERY, SAVE_FORMAT } from './save.js';
-// 存檔的形狀在 save.js（格式版號的沿革也寫在那）；走到離一群生物幾格內算第一次見到：
-// 照冒險者的察覺視野半徑，生物那邊另照潛行縮短（fight.js）
+// 存檔的形狀在 save.js（格式版號的沿革也寫在那）
 export { apply };
 
 const GATHER_TICKS = 4; // 採集資料的時間單位是「中等身高走一格」＝4 刻
@@ -70,68 +62,50 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     return rec;
   }
   const award = createAward({ data: DATA, world, state: () => state, record });
-  const craftDice = () => RNG.clone().setSeed(diceSeed(seed, `craft:${log.size}`));
-  const paceDice = () => RNG.clone().setSeed(diceSeed(seed, `pace:${log.size}`)); // 這個動作花的刻數浮動多少
-  // 製造、修理、熔煉、用掉補給品（craft.js）：做不到回傳 { refused }，做了記一筆
-  const craftAct = (verb, plan, cause) => (plan.refused ? plan : after(record({ verb, data: plan, cause })));
-  const anvil = () => nearAnvil(world, DATA, state.player);
-  // 換上或脫下：紀錄寫好換完的裝備欄、背包與耐久，花一個動作的刻數（戰鬥中生物接著動）
-  function swapGear(next, what, cause) {
-    if (next.refused) return next;
-    const { gear, items, wear, itemWear } = next;
-    const hunger = hungerFactor(state.food);
-    const duration = paced(
-      handTicks(heroStats(DATA, state.hero, hunger).ticks, effLevel(state.food, state.hero.skills.deftness ?? 0)),
-      paceDice(),
-    );
-    const rec = record({ verb: 'equip', data: { ...what, gear, items, wear, itemWear, duration }, cause });
-    fight.afterMove(rec.id);
-    return after(rec);
-  }
-  // 每一筆的骰子用「主種子＋這筆紀錄的編號」開，讀檔從檢查點接著做也一樣
+  // 每一筆的骰子用「主種子＋這筆紀錄的編號」開，讀檔從檢查點接著做也一樣；tag 區分同一筆裡不同用途的骰子
+  const diceFor = (tag) => RNG.clone().setSeed(diceSeed(seed, `${tag}:${log.size}`));
+  const craftDice = () => diceFor('craft');
+  const paceDice = () => diceFor('pace'); // 這個動作花的刻數浮動多少
   const fight = createFight({
     world,
     data: DATA,
     state: () => state,
     record,
-    dice: (tag) => RNG.clone().setSeed(diceSeed(seed, `${tag}:${log.size}`)),
+    dice: diceFor,
     sight: () => heroStats(DATA, state.hero, hungerFactor(state.food)).sight, // 視野半徑照察覺，不是固定 10 格
     startAt: log.get(0).data.at,
   });
   // 打倒動物掉肉與皮（drops.js），骰子用「主種子＋這筆紀錄的編號」開
-  const drops = createDrops({
-    world,
-    data: DATA,
-    state: () => state,
-    record,
-    dice: () => RNG.clone().setSeed(diceSeed(seed, `loot:${log.size}`)),
-  });
-  const nests = createNestWatch({
-    world,
-    data: DATA,
-    state: () => state,
-    record,
-    dice: (tag) => RNG.clone().setSeed(diceSeed(seed, `${tag}:${log.size}`)),
-  });
+  const drops = createDrops({ world, data: DATA, state: () => state, record, dice: () => diceFor('loot') });
+  const nests = createNestWatch({ world, data: DATA, state: () => state, record, dice: diceFor });
   // 歷史（事件、統計、走過的區）與傳聞：從紀錄算，不進存檔
   const chronicle = createChronicle(log, baseWorld.zoneSize);
   const news = (s, speaker) => newsFor(chronicle, s, speaker, state.time, baseWorld.zoneSize);
-  const dealDice = () => RNG.clone().setSeed(diceSeed(seed, `deal:${log.size}`)); // 談價的骰子：主種子＋紀錄編號
-  const settles = createSettleWatch({ world, state: () => state, record, news, data: DATA, dice: dealDice });
+  const settles = createSettleWatch({
+    world,
+    state: () => state,
+    record,
+    news,
+    data: DATA,
+    dice: () => diceFor('deal'),
+  });
   // 花時間的動作做完之後：據點看一次（清光、重生、看到時擲對抗）
   const after = (rec) => {
     if (rec && !rec.refused) nests.afterAction(rec.id);
     return rec;
   };
   // 墓室的門鎖與陷阱（doors.js）：Q 撬鎖，撬不開會觸發機關
-  const doors = createDoors({
-    world,
+  const doors = createDoors({ world, data: DATA, state: () => state, record, after, dice: () => diceFor('lock') });
+  // 換裝與投經驗（hero-acts.js）、製造修理等（craft-acts.js）
+  const heroActs = createHeroActs({
     data: DATA,
     state: () => state,
     record,
+    paceDice,
+    afterMove: (id) => fight.afterMove(id),
     after,
-    dice: () => RNG.clone().setSeed(diceSeed(seed, `lock:${log.size}`)),
   });
+  const craftActs = createCraftActs({ world, data: DATA, state: () => state, record, after, dice: craftDice });
   return {
     seed,
     world,
@@ -185,24 +159,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     observe: (id, cause = null) => fight.observe(id, cause),
     intimidate: (cause = null) => after(fight.intimidate(cause)),
     pray: (cause = null) => after(fight.pray(cause)),
-    // 換上背包裡的一件裝備，花一個動作的刻數（戰鬥中生物接著動）；不能換回傳 { refused }
-    equip: (item, cause = null) => swapGear(equipSheet(DATA, state.hero, item), { item }, cause),
-    // 脫下身上那一格（weapon、shield、armor）放回背包，一樣花一個動作；記成 equip（data 帶 off：脫下的那件）
-    unequip: (slot, cause = null) =>
-      swapGear(unequipSheet(state.hero, slot), { item: null, off: state.hero.gear[slot] }, cause),
-    // 把可用經驗投進一項技能或屬性（可以只投一部分，滿一級就升；不花時間）；沒有可用經驗或到上限回傳 { refused }
-    train(kind, id) {
-      const r = trainSheet(state.hero, kind, id, state.growth.total - state.growth.spent);
-      if (r.refused) return r;
-      const { attrs, skills, xpIn } = r.sheet;
-      return record({ verb: 'train', data: { kind, id, cost: r.cost, leveled: r.leveled, attrs, skills, xpIn } });
-    },
-    // 把這一級投進去、還沒滿的經驗拿回來，變回可用經驗；沒投過回傳 { refused }
-    untrain(kind, id) {
-      const r = untrainSheet(state.hero, kind, id);
-      if (r.refused) return r;
-      return record({ verb: 'untrain', data: { kind, id, refund: r.refund, xpIn: r.sheet.xpIn } });
-    },
+    ...heroActs, // equip、unequip、train、untrain
     // 測試控制台（console.js）寫紀錄用：跟一般動作一樣寫一筆再套上去，不另外花時間（時間寫在紀錄的 data 裡）
     command: (entry) => after(record({ actor: 'console', ...entry })),
     plan(to, steps) {
@@ -228,7 +185,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       const src = sourceAt(world, DATA, at.x, at.y);
       const p = state.player;
       if (state.combat || !src || !touches(src, p)) return null;
-      const dice = RNG.clone().setSeed(diceSeed(seed, `gather:${log.size}`));
+      const dice = diceFor('gather');
       const data = planGather(world, DATA, state, src, dice);
       const before = data.done ? settles.econBefore(src) : [];
       const rec = record({
@@ -247,13 +204,7 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
     quest: settles.quest,
     perform: settles.perform,
     chronicle,
-    nearAnvil: anvil,
-    craft: (id, cause = null) => craftAct('craft', planCraft(DATA, state, id, anvil(), craftDice()), cause),
-    repair: (slot, cause = null) => craftAct('repair', planRepair(DATA, state, slot, anvil()), cause),
-    smelt: (index, cause = null) => craftAct('smelt', planSmelt(DATA, state, index, anvil()), cause),
-    use: (material, cause = null) => craftAct('use', planUse(DATA, state, material), cause),
-    eat: (material, cause = null) => craftAct('eat', planEat(DATA, state, material), cause),
-    treat: (material, cause = null) => craftAct('treat', planTreat(DATA, state, material, craftDice()), cause),
+    ...craftActs, // nearAnvil、craft、repair、smelt、use、eat、treat
     talkExtra: createTalkExtra({ news, chronicle, log }), // 傳聞、誰讓據點沒有怪物、剛收到小委託的謝詞
     nests,
     doorAt: doors.doorAt,

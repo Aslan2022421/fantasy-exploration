@@ -10,9 +10,10 @@
 
 import { BUILDINGS, PUBLIC } from './settle-buildings.js';
 import { BED, GROUND, INDOOR, KEEP, OUTROAD, ROAD, WELL, walkable } from './settle-codes.js';
+import { cornerTowers, paveLane, placeStalls } from './settle-extras.js';
 import { fieldsAndGroves } from './settle-fields.js';
 import { furnishRoom } from './settle-furnish.js';
-import { gateToward, makeRnd, SHAPE, STEPS4, streetPath, wallShape, widen } from './settle-shape.js';
+import { gateToward, makeRnd, SHAPE, streetPath, wallShape, widen } from './settle-shape.js';
 import { placeShop } from './settle-shop.js';
 import { keepPockets, reachable } from './settle-walls.js';
 
@@ -99,21 +100,7 @@ export function buildSettlement(def, seed, x0, y0, tag, opts) {
     }
   });
   // 城鎮在四個斜角的牆上再各一座
-  if (kind !== 'village')
-    for (const [sx, sy] of [
-      [1, 1],
-      [1, -1],
-      [-1, 1],
-      [-1, -1],
-    ]) {
-      let i = cx;
-      let j = cy;
-      while (i > 0 && j > 0 && i < W - 1 && j < H - 1 && !ring[at(i, j)]) {
-        i += sx;
-        j += sy;
-      }
-      if (ring[at(i, j)] && get(i, j) === def.wall) set(i, j, tower);
-    }
+  if (kind !== 'village') cornerTowers({ ring, W, H, cx, cy, wall: def.wall, tower, get, set });
 
   // 建築：放得下＝外框都是空地、外圍一圈不是聚落的牆；可以跟別的建築貼著（沿街排成一排），
   // 但四邊的正中間至少有一邊外面是空地或路（門開得出去）
@@ -259,40 +246,9 @@ export function buildSettlement(def, seed, x0, y0, tag, opts) {
     });
 
   // 巷子：門外不是街，就鋪一條接到最近的街（四方向，只走空地）
-  for (const d of doorsOut) lane(d);
-  function lane(d) {
-    const key = (c) => c.j * W + c.i;
-    const prev = new Map([[key(d), -1]]);
-    const q = [d];
-    for (let h = 0; h < q.length; h++) {
-      const c = q[h];
-      if (grid[c.j][c.i] === ROAD) {
-        for (let k = key(c); k >= 0; k = prev.get(k)) {
-          const i = k % W;
-          const j = (k - i) / W;
-          if (grid[j][i] === GROUND) grid[j][i] = ROAD;
-        }
-        return;
-      }
-      for (const [di, dj] of STEPS4) {
-        const n = { i: c.i + di, j: c.j + dj };
-        const code = get(n.i, n.j);
-        if ((code !== GROUND && code !== ROAD) || prev.has(key(n))) continue;
-        prev.set(key(n), key(c));
-        q.push(n);
-      }
-    }
-  }
+  for (const d of doorsOut) paveLane(grid, W, get, d);
 
   fieldsAndGroves(grid, W, H, kind, rnd, inner);
-  // 城鎮廣場外圈擺市場攤位（不擋住街道的口：只放在外圈、兩旁都是廣場的格子）
-  if (kind !== 'village')
-    for (let j = cy - pr; j <= cy + pr; j++)
-      for (let i = cx - pr; i <= cx + pr; i++) {
-        const d = Math.hypot(i - cx, j - cy);
-        if (d < pr - 1.2 || d > pr - 0.4 || (i + j) % 3 || grid[j][i] !== ROAD) continue;
-        const ok = STEPS4.every(([di, dj]) => [ROAD, WELL].includes(get(i + di, j + dj)));
-        if (ok) set(i, j, 'stall');
-      }
+  if (kind !== 'village') placeStalls({ grid, cx, cy, pr, get, set });
   return keepPockets({ grid, w: W, h: H, plaza: { i: cx, j: cy + 1 }, gates, homes, shops, form: opts.form });
 }

@@ -1,4 +1,4 @@
-// 戰鬥裡三個「花一個動作」的指令（design/FREEBUFF.md 定稿第 10、16、18、20 題）：查看生物、威嚇、祈禱。
+// 戰鬥裡三個「花一個動作」的指令：查看生物、威嚇、祈禱。
 // 從 fight.js 拆出來，讓那個檔留得下戰鬥本身；fight 把內部的 foe、advance、record 與骰子傳進來
 
 import { hpCap } from './body.js';

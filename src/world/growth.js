@@ -9,7 +9,7 @@ import { loreFactor } from './skill-effects.js';
 
 export const LEVEL_CAP = 20;
 export const STAT_CAP = 20; // 屬性與技能的上限
-export const START_SKILL = 4; // 建角學到的技能從幾級開始（命中、閃避等於原本的初學）
+export const START_SKILL = 4; // 建角學到的技能從幾級開始（初學）
 const TOTAL_AT_CAP = 95000;
 
 // 升到第 n 級要累積多少經驗（照 Caves of Qud 的三次方曲線縮放到 20 級 9.5 萬）：2 級 83、5 級 1,473、10 級 11,865
@@ -33,9 +33,6 @@ export function rankName(level) {
   if (level < 14) return '專家';
   return '大師';
 }
-
-// 製造、醫療這類還照規則草案擲 D12 的判定，技能換回原本的四階（0～3）
-export const skillTier = (level) => Math.min(3, Math.floor((level ?? 0) / START_SKILL));
 
 export const emptyGrowth = () => ({ total: 0, spent: 0, firsts: {} });
 

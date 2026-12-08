@@ -1,4 +1,4 @@
-// 察覺、機動、靈巧、潛行、生存、學識接到現有行為（design/FREEBUFF.md 定稿第 3、4、5、6、7、10 題）
+// 察覺、機動、靈巧、潛行、生存、學識接到現有行為
 import { RNG } from 'rot-js';
 import { describe, expect, test } from 'vitest';
 import { DATA } from '../data/load.js';

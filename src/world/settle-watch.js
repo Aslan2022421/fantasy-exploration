@@ -86,7 +86,7 @@ export function createSettleWatch(env) {
       });
     },
     // 談價（交涉）：一天可以談好幾次，但同一天每多一次難度 +2；談成買價便宜 10%（14 級起 25%）。
-    // 第二輪 B1 起談價不再動好感度（好感度只從清據點、打倒會攻擊人的生物與完成委託來）
+    // 談價不動好感度（好感度只從清據點、打倒會攻擊人的生物與完成委託來）
     haggle(cause) {
       const settle = settleHere();
       if (!settle) return null;

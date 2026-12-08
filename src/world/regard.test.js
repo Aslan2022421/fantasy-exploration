@@ -75,7 +75,7 @@ describe('談價與表演', () => {
   });
 });
 
-describe('好感度從紀錄來（第二輪 B1）', () => {
+describe('好感度從紀錄來', () => {
   const world = { settlesNear: () => [{ id: 'v', name: '野莓村', plaza: { x: 2, y: 3 } }] };
 
   it('清據點 +2、打倒會攻擊人的生物 +1，只算 48 格內的聚落，最多 10', () => {
@@ -114,7 +114,7 @@ describe('好感度與表演的紀錄', () => {
     const regardBefore = structuredClone(game.state.regard);
     expect(game.haggle().verb).toBe('haggle');
     expect(game.state.haggle[id].n).toBe(1);
-    // 第二輪 B1：談價成敗都不再動好感度
+    // 談價成敗都不動好感度
     expect(game.state.regard).toEqual(regardBefore);
     const rec = game.perform();
     expect(rec.verb).toBe('perform');

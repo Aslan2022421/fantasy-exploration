@@ -16,18 +16,18 @@ import { createTileset } from '../view/tiles.js';
 import { createWorldView } from '../view/worldview.js';
 import { logLines } from '../world/describe.js';
 import { loadGame, newGame } from '../world/game.js';
-import { LEVEL_CAP, levelNeed, xpText } from '../world/growth.js';
 import { describePlace, regionBiome, regionLabel } from '../world/place.js';
 import { clockOf } from '../world/rules.js';
 import { talkLines } from '../world/talk.js';
 import { tracksAt } from '../world/tracks.js';
 import { createActions } from './actions.js';
-import { buttonAt, drawButtons } from './button-bar.js';
+import { drawButtons } from './button-bar.js';
+import { bindCanvasInput } from './canvas-input.js';
 import { runCreation } from './creation.js';
 import { bindDebugGlobals } from './debug-globals.js';
 import { footLines } from './foot.js';
 import { createGameWindows } from './game-windows.js';
-import { statusParts } from './hud.js';
+import { levelBar, statusParts } from './hud.js';
 import { bindKeys } from './keys.js';
 import { showLoading } from './loading.js';
 import { bindMapMouse, drawMapLabels } from './mouse.js';
@@ -160,16 +160,8 @@ function render() {
   const s = game.state;
   const h = game.hero;
   // 照 Caves of Qud 的版面：介面字一行比 24 像素高一點，由下往上畫，上面那列的字才不會被下面那列的底蓋掉
-  // 等級長條：這一級到下一級的進度；可用經驗（還沒花的）寫在後面
-  const lvNow = levelNeed(s.hero.level);
-  const lvNext = s.hero.level < LEVEL_CAP ? levelNeed(s.hero.level + 1) : lvNow;
-  const free = xpText(s.growth.total - s.growth.spent);
-  const total = xpText(s.growth.total);
-  const lvText =
-    s.hero.level < LEVEL_CAP
-      ? `等級 ${s.hero.level}　經驗 ${total} / ${lvNext}　可用 ${free}（K 升級）`
-      : `等級 ${s.hero.level}（最高）　經驗 ${total}　可用 ${free}（K 升級）`;
-  panels.bar(ctx, screen, screen.lvBar, lvText, s.growth.total - lvNow, Math.max(1, lvNext - lvNow), COLORS.lv);
+  const lv = levelBar(s);
+  panels.bar(ctx, screen, screen.lvBar, lv.text, lv.value, lv.max, COLORS.lv);
   panels.bar(ctx, screen, screen.hpBar, `生命 ${s.hp} / ${h.hpMax}`, s.hp, h.hpMax, COLORS.hp);
   // 座標、區號、可視格數在 Esc 選單
   panels.status(ctx, screen, statusParts(DATA, s, regionBiome(world, DATA, p.x, p.y)));
@@ -211,50 +203,16 @@ function describeCell(cell) {
 }
 
 bindKeys({ windows, actions, zoom, resize, render });
-window.addEventListener(
-  'wheel',
-  (e) => {
-    const lines = Math.sign(e.deltaY) * 3;
-    if (windows.open) {
-      windows.scroll(lines);
-      return render();
-    }
-    const rect = canvas.getBoundingClientRect(); // 畫布置中、可能被縮小，用實際位置與大小換算
-    if ((e.clientX - rect.left) * (canvas.width / rect.width) >= screen.side.x) {
-      logScroll = Math.max(0, Math.min(maxLogScroll, logScroll - lines));
-      render();
-    }
+bindCanvasInput({
+  canvas,
+  windows,
+  actions,
+  screen: () => screen,
+  buttonHits: () => buttonHits,
+  scrollLog(lines) {
+    logScroll = Math.max(0, Math.min(maxLogScroll, logScroll - lines));
   },
-  { passive: true },
-);
-
-// 點按鈕列：當成按那個鍵（keys.js 照同一套規則處理，Esc 一樣依情境）；
-// 大視窗開著時，其他地方點的是視窗（頁籤、B 頁選裝備、C 頁點 +）
-canvas.addEventListener('click', (e) => {
-  if (actions.busy) return;
-  const rect = canvas.getBoundingClientRect();
-  const k = canvas.width / rect.width;
-  const x = (e.clientX - rect.left) * k;
-  const y = (e.clientY - rect.top) * k;
-  const code = buttonAt(buttonHits, x, y);
-  if (code) {
-    window.dispatchEvent(new KeyboardEvent('keydown', { code }));
-    window.dispatchEvent(new KeyboardEvent('keyup', { code }));
-    return;
-  }
-  if (!windows.open) return;
-  windows.click(x, y, e.detail >= 2);
-  render();
-});
-// 大視窗開著時，滑鼠移動交給視窗（M 世界地圖的懸停提示）
-canvas.addEventListener('mousemove', (e) => {
-  if (!windows.open) return;
-  const rect = canvas.getBoundingClientRect();
-  const k = canvas.width / rect.width;
-  if (windows.hover((e.clientX - rect.left) * k, (e.clientY - rect.top) * k)) render();
-});
-canvas.addEventListener('mouseleave', () => {
-  if (windows.open && windows.hover(null, null)) render();
+  render,
 });
 
 bindMapMouse(mapView.canvas, {

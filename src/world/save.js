@@ -1,6 +1,6 @@
 // 存檔的形狀（game.js 用；拆出來讓那個檔不超過 300 行）
 // 存檔格式：3 起每動一次形狀加一版。23 食物與傷勢、24 門鎖與陷阱、25 好感度、26 委託、27 村民小委託；
-// 28 好感度改由紀錄來（新的 regard 動詞）；29 拿掉不再用的 starve；各版差異見 design/FREEBUFF.md
+// 28 好感度改由紀錄來（新的 regard 動詞）；29 拿掉不再用的 starve
 
 import { z } from 'zod';
 import { RecordSchema } from '../core/records.js';

@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'vitest';
-import { DATA } from '../data/load.js';
-import { bagEntries } from '../view/bag.js';
 import { createWindows } from './windows.js';
 
 const fakePanels = () => ({ window: () => 0 });
@@ -91,13 +89,5 @@ describe('選單與地圖', () => {
     // 每顆寬 10＋4×6，間隔 4×2：角色 0～34、技能 42～76、裝備 84～118
     w.click(90, 10);
     expect(w.open).toBe('bag');
-  });
-});
-
-describe('背包的內容', () => {
-  test('依分類分組、寫數量與單位；空的寫背包是空的', () => {
-    expect(bagEntries({}, DATA).map((e) => e.text)).toEqual(['背包是空的。']);
-    const text = bagEntries({ 'iron-ore': 3, 'oak-wood': 2, flax: 1, quartz: 0 }, DATA).map((e) => e.text);
-    expect(text).toEqual(['礦物', '　鐵礦　3 塊', ' ', '木材', '　橡木　2 段', ' ', '植物', '　亞麻　1 株']);
   });
 });

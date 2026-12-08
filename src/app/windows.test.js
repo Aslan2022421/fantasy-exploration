@@ -55,7 +55,14 @@ describe('H 的分頁', () => {
 describe('選單與地圖', () => {
   test('沒開視窗時 Esc 打開選單，按 1 匯出、選單留著；再按 Esc 關掉', () => {
     let exports = 0;
-    const w = createWindows(fakePanels(), { menu: () => [], export: () => exports++ });
+    const w = createWindows(fakePanels(), {
+      menu: () => {},
+      menuKey: (code) => {
+        if (code !== 'Digit1') return false;
+        exports++;
+        return true;
+      },
+    });
     expect(w.key('Escape')).toBe(true);
     expect(w.open).toBe('menu');
     w.key('Digit1');

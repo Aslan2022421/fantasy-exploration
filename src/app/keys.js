@@ -28,7 +28,6 @@ export function bindKeys({ windows, actions, zoom, resize, render }) {
       render();
       return;
     }
-    if (e.code === 'Escape' && !windows.open) windows.resetMenu();
     if (windows.key(e.code)) {
       e.preventDefault();
       actions.stop();

@@ -16,11 +16,7 @@ const WINDOWS = {
   KeyJ: { name: 'quest', title: '委託（J 或 Esc 關閉）', custom: true },
   KeyM: { name: 'map', title: '世界地圖（M 或 Esc 關閉）', custom: true },
   Backquote: { name: 'test', title: '測試（` 或 Esc 關閉）', custom: true },
-  Escape: {
-    name: 'menu',
-    title: '選單（Esc 關閉）',
-    actions: { Digit1: 'export', Numpad1: 'export', Digit2: 'restart', Numpad2: 'restart' },
-  },
+  Escape: { name: 'menu', title: '選單（Esc 關閉）', custom: true },
 };
 const SCROLL_KEYS = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 };
 // 共用頁籤列：照按鍵的順序

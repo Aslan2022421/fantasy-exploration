@@ -137,3 +137,25 @@ describe('紀錄與重放', () => {
     expect(lines.length).toBeGreaterThan(0);
   });
 });
+
+// 打過的生成生物會進狀態的 creatures（id 是 spawn:1 這種，不像「區 x,區 y:第幾群」）
+describe('生成的生物受傷', () => {
+  test('打一下還活著也照樣查得到、擋路，不會拆出 NaN 的區座標', () => {
+    // 巨魔撐得住一下（同一支測試的冒險者已經練過，打狼會一下打死，看不到「受傷還活著」）
+    expect(fe('adv-spawn troll 1 1')).toMatchObject({ ok: true });
+    const id = Object.keys(game.state.spawned).at(-1);
+    const max = game.world.creatureById(id).hp;
+    let it = null;
+    for (let i = 0; i < 30 && !it; i++) {
+      game.attack(id);
+      const now = game.world.creatureById(id);
+      if (!now) break;
+      if (now.hp < max) it = now;
+    }
+    expect(it).toBeTruthy(); // 打到了、還活著
+    expect(game.state.creatures[id].hp).toBe(it.hp);
+    const c = it.cells[0];
+    expect(game.world.creatureAt(c.x, c.y)?.id).toBe(id);
+    expect(game.world.isPassable(c.x, c.y)).toBe(false);
+  });
+});

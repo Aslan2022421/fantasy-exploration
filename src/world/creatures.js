@@ -10,6 +10,7 @@ import { WANDER, wanderAt } from './wander.js';
 // 從生物 id 找回牠那一群
 export function herdOf(world, id) {
   const herdId = id.split('#')[0];
+  if (herdId.startsWith('spawn:')) return null; // 測試控制台生成的生物不屬於任何一群
   const [zx, zy] = herdId.split(':')[0].split(',').map(Number);
   return world.herdsOf(zx, zy).find((h) => h.id === herdId) ?? null;
 }
@@ -101,7 +102,8 @@ export function withCreatures(world, data, getCreatures, getClock, getNests = ()
     const index = data.speciesIndex.get(s.species);
     const sp = data.species[index];
     if (!sp) return null;
-    const at = { x: s.x, y: s.y };
+    // 打過、動過的照狀態裡的位置擺（播放中是那一格）；沒打過就站生成時的地方
+    const at = { x: ch?.x ?? s.x, y: ch?.y ?? s.y };
     return {
       id,
       spawned: true,
@@ -126,7 +128,8 @@ export function withCreatures(world, data, getCreatures, getClock, getNests = ()
       builtSpawned = sp;
       moved = new Map();
       for (const [id, ch] of Object.entries(cs)) {
-        if (ch.dead) continue;
+        // 打過、還活著的生成生物也在狀態裡（id 是 spawn:1 這種），牠沒有「區 x,區 y:第幾群」可以拆；下面那一圈另外擺
+        if (ch.dead || id.startsWith(SPAWN)) continue;
         const herd = herdOf(world, id);
         if (!herd || memberOf(id) >= herdSize(herd)) continue;
         const it = info(id, herd, { x: ch.x, y: ch.y }, ch);

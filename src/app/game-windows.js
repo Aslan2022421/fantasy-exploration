@@ -4,6 +4,7 @@
 
 import { COLORS } from '../view/colors.js';
 import { drawSheet } from '../view/sheet.js';
+import { createConsole } from '../world/console.js';
 import { bagWindow } from './bag-window.js';
 import { HELP } from './help.js';
 import { historyWindow } from './history-window.js';
@@ -12,6 +13,7 @@ import { downloadPlaylog } from './playlog.js';
 import { questWindow } from './quest-window.js';
 import { shopWindow } from './shop-window.js';
 import { skillWindow } from './skill-window.js';
+import { testWindow } from './test-window.js';
 import { createWindows } from './windows.js';
 
 // actions() 回傳 actions.js 的物件（視窗先建、actions 後建，所以用函式取）；entries() 是紀錄視窗的內容；
@@ -42,6 +44,7 @@ export function createGameWindows({
     ...skillWindow({ panels, game, data, actions }),
     ...shopWindow({ panels, game, data, actions }),
     ...questWindow({ panels, game, data }),
+    ...testWindow({ panels, data, console: createConsole({ game, data }) }),
     sheet: (c, s, body) => {
       sheetHits = drawSheet(c, s, panels, data, game.state, body).hits;
     },

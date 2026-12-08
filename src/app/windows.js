@@ -15,6 +15,7 @@ const WINDOWS = {
   KeyT: { name: 'shop', title: '雜貨鋪（T 或 Esc 關閉）', custom: true },
   KeyJ: { name: 'quest', title: '委託（J 或 Esc 關閉）', custom: true },
   KeyM: { name: 'map', title: '世界地圖（M 或 Esc 關閉）', custom: true },
+  Backquote: { name: 'test', title: '測試（` 或 Esc 關閉）', custom: true },
   Escape: {
     name: 'menu',
     title: '選單（Esc 關閉）',

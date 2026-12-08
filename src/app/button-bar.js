@@ -12,6 +12,7 @@ const TOOLS = [
   { code: 'KeyB', label: '裝備', key: 'B', win: 'bag' },
   { code: 'KeyH', label: '紀錄', key: 'H', win: 'history' },
   { code: 'KeyM', label: '地圖', key: 'M', win: 'map' },
+  { code: 'Backquote', label: '測試', key: '`', win: 'test' },
   { code: 'Escape', label: '選單', key: 'Esc', win: 'menu' },
 ];
 

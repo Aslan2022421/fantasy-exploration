@@ -445,6 +445,7 @@ v0.1.6 做完時列的，順序由使用者定，開工前照「每個階段都�
 
 Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查交回的改動。
 
+- 只讀寫這個專案資料夾（`G:\Fantasy Exploration`）裡的檔案。使用者電腦上的其他遊戲資料夾（例如 `G:\LDE3`、`G:\SteamLibrary`、`G:\Tools`）一律不讀。
 - 只在分支 `v0.1.7-freebuff` 上做。不切分支、不 merge、rebase、reset、push、`--force`，不刪或改任何標籤（還原點 `pre-freebuff-20261208`）。
 - 只做下面檢查清單裡寫明交給 Freebuff 的項目；使用者在對話裡另外交代的可以做，提交訊息裡寫「使用者另外交代」並附原話。自己想到的不做，寫進最後的回報。
 - 不改 `CLAUDE.md`、`package.json`、`package-lock.json`、`biome.json`、`vite.config.*`、`src/core/store.js` 的介面、地形生成（`landform.js`、`terrain.js`、`data/terrain`、`data/biome`、`data/object`）；不裝新套件。`design/PLAN.md` 只准打勾。

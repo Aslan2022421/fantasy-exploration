@@ -228,14 +228,16 @@ bindMapMouse(mapView.canvas, {
   },
   // 右鍵：查看那一格兼選定成目標（訊息欄寫結果、地圖畫路線），再按同一格收起
   look(cell) {
-    if (windows.open || actions.busy) return;
+    if (actions.busy) actions.skipPlayback();
+    if (windows.open) return;
     actions.stop();
     actions.look(cell);
     render();
   },
   // 左鍵：直接走過去，查看開著也順便收起
   go(cell) {
-    if (windows.open || actions.busy) return;
+    if (actions.busy) actions.skipPlayback();
+    if (windows.open) return;
     actions.go(cell);
     render();
   },

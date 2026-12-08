@@ -31,7 +31,7 @@ export function bindCanvasInput({ canvas, windows, actions, screen, buttonHits, 
   // 點按鈕列：當成按那個鍵（keys.js 照同一套規則處理，Esc 一樣依情境）；
   // 大視窗開著時，其他地方點的是視窗（頁籤、B 頁選裝備、C 頁點 +）
   canvas.addEventListener('click', (e) => {
-    if (actions.busy) return;
+    if (actions.busy) actions.skipPlayback();
     const { x, y } = toCanvas(e);
     const code = buttonAt(buttonHits(), x, y);
     if (code) {

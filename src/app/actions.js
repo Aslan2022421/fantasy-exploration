@@ -146,6 +146,10 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     get logUpTo() {
       return playback.upTo;
     },
+    // 播放中按鍵或點地圖：畫面直接跳到結果，之後照常做那個動作
+    skipPlayback() {
+      return playback.skip();
+    },
     get walking() {
       return walker.steps;
     },

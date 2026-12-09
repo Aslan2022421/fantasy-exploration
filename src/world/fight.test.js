@@ -73,7 +73,7 @@ describe('戰鬥', () => {
     expect(loadGame(saved, { fromCheckpoint: false })?.state).toEqual(g.state);
   });
 
-  test('照時間輪流：冒險者攻擊花一個動作的刻數，之後每隻生物的下一個動作都排在現在以後；生物一次只走一格', () => {
+  test('冒險者攻擊花一個動作的刻數；生物跑的時候一格一格走，不會跳格', () => {
     const g = newGame(SEED);
     const cr = nearestCreature(g);
     approach(g, cr.id);
@@ -81,13 +81,13 @@ describe('戰鬥', () => {
     const t0 = g.state.time;
     const rec = g.attack(target);
     if (rec.refused) return; // 生物撲上來時沒貼著
-    expect(g.state.time).toBe(t0 + g.hero.ticks);
-    if (g.state.combat)
-      for (const id of g.fight.liveFoes()) expect(g.state.combat.next[id]).toBeGreaterThanOrEqual(g.state.time);
-    for (const r of g.log.all().filter((x) => x.verb === 'cmove'))
-      expect(
-        Math.max(Math.abs(r.data.to.x - r.data.from.x), Math.abs(r.data.to.y - r.data.from.y)),
-      ).toBeLessThanOrEqual(1);
+    expect(g.state.time).toBe(t0 + rec.data.duration);
+    const gap = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+    for (const r of g.log.all().filter((x) => x.verb === 'cmove')) {
+      const cells = [r.data.from, ...r.data.path];
+      for (let i = 1; i < cells.length; i++) expect(gap(cells[i], cells[i - 1])).toBeLessThanOrEqual(1);
+      expect(r.data.path.at(-1)).toEqual(r.data.to);
+    }
   });
 
   test('草食的那一群：只有被打的那隻還手，看得到的同伴逃開、越逃越遠', () => {

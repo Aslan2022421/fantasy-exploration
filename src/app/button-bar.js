@@ -4,6 +4,7 @@
 
 import { COLORS } from '../view/colors.js';
 import { inside } from '../view/ui-kit.js';
+import { GAIT_NAMES } from '../world/gait.js';
 import { canRest, qVerb } from './foot.js';
 
 const TOOLS = [
@@ -44,7 +45,7 @@ function drawToolbar(ctx, s, panels, open) {
 }
 
 // 最下面：「動作：」後面一排大按鈕
-function drawActions(ctx, s, panels, verb, canRest, inCombat) {
+function drawActions(ctx, s, panels, verb, canRest, inCombat, gait) {
   const { acts: a, pad } = s;
   panels.box(ctx, a, COLORS.panelDark);
   panels.text(ctx, s, '動作：', a.x + pad * 4, a.y + Math.round((a.h - s.lineHeight) / 2), COLORS.dim);
@@ -53,6 +54,7 @@ function drawActions(ctx, s, panels, verb, canRest, inCombat) {
     { code: 'KeyF', text: '威嚇  <F>', dim: !inCombat },
     { code: 'KeyR', text: '休息  <R>', dim: !canRest },
     { code: 'KeyP', text: '祈禱  <P>', dim: false },
+    { code: 'KeyG', text: `${GAIT_NAMES[gait] ?? '走'}  <G>`, dim: false },
     { code: 'Space', text: '沿路線出發  <空白>', dim: false },
   ];
   const x0 = a.x + pad * 4 + panels.measure('動作：　', s);
@@ -68,7 +70,10 @@ function drawActions(ctx, s, panels, verb, canRest, inCombat) {
 export function drawButtons({ ctx, s, panels, world, examined, open, state }) {
   const cell = examined ? world.cell(examined.x, examined.y) : null;
   const verb = cell ? qVerb(cell) : null;
-  return [...drawToolbar(ctx, s, panels, open), ...drawActions(ctx, s, panels, verb, canRest(state), !!state.combat)];
+  return [
+    ...drawToolbar(ctx, s, panels, open),
+    ...drawActions(ctx, s, panels, verb, canRest(state), !!state.combat, state.gait),
+  ];
 }
 
 export const buttonAt = (hits, x, y) => hits.find((b) => inside(b.rect, x, y))?.code ?? null;

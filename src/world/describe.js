@@ -4,6 +4,7 @@ import { DATA } from '../data/load.js';
 import { describeCraft } from './describe-craft.js';
 import { describeFight } from './describe-fight.js';
 import { describeNest } from './describe-nest.js';
+import { GAIT_NAMES } from './gait.js';
 import { trainCost, xpText } from './growth.js';
 import { questWhat } from './quest.js';
 
@@ -50,7 +51,9 @@ export function describeRecord(rec) {
     case 'untrain':
       return `從${trainName(d)}取回 ${d.refund} 經驗。`;
     case 'move':
-      return `往${DIR_NAMES[d.dir] ?? '?'}走`;
+      return `往${DIR_NAMES[d.dir] ?? '?'}${d.gait && d.gait !== 'walk' ? GAIT_NAMES[d.gait] : '走'}`;
+    case 'gait':
+      return `改用${GAIT_NAMES[d.gait]}（G 換）。`;
     case 'plan':
       return `決定走到 (${rec.target.x}, ${rec.target.y})，共 ${d.steps} 步`;
     case 'examine':

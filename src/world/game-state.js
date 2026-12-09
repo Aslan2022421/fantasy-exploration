@@ -6,6 +6,7 @@ import { applyConsole } from './console-apply.js';
 import { applyCraft } from './craft-apply.js';
 import { applyLoot } from './drops.js';
 import { applyFight } from './fight.js';
+import { freshRun } from './gait.js';
 import { applyGather } from './gather.js';
 import { applyXp, emptyGrowth } from './growth.js';
 import { applyNest } from './nest-apply.js';
@@ -45,6 +46,9 @@ export const StateSchema = z.object({
   chests: z.record(z.string(), z.object({}).passthrough()),
   // 成長（growth.js）：total 累積的經驗（決定等級）、spent 花掉的、firsts「第一次」的記號（採集記次數）
   growth: z.object({ total: z.number(), spent: z.number(), firsts: Counts }),
+  // 步態（gait.js）：冒險者選的步態（G 鍵換）與跑步的狀態（連續幾格、體力、累了沒）
+  gait: z.string().default('walk'),
+  run: z.object({}).passthrough().default(freshRun),
 });
 export const emptyState = () => ({
   player: { x: 0, y: 0 },
@@ -75,6 +79,8 @@ export const emptyState = () => ({
   spawned: {},
   chests: {},
   growth: emptyGrowth(),
+  gait: 'walk',
+  run: freshRun(),
 });
 
 // 一筆紀錄對狀態的影響；沒列到的動作（查看、決定路線、被擋住）不改變狀態。
@@ -94,8 +100,14 @@ function step(state, rec) {
         hp: rec.data.hp,
         food: FOOD_START,
       };
-    case 'move':
-      return { ...state, player: { ...rec.data.to }, time: rec.time + rec.data.duration };
+    case 'move': {
+      // 跑步的狀態與戰鬥中欠生物的動作數（零頭）照紀錄
+      const d = rec.data;
+      const combat = state.combat && d.owed !== undefined ? { ...state.combat, owed: d.owed } : state.combat;
+      return { ...state, player: { ...d.to }, time: rec.time + d.duration, run: d.run ?? state.run, combat };
+    }
+    case 'gait':
+      return { ...state, gait: rec.data.gait };
     case 'gather':
       return { ...applyGather(state, rec.data), time: rec.time + rec.data.duration };
     case 'spot':

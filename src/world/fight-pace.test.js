@@ -64,3 +64,46 @@ test('戰鬥中冒險者走一步，每隻生物只動一次（狼也一樣）',
   }
   expect(moved).toBeGreaterThan(0);
 });
+
+// 跑（gait.js）：冒險者衝刺時一格不到一輪，有幾步生物不動、體力在掉
+test('衝刺時有幾步生物來不及動，體力往下掉', () => {
+  expect(game.state.combat?.foes.length).toBeGreaterThan(0);
+  while (game.state.gait !== 'sprint') game.gait();
+  const counts = [];
+  for (let i = 0; i < 8 && game.state.combat; i++) {
+    const before = game.log.all().length;
+    if (!stepAny()) break;
+    counts.push(
+      game.log
+        .all()
+        .slice(before)
+        .filter((r) => r.actor && r.actor !== 'player').length,
+    );
+  }
+  expect(counts).toContain(0);
+  expect(game.state.run.stamina).toBeLessThan(500);
+});
+
+// 追的狼離得遠時用跑：一個動作走不只一格（貼著時只要走一格就咬得到）。
+// 冒險者傳到狼 6 格外的幾個空地各走一步，看狼那一步走了幾格（有的地方被樹擋住找不到路，多試幾處）
+test('追的狼離得遠時跑起來，一個動作走好幾格', () => {
+  const wolf = game.state.combat?.foes[0];
+  expect(wolf).toBeTruthy();
+  while (game.state.gait !== 'walk') game.gait();
+  let longest = 0;
+  let tries = 0;
+  for (let dx = -6; dx <= 6 && longest < 2 && tries < 12; dx += 3)
+    for (let dy = -6; dy <= 6 && longest < 2 && tries < 12; dy += 3) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== 6 || !game.state.combat?.foes.includes(wolf)) continue;
+      const w = game.world.creatureById(wolf).member;
+      const x = w.x + dx;
+      const y = w.y + dy;
+      if (!game.world.groundPassable(x, y) || game.world.creatureAt(x, y) || !fe(`adv-tp ${x} ${y}`).ok) continue;
+      tries++;
+      const before = game.log.all().length;
+      stepAny();
+      for (const r of game.log.all().slice(before))
+        if (r.verb === 'cmove' && r.actor === wolf) longest = Math.max(longest, r.data.path.length);
+    }
+  expect(longest).toBeGreaterThan(1);
+});

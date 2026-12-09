@@ -14,6 +14,7 @@ import { createCraftActs } from './craft-acts.js';
 import { createDoors } from './doors.js';
 import { createDrops } from './drops.js';
 import { createFight } from './fight.js';
+import { nextGait, stepWith } from './gait.js';
 import { apply, emptyState } from './game-state.js';
 import { planGather, sourceAt, touches } from './gather.js';
 import { buildSheet, heroStats, presetHero } from './hero.js';
@@ -129,11 +130,19 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
       if (to.x === from.x && to.y === from.y) return null;
       // 一步只算一次：走一格的刻數與視野半徑（餓的時候技能打折）
       const stats = heroStats(DATA, state.hero, hungerFactor(state.food));
+      // 步態（gait.js）：跑的時候一格花的時間短、戰鬥中生物動的輪數少；移動速度 MS 加快慢跑以上的速度
+      const g = stepWith(state.run, state.gait ?? 'walk', 9, stats.ms / 100);
       const duration = paced(
-        stepCost(world, from, to, stats.moveTicks, effLevel(state.food, state.hero.skills.athletics)),
+        stepCost(world, from, to, stats.moveTicks, effLevel(state.food, state.hero.skills.athletics)) / g.speed,
         paceDice(),
       );
-      const rec = record({ verb: 'move', data: { from, to, dir, duration }, cause });
+      const owed = state.combat ? (state.combat.owed ?? 0) + 1 / g.speed : 0;
+      const rounds = Math.floor(owed + 1e-9);
+      const rec = record({
+        verb: 'move',
+        data: { from, to, dir, duration, gait: g.gait, run: g.run, ...(state.combat ? { owed: owed - rounds } : {}) },
+        cause,
+      });
       // 走到離一群生物視野半徑內，第一次見到這個物種就記一筆（起因是這一步，不花時間）
       for (const { herd, near } of world.herdsNear(to.x, to.y, stats.sight)) {
         const id = DATA.species[herd.species].id;
@@ -145,9 +154,13 @@ function makeGame(seed, rng, baseWorld, log, initialState, checkpoint) {
           cause: rec.id,
         });
       }
-      fight.afterMove(rec.id);
+      fight.afterMove(rec.id, rounds);
       settles.quest.arrive(to);
       return after(rec);
+    },
+    // 換步態（G 鍵，走→慢跑→跑→衝刺→走）：不花時間，下一格起照新的步態
+    gait(cause = null) {
+      return after(record({ verb: 'gait', data: { gait: nextGait(state.gait ?? 'walk') }, cause }));
     },
     // 做不到的事記一筆（不改狀態）：reason 是 range、combat、today、gone
     refuse(reason, target = null, cause = null) {

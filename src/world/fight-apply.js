@@ -3,6 +3,7 @@
 //           target 各自在打誰（冒險者或另一隻生物）, from 逃的各自在逃誰, hero 冒險者有沒有牽涉在內 }
 // 生物受傷記下時間 hurtAt（會再生的照它算現在的生命，foes.js 的 regenHp）
 
+import { freshRun } from './gait.js';
 import { TICKS_PER_HOUR } from './rules.js';
 
 const PLAYER = 'player';
@@ -25,6 +26,7 @@ export function applyFight(state, rec) {
     next: { ...c.next, [id]: c.next[id] + d.ticks },
     seen: d.seenAt ? { ...c.seen, [id]: d.seenAt } : c.seen,
     target: d.aim !== undefined ? { ...c.target, [id]: d.aim } : c.target,
+    run: d.run ? { ...c.run, [id]: d.run } : c.run, // 跑步的狀態（gait.js）
   });
   switch (rec.verb) {
     case 'engage': {
@@ -104,7 +106,7 @@ export function applyFight(state, rec) {
       return { ...state, combat: null };
     // 倒下：被帶回起點、傷勢包好了，也吃了點東西
     case 'down':
-      return { ...state, combat: null, player: { ...d.at }, hp: d.hp, wounds: [], food: 50 };
+      return { ...state, combat: null, player: { ...d.at }, hp: d.hp, wounds: [], food: 50, run: freshRun() };
     // 查看生物（observe.js）：看懂的記進 know，之後看同一個物種不用再花時間
     case 'observe': {
       const old = state.know?.[d.species] ?? {};
@@ -143,6 +145,7 @@ export function applyFight(state, rec) {
         hp: d.hp,
         restDay: d.day,
         rests: d.rests ?? 1,
+        run: freshRun(), // 休息完體力滿了
         time: state.time + (d.duration ?? TICKS_PER_HOUR),
       };
     default:

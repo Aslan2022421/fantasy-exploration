@@ -13,6 +13,7 @@ import { createCombatActs } from './combat-acts.js';
 import { createCreatureActs } from './creature-acts.js';
 import { foeStats } from './foes.js';
 import { visibleFrom } from './fov.js';
+import { gaitClass, pause, stepWith } from './gait.js';
 import { heroStats } from './hero.js';
 import { planRest } from './rest.js';
 import { paced, resolveAttack } from './rules.js';
@@ -46,6 +47,7 @@ export function createFight(env) {
   const inCombat = (id) => !!st().combat && (st().combat.foes.includes(id) || st().combat.flee.includes(id));
   const seenIn = (set, cells) => cells.some((c) => set.has(`${c.x},${c.y}`));
   const aimOf = (id) => st().combat?.target?.[id] ?? PLAYER; // 這隻在打誰：冒險者或另一隻生物的 id
+  const runOf = (id) => st().combat?.run?.[id] ?? null; // 這隻跑步的狀態（gait.js）
   // extra：{ target 要打誰, from 逃誰（打牠的生物）, aimSpecies 目標的物種 }，沒寫的都是冒險者
   const entry = (id, extra = {}) => {
     const f = foe(id);
@@ -107,19 +109,17 @@ export function createFight(env) {
   }
 
   // 冒險者做完一個動作之後：時間到了的生物一個一個動；再看有沒有掠食、混食生物撲上來；最後看結束沒
-  function advance(cause) {
-    let view = null;
-    const sees = () => {
-      view ??= visibleFrom(world, data, st().player, ESCAPE_RANGE);
-      return view;
-    };
-    // 一動對一動：冒險者做一個動作，戰鬥中的每隻生物也只做一個動作（照加入順序），
-    // 不管牠走多快；這一輪中途加入的下一輪才動
-    const turn = st().combat ? [...st().combat.foes, ...st().combat.flee] : [];
-    for (const id of turn) {
-      if (!st().combat || !world.creatureById(id)) continue;
-      if (st().combat.flee.includes(id)) fleeAction(id, sees(), cause);
-      else if (st().combat.foes.includes(id)) fightAction(id, sees(), cause);
+  // rounds：生物要動幾輪。冒險者走路、出手是一輪；跑的時候一格不到一輪，零頭記在 combat.owed（game.js 的 move）
+  function advance(cause, rounds = 1) {
+    // 一動對一動：每一輪戰鬥中的每隻生物各做一個動作（照加入順序），這一輪中途加入的下一輪才動
+    for (let r = 0; r < rounds && st().combat; r++) {
+      const view = visibleFrom(world, data, st().player, ESCAPE_RANGE);
+      const turn = [...st().combat.foes, ...st().combat.flee];
+      for (const id of turn) {
+        if (!st().combat || !world.creatureById(id)) continue;
+        if (st().combat.flee.includes(id)) fleeAction(id, view, cause);
+        else if (st().combat.foes.includes(id)) fightAction(id, view, cause);
+      }
     }
     if (!st().combat) return;
     joinHunters(cause);
@@ -142,13 +142,36 @@ export function createFight(env) {
     if (aim !== PLAYER) return brawl.act(f, aim, view, cause);
     const p = st().player;
     const sees = seenIn(view, f.cells);
-    if (sees && touching(f.cells, p)) return creatureAttack(f, cause);
+    if (sees && touching(f.cells, p)) return creatureAttack(f, cause, pause(runOf(id)));
     const target = sees ? p : st().combat.seen[id];
     if (!sees && (!target || touching(f.cells, target))) return leave(f, 'lost', cause);
     const sp = data.species[f.species];
-    const to = chaseSteps(world, sp, id, f.member, target, p)[0];
-    if (!to && !sees) return leave(f, 'lost', cause);
-    step(f, to ?? f.member, sees ? { ...p } : null, cause, PLAYER);
+    const path = chaseSteps(world, sp, id, f.member, target, p);
+    if (!path.length && !sees) return leave(f, 'lost', cause);
+    if (!path.length) return step(f, f.member, { ...p }, cause, PLAYER, { run: pause(runOf(id)) });
+    const { walked, run } = runAlong(id, sp, (_, i) => path[i] ?? null);
+    step(f, walked.at(-1), sees ? { ...p } : null, cause, PLAYER, { path: walked, run });
+  }
+
+  // 追或逃都用跑（照 DF：追人、逃命時加速，累了只能走）。next(pos, i) 給第 i 格要走到哪（沒路回傳 null）。
+  // 一個動作走幾格照速度累積（零頭留到下一個動作）；回傳 { walked 走過的格子, run 走完的跑步狀態 }
+  function runAlong(id, sp, next) {
+    const cls = gaitClass(sp);
+    const before = runOf(id);
+    let { speed, run } = stepWith(before, 'run', cls);
+    const budget = (before?.carry ?? 0) + speed;
+    const want = Math.max(1, Math.floor(budget));
+    const walked = [];
+    let at = foe(id).member;
+    for (let i = 0; i < want; i++) {
+      const to = next(at, i);
+      if (!to) break;
+      if (i > 0) ({ speed, run } = stepWith(run, 'run', cls));
+      walked.push(to);
+      at = to;
+    }
+    if (!walked.length) return { walked: [at], run: pause(before) };
+    return { walked, run: { ...run, carry: walked.length === want ? budget - want : 0 } };
   }
 
   // 逃的生物：離威脅（冒險者或打牠的生物）超過 ESCAPE_RANGE、或冒險者看不到牠就停下，不然往遠處走一步
@@ -158,7 +181,9 @@ export function createFight(env) {
     const from = st().combat.from?.[id] ?? PLAYER;
     const threat = from === PLAYER ? p : foe(from)?.member;
     if (!threat || distanceTo(f.cells, threat) > ESCAPE_RANGE || !seenIn(view, f.cells)) return leave(f, 'fled', cause);
-    step(f, fleeStep(world, data.species[f.species], id, f.member, threat, p) ?? f.member, null, cause);
+    const sp = data.species[f.species];
+    const { walked, run } = runAlong(id, sp, (at) => fleeStep(world, sp, id, at, threat, p));
+    step(f, walked.at(-1), null, cause, undefined, { path: walked, run });
   }
 
   // 附近看得到冒險者的掠食生物撲上來（不在戰鬥中時開戰，在戰鬥中時加入）；
@@ -199,9 +224,9 @@ export function createFight(env) {
     foe,
     liveFoes,
     ...acts,
-    // 冒險者走了一步之後：戰鬥中讓生物跟上；不在戰鬥中就看有沒有掠食、混食生物撲上來
-    afterMove(cause) {
-      if (st().combat) return advance(cause);
+    // 冒險者走了一步之後：戰鬥中讓生物動 rounds 輪；不在戰鬥中就看有沒有掠食、混食生物撲上來
+    afterMove(cause, rounds = 1) {
+      if (st().combat) return advance(cause, rounds);
       joinHunters(cause);
       return null;
     },

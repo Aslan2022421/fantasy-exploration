@@ -2,6 +2,7 @@
 
 import { COLORS } from '../view/colors.js';
 import { hungerFactor, hungerName, woundLoss } from '../world/body.js';
+import { GAIT_NAMES, STAMINA } from '../world/gait.js';
 import { LEVEL_CAP, levelNeed, xpText } from '../world/growth.js';
 import { heroStats, raceIcon, raceName } from '../world/hero.js';
 import { clockOf, dayOf, diceText } from '../world/rules.js';
@@ -35,6 +36,12 @@ export function statusParts(data, state, place) {
     [...stat('命中', h.acc), { text: ' ' }, ...stat('傷害', diceText(h.dice)), { text: ' ' }, ...stat('破甲', h.pv)],
     [...stat('閃避', h.ev), { text: ' ' }, ...stat('護甲', h.av)],
     [...stat('速度', h.qn), { text: ' ' }, ...stat('移動', h.ms)],
+    [
+      ...stat('步態', GAIT_NAMES[state.gait] ?? '走'),
+      { text: ' ' },
+      ...stat('體力', `${Math.round(state.run?.stamina ?? STAMINA.max)}/${STAMINA.max}`),
+      ...(state.run?.tired ? [{ text: ' 累了', color: COLORS.bad }] : []),
+    ],
     [...stat('飽食', `${Math.round(state.food ?? 0)}%（${hungerName(state.food ?? 0)}）`)],
     ...(state.wounds?.length
       ? [

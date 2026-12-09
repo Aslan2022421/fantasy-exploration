@@ -12,8 +12,9 @@ const PLAYER = 'player';
 export function createCreatureActs(env) {
   const { data, st } = env;
 
-  // aim：這一步之後牠在打誰（改了才要寫；逃的不寫）
-  function step(f, to, seenAt, cause, aim) {
+  // aim：這一步之後牠在打誰（改了才要寫；逃的不寫）。
+  // more：{ path 跑的時候一個動作走過的格子（最後一格是 to）, run 跑步的狀態（gait.js）}
+  function step(f, to, seenAt, cause, aim, more = {}) {
     const sp = data.species[f.species];
     return env.record({
       verb: 'cmove',
@@ -22,7 +23,8 @@ export function createCreatureActs(env) {
       data: {
         from: f.member,
         to,
-        path: [to],
+        path: more.path ?? [to],
+        ...(more.run ? { run: more.run } : {}),
         species: sp.id,
         ticks: paced(f.stats.moveTicks, env.dice('pace')),
         seenAt,
@@ -37,7 +39,8 @@ export function createCreatureActs(env) {
     env.record({ verb: 'leave', actor: f.id, data: { reason, species: data.species[f.species].id }, cause });
   }
 
-  function creatureAttack(f, cause) {
+  // run：出手時加速重來（gait.js 的 pause）
+  function creatureAttack(f, cause, run) {
     const h = env.hero();
     const res = resolveAttack(env.dice('bite'), { ...f.stats, ev: h.ev, av: h.av });
     const hp = Math.max(0, st().hp - res.damage);
@@ -56,6 +59,7 @@ export function createCreatureActs(env) {
         ticks: paced(f.stats.attackTicks, env.dice('pace')),
         seenAt: p,
         aim: PLAYER,
+        ...(run ? { run } : {}),
         wear: wearFor(st().hero, { hit: res.hit }),
       },
       cause,

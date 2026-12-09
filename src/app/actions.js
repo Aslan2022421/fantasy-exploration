@@ -105,11 +105,20 @@ export function createActions({ game, turns, worldView, describe, persist, redra
     followTarget();
     talk(world.npcById(v.id));
   }
+  // 目標是生物或村民（會移動）時，每一步前照牠現在的位置重算走到旁邊的路（walker.js），選定的格子也跟著換
+  function chase(id) {
+    return () => {
+      const now = byId(id);
+      if (!now) return null;
+      if (targetId === id) examined = { x: now.member.x, y: now.member.y };
+      return findPathNextTo(world, player(), { x: now.member.x, y: now.member.y, cells: now.cells });
+    };
+  }
   // 走到旁邊再做 run；走不到回傳 false（撬鎖、採集、攻擊、說話共用）
   function approach(target, run) {
     const steps = findPathNextTo(world, player(), target);
     if (steps === null) return false;
-    if (steps.length) walk(steps, target, run);
+    if (steps.length) walk(steps, target, run, target.id ? chase(target.id) : null);
     else run(null);
     return true;
   }
@@ -201,7 +210,7 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       const target = examined;
       const route = this.shownPath();
       if (!route?.reachable || !route.steps.length) return false;
-      walk(route.steps, target);
+      walk(route.steps, target, null, targetId ? chase(targetId) : null);
       return true;
     },
     actOnTarget() {
@@ -213,7 +222,7 @@ export function createActions({ game, turns, worldView, describe, persist, redra
       if (cr) {
         // 遠程武器看得到、在射程內就直接射；不然先走到旁邊
         if (game.hero.ranged && game.fight.foe(cr.id) && inRange(cr)) return attackAt(cr);
-        return void approach(cr, (cause) => attackAt(cr, cause));
+        return void approach(cr, (cause) => attackAt(creatureSrc(examined) ?? cr, cause));
       }
       const door = examined && game.doorAt(examined);
       if (door) return void approach(door, (cause) => unlockAt(door, cause));

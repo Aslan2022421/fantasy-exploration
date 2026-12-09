@@ -21,7 +21,8 @@ export function createWalker({ game, turns, act, note, busy, player, redraw }) {
     onArrive = null;
   }
 
-  function walk(route, to, arrive = null) {
+  // retarget()：目標會移動時（生物、村民）每一步前照牠現在的位置重算剩下的路；回傳 null＝目標不見或走不到，停下
+  function walk(route, to, arrive = null, retarget = null) {
     stop();
     note(() => {
       plan = game.plan(to, route.length).id;
@@ -31,6 +32,15 @@ export function createWalker({ game, turns, act, note, busy, player, redraw }) {
     // 每一拍走一步；走完的下一拍（又輪到冒險者時）才做走到之後的事
     timer = setInterval(() => {
       if (!turns.playersTurn || busy()) return; // 還沒輪到或還在播放，下一拍再走
+      if (retarget) {
+        const now = retarget();
+        if (now === null) {
+          stop();
+          redraw();
+          return;
+        }
+        steps = now;
+      }
       if (!steps.length) {
         const then = onArrive;
         const cause = plan;

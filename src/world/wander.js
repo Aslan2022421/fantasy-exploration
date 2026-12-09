@@ -1,13 +1,13 @@
 // 生物平常的遊蕩：位置由「種子＋這一群＋現在的時間」算出來，不寫紀錄、不進存檔，讀檔重放結果一樣。
 // 每一群每隔一段時間（WANDER.period，每群固定、各群錯開）在落腳處附近（radius 格內）換一個位置，
-// 整群照自己的速度（走一格幾刻）一格一格走過去，到了就站著。第 0 段在落腳處。
+// 整群一格一格走過去（照 DF：大家走路一樣快，一格 BASE_ACTION_TICKS 刻，跟冒險者一樣），到了就站著。第 0 段在落腳處。
 // 整群一起決定站哪：有一隻在新位置放不下（水、走不過去、冒險者站在那裡）整群就留在上一個位置，再不行整群回落腳處的原位。
 // 整群一起動，各隻的相對位置不變，所以不會疊在一起
 
-import { creatureSpeed } from './foes.js';
 import { creatureCells } from './herds.js';
 import { hash01 } from './noise.js';
 import { lineSteps } from './path.js';
+import { BASE_ACTION_TICKS } from './rules.js';
 
 export const WANDER = {
   herbivore: { period: [240, 720], radius: 6 }, // 草食：1～3 分鐘換一次吃草的位置
@@ -36,7 +36,7 @@ export function herdOffset(seed, herd, sp, time, radius = null) {
   const from = spot(seed, home, k - 1, r);
   const to = spot(seed, home, k, r);
   const steps = lineSteps(from, to);
-  const n = Math.min(steps.length, Math.floor((t - k * period) / creatureSpeed(sp).moveTicks));
+  const n = Math.min(steps.length, Math.floor((t - k * period) / BASE_ACTION_TICKS));
   return { now: n ? steps[n - 1] : from, prev: from };
 }
 

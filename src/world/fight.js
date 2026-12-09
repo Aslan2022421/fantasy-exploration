@@ -1,6 +1,6 @@
 // 戰鬥（規則草案第七章轉成遊戲版，見 design/PLAN.md「戰鬥」）：開戰、一步一步照時間輪流、逃開與跟丟、結束、倒下、休息。
-// 每個動作花幾刻：冒險者與生物都照速度 QN 與移動速度 MS（rules.js），每次浮動 ±10%。冒險者每做完一個動作，
-// 時間往前走，下一個動作時間比現在早的生物就一個一個動（同時到時冒險者先），所以存檔時一定停在冒險者要動的時候。
+// 一動對一動（照 DF 冒險模式：大家走路一樣快）：冒險者每做完一個動作，戰鬥中的每隻生物各做一個動作，
+// 所以存檔時一定停在冒險者要動的時候。冒險者動作的刻數（速度 QN 與移動速度 MS，rules.js）只管時間過多久。
 // 視線：看得到這場戰鬥的才有反應（生物那邊照冒險者的潛行縮短）。草食只有被打的那隻還手、其他看得到的逃開；
 // 掠食看得到的都上來打，打的生物看不到就往最後看到他的地方走，跟丟就離開戰鬥。
 // 混食的怪物也會打其他種族的生物（brawl.js），同一場戰鬥照同一個時間輪流；每隻記著自己在打誰（combat.target）。
@@ -113,13 +113,13 @@ export function createFight(env) {
       view ??= visibleFrom(world, data, st().player, ESCAPE_RANGE);
       return view;
     };
-    for (let guard = 0; guard < 200 && st().combat; guard++) {
-      const { next, foes, flee } = st().combat;
-      const due = [...foes, ...flee].filter((id) => next[id] < st().time && world.creatureById(id));
-      if (!due.length) break;
-      const id = due.reduce((a, b) => (next[b] < next[a] ? b : a)); // 同時的照加入順序
-      if (flee.includes(id)) fleeAction(id, sees(), cause);
-      else fightAction(id, sees(), cause);
+    // 一動對一動：冒險者做一個動作，戰鬥中的每隻生物也只做一個動作（照加入順序），
+    // 不管牠走多快；這一輪中途加入的下一輪才動
+    const turn = st().combat ? [...st().combat.foes, ...st().combat.flee] : [];
+    for (const id of turn) {
+      if (!st().combat || !world.creatureById(id)) continue;
+      if (st().combat.flee.includes(id)) fleeAction(id, sees(), cause);
+      else if (st().combat.foes.includes(id)) fightAction(id, sees(), cause);
     }
     if (!st().combat) return;
     joinHunters(cause);

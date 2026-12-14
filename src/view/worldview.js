@@ -12,7 +12,8 @@ const PART_FACTOR = { [PART_MID]: 1, [PART_LIT]: 1.25, [PART_DARK]: 0.65 }; // �
 const MOUNTAIN_TINT = 0.5; // 山上的樹顏色往腳下材質靠幾成
 const SOFTEN = 0.6; // 交界的底色往周圍平均靠幾成
 const ROCK_INK = 0.65; // 山上岩石、碎石字元的亮度
-// 山坡兩面：光從右上照，東坡（\）是受光面、西坡（/）是背光面，一座山看得出亮暗兩面
+// 山坡兩面：光從右上照，東坡（坡向 \，西邊高）是受光面、西坡（坡向 /，東邊高）是背光面；
+// 兩種都畫 ▲，靠亮度分，一座山看得出亮暗兩面
 const FACE = { '/': 0.6, '\\': 1.05 };
 // 貼地資源（矮叢、草本）還能採時微微發亮、採過壓暗
 const GLOW = 1.3;
@@ -65,10 +66,10 @@ export function createWorldView(mapView, world, data) {
 
   function groundLook(x, y) {
     const level = world.shadeAt(x, y);
-    const { glyph, ink } = lookAt(world, data, x, y);
+    const { glyph, ink, aspect } = lookAt(world, data, x, y);
     let fg = shades.fg[ink][level];
     if (isMountain[world.landformAt(x, y)]) {
-      const face = FACE[glyph] ?? (isStone[world.surfaceAt(x, y)] ? ROCK_INK : 1);
+      const face = (aspect && FACE[aspect]) ?? (isStone[world.surfaceAt(x, y)] ? ROCK_INK : 1);
       fg = dimColor(fg, ringInk(x, y) * face);
     }
     // 礦坑佔的格子：地形的底色往大類的顏色靠一點，九格看得出是一整處，亮暗還是跟著腳下的地形

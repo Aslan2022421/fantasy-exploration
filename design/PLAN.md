@@ -526,6 +526,33 @@ Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查
 
 DF 介面字的繁中譯名可對照 MinidoracatDFLang（https://github.com/Minidoracat/MinidoracatDFLang ，譯文 CC BY 4.0），例如 Path to here「前往此處」、Combat「迎戰」、Fell「砍倒」、Put in「放進」、Make Campfire「生營火」。
 
+### 2b. Caves of Qud 系統清單與相似度（解析框架，待使用者確認）
+
+做法照上面 DF 那一節：只用本機資料，列 Qud 的系統、對照 FE 現況、計分。Qud 是理想目標，及格線待使用者定。突變不算（FE 改用種族）、身體部位不算（模擬做淺）。只借做法，不抄文字、資料表、程式。
+
+遊戲在 `G:\SteamLibrary\steamapps\common\Caves of Qud`（Steam `diaspora` 分支 2.0.213），資料在 `CoQ_Data\StreamingAssets\Base`。出處縮寫：
+
+- MAN：遊戲內說明 `Manual.xml`；繁中譯本放在專案根目錄 `卡德洞窟遊戲說明.md`（只收鍵盤操作）。
+- CMD：`Commands.xml`（指令與分類，15 類約 200 條）、`DefaultKeymap.json`（預設按鍵）。
+- XML：`Base` 底下的資料檔，例如 `Skills.xml`、`ObjectBlueprints\*.xml`、`PopulationTables.xml`、`Factions.xml`、`Quests.xml`、`Conversations.xml`、`Worlds.xml`、`ZoneTemplates.xml`、`Biomes.xml`、`HistorySpice.jsonc`、`InventoryActions.xml`、`Statistics.xml`。
+- DLL：`CoQ_Data\Managed\Assembly-CSharp.dll` 用 Mono.Cecil 讀型別與 IL（工具借 `D:\CavesOfQud_zhTW\tools` 的 `list_types.ps1`、`il_dump.ps1`、`find_ldstr.ps1`，只讀）；`Assembly-CSharp.xml` 是程式的文件註解。公式與寫死的數字從這裡查。
+
+程式只讀 Qud 自己的命名空間：`XRL.*`（`XRL.World` 約 3,700 個型別，生物、物品、區域、事件都在這裡；`XRL.Annals` 歷史、`XRL.UI` 介面、`XRL.CharacterBuilds` 建角）、`Qud.*`（新介面與 API）、`ConsoleLib`、`Genkit`、`HistoryKit`、`QupKit`。第三方的跳過：使用者給的五個（Harmony、UniTask、ZString 是獨立的 DLL；FuzzySharp、UnityStandaloneFileBrowser 的 `SFB` 併在主程式裡），另外主程式裡還併了 AiUnity.NLog、Battlehub、RedShadow、LitJson、Wintellect.PowerCollections、ModelShark、SimpleJSON、EnhancedScroller。
+
+計分照 DF：一樣 1、部分 0.5、沒有 0（計分法待確認）。分類沿用 DF 的移動、戰鬥、觀察、物品、社交、角色、世界，再加「介面」（Qud 是介面目標）。跟 DF 清單同一個系統的列在同一行名稱，方便並排看。
+
+檢查清單：
+
+- [ ] a. 按鍵：CMD 的 15 類逐條對 FE 的按鍵（MAN 補說明）
+- [ ] b. 規則：MAN 的戰鬥、屬性、速度、豁免，到 DLL 查公式與數字（命中、穿透、格擋、追加攻擊、動作消耗、經驗與升級）
+- [ ] c. 內容：技能、派系與聲望、任務、對話、交易、人口表
+- [ ] d. 世界：世界與區域生成（`Worlds`、`ZoneTemplates`、`Biomes`）、歷史（`XRL.Annals`、`HistorySpice`）
+- [ ] e. 介面：`XRL.UI`、`Qud.UI` 的畫面清單，對 FE 的視窗
+- [ ] f. 填表、合計相似度
+
+| 類 | 系統（Qud 指令） | Qud（本機查到的） | FE 現況 | 分 |
+|---|---|---|---|---|
+
 ### 按鍵與滑鼠：先模仿 DF，再簡化（討論中）
 
 使用者一項一項提，已定的：
@@ -542,6 +569,7 @@ DF 介面字的繁中譯名可對照 MinidoracatDFLang（https://github.com/Mini
 - [x] 1. 速度與出手順序：一動對一動、同時演、按鍵跳過
 - [x] 1b. DF 的奔跑（步態、加速、疲勞），冒險者與生物都會跑
 - [ ] 2. DF 冒險模式系統清單與相似度（Claude 整理，使用者確認）；成長也在裡面：DF 的技能是用了才漲、會生疏，屬性也會漲會退（有沒有角色等級本機查不到），跟現在「經驗買技能＋等級」差很多，對照後由使用者定
+- [ ] 2b. Caves of Qud 系統清單與相似度（框架已寫，待使用者確認後逐項填）
 - [ ] 3. FantasyMapSimulator 世界生成研究
 - [ ] 4. PLAN 前面幾版縮成概述
 

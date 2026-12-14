@@ -446,13 +446,50 @@
 Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查交回的改動。
 
 - 只讀寫這個專案資料夾（`G:\Fantasy Exploration`）裡的檔案。使用者電腦上的其他遊戲資料夾（例如 `G:\LDE3`、`G:\SteamLibrary`、`G:\Tools`）一律不讀。
-- 只在分支 `v0.1.7-freebuff` 上做。不切分支、不 merge、rebase、reset、push、`--force`，不刪或改任何標籤（還原點 `pre-freebuff-20261208`）。
+- 只在分支 `v0.1.7-freebuff` 上做。不切分支、不 merge、rebase、reset、push、`--force`，不刪或改任何標籤（還原點 `pre-freebuff-20261214`）。
 - 只做下面檢查清單裡寫明交給 Freebuff 的項目；使用者在對話裡另外交代的可以做，提交訊息裡寫「使用者另外交代」並附原話。自己想到的不做，寫進最後的回報。
-- 不改 `CLAUDE.md`、`package.json`、`package-lock.json`、`biome.json`、`vite.config.*`、`src/core/store.js` 的介面、地形生成（`landform.js`、`terrain.js`、`data/terrain`、`data/biome`、`data/object`）；不裝新套件。`design/PLAN.md` 只准打勾。
+- 不改 `CLAUDE.md`、`package.json`、`package-lock.json`、`biome.json`、`vite.config.*`、`src/core/store.js` 的介面、地形生成（`landform.js`、`terrain.js`、`data/terrain`、`data/biome`、`data/object`）；不裝新套件。`design/PLAN.md` 只准打勾。例外：下面兩天的項目寫明可以改的檔案與欄位，只改那幾個欄位（例如 `glyph`），其他欄位一個字都不動。
+- 不改 `assets/glyphs/cp437/cp437.txt` 與 `tools/cp437/`（CP437 字元表由腳本產生，不手改）。
 - 每個項目一個提交以上；提交前 `npm run check` 必須通過（看它自己的結束代碼）。改了紀錄或狀態的形狀加 `SAVE_FORMAT`，改了地圖內容加 `WORLD_VERSION`。
 - 註解只寫現在怎麼運作、為什麼；過程寫進提交訊息。
 - 介面改動用 `node tools/shot.mjs` 截圖，從玩家的角度看過再提交。
 - 做完在最後一個提交的訊息裡寫回報：做了什麼、跟規格不一樣的地方、沒驗到的、截圖路徑。
+
+### 交給 Freebuff 的兩天（做到跟 DF 冒險模式一樣）
+
+一天一輪、約 4 小時；第一天做完，Claude 檢查、使用者決定合不合，第二天從合好的版本接著做。DF 的資料 Freebuff 不讀，下面的規格是 Claude 從本機 DF 整理的：DF 是 Steam 53.x，出處縮寫 RAW＝`data/vanilla` 的植物與無機物 raws、DI＝`data/init/d_init_default.txt`。本機查不到的寫「本機查不到」，照現狀不動。
+
+字元原則照舊：一個字元只代表一件事，同語意、不同種類靠顏色分。**這兩天只改字，不改任何顏色**（地圖配色使用者說先不動）。只改畫面上的字、地圖內容沒變，不加 `WORLD_VERSION`。
+
+DF 本機查到的（給 Freebuff 照做）：
+
+| 東西 | DF 怎麼畫 | 出處 |
+|---|---|---|
+| 草地 | 41 種草裡 35 種是 `.` `,` `` ` `` `'` 四個字輪流，顏色分四階（亮綠、綠、黃、棕，由鮮到枯） | RAW `GRASS_TILES`、`GRASS_COLORS` |
+| 裸地（沒長草的土、石的粗糙地面） | 從 `,` `.` `'` `` ` `` 裡挑（設定 `CLASSIC_VARIED_GROUND_TILES`） | DI |
+| 樹 | 一種樹一個字：`♠`（28 種，橡、桃花心木、栗、梣、核桃、柑橘類）、`Γ`（18 種，熱帶樹：棕櫚、棗椰、木棉、芒果、香蕉）、`♣`（16 種，樺、楓、榿、蘋果、櫻、金合歡、紅樹林）、`↑`（3 種：松、落葉松、銀杏）；雪松 `↨`、柳 `⌠`、仙人掌 `╞` | RAW `TREE_TILE` |
+| 灌木、可採的草本 | 幾乎都是 `:`，靠顏色分種類；枯掉的灌木也是 `:`（深灰） | RAW `SHRUB_TILE`、`PICKED_TILE` |
+| 坡道 | DF 的坡道（ramp）可以走上一層；`d_init` 有「坡道上顯示上下箭頭」的選項 | DI `SHOW_RAMP_ARROWS` |
+| 土、沙（材質本身的字） | 土 `░` `▒` `▓`（黏土、壤土、粉土）、沙 `░` `▓` | RAW `TILE`（這個字用在哪種畫面本機查不到） |
+
+本機查不到的（不改）：門、家具、牆、建築地板、水、冰、坡道實際畫成哪個字（`▲` 是一般 CP437 坡道的畫法，未驗證）。這些寫死在 DF 的程式裡，exe 的字串沒有。
+
+#### 第一天：地形與植物的字照 DF
+
+- [ ] 1-1 地面覆蓋改成 DF 的草地字：`data/terrain/cover.json` 的八種覆蓋（細草、稀疏草叢、高草叢、苔蘚、混合植被、花叢、枯木、蘆葦）畫面上都改成從 `.` `,` `` ` `` `'` 裡照座標雜湊挑一個（`src/view/glyphs.js` 的 `cellGlyph`，跟現在挑字一樣用 `hash01`，畫面不會閃）。種類靠原本的顏色分，顏色不改。可以改：`cover.json` 的 `glyph`、`src/view/glyphs.js`。查看（右鍵）的文字照舊寫覆蓋的名字。
+- [ ] 1-2 裸地照 DF 的粗糙地面：現在依坡度畫的起伏點（空白、`.`、`·`、`∙`，`RELIEF`）改成：平的地方照樣空白，有起伏的地方從 `,` `.` `'` `` ` `` 照雜湊挑一個。可以改：`src/view/glyphs.js`。
+- [ ] 1-3 樹照 DF 的 `TREE_TILE`：雲杉、落葉松、松樹 `↑`；樺樹、楓樹、榕樹、金合歡 `♣`；橡樹、桃花心木 `♠`；棕櫚樹、棗椰 `Γ`。可以改：`data/object/objects.json` 這幾種的 `glyph`。
+- [ ] 1-4 灌木與草本照 DF：矮叢 `τ`、草本 `ƒ` 都改成 `:`，靠原本的顏色分。樹樁 `φ` 不動。可以改：`objects.json` 這兩種的 `glyph`。
+- [ ] 1-5 山坡照 DF 的坡道：山坡的 `/` `\` 改畫 `▲`（顏色照原本的受光面、背光面，`worldview.js` 的 `FACE` 要改成看坡向，不看字）；山地零星的 `^` 拿掉，露出材質；山峰照樣 `▲`。沙丘的 `^` 改成沙地的 `~`。可以改：`src/view/glyphs.js`、`src/view/worldview.js`。
+- [ ] 1-6 一個字元只代表一件事：改完以後 `Γ`（樹）、`:`（灌木）、`▲`（坡道）不能再給別的東西用。原本用到的（例如覆蓋的枯木 `Γ`、苔蘚 `:`）在 1-1 已經改掉；全部的地形、物件、圖樣再掃一遍，衝突的列在回報裡，不自己換字。
+- [ ] 1-7 測試照新的字改（`glyphs.test.js`、`glyphset.test.js` 等），`npm run check` 過；用 `node tools/shot.mjs` 截四個畫面：森林、山、水邊、村莊（打包檔加 `SHOT_QUERY="?nosave&class=warrior&race=human&seed=1"`，找不到的場景換 seed），預設大小與放大兩級（`Equal Equal`）各一張。
+
+#### 第二天：世界地圖、說明與清理
+
+- [ ] 2-1 世界地圖（M）也換成 CP437：`src/view/asciimap.js` 用 `CP437_GLYPHS`（同樣 8×8，`createTileset(CP437_GLYPHS)`，在 `src/app/main.js`），字的選法跟第一天一致（森林照樹種的字、草原照草地的字、山 `▲`）；圖例 `LEGEND` 跟著改。`assets/glyphs/world/` 自己畫的字只剩 CP437 沒有的才留，沒用到的刪掉。
+- [ ] 2-2 畫面上提到地圖字元的地方跟著改：Esc 選單的操作說明、查看（右鍵）的說明、世界地圖右欄的圖例。用 `rg` 找舊字（`/` `\` `^` `τ` `ƒ` `Y`）出現在說明文字的地方。
+- [ ] 2-3 清掉只給疊層用的資料與程式：物件資料的 `stackDots`（`src/data/schemas.js` 與資料檔）、`perspective.js` 與 `world` 裡只剩疊層用到的函式（先用 `rg` 確認沒人用）。物件的 `height` 遊戲規則還在用的不動。可以改：`src/data/schemas.js`、`data/object/*.json` 的 `stackDots` 欄位。
+- [ ] 2-4 全部 `npm run check` 過；截圖同第一天四個場景加世界地圖兩頁（`KeyM`，再按 Tab 換頁）。
 
 ### 1. 速度與出手順序
 

@@ -101,13 +101,14 @@ describe('物件層的資源來源', () => {
     expect(herbs).toBeGreaterThan(0);
   });
 
-  test('樹種：同一類用同一個字、有類名；山上長的樹都是松樹', () => {
+  test('樹種：字照 DF 的 TREE_TILE、有類名；山上長的樹都是松樹', () => {
     const trees = DATA.objects.filter((o) => o.trunk);
-    for (const t of trees) expect(t.family).toBeTruthy();
-    const glyphOf = {};
+    // DF 一種樹一個字：針葉樹 ↑、闊葉樹 ♣、硬木闊葉樹 ♠、棕櫚類 Γ
+    const TILE = { 針葉樹: '↑', 闊葉樹: '♣', 硬木闊葉樹: '♠', 棕櫚類: 'Γ' };
     for (const t of trees) {
-      glyphOf[t.family] ??= t.glyph;
-      expect(t.glyph).toBe(glyphOf[t.family]);
+      expect(TILE[t.family], `${t.id} 沒有對應的字`).toBeTruthy();
+      // 金合歡的類是硬木闊葉樹，DF 畫成 ♣
+      expect(t.glyph, t.id).toBe(t.id === 'acacia' ? '♣' : TILE[t.family]);
     }
     const pine = O('pine');
     let onMountain = 0;

@@ -310,7 +310,7 @@
   {
     "id": "shrub",
     "name": "矮叢",
-    "glyph": "τ",
+    "glyph": ":",
     "color": "#8a9a5a",
     "passable": true,
     "height": 1,
@@ -368,7 +368,7 @@
   {
     "id": "herb",
     "name": "草本",
-    "glyph": "ƒ",
+    "glyph": ":",
     "color": "#9cb46a",
     "passable": true,
     "height": 1,

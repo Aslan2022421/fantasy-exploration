@@ -16,7 +16,7 @@ const layerBase = { id: Id, name: z.string().min(1), glyph: Glyph, tile: z.strin
 
 // 字形規則在 src/view/glyphs.js
 export const TerrainSchema = z.discriminatedUnion('layer', [
-  // 地貌：沒有自己的顏色（顏色來自材質）。relief 用起伏點；mountain 用 ^ 與 ▲
+  // 地貌：沒有自己的顏色（顏色來自材質）。relief 用起伏點；mountain 畫 ▲
   z.object({
     ...layerBase,
     layer: z.literal('landform'),
@@ -105,9 +105,6 @@ export const ObjectSchema = z.object({
   passable: z.boolean(),
   // 疊幾層：樹的樹幹往上疊、最頂層是樹冠；1 層是平的，不疊
   height: z.number().int().min(0).max(6),
-  // 每層往上錯開幾點（字元的點，沒寫照物件的預設，perspective.js 的 UP.objPx）；室內的家具疊得密一點。
-  // 上限是 UP.objPx：畫面往外多畫幾格（UP_SHIFT_CELLS）照它算，超過會被裁掉
-  stackDots: z.number().int().min(1).max(4).optional(),
   bridge: z.boolean().optional(), // 橋：底下是走不過去的水也能走
 
   // 礦坑：每處疊幾層（表現有多大），從錨點的雜湊在範圍裡挑；越挖越矮，這時 gather.uses 是每層挖幾次

@@ -124,7 +124,7 @@
   {
     "id": "dead-tree",
     "name": "枯樹",
-    "glyph": "Γ",
+    "glyph": "╞",
     "color": "#8f7a5c",
     "passable": false,
     "height": 2,

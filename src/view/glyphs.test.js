@@ -1,6 +1,16 @@
 import { expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
-import { cellGlyph, DUNE_STEEP, MOUNTAIN_MARK, RELIEF, RELIEF_STEPS, reliefGlyph, slopeGlyph } from './glyphs.js';
+import {
+  cellGlyph,
+  DUNE_STEEP,
+  GROUND,
+  groundGlyph,
+  MOUNTAIN_MARK,
+  RELIEF,
+  RELIEF_STEPS,
+  reliefGlyph,
+  slopeGlyph,
+} from './glyphs.js';
 import { isMapGlyph } from './glyphset.js';
 
 const base = { water: null, surface: 'relief', mountain: false, peak: false, cover: null, slope: 0, a: 0.5, b: 0.5 };
@@ -56,24 +66,29 @@ test('水文：深水大多空白、偶爾 ≈；淺水與沼澤是 - 與 ~；�
 });
 
 test('去噪：覆蓋、淺水與沼澤的水紋只畫一部分；緊貼著山坡 / \\ 的格子不畫 ^', () => {
-  expect(cellGlyph({ ...base, cover: ',', d: 0 }).glyph).toBe(',');
-  expect(cellGlyph({ ...base, cover: ',', d: 0.99 }).ink).toBe('surface');
+  expect(cellGlyph({ ...base, cover: true, d: 0, e: 0 })).toEqual({ glyph: '.', ink: 'cover' });
+  expect(cellGlyph({ ...base, cover: true, d: 0, e: 0.9 })).toEqual({ glyph: "'", ink: 'cover' });
+  expect(cellGlyph({ ...base, cover: true, d: 0.99 }).ink).toBe('surface');
   expect(cellGlyph({ ...base, water: 'shallow', d: 0.99 }).glyph).toBe(' ');
   expect(cellGlyph({ ...base, water: 'swamp', d: 0 }).glyph).toMatch(/[-~]/);
   expect(cellGlyph({ ...base, mountain: true, b: 0, nearAspect: true }).glyph).not.toBe('^');
 });
 
 test('疊放順序：水文 > 生態覆蓋 > 山地 > 材質', () => {
-  expect(cellGlyph({ ...base, water: 'shallow', cover: ',' }).ink).toBe('water');
-  expect(cellGlyph({ ...base, cover: ',', mountain: true })).toEqual({ glyph: ',', ink: 'cover' });
+  expect(cellGlyph({ ...base, water: 'shallow', cover: true }).ink).toBe('water');
+  expect(cellGlyph({ ...base, cover: true, mountain: true, d: 0, e: 0 })).toEqual({
+    glyph: '.',
+    ink: 'cover',
+  });
   expect(cellGlyph({ ...base, mountain: true, surface: 'gravel', b: 0 }).glyph).toBe('^');
-  expect(cellGlyph({ ...base, cover: ',', peak: true, mountain: true }).ink).toBe('cover');
+  expect(cellGlyph({ ...base, cover: true, peak: true, mountain: true, d: 0 }).ink).toBe('cover');
 });
 
-test('實際資料：四層用到的字元都是我們畫過的，覆蓋一種一個字、不重複', () => {
+test('實際資料：四層用到的字元都是我們畫過的，覆蓋的字都是 DF 的四個字', () => {
   for (const t of DATA.terrains) {
     for (const ch of [t.glyph, ...(t.glyphs ?? [])]) if (ch !== ' ') expect(isMapGlyph(ch), `${t.id} ${ch}`).toBe(true);
   }
-  const coverGlyphs = DATA.covers.map((c) => c.glyph);
-  expect(new Set(coverGlyphs).size).toBe(coverGlyphs.length);
+  for (const c of DATA.covers) expect(GROUND).toContain(c.glyph);
+  expect(groundGlyph(0)).toBe('.');
+  expect(groundGlyph(0.99)).toBe("'");
 });

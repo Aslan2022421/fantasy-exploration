@@ -8,7 +8,7 @@
 // - 材質：沙地平坦處空白、-、~，坡陡是沙丘 ^；岩石 ■、碎石 °
 // - 地貌：山峰（山地裡附近最高的一格）是 ▲；山坡依朝向畫 /（西坡）、\（東坡），一座山看起來像畫出來的兩條稜線；
 //   朝南北的坡與山頂附近只有一部分格子畫 ^，剩下的露出材質（雪是起伏點、陡坡岩石 ■、緩坡碎石 °）
-// - 覆蓋：資料裡每種一個字元（, ' " : ; * τ Γ |）
+// - 覆蓋：照 DF 的草地字，從 . , ` ' 四個字裡照座標雜湊挑，種類靠顏色分（資料裡一律是 .）
 // 去噪（QUIET）：平原的覆蓋、淺水與沼澤的水紋只畫一部分；山坡的 / \ 上下至少接著一格才畫（零星的一格不畫）；
 // 緊貼著 / \ 的格子不畫 ^，山地的 ^ 與碎石 ° 也比較稀
 // 同一種樣子裡挑哪個字，用座標的雜湊決定，畫面不會閃。這裡只算字形，不碰畫布，可以在 Node 裡測
@@ -24,6 +24,14 @@ export const MOUNTAIN_MARK = 0.2; // 非山峰的山地格畫 ^ 的比例
 export const QUIET = { cover: 0.75, shallow: 0.7, gravel: 0.4 };
 export const ROCK_MARK = 0.25; // 岩石格畫 ■ 的比例
 export const DUNE_STEEP = 55; // 沙地坡度到這裡以上是沙丘 ^
+
+// DF 的草地字：41 種草裡 35 種是 . , ` ' 四個字輪流（GRASS_TILES），顏色分四階
+export const GROUND = ['.', ',', '`', "'"];
+
+// 覆蓋用哪個字：a 是這格的雜湊（0～1）
+export function groundGlyph(a) {
+  return GROUND[Math.min(GROUND.length - 1, Math.floor(a * GROUND.length))];
+}
 
 export function reliefGlyph(slope) {
   let i = 0;
@@ -72,7 +80,7 @@ export function cellGlyph(c) {
     return { glyph: quiet ? ' ' : waterGlyph(c.water, c.a), ink: 'water' };
   }
   if (c.surface === 'ice') return { glyph: surfaceGlyph('ice', 0, c.a), ink: 'surface' };
-  if (c.cover && d < QUIET.cover) return { glyph: c.cover, ink: 'cover' };
+  if (c.cover && d < QUIET.cover) return { glyph: groundGlyph(c.e ?? c.a), ink: 'cover' };
   if (c.peak) return { glyph: '▲', ink: 'surface' };
   if (c.mountain && c.aspect) return { glyph: c.aspect, ink: 'surface' };
   if (c.mountain && !c.nearAspect && c.b < MOUNTAIN_MARK) return { glyph: '^', ink: 'surface' };
@@ -121,11 +129,12 @@ export function lookAt(world, data, x, y) {
     aspect,
     nearAspect: mountain && !aspect && !!(aspectAt(world, x - 1, y) || aspectAt(world, x + 1, y)),
     peak: world.peakAt(x, y),
-    cover: k >= 0 ? data.covers[k].glyph : null,
+    cover: k >= 0,
     slope: world.slopeAt(x, y),
     a: hash01(world.seed, x, y, 103),
     b: hash01(world.seed, x, y, 104),
     d: hash01(world.seed, x, y, 105),
+    e: hash01(world.seed, x, y, 106),
   });
   const base = data.paletteBase;
   const ink = r.ink === 'water' ? base.water + w : r.ink === 'cover' ? base.cover + k : base.surface + s;

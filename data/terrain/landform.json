@@ -30,9 +30,9 @@
     "layer": "landform",
     "id": "mountain",
     "name": "山地",
-    "glyph": "^",
+    "glyph": "▲",
     "style": "mountain",
-    "glyphs": ["^", "▲"],
+    "glyphs": ["▲"],
     "tile": null
   }
 ]

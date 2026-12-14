@@ -2,8 +2,8 @@
 // 只看世界（不碰畫布），可以在 Node 裡測。
 // 路最後連成單線框字（joinRoads：─ │ ┌ ┼ …，接進聚落）
 // 附近的一塊，照優先順序取：聚落（牆 # 、建築 ⌂、田 √、街道 ·）> 據點的建物（照物件的字）> 橋 > 路 >
-//   水一半以上（深水 ≈、淺水與河 ~、沼澤 ~ 墨綠）> 樹（照樹種的字）> 山（山峰 ▲、其餘 ^，積雪白）> 生態覆蓋 > 地面（沙 ∙、其餘空白或淡淡的 .）
-// 總覽的一區：水多是海 ≈，山多是山 ▲ ^，否則照周圍九區投票的生態（針葉 ↑、闊葉 ♣、雨林 ♠、草原 "、疏林草原 ,、沙漠 ∙、凍原 .），
+//   水一半以上（深水 ≈、淺水與河 ~、沼澤 ~ 墨綠）> 樹（照樹種的字）> 山（▲，積雪白）> 生態覆蓋 > 地面（沙 ∙、其餘空白或淡淡的 .）
+// 總覽的一區：水多是海 ≈，山多是山 ▲，否則照周圍九區投票的生態（針葉 ↑、闊葉 ♣、雨林 ♠、草原 "、疏林草原 ,、沙漠 ∙、凍原 .），
 //   有大道經過畫路，聚落畫 ⌂（村莊）■（城鎮）◘（城市）╫（堡壘）╬（要塞）
 
 import { GEO } from '../world/geography.js';
@@ -50,7 +50,6 @@ export function regionCell(world, data, x, y, n) {
   let deep = 0;
   let swamp = 0;
   let mount = 0;
-  let peak = false;
   let snow = 0;
   let tree = null;
   let road = false;
@@ -85,7 +84,6 @@ export function regionCell(world, data, x, y, n) {
         if (st === 'swamp') swamp++;
       }
       if (data.landforms[world.landformAt(X, Y)]?.style === 'mountain') mount++;
-      if (world.peakAt(X, Y)) peak = true;
       const sf = data.surfaces[world.surfaceAt(X, Y)];
       if (sf?.id === 'snow' || sf?.style === 'ice') snow++;
       if (sf?.style === 'sand') sand++;
@@ -102,7 +100,8 @@ export function regionCell(world, data, x, y, n) {
     return deep >= water / 2 ? { ch: '≈', fg: INK.deep } : { ch: '~', fg: INK.shallow };
   }
   if (tree) return { ch: tree.glyph, fg: tree.color };
-  if (mount >= half) return { ch: peak ? '▲' : '^', fg: snow >= half ? INK.snow : INK.mountain };
+  // 山都是 ▲：主地圖的山坡、山峰也用這個字，一幅圖只有一個意思
+  if (mount >= half) return { ch: '▲', fg: snow >= half ? INK.snow : INK.mountain };
   if (cover.size) {
     const [k] = [...cover.entries()].sort((a, b) => b[1] - a[1])[0];
     const c = data.covers[k];
@@ -219,8 +218,7 @@ export function zoneCells(world, data) {
       if (SETTLE_GLYPH[kind]) cell = { ...SETTLE_GLYPH[kind], joint: true };
       else if (st.water >= n * 0.6)
         cell = st.deep >= st.water / 2 ? { ch: '≈', fg: INK.deep } : { ch: '~', fg: INK.shallow };
-      else if (st.mount >= (n - st.water) * 0.35)
-        cell = { ch: st.high ? '▲' : '^', fg: st.high > 3 ? INK.snow : INK.mountain };
+      else if (st.mount >= (n - st.water) * 0.35) cell = { ch: '▲', fg: st.high > 3 ? INK.snow : INK.mountain };
       else if (mainRoad.has(z)) cell = { ch: '·', fg: INK.road, road: true };
       else {
         // 生態：周圍九區投票（自己兩票），一區一區交錯的棋盤收成一大片

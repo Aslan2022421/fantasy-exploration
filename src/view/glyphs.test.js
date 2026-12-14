@@ -6,8 +6,7 @@ import {
   GROUND,
   groundGlyph,
   MOUNTAIN_MARK,
-  RELIEF,
-  RELIEF_STEPS,
+  RELIEF_MIN,
   reliefGlyph,
   slopeGlyph,
 } from './glyphs.js';
@@ -20,12 +19,11 @@ const glyphs = (over = {}) => {
   return seen;
 };
 
-test('起伏：越陡越密，空白 → . → · → ∙', () => {
-  expect(reliefGlyph(0)).toBe(' ');
-  expect(reliefGlyph(RELIEF_STEPS[0])).toBe('.');
-  expect(reliefGlyph(RELIEF_STEPS[1])).toBe('·');
-  expect(reliefGlyph(255)).toBe('∙');
-  expect(RELIEF).toEqual([' ', '.', '·', '∙']);
+test('粗糙地面：平地空著，有起伏的地方從 DF 的四個字裡挑', () => {
+  expect(reliefGlyph(0, 0.5)).toBe(' ');
+  expect(reliefGlyph(RELIEF_MIN - 1, 0.5)).toBe(' ');
+  expect(reliefGlyph(RELIEF_MIN, 0)).toBe('.');
+  expect(glyphs({ slope: 255 })).toEqual(new Set(GROUND));
 });
 
 test('山地：山峰是 ▲；其餘一部分畫 ^、剩下露出材質，顏色取材質', () => {
@@ -34,7 +32,7 @@ test('山地：山峰是 ▲；其餘一部分畫 ^、剩下露出材質，顏�
   expect(cellGlyph({ ...base, ...m, b: MOUNTAIN_MARK - 0.01 })).toEqual({ glyph: '^', ink: 'surface' });
   expect(glyphs({ ...m, surface: 'rock' })).toContain('■');
   expect(glyphs({ ...m, surface: 'gravel' })).toContain('°');
-  expect(glyphs({ ...m, slope: 255 })).toEqual(new Set(['∙'])); // 雪露出起伏點
+  expect(glyphs({ ...m, slope: 255 })).toEqual(new Set(GROUND)); // 雪露出粗糙地面
 });
 
 test('山坡：東高西低（西坡）是 /、西高東低（東坡）是 \\；朝南北或太平的不換，山峰照樣 ▲', () => {

@@ -3,7 +3,8 @@
 // 一格四層都有東西時只畫最上面那層的字元，顏色跟著那一層：
 //   水文 > 物件 > 生態覆蓋 > 地貌（山地的 ^ ▲）> 地表材質 > 起伏點
 // 物件由 stackview.js 疊上去；這裡管其餘幾層。背景永遠是地面（水或材質）的顏色。
-// - 起伏：空白 → . → · → ∙，由平地到有起伏，依坡度選（泥土、雪，以及岩石、碎石沒露出的地方）
+// - 粗糙地面：平地空白，坡度 RELIEF_MIN 以上從 . , ` ' 四個字裡照座標雜湊挑（DF 的裸地，
+//   CLASSIC_VARIED_GROUND_TILES；本機查不到這個字用在哪種畫面，先當成起伏點畫）
 // - 水文：深水大多空白、偶爾 ≈；淺水與沼澤是 - 與 ~（沼澤墨綠色）；結冰的淺水是冰面 ═
 // - 材質：沙地平坦處空白、-、~，坡陡是沙丘 ^；岩石 ■、碎石 °
 // - 地貌：山峰（山地裡附近最高的一格）是 ▲；山坡依朝向畫 /（西坡）、\（東坡），一座山看起來像畫出來的兩條稜線；
@@ -16,9 +17,8 @@
 import { hash01 } from '../world/noise.js';
 import { mountainRing } from './perspective.js';
 
-export const RELIEF = [' ', '.', '·', '∙'];
-// 坡度門檻：只有比較陡的地方才畫起伏點，平地空著
-export const RELIEF_STEPS = [69, 85, 100];
+// 坡度門檻：只有比較陡的地方才畫粗糙地面，平地空著
+export const RELIEF_MIN = 69;
 export const MOUNTAIN_MARK = 0.2; // 非山峰的山地格畫 ^ 的比例
 // 去噪：覆蓋、淺水與沼澤的水紋各畫幾成；碎石格畫 ° 的比例
 export const QUIET = { cover: 0.75, shallow: 0.7, gravel: 0.4 };
@@ -33,10 +33,8 @@ export function groundGlyph(a) {
   return GROUND[Math.min(GROUND.length - 1, Math.floor(a * GROUND.length))];
 }
 
-export function reliefGlyph(slope) {
-  let i = 0;
-  while (i < RELIEF_STEPS.length && slope >= RELIEF_STEPS[i]) i++;
-  return RELIEF[i];
+export function reliefGlyph(slope, a) {
+  return slope >= RELIEF_MIN ? groundGlyph(a) : ' ';
 }
 
 // 水文的字形：style 是水文資料的 style，a 是這格的雜湊（0～1）
@@ -52,9 +50,9 @@ export function surfaceGlyph(style, slope, a) {
       if (slope >= DUNE_STEEP) return '^';
       return a < 0.6 ? ' ' : a < 0.85 ? '-' : '~';
     case 'rock':
-      return a < ROCK_MARK ? '■' : reliefGlyph(slope);
+      return a < ROCK_MARK ? '■' : reliefGlyph(slope, a);
     case 'gravel':
-      return a < QUIET.gravel ? '°' : reliefGlyph(slope);
+      return a < QUIET.gravel ? '°' : reliefGlyph(slope, a);
     case 'ice':
       return a < 0.4 ? '═' : ' ';
     case 'road':
@@ -64,7 +62,7 @@ export function surfaceGlyph(style, slope, a) {
     case 'yard':
       return ' ';
     default:
-      return reliefGlyph(slope);
+      return reliefGlyph(slope, a);
   }
 }
 

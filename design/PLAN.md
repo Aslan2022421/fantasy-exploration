@@ -482,7 +482,7 @@ DF 本機查到的（給 Freebuff 照做）：
 - [x] 1-4 灌木與草本照 DF：矮叢 `τ`、草本 `ƒ` 都改成 `:`，靠原本的顏色分。樹樁 `φ` 不動。可以改：`objects.json` 這兩種的 `glyph`。
 - [x] 1-5 山坡照 DF 的坡道：山坡的 `/` `\` 改畫 `▲`（顏色照原本的受光面、背光面，`worldview.js` 的 `FACE` 要改成看坡向，不看字）；山地零星的 `^` 拿掉，露出材質；山峰照樣 `▲`。沙丘的 `^` 改成沙地的 `~`。可以改：`src/view/glyphs.js`、`src/view/worldview.js`。
 - [x] 1-6 一個字元只代表一件事：改完以後 `Γ`（樹）、`:`（灌木）、`▲`（坡道）不能再給別的東西用。原本用到的（例如覆蓋的枯木 `Γ`、苔蘚 `:`）在 1-1 已經改掉；全部的地形、物件、圖樣再掃一遍，衝突的列在回報裡，不自己換字。
-- [ ] 1-7 測試照新的字改（`glyphs.test.js`、`glyphset.test.js` 等），`npm run check` 過；用 `node tools/shot.mjs` 截四個畫面：森林、山、水邊、村莊（打包檔加 `SHOT_QUERY="?nosave&class=warrior&race=human&seed=1"`，找不到的場景換 seed），預設大小與放大兩級（`Equal Equal`）各一張。
+- [x] 1-7 測試照新的字改（`glyphs.test.js`、`glyphset.test.js` 等），`npm run check` 過；用 `node tools/shot.mjs` 截四個畫面：森林、山、水邊、村莊（打包檔加 `SHOT_QUERY="?nosave&class=warrior&race=human&seed=1"`，找不到的場景換 seed），預設大小與放大兩級（`Equal Equal`）各一張。
 
 #### 第二天：世界地圖、說明與清理
 

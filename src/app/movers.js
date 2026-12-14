@@ -2,12 +2,10 @@
 // 丟掉那些格子的畫面快取，順便記朝向（往左移就面朝左畫，往右移就面朝右）
 
 import { DOTS } from '../view/cell.js';
-import { UP_SHIFT_CELLS } from '../view/perspective.js';
 import { MAP_AREA } from '../view/screen.js';
 
-// 比對的範圍（格）：縮到最小（一格一個字元表大小）時地圖區半邊看得到的格數，加上往上錯開最多幾格
-// （畫面下緣外的東西會往上疊進畫面）
-export const NEAR = Math.ceil(Math.max(MAP_AREA.w, MAP_AREA.h) / DOTS / 2) + UP_SHIFT_CELLS + 1;
+// 比對的範圍（格）：縮到最小（一格一個字元表大小）時地圖區半邊看得到的格數，多留一格
+export const NEAR = Math.ceil(Math.max(MAP_AREA.w, MAP_AREA.h) / DOTS / 2) + 1;
 
 // 回傳 watch(fn)：做 fn，前後比對附近誰動了；player() 是冒險者現在的位置
 export function createMoverWatch(world, worldView, player) {

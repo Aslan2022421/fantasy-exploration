@@ -1,6 +1,7 @@
-// 我們自己畫的地圖字元（不用別人的字型）。兩套：
-// - 主地圖：assets/glyphs/*.txt，每個字 12×12（cell.js 的 DOTS）
-// - 世界地圖（M）：assets/glyphs/world/*.txt，每個字 8×8（一頁 96×96 個字，用 12×12 會比畫面高）
+// 地圖字元，三套：
+// - 主地圖的地形與物件：CP437（assets/glyphs/cp437/cp437.txt），8×8，從 PxPlus IBM BIOS 轉出（tools/cp437/make.mjs）
+// - 主地圖的冒險者、生物、村民：自己畫的 assets/glyphs/*.txt，每個字 12×12（cell.js 的 DOTS），用名字當鍵
+// - 世界地圖（M）：自己畫的 assets/glyphs/world/*.txt，每個字 8×8（一頁 96×96 個字，用 12×12 會比畫面高）
 // 每個字一段，第一行是「字 說明」，下面一列一行 # 與 .（# 是筆畫）。
 // 鍵盤打不出來的字（生物的獸形、冒險者）用名字當鍵：第一行寫「[wolf] 說明」，資料裡用 "wolf" 引用。
 // 寬字：每行點數是兩倍，佔字元表相鄰兩格，給佔 2×1 格的生物用，放大蓋滿佔地時不會被橫向拉長。
@@ -97,6 +98,13 @@ export const WORLD_GLYPHS = makeSet(
   import.meta.glob('../../assets/glyphs/world/*.txt', { query: '?raw', import: 'default', eager: true }),
   WORLD_DOTS,
 );
+export const CP437_GLYPHS = makeSet(
+  import.meta.glob('../../assets/glyphs/cp437/cp437.txt', { query: '?raw', import: 'default', eager: true }),
+  WORLD_DOTS,
+);
+
+// 主地圖畫得出這個字嗎：生物的名字查自己畫的那套，其他（地形、物件、標記）查 CP437
+export const isMapGlyph = (ch) => MAP_GLYPHS.has(ch) || CP437_GLYPHS.has(ch);
 
 // 主地圖那套的捷徑
 export const GLYPHS = MAP_GLYPHS.glyphs;

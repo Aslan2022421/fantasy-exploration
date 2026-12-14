@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { isOwnGlyph } from '../view/glyphset.js';
+import { isMapGlyph } from '../view/glyphset.js';
 import { buildData } from './build.js';
 import { DATA } from './load.js';
 
@@ -46,7 +46,7 @@ describe('實際的資料', () => {
   test('每種地形與物件的字元都是我們畫過的（物種的獸形另外測）', () => {
     for (const t of [...DATA.terrains, ...DATA.objects])
       for (const ch of [t.glyph, ...(t.pattern ?? []).flatMap((row) => [...row])].filter((c) => c !== ' '))
-        expect(isOwnGlyph(ch), `${t.id} 的字元 ${ch}`).toBe(true);
+        expect(isMapGlyph(ch), `${t.id} 的字元 ${ch}`).toBe(true);
   });
 
   test('物件都有，樹與矮叢在物件層', () => {

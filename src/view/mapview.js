@@ -1,10 +1,14 @@
-// 地圖區：用字元表蓋印章（tiles.js：每種顏色先染一份再整格複製），畫在主畫布的地圖矩形裡
+// 地圖區：用字元表蓋印章（tiles.js：每種顏色先染一份再整格複製），畫在主畫布的地圖矩形裡。
+// 生物的名字用自己畫的 12×12 那套，其他字（地形、物件）用 CP437
 
 import { DOTS } from './cell.js';
+import { CP437_GLYPHS, MAP_GLYPHS } from './glyphset.js';
 import { createTileset } from './tiles.js';
 
 export function createMapView(ctx) {
-  const tiles = createTileset();
+  const own = createTileset(MAP_GLYPHS);
+  const cp437 = createTileset(CP437_GLYPHS);
+  const tiles = { draw: (g, ch, ...rest) => (MAP_GLYPHS.has(ch) ? own : cp437).draw(g, ch, ...rest) };
   let s = null; // 目前的畫面配置
 
   return {

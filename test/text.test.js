@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { DATA } from '../src/data/load.js';
-import { MAP_GLYPHS, WORLD_GLYPHS } from '../src/view/glyphset.js';
+import { CP437_GLYPHS, MAP_GLYPHS, WORLD_GLYPHS } from '../src/view/glyphset.js';
 import { CLIMATE_NAMES } from '../src/world/labels.js';
 import { fontCodepoints } from './cmap.js';
 
@@ -42,6 +42,7 @@ test('畫面上的中文都在介面字型裡', () => {
   for (const t of texts)
     for (const ch of t) if (ch.codePointAt(0) > 0x7f && !font.has(ch.codePointAt(0))) missing.add(ch);
   // 地圖字元（•、地形字元等）走我們自己畫的字元表，不靠介面字型
-  for (const ch of [...missing]) if (MAP_GLYPHS.has(ch) || WORLD_GLYPHS.has(ch)) missing.delete(ch);
+  for (const ch of [...missing])
+    if (MAP_GLYPHS.has(ch) || WORLD_GLYPHS.has(ch) || CP437_GLYPHS.has(ch)) missing.delete(ch);
   expect([...missing].join('')).toBe('');
 });

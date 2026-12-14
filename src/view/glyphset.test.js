@@ -3,7 +3,17 @@ import { DATA } from '../data/load.js';
 import { LEGEND } from './asciimap.js';
 import { SETTLE_GLYPH } from './asciimap-cells.js';
 import { DOTS } from './cell.js';
-import { GLYPHS, glyphCols, glyphIndex, isOwnGlyph, MAP_GLYPHS, parseGlyphs, WORLD_GLYPHS } from './glyphset.js';
+import {
+  CP437_GLYPHS,
+  GLYPHS,
+  glyphCols,
+  glyphIndex,
+  isMapGlyph,
+  isOwnGlyph,
+  MAP_GLYPHS,
+  parseGlyphs,
+  WORLD_GLYPHS,
+} from './glyphset.js';
 
 test('字元檔的格式：第一行是字與說明，下面 12 行 # 與 .；行數或字元不對就丟錯', () => {
   const ok = `♣ 闊葉樹\n${'............\n'.repeat(DOTS)}`;
@@ -18,7 +28,7 @@ test('字元檔的格式：第一行是字與說明，下面 12 行 # 與 .；�
 
 test('字元表第 0 格是空格（不畫），其他照檔案順序；沒畫的字回傳 -1；寬字佔兩格、不跨列', () => {
   expect(glyphIndex(' ')).toBe(0);
-  expect(glyphIndex('♣')).toBeGreaterThan(0);
+  expect(glyphIndex('hero')).toBeGreaterThan(0);
   expect(glyphIndex('國')).toBe(-1);
   for (const [ch, g] of GLYPHS)
     if (g.cols === 2) {
@@ -41,19 +51,19 @@ test('世界地圖的字都在 8×8 那套裡：生態、水、山、路、聚�
   for (const g of WORLD_GLYPHS.glyphs.values()) expect(g.rows).toHaveLength(WORLD_GLYPHS.dots);
 });
 
-test('物件層的字（物件與它們的圖樣）都是我們自己畫的', () => {
+test('物件層的字（物件與它們的圖樣）都在 CP437 裡', () => {
   const missing = new Set();
   for (const o of DATA.objects)
     for (const ch of [o.glyph, ...(o.pattern ?? []).flatMap((r) => [...r])])
-      if (ch !== ' ' && !isOwnGlyph(ch)) missing.add(ch);
+      if (ch !== ' ' && !CP437_GLYPHS.has(ch)) missing.add(ch);
   expect([...missing].join('')).toBe('');
 });
 
-test('地形層的字（四層用到的字、山坡與山峰剪影）都是我們自己畫的', () => {
+test('地形層的字（四層用到的字、山坡與山峰）都在 CP437 裡', () => {
   const missing = new Set();
   for (const t of DATA.terrains)
-    for (const ch of [t.glyph, ...(t.glyphs ?? [])]) if (ch !== ' ' && !isOwnGlyph(ch)) missing.add(ch);
-  for (const ch of '/\\^▲') if (!isOwnGlyph(ch)) missing.add(ch);
+    for (const ch of [t.glyph, ...(t.glyphs ?? [])]) if (ch !== ' ' && !CP437_GLYPHS.has(ch)) missing.add(ch);
+  for (const ch of '/\\^▲') if (!CP437_GLYPHS.has(ch)) missing.add(ch);
   expect([...missing].join('')).toBe('');
 });
 
@@ -70,25 +80,11 @@ test('每個物種的獸形與冒險者的人形都畫了；介面與世界地�
     expect(isOwnGlyph(`villager-${r.id}`), `${r.id} 的村民`).toBe(true);
 });
 
-test('山坡的 / \\ 從角到角：山峰剪影一列往左下錯一格，稜線接得起來', () => {
-  const s = GLYPHS.get('/').rows;
-  expect(s[0].slice(-2)).toBe('##'); // 右上角
-  expect(s[DOTS - 1][0]).toBe('#'); // 左下角
-  const b = GLYPHS.get('\\').rows;
-  expect(b[0].slice(0, 2)).toBe('##');
-  expect(b[DOTS - 1][DOTS - 1]).toBe('#');
-});
-
-test('框線字的四邊只會在固定的位置有線，相鄰兩格接得起來', () => {
-  const box = '─│┌┐└┘├┤┬┴┼═║╔╗╚╝╠╣╦╩╬╪╫╤╥';
-  const allowedRows = ['', '5', '3,7']; // 左右兩邊：沒有、單線、雙線
-  const allowedCols = ['', '5,6', '3,4,7,8']; // 上下兩邊
-  const on = (rows, pick) => [...Array(DOTS).keys()].filter((i) => pick(rows, i) === '#').join(',');
-  for (const ch of box) {
-    const { rows } = GLYPHS.get(ch);
-    expect(allowedRows, `${ch} 左邊`).toContain(on(rows, (r, i) => r[i][0]));
-    expect(allowedRows, `${ch} 右邊`).toContain(on(rows, (r, i) => r[i][DOTS - 1]));
-    expect(allowedCols, `${ch} 上邊`).toContain(on(rows, (r, i) => r[0][i]));
-    expect(allowedCols, `${ch} 下邊`).toContain(on(rows, (r, i) => r[DOTS - 1][i]));
-  }
+test('CP437 那套：253 個字、每個 8×8；主地圖畫得出地形、物件與生物的字', () => {
+  expect(CP437_GLYPHS.glyphs.size).toBe(253);
+  for (const g of CP437_GLYPHS.glyphs.values()) expect(g.rows).toHaveLength(8);
+  expect(isMapGlyph('♣')).toBe(true);
+  expect(isMapGlyph('hero')).toBe(true);
+  expect(isMapGlyph('國')).toBe(false);
+  expect(isOwnGlyph('♣')).toBe(false); // 地形、物件不再用自己畫的字
 });

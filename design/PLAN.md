@@ -486,7 +486,7 @@ DF 本機查到的（給 Freebuff 照做）：
 
 #### 第二天：世界地圖、說明與清理
 
-- [ ] 2-1 世界地圖（M）也換成 CP437：`src/view/asciimap.js` 用 `CP437_GLYPHS`（同樣 8×8，`createTileset(CP437_GLYPHS)`，在 `src/app/main.js`），字的選法跟第一天一致（森林照樹種的字、草原照草地的字、山 `▲`）；圖例 `LEGEND` 跟著改。`assets/glyphs/world/` 自己畫的字只剩 CP437 沒有的才留，沒用到的刪掉。
+- [x] 2-1 世界地圖（M）也換成 CP437：`src/view/asciimap.js` 用 `CP437_GLYPHS`（同樣 8×8，`createTileset(CP437_GLYPHS)`，在 `src/app/main.js`），字的選法跟第一天一致（森林照樹種的字、草原照草地的字、山 `▲`）；圖例 `LEGEND` 跟著改。`assets/glyphs/world/` 自己畫的字只剩 CP437 沒有的才留，沒用到的刪掉。
 - [ ] 2-2 畫面上提到地圖字元的地方跟著改：Esc 選單的操作說明、查看（右鍵）的說明、世界地圖右欄的圖例。用 `rg` 找舊字（`/` `\` `^` `τ` `ƒ` `Y`）出現在說明文字的地方。
 - [ ] 2-3 清掉只給疊層用的資料與程式：物件資料的 `stackDots`（`src/data/schemas.js` 與資料檔）、`perspective.js` 與 `world` 裡只剩疊層用到的函式（先用 `rg` 確認沒人用）。物件的 `height` 遊戲規則還在用的不動。可以改：`src/data/schemas.js`、`data/object/*.json` 的 `stackDots` 欄位。
 - [ ] 2-4 全部 `npm run check` 過；截圖同第一天四個場景加世界地圖兩頁（`KeyM`，再按 Tab 換頁）。

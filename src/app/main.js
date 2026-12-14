@@ -8,7 +8,7 @@ import { DATA } from '../data/load.js';
 import { createAsciiMap } from '../view/asciimap.js';
 import { COLORS } from '../view/colors.js';
 import { loadPixelFont } from '../view/font.js';
-import { WORLD_GLYPHS } from '../view/glyphset.js';
+import { CP437_GLYPHS } from '../view/glyphset.js';
 import { createMapView } from '../view/mapview.js';
 import { createPanels } from '../view/panels.js';
 import { cssSize, gridLabel, layout } from '../view/screen.js';
@@ -84,8 +84,8 @@ const windows = createGameWindows({
   panels,
   game,
   data: DATA,
-  // 世界地圖 96×96 個字用 12 點會比畫面高，用另一套 8×8 的小字
-  asciiMap: createAsciiMap(world, DATA, createTileset(WORLD_GLYPHS)),
+  // 世界地圖 96×96 個字用 12 點會比畫面高，用 CP437 的 8×8 小字（跟主地圖的地形、物件同一套）
+  asciiMap: createAsciiMap(world, DATA, createTileset(CP437_GLYPHS)),
   // 主畫面看得到的範圍（附近地圖畫白框）
   camera: () => ({ ...camera(), w: screen.map.w / screen.tile, h: screen.map.h / screen.tile }),
   actions: () => actions,

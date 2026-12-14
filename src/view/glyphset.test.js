@@ -12,7 +12,6 @@ import {
   isOwnGlyph,
   MAP_GLYPHS,
   parseGlyphs,
-  WORLD_GLYPHS,
 } from './glyphset.js';
 
 test('字元檔的格式：第一行是字與說明，下面 12 行 # 與 .；行數或字元不對就丟錯', () => {
@@ -38,17 +37,16 @@ test('字元表第 0 格是空格（不畫），其他照檔案順序；沒畫�
     }
 });
 
-test('世界地圖的字都在 8×8 那套裡：生態、水、山、路、聚落、據點的物件、樹、覆蓋、橋、混食性的字母、@、?', () => {
-  const chars = new Set([...'↑♣♠"∙.,~≈▲^·│─└┌├┘┴┐┤┬┼#▓⌂√@?']);
+test('世界地圖的字都在 CP437 裡：生態、水、山、路、聚落、據點的物件、樹、覆蓋、橋、混食性的字母、@、?', () => {
+  const chars = new Set([...'↑♣♠"∙.,~≈▲·│─└┌├┘┴┐┤┬┼#▓⌂√@?']);
   for (const { ch } of Object.values(SETTLE_GLYPH)) chars.add(ch);
   for (const [ch] of LEGEND) chars.add(ch);
   for (const o of DATA.objects) if (o.trunk || o.bridge || !o.gather) chars.add(o.glyph);
   for (const c of DATA.covers) chars.add(c.glyph);
   for (const sp of DATA.species) if (sp.diet === 'omnivore') chars.add(sp.glyph);
   chars.delete(' ');
-  const missing = [...chars].filter((ch) => !WORLD_GLYPHS.has(ch));
+  const missing = [...chars].filter((ch) => !CP437_GLYPHS.has(ch));
   expect(missing.join('')).toBe('');
-  for (const g of WORLD_GLYPHS.glyphs.values()) expect(g.rows).toHaveLength(WORLD_GLYPHS.dots);
 });
 
 test('物件層的字（物件與它們的圖樣）都在 CP437 裡', () => {

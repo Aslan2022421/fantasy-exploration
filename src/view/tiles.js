@@ -3,7 +3,7 @@
 
 import { MAP_GLYPHS } from './glyphset.js';
 
-// set：glyphset.js 的一套字元（主地圖 MAP_GLYPHS、世界地圖 WORLD_GLYPHS）
+// set：glyphset.js 的一套字元（主地圖 MAP_GLYPHS、CP437 的 CP437_GLYPHS）
 export function createTileset(set = MAP_GLYPHS) {
   const sheet = set.buildSheet();
   const { dots } = set;

@@ -1,14 +1,14 @@
-// 地圖字元，三套：
-// - 主地圖的地形與物件：CP437（assets/glyphs/cp437/cp437.txt），8×8，從 PxPlus IBM BIOS 轉出（tools/cp437/make.mjs）
+// 地圖字元，兩套：
+// - CP437（assets/glyphs/cp437/cp437.txt），8×8，從 PxPlus IBM BIOS 轉出（tools/cp437/make.mjs）：主地圖的地形與物件，世界地圖（M）也用這一套
+//   （世界地圖一頁 96×96 個字，用 12×12 會比畫面高）
 // - 主地圖的冒險者、生物、村民：自己畫的 assets/glyphs/*.txt，每個字 12×12（cell.js 的 DOTS），用名字當鍵
-// - 世界地圖（M）：自己畫的 assets/glyphs/world/*.txt，每個字 8×8（一頁 96×96 個字，用 12×12 會比畫面高）
 // 每個字一段，第一行是「字 說明」，下面一列一行 # 與 .（# 是筆畫）。
 // 鍵盤打不出來的字（生物的獸形、冒險者）用名字當鍵：第一行寫「[wolf] 說明」，資料裡用 "wolf" 引用。
 // 寬字：每行點數是兩倍，佔字元表相鄰兩格，給佔 2×1 格的生物用，放大蓋滿佔地時不會被橫向拉長。
 
 import { DOTS } from './cell.js';
 
-// 世界地圖一個字幾點
+// 世界地圖與 CP437 一個字幾點
 export const WORLD_DOTS = 8;
 
 // 解析一個字元檔：回傳 [{ ch, note, rows, cols 寬幾格 }]；格式不對直接丟錯（檔名與第幾段寫在訊息裡）
@@ -93,10 +93,6 @@ function makeSet(files, dots) {
 export const MAP_GLYPHS = makeSet(
   import.meta.glob('../../assets/glyphs/*.txt', { query: '?raw', import: 'default', eager: true }),
   DOTS,
-);
-export const WORLD_GLYPHS = makeSet(
-  import.meta.glob('../../assets/glyphs/world/*.txt', { query: '?raw', import: 'default', eager: true }),
-  WORLD_DOTS,
 );
 export const CP437_GLYPHS = makeSet(
   import.meta.glob('../../assets/glyphs/cp437/cp437.txt', { query: '?raw', import: 'default', eager: true }),

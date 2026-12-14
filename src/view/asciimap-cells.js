@@ -2,14 +2,15 @@
 // 只看世界（不碰畫布），可以在 Node 裡測。
 // 路最後連成單線框字（joinRoads：─ │ ┌ ┼ …，接進聚落）
 // 附近的一塊，照優先順序取：聚落（牆 # 、建築 ⌂、田 √、街道 ·）> 據點的建物（照物件的字）> 橋 > 路 >
-//   水一半以上（深水 ≈、淺水與河 ~、沼澤 ~ 墨綠）> 樹（照樹種的字）> 山（▲，積雪白）> 生態覆蓋 > 地面（沙 ∙、其餘空白或淡淡的 .）
-// 總覽的一區：水多是海 ≈，山多是山 ▲，否則照周圍九區投票的生態（針葉 ↑、闊葉 ♣、雨林 ♠、草原 "、疏林草原 ,、沙漠 ∙、凍原 .），
+//   水一半以上（深水 ≈、淺水與河 ~、沼澤 ~ 墨綠）> 樹（照樹種的字）> 山（▲，積雪白）> 生態覆蓋（照草地的字）> 地面（沙 ∙、其餘空白或淡淡的 .）
+// 總覽的一區：水多是海 ≈，山多是山 ▲，否則照周圍九區投票的生態（針葉 ↑、闊葉 ♣、雨林 ♠、草原與凍原 .、疏林草原 ,、沙漠 ∙），
 //   有大道經過畫路，聚落畫 ⌂（村莊）■（城鎮）◘（城市）╫（堡壘）╬（要塞）
 
 import { GEO } from '../world/geography.js';
 import { LAND } from '../world/landform.js';
 import { hash01 } from '../world/noise.js';
 import { MAIN } from '../world/roads.js';
+import { GROUND } from './glyphs.js';
 
 export const INK = {
   bg: '#0b0d0e',
@@ -38,7 +39,7 @@ const BIOME_GLYPH = {
   'temperate-forest': ['♣', '#5a9a52'],
   'temperate-rainforest': ['♠', '#3f8a4a'],
   rainforest: ['♠', '#3a8a40'],
-  grassland: ['"', '#8fae62'],
+  grassland: ['.', '#8fae62'],
   savanna: [',', '#b0a060'],
   desert: ['∙', '#c0a560'],
   tundra: ['.', '#a3b0b0'],
@@ -105,7 +106,8 @@ export function regionCell(world, data, x, y, n) {
   if (cover.size) {
     const [k] = [...cover.entries()].sort((a, b) => b[1] - a[1])[0];
     const c = data.covers[k];
-    return { ch: c.glyph, fg: c.color };
+    // 草地的字跟主地圖一樣：DF 的四個草地字照座標挑一個，種類靠顏色分
+    return { ch: GROUND[Math.floor(hash01(world.seed, x, y, 8810) * GROUND.length)], fg: c.color };
   }
   if (snow >= half) return { ch: '.', fg: INK.snow };
   if (sand >= half) return { ch: '∙', fg: INK.sand };

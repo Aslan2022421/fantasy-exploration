@@ -122,8 +122,8 @@
   {
     "id": "door",
     "name": "木門",
-    "glyph": "+",
-    "color": "#b08050",
+    "glyph": "║",
+    "color": "#d79b2d",
     "passable": true,
     "height": 2,
     "trunk": false,
@@ -133,8 +133,8 @@
   {
     "id": "stone-door",
     "name": "石門",
-    "glyph": "+",
-    "color": "#b6c4c0",
+    "glyph": "┼",
+    "color": "#c0c0c0",
     "passable": true,
     "height": 2,
     "trunk": false,

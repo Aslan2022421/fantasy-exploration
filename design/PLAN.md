@@ -679,6 +679,33 @@ Qud 自己的程式在 `XRL.*`（世界、物件、介面）、`Qud.*`（新介�
 
 留到之後再談：枯木 `╞` 跟 DF 的仙人掌同字；墓碑 `┼` 跟 DF 的石門同字；作物 `√` 跟 DF 的武器架同字；世界地圖圖例的闊葉林、針葉林各兩行；骷髏 DF 沒有，照原本的 `s`；黑豹用 DF 花豹的 `l`、顏色改深灰。
 
+## v0.2：新引擎（C# 加 SadConsole，照 Caves of Qud 的框架）
+
+使用者定（2026-12-15）：引擎兩層都重做，用 C# 加 SadConsole，照 Qud 的框架搭（見 v0.1.7「Caves of Qud 基礎框架解析」）；DF 冒險模式是內容與玩法的最低標準；版面照 Qud。分支 `v0.2-engine`，整個專案直接改成新引擎，舊的 JavaScript 在 `v0.1-combat` 查得到。
+
+資料夾：
+
+- `FantasyExploration.sln`：方案總檔。
+- `src\Engine\`：引擎核心（物件與零件、事件、藍圖、區與層、時間、存檔），不碰畫面，可以單獨測試。
+- `src\Game\`：SadConsole 的畫面與按鍵，程式入口 `Program.cs`。
+- `tests\Engine.Tests\`：引擎的測試。
+- `data\`、`assets\glyphs\cp437\`、`design\PLAN.md`：沿用。
+- 遊戲打包成單一個 `Fantasy Exploration.exe`，放在專案根目錄，雙擊就能玩，不進 git。
+
+工具：.NET 10 SDK（10.0.405）、SadConsole.Host.MonoGame 10.10.1、MonoGame.Framework.DesktopGL 3.8.6.1。
+
+檢查清單：
+
+- [x] 1. 拿掉舊的 JavaScript，建方案，開一個視窗跑起來，打包成根目錄的單一 exe（目前畫一區 80×25 的暫時地面與 `@`，方向鍵走路；字型先用 SadConsole 內建的，換成我們的 CP437 在第 7 項）
+- [ ] 2. 物件加零件、事件（照 Qud 的 GameObject、IPart、WantEvent／HandleEvent）
+- [ ] 3. 藍圖：XML 或 JSON、繼承、掛零件；把現有資料搬成藍圖
+- [ ] 4. 區與格與層：一區 80×25、上下層、一格一串物件、用到才生成、離開的區存起來
+- [ ] 5. 時間：能量與回合（速度、移動速度照 v0.1 的數字），DF 的一動對一動與奔跑
+- [ ] 6. 存檔：直接存世界狀態
+- [ ] 7. 畫面：照 Qud 的版面（狀態列、生命與等級長條、訊息欄、動作列），地圖用 CP437 與 DF 16 色
+- [ ] 8. 世界生成搬過來（地形、生態、聚落、據點、道路、歷史）
+- [ ] 9. DF 冒險模式的動作（v0.1.7 的 DF 系統清單），DF 沒有的拿掉
+
 ## 每個階段都照做的
 
 1. 開工前把規格與數字列給使用者確認。

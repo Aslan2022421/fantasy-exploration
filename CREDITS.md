@@ -49,8 +49,11 @@
 
 ## 程式套件
 
-執行時用到的套件，授權全文在各套件的 `node_modules/<套件>/LICENSE`，打包時一起附上：
+執行時用到的 NuGet 套件（授權照各套件 `.nuspec` 的 license 欄位），授權全文在 `~/.nuget/packages/<套件>/<版本>/`，上架時一起附上：
 
-- rot-js 2.2.1：BSD-3-Clause
-- zod 4.6.7：MIT
-- geotic 4.3.2：MIT
+- SadConsole、SadConsole.Host.MonoGame 10.10.1：MIT
+- TheSadRogue.Primitives 1.6.0：MIT
+- MonoGame.Framework.DesktopGL 3.8.6.1：MS-PL
+- MonoGame.Library.SDL 2.32.10.2（SDL2）：zlib 式授權（套件附的 LICENSE.txt）
+- MonoGame.Library.OpenAL 1.24.3.4：套件附的 LICENSE 只寫了 BSD-3-Clause 的部分；OpenAL Soft 本身的授權上架前要再查
+- .NET 10 執行環境（打包進 exe）：MIT

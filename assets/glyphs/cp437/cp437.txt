@@ -1,6 +1,6 @@
-// CP437 字元，8×8。由 tools/cp437/make.mjs 從 PxPlus IBM BIOS（The Ultimate Oldschool PC Font Pack，(c) VileR，CC BY-SA 4.0）轉出，
+// CP437 字元，8×8。從 PxPlus IBM BIOS（原字型在 tools/cp437/；The Ultimate Oldschool PC Font Pack，(c) VileR，CC BY-SA 4.0）轉出，
 
-// 本檔同樣以 CC BY-SA 4.0 釋出（授權全文見同資料夾的 LICENSE-oldschool-pc-font-pack.txt）。不要手改，重跑腳本。
+// 本檔同樣以 CC BY-SA 4.0 釋出（授權全文見同資料夾的 LICENSE-oldschool-pc-font-pack.txt）。不要手改；要重轉時從原字型轉。
 
 ☺ CP437 01
 .######.

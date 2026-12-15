@@ -1,2 +1,5 @@
+bin/
+obj/
+/Fantasy Exploration.exe
 node_modules/
 dist/

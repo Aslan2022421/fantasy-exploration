@@ -54,7 +54,7 @@ export function surfaceGlyph(style, slope, a) {
     case 'floor':
       return '+';
     case 'yard':
-      return ' ';
+      return groundGlyph(a); // 聚落裡的空地、廣場、石板地也是地面，照粗糙地面的四個字畫，顏色照材質
     default:
       return reliefGlyph(slope, a);
   }

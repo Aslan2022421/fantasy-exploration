@@ -44,9 +44,10 @@ export const RaceSchema = z.object({
   ev: z.number().int().default(0), // 閃避加成（半身人個子小）
   description: z.string().default(''),
   abilities: z.array(z.string()).default([]),
-  // 聚落裡的村民（階段 7）：地圖上的顏色；名字從兩組字各挑一個接起來
+  // 聚落裡的村民：地圖上的字與顏色（照 DF，文明種族都是青色）；名字從兩組字各挑一個接起來
   villager: z
     .object({
+      glyph: z.string().length(1),
       color: z.string().regex(/^#[0-9a-f]{6}$/),
       names: z.tuple([z.array(z.string().min(1)).min(1), z.array(z.string().min(1)).min(1)]),
     })

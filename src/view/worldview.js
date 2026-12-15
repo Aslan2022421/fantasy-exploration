@@ -1,15 +1,11 @@
 // 畫地圖區：每一格長什麼樣子（字、字色、底色）在這裡決定，一格一字的畫法與相機交給 gridview.js。
 // 字形看四層（glyphs.js），顏色查 shades.js 先算好的表：一種材質一個 DF 顏色，地面底色一律黑
 
-import { PART_DARK, PART_LIT, PART_MID, PART_TRUNK } from '../world/footprint.js';
-import { footprintSize } from '../world/herds.js';
 import { hash01 } from '../world/noise.js';
 import { lookAt } from './glyphs.js';
 import { createGridView } from './gridview.js';
-import { BG, buildObjectShades, buildShadeTable, DF, dimColor, mixColor } from './shades.js';
+import { BG, buildObjectShades, buildShadeTable, DF, dimColor } from './shades.js';
 
-const PART_FACTOR = { [PART_MID]: 1, [PART_LIT]: 1.25, [PART_DARK]: 0.65 }; // 樹冠右上亮、左下暗
-const MOUNTAIN_TINT = 0.5; // 山上的樹顏色往腳下材質靠幾成
 // 山坡兩面：光從右上照，東坡（坡向 \，西邊高）是受光面、西坡（坡向 /，東邊高）是背光面；
 // 兩種都畫 ▲，靠亮度分，一座山看得出亮暗兩面
 const FACE = { '/': 0.6, '\\': 1.05 };
@@ -25,16 +21,10 @@ const BOX = ['■', '║', '═', '╚', '║', '║', '╔', '╠', '═', '╝
 const BOX1 = ['■', '│', '─', '└', '│', '│', '┌', '├', '─', '┘', '─', '┴', '┐', '┤', '┬', '┼']; // 單線
 
 export function createWorldView(mapView, world, data) {
-  const { objects, surfaces } = data;
+  const { objects } = data;
   const shades = buildShadeTable(data.palette); // { fg }：[顏色來源] → DF 顏色
   const objectFg = buildObjectShades(objects); // [物件] → DF 顏色
-  const objectFgOn = surfaces.map((s) =>
-    buildObjectShades(objects.map((o) => ({ ...o, color: mixColor(o.color, s.color, MOUNTAIN_TINT) }))),
-  );
-  const creatureFg = buildObjectShades(data.species); // [物種][明暗級數]
-  const villagerRaces = data.races.filter((r) => r.villager);
-  const villagerShades = buildObjectShades(villagerRaces.map((r) => ({ color: r.villager.color })));
-  const villagerFg = new Map(villagerRaces.map((r, i) => [r.id, villagerShades[i]])); // 種族 → [明暗級數]
+  const villagers = new Map(data.races.filter((r) => r.villager).map((r) => [r.id, r.villager])); // 種族 → { glyph, color }
   const isGround = objects.map((o) => o.gather?.action === 'pick');
   const isMountain = data.landforms.map((l) => l.style === 'mountain');
 
@@ -76,38 +66,23 @@ export function createWorldView(mapView, world, data) {
     return (single[o] ? BOX1 : BOX)[k];
   }
 
-  // 物件那格的字與顏色；山上的樹顏色往腳下材質靠
+  // 物件那格的字與顏色（DF 的 16 色，不再照地形或樹冠的位置調亮暗）
   function objectLook(x, y, o) {
     if (objects[o].layers) return mineLook(x, y, o);
     const glyph = joins[o] ? wallGlyph(x, y, o) : objects[o].glyph;
     if (isGround[o] && world.changeAt?.(x, y)?.picked) return { glyph, fg: PICKED_INK };
-    const part = world.objectPartAt(x, y);
-    const table = isMountain[world.landformAt(x, y)] ? objectFgOn[world.surfaceAt(x, y)] : objectFg;
-    return { glyph, fg: dimColor(table[o], PART_FACTOR[part === PART_TRUNK ? PART_MID : part]) };
+    return { glyph, fg: objectFg[o] };
   }
 
-  // 朝向：字都面朝右畫，最近一次往左移的生物、村民左右翻過來畫（只是畫面，不進存檔；movers.js 比對動作前後的位置時記）。
-  // moves 是附近每一隻 id → 這次左右移了幾格；不在附近的忘掉，集合不會一直長
-  const facingLeft = new Set();
-  function face(moves) {
-    for (const id of facingLeft) if (!moves.has(id)) facingLeft.delete(id);
-    for (const [id, dx] of moves) {
-      if (dx < 0) facingLeft.add(id);
-      else if (dx > 0) facingLeft.delete(id);
-    }
-  }
-
-  // 生物（一隻）：物種的獸形（資料的 icon）與顏色，放大成佔地的寬 w、高 h 格；亮暗照錨點那格的地形；flip 是面朝左
+  // 生物與村民照 DF：一隻一個字（物種資料的 glyph，照 DF raws 的 CREATURE_TILE），顏色照 DF 的 COLOR；
+  // 大生物在地圖上也只畫錨點那一格（佔地照舊，其他格只留地面）
   function creatureLook(cr) {
-    const flip = facingLeft.has(cr.id);
-    // 村民（villagers.js）：照種族畫人形（creatures.txt 的 villager-種族），顏色照種族
     if (cr.npc) {
-      const race = villagerFg.has(cr.villager.race) ? cr.villager.race : 'human';
-      return { glyph: `villager-${race}`, fg: villagerFg.get(race), w: 1, h: 1, flip };
+      const v = villagers.get(cr.villager.race) ?? villagers.get('human');
+      return { glyph: v.glyph, fg: v.color };
     }
     const sp = data.species[cr.species];
-    const { w, h } = footprintSize(sp.footprint);
-    return { glyph: sp.icon, fg: creatureFg[cr.species], w, h, flip };
+    return { glyph: sp.glyph, fg: sp.color };
   }
 
   // 礦坑的一格：畫資料 pattern 裡這一格的字（accent 的字暗一點）；顏色分大類，不往腳下材質靠
@@ -124,5 +99,5 @@ export function createWorldView(mapView, world, data) {
     object: objectLook,
     creature: creatureLook,
   });
-  return { ...view, face };
+  return view;
 }

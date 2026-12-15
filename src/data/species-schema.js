@@ -53,9 +53,8 @@ export const SpeciesSchema = z
   .object({
     id: Id,
     name: z.string().min(1),
-    glyph: Glyph, // 介面文字與世界地圖用的字母
-    icon: z.string().regex(/^[a-z0-9-]+$/), // 主地圖畫的獸形（assets/glyphs/creatures.txt 的名字）
-    color: Color,
+    glyph: Glyph, // 地圖上的字（照 DF raws 的 CREATURE_TILE），介面文字與世界地圖也用它
+    color: Color, // 照 DF raws 的 COLOR，16 色之一
     tile: z.string().nullable(),
     diet: z.enum(DIETS),
     traits: z.array(TraitSchema).default([]),

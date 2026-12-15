@@ -1,14 +1,11 @@
-// 地圖區：用字元表蓋印章（tiles.js：每種顏色先染一份再整格複製），畫在主畫布的地圖矩形裡。
-// 生物的名字用自己畫的 12×12 那套，其他字（地形、物件）用 CP437
+// 地圖區：用 CP437 字元表蓋印章（tiles.js：每種顏色先染一份再整格複製），畫在主畫布的地圖矩形裡
 
 import { DOTS } from './cell.js';
-import { CP437_GLYPHS, MAP_GLYPHS } from './glyphset.js';
+import { CP437_GLYPHS } from './glyphset.js';
 import { createTileset } from './tiles.js';
 
 export function createMapView(ctx) {
-  const own = createTileset(MAP_GLYPHS);
-  const cp437 = createTileset(CP437_GLYPHS);
-  const tiles = { draw: (g, ch, ...rest) => (MAP_GLYPHS.has(ch) ? own : cp437).draw(g, ch, ...rest) };
+  const tiles = createTileset(CP437_GLYPHS);
   let s = null; // 目前的畫面配置
 
   return {
@@ -18,16 +15,15 @@ export function createMapView(ctx) {
     },
     // 在地圖區第 (vx, vy) 格、再錯開 (ox, oy) 個字元像素（一格 DOTS 個）畫一個字。bg 可省略，只畫字
     // 背景四邊各多塗 1 個字元像素：相鄰兩格錯開量四捨五入不同時，中間才不會露出細縫。
-    // w、h：這個字蓋滿幾格寬、幾格高（大生物一隻一個字放大），省略是 1 格；flip 左右翻過來畫（面朝左的生物）
-    drawShifted(vx, vy, ox, oy, ch, fg, bg, w = 1, h = 1, flip = false) {
+    drawShifted(vx, vy, ox, oy, ch, fg, bg) {
       const k = s.tile / DOTS;
       const px = Math.round(s.map.x + vx * s.tile + ox * k); // 錯開量可以是小數，落到整數像素才不會糊
       const py = Math.round(s.map.y + vy * s.tile + oy * k);
       if (bg) {
         ctx.fillStyle = bg;
-        ctx.fillRect(px - k, py - k, w * s.tile + 2 * k, h * s.tile + 2 * k);
+        ctx.fillRect(px - k, py - k, s.tile + 2 * k, s.tile + 2 * k);
       }
-      tiles.draw(ctx, ch, px, py, w * s.tile, fg, null, h * s.tile, flip);
+      tiles.draw(ctx, ch, px, py, s.tile, fg, null);
     },
     // 塗一塊底色：剛好 w×h 格，不往四邊多塗（選定目標的標記用，底色跟字對齊）
     paint(vx, vy, ox, oy, color, w = 1, h = 1) {
@@ -50,14 +46,14 @@ export function createMapView(ctx) {
       return {
         canvas,
         tile,
-        drawShifted(vx, vy, ox, oy, ch, fg, bg, w = 1, h = 1, flip = false) {
+        drawShifted(vx, vy, ox, oy, ch, fg, bg) {
           const px = Math.round(vx * tile + ox * k);
           const py = Math.round(vy * tile + oy * k);
           if (bg) {
             g.fillStyle = bg;
-            g.fillRect(px - k, py - k, w * tile + 2 * k, h * tile + 2 * k);
+            g.fillRect(px - k, py - k, tile + 2 * k, tile + 2 * k);
           }
-          tiles.draw(g, ch, px, py, w * tile, fg, null, h * tile, flip);
+          tiles.draw(g, ch, px, py, tile, fg, null);
         },
       };
     },

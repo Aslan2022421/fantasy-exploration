@@ -10,11 +10,10 @@ import { drawRoute } from './route.js';
 const CHUNK = 16; // 分塊邊長（格）
 const MAX_CHUNKS = 160; // 快取最多留幾塊，超過丟最久沒用的
 
-// look：{ ground(x, y) → { glyph, fg, bg }, object(x, y, o) → { glyph, fg }, creature(cr) → { glyph, fg, w, h, flip } }
+// look：{ ground(x, y) → { glyph, fg, bg }, object(x, y, o) → { glyph, fg }, creature(cr) → { glyph, fg } }
 export function createGridView(mapView, world, objects, look, { now = () => performance.now() } = {}) {
   const chunks = new Map(); // "cx,cy" → 圖層
   let view = null; // { x, y 相機左上（小數）, t 上次畫的時間 }
-  const hero = { x: null, left: false }; // 冒險者上一次在哪一欄、是不是面朝左（往左走就翻過來畫）
 
   // 這格站著的生物或村民：沒有物件或物件走得過去（墓碑、床、矮叢）時才算，這時畫生物不畫物件
   function creatureOn(x, y) {
@@ -22,14 +21,14 @@ export function createGridView(mapView, world, objects, look, { now = () => perf
     return o < 0 || objects[o].passable ? (world.creatureAt?.(x, y) ?? world.npcAt?.(x, y)) : null;
   }
 
-  // 一格的樣子：{ glyph, fg, bg, w, h, flip }。大生物一隻一個字，在錨點那格放大蓋滿佔地，其他格只留地面底色
+  // 一格的樣子：{ glyph, fg, bg }。大生物一隻一個字，畫在錨點那格，佔地的其他格只留地面（照 DF）
   function cellLook(x, y) {
     const g = look.ground(x, y);
     const cr = creatureOn(x, y);
     if (cr) {
       if (cr.member.x !== x || cr.member.y !== y) return { glyph: ' ', fg: g.fg, bg: g.bg };
       const cl = look.creature(cr);
-      return { glyph: cl.glyph, fg: cl.fg, bg: g.bg, w: cl.w, h: cl.h, flip: cl.flip };
+      return { glyph: cl.glyph, fg: cl.fg, bg: g.bg };
     }
     const o = world.objectAt(x, y);
     if (o < 0) return g;
@@ -37,20 +36,16 @@ export function createGridView(mapView, world, objects, look, { now = () => perf
     return { glyph: ol.glyph, fg: ol.fg, bg: g.bg };
   }
 
-  // 一塊先塗完底色再畫字：放大的生物會蓋到右邊、下面的格子，所以字往左、往上多看一格（越過分塊的部分畫布自己會切掉）
+  // 一塊先塗完底色再畫字：底色四邊多塗一點，跟字一起逐格畫會切斷隔壁格碰到邊的框線
   function renderChunk(cx, cy) {
     const layer = mapView.layer(CHUNK, CHUNK);
     const x0 = cx * CHUNK;
     const y0 = cy * CHUNK;
+    const cells = [];
     for (let y = y0; y < y0 + CHUNK; y++)
-      for (let x = x0; x < x0 + CHUNK; x++)
-        if (world.inside(x, y)) layer.drawShifted(x - x0, y - y0, 0, 0, ' ', null, cellLook(x, y).bg);
-    for (let y = y0 - 1; y < y0 + CHUNK; y++)
-      for (let x = x0 - 1; x < x0 + CHUNK; x++) {
-        if (!world.inside(x, y)) continue;
-        const it = cellLook(x, y);
-        if (it.glyph !== ' ') layer.drawShifted(x - x0, y - y0, 0, 0, it.glyph, it.fg, null, it.w, it.h, it.flip);
-      }
+      for (let x = x0; x < x0 + CHUNK; x++) if (world.inside(x, y)) cells.push({ x, y, ...cellLook(x, y) });
+    for (const it of cells) layer.drawShifted(it.x - x0, it.y - y0, 0, 0, ' ', null, it.bg);
+    for (const it of cells) if (it.glyph !== ' ') layer.drawShifted(it.x - x0, it.y - y0, 0, 0, it.glyph, it.fg, null);
     return layer;
   }
 
@@ -85,8 +80,8 @@ export function createGridView(mapView, world, objects, look, { now = () => perf
     for (const p of cells) {
       const it = cellLook(p.x, p.y);
       const { px, py } = placeOf(f, p.x, p.y);
-      mapView.paint(0, 0, px, py, bg, it.w, it.h);
-      if (it.glyph !== ' ') mapView.drawShifted(0, 0, px, py, it.glyph, it.fg, null, it.w, it.h, it.flip);
+      mapView.paint(0, 0, px, py, bg);
+      if (it.glyph !== ' ') mapView.drawShifted(0, 0, px, py, it.glyph, it.fg, null);
     }
   }
 
@@ -111,13 +106,11 @@ export function createGridView(mapView, world, objects, look, { now = () => perf
       drawMark(f, examined, COLORS.examined);
       drawMark(f, target, route?.reachable ? COLORS.target : COLORS.blocked);
       drawRoute(mapView, (x, y) => placeOf(f, x, y), route, player);
-      // 冒險者：腳下塗回地面底色，蓋掉那格的地形字，再畫人形（creatures.txt 的 hero）
-      if (hero.x !== null && player.x !== hero.x) hero.left = player.x < hero.x;
-      hero.x = player.x;
+      // 冒險者照 DF 畫 @：腳下塗回地面底色，蓋掉那格的地形字
       const { px, py } = placeOf(f, player.x, player.y);
       const onMark = [target, examined].some((m) => m?.x === player.x && m?.y === player.y);
       if (!onMark) mapView.paint(0, 0, px, py, look.ground(player.x, player.y).bg);
-      mapView.drawShifted(0, 0, px, py, 'hero', COLORS.player, null, 1, 1, hero.left);
+      mapView.drawShifted(0, 0, px, py, '@', COLORS.player, null);
     });
     return view.x !== cam.x || view.y !== cam.y;
   }
@@ -144,13 +137,9 @@ export function createGridView(mapView, world, objects, look, { now = () => perf
     };
   }
 
-  // 這幾格變了：丟掉它們所在的分塊；放大的生物會畫進右邊、下面的分塊，所以連那兩邊一起丟
+  // 這幾格變了：丟掉它們所在的分塊
   function invalidateCells(cells) {
-    for (const { x, y } of cells) {
-      const cx = Math.floor(x / CHUNK);
-      const cy = Math.floor(y / CHUNK);
-      for (let dy = 0; dy <= 1; dy++) for (let dx = 0; dx <= 1; dx++) chunks.delete(`${cx + dx},${cy + dy}`);
-    }
+    for (const { x, y } of cells) chunks.delete(`${Math.floor(x / CHUNK)},${Math.floor(y / CHUNK)}`);
   }
 
   return { draw, cellAt, screenOf, focus, invalidate: () => chunks.clear(), invalidateCells };

@@ -45,10 +45,10 @@ test('懸停的正是路線終點：合成一個框', () => {
   expect(calls.map((c) => c.text)).toEqual(['18 步｜雪，山地']);
 });
 
-test('懸停提示一行：是什麼；在聚落或據點裡接上現況', () => {
+test('懸停提示一行：是什麼；在聚落或據點裡前面加上名字', () => {
   expect(hoverText('細草，泥土，平原。溫帶森林，高度 3', false)).toBe('細草，泥土，平原');
   const village = '松鴉村。村莊，人口穩定，經濟貧窮。泥土，平原。草原，高度 2';
-  expect(hoverText(village, true)).toBe('松鴉村｜村莊，人口穩定，經濟貧窮');
+  expect(hoverText(village, true)).toBe('松鴉村｜泥土，平原');
   expect(hoverText('你自己', false)).toBe('你自己');
 });
 

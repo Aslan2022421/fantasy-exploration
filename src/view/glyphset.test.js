@@ -2,39 +2,19 @@ import { expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
 import { LEGEND } from './asciimap.js';
 import { SETTLE_GLYPH } from './asciimap-cells.js';
-import { DOTS } from './cell.js';
-import {
-  CP437_GLYPHS,
-  GLYPHS,
-  glyphCols,
-  glyphIndex,
-  isMapGlyph,
-  isOwnGlyph,
-  MAP_GLYPHS,
-  parseGlyphs,
-} from './glyphset.js';
+import { CP437_GLYPHS, isMapGlyph, parseGlyphs } from './glyphset.js';
 
-test('字元檔的格式：第一行是字與說明，下面 12 行 # 與 .；行數或字元不對就丟錯', () => {
-  const ok = `♣ 闊葉樹\n${'............\n'.repeat(DOTS)}`;
+test('字元檔的格式：第一行是字與說明，下面 8 行 # 與 .；行數或字元不對就丟錯', () => {
+  const ok = `♣ 闊葉樹\n${'........\n'.repeat(8)}`;
   expect(parseGlyphs(ok)[0]).toMatchObject({ ch: '♣', note: '闊葉樹' });
-  expect(() => parseGlyphs(`♣ 少一行\n${'............\n'.repeat(DOTS - 1)}`)).toThrow(/要 12 行/);
-  expect(() => parseGlyphs(`♣ 寫錯\n${'.....x......\n'.repeat(DOTS)}`)).toThrow(/不是 12 個/);
-  expect(parseGlyphs(`[dire-wolf] 恐狼\n${'............\n'.repeat(DOTS)}`)[0]).toMatchObject({
-    ch: 'dire-wolf',
-    note: '恐狼',
-  });
+  expect(() => parseGlyphs(`♣ 少一行\n${'........\n'.repeat(7)}`)).toThrow(/要 8 行/);
+  expect(() => parseGlyphs(`♣ 寫錯\n${'.....x..\n'.repeat(8)}`)).toThrow(/不是 8 個/);
 });
 
-test('字元表第 0 格是空格（不畫），其他照檔案順序；沒畫的字回傳 -1；寬字佔兩格、不跨列', () => {
-  expect(glyphIndex(' ')).toBe(0);
-  expect(glyphIndex('hero')).toBeGreaterThan(0);
-  expect(glyphIndex('國')).toBe(-1);
-  for (const [ch, g] of GLYPHS)
-    if (g.cols === 2) {
-      const i = glyphIndex(ch);
-      expect(i % 16, `${ch} 不跨列`).toBeLessThan(15);
-      expect(MAP_GLYPHS.order[i + 1]).toBeNull();
-    }
+test('字元表第 0 格是空格（不畫）；沒畫的字回傳 -1', () => {
+  expect(CP437_GLYPHS.indexOf(' ')).toBe(0);
+  expect(CP437_GLYPHS.indexOf('@')).toBeGreaterThan(0);
+  expect(CP437_GLYPHS.indexOf('國')).toBe(-1);
 });
 
 test('世界地圖的字都在 CP437 裡：生態、水、山、路、聚落、據點的物件、樹、覆蓋、橋、混食性的字母、@、?', () => {
@@ -65,24 +45,16 @@ test('地形層的字（四層用到的字、山坡與山峰）都在 CP437 裡'
   expect([...missing].join('')).toBe('');
 });
 
-test('每個物種的獸形與冒險者的人形都畫了；介面與世界地圖用的字母照舊留在資料裡', () => {
-  for (const sp of DATA.species) {
-    expect(isOwnGlyph(sp.icon), `${sp.id} 的 ${sp.icon}`).toBe(true);
-    expect(sp.glyph).toMatch(/^[A-Za-z]$/);
-    // 佔 2×1 格的用寬字，其他用一格的字（放大時才不會被拉長）
-    const [w, h] = sp.footprint.split('x').map(Number);
-    expect(glyphCols(sp.icon), `${sp.id} 佔 ${sp.footprint}`).toBe(w === 2 * h ? 2 : 1);
-  }
-  expect(isOwnGlyph('hero')).toBe(true);
+test('生物、村民、冒險者照 DF 一隻一個字，都在 CP437 裡', () => {
+  for (const sp of DATA.species) expect(isMapGlyph(sp.glyph), `${sp.id} 的 ${sp.glyph}`).toBe(true);
   for (const r of DATA.races.filter((x) => x.villager))
-    expect(isOwnGlyph(`villager-${r.id}`), `${r.id} 的村民`).toBe(true);
+    expect(isMapGlyph(r.villager.glyph), `${r.id} 的村民 ${r.villager.glyph}`).toBe(true);
+  expect(isMapGlyph('@')).toBe(true);
 });
 
-test('CP437 那套：253 個字、每個 8×8；主地圖畫得出地形、物件與生物的字', () => {
+test('CP437 那套：253 個字、每個 8×8', () => {
   expect(CP437_GLYPHS.glyphs.size).toBe(253);
   for (const g of CP437_GLYPHS.glyphs.values()) expect(g.rows).toHaveLength(8);
   expect(isMapGlyph('♣')).toBe(true);
-  expect(isMapGlyph('hero')).toBe(true);
   expect(isMapGlyph('國')).toBe(false);
-  expect(isOwnGlyph('♣')).toBe(false); // 地形、物件不再用自己畫的字
 });

@@ -59,8 +59,8 @@ export function drawMapLabels({ ctx, screen, panels, worldView, cam, route, targ
   }
 }
 
-// 懸停提示只有一行：是什麼；在聚落或據點裡接上它的現況（人口、經濟、壯大與否）。place：那一格是不是在聚落或據點裡
+// 懸停提示只有一行：那一格是什麼；在聚落或據點裡前面加上它的名字（現況在右鍵查看）。place：那一格是不是在聚落或據點裡
 export function hoverText(text, place) {
   const s = text.split('。').filter(Boolean);
-  return place && s.length > 2 ? `${s[0]}｜${s[1]}` : s[0];
+  return place && s.length > 2 ? `${s[0]}｜${s[2]}` : s[0];
 }

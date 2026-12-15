@@ -15,9 +15,8 @@ const ROCK_INK = 0.65; // 山上岩石、碎石字元的亮度
 // 山坡兩面：光從右上照，東坡（坡向 \，西邊高）是受光面、西坡（坡向 /，東邊高）是背光面；
 // 兩種都畫 ▲，靠亮度分，一座山看得出亮暗兩面
 const FACE = { '/': 0.6, '\\': 1.05 };
-// 貼地資源（矮叢、草本）還能採時微微發亮、採過壓暗
-const GLOW = 1.3;
-const PICKED = 0.5;
+// 採過的矮叢、草本照 DF 畫成棕色（活的綠、枯的或採過的棕）
+const PICKED_INK = '#d79b2d';
 const ACCENT = 0.7; // 礦坑圖樣裡的點綴字（accent）比主體暗多少
 const MINE_BG = 0.12; // 礦坑佔的格子，底色往大類顏色靠幾成
 // 雙線框：上 1、右 2、下 4、左 8 有牆時用哪個字（只有一邊有牆時畫成直線或橫線）
@@ -36,11 +35,6 @@ export function createWorldView(mapView, world, data) {
   const villagerShades = buildObjectShades(villagerRaces.map((r) => ({ color: r.villager.color })));
   const villagerFg = new Map(villagerRaces.map((r, i) => [r.id, villagerShades[i]])); // 種族 → [明暗級數]
   const isGround = objects.map((o) => o.gather?.action === 'pick');
-  // 物件本身的亮暗回饋（乘在字色上）
-  function feedback(x, y, o) {
-    if (isGround[o]) return world.changeAt?.(x, y)?.picked ? PICKED : GLOW;
-    return 1;
-  }
   const isMountain = data.landforms.map((l) => l.style === 'mountain');
   const isStone = surfaces.map((s) => s.style === 'rock' || s.style === 'gravel');
 
@@ -103,13 +97,12 @@ export function createWorldView(mapView, world, data) {
   // 物件那格的字與顏色；山上的樹顏色往腳下材質靠
   function objectLook(x, y, o) {
     if (objects[o].layers) return mineLook(x, y, o);
+    const glyph = joins[o] ? wallGlyph(x, y, o) : objects[o].glyph;
+    if (isGround[o] && world.changeAt?.(x, y)?.picked) return { glyph, fg: PICKED_INK };
     const part = world.objectPartAt(x, y);
     const table = isMountain[world.landformAt(x, y)] ? objectFgOn[world.surfaceAt(x, y)] : objectFg;
     const base = table[o][world.shadeAt(x, y)];
-    return {
-      glyph: joins[o] ? wallGlyph(x, y, o) : objects[o].glyph,
-      fg: dimColor(base, PART_FACTOR[part === PART_TRUNK ? PART_MID : part] * feedback(x, y, o)),
-    };
+    return { glyph, fg: dimColor(base, PART_FACTOR[part === PART_TRUNK ? PART_MID : part]) };
   }
 
   // 朝向：字都面朝右畫，最近一次往左移的生物、村民左右翻過來畫（只是畫面，不進存檔；movers.js 比對動作前後的位置時記）。

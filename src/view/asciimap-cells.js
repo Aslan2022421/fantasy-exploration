@@ -3,8 +3,9 @@
 // 路最後連成單線框字（joinRoads：─ │ ┌ ┼ …，接進聚落）
 // 附近的一塊，照優先順序取：聚落（牆 # 、建築 ⌂、田 √、街道 ·）> 據點的建物（照物件的字）> 橋 > 路 >
 //   水一半以上（深水 ≈、淺水與河 ~、沼澤 ~ 墨綠）> 樹（照樹種的字）> 山（▲，積雪白）> 生態覆蓋（照草地的字）> 地面（沙 ∙、其餘空白或淡淡的 .）
-// 總覽的一區：水多是海 ≈，山多是山 ▲，否則照周圍九區投票的生態（針葉 ↑、闊葉 ♣、雨林 ♠、草原與凍原 .、疏林草原 ,、沙漠 ∙），
-//   有大道經過畫路，聚落畫 ⌂（村莊）■（城鎮）◘（城市）╫（堡壘）╬（要塞）
+// 總覽的一區：水多是海 ≈，山多是山 ▲，否則照周圍九區投票的生態（照 DF 的 Map legend：針葉林 ↑ ↨、闊葉林 ♠ ♣、
+//   熱帶林 Γ ♠、草原 . ⁿ、稀樹草原 "、濕地 " ⁿ、沙漠 ~ ≈、凍原 ∙），有大道經過畫路，
+//   聚落照 DF：村莊 =、城鎮 +、城市 *、堡壘與要塞 ◙
 
 import { GEO } from '../world/geography.js';
 import { LAND } from '../world/landform.js';
@@ -12,37 +13,41 @@ import { hash01 } from '../world/noise.js';
 import { MAIN } from '../world/roads.js';
 import { GROUND } from './glyphs.js';
 
+// 世界地圖的顏色照 DF 的 16 色（data/init/colors.txt）
 export const INK = {
-  bg: '#0b0d0e',
-  wall: '#c9a874',
-  building: '#d8c090',
-  crops: '#b8b05a',
-  road: '#d0b47a',
-  deep: '#3f6f94',
-  shallow: '#5f93b0',
-  swamp: '#5d7a4a',
-  mountain: '#9aa4a2',
-  snow: '#e2eaea',
-  ground: '#3c4038',
-  sand: '#bfa868',
-  village: '#f0d47a',
-  town: '#d6a8f0',
-  city: '#f0a8c8',
-  fort: '#c8c8b0',
-  nest: '#c4685a',
+  bg: '#000000',
+  wall: '#c0c0c0',
+  building: '#d79b2d',
+  crops: '#ffe117',
+  road: '#d79b2d',
+  deep: '#207df1',
+  shallow: '#71bbb0',
+  swamp: '#a2dc34',
+  mountain: '#a0a0a0',
+  snow: '#ffffff',
+  ground: '#a0a0a0',
+  sand: '#ffe117',
+  village: '#ffe117',
+  town: '#a73cd5',
+  city: '#e811ff',
+  fort: '#c0c0c0',
+  nest: '#ff113a',
+  forest: '#a2dc34',
+  grass: '#13fd65',
+  tundra: '#a0a0a0',
 };
 
-// 生態在地圖上的字與顏色
+// 生態在地圖上的字（照 DF 的 Map legend，兩種字的照座標雜湊挑）與顏色
 const BIOME_GLYPH = {
-  taiga: ['↑', '#4f8a5a'],
-  'moss-forest': ['↑', '#5f8a6a'],
-  'temperate-forest': ['♣', '#5a9a52'],
-  'temperate-rainforest': ['♠', '#3f8a4a'],
-  rainforest: ['♠', '#3a8a40'],
-  grassland: ['.', '#8fae62'],
-  savanna: [',', '#b0a060'],
-  desert: ['∙', '#c0a560'],
-  tundra: ['.', '#a3b0b0'],
+  taiga: { ch: ['↑', '↨'], fg: INK.forest },
+  'moss-forest': { ch: ['↑', '↨'], fg: INK.forest },
+  'temperate-forest': { ch: ['♠', '♣'], fg: INK.forest },
+  'temperate-rainforest': { ch: ['"', 'ⁿ'], fg: INK.grass },
+  rainforest: { ch: ['Γ', '♠'], fg: INK.forest },
+  grassland: { ch: ['.', 'ⁿ'], fg: INK.grass },
+  savanna: { ch: ['"'], fg: INK.grass },
+  desert: { ch: ['~', '≈'], fg: INK.sand },
+  tundra: { ch: ['∙'], fg: INK.tundra },
 };
 
 // 附近：世界格 (x, y) 起、n×n 的一塊。回傳 { ch, fg }
@@ -110,7 +115,8 @@ export function regionCell(world, data, x, y, n) {
     return { ch: GROUND[Math.floor(hash01(world.seed, x, y, 8810) * GROUND.length)], fg: c.color };
   }
   if (snow >= half) return { ch: '.', fg: INK.snow };
-  if (sand >= half) return { ch: '∙', fg: INK.sand };
+  // 沙地照 DF 一律 ≈ ~（棕或黃）
+  if (sand >= half) return { ch: hash01(world.seed, x, y, 8802) < 0.5 ? '≈' : '~', fg: INK.sand };
   return { ch: hash01(world.seed, x, y, 8800) < 0.25 ? '.' : ' ', fg: INK.ground };
 }
 
@@ -160,13 +166,13 @@ export function joinRoads(cells, n) {
   return cells;
 }
 
-// 總覽上聚落的字
+// 總覽上聚落的字（照 DF 的 Map legend）
 export const SETTLE_GLYPH = {
-  village: { ch: '⌂', fg: INK.village },
-  town: { ch: '■', fg: INK.town },
-  city: { ch: '◘', fg: INK.city },
-  fort: { ch: '╫', fg: INK.fort },
-  fortress: { ch: '╬', fg: INK.fort },
+  village: { ch: '=', fg: INK.village },
+  town: { ch: '+', fg: INK.town },
+  city: { ch: '*', fg: INK.city },
+  fort: { ch: '◙', fg: INK.fort },
+  fortress: { ch: '◙', fg: INK.fort },
 };
 
 // 總覽：每一區一個字。回傳 (zx, zy) → { ch, fg }（第一次呼叫時整個算好）
@@ -234,8 +240,8 @@ export function zoneCells(world, data) {
           }
         let best = 0;
         for (let b = 1; b < nb; b++) if (votes[b] > votes[best]) best = b;
-        const [ch, fg] = BIOME_GLYPH[data.biomes[best].id] ?? ['.', INK.ground];
-        cell = { ch, fg };
+        const g = BIOME_GLYPH[data.biomes[best].id] ?? { ch: ['.'], fg: INK.ground };
+        cell = { ch: g.ch[Math.floor(hash01(world.seed, zx, zy, 8811) * g.ch.length)], fg: g.fg };
       }
       out.push(cell);
     }

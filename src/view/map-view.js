@@ -10,12 +10,13 @@ import { drawHelp, drawList, drawTabs } from './ui-kit.js';
 export const MAP_TABS = ['附近', '整個世界'];
 const HELP = 'Tab 或點頁籤換頁　↑↓ 或點地圖、清單選地方　M 或 Esc 關閉';
 const DIRS = ['東', '東南', '南', '西南', '西', '西北', '北', '東北'];
+// 清單上的標記照 DF 的 Map legend
 const GLYPH = {
-  村莊: ['⌂', INK.village],
-  城鎮: ['■', INK.town],
-  城市: ['◘', INK.city],
-  堡壘: ['╫', INK.fort],
-  要塞: ['╫', INK.fort],
+  村莊: ['=', INK.village],
+  城鎮: ['+', INK.town],
+  城市: ['*', INK.city],
+  堡壘: ['◙', INK.fort],
+  要塞: ['◙', INK.fort],
 };
 
 // 從冒險者那一區看過去：「東北 3 區」「這一區」
@@ -61,8 +62,8 @@ export function drawMap(ctx, s, panels, env, ui, body) {
     const [mark, markColor] = pl.heard
       ? ['?', INK.nest]
       : pl.nest
-        ? ['☼', INK.nest]
-        : (GLYPH[pl.kind] ?? ['⌂', INK.village]);
+        ? ['•', INK.nest]
+        : (GLYPH[pl.kind] ?? ['=', INK.village]);
     return { text: `${pl.name}`, mark, markColor, note: pl.where };
   });
   const l = drawList(ctx, s, panels, { x: rx, y, w: rw, h: listH }, rows, ui.cursor);

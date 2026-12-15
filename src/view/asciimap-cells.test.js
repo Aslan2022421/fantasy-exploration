@@ -24,10 +24,10 @@ describe('世界地圖的字', () => {
     }
   });
 
-  test('總覽：起點那一區是村莊 ⌂，湖海的區是水', () => {
+  test('總覽：起點那一區是村莊 =，湖海的區是水', () => {
     const cells = zoneCells(world, DATA);
     const Z = world.zoneSize;
-    expect(cells(Math.floor(home.x0 / Z), Math.floor(home.y0 / Z)).ch).toBe('⌂');
+    expect(cells(Math.floor(home.x0 / Z), Math.floor(home.y0 / Z)).ch).toBe('=');
     expect(['≈', '~']).toContain(cells(0, 0).ch);
   });
 });

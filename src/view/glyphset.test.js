@@ -38,7 +38,7 @@ test('字元表第 0 格是空格（不畫），其他照檔案順序；沒畫�
 });
 
 test('世界地圖的字都在 CP437 裡：生態、水、山、路、聚落、據點的物件、樹、覆蓋、橋、混食性的字母、@、?', () => {
-  const chars = new Set([...'↑♣♠"∙.,~≈▲·│─└┌├┘┴┐┤┬┼#▓⌂√@?']);
+  const chars = new Set([...'↑↨♣♠Γ"ⁿ∙.,~≈▲·│─└┌├┘┴┐┤┬┼#▓⌂√=+*◙•@?']);
   for (const { ch } of Object.values(SETTLE_GLYPH)) chars.add(ch);
   for (const [ch] of LEGEND) chars.add(ch);
   for (const o of DATA.objects) if (o.trunk || o.bridge || !o.gather) chars.add(o.glyph);

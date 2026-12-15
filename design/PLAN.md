@@ -431,7 +431,8 @@
 - 模擬做淺：不做身體部位。
 - 搭配 FantasyMapSimulator 重做程序生成世界；聚落太稀一起處理（城鎮每 100 陸地區只有 0.7～0.8 座、據點旁 48 格內有聚落的只有 0～1 處，探索時遇不到人、據點與聚落的人口拉扯看不到）。
 - 地圖配色往 Caves of Qud 的高彩度靠要重調 `data/terrain`、`data/object` 的顏色本身；使用者說先不動，會再討論。
-- v0.1.7 全部推倒重來：原本的順序（系統清單、FantasyMapSimulator 研究、PLAN 縮寫）不算了。這一版只做一件事：地形層與物件層退到純 ASCII，做到跟 DF 冒險模式一樣為止。已做完的速度與奔跑（下面第 1、1b 項）程式留著。下面 DF 與 Qud 的系統清單留作參考資料，不再是待辦。
+- v0.1.7 全部推倒重來：原本的順序（系統清單、FantasyMapSimulator 研究、PLAN 縮寫）不算了。第一步是地形層與物件層退到純 ASCII、做到跟 DF 冒險模式一樣（已做完）。
+- 推倒重來包括整個引擎（2026-12-15 使用者定）：世界模型與做遊戲的技術兩層都重做，照 Caves of Qud 的框架搭（見下面「Caves of Qud 基礎框架解析」）；動作照 DF 冒險模式，DF 沒有的拿掉；版面照 Qud 不改。下面 DF 的系統清單是動作與系統的對照表。
 - 分工：Claude 先把畫法換成一格一字與 CP437 字型（第 2 項），剩下做到跟 DF 一樣的部分交給 Freebuff，分兩天、一天一輪（約 4 小時），每輪做完由 Claude 檢查、使用者決定合不合。
 
 ### 純 ASCII 的地形層與物件層
@@ -585,32 +586,74 @@ DF 本機查到的（給 Freebuff 照做）：
 
 DF 介面字的繁中譯名可對照 MinidoracatDFLang（https://github.com/Minidoracat/MinidoracatDFLang ，譯文 CC BY 4.0），例如 Path to here「前往此處」、Combat「迎戰」、Fell「砍倒」、Put in「放進」、Make Campfire「生營火」。
 
-### 2b. Caves of Qud 系統清單與相似度（解析框架，待使用者確認）
+### Caves of Qud 基礎框架解析（新引擎照它搭）
 
-做法照上面 DF 那一節：只用本機資料，列 Qud 的系統、對照 FE 現況、計分。Qud 是理想目標，及格線待使用者定。突變不算（FE 改用種族）、身體部位不算（模擬做淺）。只借做法，不抄文字、資料表、程式。
+使用者定（2026-12-15）：引擎兩層都重做，世界模型與做遊戲的技術都換；新引擎照 Caves of Qud 的框架搭，不照 DF。DF 冒險模式仍是內容與玩法的最低標準，Qud 是理想目標。
 
-遊戲在 `G:\SteamLibrary\steamapps\common\Caves of Qud`（Steam `diaspora` 分支 2.0.213），資料在 `CoQ_Data\StreamingAssets\Base`。出處縮寫：
+出處：本機 Qud（Steam `diaspora` 分支 2.0.213），`CoQ_Data\Managed\Assembly-CSharp.dll` 用 Mono.Cecil 讀型別、欄位、方法名（只讀，不反編譯成原始碼），`StreamingAssets\Base` 的 XML 資料。數字是讀出來的實數；「怎麼運作」是從型別與方法名讀出的，沒看程式內容的標「推斷」。只借做法，不抄程式、文字、資料。
 
-- MAN：遊戲內說明 `Manual.xml`；繁中譯本放在專案根目錄 `卡德洞窟遊戲說明.md`（只收鍵盤操作）。
-- CMD：`Commands.xml`（指令與分類，15 類約 200 條）、`DefaultKeymap.json`（預設按鍵）。
-- XML：`Base` 底下的資料檔，例如 `Skills.xml`、`ObjectBlueprints\*.xml`、`PopulationTables.xml`、`Factions.xml`、`Quests.xml`、`Conversations.xml`、`Worlds.xml`、`ZoneTemplates.xml`、`Biomes.xml`、`HistorySpice.jsonc`、`InventoryActions.xml`、`Statistics.xml`。
-- DLL：`CoQ_Data\Managed\Assembly-CSharp.dll` 用 Mono.Cecil 讀型別與 IL（工具借 `D:\CavesOfQud_zhTW\tools` 的 `list_types.ps1`、`il_dump.ps1`、`find_ldstr.ps1`，只讀）；`Assembly-CSharp.xml` 是程式的文件註解。公式與寫死的數字從這裡查。
+Qud 自己的程式在 `XRL.*`（世界、物件、介面）、`Qud.*`（新介面）、`ConsoleLib`（文字畫面）、`Genkit`、`HistoryKit`（歷史生成）。第三方的跳過：Harmony、UniTask、ZString、FuzzySharp、UnityStandaloneFileBrowser（使用者給的清單），以及 AiUnity.NLog、Battlehub、RedShadow、LitJson、Wintellect.PowerCollections、ModelShark、SimpleJSON、EnhancedScroller。
 
-程式只讀 Qud 自己的命名空間：`XRL.*`（`XRL.World` 約 3,700 個型別，生物、物品、區域、事件都在這裡；`XRL.Annals` 歷史、`XRL.UI` 介面、`XRL.CharacterBuilds` 建角）、`Qud.*`（新介面與 API）、`ConsoleLib`、`Genkit`、`HistoryKit`、`QupKit`。第三方的跳過：使用者給的五個（Harmony、UniTask、ZString 是獨立的 DLL；FuzzySharp、UnityStandaloneFileBrowser 的 `SFB` 併在主程式裡），另外主程式裡還併了 AiUnity.NLog、Battlehub、RedShadow、LitJson、Wintellect.PowerCollections、ModelShark、SimpleJSON、EnhancedScroller。
+#### 1. 物件：一個殼加一堆零件
 
-計分照 DF：一樣 1、部分 0.5、沒有 0（計分法待確認）。分類沿用 DF 的移動、戰鬥、觀察、物品、社交、角色、世界，再加「介面」（Qud 是介面目標）。跟 DF 清單同一個系統的列在同一行名稱，方便並排看。
+- 世界上每樣東西（生物、牆、樹、劍、屍體、液體、門）都是同一種 `GameObject`。它本身幾乎是空殼：名字、藍圖、旗標，加上一串零件（`PartsList`）、一串效果（`_Effects`）、數值表（`Statistics`）、屬性表（`Property`、`IntProperty`）。
+- 常用零件直接掛在殼上方便取：`Physics`（在哪一格、重量、溫度、誰打傷它）、`Render`（字 `RenderString`、顏色、圖塊、畫在第幾層）、`Brain`（AI、陣營、目標、隊伍）、`Body`（身體部位）、`Inventory`、`LiquidVolume`、`ActivatedAbilities`、`Energy`。
+- 零件 `IPart` 有 904 種直接子類，放在 `XRL.World.Parts`（1,425 個型別）；技能（`Parts.Skill`，176）、突變（`Parts.Mutation`，178）也是零件。效果 `Effect` 179 種（著火、流血、睡著這類有時限的狀態）。
+- 一樣東西會做什麼，看它身上掛了哪些零件：門是「Door」零件、能吃是食物零件、能燒是 Physics 的溫度。沒有「生物類別」「物品類別」的繼承樹。
+
+對應到我們：現在的物種、物件、地形、聚落是各自一套資料與程式；新引擎改成全部是同一種物件加零件。
+
+#### 2. 事件：物件之間怎麼互相影響
+
+- 物件之間不直接呼叫彼此，送事件。以 `Event` 結尾的型別有 636 個，大多是可重複使用的事件（`PooledEvent`，303 個），不用每次都新建。
+- 零件用 `WantEvent` 宣告自己要聽哪些事件，用 `HandleEvent` 處理；零件的基底 `IComponent` 有 607 個 `HandleEvent` 多載，一種事件一個。另有舊式用字串名的 `Event` 與 `FireEvent`（推斷：舊系統，新的都改用型別事件）。
+- 例子（推斷）：揮劍時送「要攻擊了」事件，劍、手、目標的盔甲、身上的效果各自加減，最後才算出結果。新增一種效果不用改戰鬥程式，只要掛一個零件聽那幾個事件。
+
+#### 3. 藍圖：資料怎麼寫
+
+- 物件照 XML 藍圖生出來（`ObjectBlueprints\*.xml`，`GameObjectBlueprint` 與 `GameObjectFactory`）。藍圖有 `Inherits` 繼承，例如狼人型怪物繼承 `BaseHumanoid`，只寫不一樣的部分。
+- 一個藍圖列出：要掛哪些零件與參數、數值（`stat`）、突變、技能、初始背包、標籤（`tag`，例如 `Species`、`Culture`、出現在哪些生態的遭遇表）、說明文字。
+- 遭遇與掉落用人口表（`PopulationTables.xml`）抽：哪個生態出什麼、幾隻。
+
+對應到我們：現在的 JSON 一類型一資料夾可以照搬成藍圖，加上繼承與「掛零件」的寫法。
+
+#### 4. 世界：區、格、層
+
+- 地圖單位是「區」`Zone`：80×25 格（`FLOOD_WIDTH=80`、`FLOOD_HEIGHT=25`）。每格 `Cell` 有一串物件（`Objects`），地面、牆、生物、地上的東西都在同一串裡，靠 `Render` 的層決定畫哪一個。
+- 區有 X、Y、Z：世界地圖一格（帕拉桑）切成 3×3 區，整個世界 240×72 區（`z240x72LocationToZoneID`）；Z 是上下層，地表是第 10 層（`Worlds.xml` 的 `Level="10"`），往下是地下的各層。
+- 區用到才生成：`ZoneManager.GenerateZone` 照世界設定（`Worlds.xml`、`ZoneTemplates.xml`）依序跑「生成器」（`ZoneBuilders`，243 個型別；分前、中、後三段，`AddZonePreBuilder`、`AddZoneMidBuilder`、`AddZonePostBuilder`）。
+- 離開的區先「暫停」（`Suspend`），久了「冷凍」存到硬碟（`FreezeZone`），回來再「解凍」（`Thawed`）。存檔存的是區與物件本身的狀態（`Save`、`Load`，存檔版本 `SaveVersion=500`），不是種子加紀錄。
+
+對應到我們：現在是一整張平面世界、地圖讀檔時重生、只存紀錄；新引擎改成一區一區存世界本身，有上下層。
+
+#### 5. 時間：能量與回合
+
+- `ActionManager` 管時間：一回合分成段（`RunSegment`），每個物件有能量 `Energy`，夠了就輪到它動，動作花掉能量（`UseEnergy`、`PassTurn`）；速度高的回得快。
+- 只有「活的」區在跑（`Zone.TurnTick`、`WantTurnTick`），暫停的區不跑。
+
+對應到我們：現在的速度（QN、MS）概念相同，可以搬；DF 的「一動對一動」與奔跑規則要在這個框架上重做。
+
+#### 6. 其他系統
+
+- 歷史：`XRL.Annals`（66 個型別，一種歷史事件一個）加 `HistoryKit`（16）、`HistorySpice.jsonc` 詞庫；開局先生成整段歷史。
+- 派系與聲望：`Faction`（每個派系一份設定）、`Factions.xml`；`Brain` 裡記陣營與對誰的看法。
+- 對話：`Conversations.xml` 加 `XRL.World.Conversations`（42）與對話零件（61）。
+- 任務：`Quests.xml`、`XRL.World.Quests`。
+- 畫面：`ConsoleLib.Console`（39 個型別）是 80×25 的文字畫面；字、顏色來自 `Render`。
+
+#### 7. 新引擎要定的（待使用者決定）
+
+- 用什麼技術做：Claude 建議 C# 加 SadConsole（專做 ASCII 遊戲的函式庫，內建 CP437；Qud 也是 C#），其他選項 Godot、Unity、留在瀏覽器。這幾個選項的說法是 Claude 原本的知識，選定後先讀官方文件確認。
+- 現在的遊戲留什麼：資料（物種、地形、物件、種族、職業、技能）、PLAN 裡定好的規則與數字、世界生成的演算法（改寫）、CP437 字型。畫面、存檔、平面世界重寫。
 
 檢查清單：
 
-- [ ] a. 按鍵：CMD 的 15 類逐條對 FE 的按鍵（MAN 補說明）
-- [ ] b. 規則：MAN 的戰鬥、屬性、速度、豁免，到 DLL 查公式與數字（命中、穿透、格擋、追加攻擊、動作消耗、經驗與升級）
-- [ ] c. 內容：技能、派系與聲望、任務、對話、交易、人口表
-- [ ] d. 世界：世界與區域生成（`Worlds`、`ZoneTemplates`、`Biomes`）、歷史（`XRL.Annals`、`HistorySpice`）
-- [ ] e. 介面：`XRL.UI`、`Qud.UI` 的畫面清單，對 FE 的視窗
-- [ ] f. 填表、合計相似度
-
-| 類 | 系統（Qud 指令） | Qud（本機查到的） | FE 現況 | 分 |
-|---|---|---|---|---|
+- [x] a. 清點 Qud 主程式的核心型別（物件、零件、事件、藍圖、區、時間、存檔）
+- [ ] b. 使用者選技術
+- [ ] c. 新引擎的骨架：物件加零件、事件、藍圖、區與層、能量時間、存檔
+- [ ] d. 把現有資料搬成藍圖
+- [ ] e. 世界生成搬到區與層
+- [ ] f. DF 冒險模式的動作照 DF 做進新引擎（清單見上面「DF 冒險模式系統清單與相似度」那一節；DF 沒有的拿掉，例如祈禱、休息次數；版面照 Qud 不改）
 
 ### 按鍵與滑鼠：先模仿 DF，再簡化（討論中）
 

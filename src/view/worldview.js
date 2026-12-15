@@ -3,9 +3,10 @@
 
 import { PART_DARK, PART_LIT, PART_MID, PART_TRUNK } from '../world/footprint.js';
 import { footprintSize } from '../world/herds.js';
+import { hash01 } from '../world/noise.js';
 import { lookAt } from './glyphs.js';
 import { createGridView } from './gridview.js';
-import { BG, buildObjectShades, buildShadeTable, dimColor, mixColor } from './shades.js';
+import { BG, buildObjectShades, buildShadeTable, DF, dimColor, mixColor } from './shades.js';
 
 const PART_FACTOR = { [PART_MID]: 1, [PART_LIT]: 1.25, [PART_DARK]: 0.65 }; // 樹冠右上亮、左下暗
 const MOUNTAIN_TINT = 0.5; // 山上的樹顏色往腳下材質靠幾成
@@ -14,6 +15,10 @@ const MOUNTAIN_TINT = 0.5; // 山上的樹顏色往腳下材質靠幾成
 const FACE = { '/': 0.6, '\\': 1.05 };
 // 採過的矮叢、草本照 DF 畫成棕色（活的綠、枯的或採過的棕）
 const PICKED_INK = '#d79b2d';
+// 草地四階顏色照 DF：亮綠、綠、黃、棕，由濕到乾（照那一格的濕度，沒有就照雜湊）
+const GRASS = [DF.lightgreen, DF.green, DF.yellow, DF.brown];
+// 只有草類的覆蓋照濕度換色；苔蘚、花叢、枯木、蘆葦照資料自己的顏色
+const GRASS_COVERS = new Set(['fine-grass', 'sparse-grass', 'tall-grass', 'mixed', 'reeds']);
 const ACCENT = 0.7; // 礦坑圖樣裡的點綴字（accent）比主體暗多少
 // 雙線框：上 1、右 2、下 4、左 8 有牆時用哪個字（只有一邊有牆時畫成直線或橫線）
 const BOX = ['■', '║', '═', '╚', '║', '║', '╔', '╠', '═', '╝', '═', '╩', '╗', '╣', '╦', '╬'];
@@ -33,9 +38,18 @@ export function createWorldView(mapView, world, data) {
   const isGround = objects.map((o) => o.gather?.action === 'pick');
   const isMountain = data.landforms.map((l) => l.style === 'mountain');
 
+  // 這一格草的顏色：濕度高是亮綠，越乾越往黃、棕走
+  function grassInk(x, y) {
+    const w = world.climateAt(x, y, world.heightAt(x, y) / 127.5 - 1).w;
+    if (!Number.isFinite(w)) return GRASS[Math.floor(hash01(world.seed, x, y, 107) * GRASS.length)];
+    return w >= 0.15 ? GRASS[0] : w >= 0 ? GRASS[1] : w >= -0.15 ? GRASS[2] : GRASS[3];
+  }
+
   function groundLook(x, y) {
     const { glyph, ink, aspect } = lookAt(world, data, x, y);
-    let fg = shades.fg[ink];
+    const k = world.coverAt(x, y);
+    const grass = k >= 0 && ink === data.paletteBase.cover + k && GRASS_COVERS.has(data.covers[k].id);
+    let fg = grass ? grassInk(x, y) : shades.fg[ink];
     // 山坡兩面靠亮度分（DF 沒有明暗級數，只有坡向這一項還留著）
     if (isMountain[world.landformAt(x, y)] && aspect) fg = dimColor(fg, FACE[aspect]);
     // 陰暗的據點（堡壘的範圍、沼澤）壓暗

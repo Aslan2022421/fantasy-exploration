@@ -102,7 +102,7 @@
   {
     "id": "ruin-bed",
     "name": "破床",
-    "glyph": "≡",
+    "glyph": "Θ",
     "color": "#7a6450",
     "passable": true,
     "height": 1,

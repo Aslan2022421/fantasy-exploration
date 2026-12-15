@@ -5,7 +5,7 @@
 // - 草地與粗糙地面：都從 GROUND 四個字裡照座標雜湊挑，種類靠顏色分（DF 的 GRASS_TILES、
 //   CLASSIC_VARIED_GROUND_TILES）；平地空著，坡度 RELIEF_MIN 以上才畫
 // - 水文：深水每格都畫 ≈；淺水與溪 ~ ≈ 混用；沼澤照 DF 的 swamp：" 配 ⌠；結冰的水是 ∞
-// - 材質：沙地平坦處空白、-、~，坡陡是沙丘 ~；岩石 ■、碎石 °
+// - 材質：沙地一律 ≈ 與 ~（棕或黃）；岩石 ■、碎石 °
 // - 地貌：山峰（山地裡附近最高的一格）是 ▲；山坡也是 ▲（DF 的坡道），受光面與背光面靠顏色分，
 //   朝南北的坡與山頂附近露出材質（雪是粗糙地面、陡坡岩石 ■、緩坡碎石 °）
 // - 覆蓋：資料裡一種一律是 .，畫面上從 GROUND 挑（見 cellGlyph）
@@ -21,7 +21,6 @@ export const RELIEF_MIN = 69; // 坡度到這裡以上才畫粗糙地面，平�
 // 去噪：覆蓋畫幾成；碎石格畫 ° 的比例（水照 DF 每格都畫，不去噪）
 export const QUIET = { cover: 0.75, gravel: 0.4 };
 export const ROCK_MARK = 0.25; // 岩石格畫 ■ 的比例
-export const DUNE_STEEP = 55; // 沙地坡度到這裡以上是沙丘 ~
 
 // 一座山上的草、裸地、覆蓋共用這四個字；a 是這格的雜湊（0～1）
 export function groundGlyph(a) {
@@ -43,8 +42,7 @@ export function waterGlyph(style, a) {
 export function surfaceGlyph(style, slope, a) {
   switch (style) {
     case 'sand':
-      if (slope >= DUNE_STEEP) return '~'; // 沙丘
-      return a < 0.6 ? ' ' : a < 0.85 ? '-' : '~';
+      return a < 0.5 ? '≈' : '~';
     case 'rock':
       return a < ROCK_MARK ? '■' : reliefGlyph(slope, a);
     case 'gravel':

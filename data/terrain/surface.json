@@ -14,11 +14,11 @@
     "layer": "surface",
     "id": "sand",
     "name": "沙地",
-    "glyph": "~",
-    "color": "#c2b07a",
+    "glyph": "≈",
+    "color": "#ffe117",
     "passable": true,
     "style": "sand",
-    "glyphs": [" ", "-", "~"],
+    "glyphs": ["≈", "~"],
     "tile": null
   },
   {

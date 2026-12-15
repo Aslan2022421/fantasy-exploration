@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { DATA } from '../data/load.js';
-import { ASPECT, cellGlyph, DUNE_STEEP, GROUND, groundGlyph, RELIEF_MIN, reliefGlyph, slopeGlyph } from './glyphs.js';
+import { ASPECT, cellGlyph, GROUND, groundGlyph, RELIEF_MIN, reliefGlyph, slopeGlyph } from './glyphs.js';
 import { isMapGlyph } from './glyphset.js';
 
 const base = { water: null, surface: 'relief', mountain: false, peak: false, cover: false, slope: 0, a: 0.5 };
@@ -40,9 +40,8 @@ test('山坡：兩面都畫 ▲，方向另外給（東高西低是 /、西高�
   expect(isMapGlyph('▲')).toBe(true);
 });
 
-test('材質：沙地平坦處空白與波紋、坡陡是沙丘 ~；岩石 ■、碎石 °', () => {
-  expect(glyphs({ surface: 'sand' })).toEqual(new Set([' ', '-', '~']));
-  expect(cellGlyph({ ...base, surface: 'sand', slope: DUNE_STEEP }).glyph).toBe('~');
+test('材質：沙地一律 ≈ 與 ~；岩石 ■、碎石 °', () => {
+  expect(glyphs({ surface: 'sand' })).toEqual(new Set(['≈', '~']));
   expect(glyphs({ surface: 'rock' })).toContain('■');
   expect(glyphs({ surface: 'gravel' })).toContain('°');
 });

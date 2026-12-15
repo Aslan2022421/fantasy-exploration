@@ -7,7 +7,7 @@
     "color": "#3b6f8f",
     "passable": false,
     "style": "deep",
-    "glyphs": [" ", "≈"],
+    "glyphs": ["≈"],
     "tile": null
   },
   {
@@ -18,18 +18,18 @@
     "color": "#5f93a8",
     "passable": true,
     "style": "shallow",
-    "glyphs": ["-", "~"],
+    "glyphs": ["~", "≈"],
     "tile": null
   },
   {
     "layer": "water",
     "id": "swamp",
     "name": "沼澤",
-    "glyph": "~",
+    "glyph": "\"",
     "color": "#4f6b3c",
     "passable": true,
     "style": "swamp",
-    "glyphs": ["-", "~"],
+    "glyphs": ["\"", "⌠"],
     "tile": null
   }
 ]

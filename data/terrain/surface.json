@@ -58,11 +58,11 @@
     "layer": "surface",
     "id": "ice",
     "name": "冰",
-    "glyph": "═",
+    "glyph": "∞",
     "color": "#a9d0dc",
     "passable": true,
     "style": "ice",
-    "glyphs": ["═", " "],
+    "glyphs": ["∞"],
     "tile": null
   },
   {

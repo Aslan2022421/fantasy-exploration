@@ -47,20 +47,21 @@ test('材質：沙地平坦處空白與波紋、坡陡是沙丘 ~；岩石 ■�
   expect(glyphs({ surface: 'gravel' })).toContain('°');
 });
 
-test('水文：深水大多空白、偶爾 ≈；淺水與沼澤是 - 與 ~；結冰的淺水是冰面', () => {
-  expect(glyphs({ water: 'deep' })).toEqual(new Set([' ', '≈']));
-  expect(glyphs({ water: 'shallow' })).toEqual(new Set(['-', '~']));
-  expect(glyphs({ water: 'swamp' })).toEqual(new Set(['-', '~']));
+test('水文：深水每格都畫 ≈；淺水與溪 ~ ≈ 混用；沼澤是 " 與 ⌠；結冰的水是 ∞', () => {
+  expect(glyphs({ water: 'deep' })).toEqual(new Set(['≈']));
+  expect(glyphs({ water: 'shallow' })).toEqual(new Set(['~', '≈']));
+  expect(glyphs({ water: 'swamp' })).toEqual(new Set(['"', '⌠']));
   expect(cellGlyph({ ...base, water: 'swamp' }).ink).toBe('water');
-  expect(glyphs({ water: 'shallow', surface: 'ice' })).toEqual(new Set(['═', ' ']));
+  expect(glyphs({ water: 'shallow', surface: 'ice' })).toEqual(new Set(['∞']));
 });
 
-test('去噪：覆蓋只畫一部分，字從四個字挑、顏色取覆蓋那層；淺水與沼澤的水紋也只畫一部分', () => {
+test('去噪：覆蓋只畫一部分，字從四個字挑、顏色取覆蓋那層；水每格都畫', () => {
   expect(cellGlyph({ ...base, cover: true, d: 0, e: 0 })).toEqual({ glyph: '.', ink: 'cover' });
   expect(cellGlyph({ ...base, cover: true, d: 0, e: 0.9 })).toEqual({ glyph: "'", ink: 'cover' });
   expect(cellGlyph({ ...base, cover: true, d: 0.99 }).ink).toBe('surface');
-  expect(cellGlyph({ ...base, water: 'shallow', d: 0.99 }).glyph).toBe(' ');
-  expect(cellGlyph({ ...base, water: 'swamp', d: 0 }).glyph).toMatch(/[-~]/);
+  expect(cellGlyph({ ...base, water: 'shallow', a: 0.2 }).glyph).toBe('~');
+  expect(cellGlyph({ ...base, water: 'shallow', a: 0.8 }).glyph).toBe('≈');
+  expect(cellGlyph({ ...base, water: 'swamp', a: 0.2 }).glyph).toBe('"');
 });
 
 test('疊放順序：水文 > 生態覆蓋 > 山地 > 材質', () => {

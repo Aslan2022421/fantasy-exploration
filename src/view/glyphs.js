@@ -4,7 +4,7 @@
 // 物件由 stackview.js 疊上去；這裡管其餘幾層。背景永遠是地面（水或材質）的顏色。
 // - 草地與粗糙地面：都從 GROUND 四個字裡照座標雜湊挑，種類靠顏色分（DF 的 GRASS_TILES、
 //   CLASSIC_VARIED_GROUND_TILES）；平地空著，坡度 RELIEF_MIN 以上才畫
-// - 水文：深水大多空白、偶爾 ≈；淺水與沼澤是 - 與 ~（沼澤墨綠色）；結冰的淺水是冰面 ═
+// - 水文：深水每格都畫 ≈；淺水與溪 ~ ≈ 混用；沼澤照 DF 的 swamp：" 配 ⌠；結冰的水是 ∞
 // - 材質：沙地平坦處空白、-、~，坡陡是沙丘 ~；岩石 ■、碎石 °
 // - 地貌：山峰（山地裡附近最高的一格）是 ▲；山坡也是 ▲（DF 的坡道），受光面與背光面靠顏色分，
 //   朝南北的坡與山頂附近露出材質（雪是粗糙地面、陡坡岩石 ■、緩坡碎石 °）
@@ -18,8 +18,8 @@ import { mountainRing } from './perspective.js';
 // DF 的草地與粗糙地面字：41 種草裡 35 種是 . , ` ' 四個字輪流，裸地也從這四個字挑
 export const GROUND = ['.', ',', '`', "'"];
 export const RELIEF_MIN = 69; // 坡度到這裡以上才畫粗糙地面，平地空著
-// 去噪：覆蓋、淺水與沼澤的水紋各畫幾成；碎石格畫 ° 的比例
-export const QUIET = { cover: 0.75, shallow: 0.7, gravel: 0.4 };
+// 去噪：覆蓋畫幾成；碎石格畫 ° 的比例（水照 DF 每格都畫，不去噪）
+export const QUIET = { cover: 0.75, gravel: 0.4 };
 export const ROCK_MARK = 0.25; // 岩石格畫 ■ 的比例
 export const DUNE_STEEP = 55; // 沙地坡度到這裡以上是沙丘 ~
 
@@ -34,8 +34,9 @@ export function reliefGlyph(slope, a) {
 
 // 水文的字形：style 是水文資料的 style，a 是這格的雜湊（0～1）
 export function waterGlyph(style, a) {
-  if (style === 'deep') return a < 0.12 ? '≈' : ' ';
-  return a < 0.5 ? '-' : '~';
+  if (style === 'deep') return '≈';
+  if (style === 'swamp') return a < 0.5 ? '"' : '⌠';
+  return a < 0.5 ? '~' : '≈';
 }
 
 // 地表材質的字形
@@ -49,7 +50,7 @@ export function surfaceGlyph(style, slope, a) {
     case 'gravel':
       return a < QUIET.gravel ? '°' : reliefGlyph(slope, a);
     case 'ice':
-      return a < 0.4 ? '═' : ' ';
+      return '∞';
     case 'road':
       return '·';
     case 'floor':
@@ -68,10 +69,7 @@ export function surfaceGlyph(style, slope, a) {
 // 回傳 'water' | 'cover' | 'surface' 告訴呼叫的人字元顏色取哪一層；aspect 給顏色分受光、背光面
 export function cellGlyph(c) {
   const d = c.d ?? 0;
-  if (c.water && c.surface !== 'ice') {
-    const quiet = c.water !== 'deep' && d >= QUIET.shallow;
-    return { glyph: quiet ? ' ' : waterGlyph(c.water, c.a), ink: 'water' };
-  }
+  if (c.water && c.surface !== 'ice') return { glyph: waterGlyph(c.water, c.a), ink: 'water' };
   if (c.surface === 'ice') return { glyph: surfaceGlyph('ice', 0, c.a), ink: 'surface' };
   if (c.cover && d < QUIET.cover) return { glyph: groundGlyph(c.e ?? c.a), ink: 'cover' };
   if (c.peak) return { glyph: '▲', ink: 'surface' };

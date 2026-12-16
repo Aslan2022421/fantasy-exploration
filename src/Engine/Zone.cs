@@ -1,41 +1,99 @@
 namespace FantasyExploration.Engine;
 
-// 一區：照 Caves of Qud 的大小，80×25 格。這是新引擎的起點，之後改成一格一串物件（見 design/PLAN.md v0.2）。
+// 一區（照 Qud 的 Zone）：80×25 格，每格一串物件，地面、樹、生物、屍體都在同一串裡。
+// 區有編號：世界座標 (WX, WY) 與層 Z（地表 Z＝10，往下 11、12…，照 Qud）
 public sealed class Zone
 {
     public const int Width = 80;
     public const int Height = 25;
+    public const int SurfaceZ = 10;
 
-    private readonly char[,] ground = new char[Width, Height];
+    private readonly List<GameObject>[,] cells = new List<GameObject>[Width, Height];
 
-    public int PlayerX { get; private set; }
-    public int PlayerY { get; private set; }
+    public int WX { get; init; }
+    public int WY { get; init; }
+    public int Z { get; init; } = SurfaceZ;
+    public string Id => ZoneManager.MakeId(WX, WY, Z);
 
-    public Zone(int seed)
+    // 地名；在這層看得多遠；去過、看過的格子（換區回來還記得）
+    public string Name { get; set; } = "";
+    public int SightRadius { get; set; } = 80;
+    public bool[,] Seen { get; } = new bool[Width, Height];
+
+    public int Depth => Z - SurfaceZ;
+    public string Location => Depth == 0 ? $"{Name}，地表" : $"{Name}，地下第{Depth}層";
+
+    public Zone()
     {
-        // 暫時的地面：照 DF 的粗糙地面字 . , ` ' 依種子挑，邊界一圈是牆
-        var rng = new Random(seed);
-        var marks = new[] { '.', ',', '`', '\'' };
         for (var x = 0; x < Width; x++)
             for (var y = 0; y < Height; y++)
-                ground[x, y] = x == 0 || y == 0 || x == Width - 1 || y == Height - 1 ? '#' : marks[rng.Next(marks.Length)];
-        PlayerX = Width / 2;
-        PlayerY = Height / 2;
+                cells[x, y] = new List<GameObject>();
     }
-
-    public char GroundAt(int x, int y) => Inside(x, y) ? ground[x, y] : ' ';
 
     public static bool Inside(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
 
-    public bool Passable(int x, int y) => Inside(x, y) && ground[x, y] != '#';
+    public IReadOnlyList<GameObject> ObjectsAt(int x, int y) => Inside(x, y) ? cells[x, y] : Array.Empty<GameObject>();
 
-    // 往 (dx, dy) 走一格；走不過去回傳 false，位置不變
-    public bool Move(int dx, int dy)
+    public IEnumerable<GameObject> AllObjects()
     {
-        int nx = PlayerX + dx, ny = PlayerY + dy;
-        if (!Passable(nx, ny)) return false;
-        PlayerX = nx;
-        PlayerY = ny;
+        for (var x = 0; x < Width; x++)
+            for (var y = 0; y < Height; y++)
+                foreach (var o in cells[x, y])
+                    yield return o;
+    }
+
+    public void Add(GameObject obj, int x, int y)
+    {
+        obj.Zone = this;
+        obj.X = x;
+        obj.Y = y;
+        cells[x, y].Add(obj);
+    }
+
+    public void Remove(GameObject obj)
+    {
+        if (obj.Zone != this) return;
+        cells[obj.X, obj.Y].Remove(obj);
+        obj.Zone = null;
+    }
+
+    // 問那格裡的每個物件能不能進去；都同意，而且那格沒有別的生物，才進得去
+    public bool CanEnter(GameObject mover, int x, int y)
+    {
+        if (!Inside(x, y)) return false;
+        var e = EnteringCellEvent.FromPool();
+        e.Mover = mover;
+        var ok = true;
+        foreach (var o in cells[x, y])
+        {
+            if (o == mover) continue;
+            if ((o.IsCreature && !o.IsDead) || !o.FireEvent(e)) { ok = false; break; }
+        }
+        e.Return();
+        return ok;
+    }
+
+    public bool TryMove(GameObject obj, int x, int y)
+    {
+        if (!CanEnter(obj, x, y)) return false;
+        cells[obj.X, obj.Y].Remove(obj);
+        obj.X = x;
+        obj.Y = y;
+        cells[x, y].Add(obj);
         return true;
+    }
+
+    public GameObject? CreatureAt(int x, int y) => ObjectsAt(x, y).FirstOrDefault(o => o.IsCreature && !o.IsDead);
+
+    public bool BlocksSight(int x, int y) =>
+        !Inside(x, y) || cells[x, y].Any(o => o.GetPart<Render>()?.Occluding == true);
+
+    // 這格最上層的外觀（畫面只畫這一個）
+    public Render? TopRender(int x, int y)
+    {
+        Render? best = null;
+        foreach (var o in ObjectsAt(x, y))
+            if (o.GetPart<Render>() is { } r && (best == null || r.RenderLayer >= best.RenderLayer)) best = r;
+        return best;
     }
 }

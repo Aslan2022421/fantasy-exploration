@@ -694,17 +694,51 @@ Qud 自己的程式在 `XRL.*`（世界、物件、介面）、`Qud.*`（新介�
 
 工具：.NET 10 SDK（10.0.405）、SadConsole.Host.MonoGame 10.10.1、MonoGame.Framework.DesktopGL 3.8.6.1。
 
-檢查清單：
+使用者定（2026-12-16）：「推倒重來」指引擎，不是遊戲邏輯。這一版先以「程序生成、開放世界、回合制、奇幻版的卡德洞窟」當樣板做簡單的可玩版，由使用者試玩截圖，暫時不拿 v0.1 的東西；版面照 Qud；遊戲裡不放教學文字。
 
-- [x] 1. 拿掉舊的 JavaScript，建方案，開一個視窗跑起來，打包成根目錄的單一 exe（目前畫一區 80×25 的暫時地面與 `@`，方向鍵走路；字型先用 SadConsole 內建的，換成我們的 CP437 在第 7 項）
-- [ ] 2. 物件加零件、事件（照 Qud 的 GameObject、IPart、WantEvent／HandleEvent）
-- [ ] 3. 藍圖：XML 或 JSON、繼承、掛零件；把現有資料搬成藍圖
-- [ ] 4. 區與格與層：一區 80×25、上下層、一格一串物件、用到才生成、離開的區存起來
-- [ ] 5. 時間：能量與回合（速度、移動速度照 v0.1 的數字），DF 的一動對一動與奔跑
-- [ ] 6. 存檔：直接存世界狀態
-- [ ] 7. 畫面：照 Qud 的版面（狀態列、生命與等級長條、訊息欄、動作列），地圖用 CP437 與 DF 16 色
-- [ ] 8. 世界生成搬過來（地形、生態、聚落、據點、道路、歷史）
-- [ ] 9. DF 冒險模式的動作（v0.1.7 的 DF 系統清單），DF 沒有的拿掉
+現況（可玩）：世界 9×9 區的草原地表，每區底下一層洞穴，走出地圖邊緣到隔壁區，樓梯在同一格上下相通；東西都照 `data/blueprints/*.xml` 的藍圖生；關遊戲自動存到 exe 旁邊的 `saves/save.json`，開遊戲接著玩；狼與哥布林會追著打；六種步態（照 DF「你要怎麼移動？」）；版面照 Qud（上方狀態與生命長條、右欄位置／小地圖／附近物品／訊息紀錄、最下面效果｜目標｜按鍵）；介面字 Fusion Pixel 12px（`tools/fonts/make_fonts.py` 轉成 SadConsole 字型），地圖 CP437 8×8 加 DF 16 色；程式宣告自己處理顯示縮放（`src/Game/app.manifest`），用螢幕實際像素畫。
+
+### A. 更接近 Qud 的底層（Claude 做，做完交給 Freebuff 往上加內容）
+
+出處：本機 Qud 2.0.213 的 `StreamingAssets/Base/ObjectBlueprints/*.xml`（藍圖格式、數值名稱、圖層）與 v0.1.7「Caves of Qud 基礎框架解析」（型別與方法名）。只借做法與格式，不抄 Qud 的內容。
+
+- [x] A1. 事件照 Qud 的 MinEvent：每種事件有編號，零件用 `WantEvent(id)` 宣告要聽哪些，物件記住「哪種事件有哪些零件要聽」，事件物件重複使用（池）
+- [x] A2. 數值照 Qud 的 Statistic：生命（Hitpoints，受傷記在 Penalty）、能量、速度（Speed，100 為準）、移動速度（MoveSpeed，100 為準）、AV、DV；藍圖改成 XML（`data/blueprints/*.xml`），有 `Inherits` 繼承、`<part>` 掛零件並設參數、`<stat>`、`<tag>`；物件工廠照藍圖生物件
+- [x] A3. 世界照 Qud 的 ZoneManager：區有編號（世界 X、Y、層 Z，地表 Z＝10），用到才生成、生成照編號定種子；走出地圖邊緣進到隔壁區；樓梯位置由區的編號決定，上下層對得上
+- [x] A4. 時間照 Qud 的能量：每一段時間每個生物加上自己的速度，能量滿 1000 就輪到它動，動作花能量；移動花的能量照移動速度；步態改成移動速度倍率，畫面顯示 100 為準的數字
+- [x] A5. 存檔直接存世界狀態：去過的區、每個物件的藍圖、零件與數值、位置；關遊戲自動存、開遊戲接著玩
+- [x] A6. 寫 Freebuff 的交辦（下面「交給 Freebuff 的規則（v0.2）」與項目），截圖、打包
+
+### 交給 Freebuff 的規則（v0.2）
+
+Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查交回的改動。
+
+- 只讀寫這個專案資料夾（`G:\Fantasy Exploration`）。使用者電腦上的其他遊戲資料夾（例如 `G:\SteamLibrary`、`G:\LDE3`、`G:\Tools`）一律不讀；需要參考 Qud、DF 的部分由 Claude 讀、寫成規格。
+- 只在分支 `v0.2-freebuff` 上做（從 `v0.2-engine` 開出來）。不切分支、不 merge、rebase、reset、push、`--force`，不刪或改標籤。
+- 只做寫明交給 Freebuff 的項目；使用者另外交代的可以做，提交訊息寫「使用者另外交代」並附原話。自己想到的不做，寫進回報。
+- 不改 `CLAUDE.md`、`*.csproj`、`FantasyExploration.sln`、`src/Game/app.manifest`、`assets/`、`tools/`；不裝新套件。底層的公開成員（`src/Engine/Core/` 的 GameObject、Part、MinEvent、Statistic、Blueprint、GameObjectFactory，與 `src/Engine/` 的 Zone、ZoneManager、ActionManager、SaveGame）不改名、不刪、不改用法；可以加新的成員、零件、事件、藍圖、生成器，可以改內部實作。`design/PLAN.md` 只准打勾。
+- 每個項目一個提交以上；提交前 `dotnet test FantasyExploration.sln` 必須通過（看它自己的結束代碼）。改了存檔的形狀加 `SaveGame.FormatVersion`。
+- 註解只寫現在怎麼運作、為什麼；過程寫進提交訊息。遊戲裡不放教學文字。
+- 介面改動打包後截圖，從玩家的角度看過再提交。
+- 做完在最後一個提交的訊息裡寫回報：做了什麼、跟規格不一樣的地方、沒驗到的。
+
+### 交給 Freebuff 的項目（待使用者確認）
+
+方向：DF 冒險模式的物品動作（撿、背包、穿脫、丟、查看）做進新底層。按鍵照 DF；不加「等一下」（`.`、數字鍵 5，使用者否定過）。物品清單是 Claude 的提議，使用者確認後才算數。
+
+底層怎麼用（給 Freebuff）：
+- 新東西＝藍圖（`data/blueprints/*.xml`，格式見 `Core.xml` 開頭）加零件（`src/Engine/Parts/`，一個零件一個類別，公開可讀寫的 int、bool、double、string、列舉屬性會自動存檔、也能在藍圖裡設定）。
+- 零件之間用事件溝通：新事件 `class XxxEvent : MinEvent<XxxEvent>`，欄位在 `Reset` 清掉；零件實作 `IHandle<XxxEvent>` 就會收到；送事件用 `XxxEvent.FromPool()`、`obj.FireEvent(e)`、`e.Return()`。
+- 數值用 `obj.GetStat(Stats.Xxx)`；受傷記在 Hitpoints 的 Penalty。
+- 時間：動作花能量（`ActionManager.ActionCost`＝1000），玩家動作照 `GameState.PlayerStep` 的寫法呼叫 `Spend`。
+- 存檔：物件不在地圖上（例如在背包裡）時，`SaveGame` 要能存與讀，改了形狀加 `FormatVersion`。
+
+- [ ] F1. 物品的底層：`Physics` 加 `Takeable`；新零件 `Inventory`（背包裡的物件清單，存檔要存）、`Body`（裝備欄：主手、身體）、`Armor`（AV：受傷時先扣 AV 再扣生命，用 `TakeDamageEvent`）；物品帶 `MeleeWeapon` 時，裝在主手就用它的命中率與傷害取代徒手。
+- [ ] F2. 物品藍圖（提議，待使用者確認）：短劍、棍棒、皮甲、石頭；字與顏色照 DF（武器 `/`、`(`，盔甲 `[`，石頭 `*`）。地表每區撒 3～5 樣、洞穴每區 2～4 樣，生成照區的種子。
+- [ ] F3. 撿（`g`，照 DF）：撿起腳下的東西，腳下有好幾樣時跳選單挑一樣；花一個動作的能量；訊息寫「你撿起了某某。」右欄附近物品照樣列得出地上的東西。
+- [ ] F4. 背包（`i`，照 DF）：視窗列出背包裡的東西與裝備中的東西；選一樣可以裝備、卸下、丟在腳下；視窗樣式照步態視窗（黃框、一列一個框、按字母選、Esc 關）。裝備與丟各花一個動作的能量。
+- [ ] F5. 查看（`l` 與滑鼠右鍵，照 DF）：`l` 進入游標模式，方向鍵移動游標、Esc 離開；右鍵直接看那一格。跳出視窗寫那一格的每樣東西，生物寫生命；新零件 `Description`（`Short` 一句描述），藍圖補上描述。
+- [ ] F6. 測試與截圖：每個項目補測試（撿、裝備改變傷害、AV 扣傷害、背包存檔讀檔原樣回來），`dotnet test` 過；打包後截圖：地上有物品、背包視窗、查看視窗。
 
 ## 每個階段都照做的
 

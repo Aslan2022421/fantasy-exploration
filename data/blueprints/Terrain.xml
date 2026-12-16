@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  地形。地面字照 DF 的粗糙地面（. , ` '）；樹照 DF 的 TREE_TILE（闊葉 ♣、針葉 ↑）。
+  樹擋路但暫時不擋視線：自寫的直線視野會讓零星的樹拉出大片怪影子。
+-->
+<objects>
+  <object Name="Dirt" Inherits="Floor">
+    <part Name="Render" DisplayName="地面" RenderString=" " Color="Brown" />
+  </object>
+
+  <object Name="DirtMarks" Inherits="Floor">
+    <part Name="Render" DisplayName="地面" RenderString="." Color="Brown" />
+    <part Name="RandomGlyph" Glyphs=".,`'" />
+  </object>
+
+  <object Name="Grass" Inherits="Floor">
+    <part Name="Render" DisplayName="草" RenderString="&quot;" Color="Green" />
+  </object>
+
+  <object Name="OakTree" Inherits="Object">
+    <part Name="Render" DisplayName="橡樹" RenderString="♣" Color="LightGreen" RenderLayer="4" />
+    <part Name="Physics" Solid="true" />
+    <tag Name="Tree" />
+  </object>
+
+  <object Name="PineTree" Inherits="Object">
+    <part Name="Render" DisplayName="松樹" RenderString="↑" Color="Green" RenderLayer="4" />
+    <part Name="Physics" Solid="true" />
+    <tag Name="Tree" />
+  </object>
+
+  <object Name="CaveFloor" Inherits="Floor">
+    <part Name="Render" DisplayName="洞穴地面" RenderString=" " Color="DarkGray" />
+  </object>
+
+  <object Name="CaveFloorMarks" Inherits="Floor">
+    <part Name="Render" DisplayName="洞穴地面" RenderString="." Color="DarkGray" />
+    <part Name="RandomGlyph" Glyphs=".,`'" />
+  </object>
+
+  <object Name="Rock" Inherits="Wall">
+    <part Name="Render" DisplayName="岩石" RenderString="#" Color="LightGray" />
+  </object>
+</objects>

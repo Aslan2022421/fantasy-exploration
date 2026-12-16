@@ -1,0 +1,31 @@
+namespace FantasyExploration.Engine;
+
+// 數值（照 Qud 的 Statistic）：基礎值加上加成、減去減損，夾在上下限之間。
+// 生命（Hitpoints）受傷時加 Penalty，所以 BaseValue 就是生命上限
+public sealed class Statistic
+{
+    public string Name { get; init; } = "";
+    public int BaseValue { get; set; }
+    public int Bonus { get; set; }
+    public int Penalty { get; set; }
+    public int Min { get; set; } = int.MinValue;
+    public int Max { get; set; } = int.MaxValue;
+
+    public int Value => Math.Clamp(BaseValue + Bonus - Penalty, Min, Max);
+
+    public Statistic Clone() => new()
+    {
+        Name = Name, BaseValue = BaseValue, Bonus = Bonus, Penalty = Penalty, Min = Min, Max = Max,
+    };
+}
+
+// 常用數值的名稱（照 Qud 藍圖的 stat 名稱）
+public static class Stats
+{
+    public const string Hitpoints = "Hitpoints";
+    public const string Energy = "Energy";
+    public const string Speed = "Speed";
+    public const string MoveSpeed = "MoveSpeed";
+    public const string AV = "AV";
+    public const string DV = "DV";
+}

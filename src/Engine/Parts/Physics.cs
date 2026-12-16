@@ -1,0 +1,24 @@
+namespace FantasyExploration.Engine;
+
+// 實體（照 Qud 的 Physics）：擋不擋路、重量；受傷時扣生命，生命歸零就送 DeathEvent 並離開地圖
+public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDamageEvent>
+{
+    public bool Solid { get; set; }
+    public int Weight { get; set; }
+
+    public bool HandleEvent(EnteringCellEvent e) => !Solid;
+
+    public bool HandleEvent(TakeDamageEvent e)
+    {
+        var hp = Parent.GetStat(Stats.Hitpoints);
+        if (hp == null || e.Damage <= 0) return true;
+        hp.Penalty += e.Damage;
+        if (hp.Value > 0) return true;
+        var death = DeathEvent.FromPool();
+        death.Killer = e.Attacker;
+        Parent.FireEvent(death);
+        death.Return();
+        Parent.Zone?.Remove(Parent);
+        return true;
+    }
+}

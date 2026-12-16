@@ -1,0 +1,101 @@
+using SadConsole;
+using SadRogue.Primitives;
+
+namespace FantasyExploration.Game;
+
+// 介面文字：用 ui_zh_6x12 字型，英數一格、全形字（中文、全形標點）兩格
+internal static class UiText
+{
+    public const int Solid = 1;
+    public const int Shade = 2;
+    private static Dictionary<char, int> wide = new();
+
+    public static void Load(string path)
+    {
+        var chars = File.ReadAllText(path);
+        wide = new Dictionary<char, int>(chars.Length);
+        for (var i = 0; i < chars.Length; i++) wide[chars[i]] = 256 + 2 * i;
+    }
+
+    // 畫一個框（字型裡 3～8 號是 ─│┌┐└┘）
+    public static void Box(ISurface s, int x, int y, int w, int h, Color c)
+    {
+        for (var i = x + 1; i < x + w - 1; i++)
+        {
+            Put(s, i, y, 3, c);
+            Put(s, i, y + h - 1, 3, c);
+        }
+        for (var j = y + 1; j < y + h - 1; j++)
+        {
+            Put(s, x, j, 4, c);
+            Put(s, x + w - 1, j, 4, c);
+        }
+        Put(s, x, y, 5, c);
+        Put(s, x + w - 1, y, 6, c);
+        Put(s, x, y + h - 1, 7, c);
+        Put(s, x + w - 1, y + h - 1, 8, c);
+    }
+
+    public static int Width(string s) => s.Sum(c => wide.ContainsKey(c) ? 2 : 1);
+
+    // 照格數換行（中文兩格、英數一格）；續行前面空 indent 格
+    public static List<string> Wrap(string s, int width, int indent = 0)
+    {
+        var lines = new List<string>();
+        var cur = "";
+        var used = 0;
+        foreach (var c in s)
+        {
+            var w = wide.ContainsKey(c) ? 2 : 1;
+            if (used + w > width)
+            {
+                lines.Add(cur);
+                cur = new string(' ', indent);
+                used = indent;
+            }
+            cur += c;
+            used += w;
+        }
+        lines.Add(cur);
+        return lines;
+    }
+
+    // 一整列鋪底色（標題列、長條用）
+    public static void FillRow(ISurface s, int y, int x0, int x1, Color bg)
+    {
+        for (var x = x0; x < x1; x++) s.SetBackground(x, y, bg);
+    }
+
+    // 從 (x, y) 寫起，超過 maxWidth 格就截掉；回傳寫了幾格
+    public static int Print(ISurface surface, int x, int y, string s, Color fg, int maxWidth = int.MaxValue)
+    {
+        var used = 0;
+        foreach (var c in s)
+        {
+            if (wide.TryGetValue(c, out var g))
+            {
+                if (used + 2 > maxWidth) break;
+                Put(surface, x + used, y, g, fg);
+                Put(surface, x + used + 1, y, g + 1, fg);
+                used += 2;
+            }
+            else
+            {
+                if (used + 1 > maxWidth) break;
+                Put(surface, x + used, y, c is >= ' ' and <= '~' ? c : '?', fg);
+                used += 1;
+            }
+        }
+        return used;
+    }
+
+    // 一格直線（分隔用）
+    public static void VLine(ISurface s, int x, int y, Color c) => Put(s, x, y, 4, c);
+
+    // 只換字與前景色，底色留著（視窗自己鋪的黑底才不會被蓋成透明）
+    private static void Put(ISurface s, int x, int y, int glyph, Color fg)
+    {
+        s.SetGlyph(x, y, glyph);
+        s.SetForeground(x, y, fg);
+    }
+}

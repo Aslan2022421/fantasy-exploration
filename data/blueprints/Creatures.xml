@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  生物。字與顏色照 DF（狼 C、哥布林 g）。
+  Speed（出手快慢）與 MoveSpeed（走路快慢）都以 100 為一般人；MoveSpeed 140 表示走一格只花一般人的 100/140。
+-->
+<objects>
+  <object Name="Adventurer" Inherits="Creature">
+    <part Name="Render" DisplayName="你" RenderString="@" Color="White" />
+    <part Name="MeleeWeapon" Verb="打" HitChance="80" MinDamage="2" MaxDamage="6" />
+    <removepart Name="Brain" />
+    <removepart Name="Corpse" />
+    <stat Name="Hitpoints" Value="40" />
+    <tag Name="Player" />
+  </object>
+
+  <object Name="Wolf" Inherits="Creature">
+    <part Name="Render" DisplayName="狼" RenderString="C" Color="LightGray" />
+    <part Name="Brain" Hostile="true" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" HitChance="70" MinDamage="1" MaxDamage="3" />
+    <stat Name="Hitpoints" Value="8" />
+    <stat Name="MoveSpeed" Value="140" />
+  </object>
+
+  <object Name="Goblin" Inherits="Creature">
+    <part Name="Render" DisplayName="哥布林" RenderString="g" Color="LightGreen" />
+    <part Name="Brain" Hostile="true" SightRadius="8" />
+    <part Name="MeleeWeapon" Verb="刺" HitChance="60" MinDamage="2" MaxDamage="4" />
+    <stat Name="Hitpoints" Value="12" />
+  </object>
+</objects>

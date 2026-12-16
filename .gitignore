@@ -1,5 +1,6 @@
 bin/
 obj/
 /Fantasy Exploration.exe
+/saves/
 node_modules/
 dist/

@@ -4,6 +4,13 @@
     <ProjectReference Include="..\Engine\Engine.csproj" />
   </ItemGroup>
 
+  <!-- 字型（tools/fonts/make_fonts.py 轉出）、CP437 對照表、藍圖跟著遊戲帶走，打包時一起包進 exe -->
+  <ItemGroup>
+    <None Include="..\..\assets\fonts\sadconsole\*" LinkBase="assets\fonts\sadconsole" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\assets\glyphs\cp437\cp437.txt" LinkBase="assets\glyphs\cp437" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\data\blueprints\*.xml" LinkBase="data\blueprints" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
     <PackageReference Include="SadConsole.Host.MonoGame" Version="10.10.1" />
@@ -11,6 +18,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>FantasyExploration</AssemblyName>
     <RootNamespace>FantasyExploration.Game</RootNamespace>

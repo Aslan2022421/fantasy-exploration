@@ -1,0 +1,95 @@
+using System.Globalization;
+using System.Reflection;
+
+namespace FantasyExploration.Engine;
+
+// 物件工廠（照 Qud 的 GameObjectFactory）：讀 data/blueprints/*.xml，照藍圖生物件
+public static class GameObjectFactory
+{
+    private static readonly Dictionary<string, Blueprint> Raw = new();
+    private static readonly Dictionary<string, Blueprint> Flat = new();
+    private static readonly Dictionary<string, Type> PartTypes = typeof(Part).Assembly.GetTypes()
+        .Where(t => t.IsSubclassOf(typeof(Part)) && !t.IsAbstract)
+        .ToDictionary(t => t.Name);
+
+    public static void LoadDirectory(string dir)
+    {
+        foreach (var file in Directory.GetFiles(dir, "*.xml").Order())
+            LoadXml(File.ReadAllText(file));
+    }
+
+    public static void LoadXml(string xml)
+    {
+        lock (Raw)
+        {
+            foreach (var bp in Blueprint.ParseXml(xml)) Raw[bp.Name] = bp;
+            Flat.Clear();
+        }
+    }
+
+    public static bool Has(string name)
+    {
+        lock (Raw) return Raw.ContainsKey(name);
+    }
+
+    public static Blueprint Get(string name)
+    {
+        lock (Raw)
+        {
+            if (Flat.TryGetValue(name, out var bp)) return bp;
+            if (!Raw.TryGetValue(name, out var raw)) throw new KeyNotFoundException($"沒有藍圖 {name}");
+            return Flat[name] = raw.Flatten(n => Raw.TryGetValue(n, out var p) ? p : throw new KeyNotFoundException($"{name} 繼承的藍圖 {n} 不存在"));
+        }
+    }
+
+    public static IEnumerable<string> Names => Raw.Keys;
+
+    // 照藍圖生一個物件；rng 給隨機外觀之類用（生成一區時傳那一區的亂數，結果才固定）
+    public static GameObject Create(string name, Random? rng = null)
+    {
+        var bp = Get(name);
+        var obj = new GameObject { Blueprint = name };
+        foreach (var (n, a) in bp.Parts) obj.AddPart(CreatePart(n, a));
+        foreach (var (n, a) in bp.Stats)
+        {
+            var s = new Statistic { Name = n };
+            if (a.TryGetValue("Value", out var v)) s.BaseValue = int.Parse(v, CultureInfo.InvariantCulture);
+            if (a.TryGetValue("Min", out var min)) s.Min = int.Parse(min, CultureInfo.InvariantCulture);
+            if (a.TryGetValue("Max", out var max)) s.Max = int.Parse(max, CultureInfo.InvariantCulture);
+            obj.Statistics[n] = s;
+        }
+        foreach (var kv in bp.Tags) obj.Tags[kv.Key] = kv.Value;
+        var created = ObjectCreatedEvent.FromPool();
+        created.Rng = rng ?? Random.Shared;
+        obj.FireEvent(created);
+        created.Return();
+        return obj;
+    }
+
+    public static Part CreatePart(string typeName, IReadOnlyDictionary<string, string> attrs)
+    {
+        if (!PartTypes.TryGetValue(typeName, out var t)) throw new KeyNotFoundException($"沒有零件 {typeName}");
+        var part = (Part)Activator.CreateInstance(t)!;
+        foreach (var (key, value) in attrs) SetProperty(part, key, value);
+        return part;
+    }
+
+    // 零件的可存屬性：公開、可讀寫、型別是 int、bool、double、string 或列舉
+    public static IEnumerable<PropertyInfo> SavedProperties(Type t) => t.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+        .Where(p => p.CanRead && p.CanWrite && p.Name != nameof(Part.Parent) &&
+                    (p.PropertyType == typeof(int) || p.PropertyType == typeof(bool) || p.PropertyType == typeof(double) ||
+                     p.PropertyType == typeof(string) || p.PropertyType.IsEnum));
+
+    public static void SetProperty(Part part, string key, string value)
+    {
+        var p = part.GetType().GetProperty(key) ?? throw new KeyNotFoundException($"零件 {part.GetType().Name} 沒有屬性 {key}");
+        object v = p.PropertyType == typeof(int) ? int.Parse(value, CultureInfo.InvariantCulture)
+            : p.PropertyType == typeof(bool) ? bool.Parse(value)
+            : p.PropertyType == typeof(double) ? double.Parse(value, CultureInfo.InvariantCulture)
+            : p.PropertyType.IsEnum ? Enum.Parse(p.PropertyType, value, ignoreCase: true)
+            : value;
+        p.SetValue(part, v);
+    }
+
+    public static Type PartType(string name) => PartTypes[name];
+}

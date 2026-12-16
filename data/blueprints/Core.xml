@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  基礎藍圖（格式照 Caves of Qud 的 ObjectBlueprints）。
+  圖層 RenderLayer：0 地面、2 牆與岩石、4 物品（樓梯、屍體、樹）、10 生物。
+  Color 是 DF 的 16 色名稱（見 src/Engine/DfColor.cs）；RenderString 寫畫面上的字（CP437 裡有的字）。
+-->
+<objects>
+  <object Name="Object">
+    <part Name="Physics" Solid="false" Weight="0" />
+  </object>
+
+  <object Name="Floor" Inherits="Object">
+    <part Name="Render" DisplayName="地面" RenderString=" " Color="Brown" RenderLayer="0" />
+    <tag Name="Floor" />
+  </object>
+
+  <object Name="Wall" Inherits="Object">
+    <part Name="Render" DisplayName="牆" RenderString="#" Color="LightGray" RenderLayer="2" Occluding="true" />
+    <part Name="Physics" Solid="true" />
+    <tag Name="Wall" />
+  </object>
+
+  <object Name="Item" Inherits="Object">
+    <part Name="Render" DisplayName="東西" RenderString="?" Color="LightGray" RenderLayer="4" />
+  </object>
+
+  <object Name="Creature" Inherits="Object">
+    <part Name="Render" DisplayName="生物" RenderString="@" Color="LightGray" RenderLayer="10" />
+    <part Name="Physics" Solid="false" Weight="200" />
+    <part Name="Brain" Hostile="false" SightRadius="8" />
+    <part Name="MeleeWeapon" Verb="打" HitChance="75" MinDamage="1" MaxDamage="2" />
+    <part Name="Corpse" CorpseBlueprint="Corpse" />
+    <stat Name="Hitpoints" Value="10" Min="0" />
+    <stat Name="Energy" Value="0" />
+    <stat Name="Speed" Value="100" Min="1" />
+    <stat Name="MoveSpeed" Value="100" Min="1" />
+    <stat Name="AV" Value="0" />
+    <stat Name="DV" Value="0" />
+    <tag Name="Creature" />
+  </object>
+
+  <object Name="Corpse" Inherits="Item">
+    <part Name="Render" DisplayName="屍體" RenderString="%" Color="Red" RenderLayer="4" />
+    <tag Name="Corpse" />
+  </object>
+
+  <object Name="StairsDown" Inherits="Item">
+    <part Name="Render" DisplayName="向下的樓梯" RenderString="&gt;" Color="White" RenderLayer="4" />
+    <part Name="StairsDown" />
+    <tag Name="Stairs" />
+  </object>
+
+  <object Name="StairsUp" Inherits="Item">
+    <part Name="Render" DisplayName="向上的樓梯" RenderString="&lt;" Color="White" RenderLayer="4" />
+    <part Name="StairsUp" />
+    <tag Name="Stairs" />
+  </object>
+</objects>

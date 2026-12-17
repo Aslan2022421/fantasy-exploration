@@ -8,7 +8,7 @@ namespace FantasyExploration.Engine;
 public static class SaveGame
 {
     // 存檔的形狀改了就加一；讀到不同版本的存檔不讀，開新的一局
-    public const int FormatVersion = 1;
+    public const int FormatVersion = 3;
     public const int LogKept = 200;
 
     public static void Save(GameState g, string path)

@@ -27,8 +27,19 @@ public sealed class ActionManager
                 if (a == player) continue;
                 var energy = a.GetStat(Stats.Energy)!;
                 while (a.Zone == zone && !a.IsDead && !player.IsDead && energy.Value >= ActionCost)
+                {
+                    BeginAction(a);
                     energy.BaseValue -= Math.Max(1, act(a));
+                }
             }
         }
+        if (!player.IsDead) BeginAction(player);
+    }
+
+    private static void BeginAction(GameObject actor)
+    {
+        var e = BeginTakeActionEvent.FromPool();
+        actor.FireEvent(e);
+        e.Return();
     }
 }

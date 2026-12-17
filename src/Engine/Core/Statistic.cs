@@ -13,6 +13,9 @@ public sealed class Statistic
 
     public int Value => Math.Clamp(BaseValue + Bonus - Penalty, Min, Max);
 
+    // 屬性修正（Qud 的 Stat.GetScoreModifier）：（屬性−16）÷2，往下取整
+    public int Modifier => (int)Math.Floor((Value - 16) * 0.5);
+
     public Statistic Clone() => new()
     {
         Name = Name, BaseValue = BaseValue, Bonus = Bonus, Penalty = Penalty, Min = Min, Max = Max,
@@ -28,4 +31,13 @@ public static class Stats
     public const string MoveSpeed = "MoveSpeed";
     public const string AV = "AV";
     public const string DV = "DV";
+    public const string MA = "MA";
+
+    // 六項屬性：一般人都是 16
+    public const string Strength = "Strength";
+    public const string Agility = "Agility";
+    public const string Toughness = "Toughness";
+    public const string Intelligence = "Intelligence";
+    public const string Willpower = "Willpower";
+    public const string Ego = "Ego";
 }

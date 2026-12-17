@@ -50,6 +50,27 @@ public sealed class GameObject
 
     public int Stat(string name, int fallback = 0) => Statistics.TryGetValue(name, out var s) ? s.Value : fallback;
 
+    // 屬性修正；沒有這項屬性的東西算 0
+    public int StatMod(string name) => Statistics.TryGetValue(name, out var s) ? s.Modifier : 0;
+
+    // 防禦數值（照 Qud 說明檔）：閃避值 6＋敏捷修正、心靈護甲 4＋意志力修正，再加上數值表裡的加成；護甲值只看數值表
+    public int ArmorValue => Stat(Stats.AV);
+    public int DodgeValue => 6 + StatMod(Stats.Agility) + Stat(Stats.DV);
+    public int MentalArmor => 4 + StatMod(Stats.Willpower) + Stat(Stats.MA);
+
+    // 永久改變一項數值的基礎值。堅韌改變幾點，生命上限就跟著改變幾點；
+    // 上限變高時，已受的傷照比例放大，但不會因此死掉（Qud 的 Leveler.OnToughnessChange，等級 1 的情形）
+    public void ChangeBase(string name, int delta)
+    {
+        if (GetStat(name) is not { } s) return;
+        s.BaseValue += delta;
+        if (name != Stats.Toughness || GetStat(Stats.Hitpoints) is not { } hp) return;
+        var old = hp.BaseValue;
+        hp.BaseValue += delta;
+        if (delta > 0 && hp.Penalty != 0 && old > 0)
+            hp.Penalty = (int)Math.Min(Math.Round((double)hp.BaseValue * hp.Penalty / old), hp.BaseValue - 1);
+    }
+
     public bool IsCreature => HasTag("Creature");
     public bool IsDead => Statistics.TryGetValue(Stats.Hitpoints, out var hp) && hp.Value <= 0;
 

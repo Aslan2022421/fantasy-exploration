@@ -13,7 +13,14 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
         var hp = Parent.GetStat(Stats.Hitpoints);
         if (hp == null || e.Damage <= 0) return true;
         hp.Penalty += e.Damage;
-        if (hp.Value > 0) return true;
+        if (hp.Value > 0)
+        {
+            var took = TookDamageEvent.FromPool();
+            took.Damage = e.Damage;
+            Parent.FireEvent(took);
+            took.Return();
+            return true;
+        }
         var death = DeathEvent.FromPool();
         death.Killer = e.Attacker;
         Parent.FireEvent(death);

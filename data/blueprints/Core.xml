@@ -28,15 +28,33 @@
     <part Name="Render" DisplayName="生物" RenderString="@" Color="LightGray" RenderLayer="10" />
     <part Name="Physics" Solid="false" Weight="200" />
     <part Name="Brain" Hostile="false" SightRadius="8" />
-    <part Name="MeleeWeapon" Verb="打" HitChance="75" MinDamage="1" MaxDamage="2" />
+    <part Name="MeleeWeapon" Verb="打" MinDamage="1" MaxDamage="2" />
     <part Name="Corpse" CorpseBlueprint="Corpse" />
+    <part Name="NaturalHealing" />
+    <stat Name="Strength" Value="16" Min="1" />
+    <stat Name="Agility" Value="16" Min="1" />
+    <stat Name="Toughness" Value="16" Min="1" />
+    <stat Name="Intelligence" Value="16" Min="1" />
+    <stat Name="Willpower" Value="16" Min="1" />
+    <stat Name="Ego" Value="16" Min="1" />
     <stat Name="Hitpoints" Value="10" Min="0" />
     <stat Name="Energy" Value="0" />
     <stat Name="Speed" Value="100" Min="1" />
     <stat Name="MoveSpeed" Value="100" Min="1" />
     <stat Name="AV" Value="0" />
     <stat Name="DV" Value="0" />
+    <stat Name="MA" Value="0" />
     <tag Name="Creature" />
+  </object>
+
+  <!-- 動物：屬性照 Qud 的 Animal（身體 14、心智 6） -->
+  <object Name="Animal" Inherits="Creature">
+    <stat Name="Strength" Value="14" />
+    <stat Name="Agility" Value="14" />
+    <stat Name="Toughness" Value="14" />
+    <stat Name="Intelligence" Value="6" />
+    <stat Name="Willpower" Value="6" />
+    <stat Name="Ego" Value="6" />
   </object>
 
   <object Name="Corpse" Inherits="Item">

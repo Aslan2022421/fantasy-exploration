@@ -5,7 +5,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 上方兩行：第一行名字、移動速度、位置；第二行生命長條（長條鋪底色，字寫在上面）
+// 上方兩行：第一行名字、移動速度、迅捷、護甲值、閃避值、心靈護甲、位置；第二行生命長條（長條鋪底色，字寫在上面）
 internal sealed class TopBar : Console
 {
     private static readonly Color Sep = new(90, 90, 90);
@@ -24,7 +24,17 @@ internal sealed class TopBar : Console
         UiText.VLine(this, x + 1, 0, Sep);
         x += 3;
         x += UiText.Print(this, x, 0, "移動速度：", Palette.Of(DfColor.LightCyan));
-        UiText.Print(this, x, 0, $"{game.PlayerMoveSpeed}（{game.Gait.Name}）", Color.White);
+        x += UiText.Print(this, x, 0, $"{game.PlayerMoveSpeed}（{game.Gait.Name}）", Color.White) + 2;
+        var me = game.Player;
+        foreach (var (label, value) in new[]
+                 {
+                     ("迅捷：", me.Stat(Stats.Speed, 100)), ("護甲值：", me.ArmorValue),
+                     ("閃避值：", me.DodgeValue), ("心靈護甲：", me.MentalArmor),
+                 })
+        {
+            x += UiText.Print(this, x, 0, label, Palette.Of(DfColor.LightCyan));
+            x += UiText.Print(this, x, 0, value.ToString(), Color.White) + 2;
+        }
         var loc = game.Zone.Location;
         UiText.Print(this, Width - UiText.Width(loc) - 1, 0, loc, Palette.Of(DfColor.LightGray));
 

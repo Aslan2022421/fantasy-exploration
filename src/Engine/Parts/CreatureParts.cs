@@ -8,11 +8,14 @@ public sealed class Brain : Part
     public bool Wanders { get; set; } = true;
 }
 
-// 近戰武器（生物天生的爪牙也用這個）：命中率（百分比）與傷害範圍；用一般遊戲的數值，不用骰子
+// 近戰武器（生物天生的爪牙也用這個，照 Qud 的 MeleeWeapon）：命中加值、穿透加值、力量修正最多算到多少、
+// 每穿透一次的傷害範圍。天生武器的力量上限是 1000，等於不限。判定見 MeleeCombat
 public sealed class MeleeWeapon : Part
 {
     public string Verb { get; set; } = "打";
-    public int HitChance { get; set; } = 75;
+    public int HitBonus { get; set; }
+    public int PenBonus { get; set; }
+    public int MaxStrengthBonus { get; set; } = 1000;
     public int MinDamage { get; set; } = 1;
     public int MaxDamage { get; set; } = 2;
 }

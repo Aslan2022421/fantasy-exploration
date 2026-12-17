@@ -1,0 +1,65 @@
+namespace FantasyExploration.Engine;
+
+// 一次近戰攻擊的結果；兩個百分比給訊息用
+public readonly record struct MeleeResult(bool Hit, bool Critical, int Penetrations, int Damage, int HitPercent, int PenetrationPercent);
+
+// 近戰判定：數值與算式照 Qud（Combat.MeleeAttackWithWeaponInternal、Stat.RollDamagePenetrations），
+// 但不擲骰子，先把 Qud 的擲骰換算成機率，再照機率判定，所以畫面上寫的百分比就是實際的機率
+public static class MeleeCombat
+{
+    // 暴擊率（Qud 的 d20 擲出 20）：必中，穿透加值 +1，冒險者至少穿透 1 次
+    public const int CriticalPercent = 5;
+
+    // 命中率：Qud 是 1d20＋敏捷修正＋武器加值 大於閃避值，擲出 20 必中
+    public static int HitPercent(int toHit, int dodgeValue) => 5 * Math.Clamp(20 - dodgeValue + toHit, 1, 20);
+
+    // 一次穿透判定的機率：Qud 是 1d10−2，擲到最大的 8 就記 8 再擲一次累加，總和＋加值 大於護甲值算中
+    public static double SingleChance(int bonus, int armorValue)
+    {
+        var need = armorValue - bonus;
+        double chance = 0, weight = 1;
+        for (var total = 0; weight > 1e-12; total += 8, weight /= 10)
+            chance += weight * Math.Clamp(8 - (need - total + 1), 0, 9) / 10;
+        return Math.Min(1, chance);
+    }
+
+    // 至少穿透 1 次的百分比：第一組的三次判定中一次以上
+    public static int PenetrationPercent(int bonus, int maxBonus, int armorValue)
+    {
+        var chance = 1 - Math.Pow(1 - SingleChance(Math.Min(bonus, maxBonus), armorValue), 3);
+        return chance >= 1 ? 100 : Math.Min(99, (int)Math.Round(chance * 100));
+    }
+
+    // 穿透次數：一組判定三次，中一次以上算穿透 1 次；三次全中就加值 −2 再判定一組
+    public static int RollPenetrations(int bonus, int maxBonus, int armorValue, Random rng)
+    {
+        for (var penetrations = 0; ; bonus -= 2)
+        {
+            var chance = SingleChance(Math.Min(bonus, maxBonus), armorValue);
+            var successes = 0;
+            for (var i = 0; i < 3; i++)
+                if (rng.NextDouble() < chance) successes++;
+            if (successes > 0) penetrations++;
+            if (successes < 3) return penetrations;
+        }
+    }
+
+    // 判定一次攻擊，只算結果，不扣生命
+    public static MeleeResult Resolve(GameObject attacker, GameObject target, MeleeWeapon weapon, Random rng)
+    {
+        var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus, target.DodgeValue);
+        var roll = rng.Next(100);
+        var critical = roll < CriticalPercent;
+        var extra = critical ? 1 : 0;
+        var bonus = attacker.StatMod(Stats.Strength) + weapon.PenBonus + extra;
+        var maxBonus = weapon.MaxStrengthBonus + weapon.PenBonus + extra;
+        var penPercent = PenetrationPercent(bonus, maxBonus, target.ArmorValue);
+        if (roll >= hitPercent) return new MeleeResult(false, false, 0, 0, hitPercent, penPercent);
+
+        var penetrations = RollPenetrations(bonus, maxBonus, target.ArmorValue, rng);
+        if (critical && attacker.HasTag("Player")) penetrations = Math.Max(1, penetrations);
+        var damage = 0;
+        for (var i = 0; i < penetrations; i++) damage += rng.Next(weapon.MinDamage, weapon.MaxDamage + 1);
+        return new MeleeResult(true, critical, penetrations, damage, hitPercent, penPercent);
+    }
+}

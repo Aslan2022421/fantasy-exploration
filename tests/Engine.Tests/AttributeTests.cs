@@ -1,0 +1,104 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Engine.Tests;
+
+public class AttributeTests
+{
+    public AttributeTests() => TestData.Load();
+
+    private static void Hit(GameObject o, int damage)
+    {
+        var e = TakeDamageEvent.FromPool();
+        e.Attacker = o;
+        e.Damage = damage;
+        o.FireEvent(e);
+        e.Return();
+    }
+
+    private static void Act(GameObject o, int times)
+    {
+        for (var i = 0; i < times; i++)
+        {
+            var e = BeginTakeActionEvent.FromPool();
+            o.FireEvent(e);
+            e.Return();
+        }
+    }
+
+    [Theory]
+    [InlineData(16, 0)]
+    [InlineData(17, 0)]
+    [InlineData(18, 1)]
+    [InlineData(15, -1)]
+    [InlineData(14, -1)]
+    [InlineData(6, -5)]
+    public void 屬性修正往下取整(int score, int modifier) =>
+        Assert.Equal(modifier, new Statistic { BaseValue = score }.Modifier);
+
+    [Fact]
+    public void 防禦數值由屬性算出來()
+    {
+        var me = GameObjectFactory.Create("Adventurer");
+        Assert.Equal((0, 6, 4), (me.ArmorValue, me.DodgeValue, me.MentalArmor));
+        var wolf = GameObjectFactory.Create("Wolf");
+        Assert.Equal((14, 14, 14), (wolf.Stat(Stats.Strength), wolf.Stat(Stats.Agility), wolf.Stat(Stats.Toughness)));
+        Assert.Equal((5, -1), (wolf.DodgeValue, wolf.MentalArmor));
+    }
+
+    [Fact]
+    public void 受傷後第十次行動才又開始累積_一般屬性五次行動回一點()
+    {
+        var me = GameObjectFactory.Create("Adventurer");
+        var hp = me.GetStat(Stats.Hitpoints)!;
+        Hit(me, 10);
+        Act(me, 9);
+        Assert.Equal(0, me.GetPart<NaturalHealing>()!.RegenCounter);
+        Act(me, 5);
+        Assert.Equal(30, hp.Value);
+        Act(me, 1);
+        Assert.Equal(31, hp.Value);
+        Act(me, 5);
+        Assert.Equal(32, hp.Value);
+    }
+
+    [Fact]
+    public void 滿血時回復不會超過上限()
+    {
+        var me = GameObjectFactory.Create("Adventurer");
+        Act(me, 50);
+        Assert.Equal(40, me.Stat(Stats.Hitpoints));
+        Assert.Equal(0, me.GetStat(Stats.Hitpoints)!.Penalty);
+    }
+
+    [Fact]
+    public void 堅韌改變_生命上限跟著改變()
+    {
+        var me = GameObjectFactory.Create("Adventurer");
+        var hp = me.GetStat(Stats.Hitpoints)!;
+        Hit(me, 20);
+        me.ChangeBase(Stats.Toughness, 4);
+        Assert.Equal((44, 22), (hp.BaseValue, hp.Penalty));
+        me.ChangeBase(Stats.Toughness, -4);
+        Assert.Equal((40, 22), (hp.BaseValue, hp.Penalty));
+    }
+
+    [Fact]
+    public void 時間往前跑時_冒險者與生物都會回復()
+    {
+        var z = new Zone();
+        var me = GameObjectFactory.Create("Adventurer");
+        var goblin = GameObjectFactory.Create("Goblin");
+        z.Add(me, 1, 1);
+        z.Add(goblin, 40, 10);
+        Hit(me, 10);
+        Hit(goblin, 5);
+        var am = new ActionManager();
+        for (var i = 0; i < 30; i++)
+        {
+            me.GetStat(Stats.Energy)!.BaseValue -= ActionManager.ActionCost;
+            am.RunUntilReady(z, me, _ => ActionManager.ActionCost);
+        }
+        Assert.True(me.Stat(Stats.Hitpoints) > 30);
+        Assert.True(goblin.Stat(Stats.Hitpoints) > 7);
+    }
+}

@@ -27,6 +27,16 @@ public sealed class TakeDamageEvent : MinEvent<TakeDamageEvent>
     }
 }
 
+// 受傷之後（還活著）：送給受傷的物件，傷害已經扣完
+public sealed class TookDamageEvent : MinEvent<TookDamageEvent>
+{
+    public int Damage { get; set; }
+    public override void Reset() => Damage = 0;
+}
+
+// 輪到這個生物行動之前送一次（照 Qud 的 BeginTakeActionEvent）
+public sealed class BeginTakeActionEvent : MinEvent<BeginTakeActionEvent> { }
+
 // 死了：送給死掉的物件（還在地圖上），讓它留下屍體之類
 public sealed class DeathEvent : MinEvent<DeathEvent>
 {

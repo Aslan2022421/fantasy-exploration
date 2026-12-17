@@ -5,7 +5,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 右欄（照 Qud）：位置、小地圖、附近物品（圖示＋方位箭頭＋名稱，近的在前）、訊息紀錄（新的在最下面）
+// 右欄（照 Qud）：位置、小地圖、附近物品（圖示＋方位箭頭＋名稱；腳下的在前，再來生物、其他東西，各自近的在前）、訊息紀錄（新的在最下面）
 internal sealed class SidePanel : Console
 {
     public const int MiniRows = 5;
@@ -45,7 +45,8 @@ internal sealed class SidePanel : Console
         var p = game.Player;
         var things = game.Zone.AllObjects()
             .Where(o => o != p && game.Visible[o.X, o.Y] && Notable(o))
-            .OrderBy(o => Math.Max(Math.Abs(o.X - p.X), Math.Abs(o.Y - p.Y)))
+            .OrderBy(o => o.X == p.X && o.Y == p.Y ? 0 : o.IsCreature ? 1 : 2)
+            .ThenBy(o => Math.Max(Math.Abs(o.X - p.X), Math.Abs(o.Y - p.Y)))
             .Take(NearbyMax).ToList();
         for (var i = 0; i < things.Count; i++)
         {
@@ -68,9 +69,9 @@ internal sealed class SidePanel : Console
             UiText.Print(this, 1, Height - shown.Count + i, shown[i], Color.White);
     }
 
-    // 附近物品列什麼：生物、樓梯、屍體這類會想走過去的東西；地面、樹、岩石不列
+    // 附近物品列什麼：生物、樓梯、屍體、可以撿的東西這類會想走過去的；地面、樹、岩石不列
     private static bool Notable(GameObject o) =>
-        o.IsCreature || o.HasTag("Stairs") || o.HasTag("Corpse");
+        o.IsCreature || o.HasTag("Stairs") || o.HasTag("Corpse") || o.GetPart<Physics>()?.Takeable == true;
 
     // 八方位箭頭：畫面往上是北
     private static string Arrow(int dx, int dy)

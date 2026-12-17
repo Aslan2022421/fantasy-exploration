@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  可以撿、可以裝備的東西。傷害、力量上限、護甲、重量照本機 Qud 2.0.213 的同類低階品（Items.xml 的
+  Dagger、Club、Long Sword、Long Sword2、Wooden Buckler、Leather Armor、Leather Cap、Leather Gloves、Leather Boots）。
+  MaxStrengthBonus 是力量修正最多算到多少；標籤 Loot 表示會隨機出現在地上與哥布林身上。
+-->
+<objects>
+  <object Name="Equipment" Inherits="Item">
+    <part Name="Physics" Takeable="true" />
+  </object>
+
+  <object Name="BronzeDagger" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅匕首" RenderString="/" Color="Brown" />
+    <part Name="Physics" Weight="1" />
+    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
+    <tag Name="Loot" />
+  </object>
+
+  <object Name="Club" Inherits="Equipment">
+    <part Name="Render" DisplayName="棍棒" RenderString="/" Color="Brown" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Verb="敲" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
+    <tag Name="Loot" />
+  </object>
+
+  <object Name="BronzeLongSword" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅長劍" RenderString="/" Color="Brown" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="3" MaxStrengthBonus="1" />
+    <tag Name="Loot" />
+  </object>
+
+  <object Name="IronLongSword" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵長劍" RenderString="/" Color="LightGray" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="4" MaxStrengthBonus="2" />
+    <tag Name="Loot" />
+  </object>
+
+  <object Name="WoodenShield" Inherits="Equipment">
+    <part Name="Render" DisplayName="木盾" RenderString="[" Color="Brown" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Shield" WornOn="Arm" AV="1" DV="-1" />
+    <tag Name="Loot" />
+  </object>
+
+  <object Name="LeatherArmor" Inherits="Equipment">
+    <part Name="Render" DisplayName="皮甲" RenderString="[" Color="Brown" />
+    <part Name="Physics" Weight="15" />
+    <part Name="Armor" WornOn="Body" AV="2" />
+    <tag Name="Loot" />
+  </object>
+
+  <object Name="LeatherCap" Inherits="Equipment">
+    <part Name="Render" DisplayName="皮帽" RenderString="[" Color="Brown" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Armor" WornOn="Head" AV="1" />
+    <tag Name="Loot" />
+  </object>
+
+  <object Name="LeatherGloves" Inherits="Equipment">
+    <part Name="Render" DisplayName="皮手套" RenderString="[" Color="Brown" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Armor" WornOn="Hands" AV="1" />
+    <tag Name="Loot" />
+  </object>
+
+  <object Name="LeatherBoots" Inherits="Equipment">
+    <part Name="Render" DisplayName="皮靴" RenderString="[" Color="Brown" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Armor" WornOn="Feet" AV="1" />
+    <tag Name="Loot" />
+  </object>
+</objects>

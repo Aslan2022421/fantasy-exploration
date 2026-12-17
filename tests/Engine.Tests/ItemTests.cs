@@ -1,0 +1,170 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Engine.Tests;
+
+public class ItemTests
+{
+    public ItemTests() => TestData.Load();
+
+    private static BodySlot Slot(string id) => Body.Slots.Single(s => s.Id == id);
+
+    private static GameObject PutHere(GameState g, string blueprint)
+    {
+        var o = GameObjectFactory.Create(blueprint);
+        g.Zone.Add(o, g.Player.X, g.Player.Y);
+        return o;
+    }
+
+    // 把區裡的生物清掉，測物品時不會被打斷
+    private static GameState Quiet(int seed)
+    {
+        var g = new GameState(seed);
+        foreach (var c in g.Zone.AllObjects().Where(o => o.IsCreature && o != g.Player).ToList()) g.Zone.Remove(c);
+        return g;
+    }
+
+    [Fact]
+    public void 開局穿著青銅長劍與皮甲()
+    {
+        var g = new GameState(1);
+        Assert.Equal("青銅長劍", g.Body.In("RightHand")!.Name);
+        Assert.Equal("皮甲", g.Body.In("Body")!.Name);
+        Assert.Equal((2, 6, 20, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
+    }
+
+    [Fact]
+    public void 撿起與裝備各花一個動作_卸下與丟下不花()
+    {
+        var g = Quiet(2);
+        var cap = PutHere(g, "LeatherCap");
+        g.PickUp(cap);
+        Assert.Contains(cap, g.Bag.Objects);
+        Assert.DoesNotContain(cap, g.Zone.ObjectsAt(g.Player.X, g.Player.Y));
+        Assert.Equal(10, g.Actions.Segments);
+        Assert.True(g.Equip(cap, Slot("Head")));
+        Assert.Equal(3, g.Player.ArmorValue);
+        Assert.Equal(20, g.Actions.Segments);
+        g.Unequip(Slot("Head"));
+        Assert.Equal(2, g.Player.ArmorValue);
+        g.Drop(cap);
+        Assert.Equal(20, g.Actions.Segments);
+        Assert.Contains(cap, g.TakeableHere);
+    }
+
+    [Fact]
+    public void 部位不合不能裝備_同部位會換下原本的()
+    {
+        var g = Quiet(2);
+        var sword = PutHere(g, "IronLongSword");
+        g.PickUp(sword);
+        Assert.False(g.Equip(sword, Slot("Head")));
+        var old = g.Body.In("RightHand")!;
+        Assert.True(g.Equip(sword, Slot("RightHand")));
+        Assert.Same(sword, g.Body.In("RightHand"));
+        Assert.Contains(old, g.Bag.Objects);
+    }
+
+    [Fact]
+    public void 超過負重走不動_丟掉就能走()
+    {
+        var g = Quiet(5);
+        var rock = GameObjectFactory.Create("Club");
+        rock.GetPart<Physics>()!.Weight = 500;
+        g.Bag.Objects.Add(rock);
+        var (x, y) = (g.Player.X, g.Player.Y);
+        var (dx, dy) = TestData.FreeDir(g);
+        g.PlayerStep(dx, dy);
+        Assert.Equal((x, y), (g.Player.X, g.Player.Y));
+        Assert.Equal(0, g.Actions.Segments);
+        g.Drop(rock);
+        g.PlayerStep(dx, dy);
+        Assert.Equal((x + dx, y + dy), (g.Player.X, g.Player.Y));
+    }
+
+    [Fact]
+    public void 盾的閃避值平常就扣_四次擋一次_行動前只擋一次()
+    {
+        var me = GameObjectFactory.Create("Adventurer");
+        var goblin = GameObjectFactory.Create("Goblin");
+        var shield = GameObjectFactory.Create("WoodenShield");
+        me.GetPart<Body>()!.Equipped["LeftArm"] = shield;
+        Assert.Equal((2, 5), (me.ArmorValue, me.DodgeValue));
+        var part = shield.GetPart<Shield>()!;
+        var rng = new Random(4);
+        int hits = 0, blocks = 0;
+        for (var i = 0; i < 40_000; i++)
+        {
+            var r = MeleeCombat.Resolve(goblin, me, goblin.GetPart<MeleeWeapon>()!, rng);
+            if (r.Hit) hits++;
+            if (r.Blocked == 0) continue;
+            blocks++;
+            Assert.True(part.Blocked);
+            Assert.Null(me.GetPart<Body>()!.ReadyShield);
+            var e = BeginTakeActionEvent.FromPool();
+            me.FireEvent(e);
+            e.Return();
+            Assert.False(part.Blocked);
+        }
+        Assert.InRange((double)blocks / hits, 0.24, 0.26);
+    }
+
+    [Fact]
+    public void 兩手都有武器_大約一成五會用左手追加()
+    {
+        var g = Quiet(3);
+        g.Body.Equipped["LeftHand"] = GameObjectFactory.Create("BronzeDagger");
+        var (dx, dy) = TestData.FreeDir(g);
+        var dummy = GameObjectFactory.Create("Goblin");
+        dummy.RemovePart(dummy.GetPart<MeleeWeapon>()!);
+        dummy.GetStat(Stats.Hitpoints)!.BaseValue = 1_000_000;
+        g.Zone.Add(dummy, g.Player.X + dx, g.Player.Y + dy);
+        const int n = 1200;
+        for (var i = 0; i < n; i++) g.PlayerStep(dx, dy);
+        Assert.InRange(g.Log.Count(l => l.StartsWith("你用左手的青銅匕首")) / (double)n, 0.11, 0.19);
+        Assert.Equal(n, g.Log.Count(l => l.StartsWith("你用青銅長劍")));
+    }
+
+    [Fact]
+    public void 哥布林身上帶一樣東西_死了掉在原地()
+    {
+        var z = new Zone();
+        var goblin = GameObjectFactory.Create("Goblin", new Random(1));
+        var item = Assert.Single(goblin.GetPart<Inventory>()!.Objects);
+        z.Add(goblin, 3, 3);
+        var e = TakeDamageEvent.FromPool();
+        e.Attacker = goblin;
+        e.Damage = 100;
+        goblin.FireEvent(e);
+        e.Return();
+        Assert.Contains(item, z.ObjectsAt(3, 3));
+        Assert.Contains(z.ObjectsAt(3, 3), o => o.Name == "哥布林的屍體");
+    }
+
+    [Fact]
+    public void 每區地上有兩三樣東西()
+    {
+        var zm = new ZoneManager(12);
+        foreach (var z in new[] { zm.GetZone(2, 2, 10), zm.GetZone(2, 2, 11), zm.GetZone(5, 1, 10) })
+            Assert.InRange(z.AllObjects().Count(o => o.GetPart<Physics>()?.Takeable == true), 2, 3);
+    }
+
+    [Fact]
+    public void 背包與裝備存檔讀檔原樣回來()
+    {
+        var g = Quiet(6);
+        g.PickUp(PutHere(g, "IronLongSword"));
+        var shield = PutHere(g, "WoodenShield");
+        g.PickUp(shield);
+        g.Equip(shield, Slot("LeftArm"));
+        var path = Path.Combine(Path.GetTempPath(), $"fe-items-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            var back = SaveGame.Load(path)!;
+            Assert.Equal("鐵長劍", Assert.Single(back.Bag.Objects).Name);
+            Assert.Equal(g.Body.Equipped.Select(kv => (kv.Key, kv.Value.Name)).Order(), back.Body.Equipped.Select(kv => (kv.Key, kv.Value.Name)).Order());
+            Assert.Equal((g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight), (back.Player.ArmorValue, back.Player.DodgeValue, back.Player.CarriedWeight));
+        }
+        finally { File.Delete(path); }
+    }
+}

@@ -1,0 +1,60 @@
+namespace FantasyExploration.Engine;
+
+// 冒險者的物品動作：撿、裝備各花一個動作；卸下、丟下不花時間（在 Qud 的程式裡沒看到花能量的地方）
+public sealed partial class GameState
+{
+    public Inventory Bag => Player.GetPart<Inventory>()!;
+    public Body Body => Player.GetPart<Body>()!;
+
+    // 腳下可以撿的東西
+    public List<GameObject> TakeableHere =>
+        Zone.ObjectsAt(Player.X, Player.Y).Where(o => o.GetPart<Physics>()?.Takeable == true).ToList();
+
+    public void PickUp(GameObject item)
+    {
+        if (PlayerDead || !TakeableHere.Contains(item)) return;
+        Zone.Remove(item);
+        Bag.Objects.Add(item);
+        Log.Add($"你撿起了{item.Name}。");
+        if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
+        Spend(ActionManager.ActionCost);
+    }
+
+    // 把背包裡的東西裝備到指定部位；那個部位原本有東西就換下來放回背包
+    public bool Equip(GameObject item, BodySlot slot)
+    {
+        if (PlayerDead || !Bag.Objects.Contains(item) || !Body.SlotsFor(item).Contains(slot)) return false;
+        Bag.Objects.Remove(item);
+        if (Body.Equipped.Remove(slot.Id, out var old)) Bag.Objects.Add(old);
+        Body.Equipped[slot.Id] = item;
+        Log.Add($"你把{item.Name}裝備在{slot.Name}。");
+        Spend(ActionManager.ActionCost);
+        return true;
+    }
+
+    public void Unequip(BodySlot slot)
+    {
+        if (PlayerDead || !Body.Equipped.Remove(slot.Id, out var item)) return;
+        Bag.Objects.Add(item);
+        Log.Add($"你卸下了{item.Name}。");
+    }
+
+    // 丟在腳下；裝備中的也可以直接丟
+    public void Drop(GameObject item)
+    {
+        if (PlayerDead) return;
+        var worn = Body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
+        if (worn != null) Body.Equipped.Remove(worn);
+        else if (!Bag.Objects.Remove(item)) return;
+        Zone.Add(item, Player.X, Player.Y);
+        Log.Add($"你丟下了{item.Name}。");
+    }
+
+    // 太重時走不動；攻擊、換裝、丟東西都還可以
+    private bool TooHeavyToMove()
+    {
+        if (!Player.IsOverburdened) return false;
+        Log.Add("你帶的東西太重，走不動。");
+        return true;
+    }
+}

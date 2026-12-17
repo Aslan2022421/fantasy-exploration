@@ -53,10 +53,18 @@ public sealed class GameObject
     // 屬性修正；沒有這項屬性的東西算 0
     public int StatMod(string name) => Statistics.TryGetValue(name, out var s) ? s.Modifier : 0;
 
-    // 防禦數值（照 Qud 說明檔）：閃避值 6＋敏捷修正、心靈護甲 4＋意志力修正，再加上數值表裡的加成；護甲值只看數值表
-    public int ArmorValue => Stat(Stats.AV);
-    public int DodgeValue => 6 + StatMod(Stats.Agility) + Stat(Stats.DV);
+    // 防禦數值（照 Qud 說明檔）：閃避值 6＋敏捷修正、心靈護甲 4＋意志力修正，再加上數值表與身上裝備的加成
+    public int ArmorValue => Stat(Stats.AV) + (GetPart<Body>()?.ArmorBonus ?? 0);
+    public int DodgeValue => 6 + StatMod(Stats.Agility) + Stat(Stats.DV) + (GetPart<Body>()?.DodgeBonus ?? 0);
     public int MentalArmor => 4 + StatMod(Stats.Willpower) + Stat(Stats.MA);
+
+    // 負重：背包加裝備的重量；上限是力量 × 15（Qud 的 MAXIMUM_CARRIED_WEIGHT_PER_STRENGTH），超過就走不動
+    public int CarriedWeight =>
+        (GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>())
+        .Concat(GetPart<Body>()?.Equipped.Values ?? Enumerable.Empty<GameObject>())
+        .Sum(o => o.GetPart<Physics>()?.Weight ?? 0);
+    public int MaxCarriedWeight => Stat(Stats.Strength) * 15;
+    public bool IsOverburdened => CarriedWeight > MaxCarriedWeight;
 
     // 永久改變一項數值的基礎值。堅韌改變幾點，生命上限就跟著改變幾點；
     // 上限變高時，已受的傷照比例放大，但不會因此死掉（Qud 的 Leveler.OnToughnessChange，等級 1 的情形）

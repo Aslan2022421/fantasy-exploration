@@ -34,6 +34,7 @@ internal sealed class BottomBar : Console
 
         var right = hover;
         if (right == "" && game.StairsHere is { } s) right = s.HasPart<StairsDown>() ? "[>] 下樓" : "[<] 上樓";
+        if (hover == "" && game.TakeableHere.Count > 0) right = right == "" ? "[G] 撿起" : $"{right}  [G] 撿起";
         UiText.Print(this, third * 2 + 2, 0, right, Palette.Of(DfColor.Yellow), Width - third * 2 - 3);
     }
 }

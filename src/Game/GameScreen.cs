@@ -6,7 +6,7 @@ using SadRogue.Primitives;
 namespace FantasyExploration.Game;
 
 // 整個畫面（版面照 Caves of Qud）：上方狀態與生命長條、左邊地圖、最下面一行、右欄；
-// 按 G 開「你要怎麼移動？」，站在樓梯上按 > 下樓、< 上樓
+// 按 M 開「你要怎麼移動？」，G 撿東西、I 物品欄、E 裝備，站在樓梯上按 > 下樓、< 上樓
 internal sealed class GameScreen : ScreenObject
 {
     private readonly MapView map;
@@ -14,6 +14,11 @@ internal sealed class GameScreen : ScreenObject
     private readonly BottomBar bottom;
     private readonly SidePanel side;
     private readonly GaitWindow gaitWindow;
+    private readonly ItemMenus items;
+    private readonly IFont mapFont, uiFont;
+    private readonly Layout layout;
+    private ListWindow? list;
+    private Action? listBack;
     private GameState game;
 
     // 關遊戲時存這一局
@@ -22,6 +27,10 @@ internal sealed class GameScreen : ScreenObject
     public GameScreen(IFont mapFont, IFont uiFont, Layout l, GameState start)
     {
         game = start;
+        this.mapFont = mapFont;
+        this.uiFont = uiFont;
+        layout = l;
+        items = new ItemMenus(() => game, OpenList, CloseList, Redraw);
         top = Add(new TopBar(uiFont, l), 0, 0);
         map = Add(new MapView(mapFont, l.MapCell, DrawBottom), l.MapX, l.MapY);
         bottom = Add(new BottomBar(uiFont, l), 0, l.BottomY);
@@ -52,6 +61,27 @@ internal sealed class GameScreen : ScreenObject
 
     private void DrawBottom() => bottom.Draw(game, map.HoverText(game));
 
+    // 換上一層清單視窗；back 是按關閉或 Esc 要回到的上一層（null 就整個關掉）
+    private void OpenList(string title, List<ListRow> rows, Action? back)
+    {
+        CloseList();
+        listBack = back;
+        list = new ListWindow(uiFont, mapFont, layout.TextCell, title, rows, ListBack);
+        Add(list, (layout.MapW - ListWindow.Cols * layout.TextCell.X) / 2,
+            layout.MapY + Math.Max(0, (layout.MapH - list.Height * layout.Row) / 2));
+    }
+
+    private void CloseList()
+    {
+        if (list != null) Children.Remove(list);
+        list = null;
+    }
+
+    private void ListBack()
+    {
+        if (listBack is { } back) back(); else CloseList();
+    }
+
     private void OpenGait()
     {
         gaitWindow.IsVisible = true;
@@ -72,11 +102,24 @@ internal sealed class GameScreen : ScreenObject
         {
             foreach (var g in Gait.All)
                 if (keyboard.IsKeyPressed(Keys.A + (g.Key - 'a'))) SelectGait(g);
-            if (keyboard.IsKeyPressed(Keys.Enter) || keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.G))
+            if (keyboard.IsKeyPressed(Keys.Enter) || keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.M))
                 CloseGait();
             return true;
         }
-        if (keyboard.IsKeyPressed(Keys.G)) { OpenGait(); return true; }
+        if (list is { } open)
+        {
+            if (keyboard.IsKeyPressed(Keys.Escape)) { ListBack(); return true; }
+            for (var c = 'a'; c <= 'z'; c++)
+                if (keyboard.IsKeyPressed(Keys.A + (c - 'a'))) { open.Press(c); break; }
+            return true;
+        }
+        if (keyboard.IsKeyPressed(Keys.M)) { OpenGait(); return true; }
+        if (!game.PlayerDead)
+        {
+            if (keyboard.IsKeyPressed(Keys.G)) { items.PickUp(); return true; }
+            if (keyboard.IsKeyPressed(Keys.I)) { items.OpenInventory(); return true; }
+            if (keyboard.IsKeyPressed(Keys.E)) { items.OpenEquipment(); return true; }
+        }
         if (game.PlayerDead && keyboard.IsKeyPressed(Keys.R))
         {
             game = new GameState(Environment.TickCount);

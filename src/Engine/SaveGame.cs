@@ -4,11 +4,11 @@ using System.Text.Json;
 namespace FantasyExploration.Engine;
 
 // 存檔直接存世界狀態（照 Qud）：去過的每一區、區裡每個物件的藍圖、位置、數值、標籤，
-// 以及每個零件的可存屬性（GameObjectFactory.SavedProperties）。讀檔時照存下來的原樣放回去，不重新生成
+// 以及每個零件的可存屬性（GameObjectFactory.SavedProperties）、背包與裝備裡的東西。讀檔時照存下來的原樣放回去，不重新生成
 public static class SaveGame
 {
     // 存檔的形狀改了就加一；讀到不同版本的存檔不讀，開新的一局
-    public const int FormatVersion = 3;
+    public const int FormatVersion = 4;
     public const int LogKept = 200;
 
     public static void Save(GameState g, string path)
@@ -76,6 +76,22 @@ public static class SaveGame
             w.WriteString("Type", p.GetType().Name);
             foreach (var prop in GameObjectFactory.SavedProperties(p.GetType()))
                 w.WriteString(prop.Name, Convert.ToString(prop.GetValue(p), CultureInfo.InvariantCulture) ?? "");
+            if (p is Inventory bag)
+            {
+                w.WriteStartArray("@Objects");
+                foreach (var item in bag.Objects) WriteObject(w, item);
+                w.WriteEndArray();
+            }
+            if (p is Body body)
+            {
+                w.WriteStartObject("@Equipped");
+                foreach (var (slot, item) in body.Equipped)
+                {
+                    w.WritePropertyName(slot);
+                    WriteObject(w, item);
+                }
+                w.WriteEndObject();
+            }
             w.WriteEndObject();
         }
         w.WriteEndArray();
@@ -120,8 +136,11 @@ public static class SaveGame
         var o = new GameObject { Blueprint = oe.GetProperty("Blueprint").GetString()! };
         foreach (var pe in oe.GetProperty("Parts").EnumerateArray())
         {
-            var attrs = pe.EnumerateObject().Where(p => p.Name != "Type").ToDictionary(p => p.Name, p => p.Value.GetString()!);
-            o.AddPart(GameObjectFactory.CreatePart(pe.GetProperty("Type").GetString()!, attrs));
+            var attrs = pe.EnumerateObject().Where(p => p.Name != "Type" && p.Name[0] != '@').ToDictionary(p => p.Name, p => p.Value.GetString()!);
+            var part = o.AddPart(GameObjectFactory.CreatePart(pe.GetProperty("Type").GetString()!, attrs));
+            if (part is Inventory bag) bag.Objects.AddRange(pe.GetProperty("@Objects").EnumerateArray().Select(ReadObject));
+            if (part is Body body)
+                foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject()) body.Equipped[slot.Name] = ReadObject(slot.Value);
         }
         foreach (var se in oe.GetProperty("Stats").EnumerateObject())
         {

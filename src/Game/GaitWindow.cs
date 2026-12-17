@@ -6,7 +6,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 「你要怎麼移動？」：六種步態一列一個框，按 a～f 或點選切換，按完成（或 Enter、Esc、G）關掉
+// 「你要怎麼移動？」：六種步態一列一個框，按 a～f 或點選切換，按完成（或 Enter、Esc、M）關掉
 internal sealed class GaitWindow : Console
 {
     public const int Cols = 72;

@@ -44,6 +44,12 @@ public static class GameObjectFactory
 
     public static IEnumerable<string> Names => Raw.Keys;
 
+    // 有某個標籤的藍圖，照名稱排序（隨機挑的時候，同一個種子結果才一樣）
+    public static List<string> WithTag(string tag)
+    {
+        lock (Raw) return Raw.Keys.Where(n => Get(n).Tags.ContainsKey(tag)).Order(StringComparer.Ordinal).ToList();
+    }
+
     // 照藍圖生一個物件；rng 給隨機外觀之類用（生成一區時傳那一區的亂數，結果才固定）
     public static GameObject Create(string name, Random? rng = null)
     {
@@ -59,6 +65,13 @@ public static class GameObjectFactory
             obj.Statistics[n] = s;
         }
         foreach (var kv in bp.Tags) obj.Tags[kv.Key] = kv.Value;
+        foreach (var (itemName, equip) in bp.Items)
+        {
+            var item = Create(itemName, rng);
+            var slot = equip ? Body.SlotsFor(item).FirstOrDefault(s => obj.GetPart<Body>()?.In(s.Id) == null) : null;
+            if (slot != null && obj.GetPart<Body>() is { } body) body.Equipped[slot.Id] = item;
+            else obj.GetPart<Inventory>()?.Objects.Add(item);
+        }
         var created = ObjectCreatedEvent.FromPool();
         created.Rng = rng ?? Random.Shared;
         obj.FireEvent(created);

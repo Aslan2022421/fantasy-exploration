@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 一局遊戲：世界（ZoneManager）、時間（ActionManager）、冒險者、訊息。
 // 冒險者每做一個動作就花能量，接著時間往前跑到冒險者再能動，途中這一區輪到的生物各自行動
-public sealed class GameState
+public sealed partial class GameState
 {
     private readonly Random rng;
     private (int dx, int dy) lastDir;
@@ -75,7 +75,7 @@ public sealed class GameState
     {
         if (PlayerDead) return;
         int tx = Player.X + dx, ty = Player.Y + dy;
-        if (!Zone.Inside(tx, ty)) { CrossEdge(dx, dy, tx, ty); return; }
+        if (!Zone.Inside(tx, ty)) { if (!TooHeavyToMove()) CrossEdge(dx, dy, tx, ty); return; }
         if (Zone.CreatureAt(tx, ty) is { } target)
         {
             Attack(Player, target);
@@ -83,7 +83,7 @@ public sealed class GameState
             Spend(ActionManager.ActionCost);
             return;
         }
-        if (!Zone.TryMove(Player, tx, ty)) return;
+        if (TooHeavyToMove() || !Zone.TryMove(Player, tx, ty)) return;
         straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (dx, dy);
         if (StairsHere is { } s) Log.Add($"你經過了{s.Name}。");
@@ -111,7 +111,7 @@ public sealed class GameState
         if (PlayerDead || StairsHere is not { } s) return false;
         if (down ? !s.HasPart<StairsDown>() : !s.HasPart<StairsUp>()) return false;
         var z = Zone.Z + (down ? 1 : -1);
-        if (!ZoneManager.Exists(Zone.WX, Zone.WY, z)) return false;
+        if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || TooHeavyToMove()) return false;
         MoveTo(World.GetZone(Zone.WX, Zone.WY, z), Player.X, Player.Y);
         straightSteps = 0;
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
@@ -160,34 +160,6 @@ public sealed class GameState
             if (options.Count > 0) { var p = options[rng.Next(options.Count)]; Zone.TryMove(c, p.x, p.y); }
         }
         return moveCost;
-    }
-
-    // 攻擊一次；訊息寫出穿透次數、傷害，以及命中率與穿透率
-    private void Attack(GameObject attacker, GameObject target)
-    {
-        var weapon = attacker.GetPart<MeleeWeapon>();
-        if (weapon == null) return;
-        Target = attacker == Player ? target : attacker;
-        var hit = MeleeCombat.Resolve(attacker, target, weapon, rng);
-        if (!hit.Hit)
-        {
-            Log.Add($"{attacker.Name}沒{weapon.Verb}中{target.Name}。[命中率 {hit.HitPercent}%]");
-            return;
-        }
-        var check = $"[命中率 {hit.HitPercent}%，穿透率 {hit.PenetrationPercent}%]";
-        var blow = $"{attacker.Name}{weapon.Verb}中{target.Name}{(hit.Critical ? "要害" : "")}";
-        if (hit.Penetrations == 0)
-        {
-            Log.Add($"{blow}，沒有穿透護甲。{check}");
-            return;
-        }
-        var e = TakeDamageEvent.FromPool();
-        e.Attacker = attacker;
-        e.Damage = hit.Damage;
-        target.FireEvent(e);
-        Log.Add($"{blow}，穿透 {hit.Penetrations} 次，造成 {e.Damage} 點傷害。{check}");
-        e.Return();
-        if (target != Player && target.IsDead) Log.Add($"{target.Name}死了。");
     }
 
     private void UpdateFov()

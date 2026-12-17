@@ -42,6 +42,7 @@ public static class ZoneBuilder
         zone.Add(GameObjectFactory.Create("StairsDown", rng), sx, sy);
 
         Populate(zone, rng, ("Wolf", 3), ("Goblin", 2));
+        ScatterItems(zone, rng);
         return zone;
     }
 
@@ -70,6 +71,7 @@ public static class ZoneBuilder
                 zone.Add(GameObjectFactory.Create(!open[x, y] ? "Rock" : rng.Next(100) < 50 ? "CaveFloor" : "CaveFloorMarks", rng), x, y);
         zone.Add(GameObjectFactory.Create("StairsUp", rng), ux, uy);
         Populate(zone, rng, ("Goblin", 4));
+        ScatterItems(zone, rng);
         return zone;
     }
 
@@ -90,6 +92,21 @@ public static class ZoneBuilder
                     break;
                 }
             }
+    }
+
+    // 地上隨機放 2～3 樣東西（帶 Loot 標籤的藍圖），放在走得進去、沒有樓梯的格子
+    private static void ScatterItems(Zone zone, Random rng)
+    {
+        var choices = GameObjectFactory.WithTag("Loot");
+        if (choices.Count == 0) return;
+        var count = rng.Next(2, 4);
+        for (var tries = 0; count > 0 && tries < 2000; tries++)
+        {
+            int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
+            if (IsSolid(zone, x, y) || zone.ObjectsAt(x, y).Any(o => o.HasTag("Stairs") || o.IsCreature)) continue;
+            zone.Add(GameObjectFactory.Create(choices[rng.Next(choices.Count)], rng), x, y);
+            count--;
+        }
     }
 
     private static bool IsSolid(Zone zone, int x, int y) => zone.ObjectsAt(x, y).Any(o => o.GetPart<Physics>()?.Solid == true);

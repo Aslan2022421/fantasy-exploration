@@ -6,7 +6,11 @@
 <objects>
   <object Name="Adventurer" Inherits="Creature">
     <part Name="Render" DisplayName="你" RenderString="@" Color="White" />
-    <part Name="MeleeWeapon" Verb="打" MinDamage="2" MaxDamage="6" />
+    <part Name="MeleeWeapon" Verb="打" MinDamage="0" MaxDamage="1" />
+    <part Name="Inventory" />
+    <part Name="Body" />
+    <inventoryobject Blueprint="BronzeLongSword" Equip="true" />
+    <inventoryobject Blueprint="LeatherArmor" Equip="true" />
     <removepart Name="Brain" />
     <removepart Name="Corpse" />
     <stat Name="Hitpoints" Value="40" />
@@ -26,6 +30,8 @@
     <part Name="Render" DisplayName="哥布林" RenderString="g" Color="LightGreen" />
     <part Name="Brain" Hostile="true" SightRadius="8" />
     <part Name="MeleeWeapon" Verb="刺" MinDamage="2" MaxDamage="4" />
+    <part Name="Inventory" />
+    <part Name="RandomItem" ItemTag="Loot" />
     <stat Name="Hitpoints" Value="12" />
   </object>
 </objects>

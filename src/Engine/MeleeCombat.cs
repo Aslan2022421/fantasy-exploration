@@ -1,7 +1,8 @@
 namespace FantasyExploration.Engine;
 
-// 一次近戰攻擊的結果；兩個百分比給訊息用
-public readonly record struct MeleeResult(bool Hit, bool Critical, int Penetrations, int Damage, int HitPercent, int PenetrationPercent);
+// 一次近戰攻擊的結果；Blocked 是盾擋住時加上的護甲值（沒擋是 0），兩個百分比給訊息用
+public readonly record struct MeleeResult(
+    bool Hit, bool Critical, int Blocked, int Penetrations, int Damage, int HitPercent, int PenetrationPercent);
 
 // 近戰判定：數值與算式照 Qud（Combat.MeleeAttackWithWeaponInternal、Stat.RollDamagePenetrations），
 // 但不擲骰子，先把 Qud 的擲骰換算成機率，再照機率判定，所以畫面上寫的百分比就是實際的機率
@@ -9,6 +10,9 @@ public static class MeleeCombat
 {
     // 暴擊率（Qud 的 d20 擲出 20）：必中，穿透加值 +1，冒險者至少穿透 1 次
     public const int CriticalPercent = 5;
+
+    // 兩手都有武器時，用副手再打一次的機率（Qud 的 BASE_SECONDARY_ATTACK_CHANCE）
+    public const int OffhandPercent = 15;
 
     // 命中率：Qud 是 1d20＋敏捷修正＋武器加值 大於閃避值，擲出 20 必中
     public static int HitPercent(int toHit, int dodgeValue) => 5 * Math.Clamp(20 - dodgeValue + toHit, 1, 20);
@@ -44,7 +48,7 @@ public static class MeleeCombat
         }
     }
 
-    // 判定一次攻擊，只算結果，不扣生命
+    // 判定一次攻擊，只算結果，不扣生命；打中時對方的盾有機會擋，擋過會記在盾上
     public static MeleeResult Resolve(GameObject attacker, GameObject target, MeleeWeapon weapon, Random rng)
     {
         var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus, target.DodgeValue);
@@ -53,13 +57,20 @@ public static class MeleeCombat
         var extra = critical ? 1 : 0;
         var bonus = attacker.StatMod(Stats.Strength) + weapon.PenBonus + extra;
         var maxBonus = weapon.MaxStrengthBonus + weapon.PenBonus + extra;
-        var penPercent = PenetrationPercent(bonus, maxBonus, target.ArmorValue);
-        if (roll >= hitPercent) return new MeleeResult(false, false, 0, 0, hitPercent, penPercent);
+        if (roll >= hitPercent) return new MeleeResult(false, false, 0, 0, 0, hitPercent, 0);
 
-        var penetrations = RollPenetrations(bonus, maxBonus, target.ArmorValue, rng);
+        var blocked = 0;
+        if (target.GetPart<Body>()?.ReadyShield is { } shield && rng.Next(100) < Shield.BlockPercent)
+        {
+            shield.Blocked = true;
+            blocked = shield.AV;
+        }
+        var armor = target.ArmorValue + blocked;
+        var penPercent = PenetrationPercent(bonus, maxBonus, armor);
+        var penetrations = RollPenetrations(bonus, maxBonus, armor, rng);
         if (critical && attacker.HasTag("Player")) penetrations = Math.Max(1, penetrations);
         var damage = 0;
         for (var i = 0; i < penetrations; i++) damage += rng.Next(weapon.MinDamage, weapon.MaxDamage + 1);
-        return new MeleeResult(true, critical, penetrations, damage, hitPercent, penPercent);
+        return new MeleeResult(true, critical, blocked, penetrations, damage, hitPercent, penPercent);
     }
 }

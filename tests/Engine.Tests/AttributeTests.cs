@@ -39,7 +39,8 @@ public class AttributeTests
     public void 防禦數值由屬性算出來()
     {
         var me = GameObjectFactory.Create("Adventurer");
-        Assert.Equal((0, 6, 4), (me.ArmorValue, me.DodgeValue, me.MentalArmor));
+        // 開局穿著皮甲，護甲值 2
+        Assert.Equal((2, 6, 4), (me.ArmorValue, me.DodgeValue, me.MentalArmor));
         var wolf = GameObjectFactory.Create("Wolf");
         Assert.Equal((14, 14, 14), (wolf.Stat(Stats.Strength), wolf.Stat(Stats.Agility), wolf.Stat(Stats.Toughness)));
         Assert.Equal((5, -1), (wolf.DodgeValue, wolf.MentalArmor));

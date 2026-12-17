@@ -6,6 +6,7 @@ namespace FantasyExploration.Engine;
 //   <object Name="Wolf" Inherits="Creature">
 //     <part Name="Render" DisplayName="狼" RenderString="C" Color="LightGray" />
 //     <removepart Name="Corpse" />
+//     <inventoryobject Blueprint="Club" Equip="true" />   （生出來就帶著；Equip 直接裝備）
 //     <stat Name="Hitpoints" Value="8" />
 //     <tag Name="Creature" />
 //   </object>
@@ -18,6 +19,7 @@ public sealed class Blueprint
     public HashSet<string> RemoveParts { get; } = new();
     public Dictionary<string, Dictionary<string, string>> Stats { get; } = new();
     public Dictionary<string, string> Tags { get; } = new();
+    public List<(string Blueprint, bool Equip)> Items { get; } = new();
 
     public static IEnumerable<Blueprint> ParseXml(string xml)
     {
@@ -33,6 +35,9 @@ public sealed class Blueprint
                     case "part": bp.Parts.Add((name, attrs)); break;
                     case "removepart": bp.RemoveParts.Add(name); break;
                     case "stat": bp.Stats[name] = attrs; break;
+                    case "inventoryobject":
+                        bp.Items.Add(((string)e.Attribute("Blueprint")!, (bool?)e.Attribute("Equip") ?? false));
+                        break;
                     case "tag": bp.Tags[name] = (string?)e.Attribute("Value") ?? ""; break;
                 }
             }
@@ -60,6 +65,8 @@ public sealed class Blueprint
             if (!flat.Stats.TryGetValue(n, out var cur)) flat.Stats[n] = cur = new Dictionary<string, string>();
             foreach (var kv in a) cur[kv.Key] = kv.Value;
         }
+        flat.Items.AddRange(parent.Items);
+        flat.Items.AddRange(Items);
         foreach (var kv in parent.Tags) flat.Tags[kv.Key] = kv.Value;
         foreach (var kv in Tags) flat.Tags[kv.Key] = kv.Value;
         return flat;

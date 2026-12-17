@@ -1,0 +1,156 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Game;
+
+// 跟身邊的人與物互動（空白鍵）、對話、箱子、查看一格、重要地點清單（Backspace）
+internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
+{
+    private GameState Game => host.Game;
+
+    // 身邊只有一樣能用就直接用，好幾樣就列出來選
+    public void Use()
+    {
+        var near = Game.UsableNearby;
+        if (near.Count == 0)
+        {
+            Game.Log.Add("身邊沒有可以用的東西。");
+            host.Refresh();
+        }
+        else if (near.Count == 1) UseOne(near[0]);
+        else host.Open(new WindowSpec("使用什麼？", near.Select(o => new ListRow(o.GetPart<Render>(), o.Name, $"{Verb(o)}　{Direction(o)}", () =>
+        {
+            host.Close();
+            UseOne(o);
+        })).ToList()));
+    }
+
+    public static string Verb(GameObject o) =>
+        o.GetPart<Door>() is { } d ? (d.Open ? "關上" : "打開") : o.HasPart<Container>() ? "打開" : "說話";
+
+    private string Direction(GameObject o)
+    {
+        int dx = o.X - Game.Player.X, dy = o.Y - Game.Player.Y;
+        return dx == 0 && dy == 0 ? "腳下" : GameState.Compass(dx, dy);
+    }
+
+    private void UseOne(GameObject o)
+    {
+        if (o.HasPart<Door>()) { Game.UseDoor(o); host.Refresh(); }
+        else if (o.HasPart<Container>()) OpenContainer(o);
+        else Talk(o);
+    }
+
+    private void OpenContainer(GameObject box)
+    {
+        var rows = box.GetPart<Inventory>()!.Objects.Select(o => MenuHost.Row(o, () =>
+        {
+            Game.TakeFrom(box, o);
+            Again(() => OpenContainer(box));
+        })).ToList();
+        if (rows.Count == 0) rows.Add(new ListRow(null, "裡面是空的", "", null, Dim: true));
+        rows.Add(new ListRow(null, "放東西進去", "", () => PutInto(box)));
+        host.Open(new WindowSpec(box.Name, rows));
+    }
+
+    private void PutInto(GameObject box)
+    {
+        var rows = Game.Bag.Objects.Select(o => MenuHost.Row(o, () =>
+        {
+            Game.PutInto(box, o);
+            Again(() => PutInto(box));
+        })).ToList();
+        if (rows.Count == 0) rows.Add(new ListRow(null, "背包裡沒有東西", "", null, Dim: true));
+        host.Open(new WindowSpec($"放進{box.Name}", rows) { Back = () => OpenContainer(box) });
+    }
+
+    private void Again(Action next)
+    {
+        host.Refresh();
+        if (Game.PlayerDead) host.Close(); else next();
+    }
+
+    public void Talk(GameObject who) => Talk(who, who.GetPart<Talker>()!.NextLine());
+
+    private void Talk(GameObject who, string says)
+    {
+        var rows = new List<ListRow>();
+        void Say(string line, Action then) => rows.Add(new ListRow(null, line, "", then));
+        if (who.GetPart<Talker>()!.QuestGiver)
+        {
+            if (Game.CurrentQuest is not { } q)
+            {
+                var offer = Game.OfferQuest();
+                Say("有什麼要幫忙的嗎？", () => Offer(who, offer));
+            }
+            else if (q.Ready) Say($"「{q.Title}」辦好了。", () =>
+            {
+                Game.TurnInQuest(q);
+                host.Refresh();
+                Talk(who, $"太好了。這個你拿去，{Game.Bag.Objects[^1].Name}。");
+            });
+            else Say($"「{q.Title}」是怎麼回事？", () => Talk(who, q.Text));
+        }
+        Say("這附近還有別的村子嗎？", () => Talk(who, Game.AskAround()));
+        Say("最近怎麼樣？", () => Talk(who));
+        Say("再見。", host.Close);
+        host.Open(new WindowSpec(who.Name, rows) { Text = says });
+    }
+
+    private void Offer(GameObject who, Quest q) => host.Open(new WindowSpec(who.Name, new List<ListRow>
+    {
+        new(null, "我去。", "", () => { Game.AcceptQuest(q); host.Refresh(); Talk(who, "麻煩你了，小心一點。"); }),
+        new(null, "現在不行。", "", () => Talk(who, "沒關係，想到再來找我。")),
+    }) { Text = q.Text, Back = () => Talk(who) });
+
+    // 查看一格：看得到的列出全部，去過但現在看不到的只列記得的地形與東西
+    public WindowSpec Look(int x, int y)
+    {
+        var rows = new List<ListRow>();
+        bool visible = Game.Visible[x, y], seen = Game.Seen[x, y];
+        var things = !seen ? new List<GameObject>() : Game.Zone.ObjectsAt(x, y)
+            .Where(o => visible || o.GetPart<Render>()?.RenderLayer < 10)
+            .OrderByDescending(o => o.GetPart<Render>()?.RenderLayer ?? 0).ToList();
+        foreach (var o in things)
+        {
+            rows.Add(new ListRow(o.GetPart<Render>(), o.Name, Summary(o), null));
+            if (o.IsCreature) rows.Add(new ListRow(null, "     " + Fighting(o), "", null, Dim: true));
+            if (o.Description.Length > 0)
+                rows.AddRange(UiText.Wrap("     " + o.Description, ListWindow.Cols - 4, 5).Select(l => new ListRow(null, l, "", null, Dim: true)));
+        }
+        if (rows.Count == 0) rows.Add(new ListRow(null, "還沒看過這裡", "", null, Dim: true));
+        return new WindowSpec(visible || !seen ? "查看" : "查看（記得的樣子）", rows) { Away = (x, y) };
+    }
+
+    private static string Summary(GameObject o)
+    {
+        if (!o.IsCreature) return o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "";
+        var (hp, max) = Cp437.Hp(o);
+        var mood = o.HasTag("Player") ? "" : o.GetPart<Brain>() switch { { Hostile: true } => "敵對　", { Friendly: true } => "友好　", _ => "中立　" };
+        return $"{mood}生命 {hp}/{max}";
+    }
+
+    private static string Fighting(GameObject o)
+    {
+        var weapon = o.GetPart<Body>()?.In("RightHand") ?? o.GetPart<Body>()?.In("LeftHand") ?? o;
+        var w = weapon.GetPart<MeleeWeapon>();
+        return $"護甲值 {o.ArmorValue}　閃避值 {o.DodgeValue}" + (w == null ? "" : $"　傷害 {w.MinDamage}～{w.MaxDamage}");
+    }
+
+    // 重要地點：這一區看過的樓梯、村長、箱子，和看得到的地上物品；選了就走過去
+    public void PointsOfInterest()
+    {
+        var me = Game.Player;
+        int Far(GameObject o) => Math.Max(Math.Abs(o.X - me.X), Math.Abs(o.Y - me.Y));
+        var rows = Game.Zone.AllObjects()
+            .Where(o => Game.Seen[o.X, o.Y] && Far(o) > 0 && !o.IsDead &&
+                        (o.HasTag("Stairs") || o.HasTag("Place") || o.GetPart<Physics>()?.Takeable == true))
+            .OrderBy(o => o.HasTag("Stairs") ? 0 : o.HasTag("Place") ? 1 : 2).ThenBy(Far)
+            .Select(o => new ListRow(o.GetPart<Render>(), o.Name, $"{GameState.Compass(o.X - me.X, o.Y - me.Y)}　{Far(o)} 格", () =>
+            {
+                host.Close();
+                walkTo(o.X, o.Y);
+            })).ToList();
+        if (rows.Count == 0) rows.Add(new ListRow(null, "這一區還沒看到什麼", "", null, Dim: true));
+        host.Open(new WindowSpec("走去哪裡？", rows));
+    }
+}

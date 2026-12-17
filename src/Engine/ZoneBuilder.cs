@@ -3,11 +3,10 @@ namespace FantasyExploration.Engine;
 // 生成一區（照 Qud 的 ZoneBuilder）：地表是草原與樹林，地下是岩石裡的洞穴。物件都照藍圖生
 public static class ZoneBuilder
 {
-    public const string PlaceName = "草原";
-
     public static Zone Surface(ZoneManager zm, int wx, int wy, Random rng)
     {
-        var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Name = PlaceName, SightRadius = 80 };
+        var village = zm.IsVillage(wx, wy);
+        var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Name = zm.PlaceName(wx, wy), SightRadius = 80 };
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)
             {
@@ -24,7 +23,7 @@ public static class ZoneBuilder
             for (var x = cx - r; x <= cx + r; x++)
                 for (var y = cy - r; y <= cy + r; y++)
                 {
-                    if (!Zone.Inside(x, y) || IsSolid(zone, x, y)) continue;
+                    if (!Zone.Inside(x, y) || IsSolid(zone, x, y) || (village && VillageBuilder.Covers(x, y))) continue;
                     var d = Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy) * 2.0);
                     if (d > r || rng.NextDouble() > 0.65 * (1 - d / (r + 1))) continue;
                     zone.Add(GameObjectFactory.Create(tree, rng), x, y);
@@ -33,7 +32,7 @@ public static class ZoneBuilder
         for (var i = 0; i < 40; i++)
         {
             int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
-            if (!IsSolid(zone, x, y)) zone.Add(GameObjectFactory.Create(rng.Next(2) == 0 ? "PineTree" : "OakTree", rng), x, y);
+            if (!IsSolid(zone, x, y) && !(village && VillageBuilder.Covers(x, y))) zone.Add(GameObjectFactory.Create(rng.Next(2) == 0 ? "PineTree" : "OakTree", rng), x, y);
         }
 
         // 往下的樓梯：位置由區的編號決定，那格的樹清掉
@@ -41,7 +40,12 @@ public static class ZoneBuilder
         foreach (var o in zone.ObjectsAt(sx, sy).Where(o => o.HasTag("Tree")).ToList()) zone.Remove(o);
         zone.Add(GameObjectFactory.Create("StairsDown", rng), sx, sy);
 
-        Populate(zone, rng, ("Wolf", 3), ("Goblin", 2));
+        if (village)
+        {
+            VillageBuilder.Build(zone, sx, sy, rng);
+            return zone;
+        }
+        Populate(zone, rng, ("Wolf", 3), ("Goblin", 2), ("Goat", 3));
         ScatterItems(zone, rng);
         return zone;
     }
@@ -49,7 +53,7 @@ public static class ZoneBuilder
     // 地下一層：整片岩石，從往上的樓梯那格開始，幾條隨機走的路挖出相連的洞穴
     public static Zone Cave(ZoneManager zm, int wx, int wy, int z, Random rng)
     {
-        var zone = new Zone { WX = wx, WY = wy, Z = z, Name = PlaceName, SightRadius = 10 };
+        var zone = new Zone { WX = wx, WY = wy, Z = z, Name = zm.PlaceName(wx, wy), SightRadius = 10 };
         var (ux, uy) = zm.StairsDownPosition(wx, wy, z - 1);
         var open = new bool[Zone.Width, Zone.Height];
         open[ux, uy] = true;
@@ -71,6 +75,7 @@ public static class ZoneBuilder
                 zone.Add(GameObjectFactory.Create(!open[x, y] ? "Rock" : rng.Next(100) < 50 ? "CaveFloor" : "CaveFloorMarks", rng), x, y);
         zone.Add(GameObjectFactory.Create("StairsUp", rng), ux, uy);
         Populate(zone, rng, ("Goblin", 4));
+        AddChest(zone, ux, uy, rng);
         ScatterItems(zone, rng);
         return zone;
     }
@@ -107,6 +112,19 @@ public static class ZoneBuilder
             zone.Add(GameObjectFactory.Create(choices[rng.Next(choices.Count)], rng), x, y);
             count--;
         }
+    }
+
+    // 洞穴裡放一個箱子：離樓梯至少 8 格，而且三面以上是岩石的角落，才不會擋住路
+    private static void AddChest(Zone zone, int ux, int uy, Random rng)
+    {
+        var corners = (from x in Enumerable.Range(1, Zone.Width - 2)
+            from y in Enumerable.Range(1, Zone.Height - 2)
+            where !IsSolid(zone, x, y) && zone.ObjectsAt(x, y).Count == 1 && Math.Max(Math.Abs(x - ux), Math.Abs(y - uy)) >= 8
+                  && new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Count(d => IsSolid(zone, x + d.Item1, y + d.Item2)) >= 3
+            select (x, y)).ToList();
+        if (corners.Count == 0) return;
+        var (cx, cy) = corners[rng.Next(corners.Count)];
+        zone.Add(GameObjectFactory.Create("Chest", rng), cx, cy);
     }
 
     private static bool IsSolid(Zone zone, int x, int y) => zone.ObjectsAt(x, y).Any(o => o.GetPart<Physics>()?.Solid == true);

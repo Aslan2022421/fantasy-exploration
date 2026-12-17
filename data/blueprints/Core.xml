@@ -60,17 +60,20 @@
   <object Name="Corpse" Inherits="Item">
     <part Name="Render" DisplayName="屍體" RenderString="%" Color="Red" RenderLayer="4" />
     <tag Name="Corpse" />
+    <description>已經不動了。</description>
   </object>
 
   <object Name="StairsDown" Inherits="Item">
     <part Name="Render" DisplayName="向下的樓梯" RenderString="&gt;" Color="White" RenderLayer="4" />
     <part Name="StairsDown" />
     <tag Name="Stairs" />
+    <description>石階往下，底下很暗。</description>
   </object>
 
   <object Name="StairsUp" Inherits="Item">
     <part Name="Render" DisplayName="向上的樓梯" RenderString="&lt;" Color="White" RenderLayer="4" />
     <part Name="StairsUp" />
     <tag Name="Stairs" />
+    <description>石階往上，看得到一點光。</description>
   </object>
 </objects>

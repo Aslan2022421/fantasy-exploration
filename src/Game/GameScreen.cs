@@ -5,20 +5,26 @@ using SadRogue.Primitives;
 
 namespace FantasyExploration.Game;
 
-// 整個畫面（版面照 Caves of Qud）：上方狀態與生命長條、左邊地圖、最下面一行、右欄；
-// 按 M 開「你要怎麼移動？」，G 撿東西、I 物品欄、E 裝備，站在樓梯上按 > 下樓、< 上樓
+// 整個畫面（版面照 Caves of Qud）：上方狀態與生命長條、左邊地圖、最下面一行、右欄；視窗疊在地圖上，一次只開一個。
+// 按鍵照 Qud：方向鍵走、Ctrl＋方向強制攻擊、空白鍵使用、G 撿、L 查看、X E I J Q 角色面板、Backspace 重要地點、
+// > 下樓、< 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；M 步態照 DF。左鍵點地圖走過去，右鍵查看
 internal sealed class GameScreen : ScreenObject
 {
+    private static readonly TimeSpan WalkEvery = TimeSpan.FromMilliseconds(45);
+
     private readonly MapView map;
     private readonly TopBar top;
     private readonly BottomBar bottom;
     private readonly SidePanel side;
     private readonly GaitWindow gaitWindow;
-    private readonly ItemMenus items;
+    private readonly CharacterSheet sheet;
+    private readonly PlaceMenus places;
     private readonly IFont mapFont, uiFont;
     private readonly Layout layout;
     private ListWindow? list;
-    private Action? listBack;
+    private WorldMapWindow? worldMap;
+    private (int x, int y)? walkTarget;
+    private TimeSpan walkClock;
     private GameState game;
 
     // 關遊戲時存這一局
@@ -30,9 +36,11 @@ internal sealed class GameScreen : ScreenObject
         this.mapFont = mapFont;
         this.uiFont = uiFont;
         layout = l;
-        items = new ItemMenus(() => game, OpenList, CloseList, Redraw);
+        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw);
+        sheet = new CharacterSheet(host);
+        places = new PlaceMenus(host, StartWalk);
         top = Add(new TopBar(uiFont, l), 0, 0);
-        map = Add(new MapView(mapFont, l.MapCell, DrawBottom), l.MapX, l.MapY);
+        map = Add(new MapView(mapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
         bottom = Add(new BottomBar(uiFont, l), 0, l.BottomY);
         side = Add(new SidePanel(uiFont, mapFont, l), l.PanelX, 0);
         gaitWindow = Add(new GaitWindow(uiFont, l.TextCell, SelectGait, CloseGait),
@@ -61,25 +69,48 @@ internal sealed class GameScreen : ScreenObject
 
     private void DrawBottom() => bottom.Draw(game, map.HoverText(game));
 
-    // 換上一層清單視窗；back 是按關閉或 Esc 要回到的上一層（null 就整個關掉）
-    private void OpenList(string title, List<ListRow> rows, Action? back)
+    // ---- 視窗 ----
+
+    private bool AnyWindow => list != null || worldMap != null || gaitWindow.IsVisible;
+
+    // 換上一個視窗，放在地圖中間；要讓開某一格時放到另外半邊
+    private void OpenList(WindowSpec spec)
     {
-        CloseList();
-        listBack = back;
-        list = new ListWindow(uiFont, mapFont, layout.TextCell, title, rows, ListBack);
-        Add(list, (layout.MapW - ListWindow.Cols * layout.TextCell.X) / 2,
-            layout.MapY + Math.Max(0, (layout.MapH - list.Height * layout.Row) / 2));
+        RemoveWindows();
+        list = new ListWindow(uiFont, mapFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
+        var y = spec.Away is { } a
+            ? a.y >= Zone.Height / 2 ? 0 : layout.MapH - list.Height * layout.Row
+            : (layout.MapH - list.Height * layout.Row) / 2;
+        Add(list, (layout.MapW - ListWindow.Cols * layout.TextCell.X) / 2, layout.MapY + Math.Max(0, y));
     }
 
-    private void CloseList()
+    private void RemoveWindows()
     {
         if (list != null) Children.Remove(list);
+        if (worldMap != null) Children.Remove(worldMap);
         list = null;
+        worldMap = null;
     }
 
-    private void ListBack()
+    private void CloseWindows()
     {
-        if (listBack is { } back) back(); else CloseList();
+        RemoveWindows();
+        if (map.LookCell == null) return;
+        map.LookCell = null;
+        map.Draw(game);
+    }
+
+    private void OpenWorldMap()
+    {
+        if (game.Zone.Z != Zone.SurfaceZ) return;
+        RemoveWindows();
+        worldMap = new WorldMapWindow(uiFont, mapFont, layout, game, (x, y) =>
+        {
+            CloseWindows();
+            game.TravelTo(x, y);
+            Redraw();
+        }, CloseWindows);
+        Add(worldMap, (layout.MapW - WorldMapWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - WorldMapWindow.Rows * layout.Row) / 2);
     }
 
     private void OpenGait()
@@ -96,42 +127,137 @@ internal sealed class GameScreen : ScreenObject
         Redraw();
     }
 
-    public override bool ProcessKeyboard(Keyboard keyboard)
+    // ---- 查看與滑鼠 ----
+
+    private void LookAt(int x, int y)
     {
+        map.LookCell = (Math.Clamp(x, 0, Zone.Width - 1), Math.Clamp(y, 0, Zone.Height - 1));
+        map.Draw(game);
+        OpenList(places.Look(map.LookCell.Value.x, map.LookCell.Value.y));
+    }
+
+    private void RightClickMap(int x, int y)
+    {
+        if (AnyWindow && map.LookCell == null) return;
+        walkTarget = null;
+        LookAt(x, y);
+    }
+
+    // 點旁邊的敵人是攻擊，點別的地方是走過去；視窗開著時點地圖只關掉查看
+    private void ClickMap(int x, int y)
+    {
+        if (map.LookCell != null) { CloseWindows(); return; }
+        if (AnyWindow || game.PlayerDead) return;
+        int dx = x - game.Player.X, dy = y - game.Player.Y;
+        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == 1 && game.Zone.CreatureAt(x, y)?.GetPart<Brain>()?.Hostile == true)
+        {
+            game.PlayerStep(dx, dy);
+            AfterAction();
+        }
+        else StartWalk(x, y);
+    }
+
+    // ---- 自動走路：一步一步走，敵人靠近、受傷、按任何鍵就停 ----
+
+    private void StartWalk(int x, int y)
+    {
+        if (game.ThreatNear)
+        {
+            game.Log.Add("附近有敵人，不能自動走過去。");
+            Redraw();
+            return;
+        }
+        if ((x, y) != (game.Player.X, game.Player.Y) && Pathfinder.FirstStep(game.Zone, game.Player, x, y) == null
+            && Math.Max(Math.Abs(x - game.Player.X), Math.Abs(y - game.Player.Y)) > 1)
+        {
+            game.Log.Add("沒有路可以走過去。");
+            Redraw();
+            return;
+        }
+        walkTarget = (x, y);
+        walkClock = WalkEvery;
+    }
+
+    public override void Update(TimeSpan delta)
+    {
+        base.Update(delta);
+        var alt = GameHost.Instance.Keyboard.IsKeyDown(Keys.LeftAlt) || GameHost.Instance.Keyboard.IsKeyDown(Keys.RightAlt);
+        if (alt != map.Overlay)
+        {
+            map.Overlay = alt;
+            map.Draw(game);
+        }
+        if (walkTarget is not { } t || (walkClock += delta) < WalkEvery) return;
+        walkClock = TimeSpan.Zero;
+        int hp = Cp437.Hp(game.Player).Current;
+        var zone = game.Zone;
+        if (!game.WalkToward(t.x, t.y) || game.ThreatNear || game.Zone != zone || Cp437.Hp(game.Player).Current < hp) walkTarget = null;
+        AfterAction();
+    }
+
+    // 冒險者做完一件事：重畫；撞上會說話的人就開對話
+    private void AfterAction()
+    {
+        Redraw();
+        if (game.Greeting is not { } who) return;
+        game.Greeting = null;
+        walkTarget = null;
+        places.Talk(who);
+    }
+
+    // ---- 鍵盤 ----
+
+    public override bool ProcessKeyboard(Keyboard k)
+    {
+        if (k.KeysPressed.Count > 0) walkTarget = null;
         if (gaitWindow.IsVisible)
         {
             foreach (var g in Gait.All)
-                if (keyboard.IsKeyPressed(Keys.A + (g.Key - 'a'))) SelectGait(g);
-            if (keyboard.IsKeyPressed(Keys.Enter) || keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.M))
-                CloseGait();
+                if (k.IsKeyPressed(Keys.A + (g.Key - 'a'))) SelectGait(g);
+            if (k.IsKeyPressed(Keys.Enter) || k.IsKeyPressed(Keys.Escape) || k.IsKeyPressed(Keys.M)) CloseGait();
             return true;
         }
-        if (list is { } open)
+        if (worldMap is { } world) { world.Press(k, Direction(k)); return true; }
+        if (map.LookCell is { } c)
         {
-            if (keyboard.IsKeyPressed(Keys.Escape)) { ListBack(); return true; }
-            for (var c = 'a'; c <= 'z'; c++)
-                if (keyboard.IsKeyPressed(Keys.A + (c - 'a'))) { open.Press(c); break; }
+            if (k.IsKeyPressed(Keys.Escape) || k.IsKeyPressed(Keys.L) || k.IsKeyPressed(Keys.Enter)) CloseWindows();
+            else if (Direction(k) is { } m) LookAt(c.x + m.dx, c.y + m.dy);
+            else list?.Press(k);
             return true;
         }
-        if (keyboard.IsKeyPressed(Keys.M)) { OpenGait(); return true; }
-        if (!game.PlayerDead)
+        if (list is { } open) { open.Press(k); return true; }
+        if (game.PlayerDead)
         {
-            if (keyboard.IsKeyPressed(Keys.G)) { items.PickUp(); return true; }
-            if (keyboard.IsKeyPressed(Keys.I)) { items.OpenInventory(); return true; }
-            if (keyboard.IsKeyPressed(Keys.E)) { items.OpenEquipment(); return true; }
-        }
-        if (game.PlayerDead && keyboard.IsKeyPressed(Keys.R))
-        {
+            if (!k.IsKeyPressed(Keys.R)) return true;
             game = new GameState(Environment.TickCount);
             Redraw();
             return true;
         }
+        return PressInGame(k);
+    }
+
+    private bool PressInGame(Keyboard k)
+    {
+        if (Direction(k) is { } d)
+        {
+            if (k.IsKeyDown(Keys.LeftControl) || k.IsKeyDown(Keys.RightControl)) game.ForceAttack(d.dx, d.dy);
+            else game.PlayerStep(d.dx, d.dy);
+            AfterAction();
+        }
+        else if (k.IsKeyPressed(Keys.M)) OpenGait();
+        else if (k.IsKeyPressed(Keys.G)) sheet.Items.PickUp();
+        else if (k.IsKeyPressed(Keys.Space)) places.Use();
+        else if (k.IsKeyPressed(Keys.L)) LookAt(game.Player.X, game.Player.Y);
+        else if (k.IsKeyPressed(Keys.X)) sheet.Open(CharacterSheet.StatusPage);
+        else if (k.IsKeyPressed(Keys.E)) sheet.Open(CharacterSheet.EquipmentPage);
+        else if (k.IsKeyPressed(Keys.I)) sheet.Open(CharacterSheet.InventoryPage);
+        else if (k.IsKeyPressed(Keys.J)) sheet.Open(CharacterSheet.JournalPage);
+        else if (k.IsKeyPressed(Keys.Q)) sheet.Open(CharacterSheet.QuestPage);
+        else if (k.IsKeyPressed(Keys.Back)) places.PointsOfInterest();
         // > 是 Shift＋句號、< 是 Shift＋逗號；沒按 Shift 也算
-        if (keyboard.IsKeyPressed(Keys.OemPeriod)) { if (game.Climb(down: true)) Redraw(); return true; }
-        if (keyboard.IsKeyPressed(Keys.OemComma)) { if (game.Climb(down: false)) Redraw(); return true; }
-        if (Direction(keyboard) is not { } d) return false;
-        game.PlayerStep(d.dx, d.dy);
-        Redraw();
+        else if (k.IsKeyPressed(Keys.OemPeriod)) { if (game.Climb(down: true)) Redraw(); }
+        else if (k.IsKeyPressed(Keys.OemComma)) { if (game.Climb(down: false)) Redraw(); else OpenWorldMap(); }
+        else return false;
         return true;
     }
 

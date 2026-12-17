@@ -1,9 +1,10 @@
 namespace FantasyExploration.Engine;
 
-// 大腦（照 Qud 的 Brain）：敵不敵對、看多遠；敵對的看得到冒險者就追過去打，看不到就隨意走動
+// 大腦（照 Qud 的 Brain）：敵不敵對、友不友好（都不是就是中立）、看多遠；敵對的看得到冒險者就追過去打，看不到就隨意走動
 public sealed class Brain : Part
 {
     public bool Hostile { get; set; }
+    public bool Friendly { get; set; }
     public int SightRadius { get; set; } = 8;
     public bool Wanders { get; set; } = true;
 }

@@ -32,9 +32,11 @@ internal sealed class BottomBar : Console
         else UiText.Print(this, x, 0, "[無]", Palette.Of(DfColor.DarkGray));
         UiText.VLine(this, third * 2, 0, Sep);
 
-        var right = hover;
-        if (right == "" && game.StairsHere is { } s) right = s.HasPart<StairsDown>() ? "[>] 下樓" : "[<] 上樓";
-        if (hover == "" && game.TakeableHere.Count > 0) right = right == "" ? "[G] 撿起" : $"{right}  [G] 撿起";
+        var here = new List<string>();
+        if (game.StairsHere is { } s) here.Add(s.HasPart<StairsDown>() ? "[>]下樓" : "[<]上樓");
+        if (game.TakeableHere.Count > 0) here.Add("[G]撿起");
+        if (game.UsableNearby is { Count: > 0 } near) here.Add(near.Count == 1 ? $"[空白鍵]{PlaceMenus.Verb(near[0])}：{near[0].Name}" : "[空白鍵]使用");
+        var right = hover != "" ? hover : string.Join(" ", here);
         UiText.Print(this, third * 2 + 2, 0, right, Palette.Of(DfColor.Yellow), Width - third * 2 - 3);
     }
 }

@@ -34,7 +34,7 @@ public sealed partial class GameState
     // 腳下的樓梯物件（沒有就是 null）
     public GameObject? StairsHere => Zone.ObjectsAt(Player.X, Player.Y).FirstOrDefault(o => o.HasTag("Stairs"));
 
-    // 開新的一局：冒險者站在世界中央那區、往下樓梯的旁邊
+    // 開新的一局：冒險者站在世界中央那個村莊的街上
     public GameState(int seed)
     {
         rng = new Random(seed);
@@ -43,15 +43,15 @@ public sealed partial class GameState
         Zone = World.GetZone(wx, wy, Zone.SurfaceZ);
         Player = GameObjectFactory.Create("Adventurer", rng);
         Player.GetStat(Stats.Energy)!.BaseValue = ActionManager.ActionCost;
-        var (sx, sy) = World.StairsDownPosition(wx, wy, Zone.SurfaceZ);
-        var spot = Around(sx, sy).First(p => Zone.CanEnter(Player, p.x, p.y));
+        var spot = Around(Zone.Width / 2, Zone.Height / 2).First(p => Zone.CanEnter(Player, p.x, p.y));
         Zone.Add(Player, spot.x, spot.y);
         Log.Add(Zone.Location);
         UpdateFov();
     }
 
     // 讀檔用：世界、時間、冒險者都已經從存檔放回去
-    internal GameState(ZoneManager world, Zone zone, GameObject player, long segments, Gait gait, IEnumerable<string> log)
+    internal GameState(ZoneManager world, Zone zone, GameObject player, long segments, Gait gait, IEnumerable<string> log,
+        IEnumerable<Quest> quests, IEnumerable<string> knownVillages)
     {
         rng = new Random(world.WorldSeed ^ (int)segments);
         World = world;
@@ -60,6 +60,8 @@ public sealed partial class GameState
         Actions.Segments = segments;
         Gait = gait;
         Log.AddRange(log);
+        Quests.AddRange(quests);
+        KnownVillages.UnionWith(knownVillages);
         UpdateFov();
     }
 
@@ -70,7 +72,7 @@ public sealed partial class GameState
         straightSteps = 0;
     }
 
-    // 冒險者往 (dx, dy)：那格有生物就攻擊；走出地圖邊緣就到隔壁區；撞牆不花時間
+    // 冒險者往 (dx, dy)：那格有敵人就攻擊，有會說話的人就打招呼，有關著的門就打開；走出地圖邊緣就到隔壁區；撞牆不花時間
     public void PlayerStep(int dx, int dy)
     {
         if (PlayerDead) return;
@@ -78,11 +80,18 @@ public sealed partial class GameState
         if (!Zone.Inside(tx, ty)) { if (!TooHeavyToMove()) CrossEdge(dx, dy, tx, ty); return; }
         if (Zone.CreatureAt(tx, ty) is { } target)
         {
+            if (target.GetPart<Brain>() is { Hostile: false })
+            {
+                if (CanTalk(target)) Greeting = target;
+                else Log.Add($"{target.Name}擋住了去路。");
+                return;
+            }
             Attack(Player, target);
             straightSteps = 0;
             Spend(ActionManager.ActionCost);
             return;
         }
+        if (Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } door) { UseDoor(door); return; }
         if (TooHeavyToMove() || !Zone.TryMove(Player, tx, ty)) return;
         straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (dx, dy);
@@ -148,6 +157,12 @@ public sealed partial class GameState
         if (brain.Hostile && dist <= brain.SightRadius && Visible[c.X, c.Y])
         {
             if (dist == 1) { Attack(c, Player); return ActionManager.ActionCost; }
+            if (Pathfinder.Chase(Zone, c, Player) is { } step)
+            {
+                Zone.TryMove(c, c.X + step.dx, c.Y + step.dy);
+                return moveCost;
+            }
+            // 路全被擋住（例如窄路上前面有同伴）：盡量靠近
             var best = Neighbors(c.X, c.Y).Where(p => Zone.CanEnter(c, p.x, p.y))
                 .OrderBy(p => Math.Max(Math.Abs(p.x - Player.X), Math.Abs(p.y - Player.Y)))
                 .Cast<(int x, int y)?>().FirstOrDefault();

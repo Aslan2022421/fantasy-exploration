@@ -7,7 +7,7 @@
 - 檔案：`assets/glyphs/cp437/cp437.txt`
 - 來源：PxPlus IBM BIOS，出自 The Ultimate Oldschool PC Font Pack，(c) 2016-2020 VileR，<https://int10h.org/oldschool-pc-fonts/>
 - 授權：CC BY-SA 4.0，<https://creativecommons.org/licenses/by-sa/4.0/>；全文見 `assets/glyphs/cp437/LICENSE-oldschool-pc-font-pack.txt`
-- 修改：把字型的 CP437 字轉成 8×8 點陣的字元檔（`tools/cp437/make.mjs`）。這個字元檔同樣以 CC BY-SA 4.0 釋出。
+- 修改：把字型的 CP437 字轉成 8×8 點陣的字元檔（`tools/cp437/make.mjs`）。這個字元檔，以及再轉出的 `assets/fonts/sadconsole/cp437_8x8.*`，同樣以 CC BY-SA 4.0 釋出。
 - 原字型 `tools/cp437/PxPlus_IBM_BIOS.ttf` 只用來產生字元檔，不隨遊戲散布。
 
 ## 介面字型
@@ -15,7 +15,7 @@
 - 檔案：`assets/fonts/fusion-pixel-12px-proportional-zh_tw.ttf`
 - 來源：Fusion Pixel Font 2026.11.10 版，(c) 2022 TakWolf，<https://github.com/TakWolf/fusion-pixel-font>
 - 授權：SIL Open Font License 1.1；全文見 `assets/fonts/OFL-fusion-pixel.txt`
-- 未修改。字型內含其他字型的字形，各自的授權見 `assets/fonts/licenses/`：Ark Pixel Font（TakWolf，OFL 1.1）、俐方體11號 Cubic 11（含 M+ FONTS 等來源，OFL 1.1）、Galmuri（Lee Minseo，OFL 1.1）。
+- 修改：遊戲實際用的是轉出來的點陣圖與字表 `assets/fonts/sadconsole/ui_zh_6x12.*`、`ui_zh_wide.txt`（`tools/fonts/make_fonts.py` 產生），同樣以 OFL 1.1 釋出；原字型檔沒有修改。字型內含其他字型的字形，各自的授權見 `assets/fonts/licenses/`：Ark Pixel Font（TakWolf，OFL 1.1）、俐方體11號 Cubic 11（含 M+ FONTS 等來源，OFL 1.1）、Galmuri（Lee Minseo，OFL 1.1）。
 
 ## 礦物數值
 
@@ -53,6 +53,9 @@
 
 - SadConsole、SadConsole.Host.MonoGame 10.10.1：MIT
 - TheSadRogue.Primitives 1.6.0：MIT
+- GoRogue 3.0.0-beta11：MIT，Christopher Ridley（Chris3606），<https://github.com/Chris3606/GoRogue>
+- ShaiRandom 0.0.2（GoRogue 帶進來的）：MIT，Tommy Ettinger
+- OptimizedPriorityQueue 4.2.0（GoRogue 帶進來的）：MIT，Copyright (c) 2013 Daniel "BlueRaja" Pflughoeft，<https://github.com/BlueRaja/High-Speed-Priority-Queue-for-C-Sharp>
 - MonoGame.Framework.DesktopGL 3.8.6.1：MS-PL
 - MonoGame.Library.SDL 2.32.10.2（SDL2）：zlib 式授權（套件附的 LICENSE.txt）
 - MonoGame.Library.OpenAL 1.24.3.4：套件附的 LICENSE 只寫了 BSD-3-Clause 的部分；OpenAL Soft 本身的授權上架前要再查

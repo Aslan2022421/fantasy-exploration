@@ -38,6 +38,8 @@ public sealed partial class GameState
         target.FireEvent(e);
         Log.Add($"{blow}，穿透 {hit.Penetrations} 次，造成 {e.Damage} 點傷害。{check}");
         e.Return();
-        if (target != Player && target.IsDead) Log.Add($"{target.Name}死了。");
+        if (target == Player || !target.IsDead) return;
+        Log.Add($"{target.Name}死了。");
+        if (attacker == Player) CountKill(target);
     }
 }

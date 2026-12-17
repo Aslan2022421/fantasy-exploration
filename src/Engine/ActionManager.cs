@@ -36,6 +36,13 @@ public sealed class ActionManager
         if (!player.IsDead) BeginAction(player);
     }
 
+    // 冒險者自己趕路，不在任何一區裡跑：過 count 個動作的時間，每個動作照樣送 BeginTakeActionEvent（回復生命）
+    public void PassAlone(GameObject player, int count, int cost)
+    {
+        Segments += (long)count * cost / Math.Max(1, player.Stat(Stats.Speed, 100));
+        for (var i = 0; i < count; i++) BeginAction(player);
+    }
+
     private static void BeginAction(GameObject actor)
     {
         var e = BeginTakeActionEvent.FromPool();

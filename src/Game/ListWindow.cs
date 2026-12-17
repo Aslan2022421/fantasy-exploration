@@ -6,63 +6,145 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 清單的一列：圖示（沒有就是 null）、左邊的字、右邊的灰字、選了做什麼（null 是不能選的說明列）
-internal sealed record ListRow(Render? Icon, string Text, string Detail, Action? Choose);
+// 清單的一列：圖示（沒有就是 null）、左邊的字、右邊的灰字、選了做什麼（null 是只看的資訊列）；Dim 畫成灰的
+internal sealed record ListRow(Render? Icon, string Text, string Detail, Action? Choose, bool Dim = false);
 
-// 黃框的清單視窗（撿東西、物品欄、裝備、對一樣東西做什麼都用它）：按字母或點選一列，按關閉或 Esc 回上一層
+// 一個視窗要畫什麼。Tabs 有值時最上面是分頁而不是標題；Text 是清單上方的一段話；
+// Back 是按關閉或 Esc 要做的事（null 就關掉）；Away 是要讓開的地圖格子（視窗放到另外半邊）
+internal sealed record WindowSpec(string Title, List<ListRow> Rows)
+{
+    public string Text { get; init; } = "";
+    public string[]? Tabs { get; init; }
+    public int Tab { get; init; }
+    public Action<int>? OnTab { get; init; }
+    public Action? Back { get; init; }
+    public bool StartAtEnd { get; init; }
+    public int MinRows { get; init; } = 1;
+    public (int x, int y)? Away { get; init; }
+}
+
+// 黃框的視窗（角色面板、撿東西、對話、查看都用它）：按字母或點選一列；列太多時用 PageUp、PageDown 或滾輪捲動
 internal sealed class ListWindow : Console
 {
     public const int Cols = 72;
-    private const int RowTop = 4;
-    private const int CloseX = Cols - 11, CloseW = 9;
+    private const int MaxRows = 17;
+    private const int CloseX = Cols - 9, CloseW = 8;
 
-    private readonly IReadOnlyList<ListRow> rows;
-    private readonly Action onClose;
+    private readonly WindowSpec spec;
+    private readonly Action close;
+    private readonly Console icons;
+    private readonly List<string> text;
+    private readonly int rowTop, capacity;
+    private int scroll;
 
-    public ListWindow(IFont uiFont, IFont mapFont, Point cell, string title, IReadOnlyList<ListRow> rows, Action onClose)
-        : base(Cols, RowTop + Math.Max(1, rows.Count) + 2)
+    public ListWindow(IFont uiFont, IFont mapFont, Point cell, WindowSpec spec, Action close)
+        : base(Cols, HeightFor(spec))
     {
-        this.rows = rows;
-        this.onClose = onClose;
+        this.spec = spec;
+        this.close = close;
         Font = uiFont;
         FontSize = cell;
         Surface.DefaultBackground = Color.Black;
-        this.Clear();
-        UiText.Box(this, 0, 0, Cols, Height, Palette.Of(DfColor.Yellow));
-        UiText.Print(this, 2, 2, title, Color.White, CloseX - 3);
-        UiText.Box(this, CloseX, 1, CloseW, 3, Palette.Of(DfColor.LightGreen));
-        UiText.Print(this, CloseX + 2, 2, "關閉", Color.White);
-
+        text = TextLines(spec);
+        rowTop = 4 + (text.Count > 0 ? text.Count + 1 : 0);
+        capacity = Height - rowTop - 1;
         // 圖示用地圖字型，一個圖示佔兩個半格寬
-        var icons = new Console(1, Math.Max(1, rows.Count)) { Font = mapFont, FontSize = new Point(cell.X * 2, cell.Y) };
+        icons = new Console(1, capacity) { Font = mapFont, FontSize = new Point(cell.X * 2, cell.Y) };
         icons.UsePixelPositioning = true;
-        icons.Position = new Point(4 * cell.X, RowTop * cell.Y);
+        icons.Position = new Point(4 * cell.X, rowTop * cell.Y);
+        icons.UseMouse = false;
         Children.Add(icons);
-
-        for (var i = 0; i < rows.Count; i++)
-        {
-            var r = rows[i];
-            var y = RowTop + i;
-            if (r.Choose != null) UiText.Print(this, 2, y, ((char)('a' + i)).ToString(), Palette.Of(DfColor.LightGreen));
-            if (r.Icon != null) icons.SetGlyph(0, i, Cp437.Of(r.Icon), Palette.Of(r.Icon.Color));
-            var detailX = Cols - 2 - UiText.Width(r.Detail);
-            UiText.Print(this, 7, y, r.Text, r.Choose != null ? Color.White : Palette.Of(DfColor.DarkGray), detailX - 8);
-            UiText.Print(this, detailX, y, r.Detail, Palette.Of(DfColor.LightGray));
-        }
+        if (spec.StartAtEnd) scroll = Math.Max(0, spec.Rows.Count - capacity);
+        Draw();
     }
 
-    public void Press(char letter)
+    private static List<string> TextLines(WindowSpec s) =>
+        s.Text.Length == 0 ? new() : s.Text.Split('\n').SelectMany(l => UiText.Wrap(l, Cols - 4)).ToList();
+
+    private static int HeightFor(WindowSpec s)
     {
-        var i = letter - 'a';
-        if (i >= 0 && i < rows.Count) rows[i].Choose?.Invoke();
+        var lines = TextLines(s).Count;
+        return 4 + (lines > 0 ? lines + 1 : 0) + Math.Clamp(s.Rows.Count, s.MinRows, MaxRows) + 1;
+    }
+
+    private void Draw()
+    {
+        this.Clear();
+        icons.Clear();
+        UiText.Box(this, 0, 0, Cols, Height, Palette.Of(DfColor.Yellow));
+        if (spec.Tabs is { } tabs)
+        {
+            var x = 2;
+            for (var i = 0; i < tabs.Length; i++)
+                x += UiText.Print(this, x, 2, tabs[i], i == spec.Tab ? Palette.Of(DfColor.Yellow) : Palette.Of(DfColor.DarkGray)) + 3;
+            UiText.Print(this, x + 1, 2, spec.Title, Color.White, CloseX - x - 2);
+        }
+        else UiText.Print(this, 2, 2, spec.Title, Color.White, CloseX - 3);
+        UiText.Box(this, CloseX, 1, CloseW, 3, Palette.Of(DfColor.LightGreen));
+        UiText.Print(this, CloseX + 2, 2, "關閉", Color.White);
+        for (var i = 0; i < text.Count; i++) UiText.Print(this, 2, 4 + i, text[i], Color.White);
+
+        for (var i = 0; i < capacity && scroll + i < spec.Rows.Count; i++)
+        {
+            var r = spec.Rows[scroll + i];
+            var y = rowTop + i;
+            if (r.Choose != null) UiText.Print(this, 2, y, ((char)('a' + i)).ToString(), Palette.Of(DfColor.LightGreen));
+            if (r.Icon != null) icons.SetGlyph(0, i, Cp437.Of(r.Icon), Palette.Of(r.Icon.Color));
+            var textX = r.Icon != null ? 7 : r.Choose != null ? 4 : 2;
+            var detailX = Cols - 2 - UiText.Width(r.Detail);
+            UiText.Print(this, textX, y, r.Text, r.Dim ? Palette.Of(DfColor.DarkGray) : Color.White, detailX - textX - 1);
+            UiText.Print(this, detailX, y, r.Detail, Palette.Of(DfColor.LightGray));
+        }
+        int above = scroll, below = spec.Rows.Count - scroll - capacity;
+        if (above > 0 || below > 0)
+            UiText.Print(this, 3, Height - 1, $" {(above > 0 ? $"↑{above} " : "")}{(below > 0 ? $"↓{below} " : "")}", Palette.Of(DfColor.Yellow));
+    }
+
+    private void Scroll(int by)
+    {
+        var next = Math.Clamp(scroll + by, 0, Math.Max(0, spec.Rows.Count - capacity));
+        if (next == scroll) return;
+        scroll = next;
+        Draw();
+    }
+
+    public void Press(Keyboard k)
+    {
+        if (k.IsKeyPressed(Keys.Escape)) { close(); return; }
+        if (k.IsKeyPressed(Keys.PageUp)) { Scroll(-capacity); return; }
+        if (k.IsKeyPressed(Keys.PageDown)) { Scroll(capacity); return; }
+        if (spec is { Tabs: { } tabs, OnTab: { } onTab })
+        {
+            if (k.IsKeyPressed(Keys.Left) || k.IsKeyPressed(Keys.Home) || k.IsKeyPressed(Keys.NumPad7)) { onTab((spec.Tab + tabs.Length - 1) % tabs.Length); return; }
+            if (k.IsKeyPressed(Keys.Right) || k.IsKeyPressed(Keys.End) || k.IsKeyPressed(Keys.NumPad9)) { onTab((spec.Tab + 1) % tabs.Length); return; }
+        }
+        for (var i = 0; i < Math.Min(26, capacity); i++)
+            if (k.IsKeyPressed(Keys.A + i)) { Choose(i); return; }
+    }
+
+    private void Choose(int line)
+    {
+        if (line >= 0 && line < capacity && scroll + line < spec.Rows.Count) spec.Rows[scroll + line].Choose?.Invoke();
     }
 
     public override bool ProcessMouse(MouseScreenObjectState state)
     {
-        if (!state.IsOnScreenObject || !state.Mouse.LeftClicked) return base.ProcessMouse(state);
+        if (!state.IsOnScreenObject) return base.ProcessMouse(state);
+        if (state.Mouse.ScrollWheelValueChange != 0) Scroll(state.Mouse.ScrollWheelValueChange > 0 ? 3 : -3);
+        if (!state.Mouse.LeftClicked) return true;
         var (x, y) = (state.CellPosition.X, state.CellPosition.Y);
-        if (x >= CloseX && x < CloseX + CloseW && y >= 1 && y <= 3) onClose();
-        else if (y >= RowTop && y < RowTop + rows.Count && x > 0 && x < Cols - 1) rows[y - RowTop].Choose?.Invoke();
+        if (x >= CloseX && x < CloseX + CloseW && y >= 1 && y <= 3) close();
+        else if (y == 2 && spec.Tabs is { } tabs)
+        {
+            var left = 2;
+            for (var i = 0; i < tabs.Length; i++)
+            {
+                var w = UiText.Width(tabs[i]);
+                if (x >= left && x < left + w) { spec.OnTab?.Invoke(i); return true; }
+                left += w + 3;
+            }
+        }
+        else if (x > 0 && x < Cols - 1) Choose(y - rowTop);
         return true;
     }
 }

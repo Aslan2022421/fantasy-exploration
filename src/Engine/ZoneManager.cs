@@ -32,6 +32,16 @@ public sealed class ZoneManager
         return zone;
     }
 
+    // 哪幾區是村莊：世界中央（開局）一定是，其他約十分之一，緊鄰中央的不算
+    public bool IsVillage(int wx, int wy)
+    {
+        int dx = Math.Abs(wx - WorldWidth / 2), dy = Math.Abs(wy - WorldHeight / 2);
+        if (dx == 0 && dy == 0) return true;
+        return Math.Max(dx, dy) > 1 && new Random(ZoneSeed(wx, wy, 0, 2)).Next(10) == 0;
+    }
+
+    public string PlaceName(int wx, int wy) => IsVillage(wx, wy) ? "村莊" : "草原";
+
     // 讀檔時把存下來的區放回來
     public void Restore(Zone zone) => zones[zone.Id] = zone;
 

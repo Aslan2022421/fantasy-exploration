@@ -14,6 +14,7 @@
     <part Name="Physics" Weight="1" />
     <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
     <tag Name="Loot" />
+    <description>刀身短，邊緣有幾個缺口。</description>
   </object>
 
   <object Name="Club" Inherits="Equipment">
@@ -21,6 +22,7 @@
     <part Name="Physics" Weight="5" />
     <part Name="MeleeWeapon" Verb="敲" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
     <tag Name="Loot" />
+    <description>一頭粗一頭細的硬木棍。</description>
   </object>
 
   <object Name="BronzeLongSword" Inherits="Equipment">
@@ -28,6 +30,7 @@
     <part Name="Physics" Weight="5" />
     <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="3" MaxStrengthBonus="1" />
     <tag Name="Loot" />
+    <description>顏色發黃的青銅劍，用布條纏了握把。</description>
   </object>
 
   <object Name="IronLongSword" Inherits="Equipment">
@@ -35,6 +38,7 @@
     <part Name="Physics" Weight="5" />
     <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="4" MaxStrengthBonus="2" />
     <tag Name="Loot" />
+    <description>磨得很亮的鐵劍，比青銅的利。</description>
   </object>
 
   <object Name="WoodenShield" Inherits="Equipment">
@@ -42,6 +46,7 @@
     <part Name="Physics" Weight="5" />
     <part Name="Shield" WornOn="Arm" AV="1" DV="-1" />
     <tag Name="Loot" />
+    <description>木板拼的圓盾，綁在手臂上用。</description>
   </object>
 
   <object Name="LeatherArmor" Inherits="Equipment">
@@ -49,6 +54,7 @@
     <part Name="Physics" Weight="15" />
     <part Name="Armor" WornOn="Body" AV="2" />
     <tag Name="Loot" />
+    <description>煮硬的皮革縫成的護甲。</description>
   </object>
 
   <object Name="LeatherCap" Inherits="Equipment">
@@ -56,6 +62,7 @@
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Head" AV="1" />
     <tag Name="Loot" />
+    <description>蓋得住耳朵的皮帽。</description>
   </object>
 
   <object Name="LeatherGloves" Inherits="Equipment">
@@ -63,6 +70,7 @@
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Hands" AV="1" />
     <tag Name="Loot" />
+    <description>手背加厚的皮手套。</description>
   </object>
 
   <object Name="LeatherBoots" Inherits="Equipment">
@@ -70,5 +78,6 @@
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Feet" AV="1" />
     <tag Name="Loot" />
+    <description>底很厚的皮靴。</description>
   </object>
 </objects>

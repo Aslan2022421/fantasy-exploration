@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  村莊與房子裡的東西。門、箱子、桌子的字照 Qud（+、■、π），床照 DF（Θ），人照 DF 的人類（U，青色）。
+  山羊的生命與護甲照 Qud 的 Goat。村民、村長的數值是自訂。
+-->
+<objects>
+  <object Name="WoodFloor" Inherits="Floor">
+    <part Name="Render" DisplayName="木地板" RenderString="·" Color="Brown" />
+  </object>
+
+  <object Name="HouseWall" Inherits="Wall">
+    <part Name="Render" DisplayName="石牆" RenderString="═" Color="LightGray" />
+    <description>粗石砌的牆，縫裡塞了泥。</description>
+  </object>
+
+  <object Name="Door" Inherits="Object">
+    <part Name="Render" DisplayName="木門" RenderString="+" Color="Yellow" RenderLayer="4" Occluding="true" />
+    <part Name="Door" />
+    <description>木板拼的門，沒有鎖。</description>
+  </object>
+
+  <object Name="Bed" Inherits="Object">
+    <part Name="Render" DisplayName="床" RenderString="Θ" Color="Brown" RenderLayer="3" />
+    <description>鋪著乾草的木床。</description>
+  </object>
+
+  <object Name="Table" Inherits="Object">
+    <part Name="Render" DisplayName="桌子" RenderString="π" Color="Brown" RenderLayer="3" />
+    <description>桌面被刀劃過很多次。</description>
+  </object>
+
+  <object Name="Chest" Inherits="Object">
+    <part Name="Render" DisplayName="箱子" RenderString="■" Color="Brown" RenderLayer="4" />
+    <part Name="Physics" Solid="true" />
+    <part Name="Inventory" />
+    <part Name="Container" />
+    <part Name="RandomItem" ItemTag="Loot" />
+    <tag Name="Place" />
+    <description>釘著鐵條的木箱。</description>
+  </object>
+
+  <object Name="QuestItem" Inherits="Equipment">
+    <part Name="Render" DisplayName="失物" RenderString="*" Color="LightCyan" />
+    <part Name="Physics" Weight="1" />
+    <description>村長託你找的東西。</description>
+  </object>
+
+  <object Name="Villager" Inherits="Creature">
+    <part Name="Render" DisplayName="村民" RenderString="U" Color="Cyan" />
+    <part Name="Brain" Friendly="true" />
+    <part Name="Talker" Lines="羊都趕回來了嗎？|我昨晚聽見狼叫，離村子很近。|洞裡的哥布林身上常帶著偷來的東西。|村長在找人幫忙。" />
+    <stat Name="Hitpoints" Value="15" />
+    <description>穿著粗布衣服的村民，手上有繭。</description>
+  </object>
+
+  <object Name="VillageElder" Inherits="Villager">
+    <part Name="Render" DisplayName="村長" Color="LightCyan" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="Talker" QuestGiver="true" Lines="這裡的房子是我祖父那一輩蓋的。|冬天快到了，糧食還得再存一些。" />
+    <tag Name="Place" />
+    <description>頭髮花白，講話很慢，每個人都聽他的。</description>
+  </object>
+
+  <object Name="Goat" Inherits="Animal">
+    <part Name="Render" DisplayName="山羊" RenderString="g" Color="Brown" />
+    <part Name="MeleeWeapon" Verb="頂" MinDamage="1" MaxDamage="2" />
+    <stat Name="Hitpoints" Value="15" />
+    <stat Name="AV" Value="4" />
+    <description>低著頭吃草，偶爾抬起來看你一眼。</description>
+  </object>
+</objects>

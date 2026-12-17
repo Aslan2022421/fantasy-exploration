@@ -16,6 +16,7 @@ public sealed partial class GameState
         Zone.Remove(item);
         Bag.Objects.Add(item);
         Log.Add($"你撿起了{item.Name}。");
+        CheckQuestItems();
         if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
         Spend(ActionManager.ActionCost);
     }
@@ -48,6 +49,7 @@ public sealed partial class GameState
         else if (!Bag.Objects.Remove(item)) return;
         Zone.Add(item, Player.X, Player.Y);
         Log.Add($"你丟下了{item.Name}。");
+        CheckQuestItems();
     }
 
     // 太重時走不動；攻擊、換裝、丟東西都還可以

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   地形。地面字照 DF 的粗糙地面（. , ` '）；樹照 DF 的 TREE_TILE（闊葉 ♣、針葉 ↑）。
-  樹擋路但暫時不擋視線：自寫的直線視野會讓零星的樹拉出大片怪影子。
+  樹擋路，不擋視線：草原上零星的樹很多，擋了視線會到處是一條一條的黑影。
 -->
 <objects>
   <object Name="Dirt" Inherits="Floor">
@@ -21,12 +21,14 @@
     <part Name="Render" DisplayName="橡樹" RenderString="♣" Color="LightGreen" RenderLayer="4" />
     <part Name="Physics" Solid="true" />
     <tag Name="Tree" />
+    <description>樹幹很粗的橡樹。</description>
   </object>
 
   <object Name="PineTree" Inherits="Object">
     <part Name="Render" DisplayName="松樹" RenderString="↑" Color="Green" RenderLayer="4" />
     <part Name="Physics" Solid="true" />
     <tag Name="Tree" />
+    <description>針葉落了一地的松樹。</description>
   </object>
 
   <object Name="CaveFloor" Inherits="Floor">
@@ -40,5 +42,6 @@
 
   <object Name="Rock" Inherits="Wall">
     <part Name="Render" DisplayName="岩石" RenderString="#" Color="LightGray" />
+    <description>整塊的岩石，挖不動。</description>
   </object>
 </objects>

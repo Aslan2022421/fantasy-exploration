@@ -8,7 +8,7 @@ namespace FantasyExploration.Engine;
 public static class SaveGame
 {
     // 存檔的形狀改了就加一；讀到不同版本的存檔不讀，開新的一局
-    public const int FormatVersion = 4;
+    public const int FormatVersion = 5;
     public const int LogKept = 200;
 
     public static void Save(GameState g, string path)
@@ -27,6 +27,10 @@ public static class SaveGame
             w.WriteStartArray("Log");
             foreach (var m in g.Log.Skip(Math.Max(0, g.Log.Count - LogKept))) w.WriteStringValue(m);
             w.WriteEndArray();
+            w.WritePropertyName("Quests");
+            JsonSerializer.Serialize(w, g.Quests);
+            w.WritePropertyName("KnownVillages");
+            JsonSerializer.Serialize(w, g.KnownVillages);
             w.WriteStartArray("Zones");
             foreach (var z in g.World.Zones.Values) WriteZone(w, z);
             w.WriteEndArray();
@@ -128,7 +132,8 @@ public static class SaveGame
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
         var log = root.GetProperty("Log").EnumerateArray().Select(e => e.GetString()!);
-        return new GameState(world, current, player, root.GetProperty("Segments").GetInt64(), gait, log);
+        return new GameState(world, current, player, root.GetProperty("Segments").GetInt64(), gait, log,
+            root.GetProperty("Quests").Deserialize<List<Quest>>()!, root.GetProperty("KnownVillages").Deserialize<List<string>>()!);
     }
 
     private static GameObject ReadObject(JsonElement oe)

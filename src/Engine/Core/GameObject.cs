@@ -18,6 +18,9 @@ public sealed class GameObject
     // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）
     public string Name => GetPart<Render>()?.DisplayName ?? Blueprint;
 
+    // 查看時的一句描述，寫在藍圖裡
+    public string Description => GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "";
+
     public T AddPart<T>(T part) where T : Part
     {
         part.Parent = this;

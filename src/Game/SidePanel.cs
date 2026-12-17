@@ -69,9 +69,9 @@ internal sealed class SidePanel : Console
             UiText.Print(this, 1, Height - shown.Count + i, shown[i], Color.White);
     }
 
-    // 附近物品列什麼：生物、樓梯、屍體、可以撿的東西這類會想走過去的；地面、樹、岩石不列
-    private static bool Notable(GameObject o) =>
-        o.IsCreature || o.HasTag("Stairs") || o.HasTag("Corpse") || o.GetPart<Physics>()?.Takeable == true;
+    // 附近物品列什麼（疊加資訊也標出這些）：生物、樓梯、箱子、屍體、可以撿的東西這類會想走過去的；地面、樹、岩石不列
+    public static bool Notable(GameObject o) =>
+        o.IsCreature || o.HasTag("Stairs") || o.HasTag("Place") || o.HasTag("Corpse") || o.GetPart<Physics>()?.Takeable == true;
 
     // 八方位箭頭：畫面往上是北
     private static string Arrow(int dx, int dy)

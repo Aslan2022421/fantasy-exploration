@@ -1,0 +1,36 @@
+using GoRogue.Pathing;
+using SadRogue.Primitives;
+using SadRogue.Primitives.GridViews;
+
+namespace FantasyExploration.Engine;
+
+// 尋路：用 GoRogue 的 A*，直走斜走都算一步。只回傳第一步，每走一步重算，路上有東西擋住就會改道
+public static class Pathfinder
+{
+    // 冒險者自動走路：只走看過的格子，關著的門算走得過去（走到時會打開）；
+    // 目的地本身走不進去（人、箱子、樹）時，走到它旁邊為止。已經到了或走不到就是 null
+    public static (int dx, int dy)? FirstStep(Zone zone, GameObject mover, int tx, int ty)
+    {
+        if (!Zone.Inside(tx, ty) || !zone.Seen[tx, ty]) return null;
+        var far = Math.Max(Math.Abs(tx - mover.X), Math.Abs(ty - mover.Y));
+        if (far == 0 || (far == 1 && !Passable(tx, ty))) return null;
+        return Step(mover, tx, ty, (x, y) => zone.Seen[x, y] && Passable(x, y));
+
+        bool Passable(int x, int y) =>
+            zone.CanEnter(mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.HasPart<Door>()));
+    }
+
+    // 生物追人：繞過牆、樹和其他生物走到目標旁邊；不會開門。走不到就是 null
+    public static (int dx, int dy)? Chase(Zone zone, GameObject mover, GameObject target) =>
+        Step(mover, target.X, target.Y, (x, y) => zone.CanEnter(mover, x, y));
+
+    // 起點和終點不管走不走得進去都當成可以，所以終點是人或箱子時，路會停在它面前
+    private static (int dx, int dy)? Step(GameObject mover, int tx, int ty, Func<int, int, bool> passable)
+    {
+        var view = new LambdaGridView<bool>(Zone.Width, Zone.Height, p => passable(p.X, p.Y));
+        var path = new AStar(view, Distance.Chebyshev).ShortestPath(mover.X, mover.Y, tx, ty);
+        if (path == null || path.Length == 0) return null;
+        var first = path.GetStep(0);
+        return (first.X - mover.X, first.Y - mover.Y);
+    }
+}

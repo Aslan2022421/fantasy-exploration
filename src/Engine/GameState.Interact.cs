@@ -1,0 +1,112 @@
+namespace FantasyExploration.Engine;
+
+// 跟人與物互動、自動走路、世界地圖移動
+public sealed partial class GameState
+{
+    // 剛才撞上的、可以說話的人；畫面看到就開對話，看完清掉
+    public GameObject? Greeting { get; set; }
+
+    // 身邊（含腳下）能用的東西：門、容器、會說話的人
+    public List<GameObject> UsableNearby =>
+        (from dy in Enumerable.Range(-1, 3)
+            from dx in Enumerable.Range(-1, 3)
+            from o in Zone.ObjectsAt(Player.X + dx, Player.Y + dy)
+            where o != Player && !o.IsDead && (o.HasPart<Door>() || o.HasPart<Container>() || CanTalk(o))
+            select o).ToList();
+
+    public static bool CanTalk(GameObject o) => o.HasPart<Talker>() && o.GetPart<Brain>()?.Hostile != true && !o.IsDead;
+
+    private bool Beside(GameObject o) =>
+        o.Zone == Zone && Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= 1;
+
+    // 開門或關門；門口有東西就關不上
+    public void UseDoor(GameObject doorObject)
+    {
+        if (PlayerDead || !Beside(doorObject) || doorObject.GetPart<Door>() is not { } door) return;
+        if (door.Open && Zone.ObjectsAt(doorObject.X, doorObject.Y).Any(o => o.IsCreature || o.GetPart<Physics>()?.Takeable == true))
+        {
+            Log.Add("門口有東西擋著，關不上。");
+            return;
+        }
+        door.Set(!door.Open);
+        Log.Add(door.Open ? "你打開了門。" : "你關上了門。");
+        Spend(ActionManager.ActionCost);
+    }
+
+    public void TakeFrom(GameObject container, GameObject item)
+    {
+        if (PlayerDead || !Beside(container) || container.GetPart<Inventory>()?.Objects.Remove(item) != true) return;
+        Bag.Objects.Add(item);
+        Log.Add($"你從{container.Name}拿出{item.Name}。");
+        CheckQuestItems();
+        Spend(ActionManager.ActionCost);
+    }
+
+    public void PutInto(GameObject container, GameObject item)
+    {
+        if (PlayerDead || !Beside(container) || container.GetPart<Inventory>() is not { } box || !Bag.Objects.Remove(item)) return;
+        box.Objects.Add(item);
+        Log.Add($"你把{item.Name}放進{container.Name}。");
+        CheckQuestItems();
+        Spend(ActionManager.ActionCost);
+    }
+
+    // 強制攻擊那個方向（撞上去不會打的中立、友好生物）；打了友好的人，同一區友好的全部翻臉
+    public void ForceAttack(int dx, int dy)
+    {
+        if (PlayerDead) return;
+        if (Zone.CreatureAt(Player.X + dx, Player.Y + dy) is not { } target)
+        {
+            Log.Add("那裡沒有可以攻擊的對象。");
+            return;
+        }
+        if (target.GetPart<Brain>() is { Hostile: false } brain)
+        {
+            foreach (var b in brain.Friendly
+                         ? Zone.AllObjects().Select(o => o.GetPart<Brain>()).Where(b => b?.Friendly == true).ToList()
+                         : new List<Brain?> { brain })
+            {
+                b!.Hostile = true;
+                b.Friendly = false;
+            }
+            Log.Add(target.HasPart<Talker>() ? "村子裡的人都把你當成敵人了。" : $"{target.Name}被激怒了。");
+        }
+        Attack(Player, target);
+        straightSteps = 0;
+        Spend(ActionManager.ActionCost);
+    }
+
+    // 敵人看得到你、而且近到會追過來
+    public bool ThreatNear => Zone.AllObjects().Any(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>() is { Hostile: true } b
+        && Visible[o.X, o.Y] && Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= b.SightRadius);
+
+    // 往目的地走一步；回傳還有沒有路要走（到了、走不到、沒動成都是 false）
+    public bool WalkToward(int tx, int ty)
+    {
+        if (PlayerDead || Pathfinder.FirstStep(Zone, Player, tx, ty) is not { } d) return false;
+        var before = (Player.X, Player.Y, Actions.Segments);
+        PlayerStep(d.dx, d.dy);
+        return before != (Player.X, Player.Y, Actions.Segments);
+    }
+
+    public bool VisitedZone(int wx, int wy) => World.Zones.ContainsKey(ZoneManager.MakeId(wx, wy, Zone.SurfaceZ));
+
+    // 在世界地圖上移動到另一區：只能從地表出發、附近不能有敵人；一區算走 80 步的時間，路上照樣回復生命
+    public bool TravelTo(int wx, int wy)
+    {
+        if (PlayerDead || Zone.Z != Zone.SurfaceZ || !ZoneManager.Exists(wx, wy, Zone.Z) || (wx == Zone.WX && wy == Zone.WY)) return false;
+        if (ThreatNear) { Log.Add("附近有敵人，現在走不開。"); return false; }
+        if (TooHeavyToMove()) return false;
+        var steps = Zone.Width * Math.Max(Math.Abs(wx - Zone.WX), Math.Abs(wy - Zone.WY));
+        var next = World.GetZone(wx, wy, Zone.Z);
+        // 落在離中央最近、又沒有敵人會馬上追過來的地方；整區都找不到才不管敵人
+        var foes = next.AllObjects().Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true).ToList();
+        var open = Around(Zone.Width / 2, Zone.Height / 2).Where(p => next.CanEnter(Player, p.x, p.y));
+        var spot = open.Where(p => foes.All(f => Math.Max(Math.Abs(f.X - p.x), Math.Abs(f.Y - p.y)) > f.GetPart<Brain>()!.SightRadius + 2))
+            .Concat(open).First();
+        MoveTo(next, spot.x, spot.y);
+        Actions.PassAlone(Player, steps, ActionManager.MoveCost(PlayerMoveSpeed));
+        UpdateFov();
+        return true;
+    }
+}

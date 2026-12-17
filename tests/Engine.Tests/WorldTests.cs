@@ -56,16 +56,15 @@ public class WorldTests
     }
 
     [Fact]
-    public void 開局站在往下樓梯附近_下樓再上樓回到同一格()
+    public void 下樓再上樓回到同一格()
     {
         var g = new GameState(4);
         var stairs = g.Zone.AllObjects().Single(o => o.HasPart<StairsDown>());
-        Assert.True(Math.Abs(stairs.X - g.Player.X) <= 2 && Math.Abs(stairs.Y - g.Player.Y) <= 2);
         Teleport(g, stairs.X, stairs.Y);
         Assert.False(g.Climb(down: false));
         Assert.True(g.Climb(down: true));
         Assert.Equal(11, g.Zone.Z);
-        Assert.Equal("草原，地下第1層", g.Log[^1]);
+        Assert.Equal("村莊，地下第1層", g.Log[^1]);
         Assert.True(g.Climb(down: false));
         Assert.Equal(10, g.Zone.Z);
         Assert.Equal((stairs.X, stairs.Y), (g.Player.X, g.Player.Y));
@@ -84,6 +83,33 @@ public class WorldTests
         Assert.Equal((wx + 1, wy), (g.Zone.WX, g.Zone.WY));
         Assert.Equal((0, y), (g.Player.X, g.Player.Y));
         Assert.Same(g.Zone, g.Player.Zone);
+    }
+
+    // 狼和冒險者中間隔一道開口在另一頭的樹牆（看得到、走不過去），狼要繞過來
+    [Fact]
+    public void 敵人會繞過擋路的東西追過來()
+    {
+        var g = new GameState(5);
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>())).ToList())
+            g.Zone.Remove(o);
+        Teleport(g, 40, 12);
+        for (var y = 8; y <= 16; y++) g.Zone.Add(GameObjectFactory.Create("OakTree"), 42, y);
+        for (var x = 43; x <= 46; x++)
+        {
+            g.Zone.Add(GameObjectFactory.Create("OakTree"), x, 8);
+            g.Zone.Add(GameObjectFactory.Create("OakTree"), x, 16);
+        }
+        var wolf = GameObjectFactory.Create("Wolf");
+        g.Zone.Add(wolf, 43, 12);
+        var cap = GameObjectFactory.Create("LeatherCap");
+        g.Bag.Objects.Add(cap);
+        var head = Body.Slots.Single(s => s.Id == "Head");
+        for (var i = 0; i < 20 && Math.Max(Math.Abs(wolf.X - 40), Math.Abs(wolf.Y - 12)) > 1; i++)
+        {
+            g.Equip(cap, head);
+            g.Unequip(head);
+        }
+        Assert.True(Math.Max(Math.Abs(wolf.X - 40), Math.Abs(wolf.Y - 12)) <= 1, $"狼停在 {wolf.X},{wolf.Y}");
     }
 
     [Fact]

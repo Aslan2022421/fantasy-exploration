@@ -11,7 +11,6 @@ namespace FantasyExploration.Game;
 // 瞄準時箭會飛過的格子加暗黃底，目標那格跟查看一樣亮黃底。Marks 是剛才的命中結果，畫在被打的那一格上方
 internal sealed class MapView : Console
 {
-    private static readonly Color NotableBg = new(0, 60, 80);
     private static readonly Color CursorBg = new(140, 110, 0);
     private static readonly Color AimBg = new(70, 55, 0);
     private readonly Action onHover;
@@ -36,16 +35,30 @@ internal sealed class MapView : Console
     public void Draw(GameState game)
     {
         this.Clear();
-        for (var x = 0; x < Zone.Width; x++)
-            for (var y = 0; y < Zone.Height; y++)
-            {
-                if (!game.Seen[x, y]) continue;
-                var visible = game.Visible[x, y];
-                var o = Top(game, x, y, visible);
-                if (o?.GetPart<Render>() is not { } r) continue;
-                var (fg, bg) = !visible ? (Palette.Remembered, Color.Black) : Overlay ? OverlayColors(game, o) : (Palette.Of(r.Color), Color.Black);
-                this.SetGlyph(x, y, Cp437.Of(r), fg, bg);
-            }
+        if (Overlay)
+        {
+            for (var x = 0; x < Zone.Width; x++)
+                for (var y = 0; y < Zone.Height; y++)
+                    this.SetGlyph(x, y, 32, Color.Black, Color.Black);
+            for (var x = 0; x < Zone.Width; x++)
+                for (var y = 0; y < Zone.Height; y++)
+                {
+                    if (!game.Seen[x, y] || OverlayPick(game, x, y, game.Visible[x, y]) is not { } pick) continue;
+                    this.SetGlyph(x, y, Cp437.Of(pick.Object.GetPart<Render>()!), Palette.Of(pick.Color), Color.Black);
+                }
+        }
+        else
+        {
+            for (var x = 0; x < Zone.Width; x++)
+                for (var y = 0; y < Zone.Height; y++)
+                {
+                    if (!game.Seen[x, y]) continue;
+                    var visible = game.Visible[x, y];
+                    var o = Top(game, x, y, visible);
+                    if (o?.GetPart<Render>() is not { } r) continue;
+                    this.SetGlyph(x, y, Cp437.Of(r), visible ? Palette.Of(r.Color) : Palette.Remembered, Color.Black);
+                }
+        }
         foreach (var (x, y) in AimLine) this.SetBackground(x, y, AimBg);
         if (AimCell is { } a) this.SetBackground(a.x, a.y, CursorBg);
         if (LookCell is { } c) this.SetBackground(c.x, c.y, CursorBg);
@@ -70,12 +83,27 @@ internal sealed class MapView : Console
         return best;
     }
 
-    private static (Color, Color) OverlayColors(GameState game, GameObject o)
+    // 疊加資訊時那一格畫什麼：只畫生物（自己亮藍、敵對紅、友好綠、中立黃）、
+    // 可以撿的東西黃、箱子白、樓梯洋紅；其他的東西（地形、樹、牆、門、屍體等）都不畫
+    private static (GameObject Object, DfColor Color)? OverlayPick(GameState game, int x, int y, bool visible)
     {
-        if (o == game.Player) return (Color.White, Color.Black);
-        if (o.IsCreature)
-            return (Palette.Of(o.GetPart<Brain>() switch { { Hostile: true } => DfColor.Red, { Friendly: true } => DfColor.LightGreen, _ => DfColor.Yellow }), Color.Black);
-        return SidePanel.Notable(o) ? (Palette.Of(o.GetPart<Render>()!.Color), NotableBg) : (Palette.Remembered, Color.Black);
+        GameObject? best = null;
+        DfColor color = default;
+        foreach (var o in game.Zone.ObjectsAt(x, y))
+        {
+            if (o.GetPart<Render>() is not { } r || (!visible && r.RenderLayer >= 10)) continue;
+            if (best != null && r.RenderLayer < best.GetPart<Render>()!.RenderLayer) continue;
+            DfColor? c = o == game.Player ? DfColor.LightBlue
+                : o.IsCreature ? o.GetPart<Brain>() switch { { Hostile: true } => DfColor.Red, { Friendly: true } => DfColor.Green, _ => DfColor.Yellow }
+                : o.HasTag("Stairs") ? DfColor.LightMagenta
+                : o.HasPart<Container>() ? DfColor.White
+                : o.GetPart<Physics>()?.Takeable == true ? DfColor.Yellow
+                : null;
+            if (c is not { } col) continue;
+            best = o;
+            color = col;
+        }
+        return best is null ? null : (best, color);
     }
 
     // 滑鼠停的那一格有什麼（只寫看得到的）

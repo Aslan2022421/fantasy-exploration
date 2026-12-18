@@ -816,7 +816,7 @@ Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查
   - Ctrl＋右鍵（Qud 的互動選單）不做，我們沒有互動選單。
   - 瞄準時左鍵點哪裡射哪裡照舊（自訂，使用者同意保留）；瞄準時右鍵取消瞄準。
   - 相關：`GameScreen.cs` 的 `ClickMap`、`RightClickMap`，`MapView.ProcessMouse`（要能讀到 Ctrl、Shift）。
-- [ ] C6 疊加資訊（按住 Alt）
+- [x] C6 疊加資訊（按住 Alt）
   - 生物：自己亮藍（DF 的 LightBlue）、敵對紅、中立黃、友好綠。中立用黃色照說明檔（Qud 程式裡中立也是綠，使用者定照說明檔）。
   - 其他東西照 Qud 的 OverlayColor 改字的顏色、底色一律黑：可以撿的東西黃、箱子白、樓梯洋紅（DF 的 LightMagenta）；其他全部不畫（整格黑），地形、樹、牆也不畫。
   - 拿掉現在的底色標記（`NotableBg`）和壓暗。

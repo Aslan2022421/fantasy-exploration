@@ -36,8 +36,8 @@ public sealed partial class GameState
     public void TakeFrom(GameObject container, GameObject item)
     {
         if (PlayerDead || !Beside(container) || container.GetPart<Inventory>()?.Objects.Remove(item) != true) return;
-        Bag.Objects.Add(item);
         Log.Add($"你從{container.Name}拿出{item.Name}。");
+        Stow(item);
         CheckQuestItems();
         Spend(ActionManager.ActionCost);
     }
@@ -51,7 +51,7 @@ public sealed partial class GameState
         Spend(ActionManager.ActionCost);
     }
 
-    // 強制攻擊那個方向（撞上去不會打的中立、友好生物）；打了友好的人，同一區友好的全部翻臉
+    // 強制攻擊那個方向（撞上去不會打的中立、友好生物）
     public void ForceAttack(int dx, int dy)
     {
         if (PlayerDead) return;
@@ -60,20 +60,24 @@ public sealed partial class GameState
             Log.Add("那裡沒有可以攻擊的對象。");
             return;
         }
-        if (target.GetPart<Brain>() is { Hostile: false } brain)
-        {
-            foreach (var b in brain.Friendly
-                         ? Zone.AllObjects().Select(o => o.GetPart<Brain>()).Where(b => b?.Friendly == true).ToList()
-                         : new List<Brain?> { brain })
-            {
-                b!.Hostile = true;
-                b.Friendly = false;
-            }
-            Log.Add(target.HasPart<Talker>() ? "村子裡的人都把你當成敵人了。" : $"{target.Name}被激怒了。");
-        }
+        Provoke(target);
         Attack(Player, target);
         straightSteps = 0;
         Spend(ActionManager.ActionCost);
+    }
+
+    // 攻擊了不敵對的生物：牠翻臉；打的是友好的人，同一區友好的全部翻臉
+    private void Provoke(GameObject target)
+    {
+        if (target.GetPart<Brain>() is not { Hostile: false } brain) return;
+        foreach (var b in brain.Friendly
+                     ? Zone.AllObjects().Select(o => o.GetPart<Brain>()).Where(b => b?.Friendly == true).ToList()
+                     : new List<Brain?> { brain })
+        {
+            b!.Hostile = true;
+            b.Friendly = false;
+        }
+        Log.Add(target.HasPart<Talker>() ? "村子裡的人都把你當成敵人了。" : $"{target.Name}被激怒了。");
     }
 
     // 敵人看得到你、而且近到會追過來

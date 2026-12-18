@@ -19,6 +19,7 @@ public sealed partial class GameState
         if (weaponObject.GetPart<MeleeWeapon>() is not { } weapon) return;
         var who = weaponObject == attacker ? attacker.Name : $"{attacker.Name}用{hand}{weaponObject.Name}";
         var hit = MeleeCombat.Resolve(attacker, target, weapon, rng);
+        Marks.Add(new HitMark(target.X, target.Y, !hit.Hit ? HitKind.Miss : hit.Penetrations == 0 ? HitKind.NoPenetration : HitKind.Penetrated));
         if (!hit.Hit)
         {
             Log.Add($"{who}沒{weapon.Verb}中{target.Name}。[命中率 {hit.HitPercent}%]");

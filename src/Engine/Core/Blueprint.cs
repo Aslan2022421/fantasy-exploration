@@ -9,6 +9,7 @@ namespace FantasyExploration.Engine;
 //     <inventoryobject Blueprint="Club" Equip="true" />   （生出來就帶著；Equip 直接裝備）
 //     <stat Name="Hitpoints" Value="8" />
 //     <tag Name="Creature" />
+//     <removetag Name="Loot" />                            （不要父藍圖的這個標籤）
 //     <description>查看時看到的一句描述</description>
 //   </object>
 // 繼承：先拿父藍圖的全部內容，同名零件的屬性由子藍圖覆寫、新零件接在後面；數值與標籤同理
@@ -20,6 +21,7 @@ public sealed class Blueprint
     public HashSet<string> RemoveParts { get; } = new();
     public Dictionary<string, Dictionary<string, string>> Stats { get; } = new();
     public Dictionary<string, string> Tags { get; } = new();
+    public HashSet<string> RemoveTags { get; } = new();
     public List<(string Blueprint, bool Equip)> Items { get; } = new();
     public string Description { get; set; } = "";
 
@@ -42,6 +44,7 @@ public sealed class Blueprint
                         bp.Items.Add(((string)e.Attribute("Blueprint")!, (bool?)e.Attribute("Equip") ?? false));
                         break;
                     case "tag": bp.Tags[name] = (string?)e.Attribute("Value") ?? ""; break;
+                    case "removetag": bp.RemoveTags.Add(name); break;
                 }
             }
             yield return bp;
@@ -71,7 +74,7 @@ public sealed class Blueprint
         flat.Description = Description.Length > 0 ? Description : parent.Description;
         flat.Items.AddRange(parent.Items);
         flat.Items.AddRange(Items);
-        foreach (var kv in parent.Tags) flat.Tags[kv.Key] = kv.Value;
+        foreach (var kv in parent.Tags.Where(kv => !RemoveTags.Contains(kv.Key))) flat.Tags[kv.Key] = kv.Value;
         foreach (var kv in Tags) flat.Tags[kv.Key] = kv.Value;
         return flat;
     }

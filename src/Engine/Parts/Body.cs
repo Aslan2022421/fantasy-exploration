@@ -12,7 +12,11 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
         new("RightArm", "右臂", "Arm"), new("LeftArm", "左臂", "Arm"),
         new("RightHand", "右手", "Hand"), new("LeftHand", "左手", "Hand"),
         new("Hands", "雙手", "Hands"), new("Feet", "腳", "Feet"),
+        new(MissileSlot, "遠程武器", "Missile"),
     };
+
+    // Qud 每隻手各有一格遠程武器，弓要佔兩格，等於只能拿一把弓；這裡做成一格
+    public const string MissileSlot = "Missile";
 
     public Dictionary<string, GameObject> Equipped { get; } = new();
 
@@ -21,7 +25,8 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     // 這樣東西能裝備在哪些部位；不能裝備的東西沒有
     public static IEnumerable<BodySlot> SlotsFor(GameObject item)
     {
-        var type = item.GetPart<Armor>()?.WornOn ?? item.GetPart<Shield>()?.WornOn ?? (item.HasPart<MeleeWeapon>() ? "Hand" : null);
+        var type = item.GetPart<Armor>()?.WornOn ?? item.GetPart<Shield>()?.WornOn
+            ?? (item.HasPart<MissileWeapon>() ? "Missile" : item.HasPart<MeleeWeapon>() ? "Hand" : null);
         return Slots.Where(s => s.Type == type);
     }
 

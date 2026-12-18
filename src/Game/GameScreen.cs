@@ -6,11 +6,13 @@ using SadRogue.Primitives;
 namespace FantasyExploration.Game;
 
 // 整個畫面（版面照 Caves of Qud）：上方狀態與生命長條、左邊地圖、最下面一行、右欄；視窗疊在地圖上，一次只開一個。
-// 按鍵照 Qud：方向鍵走、Ctrl＋方向強制攻擊、空白鍵使用、G 撿、L 查看、X E I J Q 角色面板、Backspace 重要地點、
-// > 下樓、< 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；M 步態照 DF。左鍵點地圖走過去，右鍵查看
+// 按鍵照 Qud（Commands.xml）：方向鍵走、\ 再選方向強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、G 撿、L 查看、
+// Tab 或 X、E、I、J、Q 角色面板、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
+// M 步態照 DF。左鍵點地圖走過去（瞄準時是射擊），右鍵查看
 internal sealed class GameScreen : ScreenObject
 {
     private static readonly TimeSpan WalkEvery = TimeSpan.FromMilliseconds(45);
+    private static readonly TimeSpan MarkTime = TimeSpan.FromMilliseconds(800);
 
     private readonly MapView map;
     private readonly TopBar top;
@@ -25,6 +27,11 @@ internal sealed class GameScreen : ScreenObject
     private WorldMapWindow? worldMap;
     private (int x, int y)? walkTarget;
     private TimeSpan walkClock;
+    private TimeSpan marksLeft;
+    private (int x, int y)? aim;
+    private string? aimText;
+    private GameObject? aimTarget;
+    private bool forcePending;
     private GameState game;
 
     // 關遊戲時存這一局
@@ -60,6 +67,12 @@ internal sealed class GameScreen : ScreenObject
 
     private void Redraw()
     {
+        if (game.Marks.Count > 0)
+        {
+            map.Marks = game.Marks.ToList();
+            game.Marks.Clear();
+            marksLeft = MarkTime;
+        }
         map.Draw(game);
         top.Draw(game);
         side.Draw(game);
@@ -67,7 +80,7 @@ internal sealed class GameScreen : ScreenObject
         if (gaitWindow.IsVisible) gaitWindow.Draw(game.Gait);
     }
 
-    private void DrawBottom() => bottom.Draw(game, map.HoverText(game));
+    private void DrawBottom() => bottom.Draw(game, aimText ?? (forcePending ? "強制攻擊：選方向　[Esc]取消" : map.HoverText(game)), aimTarget);
 
     // ---- 視窗 ----
 
@@ -143,10 +156,11 @@ internal sealed class GameScreen : ScreenObject
         LookAt(x, y);
     }
 
-    // 點旁邊的敵人是攻擊，點別的地方是走過去；視窗開著時點地圖只關掉查看
+    // 點旁邊的敵人是攻擊，點別的地方是走過去；瞄準時點哪裡就射哪裡；視窗開著時點地圖只關掉查看
     private void ClickMap(int x, int y)
     {
         if (map.LookCell != null) { CloseWindows(); return; }
+        if (aim != null) { FireAt(x, y); return; }
         if (AnyWindow || game.PlayerDead) return;
         int dx = x - game.Player.X, dy = y - game.Player.Y;
         if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == 1 && game.Zone.CreatureAt(x, y)?.GetPart<Brain>()?.Hostile == true)
@@ -155,6 +169,50 @@ internal sealed class GameScreen : ScreenObject
             AfterAction();
         }
         else StartWalk(x, y);
+    }
+
+    // ---- 瞄準與射擊：先對著最近的敵人，方向鍵移動目標，F 或 Enter 射出去 ----
+
+    private void StartAim()
+    {
+        if (game.CannotFire() is { } why) { game.Log.Add(why); Redraw(); return; }
+        var foe = game.NearestVisibleFoe;
+        SetAim(foe?.X ?? game.Player.X, foe?.Y ?? game.Player.Y);
+    }
+
+    private void SetAim(int x, int y)
+    {
+        aim = (Math.Clamp(x, 0, Zone.Width - 1), Math.Clamp(y, 0, Zone.Height - 1));
+        var (line, target, percent) = game.Aim(aim.Value.x, aim.Value.y);
+        map.AimLine = line;
+        map.AimCell = aim;
+        aimTarget = target;
+        aimText = (target != null ? $"命中率 {percent}%" : "瞄準") + "　[F]射擊 [Esc]取消";
+        map.Draw(game);
+        DrawBottom();
+    }
+
+    private void EndAim()
+    {
+        aim = null;
+        aimText = null;
+        aimTarget = null;
+        map.AimLine = new();
+        map.AimCell = null;
+    }
+
+    private void FireAt(int x, int y)
+    {
+        EndAim();
+        game.Fire(x, y);
+        AfterAction();
+    }
+
+    private void PressAiming(Keyboard k, (int x, int y) at)
+    {
+        if (k.IsKeyPressed(Keys.Escape)) { EndAim(); Redraw(); }
+        else if (k.IsKeyPressed(Keys.F) || k.IsKeyPressed(Keys.Enter)) FireAt(at.x, at.y);
+        else if (Direction(k) is { } d) SetAim(at.x + d.dx, at.y + d.dy);
     }
 
     // ---- 自動走路：一步一步走，敵人靠近、受傷、按任何鍵就停 ----
@@ -181,6 +239,11 @@ internal sealed class GameScreen : ScreenObject
     public override void Update(TimeSpan delta)
     {
         base.Update(delta);
+        if (marksLeft > TimeSpan.Zero && (marksLeft -= delta) <= TimeSpan.Zero)
+        {
+            map.Marks = new();
+            map.Draw(game);
+        }
         var alt = GameHost.Instance.Keyboard.IsKeyDown(Keys.LeftAlt) || GameHost.Instance.Keyboard.IsKeyDown(Keys.RightAlt);
         if (alt != map.Overlay)
         {
@@ -226,6 +289,19 @@ internal sealed class GameScreen : ScreenObject
             return true;
         }
         if (list is { } open) { open.Press(k); return true; }
+        if (aim is { } at) { PressAiming(k, at); return true; }
+        if (forcePending)
+        {
+            if (k.IsKeyPressed(Keys.Escape)) forcePending = false;
+            else if (Direction(k) is { } f)
+            {
+                forcePending = false;
+                game.ForceAttack(f.dx, f.dy);
+                AfterAction();
+            }
+            DrawBottom();
+            return true;
+        }
         if (game.PlayerDead)
         {
             if (!k.IsKeyPressed(Keys.R)) return true;
@@ -240,23 +316,24 @@ internal sealed class GameScreen : ScreenObject
     {
         if (Direction(k) is { } d)
         {
-            if (k.IsKeyDown(Keys.LeftControl) || k.IsKeyDown(Keys.RightControl)) game.ForceAttack(d.dx, d.dy);
-            else game.PlayerStep(d.dx, d.dy);
+            game.PlayerStep(d.dx, d.dy);
             AfterAction();
         }
+        else if (k.IsKeyPressed(Keys.OemPipe) || k.IsKeyPressed(Keys.OemBackslash)) { forcePending = true; DrawBottom(); }
+        else if (k.IsKeyPressed(Keys.F)) StartAim();
         else if (k.IsKeyPressed(Keys.M)) OpenGait();
         else if (k.IsKeyPressed(Keys.G)) sheet.Items.PickUp();
         else if (k.IsKeyPressed(Keys.Space)) places.Use();
         else if (k.IsKeyPressed(Keys.L)) LookAt(game.Player.X, game.Player.Y);
-        else if (k.IsKeyPressed(Keys.X)) sheet.Open(CharacterSheet.StatusPage);
+        else if (k.IsKeyPressed(Keys.Tab) || k.IsKeyPressed(Keys.X)) sheet.Open(CharacterSheet.StatusPage);
         else if (k.IsKeyPressed(Keys.E)) sheet.Open(CharacterSheet.EquipmentPage);
         else if (k.IsKeyPressed(Keys.I)) sheet.Open(CharacterSheet.InventoryPage);
         else if (k.IsKeyPressed(Keys.J)) sheet.Open(CharacterSheet.JournalPage);
         else if (k.IsKeyPressed(Keys.Q)) sheet.Open(CharacterSheet.QuestPage);
         else if (k.IsKeyPressed(Keys.Back)) places.PointsOfInterest();
-        // > 是 Shift＋句號、< 是 Shift＋逗號；沒按 Shift 也算
+        // > 是 Shift＋句號、< 是 Shift＋逗號；沒按 Shift 也算。Num - 跟 < 一樣
         else if (k.IsKeyPressed(Keys.OemPeriod)) { if (game.Climb(down: true)) Redraw(); }
-        else if (k.IsKeyPressed(Keys.OemComma)) { if (game.Climb(down: false)) Redraw(); else OpenWorldMap(); }
+        else if (k.IsKeyPressed(Keys.OemComma) || k.IsKeyPressed(Keys.Subtract)) { if (game.Climb(down: false)) Redraw(); else OpenWorldMap(); }
         else return false;
         return true;
     }
@@ -264,14 +341,14 @@ internal sealed class GameScreen : ScreenObject
     // 方向鍵、WASD 走四方向；數字鍵區 1～9 走八方向（5 不動）
     private static (int dx, int dy)? Direction(Keyboard k)
     {
-        if (k.IsKeyPressed(Keys.Up) || k.IsKeyPressed(Keys.W) || k.IsKeyPressed(Keys.NumPad8)) return (0, -1);
-        if (k.IsKeyPressed(Keys.Down) || k.IsKeyPressed(Keys.S) || k.IsKeyPressed(Keys.NumPad2)) return (0, 1);
-        if (k.IsKeyPressed(Keys.Left) || k.IsKeyPressed(Keys.A) || k.IsKeyPressed(Keys.NumPad4)) return (-1, 0);
-        if (k.IsKeyPressed(Keys.Right) || k.IsKeyPressed(Keys.D) || k.IsKeyPressed(Keys.NumPad6)) return (1, 0);
-        if (k.IsKeyPressed(Keys.NumPad7)) return (-1, -1);
-        if (k.IsKeyPressed(Keys.NumPad9)) return (1, -1);
-        if (k.IsKeyPressed(Keys.NumPad1)) return (-1, 1);
-        if (k.IsKeyPressed(Keys.NumPad3)) return (1, 1);
+        if (k.IsKeyPressed(Keys.Up) || k.IsKeyPressed(Keys.W) || NumPadKeys.Pressed(k, Keys.NumPad8)) return (0, -1);
+        if (k.IsKeyPressed(Keys.Down) || k.IsKeyPressed(Keys.S) || NumPadKeys.Pressed(k, Keys.NumPad2)) return (0, 1);
+        if (k.IsKeyPressed(Keys.Left) || k.IsKeyPressed(Keys.A) || NumPadKeys.Pressed(k, Keys.NumPad4)) return (-1, 0);
+        if (k.IsKeyPressed(Keys.Right) || k.IsKeyPressed(Keys.D) || NumPadKeys.Pressed(k, Keys.NumPad6)) return (1, 0);
+        if (NumPadKeys.Pressed(k, Keys.NumPad7)) return (-1, -1);
+        if (NumPadKeys.Pressed(k, Keys.NumPad9)) return (1, -1);
+        if (NumPadKeys.Pressed(k, Keys.NumPad1)) return (-1, 1);
+        if (NumPadKeys.Pressed(k, Keys.NumPad3)) return (1, 1);
         return null;
     }
 }

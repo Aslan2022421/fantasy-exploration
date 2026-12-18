@@ -7,17 +7,22 @@ using Console = SadConsole.Console;
 namespace FantasyExploration.Game;
 
 // 地圖：看得到的格子照原色，去過但現在看不到的畫成暗灰（只畫地形與東西，不畫生物），沒去過的留黑。
-// Overlay（按住 Alt）：生物依敵友變色、值得留意的東西加底色、其他壓暗。LookCell 是查看中的格子
+// Overlay（按住 Alt）：生物依敵友變色、值得留意的東西加底色、其他壓暗。LookCell 是查看中的格子。
+// 瞄準時箭會飛過的格子加暗黃底，目標那格跟查看一樣亮黃底。Marks 是剛才的命中結果，畫在被打的那一格上方
 internal sealed class MapView : Console
 {
     private static readonly Color NotableBg = new(0, 60, 80);
     private static readonly Color CursorBg = new(140, 110, 0);
+    private static readonly Color AimBg = new(70, 55, 0);
     private readonly Action onHover;
     private readonly Action<int, int> onLeft, onRight;
     private (int x, int y)? hover;
 
     public bool Overlay { get; set; }
     public (int x, int y)? LookCell { get; set; }
+    public (int x, int y)? AimCell { get; set; }
+    public List<(int x, int y)> AimLine { get; set; } = new();
+    public List<HitMark> Marks { get; set; } = new();
 
     public MapView(IFont font, Point fontSize, Action onHover, Action<int, int> onLeft, Action<int, int> onRight) : base(Zone.Width, Zone.Height)
     {
@@ -41,7 +46,19 @@ internal sealed class MapView : Console
                 var (fg, bg) = !visible ? (Palette.Remembered, Color.Black) : Overlay ? OverlayColors(game, o) : (Palette.Of(r.Color), Color.Black);
                 this.SetGlyph(x, y, Cp437.Of(r), fg, bg);
             }
+        foreach (var (x, y) in AimLine) this.SetBackground(x, y, AimBg);
+        if (AimCell is { } a) this.SetBackground(a.x, a.y, CursorBg);
         if (LookCell is { } c) this.SetBackground(c.x, c.y, CursorBg);
+        foreach (var m in Marks)
+        {
+            var (glyph, color) = m.Kind switch
+            {
+                HitKind.Miss => (9, DfColor.LightGray),
+                HitKind.NoPenetration => (7, DfColor.White),
+                _ => (3, DfColor.LightRed),
+            };
+            this.SetGlyph(m.X, m.Y > 0 ? m.Y - 1 : m.Y + 1, glyph, Palette.Of(color), Color.Black);
+        }
     }
 
     private static GameObject? Top(GameState game, int x, int y, bool visible)

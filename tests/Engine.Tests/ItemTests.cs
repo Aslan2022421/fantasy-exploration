@@ -29,7 +29,7 @@ public class ItemTests
         var g = new GameState(1);
         Assert.Equal("青銅長劍", g.Body.In("RightHand")!.Name);
         Assert.Equal("皮甲", g.Body.In("Body")!.Name);
-        Assert.Equal((2, 6, 20, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
+        Assert.Equal((2, 6, 25, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
     }
 
     [Fact]
@@ -161,7 +161,8 @@ public class ItemTests
         {
             SaveGame.Save(g, path);
             var back = SaveGame.Load(path)!;
-            Assert.Equal("鐵長劍", Assert.Single(back.Bag.Objects).Name);
+            Assert.Equal("鐵長劍", Assert.Single(back.Bag.Objects, o => !o.HasPart<Ammo>()).Name);
+            Assert.Equal(20, Assert.Single(back.Bag.Objects, o => o.HasPart<Ammo>()).GetPart<Ammo>()!.Count);
             Assert.Equal(g.Body.Equipped.Select(kv => (kv.Key, kv.Value.Name)).Order(), back.Body.Equipped.Select(kv => (kv.Key, kv.Value.Name)).Order());
             Assert.Equal((g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight), (back.Player.ArmorValue, back.Player.DodgeValue, back.Player.CarriedWeight));
         }

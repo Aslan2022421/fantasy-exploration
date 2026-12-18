@@ -1,0 +1,145 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Engine.Tests;
+
+public class MissileTests
+{
+    public MissileTests() => TestData.Load();
+
+    // 一片空地：清掉區裡所有生物、擋路的東西，冒險者站在 (10, 12)
+    private static GameState Field(int seed)
+    {
+        var g = new GameState(seed);
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && (o.IsCreature || MissileCombat.Blocks(g.Zone, o.X, o.Y) || o.HasPart<Door>())).ToList())
+            g.Zone.Remove(o);
+        g.Zone.Remove(g.Player);
+        g.Zone.Add(g.Player, 10, 12);
+        return g;
+    }
+
+    private static GameObject Put(GameState g, string blueprint, int x, int y)
+    {
+        var o = GameObjectFactory.Create(blueprint);
+        g.Zone.Add(o, x, y);
+        return o;
+    }
+
+    private static int Arrows(GameState g) => g.Bag.Objects.Where(o => o.HasPart<Ammo>()).Sum(o => o.GetPart<Ammo>()!.Count);
+
+    [Fact]
+    public void 開局帶著短弓與二十支木箭()
+    {
+        var g = new GameState(1);
+        Assert.Equal("短弓", g.Body.In(Body.MissileSlot)!.Name);
+        Assert.Equal(20, Arrows(g));
+        Assert.Null(g.CannotFire());
+    }
+
+    // 照 Qud：|2d20−21|−敏捷修正，最小 0；擲出小於 25 往一邊偏
+    [Theory]
+    [InlineData(21, 0, 0)]
+    [InlineData(2, 0, -19)]
+    [InlineData(40, 0, 19)]
+    [InlineData(23, 0, -2)]
+    [InlineData(25, 0, 4)]
+    [InlineData(30, 3, 6)]
+    [InlineData(22, 3, 0)]
+    public void 偏移角度照Qud的算式(int roll, int aimMod, int expected) =>
+        Assert.Equal(expected, MissileCombat.Variance(roll, aimMod));
+
+    [Fact]
+    public void 偏移角度的機率加起來是一()
+    {
+        Assert.Equal(1, MissileCombat.AngleOdds(0, 11, false).Values.Sum(), 6);
+        Assert.Equal(1, MissileCombat.AngleOdds(2, 5, true).Values.Sum(), 6);
+    }
+
+    [Fact]
+    public void 不偏時箭一定經過瞄準的那一格()
+    {
+        foreach (var (tx, ty) in new[] { (15, 12), (13, 20), (40, 3), (11, 13), (0, 0), (79, 24), (7, 18) })
+            Assert.Contains((tx, ty), MissileCombat.Path(10, 12, tx, ty, 0));
+    }
+
+    // 畫面上寫的命中率要等於實際射中的比例：同一個位置射兩萬次，差距在 1.5% 以內
+    [Fact]
+    public void 命中率等於實際射中的比例()
+    {
+        var g = Field(3);
+        var wolf = Put(g, "Wolf", 16, 14);
+        var bow = g.MissileWeaponObject!.GetPart<MissileWeapon>()!;
+        var arrow = GameObjectFactory.Create("WoodenArrow").GetPart<Ammo>()!;
+        var percent = g.Aim(wolf.X, wolf.Y).Percent;
+        var rng = new Random(7);
+        var hits = 0;
+        const int shots = 20000;
+        for (var i = 0; i < shots; i++)
+        {
+            var angle = MissileCombat.RollAngle(g.Player.StatMod(bow.AimStat), bow.WeaponAccuracy, false, rng);
+            var r = MissileCombat.Fly(g.Zone, g.Player, bow, arrow, MissileCombat.Path(10, 12, wolf.X, wolf.Y, angle), rng);
+            if (r.Hit && r.Victim == wolf) hits++;
+        }
+        Assert.InRange(percent, 5, 95);
+        Assert.InRange(100.0 * hits / shots, percent - 1.5, percent + 1.5);
+    }
+
+    [Fact]
+    public void 中間有樹就射不到()
+    {
+        var g = Field(4);
+        var wolf = Put(g, "Wolf", 16, 12);
+        for (var y = 9; y <= 15; y++) Put(g, "OakTree", 13, y);
+        Assert.Equal(0, g.Aim(wolf.X, wolf.Y).Percent);
+    }
+
+    [Fact]
+    public void 射一發用掉一支箭_花一個動作()
+    {
+        var g = Field(5);
+        var wolf = Put(g, "Wolf", 14, 12);
+        g.Fire(wolf.X, wolf.Y);
+        Assert.Equal(19, Arrows(g));
+        Assert.Equal(10, g.Actions.Segments);
+        Assert.Contains(g.Log, l => l.Contains("木箭") || l.Contains("短弓"));
+    }
+
+    [Fact]
+    public void 箭用完就不能射()
+    {
+        var g = Field(6);
+        g.Bag.Objects.RemoveAll(o => o.HasPart<Ammo>());
+        Assert.Equal("你沒有箭了。", g.CannotFire());
+        g.Fire(14, 12);
+        Assert.Equal(0, g.Actions.Segments);
+    }
+
+    [Fact]
+    public void 撿到同一種箭併成一疊()
+    {
+        var g = Field(7);
+        var pile = Put(g, "WoodenArrow", g.Player.X, g.Player.Y);
+        var count = pile.GetPart<Ammo>()!.Count;
+        Assert.InRange(count, 5, 15);
+        g.PickUp(pile);
+        Assert.Equal(20 + count, Arrows(g));
+        Assert.Single(g.Bag.Objects, o => o.HasPart<Ammo>());
+    }
+
+    [Fact]
+    public void 射中村民全村翻臉()
+    {
+        var g = Field(8);
+        var villager = Put(g, "Villager", 12, 12);
+        for (var i = 0; i < 30 && villager.GetPart<Brain>()!.Friendly; i++) g.Fire(villager.X, villager.Y);
+        Assert.True(villager.GetPart<Brain>()!.Hostile);
+    }
+
+    [Fact]
+    public void 近戰攻擊留下命中圖示()
+    {
+        var g = Field(9);
+        var wolf = Put(g, "Wolf", 11, 12);
+        g.PlayerStep(1, 0);
+        Assert.Contains(g.Marks, m => (m.X, m.Y) == (11, 12));
+    }
+}

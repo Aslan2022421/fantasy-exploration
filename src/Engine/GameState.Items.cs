@@ -14,11 +14,20 @@ public sealed partial class GameState
     {
         if (PlayerDead || !TakeableHere.Contains(item)) return;
         Zone.Remove(item);
-        Bag.Objects.Add(item);
         Log.Add($"你撿起了{item.Name}。");
+        Stow(item);
         CheckQuestItems();
         if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
         Spend(ActionManager.ActionCost);
+    }
+
+    // 放進背包；彈藥跟背包裡同名、同種的併成一疊
+    internal void Stow(GameObject item)
+    {
+        if (item.GetPart<Ammo>() is { } a && Bag.Objects.FirstOrDefault(o => o.GetPart<Ammo>()?.Kind == a.Kind
+                && o.GetPart<Render>()?.DisplayName == item.GetPart<Render>()?.DisplayName) is { } pile)
+            pile.GetPart<Ammo>()!.Count += a.Count;
+        else Bag.Objects.Add(item);
     }
 
     // 把背包裡的東西裝備到指定部位；那個部位原本有東西就換下來放回背包

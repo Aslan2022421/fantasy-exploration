@@ -15,8 +15,8 @@ public sealed class GameObject
     public Dictionary<string, string> Tags { get; } = new();
     public IReadOnlyList<Part> Parts => parts;
 
-    // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）
-    public string Name => GetPart<Render>()?.DisplayName ?? Blueprint;
+    // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）；一疊的彈藥後面加支數
+    public string Name => (GetPart<Render>()?.DisplayName ?? Blueprint) + (GetPart<Ammo>() is { Count: > 1 } a ? $" ×{a.Count}" : "");
 
     // 查看時的一句描述，寫在藍圖裡
     public string Description => GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "";

@@ -5,7 +5,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 最下面一行：生效中的效果｜目標｜右邊是滑鼠指的那一格，沒指著地圖時寫腳下能做的事（例如站在樓梯上）
+// 最下面一行：生效中的效果｜目標（瞄準時是瞄著的生物）｜右邊是滑鼠指的那一格，沒指著地圖時寫腳下能做的事（例如站在樓梯上）
 internal sealed class BottomBar : Console
 {
     private static readonly Color Sep = new(90, 90, 90);
@@ -16,7 +16,7 @@ internal sealed class BottomBar : Console
         FontSize = l.TextCell;
     }
 
-    public void Draw(GameState game, string hover)
+    public void Draw(GameState game, string hover, GameObject? aimed = null)
     {
         this.Clear();
         var third = Width / 3;
@@ -24,7 +24,7 @@ internal sealed class BottomBar : Console
         UiText.Print(this, x, 0, "無", Palette.Of(DfColor.DarkGray));
         UiText.VLine(this, third, 0, Sep);
         x = third + 2 + UiText.Print(this, third + 2, 0, "目標：", Palette.Of(DfColor.LightGray));
-        if (game.Target is { } t)
+        if ((aimed ?? game.Target) is { } t)
         {
             var (cur, max) = Cp437.Hp(t);
             UiText.Print(this, x, 0, $"{t.Name}（生命 {cur}/{max}）", Palette.Of(DfColor.LightRed), third - 8);

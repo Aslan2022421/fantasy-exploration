@@ -65,8 +65,8 @@ public sealed partial class GameState
         q.TurnedIn = true;
         var choices = GameObjectFactory.WithTag("Loot");
         var reward = GameObjectFactory.Create(choices[rng.Next(choices.Count)], rng);
-        Bag.Objects.Add(reward);
         Log.Add($"任務「{q.Title}」完成了，你拿到{reward.Name}。");
+        Stow(reward);
     }
 
     private static bool IsQuestItem(GameObject o, Quest q) => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString();

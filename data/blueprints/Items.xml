@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   可以撿、可以裝備的東西。傷害、力量上限、護甲、重量照本機 Qud 2.0.213 的同類低階品（Items.xml 的
-  Dagger、Club、Long Sword、Long Sword2、Wooden Buckler、Leather Armor、Leather Cap、Leather Gloves、Leather Boots）。
+  Dagger、Club、Long Sword、Long Sword2、Wooden Buckler、Leather Armor、Leather Cap、Leather Gloves、Leather Boots；
+  弓與箭照 Short Bow、Compound Bow、Wooden Arrow、Steel Arrow 與它們射出的 ProjectileWoodenArrow、ProjectileSteelArrow，
+  地圖字照 Qud 的 MissileWeapon「)」與 Projectile「/」）。
   MaxStrengthBonus 是力量修正最多算到多少；標籤 Loot 表示會隨機出現在地上與哥布林身上。
+  自訂：地上與哥布林身上的箭一疊 5～15 支，冒險者開局帶 20 支。
 -->
 <objects>
   <object Name="Equipment" Inherits="Item">
@@ -39,6 +42,43 @@
     <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="4" MaxStrengthBonus="2" />
     <tag Name="Loot" />
     <description>磨得很亮的鐵劍，比青銅的利。</description>
+  </object>
+
+  <object Name="ShortBow" Inherits="Equipment">
+    <part Name="Render" DisplayName="短弓" RenderString=")" Color="Brown" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MissileWeapon" WeaponAccuracy="11" />
+    <tag Name="Loot" />
+    <description>獸骨烤過後彎成的反曲弓，弦是獸筋。</description>
+  </object>
+
+  <object Name="CompoundBow" Inherits="Equipment">
+    <part Name="Render" DisplayName="複合弓" RenderString=")" Color="LightGray" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MissileWeapon" WeaponAccuracy="5" PenetrationStat="Strength" />
+    <tag Name="Loot" />
+    <description>弓臂兩端裝了滑輪，拉得越用力，射得越深。</description>
+  </object>
+
+  <object Name="WoodenArrow" Inherits="Equipment">
+    <part Name="Render" DisplayName="木箭" RenderString="/" Color="Brown" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="2" MinDamage="1" MaxDamage="4" MinCount="5" MaxCount="15" />
+    <tag Name="Loot" />
+    <description>羽毛做尾羽的細箭，箭頭是削尖的木頭。</description>
+  </object>
+
+  <object Name="IronArrow" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵箭" RenderString="/" Color="White" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="3" MinDamage="2" MaxDamage="4" MinCount="5" MaxCount="15" />
+    <tag Name="Loot" />
+    <description>羽毛做尾羽的細箭，箭頭是鐵打的。</description>
+  </object>
+
+  <object Name="StartingArrows" Inherits="WoodenArrow">
+    <part Name="Ammo" MinCount="20" MaxCount="20" />
+    <removetag Name="Loot" />
   </object>
 
   <object Name="WoodenShield" Inherits="Equipment">

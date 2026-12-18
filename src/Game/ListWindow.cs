@@ -115,8 +115,8 @@ internal sealed class ListWindow : Console
         if (k.IsKeyPressed(Keys.PageDown)) { Scroll(capacity); return; }
         if (spec is { Tabs: { } tabs, OnTab: { } onTab })
         {
-            if (k.IsKeyPressed(Keys.Left) || k.IsKeyPressed(Keys.Home) || k.IsKeyPressed(Keys.NumPad7)) { onTab((spec.Tab + tabs.Length - 1) % tabs.Length); return; }
-            if (k.IsKeyPressed(Keys.Right) || k.IsKeyPressed(Keys.End) || k.IsKeyPressed(Keys.NumPad9)) { onTab((spec.Tab + 1) % tabs.Length); return; }
+            if (k.IsKeyPressed(Keys.Left) || k.IsKeyPressed(Keys.Home) || NumPadKeys.Pressed(k, Keys.NumPad7)) { onTab((spec.Tab + tabs.Length - 1) % tabs.Length); return; }
+            if (k.IsKeyPressed(Keys.Right) || k.IsKeyPressed(Keys.End) || NumPadKeys.Pressed(k, Keys.NumPad9)) { onTab((spec.Tab + 1) % tabs.Length); return; }
         }
         for (var i = 0; i < Math.Min(26, capacity); i++)
             if (k.IsKeyPressed(Keys.A + i)) { Choose(i); return; }

@@ -11,6 +11,8 @@
     <part Name="Body" />
     <inventoryobject Blueprint="BronzeLongSword" Equip="true" />
     <inventoryobject Blueprint="LeatherArmor" Equip="true" />
+    <inventoryobject Blueprint="ShortBow" Equip="true" />
+    <inventoryobject Blueprint="StartingArrows" />
     <removepart Name="Brain" />
     <removepart Name="Corpse" />
     <stat Name="Hitpoints" Value="40" />

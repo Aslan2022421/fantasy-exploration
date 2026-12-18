@@ -103,7 +103,7 @@ public class VillageTests
         g.TakeFrom(chest, item);
         Assert.Contains(item, g.Bag.Objects);
         g.PutInto(chest, item);
-        Assert.Empty(g.Bag.Objects);
+        Assert.DoesNotContain(item, g.Bag.Objects);
         Assert.Contains(item, chest.GetPart<Inventory>()!.Objects);
     }
 

@@ -112,28 +112,23 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
             .OrderByDescending(o => o.GetPart<Render>()?.RenderLayer ?? 0).ToList();
         foreach (var o in things)
         {
-            rows.Add(new ListRow(o.GetPart<Render>(), o.Name, Summary(o), null));
-            if (o.IsCreature) rows.Add(new ListRow(null, "     " + Fighting(o), "", null, Dim: true));
+            if (!o.IsCreature)
+            {
+                rows.Add(new ListRow(o.GetPart<Render>(), o.Name, o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "", null));
+                if (o.Description.Length > 0)
+                    rows.AddRange(UiText.Wrap("     " + o.Description, ListWindow.Cols - 4, 5).Select(l => new ListRow(null, l, "", null, Dim: true)));
+                continue;
+            }
+            rows.Add(new ListRow(o.GetPart<Render>(), o.Name, "", null));
             if (o.Description.Length > 0)
                 rows.AddRange(UiText.Wrap("     " + o.Description, ListWindow.Cols - 4, 5).Select(l => new ListRow(null, l, "", null, Dim: true)));
+            var worn = Body.Slots.Select(s => o.GetPart<Body>()?.In(s.Id)).Where(i => i != null).Select(i => i!.Name).ToList();
+            if (worn.Count > 0) rows.Add(new ListRow(null, "     身上：" + string.Join("、", worn), "", null, Dim: true));
+            var mood = o.HasTag("Player") ? "" : (o.GetPart<Brain>() switch { { Hostile: true } => "敵對", { Friendly: true } => "友好", _ => "中立" }) + "，";
+            rows.Add(new ListRow(null, "     " + mood + o.WoundLevel, "", null, Dim: true));
         }
         if (rows.Count == 0) rows.Add(new ListRow(null, "還沒看過這裡", "", null, Dim: true));
         return new WindowSpec(visible || !seen ? "查看" : "查看（記得的樣子）", rows) { Away = (x, y) };
-    }
-
-    private static string Summary(GameObject o)
-    {
-        if (!o.IsCreature) return o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "";
-        var (hp, max) = Cp437.Hp(o);
-        var mood = o.HasTag("Player") ? "" : o.GetPart<Brain>() switch { { Hostile: true } => "敵對　", { Friendly: true } => "友好　", _ => "中立　" };
-        return $"{mood}生命 {hp}/{max}";
-    }
-
-    private static string Fighting(GameObject o)
-    {
-        var weapon = o.GetPart<Body>()?.In("RightHand") ?? o.GetPart<Body>()?.In("LeftHand") ?? o;
-        var w = weapon.GetPart<MeleeWeapon>();
-        return $"護甲值 {o.ArmorValue}　閃避值 {o.DodgeValue}" + (w == null ? "" : $"　傷害 {w.MinDamage}～{w.MaxDamage}");
     }
 
     // 重要地點：這一區看過的樓梯、村長、箱子，和看得到的地上物品；選了就走過去

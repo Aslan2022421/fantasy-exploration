@@ -83,7 +83,7 @@ internal sealed class MapView : Console
     {
         if (hover is not { } h || !game.Visible[h.x, h.y]) return "";
         var names = game.Zone.ObjectsAt(h.x, h.y).OrderByDescending(o => o.GetPart<Render>()?.RenderLayer ?? 0)
-            .Select(o => o.IsCreature ? $"{o.Name}（生命 {Cp437.Hp(o).Current}）" : o.Name);
+            .Select(o => o.IsCreature ? $"{o.Name}（{o.WoundLevel}）" : o.Name);
         return string.Join("、", names);
     }
 

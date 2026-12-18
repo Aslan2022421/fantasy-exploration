@@ -802,7 +802,7 @@ Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查
   - 相關：`GameState.Interact.cs` 的 `TravelTo` 與上面的註解、`ActionManager.PassAlone`（10 段＝1 回合）。
   - 測試：迅捷 100 走一區，時間前進 100 回合（1000 段）；走兩區 200 回合。
 - [ ] C3 從世界地圖下來的位置：不改，維持避開敵人（使用者先前要的）。
-- [ ] C4 查看照 Qud（`Look.GenerateTooltipInformation`、`Strings.WoundLevel`）
+- [x] C4 查看照 Qud（`Look.GenerateTooltipInformation`、`Strings.WoundLevel`）
   - 生物在查看視窗（`PlaceMenus.Look`）照順序寫：名稱；描述；「身上：」加裝備的名稱，用頓號分開（沒有裝備不寫這行）；態度與傷勢一行，例如「敵對，受傷」。
   - 傷勢照剩下的生命比例：滿的「完好」、低於 100%「輕傷」、低於 66%「受傷」、低於 33%「重傷」、低於 15%「瀕死」。冒險者自己也照這樣寫，不寫態度。
   - 不寫生命、護甲、閃避、傷害的數字（拿掉 `Summary` 裡的「生命 x/y」與 `Fighting` 那一行）。Qud 的難度評估不做（要等級，我們沒有）。

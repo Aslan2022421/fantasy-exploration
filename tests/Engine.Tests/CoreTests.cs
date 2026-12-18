@@ -103,6 +103,24 @@ public class CoreTests
     }
 
     [Fact]
+    public void 傷勢文字照剩下的生命比例()
+    {
+        var o = GameObjectFactory.Create("Adventurer");
+        var hp = o.GetStat(Stats.Hitpoints)!;
+        hp.BaseValue = 16;
+        hp.Penalty = 0;
+        Assert.Equal("完好", o.WoundLevel);
+        hp.Penalty = 1;
+        Assert.Equal("輕傷", o.WoundLevel);
+        hp.Penalty = 6;
+        Assert.Equal("受傷", o.WoundLevel);
+        hp.Penalty = 11;
+        Assert.Equal("重傷", o.WoundLevel);
+        hp.Penalty = 14;
+        Assert.Equal("瀕死", o.WoundLevel);
+    }
+
+    [Fact]
     public void 隨機地面字照亂數挑_同一個種子一樣()
     {
         var a = GameObjectFactory.Create("DirtMarks", new Random(3)).GetPart<Render>()!.RenderString;

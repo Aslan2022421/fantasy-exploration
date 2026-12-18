@@ -24,6 +24,21 @@ public sealed class GameObject
     // 查看時的一句描述，寫在藍圖裡
     public string Description => GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "";
 
+    // 傷勢文字（照 Qud 的 WoundLevel）：看剩下的生命比例，不分數字；滿的完好，低於 100% 輕傷、66% 受傷、33% 重傷、15% 瀕死
+    public string WoundLevel
+    {
+        get
+        {
+            if (GetStat(Stats.Hitpoints) is not { BaseValue: > 0 } hp) return "";
+            var current = Math.Max(0, hp.Value);
+            if (current >= hp.BaseValue) return "完好";
+            if (current * 100 < hp.BaseValue * 15) return "瀕死";
+            if (current * 100 < hp.BaseValue * 33) return "重傷";
+            if (current * 100 < hp.BaseValue * 66) return "受傷";
+            return "輕傷";
+        }
+    }
+
     public T AddPart<T>(T part) where T : Part
     {
         part.Parent = this;

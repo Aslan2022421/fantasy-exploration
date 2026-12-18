@@ -7,7 +7,7 @@ using Console = SadConsole.Console;
 namespace FantasyExploration.Game;
 
 // 地圖：看得到的格子照原色，去過但現在看不到的畫成暗灰（只畫地形與東西，不畫生物），沒去過的留黑。
-// Overlay（按住 Alt）：生物依敵友變色、值得留意的東西加底色、其他壓暗。LookCell 是查看中的格子。
+// Overlay（按住 Alt）：只畫生物、可以撿的東西、箱子、樓梯，各自的字用疊加資訊的顏色，其他整格黑。LookCell 是查看中的格子。
 // 瞄準時箭會飛過的格子加暗黃底，目標那格跟查看一樣亮黃底。Marks 是剛才的命中結果，畫在被打的那一格上方
 internal sealed class MapView : Console
 {
@@ -15,7 +15,7 @@ internal sealed class MapView : Console
     private static readonly Color CursorBg = new(140, 110, 0);
     private static readonly Color AimBg = new(70, 55, 0);
     private readonly Action onHover;
-    private readonly Action<int, int> onLeft, onRight;
+    private readonly Action<int, int, bool, bool> onLeft, onRight;
     private (int x, int y)? hover;
 
     public bool Overlay { get; set; }
@@ -24,7 +24,7 @@ internal sealed class MapView : Console
     public List<(int x, int y)> AimLine { get; set; } = new();
     public List<HitMark> Marks { get; set; } = new();
 
-    public MapView(IFont font, Point fontSize, Action onHover, Action<int, int> onLeft, Action<int, int> onRight) : base(Zone.Width, Zone.Height)
+    public MapView(IFont font, Point fontSize, Action onHover, Action<int, int, bool, bool> onLeft, Action<int, int, bool, bool> onRight) : base(Zone.Width, Zone.Height)
     {
         Font = font;
         FontSize = fontSize;
@@ -91,8 +91,11 @@ internal sealed class MapView : Console
     {
         (int x, int y)? next = state.IsOnScreenObject ? (state.CellPosition.X, state.CellPosition.Y) : null;
         if (next != hover) { hover = next; onHover(); }
-        if (next is { } c && state.Mouse.LeftClicked) onLeft(c.x, c.y);
-        if (next is { } d && state.Mouse.RightClicked) onRight(d.x, d.y);
+        var keys = GameHost.Instance.Keyboard;
+        var ctrl = keys.IsKeyDown(Keys.LeftControl) || keys.IsKeyDown(Keys.RightControl);
+        var shift = keys.IsKeyDown(Keys.LeftShift) || keys.IsKeyDown(Keys.RightShift);
+        if (next is { } c && state.Mouse.LeftClicked) onLeft(c.x, c.y, ctrl, shift);
+        if (next is { } d && state.Mouse.RightClicked) onRight(d.x, d.y, ctrl, shift);
         return base.ProcessMouse(state);
     }
 }

@@ -24,6 +24,16 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
         })).ToList()));
     }
 
+    // 用那一格的門、容器或會說話的人（滑鼠點旁邊的格子）；那裡沒有可以用的就回傳 false
+    public bool UseAt(int x, int y)
+    {
+        var o = Game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Game.Player && !o.IsDead &&
+            (o.HasPart<Door>() || o.HasPart<Container>() || GameState.CanTalk(o)));
+        if (o == null) return false;
+        UseOne(o);
+        return true;
+    }
+
     public static string Verb(GameObject o) =>
         o.GetPart<Door>() is { } d ? (d.Open ? "關上" : "打開") : o.HasPart<Container>() ? "打開" : "說話";
 

@@ -63,6 +63,16 @@ public class TimeAndSaveTests
     }
 
     [Fact]
+    public void 等待花一個動作_時間前進一回合()
+    {
+        var g = new GameState(5);
+        var (x, y) = (g.Player.X, g.Player.Y);
+        g.Wait();
+        Assert.Equal((x, y), (g.Player.X, g.Player.Y));
+        Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
+    }
+
+    [Fact]
     public void 世界地圖走一區_迅捷100_時間前進100回合()
     {
         var g = new GameState(5);

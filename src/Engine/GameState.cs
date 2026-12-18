@@ -79,6 +79,14 @@ public sealed partial class GameState
         straightSteps = 0;
     }
 
+    // 等一回合：花一個動作
+    public void Wait()
+    {
+        if (PlayerDead) return;
+        straightSteps = 0;
+        Spend(ActionManager.ActionCost);
+    }
+
     // 冒險者往 (dx, dy)：那格有敵人就攻擊，有會說話的人就打招呼，有關著的門就打開；走出地圖邊緣就到隔壁區；撞牆不花時間
     public void PlayerStep(int dx, int dy)
     {

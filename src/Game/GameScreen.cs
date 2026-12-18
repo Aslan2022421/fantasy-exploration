@@ -8,7 +8,8 @@ namespace FantasyExploration.Game;
 // 整個畫面（版面照 Caves of Qud）：上方狀態與生命長條、左邊地圖、最下面一行、右欄；視窗疊在地圖上，一次只開一個。
 // 按鍵照 Qud（Commands.xml）：方向鍵走、\ 再選方向強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、G 撿、L 查看、
 // Tab 或 X、E、I、J、Q 角色面板、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
-// M 步態照 DF。左鍵點地圖走過去（瞄準時是射擊），右鍵查看
+// M 步態照 DF。滑鼠照 Qud 的預設綁定：左鍵、右鍵都是智慧使用（點自己等一回合、點旁邊攻擊或使用、點別處走過去），
+// Ctrl＋左鍵、Shift＋右鍵查看；瞄準時左鍵射擊、右鍵取消
 internal sealed class GameScreen : ScreenObject
 {
     private static readonly TimeSpan WalkEvery = TimeSpan.FromMilliseconds(45);
@@ -186,26 +187,57 @@ internal sealed class GameScreen : ScreenObject
         OpenList(places.Look(map.LookCell.Value.x, map.LookCell.Value.y));
     }
 
-    private void RightClickMap(int x, int y)
+    // 查看那一格；有別的視窗開著時只關掉查看
+    private void LookFromMap(int x, int y)
     {
         if (AnyWindow && map.LookCell == null) return;
         walkTarget = null;
         LookAt(x, y);
     }
 
-    // 點旁邊的敵人是攻擊，點別的地方是走過去；瞄準時點哪裡就射哪裡；視窗開著時點地圖只關掉查看
-    private void ClickMap(int x, int y)
+    // 智慧使用：點自己等一回合；點旁邊的格子，有敵對生物就攻擊，有門、箱子、會說話的人就用它，其他走過去
+    private void SmartUse(int x, int y)
     {
-        if (map.LookCell != null) { CloseWindows(); return; }
-        if (aim != null) { FireAt(x, y); return; }
-        if (AnyWindow || game.PlayerDead) return;
-        int dx = x - game.Player.X, dy = y - game.Player.Y;
-        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == 1 && game.Zone.CreatureAt(x, y)?.GetPart<Brain>()?.Hostile == true)
+        if (x == game.Player.X && y == game.Player.Y)
         {
-            game.PlayerStep(dx, dy);
+            walkTarget = null;
+            game.Wait();
             AfterAction();
+            return;
         }
-        else StartWalk(x, y);
+        int dx = x - game.Player.X, dy = y - game.Player.Y;
+        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == 1)
+        {
+            walkTarget = null;
+            if (game.Zone.CreatureAt(x, y)?.GetPart<Brain>()?.Hostile == true)
+            {
+                game.PlayerStep(dx, dy);
+                AfterAction();
+                return;
+            }
+            if (places.UseAt(x, y)) { AfterAction(); return; }
+        }
+        StartWalk(x, y);
+    }
+
+    private void RightClickMap(int x, int y, bool ctrl, bool shift)
+    {
+        if (game.PlayerDead) return;
+        if (aim != null) { EndAim(); Redraw(); return; }
+        if (shift) { LookFromMap(x, y); return; }
+        if (map.LookCell != null) { CloseWindows(); return; }
+        if (AnyWindow) return;
+        SmartUse(x, y);
+    }
+
+    private void ClickMap(int x, int y, bool ctrl, bool shift)
+    {
+        if (game.PlayerDead) return;
+        if (aim != null) { FireAt(x, y); return; }
+        if (ctrl) { LookFromMap(x, y); return; }
+        if (map.LookCell != null) { CloseWindows(); return; }
+        if (AnyWindow) return;
+        SmartUse(x, y);
     }
 
     // ---- 瞄準與射擊：先對著目前的目標（沒有就是最近的敵人），方向鍵移動目標，F、空白鍵或 Enter 射出去 ----

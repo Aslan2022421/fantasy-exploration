@@ -14,13 +14,14 @@ Cp437.Load(Path.Combine(baseDir, "assets", "glyphs", "cp437", "cp437.txt"));
 GameObjectFactory.LoadDirectory(Path.Combine(baseDir, "data", "blueprints"));
 
 // 存檔放在 exe 旁邊的 saves 資料夾：開遊戲接著上次玩，關遊戲自動存；讀不了（版本不同、壞掉、上次已經死了）就開新的一局
-var savePath = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "saves", "save.json");
+var savePath = SaveGame.DefaultPath;
 GameState start;
 try { start = SaveGame.Load(savePath) ?? new GameState(Environment.TickCount); }
 catch (Exception e) when (e is IOException or System.Text.Json.JsonException or KeyNotFoundException or FormatException or InvalidOperationException)
 {
     start = new GameState(Environment.TickCount);
 }
+start.SavePath = savePath;
 
 var layout = Layout.Pick(Screen.Metric(0), Screen.Metric(1));
 GameScreen? screen = null;
@@ -38,7 +39,7 @@ Builder config = new Builder()
 SadConsole.Game.Create(config);
 SadConsole.Game.Instance.Run();
 SadConsole.Game.Instance.Dispose();
-if (screen != null) SaveGame.Save(screen.Game, savePath);
+if (screen != null && !screen.Game.PlayerDead) SaveGame.Save(screen.Game, savePath);
 
 internal static class Screen
 {

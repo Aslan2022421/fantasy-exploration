@@ -19,6 +19,13 @@ public sealed partial class GameState
     public bool[,] Seen => Zone.Seen;
     public bool PlayerDead => Player.IsDead;
 
+    // 存檔路徑；冒險者死掉時刪掉這個檔案（畫面那一側設定，測試用暫存路徑）
+    public string? SavePath { get; set; }
+
+    // 死因：最後一次傷害的攻擊者；沒有攻擊者就寫「你死了」。活了幾個回合照時間算
+    public string DeathCause => Player.LastDamageAttacker is { } killer ? $"被{killer.Name}殺死" : "你死了";
+    public long TurnsSurvived => Actions.Segments / ActionManager.SegmentsPerTurn;
+
     // 冒險者現在的移動速度（100 為一般人）：移動速度數值 × 步態；會加速的步態朝同一方向連走時逐步提高
     public int PlayerMoveSpeed
     {
@@ -144,7 +151,8 @@ public sealed partial class GameState
         Actions.RunUntilReady(Zone, Player, CreatureAct);
         if (Target is { Zone: null }) Target = null;
         UpdateFov();
-        if (PlayerDead) Log.Add("你倒下了。按 R 開始新的世界。");
+        if (!PlayerDead || SavePath is not { } path) return;
+        SaveGame.Delete(path);
     }
 
     // 生物做一個動作，回傳花了多少能量

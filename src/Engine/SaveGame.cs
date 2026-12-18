@@ -11,6 +11,15 @@ public static class SaveGame
     public const int FormatVersion = 5;
     public const int LogKept = 200;
 
+    // 存檔放在 exe 旁邊的 saves 資料夾；存檔、讀檔與死亡時刪檔都用同一個路徑
+    public static string DefaultPath => Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "saves", "save.json");
+
+    // 刪掉存檔；檔案已經不在就什麼都不做
+    public static void Delete(string path)
+    {
+        if (File.Exists(path)) File.Delete(path);
+    }
+
     public static void Save(GameState g, string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);

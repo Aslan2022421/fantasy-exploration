@@ -15,6 +15,9 @@ public sealed class GameObject
     public Dictionary<string, string> Tags { get; } = new();
     public IReadOnlyList<Part> Parts => parts;
 
+    // 最後一次受到傷害的攻擊者（Physics 從 TakeDamageEvent.Attacker 記下），死因用
+    public GameObject? LastDamageAttacker { get; internal set; }
+
     // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）；一疊的彈藥後面加支數
     public string Name => (GetPart<Render>()?.DisplayName ?? Blueprint) + (GetPart<Ammo>() is { Count: > 1 } a ? $" ×{a.Count}" : "");
 

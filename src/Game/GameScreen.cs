@@ -32,6 +32,7 @@ internal sealed class GameScreen : ScreenObject
     private string? aimText;
     private GameObject? aimTarget;
     private bool forcePending;
+    private bool deathOpen;
     private GameState game;
 
     // 關遊戲時存這一局
@@ -67,6 +68,7 @@ internal sealed class GameScreen : ScreenObject
 
     private void Redraw()
     {
+        if (game.PlayerDead && !deathOpen) ShowDeath();
         if (game.Marks.Count > 0)
         {
             map.Marks = game.Marks.ToList();
@@ -112,6 +114,41 @@ internal sealed class GameScreen : ScreenObject
         map.LookCell = null;
         map.Draw(game);
     }
+
+    // 冒險者死掉：地圖中間開「你死了」視窗，寫死因與活了幾回合；存檔在引擎裡已經刪掉
+    private void ShowDeath()
+    {
+        deathOpen = true;
+        walkTarget = null;
+        forcePending = false;
+        if (aim != null) EndAim();
+        map.LookCell = null;
+        map.Marks = new();
+        marksLeft = TimeSpan.Zero;
+        OpenList(new WindowSpec("你死了", new List<ListRow>
+        {
+            new(null, "開始新的世界", "Enter、R", StartNewWorld),
+            new(null, "離開遊戲", "Esc", ExitGame),
+        }) { Text = $"{game.DeathCause}\n活了 {game.TurnsSurvived} 回合", Back = ExitGame });
+    }
+
+    private void StartNewWorld()
+    {
+        var savePath = game.SavePath;
+        deathOpen = false;
+        RemoveWindows();
+        walkTarget = null;
+        forcePending = false;
+        if (aim != null) EndAim();
+        map.LookCell = null;
+        map.Overlay = false;
+        map.Marks = new();
+        marksLeft = TimeSpan.Zero;
+        game = new GameState(Environment.TickCount) { SavePath = savePath };
+        Redraw();
+    }
+
+    private static void ExitGame() => GameHost.Instance.Stop();
 
     private void OpenWorldMap()
     {
@@ -274,6 +311,13 @@ internal sealed class GameScreen : ScreenObject
     public override bool ProcessKeyboard(Keyboard k)
     {
         if (k.KeysPressed.Count > 0) walkTarget = null;
+        if (deathOpen)
+        {
+            if (k.IsKeyPressed(Keys.R) || k.IsKeyPressed(Keys.Enter)) { StartNewWorld(); return true; }
+            if (k.IsKeyPressed(Keys.Escape)) { ExitGame(); return true; }
+            list?.Press(k);
+            return true;
+        }
         if (gaitWindow.IsVisible)
         {
             foreach (var g in Gait.All)
@@ -303,13 +347,7 @@ internal sealed class GameScreen : ScreenObject
             DrawBottom();
             return true;
         }
-        if (game.PlayerDead)
-        {
-            if (!k.IsKeyPressed(Keys.R)) return true;
-            game = new GameState(Environment.TickCount);
-            Redraw();
-            return true;
-        }
+        if (game.PlayerDead) return true;
         return PressInGame(k);
     }
 

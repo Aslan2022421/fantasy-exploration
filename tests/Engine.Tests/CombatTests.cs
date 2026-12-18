@@ -89,6 +89,34 @@ public class CombatTests
     }
 
     [Fact]
+    public void 死掉以後存檔刪掉_死因是打死你的生物()
+    {
+        var g = new GameState(6);
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && o.IsCreature).ToList()) g.Zone.Remove(o);
+        var (dx, dy) = TestData.FreeDir(g);
+        var wolf = GameObjectFactory.Create("Wolf");
+        wolf.GetStat(Stats.Hitpoints)!.BaseValue = 100000;
+        var bite = wolf.GetPart<MeleeWeapon>()!;
+        bite.MinDamage = bite.MaxDamage = 50;
+        g.Zone.Add(wolf, g.Player.X + dx, g.Player.Y + dy);
+        g.Player.GetStat(Stats.Hitpoints)!.Penalty = 29;
+        g.Player.GetStat(Stats.DV)!.BaseValue = -100;
+        var path = Path.Combine(Path.GetTempPath(), $"fe-death-{Guid.NewGuid():N}.json");
+        try
+        {
+            g.SavePath = path;
+            SaveGame.Save(g, path);
+            Assert.True(File.Exists(path));
+            g.PlayerStep(dx, dy);
+            Assert.True(g.PlayerDead);
+            Assert.Equal("被狼殺死", g.DeathCause);
+            Assert.False(File.Exists(path));
+            Assert.DoesNotContain(g.Log, l => l.Contains("你倒下了"));
+        }
+        finally { SaveGame.Delete(path); }
+    }
+
+    [Fact]
     public void 實際打一場_訊息寫出百分比()
     {
         var g = new GameState(6);

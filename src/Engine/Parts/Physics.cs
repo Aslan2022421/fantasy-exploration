@@ -13,6 +13,7 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     {
         var hp = Parent.GetStat(Stats.Hitpoints);
         if (hp == null || e.Damage <= 0) return true;
+        Parent.LastDamageAttacker = e.Attacker;
         hp.Penalty += e.Damage;
         if (hp.Value > 0)
         {

@@ -103,6 +103,50 @@ public class MissileTests
         Assert.Contains(g.Log, l => l.Contains("木箭") || l.Contains("短弓"));
     }
 
+    // 照 Qud：先對著目前的目標，就算有別的敵人比較近
+    [Fact]
+    public void 瞄準先對著目前的目標()
+    {
+        var g = Field(10);
+        var far = Put(g, "Wolf", 18, 12);
+        var target = typeof(GameState).GetProperty("Target")!;
+        target.SetValue(g, far);
+        var near = Put(g, "Wolf", 12, 12);
+        Assert.Equal(near, g.NearestVisibleFoe);
+        Assert.Equal(far, g.DefaultAimTarget);
+        target.SetValue(g, null);
+        Assert.Equal(near, g.DefaultAimTarget);
+    }
+
+    // 照 Qud：射出時瞄準的生物就是目前的目標，射沒射中都一樣
+    [Fact]
+    public void 射出時瞄準的生物成為目前的目標()
+    {
+        for (var seed = 20; seed < 30; seed++)
+        {
+            var g = Field(seed);
+            var wolf = Put(g, "Wolf", 20, 12);
+            var goat = Put(g, "Goat", 13, 12);
+            g.Fire(wolf.X, wolf.Y);
+            if (!wolf.IsDead) Assert.Equal(wolf, g.Target);
+        }
+    }
+
+    // 瞄準空地、箭打中別的敵人：原本沒有目標才換成牠
+    [Fact]
+    public void 沒有目標時打中的敵人成為目標()
+    {
+        var hits = 0;
+        for (var seed = 30; seed < 60; seed++)
+        {
+            var g = Field(seed);
+            var wolf = Put(g, "Wolf", 12, 12);
+            g.Fire(20, 12);
+            if (g.Target != null) { hits++; Assert.Equal(wolf, g.Target); }
+        }
+        Assert.True(hits > 0);
+    }
+
     [Fact]
     public void 箭用完就不能射()
     {

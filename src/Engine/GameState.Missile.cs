@@ -25,7 +25,10 @@ public sealed partial class GameState
     // 身邊有兩個以上敵人（照 Qud：這時射擊有一半機率再偏 ±23 度）
     public bool Engaged => Neighbors(Player.X, Player.Y).Count(p => Zone.CreatureAt(p.x, p.y)?.GetPart<Brain>()?.Hostile == true) >= 2;
 
-    // 看得到的敵人裡最近的，瞄準時先對著它
+    // 瞄準時先對著誰（照 Qud 的 MissileWeapon.ShowPicker）：目前的目標還活著、在這一區就是它；
+    // 沒有的話是看得到的敵人裡最近的
+    public GameObject? DefaultAimTarget => Target is { IsDead: false } t && t.Zone == Zone ? t : NearestVisibleFoe;
+
     public GameObject? NearestVisibleFoe => Zone.AllObjects()
         .Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true && Visible[o.X, o.Y])
         .MinBy(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)));
@@ -46,7 +49,8 @@ public sealed partial class GameState
         return (line, target, MissileCombat.AimPercent(Zone, Player, target, odds));
     }
 
-    // 朝 (x, y) 射一發
+    // 朝 (x, y) 射一發。目前的目標照 Qud（MissileWeapon.FireEvent、MissileHit）：瞄準的那格有看得到的生物，
+    // 射出時牠就是目前的目標，射沒射中都一樣；箭打中的是別的生物時，只有原本沒有目標、牠又是看得到的敵人才換成牠
     public void Fire(int x, int y)
     {
         if (CannotFire() is { } why) { Log.Add(why); return; }
@@ -57,6 +61,7 @@ public sealed partial class GameState
         var arrow = arrowObject.GetPart<Ammo>()!;
         var aimed = Aim(x, y);
         if (--arrow.Count <= 0) Bag.Objects.Remove(arrowObject);
+        if (aimed.Target != null) Target = aimed.Target;
 
         var angle = MissileCombat.RollAngle(Player.StatMod(bow.AimStat), bow.WeaponAccuracy, Engaged, rng);
         var shot = MissileCombat.Fly(Zone, Player, bow, arrow, MissileCombat.Path(Player.X, Player.Y, x, y, angle), rng);
@@ -66,7 +71,7 @@ public sealed partial class GameState
             Log.Add($"{name}沒有射中任何東西。{aimNote}");
         else
         {
-            Target = victim;
+            if (shot.Hit && Target == null && victim.GetPart<Brain>()?.Hostile == true && Visible[victim.X, victim.Y]) Target = victim;
             Provoke(victim);
             if (!shot.Hit)
             {

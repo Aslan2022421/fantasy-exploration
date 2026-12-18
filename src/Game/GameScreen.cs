@@ -171,12 +171,12 @@ internal sealed class GameScreen : ScreenObject
         else StartWalk(x, y);
     }
 
-    // ---- 瞄準與射擊：先對著最近的敵人，方向鍵移動目標，F 或 Enter 射出去 ----
+    // ---- 瞄準與射擊：先對著目前的目標（沒有就是最近的敵人），方向鍵移動目標，F、空白鍵或 Enter 射出去 ----
 
     private void StartAim()
     {
         if (game.CannotFire() is { } why) { game.Log.Add(why); Redraw(); return; }
-        var foe = game.NearestVisibleFoe;
+        var foe = game.DefaultAimTarget;
         SetAim(foe?.X ?? game.Player.X, foe?.Y ?? game.Player.Y);
     }
 
@@ -211,7 +211,8 @@ internal sealed class GameScreen : ScreenObject
     private void PressAiming(Keyboard k, (int x, int y) at)
     {
         if (k.IsKeyPressed(Keys.Escape)) { EndAim(); Redraw(); }
-        else if (k.IsKeyPressed(Keys.F) || k.IsKeyPressed(Keys.Enter)) FireAt(at.x, at.y);
+        // 照 Qud：再按一次 F，或確認鍵（空白鍵、Enter）
+        else if (k.IsKeyPressed(Keys.F) || k.IsKeyPressed(Keys.Space) || k.IsKeyPressed(Keys.Enter)) FireAt(at.x, at.y);
         else if (Direction(k) is { } d) SetAim(at.x + d.dx, at.y + d.dy);
     }
 

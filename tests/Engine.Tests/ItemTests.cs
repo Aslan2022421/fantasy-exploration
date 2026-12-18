@@ -95,6 +95,7 @@ public class ItemTests
         for (var i = 0; i < 40_000; i++)
         {
             var r = MeleeCombat.Resolve(goblin, me, goblin.GetPart<MeleeWeapon>()!, rng);
+            Assert.Equal(r.Blocked > 0, r.BlockedByShield);
             if (r.Hit) hits++;
             if (r.Blocked == 0) continue;
             blocks++;

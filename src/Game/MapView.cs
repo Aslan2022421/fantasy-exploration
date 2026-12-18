@@ -64,11 +64,20 @@ internal sealed class MapView : Console
         if (LookCell is { } c) this.SetBackground(c.x, c.y, CursorBg);
         foreach (var m in Marks)
         {
-            var (glyph, color) = m.Kind switch
+            if (!game.Visible[m.X, m.Y]) continue;
+            var glyph = m.Kind == HitKind.Miss ? 9 : m.Kind == HitKind.NoPenetration ? 7 : 3;
+            var color = m.Kind switch
             {
-                HitKind.Miss => (9, DfColor.LightGray),
-                HitKind.NoPenetration => (7, DfColor.White),
-                _ => (3, DfColor.LightRed),
+                HitKind.Miss => DfColor.DarkGray,
+                HitKind.NoPenetration => m.Blocked ? DfColor.Green : DfColor.DarkGray,
+                _ => m.Penetrations switch
+                {
+                    <= 1 => DfColor.Brown,
+                    2 => DfColor.Yellow,
+                    3 => DfColor.Red,
+                    4 => DfColor.LightRed,
+                    _ => DfColor.LightMagenta,
+                },
             };
             this.SetGlyph(m.X, m.Y > 0 ? m.Y - 1 : m.Y + 1, glyph, Palette.Of(color), Color.Black);
         }

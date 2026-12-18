@@ -1,8 +1,8 @@
 namespace FantasyExploration.Engine;
 
-// 一次近戰攻擊的結果；Blocked 是盾擋住時加上的護甲值（沒擋是 0），兩個百分比給訊息用
+// 一次近戰攻擊的結果；Blocked 是盾擋住時加上的護甲值（沒擋是 0），BlockedByShield 是有沒有被盾擋下，兩個百分比給訊息用
 public readonly record struct MeleeResult(
-    bool Hit, bool Critical, int Blocked, int Penetrations, int Damage, int HitPercent, int PenetrationPercent);
+    bool Hit, bool Critical, int Blocked, int Penetrations, int Damage, int HitPercent, int PenetrationPercent, bool BlockedByShield = false);
 
 // 近戰判定：數值與算式照 Qud（Combat.MeleeAttackWithWeaponInternal、Stat.RollDamagePenetrations），
 // 但不擲骰子，先把 Qud 的擲骰換算成機率，再照機率判定，所以畫面上寫的百分比就是實際的機率
@@ -60,10 +60,12 @@ public static class MeleeCombat
         if (roll >= hitPercent) return new MeleeResult(false, false, 0, 0, 0, hitPercent, 0);
 
         var blocked = 0;
+        var blockedByShield = false;
         if (target.GetPart<Body>()?.ReadyShield is { } shield && rng.Next(100) < Shield.BlockPercent)
         {
             shield.Blocked = true;
             blocked = shield.AV;
+            blockedByShield = true;
         }
         var armor = target.ArmorValue + blocked;
         var penPercent = PenetrationPercent(bonus, maxBonus, armor);
@@ -71,6 +73,6 @@ public static class MeleeCombat
         if (critical && attacker.HasTag("Player")) penetrations = Math.Max(1, penetrations);
         var damage = 0;
         for (var i = 0; i < penetrations; i++) damage += rng.Next(weapon.MinDamage, weapon.MaxDamage + 1);
-        return new MeleeResult(true, critical, blocked, penetrations, damage, hitPercent, penPercent);
+        return new MeleeResult(true, critical, blocked, penetrations, damage, hitPercent, penPercent, blockedByShield);
     }
 }

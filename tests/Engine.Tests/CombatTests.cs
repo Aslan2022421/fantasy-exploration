@@ -89,6 +89,24 @@ public class CombatTests
     }
 
     [Fact]
+    public void 命中圖示記下穿透次數與盾擋()
+    {
+        var one = HitMark.FromMelee(1, 2, new MeleeResult(true, false, 0, 1, 3, 75, 50));
+        Assert.Equal(HitKind.Penetrated, one.Kind);
+        Assert.Equal(1, one.Penetrations);
+        Assert.False(one.Blocked);
+        var three = HitMark.FromMelee(1, 2, new MeleeResult(true, false, 0, 3, 9, 75, 50));
+        Assert.Equal(3, three.Penetrations);
+        var six = HitMark.FromMelee(1, 2, new MeleeResult(true, false, 0, 6, 12, 75, 50));
+        Assert.Equal(6, six.Penetrations);
+        var blocked = HitMark.FromMelee(1, 2, new MeleeResult(true, false, 1, 0, 0, 75, 20, true));
+        Assert.Equal(HitKind.NoPenetration, blocked.Kind);
+        Assert.True(blocked.Blocked);
+        var miss = HitMark.FromMelee(1, 2, new MeleeResult(false, false, 0, 0, 0, 75, 0));
+        Assert.Equal(HitKind.Miss, miss.Kind);
+    }
+
+    [Fact]
     public void 死掉以後存檔刪掉_死因是打死你的生物()
     {
         var g = new GameState(6);

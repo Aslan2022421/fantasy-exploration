@@ -821,7 +821,7 @@ Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查
   - 其他東西照 Qud 的 OverlayColor 改字的顏色、底色一律黑：可以撿的東西黃、箱子白、樓梯洋紅（DF 的 LightMagenta）；其他全部不畫（整格黑），地形、樹、牆也不畫。
   - 拿掉現在的底色標記（`NotableBg`）和壓暗。
   - 相關：`MapView.OverlayColors`、`SidePanel.Notable`。
-- [ ] C7 命中圖示的顏色與時間（`Combat.MeleeAttackWithWeaponInternal`、`Stat.GetResultColor`）
+- [x] C7 命中圖示的顏色與時間（`Combat.MeleeAttackWithWeaponInternal`、`Stat.GetResultColor`）
   - 三種符號都留（不做 Qud 的戰鬥動畫）。沒中：暗灰 ○；中了沒穿透：暗灰 •；被盾擋下而沒穿透：綠 •；穿透：♥，顏色照穿透次數，1 棕、2 黃、3 紅、4 亮紅、5 次以上亮洋紅（DF 的 Brown、Yellow、Red、LightRed、LightMagenta）。
   - 畫面上留 0.16 秒（Qud 粒子壽命 10 格、每格約 16 毫秒），取代現在的 0.8 秒（`GameScreen.MarkTime`）。
   - 被打的是冒險者也畫（現在已經會）。只在看得到的格子畫。

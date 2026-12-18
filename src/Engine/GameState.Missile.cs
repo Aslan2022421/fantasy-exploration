@@ -1,8 +1,13 @@
 namespace FantasyExploration.Engine;
 
-// 命中結果的圖示（照 Qud）：沒中是空心圓、中了沒穿透是實心圓、穿透是心形，畫在被打的那一格上方
+// 命中結果的圖示（照 Qud）：沒中是空心圓、中了沒穿透是實心圓（被盾擋下是綠色）、穿透是心形照穿透次數變色，畫在被打的那一格上方
 public enum HitKind { Miss, NoPenetration, Penetrated }
-public readonly record struct HitMark(int X, int Y, HitKind Kind);
+public readonly record struct HitMark(int X, int Y, HitKind Kind, int Penetrations = 0, bool Blocked = false)
+{
+    public static HitMark FromMelee(int x, int y, MeleeResult hit) =>
+        new(x, y, !hit.Hit ? HitKind.Miss : hit.Penetrations == 0 ? HitKind.NoPenetration : HitKind.Penetrated,
+            hit.Penetrations, hit.BlockedByShield);
+}
 
 // 冒險者射擊：遠程武器裝在「遠程武器」那一格，箭放在背包；射一發花一個動作、用掉一支箭
 public sealed partial class GameState
@@ -93,7 +98,7 @@ public sealed partial class GameState
             Log.Add($"{blow}，沒有穿透護甲。{check}");
             return;
         }
-        Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated));
+        Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
         var e = TakeDamageEvent.FromPool();
         e.Attacker = Player;
         e.Damage = shot.Damage;

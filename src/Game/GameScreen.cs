@@ -13,7 +13,7 @@ namespace FantasyExploration.Game;
 internal sealed class GameScreen : ScreenObject
 {
     private static readonly TimeSpan WalkEvery = TimeSpan.FromMilliseconds(45);
-    private static readonly TimeSpan MarkTime = TimeSpan.FromMilliseconds(800);
+    private static readonly TimeSpan MarkTime = TimeSpan.FromMilliseconds(160);
 
     private readonly MapView map;
     private readonly TopBar top;

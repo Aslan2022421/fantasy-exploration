@@ -793,6 +793,7 @@ Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查
 - [x] C1 死亡（照 Qud 經典模式：一死就結束這個角色，存檔刪掉）
   - 冒險者死掉時，地圖中間開一個視窗（用 `ListWindow`／`WindowSpec`），標題「你死了」，內容兩行：死因「被{攻擊者名稱}殺死」（攻擊者從 `TakeDamageEvent.Attacker` 記下來；沒有攻擊者寫「你死了」）、「活了 N 回合」（`Actions.Segments / 10`）。兩個選項：「開始新的世界」（Enter 或 R）、「離開遊戲」（Esc）。
   - 死掉的同時刪掉 exe 旁邊的 `saves/save.json`（`SaveGame` 加一個刪檔的方法，路徑跟存檔用的一樣）；關遊戲時不再存。
+  - 使用者定（2026-12-18）：刪檔前先把死掉當下的這一局另存到 `saves/deaths/`，檔名是死亡的日期時間（`2026-12-18-213045.json`，到秒），之後查得到死前發生什麼事；這份紀錄不會被讀回來接著玩（`SaveGame.ArchiveDeath`）。
   - 拿掉訊息紀錄裡的「你倒下了。按 R 開始新的世界。」。Qud 的記分與墓碑不做（記分方式沒查）。
   - 相關：`GameState.Spend`、`GameState.Combat.cs`、`SaveGame.cs`、`GameScreen.cs`（死後按 R 的那段）、`Program.cs`（關遊戲時存檔的那段）。
   - 測試：死掉後存檔檔案不在；死因記的是最後打死你的那一個。

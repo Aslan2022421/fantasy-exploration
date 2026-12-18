@@ -107,7 +107,7 @@ public class CombatTests
     }
 
     [Fact]
-    public void 死掉以後存檔刪掉_死因是打死你的生物()
+    public void 死掉以後存檔搬到死亡紀錄_死因是打死你的生物()
     {
         var g = new GameState(6);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && o.IsCreature).ToList()) g.Zone.Remove(o);
@@ -119,7 +119,8 @@ public class CombatTests
         g.Zone.Add(wolf, g.Player.X + dx, g.Player.Y + dy);
         g.Player.GetStat(Stats.Hitpoints)!.Penalty = 29;
         g.Player.GetStat(Stats.DV)!.BaseValue = -100;
-        var path = Path.Combine(Path.GetTempPath(), $"fe-death-{Guid.NewGuid():N}.json");
+        var dir = Path.Combine(Path.GetTempPath(), $"fe-death-{Guid.NewGuid():N}");
+        var path = Path.Combine(dir, "save.json");
         try
         {
             g.SavePath = path;
@@ -129,9 +130,12 @@ public class CombatTests
             Assert.True(g.PlayerDead);
             Assert.Equal("被狼殺死", g.DeathCause);
             Assert.False(File.Exists(path));
+            var record = Assert.Single(Directory.GetFiles(Path.Combine(dir, "deaths"), "*.json"));
+            Assert.Matches(@"\d{4}-\d{2}-\d{2}-\d{6}\.json$", record);
+            Assert.Contains("\"Blueprint\":\"Wolf\"", File.ReadAllText(record));
             Assert.DoesNotContain(g.Log, l => l.Contains("你倒下了"));
         }
-        finally { SaveGame.Delete(path); }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
 
     [Fact]

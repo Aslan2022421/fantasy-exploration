@@ -14,6 +14,20 @@ public static class SaveGame
     // 存檔放在 exe 旁邊的 saves 資料夾；存檔、讀檔與死亡時刪檔都用同一個路徑
     public static string DefaultPath => Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "saves", "save.json");
 
+    // 死亡紀錄：存檔旁邊的 deaths 資料夾，檔名是死亡的日期時間（到秒，同一分鐘死兩次也不會蓋掉）
+    public static string DeathPath(string savePath, DateTime when) =>
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(savePath))!, "deaths", when.ToString("yyyy-MM-dd-HHmmss") + ".json");
+
+    // 冒險者死掉：把死掉當下的這一局另存成死亡紀錄（之後查得到發生什麼事），再刪掉存檔，這個角色不能接著玩（照 Qud 經典模式）。
+    // 回傳死亡紀錄的路徑
+    public static string ArchiveDeath(GameState g, string savePath, DateTime when)
+    {
+        var record = DeathPath(savePath, when);
+        Save(g, record);
+        Delete(savePath);
+        return record;
+    }
+
     // 刪掉存檔；檔案已經不在就什麼都不做
     public static void Delete(string path)
     {

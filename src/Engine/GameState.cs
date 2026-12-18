@@ -19,7 +19,7 @@ public sealed partial class GameState
     public bool[,] Seen => Zone.Seen;
     public bool PlayerDead => Player.IsDead;
 
-    // 存檔路徑；冒險者死掉時刪掉這個檔案（畫面那一側設定，測試用暫存路徑）
+    // 存檔路徑；冒險者死掉時這一局另存到 deaths 資料夾，再刪掉這個檔案（畫面那一側設定，測試用暫存路徑）
     public string? SavePath { get; set; }
 
     // 死因：最後一次傷害的攻擊者；沒有攻擊者就寫「你死了」。活了幾個回合照時間算
@@ -160,7 +160,7 @@ public sealed partial class GameState
         if (Target is { Zone: null }) Target = null;
         UpdateFov();
         if (!PlayerDead || SavePath is not { } path) return;
-        SaveGame.Delete(path);
+        SaveGame.ArchiveDeath(this, path, DateTime.Now);
     }
 
     // 生物做一個動作，回傳花了多少能量

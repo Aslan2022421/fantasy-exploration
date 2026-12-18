@@ -796,7 +796,7 @@ Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查
   - 拿掉訊息紀錄裡的「你倒下了。按 R 開始新的世界。」。Qud 的記分與墓碑不做（記分方式沒查）。
   - 相關：`GameState.Spend`、`GameState.Combat.cs`、`SaveGame.cs`、`GameScreen.cs`（死後按 R 的那段）、`Program.cs`（關遊戲時存檔的那段）。
   - 測試：死掉後存檔檔案不在；死因記的是最後打死你的那一個。
-- [ ] C2 世界地圖走一區的時間
+- [x] C2 世界地圖走一區的時間
   - 照 Qud 的 `TerrainTravel.GetTravelSegments` 除以 3（Qud 一格是 3×3 區，我們一格一區）：一區＝300 ÷（冒險者的迅捷 ÷ 100）÷ 3 回合，迅捷 100 時是 100 回合；草原的地形倍率 1（Qud 草原 Segments 1000）。走幾區就乘幾倍，取代現在的「一區算 80 步」。路上照樣每回合觸發回復（現在的 `Actions.PassAlone` 已經會）。
   - 不做 Qud 的迷路機率。
   - 相關：`GameState.Interact.cs` 的 `TravelTo` 與上面的註解、`ActionManager.PassAlone`（10 段＝1 回合）。

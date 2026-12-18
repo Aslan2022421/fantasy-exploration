@@ -196,7 +196,7 @@ public class VillageTests
         g.Player.GetStat(Stats.Hitpoints)!.Penalty = 30;
         Assert.True(g.TravelTo(wx + 2, wy));
         Assert.Equal((wx + 2, wy), (g.Zone.WX, g.Zone.WY));
-        Assert.Equal(1600, g.Actions.Segments);
+        Assert.Equal(2000, g.Actions.Segments);
         Assert.True(g.VisitedZone(wx + 2, wy));
         Assert.True(g.Player.Stat(Stats.Hitpoints) > 35);
         var wolf = GameObjectFactory.Create("Wolf");

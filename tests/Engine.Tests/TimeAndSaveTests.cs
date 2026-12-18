@@ -63,6 +63,24 @@ public class TimeAndSaveTests
     }
 
     [Fact]
+    public void 世界地圖走一區_迅捷100_時間前進100回合()
+    {
+        var g = new GameState(5);
+        Assert.True(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
+        Assert.Equal(1000, g.Actions.Segments);
+        Assert.Equal(100, g.Actions.Turns);
+        Assert.True(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
+        Assert.Equal(2000, g.Actions.Segments);
+        Assert.Equal(200, g.Actions.Turns);
+
+        var quick = new GameState(5);
+        quick.Player.GetStat(Stats.Speed)!.BaseValue = 200;
+        Assert.True(quick.TravelTo(quick.Zone.WX + 1, quick.Zone.WY));
+        Assert.Equal(500, quick.Actions.Segments);
+        Assert.Equal(50, quick.Actions.Turns);
+    }
+
+    [Fact]
     public void 存檔再讀檔_世界原樣回來()
     {
         var g = new GameState(8);

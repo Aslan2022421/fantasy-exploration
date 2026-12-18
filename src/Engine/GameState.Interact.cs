@@ -95,13 +95,16 @@ public sealed partial class GameState
 
     public bool VisitedZone(int wx, int wy) => World.Zones.ContainsKey(ZoneManager.MakeId(wx, wy, Zone.SurfaceZ));
 
-    // 在世界地圖上移動到另一區：只能從地表出發、附近不能有敵人；一區算走 80 步的時間，路上照樣回復生命
+    // 在世界地圖上移動到另一區：只能從地表出發、附近不能有敵人。
+    // 一區＝300 ÷（迅捷 ÷ 100）÷ 3 回合（Qud 一格 3×3 區，這裡一格一區；草原倍率 1），走幾區就乘幾倍，路上照樣回復生命
     public bool TravelTo(int wx, int wy)
     {
         if (PlayerDead || Zone.Z != Zone.SurfaceZ || !ZoneManager.Exists(wx, wy, Zone.Z) || (wx == Zone.WX && wy == Zone.WY)) return false;
         if (ThreatNear) { Log.Add("附近有敵人，現在走不開。"); return false; }
         if (TooHeavyToMove()) return false;
-        var steps = Zone.Width * Math.Max(Math.Abs(wx - Zone.WX), Math.Abs(wy - Zone.WY));
+        var quickness = Player.Stat(Stats.Speed, 100);
+        var zones = Math.Max(Math.Abs(wx - Zone.WX), Math.Abs(wy - Zone.WY));
+        var turns = (int)Math.Round(zones * 300.0 / (quickness / 100.0) / 3.0);
         var next = World.GetZone(wx, wy, Zone.Z);
         // 落在離中央最近、又沒有敵人會馬上追過來的地方；整區都找不到才不管敵人
         var foes = next.AllObjects().Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true).ToList();
@@ -109,7 +112,8 @@ public sealed partial class GameState
         var spot = open.Where(p => foes.All(f => Math.Max(Math.Abs(f.X - p.x), Math.Abs(f.Y - p.y)) > f.GetPart<Brain>()!.SightRadius + 2))
             .Concat(open).First();
         MoveTo(next, spot.x, spot.y);
-        Actions.PassAlone(Player, steps, ActionManager.MoveCost(PlayerMoveSpeed));
+        // PassAlone 把 count 個動作（每個 cost 能量）照迅捷換算成時間；cost 傳 10×迅捷，一個動作剛好過一回合
+        Actions.PassAlone(Player, turns, ActionManager.SegmentsPerTurn * quickness);
         UpdateFov();
         return true;
     }

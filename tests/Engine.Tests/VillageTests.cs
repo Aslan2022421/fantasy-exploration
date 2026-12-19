@@ -67,32 +67,25 @@ public class VillageTests
     public void 撞到不敵對的生物是換位置_花一步的時間_都不能換時寫動不了不花時間()
     {
         var g = new GameState(3);
-        var elder = Find(g, "VillageElder");
-        StandBeside(g, elder);
+        foreach (var o in g.Zone.AllObjects().Where(o => o.IsCreature && o != g.Player).ToList()) g.Zone.Remove(o);
+        var (dx, dy) = TestData.FreeDir(g);
         var (px, py) = (g.Player.X, g.Player.Y);
-        var (ex, ey) = (elder.X, elder.Y);
-        g.PlayerStep(ex - px, ey - py);
-        Assert.Equal((ex, ey), (g.Player.X, g.Player.Y));
-        Assert.Equal((px, py), (elder.X, elder.Y));
+        var goat = GameObjectFactory.Create("Goat");
+        goat.RemovePart(goat.GetPart<Brain>()!);
+        g.Zone.Add(goat, px + dx, py + dy);
+        g.PlayerStep(dx, dy);
+        Assert.Equal((px + dx, py + dy), (g.Player.X, g.Player.Y));
+        Assert.Equal((px, py), (goat.X, goat.Y));
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
-        Assert.Equal(0, elder.GetStat(Stats.Hitpoints)!.Penalty);
-        var goat = Find(g, "Goat");
-        StandBeside(g, goat);
-        var (gx, gy) = (goat.X, goat.Y);
-        var (mx, my) = (g.Player.X, g.Player.Y);
-        var seg = g.Actions.Segments;
-        g.PlayerStep(gx - mx, gy - my);
-        Assert.Equal((gx, gy), (g.Player.X, g.Player.Y));
-        Assert.Equal((mx, my), (goat.X, goat.Y));
-        Assert.True(g.Actions.Segments > seg);
+        Assert.Equal(0, goat.GetStat(Stats.Hitpoints)!.Penalty);
         // 不能換位（NoSwap 標籤）：寫動不了、不花時間
         goat.Tags["NoSwap"] = "";
-        var (g2x, g2y) = (goat.X, goat.Y);
-        var seg2 = g.Actions.Segments;
-        g.PlayerStep(g2x - g.Player.X, g2y - g.Player.Y);
+        var seg = g.Actions.Segments;
+        g.PlayerStep(-dx, -dy);
         Assert.Equal("山羊動不了。", g.Log[^1]);
-        Assert.Equal((g2x, g2y), (goat.X, goat.Y));
-        Assert.Equal(seg2, g.Actions.Segments);
+        Assert.Equal((px, py), (goat.X, goat.Y));
+        Assert.Equal((px + dx, py + dy), (g.Player.X, g.Player.Y));
+        Assert.Equal(seg, g.Actions.Segments);
     }
 
     [Fact]

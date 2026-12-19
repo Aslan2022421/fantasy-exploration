@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 一局遊戲：世界（ZoneManager）、時間（ActionManager）、冒險者、訊息。
-// 冒險者每做一個動作就花能量，接著時間往前跑到冒險者再能動，途中這一區輪到的生物各自行動
+// 冒險者每做一個動作就花能量，接著時間往前跑到冒險者再能動，途中在跑的區（這一區和剛離開的區）輪到的生物各自行動
 public sealed partial class GameState
 {
     private readonly Random rng;
@@ -165,10 +165,10 @@ public sealed partial class GameState
                 return;
             }
             int ox = Player.X, oy = Player.Y;
+            KeepRunning(Zone);
             Zone.Remove(Player);
             next.Remove(target);
-            // 出生地與閒晃的目標是原本那一區的座標，換了區就重新記
-            if (target.GetPart<Brain>() is { } brain) brain.HomeX = brain.HomeY = brain.WanderX = brain.WanderY = -1;
+            ForgetPlaces(target);
             Zone.Add(target, ox, oy);
             next.Add(Player, nx, ny);
             Zone = next;
@@ -214,6 +214,7 @@ public sealed partial class GameState
 
     private void MoveTo(Zone next, int x, int y)
     {
+        KeepRunning(Zone);
         Zone.Remove(Player);
         next.Add(Player, x, y);
         Zone = next;
@@ -226,7 +227,7 @@ public sealed partial class GameState
     {
         Player.GetStat(Stats.Energy)!.BaseValue -= energy;
         UpdateFov();
-        Actions.RunUntilReady(Zone, Player, CreatureAct);
+        Actions.RunUntilReady(RunningZones, Player, CreatureAct);
         if (Target is { Zone: null }) Target = null;
         UpdateFov();
         if (!PlayerDead || SavePath is not { } path) return;

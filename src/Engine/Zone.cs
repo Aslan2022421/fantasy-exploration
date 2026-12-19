@@ -20,6 +20,9 @@ public sealed class Zone
     public int SightRadius { get; set; } = 80;
     public bool[,] Seen { get; } = new bool[Width, Height];
 
+    // 冒險者不在時，時間跑到哪一段為止（GameState.KeepRunning）；-1 是還沒跑過
+    public long ActiveUntil { get; set; } = -1;
+
     public int Depth => Z - SurfaceZ;
     public string Location => Depth == 0 ? $"{Name}，地表" : $"{Name}，地下第{Depth}層";
 

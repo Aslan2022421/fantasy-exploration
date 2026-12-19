@@ -70,6 +70,7 @@ public static class SaveGame
         w.WriteNumber("Z", z.Z);
         w.WriteString("Name", z.Name);
         w.WriteNumber("SightRadius", z.SightRadius);
+        w.WriteNumber("ActiveUntil", z.ActiveUntil);
         var seen = new char[Zone.Width * Zone.Height];
         for (var i = 0; i < seen.Length; i++) seen[i] = z.Seen[i % Zone.Width, i / Zone.Width] ? '1' : '0';
         w.WriteString("Seen", new string(seen));
@@ -140,6 +141,8 @@ public static class SaveGame
             {
                 WX = ze.GetProperty("WX").GetInt32(), WY = ze.GetProperty("WY").GetInt32(), Z = ze.GetProperty("Z").GetInt32(),
                 Name = ze.GetProperty("Name").GetString()!, SightRadius = ze.GetProperty("SightRadius").GetInt32(),
+                // 沒寫這一項的存檔照樣能讀，當成那一區已經停了
+                ActiveUntil = ze.TryGetProperty("ActiveUntil", out var until) ? until.GetInt64() : -1,
             };
             var seen = ze.GetProperty("Seen").GetString()!;
             for (var i = 0; i < seen.Length; i++) zone.Seen[i % Zone.Width, i / Zone.Width] = seen[i] == '1';

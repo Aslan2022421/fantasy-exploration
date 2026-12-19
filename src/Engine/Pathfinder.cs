@@ -23,7 +23,11 @@ public static class Pathfinder
     // 生物追人：繞過牆、樹和其他生物走到目標旁邊；opensDoors 時關著的門（那格沒有別的生物）算走得過去。走不到就是 null
     public static (int dx, int dy)? Chase(Zone zone, GameObject mover, GameObject target, bool opensDoors = false) =>
         Step(mover, target.X, target.Y, (x, y) => zone.CanEnter(mover, x, y) ||
-            (opensDoors && zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Open: false })));
+            (opensDoors && ClosedDoorAt(zone, x, y)));
+
+    // 那一格有關著的門，而且沒有別的生物擋在那裡
+    public static bool ClosedDoorAt(Zone zone, int x, int y) =>
+        zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Open: false });
 
     // 生物自己走（閒晃、走回出生的地方）：只走 CanEnter 的格子，不開門，不看有沒有看過
     public static (int dx, int dy)? To(Zone zone, GameObject mover, int tx, int ty) =>

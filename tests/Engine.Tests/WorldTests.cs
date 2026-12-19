@@ -119,6 +119,7 @@ public class WorldTests
         var other = g.World.GetZone(next.WX + 1, next.WY, Zone.SurfaceZ);
         foreach (var o in other.AllObjects().Where(o => o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>()).ToList())
             other.Remove(o);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
         var wolf = GameObjectFactory.Create("Wolf");
         wolf.GetStat(Stats.Hitpoints)!.BaseValue = 10000;
         other.Add(wolf, 0, 12);
@@ -130,7 +131,7 @@ public class WorldTests
         // 跨區攻擊的目標在隔壁區，命中圖示不能畫到本區的格子
         for (var i = 0; i < 100 && !g.Log.Any(l => l.Contains("你用青銅長劍") && l.Contains("中狼")); i++) g.PlayerStep(1, 0);
         Assert.Contains(g.Log, l => l.Contains("你用青銅長劍") && l.Contains("中狼"));
-        Assert.Empty(g.Marks);
+        Assert.DoesNotContain(g.Marks, m => m.X == 0);
         // 世界盡頭：寫不能往那裡走，不花時間
         var edge = g.World.GetZone(0, 0, Zone.SurfaceZ);
         foreach (var o in edge.AllObjects().Where(o => o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>()).ToList())
@@ -160,6 +161,7 @@ public class WorldTests
         var heavy = GameObjectFactory.Create("Club");
         heavy.GetPart<Physics>()!.Weight = 500;
         g.Bag.Objects.Add(heavy);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         g.PlayerStep(1, 0);
         Assert.Same(here, g.Zone);
         Assert.Equal(0, g.Actions.Segments);

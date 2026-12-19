@@ -19,18 +19,18 @@ public sealed partial class GameState
             Idle(c, brain);
             return moveCost;
         }
-        var dist = Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y));
-        if (dist > 80)
+        var dist = DistanceToPlayer(c);
+        // 距離超過 80 累計 5 次還是繼續追，再一次就放棄，回到沒有目標的狀態（照 Qud 的 Kill.LastSeen）
+        if (dist > 80 && ++brain.LostCount > 5)
         {
-            // 距離超過 80 累計 5 次就放棄，回到沒有目標的狀態
-            if (++brain.LostCount < 5) return moveCost;
             brain.Locked = false;
             brain.LostCount = 0;
             Idle(c, brain);
             return moveCost;
         }
-        brain.LostCount = 0;
-        if (dist == 1) { Attack(c, Player); return ActionManager.ActionCost; }
+        // 隔著地圖邊緣相鄰也打得到；射箭只在同一區
+        if (dist == 1 && c.Zone!.Z == Zone.Z) { Attack(c, Player); return ActionManager.ActionCost; }
+        if (c.Zone != Zone) { StepAcrossZones(c); return moveCost; }
         if (TryEnemyShot(c)) return ActionManager.ActionCost;
         StepTowardPlayer(c);
         return moveCost;
@@ -41,6 +41,7 @@ public sealed partial class GameState
     private bool TryTrack(GameObject c, Brain brain)
     {
         if (brain.Locked) return true;
+        if (c.Zone != Zone) return false;
         var fov = Fov.Compute(Zone, c.X, c.Y, rng.Next(5, MaxSpotRadius + 1));
         if (!fov[Player.X, Player.Y]) return false;
         brain.Locked = true;
@@ -58,10 +59,11 @@ public sealed partial class GameState
     // 其餘時間原地等；不會閒晃的走回出生的那一格
     private void Idle(GameObject c, Brain brain)
     {
+        var zone = c.Zone!;
         if (brain.WanderX >= 0)
         {
             if ((c.X, c.Y) == (brain.WanderX, brain.WanderY)) { brain.WanderX = brain.WanderY = -1; return; }
-            if (Pathfinder.To(Zone, c, brain.WanderX, brain.WanderY) is { } step && Zone.TryMove(c, c.X + step.dx, c.Y + step.dy)) return;
+            if (Pathfinder.To(zone, c, brain.WanderX, brain.WanderY) is { } step && zone.TryMove(c, c.X + step.dx, c.Y + step.dy)) return;
             brain.WanderX = brain.WanderY = -1;
             return;
         }
@@ -71,28 +73,29 @@ public sealed partial class GameState
             for (var tries = 0; tries < 30; tries++)
             {
                 int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
-                if (!Zone.CanEnter(c, x, y) || Pathfinder.To(Zone, c, x, y) == null) continue;
+                if (!zone.CanEnter(c, x, y) || Pathfinder.To(zone, c, x, y) is not { } first) continue;
                 brain.WanderX = x;
                 brain.WanderY = y;
-                if (Pathfinder.To(Zone, c, x, y) is { } first) Zone.TryMove(c, c.X + first.dx, c.Y + first.dy);
+                zone.TryMove(c, c.X + first.dx, c.Y + first.dy);
                 return;
             }
             return;
         }
         if (brain.HomeX < 0 || (c.X, c.Y) == (brain.HomeX, brain.HomeY)) return;
-        if (Pathfinder.To(Zone, c, brain.HomeX, brain.HomeY) is { } home) Zone.TryMove(c, c.X + home.dx, c.Y + home.dy);
+        if (Pathfinder.To(zone, c, brain.HomeX, brain.HomeY) is { } home) zone.TryMove(c, c.X + home.dx, c.Y + home.dy);
     }
+
+    private static bool OpensDoors(GameObject c) => c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;
 
     // 追冒險者：看不到也照樣用尋路追；人形或智力 7 以上的碰到關著的門會打開走過去；
     // 前面被同伴擋住時試著換位，沒換成就算了，下一輪重新找路
     private void StepTowardPlayer(GameObject c)
     {
-        var opensDoors = c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;
+        var opensDoors = OpensDoors(c);
         if (Pathfinder.Chase(Zone, c, Player, opensDoors) is { } step)
         {
             int tx = c.X + step.dx, ty = c.Y + step.dy;
-            if (opensDoors && Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } door)
-                door.GetPart<Door>()!.Set(true);
+            if (opensDoors && Pathfinder.ClosedDoorAt(Zone, tx, ty)) OpenDoorAt(Zone, tx, ty);
             if (Zone.TryMove(c, tx, ty)) return;
         }
         TrySwapWithBlocker(c);

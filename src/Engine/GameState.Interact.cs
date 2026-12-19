@@ -86,24 +86,28 @@ public sealed partial class GameState
         Log.Add($"{target.Name}的同伴也把你當成敵人了。");
     }
 
+    // 附近有敵人是指幾步以內碰得到
+    private const int ThreatSteps = 7;
+
     // 附近有敵人（照 Qud 的 GameObject.AreHostilesNearby）：從冒險者那一格往外，只經過不擋路的格子，
-    // 走 7 步以內碰得到敵對的生物就算有，不管看不看得到。關著的門打得開，不算擋路
+    // 走 7 步以內碰得到敵對的生物就算有，不管看不看得到，隔壁區和樓梯那一頭也算。關著的門打得開，不算擋路
     public bool ThreatNear
     {
         get
         {
-            var seen = new HashSet<(int x, int y)> { (Player.X, Player.Y) };
-            var queue = new Queue<((int x, int y) Cell, int Steps)>();
-            queue.Enqueue(((Player.X, Player.Y), 0));
+            var start = (Zone, Player.X, Player.Y);
+            var seen = new HashSet<(Zone zone, int x, int y)> { start };
+            var queue = new Queue<((Zone zone, int x, int y) Cell, int Steps)>();
+            queue.Enqueue((start, 0));
             while (queue.Count > 0)
             {
-                var ((x, y), steps) = queue.Dequeue();
-                if (steps > 0 && Zone.CreatureAt(x, y) is { } c && c != Player && c.GetPart<Brain>()?.Hostile == true) return true;
-                if (steps == 7) continue;
-                foreach (var (nx, ny) in Neighbors(x, y))
+                var ((zone, x, y), steps) = queue.Dequeue();
+                if (steps > 0 && zone.CreatureAt(x, y) is { } c && c != Player && c.GetPart<Brain>()?.Hostile == true) return true;
+                if (steps == ThreatSteps) continue;
+                foreach (var next in StepsFrom(zone, x, y))
                 {
-                    if (!seen.Add((nx, ny)) || Zone.ObjectsAt(nx, ny).Any(o => o.GetPart<Physics>()?.Solid == true)) continue;
-                    queue.Enqueue(((nx, ny), steps + 1));
+                    if (!seen.Add(next) || next.zone.ObjectsAt(next.x, next.y).Any(o => o.GetPart<Physics>()?.Solid == true)) continue;
+                    queue.Enqueue((next, steps + 1));
                 }
             }
             return false;
@@ -136,13 +140,19 @@ public sealed partial class GameState
         var zones = Math.Max(Math.Abs(wx - Zone.WX), Math.Abs(wy - Zone.WY));
         var turns = (int)Math.Round(zones * 300.0 / (quickness / 100.0) / 3.0);
         var next = World.GetZone(wx, wy, Zone.Z);
-        // 落在離中央最近、敵人找不到的距離（超過 MaxSpotRadius）；整區都沒有就挑離敵人最遠的
-        var foes = next.AllObjects().Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true).ToList();
-        int NearestFoe((int x, int y) p) =>
-            foes.Count == 0 ? int.MaxValue : foes.Min(f => Math.Max(Math.Abs(f.X - p.x), Math.Abs(f.Y - p.y)));
+        // 落在離中央最近的安全格子：離這一區的敵人超過 MaxSpotRadius（牠們找不到），離隔壁區的敵人超過 ThreatSteps
+        // （牠們只有鎖定了才會跨區）；整區都沒有就挑最寬裕的。敵人的位置換成 next 的座標
+        var foes = World.Zones.Values
+            .Where(z => z.Z == next.Z && Math.Abs(z.WX - next.WX) <= 1 && Math.Abs(z.WY - next.WY) <= 1)
+            .SelectMany(z => z.AllObjects()
+                .Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true)
+                .Select(o => (X: (z.WX - next.WX) * Zone.Width + o.X, Y: (z.WY - next.WY) * Zone.Height + o.Y,
+                    Keep: z == next ? MaxSpotRadius : ThreatSteps))).ToList();
+        int Spare((int x, int y) p) =>
+            foes.Count == 0 ? int.MaxValue : foes.Min(f => Math.Max(Math.Abs(f.X - p.x), Math.Abs(f.Y - p.y)) - f.Keep);
         var open = Around(Zone.Width / 2, Zone.Height / 2).Where(p => next.CanEnter(Player, p.x, p.y)).ToList();
-        var safe = open.FindIndex(p => NearestFoe(p) > MaxSpotRadius);
-        var spot = safe >= 0 ? open[safe] : open.MaxBy(NearestFoe);
+        var safe = open.FindIndex(p => Spare(p) > 0);
+        var spot = safe >= 0 ? open[safe] : open.MaxBy(Spare);
         MoveTo(next, spot.x, spot.y);
         // PassAlone 把 count 個動作（每個 cost 能量）照迅捷換算成時間；cost 傳 10×迅捷，一個動作剛好過一回合
         Actions.PassAlone(Player, turns, ActionManager.SegmentsPerTurn * quickness);

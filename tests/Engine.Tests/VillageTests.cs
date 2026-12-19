@@ -95,6 +95,14 @@ public class VillageTests
         Assert.Equal((px, py), (goat.X, goat.Y));
         Assert.Equal((px + dx, py + dy), (g.Player.X, g.Player.Y));
         Assert.Equal(seg, g.Actions.Segments);
+        // 超重時走不動，也不能換位
+        goat.Tags.Remove("NoSwap");
+        var heavy = GameObjectFactory.Create("Club");
+        heavy.GetPart<Physics>()!.Weight = 500;
+        g.Bag.Objects.Add(heavy);
+        g.PlayerStep(-dx, -dy);
+        Assert.Equal((px, py), (goat.X, goat.Y));
+        Assert.Equal(seg, g.Actions.Segments);
     }
 
     [Fact]
@@ -274,6 +282,8 @@ public class VillageTests
         g.Wait();
         Assert.False(g.Visible[45, 12]);
         Assert.True(g.ThreatNear);
+        // 自動走路只看看得到的敵人
+        Assert.False(g.FoeInSight);
         Assert.False(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
         Assert.Equal("附近有敵人！", g.Log[^1]);
         // 走到 8 步以外、中間沒牆就不算有敵人
@@ -304,6 +314,8 @@ public class VillageTests
                 if (x == g.Zone.WX && y == g.Zone.WY) continue;
                 Assert.True(g.TravelTo(x, y));
                 Assert.False(g.ThreatNear, $"{x}.{y}");
+                foreach (var f in g.Zone.AllObjects().Where(o => o.GetPart<Brain>()?.Hostile == true))
+                    Assert.True(Math.Max(Math.Abs(f.X - g.Player.X), Math.Abs(f.Y - g.Player.Y)) > 15, $"{x}.{y} 離{f.Name}太近");
             }
     }
 

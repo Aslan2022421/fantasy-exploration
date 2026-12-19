@@ -145,6 +145,38 @@ public class WorldTests
         Assert.Equal((0, 12), (g.Player.X, g.Player.Y));
     }
 
+    [Fact]
+    public void 跨區換位_出生地改成新的那一格_超重還能攻擊隔壁區但不能換位()
+    {
+        var g = new GameState(5);
+        var here = g.Zone;
+        var next = g.World.GetZone(here.WX + 1, here.WY, Zone.SurfaceZ);
+        foreach (var z in new[] { here, next })
+            foreach (var o in z.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>())).ToList())
+                z.Remove(o);
+        Teleport(g, Zone.Width - 1, 12);
+        var elder = GameObjectFactory.Create("VillageElder");
+        next.Add(elder, 0, 12);
+        var heavy = GameObjectFactory.Create("Club");
+        heavy.GetPart<Physics>()!.Weight = 500;
+        g.Bag.Objects.Add(heavy);
+        g.PlayerStep(1, 0);
+        Assert.Same(here, g.Zone);
+        Assert.Equal(0, g.Actions.Segments);
+        next.Remove(elder);
+        var wolf = GameObjectFactory.Create("Wolf");
+        next.Add(wolf, 0, 12);
+        g.PlayerStep(1, 0);
+        Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
+        if (!wolf.IsDead) next.Remove(wolf);
+        g.Bag.Objects.Remove(heavy);
+        next.Add(elder, 0, 12);
+        g.PlayerStep(1, 0);
+        Assert.Same(next, g.Zone);
+        var brain = elder.GetPart<Brain>()!;
+        Assert.Equal((Zone.Width - 1, 12), (brain.HomeX, brain.HomeY));
+    }
+
     // 狼和冒險者中間隔一道開口在另一頭的樹牆（看得到、走不過去），狼要繞過來
     [Fact]
     public void 敵人會繞過擋路的東西追過來()

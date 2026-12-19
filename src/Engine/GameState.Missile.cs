@@ -78,6 +78,7 @@ public sealed partial class GameState
         {
             if (shot.Hit && Target == null && victim.GetPart<Brain>()?.Hostile == true && Visible[victim.X, victim.Y]) Target = victim;
             Provoke(victim);
+            Alert(victim);
             if (!shot.Hit)
             {
                 Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Miss));
@@ -100,7 +101,8 @@ public sealed partial class GameState
         c.GetPart<Inventory>()?.Objects.FirstOrDefault(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind);
 
     // 敵人射一發（照 Qud 的 Kill.TakeAction、TryMissileWeapon）：用 MissileCombat 同一套判定。
-    // 條件：距離 80 以內、箭的直線路線上沒有牠的同伴或中立的生物、沒有牆、樹、關著的門擋住，背包裡要有箭；
+    // 條件：距離 80 以內、箭的直線路線上沒有別的生物（生物只跟冒險者打，彼此都算同伴或中立）、
+    // 沒有牆、樹、關著的門擋住，背包裡要有箭；
     // 不能射就回傳 false，輪到牠時照舊走近。相鄰的近戰不走這個
     private bool TryEnemyShot(GameObject c)
     {
@@ -112,8 +114,7 @@ public sealed partial class GameState
         {
             if ((x, y) == (Player.X, Player.Y)) break;
             if (MissileCombat.Blocks(Zone, x, y)) return false;
-            if (Zone.CreatureAt(x, y) is { } other && other != c
-                && (other.GetPart<Brain>() is not { Hostile: true } || SameGroup(c, other))) return false;
+            if (Zone.CreatureAt(x, y) != null) return false;
         }
         if (--ammo.Count <= 0) c.GetPart<Inventory>()!.Objects.Remove(arrowObject);
         var angle = MissileCombat.RollAngle(c.StatMod(bow.AimStat), bow.WeaponAccuracy, false, rng);
@@ -148,9 +149,7 @@ public sealed partial class GameState
         victim.FireEvent(e);
         Log.Add($"{blow}，穿透 {shot.Penetrations} 次，造成 {e.Damage} 點傷害。{check}");
         e.Return();
-        if (!victim.IsDead) return;
-        Log.Add($"{victim.Name}死了。");
-        if (shooter == Player) CountKill(victim);
+        if (victim != Player && victim.IsDead) Log.Add($"{victim.Name}死了。");
     }
 
     private void ShotHits(GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot, int aimPercent)

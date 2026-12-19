@@ -43,12 +43,16 @@ public sealed partial class GameState
     {
         if (PlayerDead || !Bag.Objects.Contains(item) || !Body.SlotsFor(item).Contains(slot)) return false;
         Bag.Objects.Remove(item);
-        if (item.GetPart<MissileWeapon>() is { UsesTwoSlots: true })
+        var freed = item.GetPart<MissileWeapon>() is { UsesTwoSlots: true }
+            ? new[] { Body.RightMissileSlot, Body.LeftMissileSlot }
+            : new[] { slot.Id };
+        // 用 In 找：原本佔兩格的弓可能記在另一格
+        foreach (var id in freed)
         {
-            foreach (var id in new[] { Body.RightMissileSlot, Body.LeftMissileSlot })
-                if (Body.Equipped.Remove(id, out var old)) Bag.Objects.Add(old);
+            if (Body.In(id) is not { } old) continue;
+            Body.Equipped.Remove(Body.Equipped.First(kv => kv.Value == old).Key);
+            Bag.Objects.Add(old);
         }
-        else if (Body.Equipped.Remove(slot.Id, out var old)) Bag.Objects.Add(old);
         Body.Equipped[slot.Id] = item;
         Log.Add($"你把{item.Name}裝備在{slot.Name}。");
         Spend(ActionManager.ActionCost);

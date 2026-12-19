@@ -5,6 +5,9 @@ namespace FantasyExploration.Engine;
 // 鎖定後看不到也照樣用尋路追，人形或智力 7 以上的會開門，前面被同伴擋住有小機率換位
 public sealed partial class GameState
 {
+    // 找冒險者時最遠看幾格（每次在 5～這個數之間隨機）
+    private const int MaxSpotRadius = 15;
+
     // 生物做一個動作，回傳花了多少能量
     private int CreatureAct(GameObject c)
     {
@@ -34,15 +37,21 @@ public sealed partial class GameState
     }
 
     // 還沒鎖定時，每次在隨機 5～15 格的範圍內找看得到的冒險者（從牠那一格算視線），找到就鎖定。
-    // Brain.SightRadius 不用來決定追不追，冒險者前往世界地圖的判斷是 ThreatNear（C22）
+    // Brain.SightRadius 不用來決定追不追，只用在自動走路要不要停（FoeInSight）
     private bool TryTrack(GameObject c, Brain brain)
     {
         if (brain.Locked) return true;
-        var fov = Fov.Compute(Zone, c.X, c.Y, rng.Next(5, 16));
+        var fov = Fov.Compute(Zone, c.X, c.Y, rng.Next(5, MaxSpotRadius + 1));
         if (!fov[Player.X, Player.Y]) return false;
         brain.Locked = true;
         brain.LostCount = 0;
         return true;
+    }
+
+    // 冒險者攻擊敵人：牠還沒有目標就立刻鎖定，多遠都一樣（照 Qud 的 Brain.Attacked）
+    private static void Alert(GameObject target)
+    {
+        if (target.GetPart<Brain>() is { Hostile: true } brain) brain.Locked = true;
     }
 
     // 沒目標時的動作：正在閒晃就走下去，走到或走不過去就停；會閒晃的有 10% 機率挑這一區一個走得到的格子開始走，

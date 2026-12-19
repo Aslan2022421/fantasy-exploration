@@ -283,13 +283,12 @@ public class MissileTests
     }
 
     [Fact]
-    public void 直線上有同伴擋住_敵人就不射_同伴是同一群才算()
+    public void 直線上有別的敵人擋住_敵人就不射_不同群也一樣()
     {
         var g = Field(13);
         var goblin = ArmedGoblin(g, 14, 12);
         var friend = Put(g, "Goblin", 12, 12);
-        goblin.GetPart<Brain>()!.Group = "同夥";
-        friend.GetPart<Brain>()!.Group = "同夥";
+        Assert.Equal("", friend.GetPart<Brain>()!.Group);
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         g.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
         g.Wait();
@@ -313,6 +312,41 @@ public class MissileTests
         g2.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
         g2.Wait();
         Assert.DoesNotContain(g2.Log, l => l.Contains("短弓"));
+    }
+
+    // 照 Qud 的 Brain.Attacked：被射到就鎖定，不管多遠
+    [Fact]
+    public void 遠處的敵人被射到就鎖定冒險者()
+    {
+        for (var seed = 40; seed < 80; seed++)
+        {
+            var g = Field(seed);
+            var wolf = Put(g, "Wolf", 40, 12);
+            wolf.GetPart<Brain>()!.Wanders = false;
+            wolf.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
+            g.Wait();
+            Assert.False(wolf.GetPart<Brain>()!.Locked);
+            g.Fire(40, 12);
+            if (!g.Log[^1].Contains("狼")) continue;
+            Assert.True(wolf.GetPart<Brain>()!.Locked);
+            Assert.True(wolf.X < 40);
+            return;
+        }
+        Assert.Fail("四十發都沒有碰到狼");
+    }
+
+    [Fact]
+    public void 換上只佔一格的遠程武器_佔兩格的弓整把卸下()
+    {
+        var g = Field(1);
+        var bow = g.Body.In(Body.RightMissileSlot)!;
+        var small = GameObjectFactory.Create("ShortBow");
+        small.GetPart<MissileWeapon>()!.UsesTwoSlots = false;
+        g.Bag.Objects.Add(small);
+        Assert.True(g.Equip(small, Body.Slots.Single(s => s.Id == Body.LeftMissileSlot)));
+        Assert.Contains(bow, g.Bag.Objects);
+        Assert.Same(small, g.Body.In(Body.LeftMissileSlot));
+        Assert.Null(g.Body.In(Body.RightMissileSlot));
     }
 
     [Fact]

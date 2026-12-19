@@ -15,9 +15,6 @@ internal sealed class GameScreen : ScreenObject
     private static readonly TimeSpan WalkEvery = TimeSpan.FromMilliseconds(45);
     private static readonly TimeSpan MarkTime = TimeSpan.FromMilliseconds(160);
 
-    // 自動走路的生命警戒線（照 Qud 的 OptionDisplayHPWarning，預設 40%）：低於上限的 40% 就不再自動走
-    private const int HpWarningPercent = 40;
-
     private readonly MapView map;
     private readonly TopBar top;
     private readonly BottomBar bottom;
@@ -288,18 +285,11 @@ internal sealed class GameScreen : ScreenObject
         else if (Direction(k) is { } d) SetAim(at.x + d.dx, at.y + d.dy);
     }
 
-    // ---- 自動走路：一步一步走，敵人靠近、受傷、生命低於上限的 40%、按任何鍵就停 ----
-
-    private static bool BelowHpWarning(GameState g)
-    {
-        var (cur, max) = Cp437.Hp(g.Player);
-        return max > 0 && cur * 100 < max * HpWarningPercent;
-    }
+    // ---- 自動走路：一步一步走，敵人靠近、受傷（跌破警戒線一定是受傷）、按任何鍵就停；生命低的時候照樣可以起步 ----
 
     private void StartWalk(int x, int y)
     {
-        if (BelowHpWarning(game)) return;
-        if (game.ThreatNear)
+        if (game.FoeInSight)
         {
             game.Log.Add("附近有敵人，不能自動走過去。");
             Redraw();
@@ -334,7 +324,7 @@ internal sealed class GameScreen : ScreenObject
         walkClock = TimeSpan.Zero;
         int hp = Cp437.Hp(game.Player).Current;
         var zone = game.Zone;
-        if (!game.WalkToward(t.x, t.y) || game.ThreatNear || game.Zone != zone || Cp437.Hp(game.Player).Current < hp || BelowHpWarning(game)) walkTarget = null;
+        if (!game.WalkToward(t.x, t.y) || game.FoeInSight || game.Zone != zone || Cp437.Hp(game.Player).Current < hp) walkTarget = null;
         AfterAction();
     }
 

@@ -93,12 +93,12 @@ public sealed partial class GameState
     {
         if (PlayerDead) return;
         int tx = Player.X + dx, ty = Player.Y + dy;
-        if (!Zone.Inside(tx, ty)) { if (!TooHeavyToMove()) CrossEdge(dx, dy, tx, ty); return; }
+        if (!Zone.Inside(tx, ty)) { CrossEdge(dx, dy, tx, ty); return; }
         if (Zone.CreatureAt(tx, ty) is { } target)
         {
             if (target.GetPart<Brain>() is not { Hostile: true })
             {
-                Bump(target, tx, ty);
+                if (!TooHeavyToMove()) Bump(target, tx, ty);
                 return;
             }
             Attack(Player, target);
@@ -158,6 +158,7 @@ public sealed partial class GameState
                 Spend(ActionManager.ActionCost);
                 return;
             }
+            if (TooHeavyToMove()) return;
             if (target.HasTag("NoSwap") || !Zone.CanEnter(target, Player.X, Player.Y, Player) || !next.CanEnter(Player, nx, ny, target))
             {
                 Log.Add($"{target.Name}動不了。");
@@ -166,6 +167,8 @@ public sealed partial class GameState
             int ox = Player.X, oy = Player.Y;
             Zone.Remove(Player);
             next.Remove(target);
+            // 出生地與閒晃的目標是原本那一區的座標，換了區就重新記
+            if (target.GetPart<Brain>() is { } brain) brain.HomeX = brain.HomeY = brain.WanderX = brain.WanderY = -1;
             Zone.Add(target, ox, oy);
             next.Add(Player, nx, ny);
             Zone = next;
@@ -176,6 +179,7 @@ public sealed partial class GameState
             Spend(ActionManager.MoveCost(PlayerMoveSpeed));
             return;
         }
+        if (TooHeavyToMove()) return;
         // 關著的門打得開，再走過去（照 C21）
         if (next.ObjectsAt(nx, ny).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } door)
         {

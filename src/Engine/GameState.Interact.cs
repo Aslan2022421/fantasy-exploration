@@ -110,6 +110,10 @@ public sealed partial class GameState
         }
     }
 
+    // 看得到的敵人進到牠的 SightRadius 以內：自動走路要停（跟能不能前往世界地圖的 ThreatNear 分開）
+    public bool FoeInSight => Zone.AllObjects().Any(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>() is { Hostile: true } b
+        && Visible[o.X, o.Y] && Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= b.SightRadius);
+
     // 往目的地走一步；回傳還有沒有路要走（到了、走不到、沒動成都是 false）
     public bool WalkToward(int tx, int ty)
     {
@@ -132,11 +136,13 @@ public sealed partial class GameState
         var zones = Math.Max(Math.Abs(wx - Zone.WX), Math.Abs(wy - Zone.WY));
         var turns = (int)Math.Round(zones * 300.0 / (quickness / 100.0) / 3.0);
         var next = World.GetZone(wx, wy, Zone.Z);
-        // 落在離中央最近、又沒有敵人會馬上追過來的地方；整區都找不到才不管敵人
+        // 落在離中央最近、敵人找不到的距離（超過 MaxSpotRadius）；整區都沒有就挑離敵人最遠的
         var foes = next.AllObjects().Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true).ToList();
-        var open = Around(Zone.Width / 2, Zone.Height / 2).Where(p => next.CanEnter(Player, p.x, p.y));
-        var spot = open.Where(p => foes.All(f => Math.Max(Math.Abs(f.X - p.x), Math.Abs(f.Y - p.y)) > f.GetPart<Brain>()!.SightRadius + 2))
-            .Concat(open).First();
+        int NearestFoe((int x, int y) p) =>
+            foes.Count == 0 ? int.MaxValue : foes.Min(f => Math.Max(Math.Abs(f.X - p.x), Math.Abs(f.Y - p.y)));
+        var open = Around(Zone.Width / 2, Zone.Height / 2).Where(p => next.CanEnter(Player, p.x, p.y)).ToList();
+        var safe = open.FindIndex(p => NearestFoe(p) > MaxSpotRadius);
+        var spot = safe >= 0 ? open[safe] : open.MaxBy(NearestFoe);
         MoveTo(next, spot.x, spot.y);
         // PassAlone 把 count 個動作（每個 cost 能量）照迅捷換算成時間；cost 傳 10×迅捷，一個動作剛好過一回合
         Actions.PassAlone(Player, turns, ActionManager.SegmentsPerTurn * quickness);

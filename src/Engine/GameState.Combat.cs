@@ -9,6 +9,7 @@ public sealed partial class GameState
     private void Attack(GameObject attacker, GameObject target)
     {
         Target = attacker == Player ? target : attacker;
+        if (attacker == Player) Alert(target);
         if (attacker.GetPart<Body>() is not { } body)
         {
             Strike(attacker, target, attacker, "");

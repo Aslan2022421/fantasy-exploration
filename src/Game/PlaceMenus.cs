@@ -65,7 +65,8 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
         var rows = items.Select(o => host.Row(o, () =>
         {
             Game.TakeFrom(box, o);
-            Again(() => OpenContainer(box));
+            // 拿走最後一樣就關掉，不接著問要不要放東西進去
+            Again(() => { if (items.Count == 0) host.Close(); else OpenContainer(box); });
         })).ToList();
         rows.Add(new ListRow(null, "放東西進去", "", () => PutInto(box)));
         host.Open(new WindowSpec(box.Name, rows));
@@ -162,7 +163,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
             rows.Add(new ListRow(o.GetPart<Render>(), o.Name, "", null));
             if (o.Description.Length > 0)
                 rows.AddRange(UiText.Wrap("     " + o.Description, ListWindow.Cols - 4, 5).Select(l => new ListRow(null, l, "", null, Dim: true)));
-            var worn = Body.Slots.Select(s => o.GetPart<Body>()?.In(s.Id)).Where(i => i != null).Select(i => o == Game.Player ? Game.DisplayName(i!) : i!.Name).ToList();
+            var worn = Body.Slots.Select(s => o.GetPart<Body>()?.In(s.Id)).Where(i => i != null).Distinct().Select(i => o == Game.Player ? Game.DisplayName(i!) : i!.Name).ToList();
             if (worn.Count > 0) rows.Add(new ListRow(null, "     身上：" + string.Join("、", worn), "", null, Dim: true));
             var mood = o.HasTag("Player") ? "" : (o.GetPart<Brain>() switch { { Hostile: true } => "敵對", { Friendly: true } => "友好", _ => "中立" }) + "，";
             rows.Add(new ListRow(null, "     " + mood + o.WoundLevel, "", null, Dim: true));
@@ -183,8 +184,8 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
             .OrderBy(Far)
             .Select(o => new ListRow(o.GetPart<Render>(), o.Name, Far(o) == 0 ? "腳下" : $"{GameState.Compass(o.X - me.X, o.Y - me.Y)}　{Far(o)} 格", () =>
             {
-                if (Far(o) == 0) { Game.Log.Add($"你已經在{o.Name}這裡了。"); host.Refresh(); return; }
                 host.Close();
+                if (Far(o) == 0) { Game.Log.Add($"你已經在{o.Name}這裡了。"); host.Refresh(); return; }
                 walkTo(o.X, o.Y);
             })).ToList();
         if (rows.Count == 0)

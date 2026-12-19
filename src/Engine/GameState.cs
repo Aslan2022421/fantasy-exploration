@@ -106,8 +106,14 @@ public sealed partial class GameState
             Spend(ActionManager.ActionCost);
             return;
         }
-        if (Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } door) { UseDoor(door); return; }
-        if (TooHeavyToMove() || !Zone.TryMove(Player, tx, ty)) return;
+        if (TooHeavyToMove()) return;
+        // 走進關著的門（照 Qud 的 Door）：打開並走進去，只花走一步的時間
+        if (Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } door)
+        {
+            door.GetPart<Door>()!.Set(true);
+            Log.Add("你打開了門。");
+        }
+        if (!Zone.TryMove(Player, tx, ty)) return;
         straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (dx, dy);
         if (StairsHere is { } s) Log.Add($"你經過了{s.Name}。");

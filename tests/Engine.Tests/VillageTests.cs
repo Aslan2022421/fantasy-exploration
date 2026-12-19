@@ -56,11 +56,20 @@ public class VillageTests
         Teleport(g, g.Zone, door.X, door.Y - dy);
         g.PlayerStep(0, dy);
         Assert.True(door.GetPart<Door>()!.Open);
-        Assert.Equal((door.X, door.Y - dy), (g.Player.X, g.Player.Y));
+        Assert.Equal((door.X, door.Y), (g.Player.X, g.Player.Y));
+        Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
         Assert.False(g.Zone.BlocksSight(door.X, door.Y));
         Assert.Contains(door, g.UsableNearby);
+        // 站在門口時關不上（門口有生物）；退出來才關得上，用空白鍵開關門花一個動作
+        g.UseDoor(door);
+        Assert.True(door.GetPart<Door>()!.Open);
+        Assert.Contains("門口有東西擋著，關不上。", g.Log);
+        Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
+        g.PlayerStep(0, -dy);
+        Assert.Equal((door.X, door.Y - dy), (g.Player.X, g.Player.Y));
         g.UseDoor(door);
         Assert.False(door.GetPart<Door>()!.Open);
+        Assert.Equal(ActionManager.SegmentsPerTurn * 3, g.Actions.Segments);
     }
 
     [Fact]

@@ -86,9 +86,29 @@ public sealed partial class GameState
         Log.Add($"{target.Name}的同伴也把你當成敵人了。");
     }
 
-    // 敵人看得到你、而且近到會追過來
-    public bool ThreatNear => Zone.AllObjects().Any(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>() is { Hostile: true } b
-        && Visible[o.X, o.Y] && Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= b.SightRadius);
+    // 附近有敵人（照 Qud 的 GameObject.AreHostilesNearby）：從冒險者那一格往外，只經過不擋路的格子，
+    // 走 7 步以內碰得到敵對的生物就算有，不管看不看得到。關著的門打得開，不算擋路
+    public bool ThreatNear
+    {
+        get
+        {
+            var seen = new HashSet<(int x, int y)> { (Player.X, Player.Y) };
+            var queue = new Queue<((int x, int y) Cell, int Steps)>();
+            queue.Enqueue(((Player.X, Player.Y), 0));
+            while (queue.Count > 0)
+            {
+                var ((x, y), steps) = queue.Dequeue();
+                if (steps > 0 && Zone.CreatureAt(x, y) is { } c && c != Player && c.GetPart<Brain>()?.Hostile == true) return true;
+                if (steps == 7) continue;
+                foreach (var (nx, ny) in Neighbors(x, y))
+                {
+                    if (!seen.Add((nx, ny)) || Zone.ObjectsAt(nx, ny).Any(o => o.GetPart<Physics>()?.Solid == true)) continue;
+                    queue.Enqueue(((nx, ny), steps + 1));
+                }
+            }
+            return false;
+        }
+    }
 
     // 往目的地走一步；回傳還有沒有路要走（到了、走不到、沒動成都是 false）
     public bool WalkToward(int tx, int ty)
@@ -106,8 +126,8 @@ public sealed partial class GameState
     public bool TravelTo(int wx, int wy)
     {
         if (PlayerDead || Zone.Z != Zone.SurfaceZ || !ZoneManager.Exists(wx, wy, Zone.Z) || (wx == Zone.WX && wy == Zone.WY)) return false;
-        if (ThreatNear) { Log.Add("附近有敵人，現在走不開。"); return false; }
-        if (TooHeavyToMove()) return false;
+        if (ThreatNear) { Log.Add("附近有敵人！"); return false; }
+        if (Player.IsOverburdened) { Log.Add("你帶的東西太重，走不動！"); return false; }
         var quickness = Player.Stat(Stats.Speed, 100);
         var zones = Math.Max(Math.Abs(wx - Zone.WX), Math.Abs(wy - Zone.WY));
         var turns = (int)Math.Round(zones * 300.0 / (quickness / 100.0) / 3.0);

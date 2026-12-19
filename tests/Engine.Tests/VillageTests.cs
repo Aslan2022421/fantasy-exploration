@@ -257,6 +257,43 @@ public class VillageTests
         Assert.False(g.TravelTo(99, 0));
     }
 
+    // 照 Qud 的 AreHostilesNearby：從冒險者那一格只經過不擋路的格子走 7 步以內碰得到敵人就擋出發，不管看不看得到
+    [Fact]
+    public void 附近有敵人_看七步內走不走得到_不看視線_出發訊息照規格()
+    {
+        var g = new GameState(5);
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>())).ToList())
+            g.Zone.Remove(o);
+        Teleport(g, g.Zone, 40, 12);
+        // 隔一道牆（留一格缺口），看不到但走得到（5 步）還是算有敵人
+        for (var y = 0; y < Zone.Height; y++)
+            if (y != 13) g.Zone.Add(GameObjectFactory.Create("Rock"), 42, y);
+        var wolf = GameObjectFactory.Create("Wolf");
+        wolf.GetPart<Brain>()!.Wanders = false;
+        g.Zone.Add(wolf, 45, 12);
+        g.Wait();
+        Assert.False(g.Visible[45, 12]);
+        Assert.True(g.ThreatNear);
+        Assert.False(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
+        Assert.Equal("附近有敵人！", g.Log[^1]);
+        // 走到 8 步以外、中間沒牆就不算有敵人
+        g.Zone.Remove(wolf);
+        foreach (var o in g.Zone.AllObjects().Where(o => o.Blueprint == "Rock").ToList()) g.Zone.Remove(o);
+        g.Zone.Add(wolf, 47, 12);
+        Assert.True(g.ThreatNear);
+        g.Zone.Remove(wolf);
+        g.Zone.Add(wolf, 48, 12);
+        Assert.False(g.ThreatNear);
+        // 超重也不能出發，訊息照規格
+        var heavy = GameObjectFactory.Create("Club");
+        heavy.GetPart<Physics>()!.Weight = 500;
+        g.Bag.Objects.Add(heavy);
+        Assert.False(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
+        Assert.Equal("你帶的東西太重，走不動！", g.Log[^1]);
+        g.Bag.Objects.Remove(heavy);
+        Assert.True(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
+    }
+
     [Fact]
     public void 從世界地圖過去_不會落在敵人旁邊()
     {

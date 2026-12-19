@@ -408,9 +408,33 @@ internal sealed class GameScreen : ScreenObject
         else if (k.IsKeyPressed(Keys.Back)) places.PointsOfInterest();
         // > 是 Shift＋句號、< 是 Shift＋逗號；沒按 Shift 也算。Num - 跟 < 一樣
         else if (k.IsKeyPressed(Keys.OemPeriod)) { if (game.Climb(down: true)) Redraw(); }
-        else if (k.IsKeyPressed(Keys.OemComma) || k.IsKeyPressed(Keys.Subtract)) { if (game.Climb(down: false)) Redraw(); else OpenWorldMap(); }
+        else if (k.IsKeyPressed(Keys.OemComma) || k.IsKeyPressed(Keys.Subtract)) TryGoUp();
         else return false;
         return true;
+    }
+
+    // < 或 Num -：站在上樓梯上就上樓；地表上不在樓梯上就開世界地圖；
+    // 地下不在上樓梯上就問要不要走到最近看過的上樓梯（看不到的寫不知道在哪）
+    private void TryGoUp()
+    {
+        if (game.PlayerDead) return;
+        if (game.Climb(down: false)) { Redraw(); return; }
+        if (game.Zone.Z == Zone.SurfaceZ) { OpenWorldMap(); return; }
+        if (game.StairsHere is { } here && here.HasPart<StairsUp>()) { Redraw(); return; }
+        var up = game.Zone.AllObjects()
+            .Where(o => o.HasPart<StairsUp>() && game.Seen[o.X, o.Y])
+            .MinBy(o => Math.Max(Math.Abs(o.X - game.Player.X), Math.Abs(o.Y - game.Player.Y)));
+        if (up == null)
+        {
+            game.Log.Add("你不知道上樓梯在哪裡。");
+            Redraw();
+            return;
+        }
+        OpenList(new WindowSpec("上樓", new List<ListRow>
+        {
+            new(null, "是", "", () => { CloseWindows(); StartWalk(up.X, up.Y); }),
+            new(null, "否", "", CloseWindows),
+        }) { Text = "要走到最近的上樓梯嗎？" });
     }
 
     // 方向鍵、WASD 走四方向；數字鍵區 1～9 走八方向（5 不動）

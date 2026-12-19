@@ -18,6 +18,8 @@ internal sealed record WindowSpec(string Title, List<ListRow> Rows)
     public int Tab { get; init; }
     public Action<int>? OnTab { get; init; }
     public Action? Back { get; init; }
+    // 按空白鍵或 Enter 要做的事（null 就沒反應）
+    public Action? Confirm { get; init; }
     public bool StartAtEnd { get; init; }
     public int MinRows { get; init; } = 1;
     public (int x, int y)? Away { get; init; }
@@ -111,6 +113,7 @@ internal sealed class ListWindow : Console
     public void Press(Keyboard k)
     {
         if (k.IsKeyPressed(Keys.Escape)) { close(); return; }
+        if (spec.Confirm is { } confirm && (k.IsKeyPressed(Keys.Space) || k.IsKeyPressed(Keys.Enter))) { confirm(); return; }
         if (k.IsKeyPressed(Keys.PageUp)) { Scroll(-capacity); return; }
         if (k.IsKeyPressed(Keys.PageDown)) { Scroll(capacity); return; }
         // 翻頁照 Qud 的 Page Left、Page Right：只用 Num 7／Home 往前、Num 9／End 往後

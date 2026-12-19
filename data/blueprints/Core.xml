@@ -37,6 +37,7 @@
     <stat Name="Intelligence" Value="16" Min="1" />
     <stat Name="Willpower" Value="16" Min="1" />
     <stat Name="Ego" Value="16" Min="1" />
+    <stat Name="Level" Value="1" Min="1" />
     <stat Name="Hitpoints" Value="10" Min="0" />
     <stat Name="Energy" Value="0" />
     <stat Name="Speed" Value="100" Min="1" />

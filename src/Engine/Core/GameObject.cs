@@ -87,17 +87,18 @@ public sealed class GameObject
     public int MaxCarriedWeight => Stat(Stats.Strength) * 15;
     public bool IsOverburdened => CarriedWeight > MaxCarriedWeight;
 
-    // 永久改變一項數值的基礎值。堅韌改變幾點，生命上限就跟著改變幾點；
-    // 上限變高時，已受的傷照比例放大，但不會因此死掉（Qud 的 Leveler.OnToughnessChange，等級 1 的情形）
+    // 永久改變一項數值的基礎值。堅韌改變幾點，生命上限就跟著改變幾點，再加上「修正變多少 ×（等級 − 1）」；
+    // 已受的傷照比例縮放，但不會因此死掉（Qud 的 Leveler.OnToughnessChange）
     public void ChangeBase(string name, int delta)
     {
         if (GetStat(name) is not { } s) return;
+        var mod = s.Modifier;
         s.BaseValue += delta;
         if (name != Stats.Toughness || GetStat(Stats.Hitpoints) is not { } hp) return;
         var old = hp.BaseValue;
-        hp.BaseValue += delta;
-        if (delta > 0 && hp.Penalty != 0 && old > 0)
-            hp.Penalty = (int)Math.Min(Math.Round((double)hp.BaseValue * hp.Penalty / old), hp.BaseValue - 1);
+        hp.BaseValue += delta + (s.Modifier - mod) * (Stat(Stats.Level, 1) - 1);
+        if (hp.Penalty != 0 && old > 0)
+            hp.Penalty = (int)Math.Min(Math.Round((double)hp.BaseValue * hp.Penalty / old, MidpointRounding.AwayFromZero), hp.BaseValue - 1);
     }
 
     public bool IsCreature => HasTag("Creature");

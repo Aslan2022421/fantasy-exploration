@@ -178,6 +178,7 @@ public static class SaveGame
             var v = se.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray();
             o.Statistics[se.Name] = new Statistic { Name = se.Name, BaseValue = v[0], Bonus = v[1], Penalty = v[2], Min = v[3], Max = v[4] };
         }
+        GameObjectFactory.AddMissingStats(o);
         foreach (var te in oe.GetProperty("Tags").EnumerateObject()) o.Tags[te.Name] = te.Value.GetString()!;
         return o;
     }

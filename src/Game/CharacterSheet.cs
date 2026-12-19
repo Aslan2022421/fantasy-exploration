@@ -42,11 +42,14 @@ internal sealed class CharacterSheet
         ListRow Attribute(string name, string stat, string effect)
         {
             var mod = me.StatMod(stat);
-            return new ListRow(null, $"{name}　{me.Stat(stat)}（{mod:+0;-0;0}）", effect, null);
+            return new ListRow(null, $"{name}　{me.Stat(stat)}（{mod:+0;-0;0}）", effect, host.Game.CanRaise(stat) ? () => AskRaise(name, stat) : null);
         }
         static ListRow Value(string name, string value, string note = "") => new(null, $"{name}　{value}", note, null);
+        var game = host.Game;
         return new List<ListRow>
         {
+            Value("等級", game.Level.ToString(), $"經驗 {game.Xp} / {GameState.XpForLevel(game.Level + 1)}"),
+            Value("屬性點", game.AttributePoints.ToString(), game.AttributePoints > 0 ? "選一項屬性來加" : ""),
             Attribute("力量", Stats.Strength, "穿透護甲、負重上限"),
             Attribute("敏捷", Stats.Agility, "命中率、閃避值"),
             Attribute("堅韌", Stats.Toughness, "生命上限、回復速度"),
@@ -64,6 +67,12 @@ internal sealed class CharacterSheet
             Value("經過", $"{host.Game.Actions.Turns:0} 回合"),
         };
     }
+
+    private void AskRaise(string name, string stat) => host.Open(new WindowSpec("屬性點", new List<ListRow>
+    {
+        new(null, "是", "", () => { host.Game.RaiseAttribute(stat); host.Refresh(); Open(StatusPage); }),
+        new(null, "否", "", () => Open(StatusPage)),
+    }) { Text = $"要花 1 點屬性點，把{name}從 {host.Game.Player.Stat(stat)} 提高到 {host.Game.Player.Stat(stat) + 1} 嗎？", Back = () => Open(StatusPage) });
 
     private List<ListRow> JournalRows() =>
         host.Game.Log.SelectMany(m => UiText.Wrap(":: " + m, ListWindow.Cols - 4, 3)).Select(l => new ListRow(null, l, "", null)).ToList();

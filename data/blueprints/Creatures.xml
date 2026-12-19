@@ -2,6 +2,7 @@
 <!--
   生物。字與顏色照 DF（狼 C、哥布林 g）。
   Speed（出手快慢）與 MoveSpeed（走路快慢）都以 100 為一般人；MoveSpeed 140 表示走一格只花一般人的 100/140。
+  Level 決定打倒牠得多少經驗（等級 × 25；標籤 Role 是 Minion、Leader、Hero 時倍數不同）。哥布林 2 級是自訂。
 -->
 <objects>
   <object Name="Adventurer" Inherits="Creature">
@@ -16,6 +17,8 @@
     <removepart Name="Brain" />
     <removepart Name="Corpse" />
     <stat Name="Hitpoints" Value="16" />
+    <stat Name="XP" Value="0" Min="0" />
+    <stat Name="AP" Value="0" Min="0" />
     <tag Name="Player" />
   </object>
 
@@ -36,6 +39,7 @@
     <part Name="Inventory" />
     <part Name="RandomItem" ItemTag="Loot" />
     <stat Name="Hitpoints" Value="12" />
+    <stat Name="Level" Value="2" />
     <tag Name="Humanoid" />
     <description>矮小、皮膚發綠，眼睛一直在看你身上的東西。</description>
   </object>

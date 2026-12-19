@@ -170,10 +170,7 @@ public sealed partial class GameState
             next.Remove(target);
             ForgetPlaces(target);
             Zone.Add(target, ox, oy);
-            next.Add(Player, nx, ny);
-            Zone = next;
-            Target = null;
-            Log.Add(Zone.Location);
+            Arrive(next, nx, ny);
             straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
             lastDir = (dx, dy);
             Spend(ActionManager.MoveCost(PlayerMoveSpeed));
@@ -216,10 +213,18 @@ public sealed partial class GameState
     {
         KeepRunning(Zone);
         Zone.Remove(Player);
+        Arrive(next, x, y);
+    }
+
+    // 冒險者到了另一區（已經從原本那一區拿掉）
+    private void Arrive(Zone next, int x, int y)
+    {
+        var discovered = IsNewVillage(next);
         next.Add(Player, x, y);
         Zone = next;
         Target = null;
         Log.Add(Zone.Location);
+        if (discovered) AwardXp(VillageXp);
     }
 
     // 冒險者花掉能量，時間往前跑到冒險者再能動

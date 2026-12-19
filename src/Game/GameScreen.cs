@@ -133,6 +133,18 @@ internal sealed class GameScreen : ScreenObject
         }) { Text = $"{game.DeathCause}\n活了 {game.TurnsSurvived} 回合", Back = ExitGame });
     }
 
+    // 升級：寫每一級得到什麼；有屬性點可以直接去角色頁花
+    private void ShowLevelUps()
+    {
+        walkTarget = null;
+        var text = string.Join("\n", game.LevelUps.Select(u => $"升到 {u.Level} 級：{string.Join("、", u.Gains)}"));
+        game.LevelUps.Clear();
+        var rows = new List<ListRow>();
+        if (game.AttributePoints > 0) rows.Add(new ListRow(null, "去花屬性點", "", () => sheet.Open(CharacterSheet.StatusPage)));
+        rows.Add(new ListRow(null, "繼續", "空白鍵、Enter", CloseWindows));
+        OpenList(new WindowSpec("你升級了！", rows) { Text = text, Confirm = CloseWindows });
+    }
+
     private void StartNewWorld()
     {
         var savePath = game.SavePath;
@@ -309,6 +321,8 @@ internal sealed class GameScreen : ScreenObject
     public override void Update(TimeSpan delta)
     {
         base.Update(delta);
+        // 等手上的視窗（例如跟村長的對話）關掉才跳
+        if (game.LevelUps.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowLevelUps();
         if (marksLeft > TimeSpan.Zero && (marksLeft -= delta) <= TimeSpan.Zero)
         {
             map.Marks = new();

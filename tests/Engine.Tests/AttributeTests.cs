@@ -80,7 +80,7 @@ public class AttributeTests
         me.ChangeBase(Stats.Toughness, 4);
         Assert.Equal((20, 10), (hp.BaseValue, hp.Penalty));
         me.ChangeBase(Stats.Toughness, -4);
-        Assert.Equal((16, 10), (hp.BaseValue, hp.Penalty));
+        Assert.Equal((16, 8), (hp.BaseValue, hp.Penalty));
     }
 
     [Fact]

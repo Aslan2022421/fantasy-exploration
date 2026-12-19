@@ -56,14 +56,7 @@ public static class GameObjectFactory
         var bp = Get(name);
         var obj = new GameObject { Blueprint = name };
         foreach (var (n, a) in bp.Parts) obj.AddPart(CreatePart(n, a));
-        foreach (var (n, a) in bp.Stats)
-        {
-            var s = new Statistic { Name = n };
-            if (a.TryGetValue("Value", out var v)) s.BaseValue = int.Parse(v, CultureInfo.InvariantCulture);
-            if (a.TryGetValue("Min", out var min)) s.Min = int.Parse(min, CultureInfo.InvariantCulture);
-            if (a.TryGetValue("Max", out var max)) s.Max = int.Parse(max, CultureInfo.InvariantCulture);
-            obj.Statistics[n] = s;
-        }
+        AddMissingStats(obj);
         foreach (var kv in bp.Tags) obj.Tags[kv.Key] = kv.Value;
         foreach (var (itemName, equip) in bp.Items)
         {
@@ -77,6 +70,21 @@ public static class GameObjectFactory
         obj.FireEvent(created);
         created.Return();
         return obj;
+    }
+
+    // 照藍圖補上物件還沒有的數值（生物件時，以及讀到比較舊、少了幾項數值的存檔時）
+    public static void AddMissingStats(GameObject obj)
+    {
+        if (!Has(obj.Blueprint)) return;
+        foreach (var (n, a) in Get(obj.Blueprint).Stats)
+        {
+            if (obj.Statistics.ContainsKey(n)) continue;
+            var s = new Statistic { Name = n };
+            if (a.TryGetValue("Value", out var v)) s.BaseValue = int.Parse(v, CultureInfo.InvariantCulture);
+            if (a.TryGetValue("Min", out var min)) s.Min = int.Parse(min, CultureInfo.InvariantCulture);
+            if (a.TryGetValue("Max", out var max)) s.Max = int.Parse(max, CultureInfo.InvariantCulture);
+            obj.Statistics[n] = s;
+        }
     }
 
     public static Part CreatePart(string typeName, IReadOnlyDictionary<string, string> attrs)

@@ -33,6 +33,11 @@ public static class Stats
     public const string DV = "DV";
     public const string MA = "MA";
 
+    // 等級；累計的經驗、還沒花的屬性點（只有冒險者有）
+    public const string Level = "Level";
+    public const string XP = "XP";
+    public const string AP = "AP";
+
     // 六項屬性：一般人都是 16
     public const string Strength = "Strength";
     public const string Agility = "Agility";

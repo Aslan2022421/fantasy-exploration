@@ -67,12 +67,15 @@ public sealed partial class GameState
         var reward = GameObjectFactory.Create(choices[rng.Next(choices.Count)], rng);
         Log.Add($"任務「{q.Title}」完成了，你拿到{reward.Name}。");
         Stow(reward);
+        AwardXp(QuestXp);
     }
 
     private static bool IsQuestItem(GameObject o, Quest q) => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString();
 
+    // 冒險者打倒一隻生物：得到經驗，任務的數量跟著加
     private void CountKill(GameObject dead)
     {
+        AwardKillXp(dead);
         foreach (var q in Quests.Where(q => q is { Kind: QuestKind.Slay, TurnedIn: false } && q.Target == dead.Blueprint && q.Progress < q.Need))
         {
             q.Progress++;

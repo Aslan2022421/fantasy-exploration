@@ -87,7 +87,8 @@ public sealed partial class GameState
         Spend(ActionManager.ActionCost);
     }
 
-    // 冒險者往 (dx, dy)：那格有敵人就攻擊，有會說話的人就打招呼，有關著的門就打開；走出地圖邊緣就到隔壁區；撞牆不花時間
+    // 冒險者往 (dx, dy)：那格有敵人就攻擊；有不敵對的生物就跟牠換位置（照 C18）；
+    // 有關著的門就打開並走進去（照 C21）；走出地圖邊緣就到隔壁區；撞牆不花時間
     public void PlayerStep(int dx, int dy)
     {
         if (PlayerDead) return;
@@ -95,10 +96,9 @@ public sealed partial class GameState
         if (!Zone.Inside(tx, ty)) { if (!TooHeavyToMove()) CrossEdge(dx, dy, tx, ty); return; }
         if (Zone.CreatureAt(tx, ty) is { } target)
         {
-            if (target.GetPart<Brain>() is { Hostile: false })
+            if (target.GetPart<Brain>() is not { Hostile: true })
             {
-                if (CanTalk(target)) Greeting = target;
-                else Log.Add($"{target.Name}擋住了去路。");
+                Bump(target, tx, ty);
                 return;
             }
             Attack(Player, target);
@@ -110,6 +110,26 @@ public sealed partial class GameState
         if (TooHeavyToMove() || !Zone.TryMove(Player, tx, ty)) return;
         straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (dx, dy);
+        if (StairsHere is { } s) Log.Add($"你經過了{s.Name}。");
+        Spend(ActionManager.MoveCost(PlayerMoveSpeed));
+    }
+
+    // 撞到不敵對的生物（照 Qud 的 GameObject.Move、CanBePositionSwapped）：跟牠換位置，花一步的時間；
+    // 牠有 NoSwap 標籤或走不進冒險者原本那一格，就寫動不了、不花時間
+    private void Bump(GameObject target, int tx, int ty)
+    {
+        if (target.HasTag("NoSwap") || !Zone.CanEnter(target, Player.X, Player.Y, Player))
+        {
+            Log.Add($"{target.Name}動不了。");
+            return;
+        }
+        int ox = Player.X, oy = Player.Y;
+        Zone.Remove(Player);
+        Zone.Remove(target);
+        Zone.Add(target, ox, oy);
+        Zone.Add(Player, tx, ty);
+        straightSteps = (tx - ox, ty - oy) == lastDir ? straightSteps + 1 : 0;
+        lastDir = (tx - ox, ty - oy);
         if (StairsHere is { } s) Log.Add($"你經過了{s.Name}。");
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
     }

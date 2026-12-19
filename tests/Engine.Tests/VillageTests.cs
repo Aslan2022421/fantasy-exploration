@@ -64,18 +64,35 @@ public class VillageTests
     }
 
     [Fact]
-    public void 撞上村民是打招呼_撞上山羊走不過去_都不會打起來()
+    public void 撞到不敵對的生物是換位置_花一步的時間_都不能換時寫動不了不花時間()
     {
         var g = new GameState(3);
         var elder = Find(g, "VillageElder");
         StandBeside(g, elder);
-        g.PlayerStep(elder.X - g.Player.X, elder.Y - g.Player.Y);
-        Assert.Same(elder, g.Greeting);
+        var (px, py) = (g.Player.X, g.Player.Y);
+        var (ex, ey) = (elder.X, elder.Y);
+        g.PlayerStep(ex - px, ey - py);
+        Assert.Equal((ex, ey), (g.Player.X, g.Player.Y));
+        Assert.Equal((px, py), (elder.X, elder.Y));
+        Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
+        Assert.Equal(0, elder.GetStat(Stats.Hitpoints)!.Penalty);
         var goat = Find(g, "Goat");
         StandBeside(g, goat);
-        g.PlayerStep(goat.X - g.Player.X, goat.Y - g.Player.Y);
-        Assert.Equal("山羊擋住了去路。", g.Log[^1]);
-        Assert.Equal(0, goat.GetStat(Stats.Hitpoints)!.Penalty);
+        var (gx, gy) = (goat.X, goat.Y);
+        var (mx, my) = (g.Player.X, g.Player.Y);
+        var seg = g.Actions.Segments;
+        g.PlayerStep(gx - mx, gy - my);
+        Assert.Equal((gx, gy), (g.Player.X, g.Player.Y));
+        Assert.Equal((mx, my), (goat.X, goat.Y));
+        Assert.True(g.Actions.Segments > seg);
+        // 不能換位（NoSwap 標籤）：寫動不了、不花時間
+        goat.Tags["NoSwap"] = "";
+        var (g2x, g2y) = (goat.X, goat.Y);
+        var seg2 = g.Actions.Segments;
+        g.PlayerStep(g2x - g.Player.X, g2y - g.Player.Y);
+        Assert.Equal("山羊動不了。", g.Log[^1]);
+        Assert.Equal((g2x, g2y), (goat.X, goat.Y));
+        Assert.Equal(seg2, g.Actions.Segments);
     }
 
     [Fact]

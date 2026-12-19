@@ -79,6 +79,27 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
         if (Game.PlayerDead) host.Close(); else next();
     }
 
+    // C 鍵：跟身邊會說話的人說話（用空白鍵也一樣）；只有一個就直接說，好幾個就選
+    public void TalkNearby()
+    {
+        var near = (from dy in Enumerable.Range(-1, 3)
+            from dx in Enumerable.Range(-1, 3)
+            from o in Game.Zone.ObjectsAt(Game.Player.X + dx, Game.Player.Y + dy)
+            where o != Game.Player && GameState.CanTalk(o)
+            select o).ToList();
+        if (near.Count == 0)
+        {
+            Game.Log.Add("身邊沒有可以說話的人。");
+            host.Refresh();
+        }
+        else if (near.Count == 1) Talk(near[0]);
+        else host.Open(new WindowSpec("跟誰說話？", near.Select(o => new ListRow(o.GetPart<Render>(), o.Name, Direction(o), () =>
+        {
+            host.Close();
+            Talk(o);
+        })).ToList()));
+    }
+
     public void Talk(GameObject who) => Talk(who, who.GetPart<Talker>()!.NextLine());
 
     private void Talk(GameObject who, string says)

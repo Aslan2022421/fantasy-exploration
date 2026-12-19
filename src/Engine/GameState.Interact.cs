@@ -3,9 +3,6 @@ namespace FantasyExploration.Engine;
 // 跟人與物互動、自動走路、世界地圖移動
 public sealed partial class GameState
 {
-    // 剛才撞上的、可以說話的人；畫面看到就開對話，看完清掉
-    public GameObject? Greeting { get; set; }
-
     // 身邊（含腳下）能用的東西：門、容器、會說話的人
     public List<GameObject> UsableNearby =>
         (from dy in Enumerable.Range(-1, 3)

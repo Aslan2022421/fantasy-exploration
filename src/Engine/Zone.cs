@@ -58,7 +58,10 @@ public sealed class Zone
     }
 
     // 問那格裡的每個物件能不能進去；都同意，而且那格沒有別的生物，才進得去
-    public bool CanEnter(GameObject mover, int x, int y)
+    public bool CanEnter(GameObject mover, int x, int y) => CanEnter(mover, x, y, null);
+
+    // 換位用：ignore 是正要離開那一格的生物，不算擋路
+    public bool CanEnter(GameObject mover, int x, int y, GameObject? ignore)
     {
         if (!Inside(x, y)) return false;
         var e = EnteringCellEvent.FromPool();
@@ -66,7 +69,7 @@ public sealed class Zone
         var ok = true;
         foreach (var o in cells[x, y])
         {
-            if (o == mover) continue;
+            if (o == mover || o == ignore) continue;
             if ((o.IsCreature && !o.IsDead) || !o.FireEvent(e)) { ok = false; break; }
         }
         e.Return();

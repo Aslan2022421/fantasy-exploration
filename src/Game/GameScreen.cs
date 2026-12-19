@@ -6,7 +6,7 @@ using SadRogue.Primitives;
 namespace FantasyExploration.Game;
 
 // 整個畫面（版面照 Caves of Qud）：上方狀態與生命長條、左邊地圖、最下面一行、右欄；視窗疊在地圖上，一次只開一個。
-// 按鍵照 Qud（Commands.xml）：方向鍵走、\ 再選方向強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、G 撿、L 查看、
+// 按鍵照 Qud（Commands.xml）：方向鍵走、\ 再選方向強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、C 說話、G 撿、L 查看、
 // Tab 或 X、E、I、J、Q 角色面板、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
 // M 步態照 DF。滑鼠照 Qud 的預設綁定：左鍵、右鍵都是智慧使用（點自己等一回合、點旁邊攻擊或使用、點別處走過去），
 // Ctrl＋左鍵、Shift＋右鍵查看；瞄準時左鍵射擊、右鍵取消
@@ -338,15 +338,8 @@ internal sealed class GameScreen : ScreenObject
         AfterAction();
     }
 
-    // 冒險者做完一件事：重畫；撞上會說話的人就開對話
-    private void AfterAction()
-    {
-        Redraw();
-        if (game.Greeting is not { } who) return;
-        game.Greeting = null;
-        walkTarget = null;
-        places.Talk(who);
-    }
+    // 冒險者做完一件事：重畫
+    private void AfterAction() => Redraw();
 
     // ---- 鍵盤 ----
 
@@ -405,6 +398,7 @@ internal sealed class GameScreen : ScreenObject
         else if (k.IsKeyPressed(Keys.M)) OpenGait();
         else if (k.IsKeyPressed(Keys.G)) sheet.Items.PickUp();
         else if (k.IsKeyPressed(Keys.Space)) places.Use();
+        else if (k.IsKeyPressed(Keys.C)) places.TalkNearby();
         else if (k.IsKeyPressed(Keys.L)) LookAt(game.Player.X, game.Player.Y);
         else if (k.IsKeyPressed(Keys.Tab) || k.IsKeyPressed(Keys.X)) sheet.Open(CharacterSheet.StatusPage);
         else if (k.IsKeyPressed(Keys.E)) sheet.Open(CharacterSheet.EquipmentPage);

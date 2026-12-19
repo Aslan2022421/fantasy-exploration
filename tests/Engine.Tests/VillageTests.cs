@@ -125,6 +125,8 @@ public class VillageTests
             for (var n = 0; n < 200 && !foe.IsDead; n++) g.ForceAttack(dx, dy);
         }
         Assert.True(q.Ready);
+        // 箭會和背包裡的木箭併成一疊，先拿掉才驗物件數
+        g.Bag.Objects.RemoveAll(o => o.HasPart<Ammo>());
         var before = g.Bag.Objects.Count;
         g.TurnInQuest(q);
         Assert.Equal(before + 1, g.Bag.Objects.Count);

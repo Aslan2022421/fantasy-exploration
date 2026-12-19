@@ -138,6 +138,36 @@ public class ItemTests
     }
 
     [Fact]
+    public void 只拿一把劍時_空著的左手約一成五會揮拳()
+    {
+        var g = Quiet(3);
+        var (dx, dy) = TestData.FreeDir(g);
+        var dummy = GameObjectFactory.Create("Goblin");
+        dummy.RemovePart(dummy.GetPart<MeleeWeapon>()!);
+        dummy.GetStat(Stats.Hitpoints)!.BaseValue = 1_000_000;
+        g.Zone.Add(dummy, g.Player.X + dx, g.Player.Y + dy);
+        const int n = 1200;
+        for (var i = 0; i < n; i++) g.PlayerStep(dx, dy);
+        Assert.InRange(g.Log.Count(l => l.StartsWith("你打") || l.StartsWith("你沒打")) / (double)n, 0.11, 0.19);
+        Assert.Equal(n, g.Log.Count(l => l.StartsWith("你用青銅長劍")));
+    }
+
+    [Fact]
+    public void 沒有身體部位的生物一次只打一下()
+    {
+        var g = Quiet(4);
+        var (dx, dy) = TestData.FreeDir(g);
+        var wolf = GameObjectFactory.Create("Wolf");
+        wolf.GetStat(Stats.Hitpoints)!.BaseValue = 1_000_000;
+        wolf.GetStat(Stats.MoveSpeed)!.BaseValue = 100;
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 10_000;
+        g.Zone.Add(wolf, g.Player.X + dx, g.Player.Y + dy);
+        const int n = 40;
+        for (var i = 0; i < n; i++) g.Wait();
+        Assert.Equal(n, g.Log.Count(l => l.StartsWith("狼咬") || l.StartsWith("狼沒咬")));
+    }
+
+    [Fact]
     public void 哥布林身上帶一樣東西_死了掉在原地()
     {
         var z = new Zone();

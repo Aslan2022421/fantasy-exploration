@@ -11,7 +11,7 @@ public static class MeleeCombat
     // 暴擊率（Qud 的 d20 擲出 20）：必中，穿透加值 +1，冒險者至少穿透 1 次
     public const int CriticalPercent = 5;
 
-    // 兩手都有武器時，用副手再打一次的機率（Qud 的 BASE_SECONDARY_ATTACK_CHANCE）
+    // 主手以外每隻手再打一次的機率（Qud 的 BASE_SECONDARY_ATTACK_CHANCE）
     public const int OffhandPercent = 15;
 
     // 命中率：Qud 是 1d20＋敏捷修正＋武器加值 大於閃避值，擲出 20 必中

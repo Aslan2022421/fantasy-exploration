@@ -30,9 +30,56 @@ public class MissileTests
     public void 開局帶著短弓與二十支木箭()
     {
         var g = new GameState(1);
-        Assert.Equal("短弓", g.Body.In(Body.MissileSlot)!.Name);
+        Assert.Equal("短弓", g.Body.In(Body.RightMissileSlot)!.Name);
         Assert.Equal(20, Arrows(g));
         Assert.Null(g.CannotFire());
+    }
+
+    // 照 Qud：每隻手一格遠程武器，弓佔兩格；裝哪一格兩格都算有，卸下時一起空出來
+    [Fact]
+    public void 弓佔兩格_裝上兩格都有_卸下兩格一起空()
+    {
+        var g = new GameState(1);
+        var bow = g.Body.In(Body.RightMissileSlot)!;
+        Assert.Same(bow, g.Body.In(Body.LeftMissileSlot));
+        Assert.Equal(2, Body.Slots.Count(s => s.Type == "Missile"));
+        Assert.Equal(2, Body.SlotsFor(bow).Count());
+        Assert.Equal(2, Body.Slots.Count(s => s.Name.EndsWith("遠程") && g.Body.In(s.Id) != null));
+        var slot = Body.Slots.Single(s => s.Id == Body.LeftMissileSlot);
+        g.Unequip(slot);
+        Assert.Null(g.Body.In(Body.RightMissileSlot));
+        Assert.Null(g.Body.In(Body.LeftMissileSlot));
+        Assert.Contains(bow, g.Bag.Objects);
+        var right = Body.Slots.Single(s => s.Id == Body.RightMissileSlot);
+        Assert.True(g.Equip(bow, right));
+        Assert.Same(bow, g.Body.In(Body.LeftMissileSlot));
+        Assert.Equal(1, g.Body.Equipped.Count(kv => kv.Value == bow));
+    }
+
+    [Fact]
+    public void 遠程武器取右手_右手空著才取左手_存檔兩格都回來()
+    {
+        var g = Field(1);
+        var bow = g.Body.In(Body.RightMissileSlot)!;
+        var left = Body.Slots.Single(s => s.Id == Body.LeftMissileSlot);
+        g.Unequip(Body.Slots.Single(s => s.Id == Body.RightMissileSlot));
+        Assert.Null(g.MissileWeaponObject);
+        Assert.True(g.Equip(bow, left));
+        Assert.Same(bow, g.MissileWeaponObject);
+        var path = Path.Combine(Path.GetTempPath(), $"fe-bow-{Guid.NewGuid():N}.json");
+        try
+        {
+            g.Bag.Objects.Add(GameObjectFactory.Create("WoodenShield"));
+            var shield = g.Bag.Objects[^1];
+            Assert.True(g.Equip(shield, Body.Slots.Single(s => s.Id == "RightArm")));
+            SaveGame.Save(g, path);
+            var back = SaveGame.Load(path)!;
+            Assert.Equal("短弓", back.Body.In(Body.RightMissileSlot)?.Name);
+            Assert.Equal("短弓", back.Body.In(Body.LeftMissileSlot)?.Name);
+            Assert.Equal(1, back.Body.Equipped.Count(kv => kv.Value.Blueprint == "ShortBow"));
+            Assert.Equal(g.Player.CarriedWeight, back.Player.CarriedWeight);
+        }
+        finally { File.Delete(path); }
     }
 
     // 照 Qud：|2d20−21|−敏捷修正，最小 0；擲出小於 25 往一邊偏

@@ -30,21 +30,30 @@ public sealed partial class GameState
         else Bag.Objects.Add(item);
     }
 
-    // 把背包裡的東西裝備到指定部位；那個部位原本有東西就換下來放回背包
+    // 把背包裡的東西裝備到指定部位；那個部位原本有東西就換下來放回背包。佔兩格的東西（弓）兩格原本的東西都卸下
     public bool Equip(GameObject item, BodySlot slot)
     {
         if (PlayerDead || !Bag.Objects.Contains(item) || !Body.SlotsFor(item).Contains(slot)) return false;
         Bag.Objects.Remove(item);
-        if (Body.Equipped.Remove(slot.Id, out var old)) Bag.Objects.Add(old);
+        if (item.GetPart<MissileWeapon>() is { UsesTwoSlots: true })
+        {
+            foreach (var id in new[] { Body.RightMissileSlot, Body.LeftMissileSlot })
+                if (Body.Equipped.Remove(id, out var old)) Bag.Objects.Add(old);
+        }
+        else if (Body.Equipped.Remove(slot.Id, out var old)) Bag.Objects.Add(old);
         Body.Equipped[slot.Id] = item;
         Log.Add($"你把{item.Name}裝備在{slot.Name}。");
         Spend(ActionManager.ActionCost);
         return true;
     }
 
+    // 卸下時用 In 找：佔兩格的東西點哪一格都一起卸下
     public void Unequip(BodySlot slot)
     {
-        if (PlayerDead || !Body.Equipped.Remove(slot.Id, out var item)) return;
+        if (PlayerDead || Body.In(slot.Id) is not { } item) return;
+        var key = Body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
+        if (key == null) return;
+        Body.Equipped.Remove(key);
         Bag.Objects.Add(item);
         Log.Add($"你卸下了{item.Name}。");
     }

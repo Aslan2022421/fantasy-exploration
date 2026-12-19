@@ -9,13 +9,13 @@ public readonly record struct HitMark(int X, int Y, HitKind Kind, int Penetratio
             hit.Penetrations, hit.BlockedByShield);
 }
 
-// 冒險者射擊：遠程武器裝在「遠程武器」那一格，箭放在背包；射一發花一個動作、用掉一支箭
+// 冒險者射擊：遠程武器裝在右手遠程，空著才取左手遠程；箭放在背包；射一發花一個動作、用掉一支箭
 public sealed partial class GameState
 {
     // 這個動作裡誰被打、結果如何；畫面畫完就清掉
     public List<HitMark> Marks { get; } = new();
 
-    public GameObject? MissileWeaponObject => Body.In(Body.MissileSlot);
+    public GameObject? MissileWeaponObject => Body.In(Body.RightMissileSlot) ?? Body.In(Body.LeftMissileSlot);
 
     private GameObject? AmmoFor(MissileWeapon w) => Bag.Objects.FirstOrDefault(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind);
 

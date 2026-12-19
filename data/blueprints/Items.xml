@@ -47,7 +47,7 @@
   <object Name="ShortBow" Inherits="Equipment">
     <part Name="Render" DisplayName="短弓" RenderString=")" Color="Brown" />
     <part Name="Physics" Weight="5" />
-    <part Name="MissileWeapon" WeaponAccuracy="11" />
+    <part Name="MissileWeapon" UsesTwoSlots="true" WeaponAccuracy="11" />
     <tag Name="Loot" />
     <description>獸骨烤過後彎成的反曲弓，弦是獸筋。</description>
   </object>
@@ -55,7 +55,7 @@
   <object Name="CompoundBow" Inherits="Equipment">
     <part Name="Render" DisplayName="複合弓" RenderString=")" Color="LightGray" />
     <part Name="Physics" Weight="5" />
-    <part Name="MissileWeapon" WeaponAccuracy="5" PenetrationStat="Strength" />
+    <part Name="MissileWeapon" UsesTwoSlots="true" WeaponAccuracy="5" PenetrationStat="Strength" />
     <tag Name="Loot" />
     <description>弓臂兩端裝了滑輪，拉得越用力，射得越深。</description>
   </object>

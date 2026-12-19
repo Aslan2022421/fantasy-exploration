@@ -1,10 +1,12 @@
 namespace FantasyExploration.Engine;
 
-// 遠程武器（照 Qud 的 MissileWeapon）：裝在遠程武器那一格，射出背包裡 AmmoKind 那一種彈藥。
+// 遠程武器（照 Qud 的 MissileWeapon）：裝在右手遠程或左手遠程那一格，射出背包裡 AmmoKind 那一種彈藥。
+// UsesTwoSlots 表示佔兩格（照 Qud 弓的 UsesTwoSlots）：裝上時兩格都算有東西，卸下時兩格一起空出來。
 // WeaponAccuracy：每一發另外再偏 ±這麼多度；AimStat 的修正讓偏移變小；PenetrationStat 的修正加進穿透（複合弓用力量）
 public sealed class MissileWeapon : Part
 {
     public string Verb { get; set; } = "射";
+    public bool UsesTwoSlots { get; set; }
     public int WeaponAccuracy { get; set; }
     public string AimStat { get; set; } = Stats.Agility;
     public string PenetrationStat { get; set; } = "";

@@ -12,15 +12,22 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
         new("RightArm", "右臂", "Arm"), new("LeftArm", "左臂", "Arm"),
         new("RightHand", "右手", "Hand"), new("LeftHand", "左手", "Hand"),
         new("Hands", "雙手", "Hands"), new("Feet", "腳", "Feet"),
-        new(MissileSlot, "遠程武器", "Missile"),
+        new(RightMissileSlot, "右手遠程", "Missile"), new(LeftMissileSlot, "左手遠程", "Missile"),
     };
 
-    // Qud 每隻手各有一格遠程武器，弓要佔兩格，等於只能拿一把弓；這裡做成一格
-    public const string MissileSlot = "Missile";
+    // 照 Qud：每隻手各有一格遠程武器，弓佔兩格（佔兩格的東西只記在其中一格，另一格靠 In 查得到）
+    public const string RightMissileSlot = "RightMissile";
+    public const string LeftMissileSlot = "LeftMissile";
 
     public Dictionary<string, GameObject> Equipped { get; } = new();
 
-    public GameObject? In(string slotId) => Equipped.GetValueOrDefault(slotId);
+    public GameObject? In(string slotId)
+    {
+        if (Equipped.TryGetValue(slotId, out var item)) return item;
+        if (slotId != RightMissileSlot && slotId != LeftMissileSlot) return null;
+        var other = slotId == RightMissileSlot ? LeftMissileSlot : RightMissileSlot;
+        return Equipped.TryGetValue(other, out var otherItem) && otherItem.GetPart<MissileWeapon>() is { UsesTwoSlots: true } ? otherItem : null;
+    }
 
     // 這樣東西能裝備在哪些部位；不能裝備的東西沒有
     public static IEnumerable<BodySlot> SlotsFor(GameObject item)

@@ -33,6 +33,18 @@ public class ItemTests
     }
 
     [Fact]
+    public void 地圖字照Qud_武器反斜線_護甲右中括號_盾右大括號()
+    {
+        foreach (var bp in new[] { "BronzeDagger", "Club", "BronzeLongSword", "IronLongSword" })
+            Assert.Equal("\\", GameObjectFactory.Create(bp).GetPart<Render>()!.RenderString);
+        foreach (var bp in new[] { "LeatherArmor", "LeatherCap", "LeatherGloves", "LeatherBoots" })
+            Assert.Equal("]", GameObjectFactory.Create(bp).GetPart<Render>()!.RenderString);
+        Assert.Equal("}", GameObjectFactory.Create("WoodenShield").GetPart<Render>()!.RenderString);
+        Assert.Equal(")", GameObjectFactory.Create("ShortBow").GetPart<Render>()!.RenderString);
+        Assert.Equal("/", GameObjectFactory.Create("WoodenArrow").GetPart<Render>()!.RenderString);
+    }
+
+    [Fact]
     public void 撿起與裝備各花一個動作_卸下與丟下不花()
     {
         var g = Quiet(2);

@@ -1,0 +1,116 @@
+namespace FantasyExploration.Engine;
+
+// 生物的行為（照 Qud 的 GoalHandlers.Bored、Kill、Step）：
+// 沒目標時在隨機 5～15 格的視線範圍內找看得到的冒險者，找到就鎖定；沒找到就閒晃或走回出生的地方。
+// 鎖定後看不到也照樣用尋路追，人形或智力 7 以上的會開門，前面被同伴擋住有小機率換位
+public sealed partial class GameState
+{
+    // 生物做一個動作，回傳花了多少能量
+    private int CreatureAct(GameObject c)
+    {
+        var brain = c.GetPart<Brain>();
+        var moveCost = ActionManager.MoveCost(c.Stat(Stats.MoveSpeed, 100));
+        if (brain == null) return ActionManager.ActionCost;
+        if (!brain.Hostile || !TryTrack(c, brain))
+        {
+            Idle(c, brain);
+            return moveCost;
+        }
+        var dist = Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y));
+        if (dist > 80)
+        {
+            // 距離超過 80 累計 5 次就放棄，回到沒有目標的狀態
+            if (++brain.LostCount < 5) return moveCost;
+            brain.Locked = false;
+            brain.LostCount = 0;
+            Idle(c, brain);
+            return moveCost;
+        }
+        brain.LostCount = 0;
+        if (dist == 1) { Attack(c, Player); return ActionManager.ActionCost; }
+        if (TryEnemyShot(c)) return ActionManager.ActionCost;
+        StepTowardPlayer(c);
+        return moveCost;
+    }
+
+    // 還沒鎖定時，每次在隨機 5～15 格的範圍內找看得到的冒險者（從牠那一格算視線），找到就鎖定。
+    // Brain.SightRadius 不用來決定追不追，冒險者前往世界地圖的判斷是 ThreatNear（C22）
+    private bool TryTrack(GameObject c, Brain brain)
+    {
+        if (brain.Locked) return true;
+        var fov = Fov.Compute(Zone, c.X, c.Y, rng.Next(5, 16));
+        if (!fov[Player.X, Player.Y]) return false;
+        brain.Locked = true;
+        brain.LostCount = 0;
+        return true;
+    }
+
+    // 沒目標時的動作：正在閒晃就走下去，走到或走不過去就停；會閒晃的有 10% 機率挑這一區一個走得到的格子開始走，
+    // 其餘時間原地等；不會閒晃的走回出生的那一格
+    private void Idle(GameObject c, Brain brain)
+    {
+        if (brain.WanderX >= 0)
+        {
+            if ((c.X, c.Y) == (brain.WanderX, brain.WanderY)) { brain.WanderX = brain.WanderY = -1; return; }
+            if (Pathfinder.To(Zone, c, brain.WanderX, brain.WanderY) is { } step && Zone.TryMove(c, c.X + step.dx, c.Y + step.dy)) return;
+            brain.WanderX = brain.WanderY = -1;
+            return;
+        }
+        if (brain.Wanders)
+        {
+            if (rng.Next(10) != 0) return;
+            for (var tries = 0; tries < 30; tries++)
+            {
+                int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
+                if (!Zone.CanEnter(c, x, y) || Pathfinder.To(Zone, c, x, y) == null) continue;
+                brain.WanderX = x;
+                brain.WanderY = y;
+                if (Pathfinder.To(Zone, c, x, y) is { } first) Zone.TryMove(c, c.X + first.dx, c.Y + first.dy);
+                return;
+            }
+            return;
+        }
+        if (brain.HomeX < 0 || (c.X, c.Y) == (brain.HomeX, brain.HomeY)) return;
+        if (Pathfinder.To(Zone, c, brain.HomeX, brain.HomeY) is { } home) Zone.TryMove(c, c.X + home.dx, c.Y + home.dy);
+    }
+
+    // 追冒險者：看不到也照樣用尋路追；人形或智力 7 以上的碰到關著的門會打開走過去；
+    // 前面被同伴擋住時試著換位，沒換成就算了，下一輪重新找路
+    private void StepTowardPlayer(GameObject c)
+    {
+        var opensDoors = c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;
+        if (Pathfinder.Chase(Zone, c, Player, opensDoors) is { } step)
+        {
+            int tx = c.X + step.dx, ty = c.Y + step.dy;
+            if (opensDoors && Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } door)
+                door.GetPart<Door>()!.Set(true);
+            if (Zone.TryMove(c, tx, ty)) return;
+        }
+        TrySwapWithBlocker(c);
+    }
+
+    // 前面被同伴擋住（照 Qud 的 GoalHandlers.Step）：找往冒險者方向擋路的會動生物換位，
+    // 同樣在追冒險者的同伴 2%、其他同伴 5%；換位成功就對調位置
+    private bool TrySwapWithBlocker(GameObject c)
+    {
+        var blockers = Neighbors(c.X, c.Y)
+            .Select(p => Zone.CreatureAt(p.x, p.y))
+            .Where(o => o != null && o != c && o != Player && o.GetPart<Brain>() != null)
+            .Select(o => o!)
+            .OrderBy(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)));
+        foreach (var other in blockers)
+        {
+            if (Math.Max(Math.Abs(other.X - Player.X), Math.Abs(other.Y - Player.Y)) > Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y))) continue;
+            var percent = other.GetPart<Brain>() is { Hostile: true, Locked: true } ? 2 : 5;
+            if (rng.Next(100) >= percent) continue;
+            if (!Zone.CanEnter(c, other.X, other.Y, other) || !Zone.CanEnter(other, c.X, c.Y, c)) return false;
+            var (ox, oy) = (c.X, c.Y);
+            Zone.Remove(c);
+            Zone.Remove(other);
+            Zone.Add(c, other.X, other.Y);
+            Zone.Add(other, ox, oy);
+            return true;
+        }
+        return false;
+    }
+}

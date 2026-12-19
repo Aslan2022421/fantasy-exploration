@@ -8,7 +8,7 @@ namespace FantasyExploration.Engine;
 public static class SaveGame
 {
     // 存檔的形狀改了就加一；讀到不同版本的存檔不讀，開新的一局
-    public const int FormatVersion = 7;
+    public const int FormatVersion = 8;
     public const int LogKept = 200;
 
     // 存檔放在 exe 旁邊的 saves 資料夾；存檔、讀檔與死亡時刪檔都用同一個路徑

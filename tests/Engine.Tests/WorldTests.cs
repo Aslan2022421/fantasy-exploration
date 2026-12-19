@@ -155,6 +155,7 @@ public class WorldTests
             g.Zone.Add(GameObjectFactory.Create("OakTree"), x, 16);
         }
         var wolf = GameObjectFactory.Create("Wolf");
+        wolf.GetPart<Brain>()!.Locked = true;
         g.Zone.Add(wolf, 43, 12);
         var cap = GameObjectFactory.Create("LeatherCap");
         g.Bag.Objects.Add(cap);

@@ -36,6 +36,7 @@
     <part Name="Inventory" />
     <part Name="RandomItem" ItemTag="Loot" />
     <stat Name="Hitpoints" Value="12" />
+    <tag Name="Humanoid" />
     <description>矮小、皮膚發綠，眼睛一直在看你身上的東西。</description>
   </object>
 </objects>

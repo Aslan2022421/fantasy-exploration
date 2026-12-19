@@ -49,6 +49,7 @@
     <part Name="Brain" Friendly="true" Group="村民" />
     <part Name="Talker" Lines="羊都趕回來了嗎？|我昨晚聽見狼叫，離村子很近。|洞裡的哥布林身上常帶著偷來的東西。|村長在找人幫忙。" />
     <stat Name="Hitpoints" Value="15" />
+    <tag Name="Humanoid" />
     <description>穿著粗布衣服的村民，手上有繭。</description>
   </object>
 

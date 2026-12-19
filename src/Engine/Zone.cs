@@ -48,6 +48,8 @@ public sealed class Zone
         obj.X = x;
         obj.Y = y;
         cells[x, y].Add(obj);
+        // 生物第一次放進區裡的那一格就是出生的地方（不閒晃的走回這裡）
+        if (obj.GetPart<Brain>() is { HomeX: < 0 } brain) { brain.HomeX = x; brain.HomeY = y; }
     }
 
     public void Remove(GameObject obj)

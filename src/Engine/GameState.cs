@@ -229,37 +229,6 @@ public sealed partial class GameState
         SaveGame.ArchiveDeath(this, path, DateTime.Now);
     }
 
-    // 生物做一個動作，回傳花了多少能量
-    private int CreatureAct(GameObject c)
-    {
-        var brain = c.GetPart<Brain>();
-        var moveCost = ActionManager.MoveCost(c.Stat(Stats.MoveSpeed, 100));
-        if (brain == null) return ActionManager.ActionCost;
-        var dist = Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y));
-        if (brain.Hostile && dist <= brain.SightRadius && Visible[c.X, c.Y])
-        {
-            if (dist == 1) { Attack(c, Player); return ActionManager.ActionCost; }
-            if (TryEnemyShot(c)) return ActionManager.ActionCost;
-            if (Pathfinder.Chase(Zone, c, Player) is { } step)
-            {
-                Zone.TryMove(c, c.X + step.dx, c.Y + step.dy);
-                return moveCost;
-            }
-            // 路全被擋住（例如窄路上前面有同伴）：盡量靠近
-            var best = Neighbors(c.X, c.Y).Where(p => Zone.CanEnter(c, p.x, p.y))
-                .OrderBy(p => Math.Max(Math.Abs(p.x - Player.X), Math.Abs(p.y - Player.Y)))
-                .Cast<(int x, int y)?>().FirstOrDefault();
-            if (best is { } b) Zone.TryMove(c, b.x, b.y);
-            return moveCost;
-        }
-        if (brain.Wanders && rng.Next(2) == 0)
-        {
-            var options = Neighbors(c.X, c.Y).Where(p => Zone.CanEnter(c, p.x, p.y)).ToList();
-            if (options.Count > 0) { var p = options[rng.Next(options.Count)]; Zone.TryMove(c, p.x, p.y); }
-        }
-        return moveCost;
-    }
-
     private void UpdateFov()
     {
         Visible = Fov.Compute(Zone, Player.X, Player.Y, Zone.SightRadius);
@@ -268,7 +237,7 @@ public sealed partial class GameState
                 if (Visible[x, y]) Seen[x, y] = true;
     }
 
-    private static IEnumerable<(int x, int y)> Neighbors(int x, int y)
+    internal static IEnumerable<(int x, int y)> Neighbors(int x, int y)
     {
         for (var dx = -1; dx <= 1; dx++)
             for (var dy = -1; dy <= 1; dy++)

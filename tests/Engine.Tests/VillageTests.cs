@@ -128,17 +128,22 @@ public class VillageTests
     }
 
     [Fact]
-    public void 箱子拿得出來也放得進去()
+    public void 箱子可以走上去_拿得出來也放得進去_都不花時間()
     {
         var g = new GameState(3);
         var chest = Find(g, "Chest");
+        Assert.False(chest.GetPart<Physics>()!.Solid);
+        Assert.True(g.Zone.CanEnter(g.Player, chest.X, chest.Y));
         StandBeside(g, chest);
         var item = Assert.Single(chest.GetPart<Inventory>()!.Objects);
+        var seg = g.Actions.Segments;
         g.TakeFrom(chest, item);
         Assert.Contains(item, g.Bag.Objects);
+        Assert.Equal(seg, g.Actions.Segments);
         g.PutInto(chest, item);
         Assert.DoesNotContain(item, g.Bag.Objects);
         Assert.Contains(item, chest.GetPart<Inventory>()!.Objects);
+        Assert.Equal(seg, g.Actions.Segments);
     }
 
     [Fact]

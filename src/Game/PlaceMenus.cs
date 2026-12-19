@@ -52,12 +52,21 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
 
     private void OpenContainer(GameObject box)
     {
-        var rows = box.GetPart<Inventory>()!.Objects.Select(o => host.Row(o, () =>
+        var items = box.GetPart<Inventory>()!.Objects;
+        if (items.Count == 0)
+        {
+            host.Open(new WindowSpec(box.Name, new List<ListRow>
+            {
+                new(null, "放東西進去", "", () => PutInto(box)),
+                new(null, "不用了", "", host.Close),
+            }) { Text = "裡面是空的，要放東西進去嗎？" });
+            return;
+        }
+        var rows = items.Select(o => host.Row(o, () =>
         {
             Game.TakeFrom(box, o);
             Again(() => OpenContainer(box));
         })).ToList();
-        if (rows.Count == 0) rows.Add(new ListRow(null, "裡面是空的", "", null, Dim: true));
         rows.Add(new ListRow(null, "放東西進去", "", () => PutInto(box)));
         host.Open(new WindowSpec(box.Name, rows));
     }

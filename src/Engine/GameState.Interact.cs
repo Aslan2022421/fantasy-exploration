@@ -30,13 +30,13 @@ public sealed partial class GameState
         Spend(ActionManager.ActionCost);
     }
 
+    // 容器拿出、放進不花時間（照 Qud 的 Container、TradeScreen）
     public void TakeFrom(GameObject container, GameObject item)
     {
         if (PlayerDead || !Beside(container) || container.GetPart<Inventory>()?.Objects.Remove(item) != true) return;
         Log.Add($"你從{container.Name}拿出{item.Name}。");
         Stow(item);
         CheckQuestItems();
-        Spend(ActionManager.ActionCost);
     }
 
     public void PutInto(GameObject container, GameObject item)
@@ -45,7 +45,6 @@ public sealed partial class GameState
         box.Objects.Add(item);
         Log.Add($"你把{item.Name}放進{container.Name}。");
         CheckQuestItems();
-        Spend(ActionManager.ActionCost);
     }
 
     // 強制攻擊那個方向（撞上去不會打的中立、友好生物）

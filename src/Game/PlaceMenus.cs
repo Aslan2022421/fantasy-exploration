@@ -52,7 +52,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
 
     private void OpenContainer(GameObject box)
     {
-        var rows = box.GetPart<Inventory>()!.Objects.Select(o => MenuHost.Row(o, () =>
+        var rows = box.GetPart<Inventory>()!.Objects.Select(o => host.Row(o, () =>
         {
             Game.TakeFrom(box, o);
             Again(() => OpenContainer(box));
@@ -64,7 +64,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
 
     private void PutInto(GameObject box)
     {
-        var rows = Game.Bag.Objects.Select(o => MenuHost.Row(o, () =>
+        var rows = Game.Bag.Objects.Select(o => host.Row(o, () =>
         {
             Game.PutInto(box, o);
             Again(() => PutInto(box));
@@ -124,7 +124,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
         {
             if (!o.IsCreature)
             {
-                rows.Add(new ListRow(o.GetPart<Render>(), o.Name, o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "", null));
+                rows.Add(new ListRow(o.GetPart<Render>(), Game.DisplayName(o), o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "", null));
                 if (o.Description.Length > 0)
                     rows.AddRange(UiText.Wrap("     " + o.Description, ListWindow.Cols - 4, 5).Select(l => new ListRow(null, l, "", null, Dim: true)));
                 continue;
@@ -132,7 +132,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
             rows.Add(new ListRow(o.GetPart<Render>(), o.Name, "", null));
             if (o.Description.Length > 0)
                 rows.AddRange(UiText.Wrap("     " + o.Description, ListWindow.Cols - 4, 5).Select(l => new ListRow(null, l, "", null, Dim: true)));
-            var worn = Body.Slots.Select(s => o.GetPart<Body>()?.In(s.Id)).Where(i => i != null).Select(i => i!.Name).ToList();
+            var worn = Body.Slots.Select(s => o.GetPart<Body>()?.In(s.Id)).Where(i => i != null).Select(i => o == Game.Player ? Game.DisplayName(i!) : i!.Name).ToList();
             if (worn.Count > 0) rows.Add(new ListRow(null, "     身上：" + string.Join("、", worn), "", null, Dim: true));
             var mood = o.HasTag("Player") ? "" : (o.GetPart<Brain>() switch { { Hostile: true } => "敵對", { Friendly: true } => "友好", _ => "中立" }) + "，";
             rows.Add(new ListRow(null, "     " + mood + o.WoundLevel, "", null, Dim: true));

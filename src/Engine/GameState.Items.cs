@@ -6,6 +6,14 @@ public sealed partial class GameState
     public Inventory Bag => Player.GetPart<Inventory>()!;
     public Body Body => Player.GetPart<Body>()!;
 
+    // 弓的名字後面寫背包裡第一疊會射出去的箭（「短弓［木箭］」，沒有箭寫「短弓［空］」）；只影響顯示，射擊照舊從背包拿
+    public string DisplayName(GameObject o)
+    {
+        if (o.GetPart<MissileWeapon>() is not { } w) return o.Name;
+        var arrow = AmmoFor(w);
+        return $"{o.GetPart<Render>()?.DisplayName ?? o.Name}［{arrow?.GetPart<Render>()?.DisplayName ?? "空"}］";
+    }
+
     // 腳下可以撿的東西
     public List<GameObject> TakeableHere =>
         Zone.ObjectsAt(Player.X, Player.Y).Where(o => o.GetPart<Physics>()?.Takeable == true).ToList();

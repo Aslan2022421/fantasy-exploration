@@ -7,7 +7,7 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
 {
     public GameState Game => State();
 
-    public static ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), o.Name, Describe(o), choose);
+    public ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), Game.DisplayName(o), Describe(o), choose);
 
     public static string Describe(GameObject o)
     {
@@ -39,7 +39,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet)
         PickUpList();
     }
 
-    private void PickUpList() => host.Open(new WindowSpec("撿起什麼？", Game.TakeableHere.Select(o => MenuHost.Row(o, () =>
+    private void PickUpList() => host.Open(new WindowSpec("撿起什麼？", Game.TakeableHere.Select(o => host.Row(o, () =>
     {
         Game.PickUp(o);
         host.Refresh();
@@ -50,7 +50,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet)
 
     public List<ListRow> InventoryRows()
     {
-        var rows = Game.Bag.Objects.Select(o => MenuHost.Row(o, () => OpenItem(o))).ToList();
+        var rows = Game.Bag.Objects.Select(o => host.Row(o, () => OpenItem(o))).ToList();
         if (rows.Count == 0) rows.Add(new ListRow(null, "沒有東西", "", null, Dim: true));
         return rows;
     }
@@ -64,7 +64,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet)
             Done(CharacterSheet.InventoryPage);
         })).ToList();
         rows.Add(new ListRow(null, "丟下", "", () => { Game.Drop(o); Done(CharacterSheet.InventoryPage); }));
-        host.Open(new WindowSpec(o.Name, rows) { Text = About(o), Back = () => openSheet(CharacterSheet.InventoryPage) });
+        host.Open(new WindowSpec(Game.DisplayName(o), rows) { Text = About(o), Back = () => openSheet(CharacterSheet.InventoryPage) });
     }
 
     private static string About(GameObject o) => $"{o.Description}\n{MenuHost.Describe(o)}".Trim();
@@ -72,10 +72,10 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet)
     private string Replaces(BodySlot s) => Game.Body.In(s.Id) is { } old ? $"換下{old.Name}" : "";
 
     public List<ListRow> EquipmentRows() => Body.Slots.Select(s => Game.Body.In(s.Id) is { } o
-        ? new ListRow(o.GetPart<Render>(), $"{s.Name}　{o.Name}", MenuHost.Describe(o), () => OpenWorn(s, o))
+        ? new ListRow(o.GetPart<Render>(), $"{s.Name}　{Game.DisplayName(o)}", MenuHost.Describe(o), () => OpenWorn(s, o))
         : new ListRow(new Render { RenderString = " " }, $"{s.Name}　—", "", () => OpenFitting(s))).ToList();
 
-    private void OpenWorn(BodySlot s, GameObject o) => host.Open(new WindowSpec(o.Name, new List<ListRow>
+    private void OpenWorn(BodySlot s, GameObject o) => host.Open(new WindowSpec(Game.DisplayName(o), new List<ListRow>
     {
         new(null, "卸下", "", () => { Game.Unequip(s); Done(CharacterSheet.EquipmentPage); }),
         new(null, "丟下", "", () => { Game.Drop(o); Done(CharacterSheet.EquipmentPage); }),
@@ -84,7 +84,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet)
     // 空的部位：列出背包裡能放在這裡的東西
     private void OpenFitting(BodySlot s)
     {
-        var rows = Game.Bag.Objects.Where(o => Body.SlotsFor(o).Contains(s)).Select(o => MenuHost.Row(o, () =>
+        var rows = Game.Bag.Objects.Where(o => Body.SlotsFor(o).Contains(s)).Select(o => host.Row(o, () =>
         {
             Game.Equip(o, s);
             Done(CharacterSheet.EquipmentPage);

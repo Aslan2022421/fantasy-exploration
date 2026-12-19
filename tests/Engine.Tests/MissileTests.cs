@@ -82,6 +82,19 @@ public class MissileTests
         finally { File.Delete(path); }
     }
 
+    [Fact]
+    public void 弓的名字後面寫背包裡會射出去的箭_沒有箭寫空()
+    {
+        var g = Field(1);
+        var bow = g.Body.In(Body.RightMissileSlot)!;
+        Assert.Equal("短弓［木箭］", g.DisplayName(bow));
+        g.Bag.Objects.RemoveAll(o => o.HasPart<Ammo>());
+        Assert.Equal("短弓［空］", g.DisplayName(bow));
+        g.Bag.Objects.Add(GameObjectFactory.Create("IronArrow"));
+        Assert.Equal("短弓［鐵箭］", g.DisplayName(bow));
+        Assert.Equal("皮甲", g.DisplayName(g.Body.In("Body")!));
+    }
+
     // 照 Qud：|2d20−21|−敏捷修正，最小 0；擲出小於 25 往一邊偏
     [Theory]
     [InlineData(21, 0, 0)]

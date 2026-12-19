@@ -140,15 +140,55 @@ public sealed partial class GameState
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
     }
 
-    // 走出地圖邊緣：到隔壁區的對面那一格（那格走不進去、或世界到底了，就不動）
+    // 走出地圖邊緣（照 C23）：到隔壁區的對面那一格。那格有敵人就攻擊（花一個動作）；
+    // 有不敵對的生物就照 C18 換位；被東西擋住寫被誰擋住、不花時間；世界盡頭寫不能往那裡走
     private void CrossEdge(int dx, int dy, int tx, int ty)
     {
         int wx = Zone.WX + (tx < 0 ? -1 : tx >= Zone.Width ? 1 : 0);
         int wy = Zone.WY + (ty < 0 ? -1 : ty >= Zone.Height ? 1 : 0);
-        if (!ZoneManager.Exists(wx, wy, Zone.Z)) return;
+        if (!ZoneManager.Exists(wx, wy, Zone.Z)) { Log.Add("不能往那裡走。"); return; }
         var next = World.GetZone(wx, wy, Zone.Z);
         int nx = (tx + Zone.Width) % Zone.Width, ny = (ty + Zone.Height) % Zone.Height;
-        if (!next.CanEnter(Player, nx, ny)) return;
+        if (next.CreatureAt(nx, ny) is { } target)
+        {
+            if (target.GetPart<Brain>() is { Hostile: true })
+            {
+                Attack(Player, target);
+                straightSteps = 0;
+                Spend(ActionManager.ActionCost);
+                return;
+            }
+            if (target.HasTag("NoSwap") || !Zone.CanEnter(target, Player.X, Player.Y, Player) || !next.CanEnter(Player, nx, ny, target))
+            {
+                Log.Add($"{target.Name}動不了。");
+                return;
+            }
+            int ox = Player.X, oy = Player.Y;
+            Zone.Remove(Player);
+            next.Remove(target);
+            Zone.Add(target, ox, oy);
+            next.Add(Player, nx, ny);
+            Zone = next;
+            Target = null;
+            Log.Add(Zone.Location);
+            straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
+            lastDir = (dx, dy);
+            Spend(ActionManager.MoveCost(PlayerMoveSpeed));
+            return;
+        }
+        // 關著的門打得開，再走過去（照 C21）
+        if (next.ObjectsAt(nx, ny).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } door)
+        {
+            door.GetPart<Door>()!.Set(true);
+            Log.Add("你打開了門。");
+        }
+        if (!next.CanEnter(Player, nx, ny))
+        {
+            var blocker = next.ObjectsAt(nx, ny).FirstOrDefault(o => o != Player &&
+                (o.GetPart<Physics>()?.Solid == true || (o.IsCreature && !o.IsDead)));
+            Log.Add($"被{blocker?.Name ?? "東西"}擋住了。");
+            return;
+        }
         straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (dx, dy);
         MoveTo(next, nx, ny);

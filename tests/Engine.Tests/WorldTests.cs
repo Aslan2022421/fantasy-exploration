@@ -85,6 +85,61 @@ public class WorldTests
         Assert.Same(g.Zone, g.Player.Zone);
     }
 
+    [Fact]
+    public void 走出地圖邊緣_敵人攻擊_不敵對換位_被擋寫訊息_世界盡頭不能走()
+    {
+        var g = new GameState(5);
+        var here = g.Zone;
+        var next = g.World.GetZone(here.WX + 1, here.WY, Zone.SurfaceZ);
+        foreach (var z in new[] { here, next })
+            foreach (var o in z.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>())).ToList())
+                z.Remove(o);
+        Teleport(g, Zone.Width - 1, 12);
+        // 被樹擋住：寫被誰擋住，不花時間
+        var tree = GameObjectFactory.Create("OakTree");
+        next.Add(tree, 0, 12);
+        var seg = g.Actions.Segments;
+        g.PlayerStep(1, 0);
+        Assert.Equal("被橡樹擋住了。", g.Log[^1]);
+        Assert.Equal(seg, g.Actions.Segments);
+        Assert.Same(here, g.Zone);
+        // 不敵對的生物：跨區換位，花一步的時間
+        next.Remove(tree);
+        var goat = GameObjectFactory.Create("Goat");
+        goat.RemovePart(goat.GetPart<Brain>()!);
+        next.Add(goat, 0, 12);
+        g.PlayerStep(1, 0);
+        Assert.Same(next, g.Zone);
+        Assert.Equal((0, 12), (g.Player.X, g.Player.Y));
+        Assert.Equal((Zone.Width - 1, 12), (goat.X, goat.Y));
+        Assert.Same(here, goat.Zone);
+        Assert.Equal(seg + ActionManager.SegmentsPerTurn, g.Actions.Segments);
+        // 敵對的生物：攻擊，花一個動作，不過去
+        Teleport(g, Zone.Width - 1, 12);
+        var other = g.World.GetZone(next.WX + 1, next.WY, Zone.SurfaceZ);
+        foreach (var o in other.AllObjects().Where(o => o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>()).ToList())
+            other.Remove(o);
+        var wolf = GameObjectFactory.Create("Wolf");
+        other.Add(wolf, 0, 12);
+        var seg2 = g.Actions.Segments;
+        g.PlayerStep(1, 0);
+        Assert.Same(next, g.Zone);
+        Assert.Equal(seg2 + ActionManager.SegmentsPerTurn, g.Actions.Segments);
+        Assert.Contains(g.Log, l => l.StartsWith("你用青銅長劍"));
+        // 世界盡頭：寫不能往那裡走，不花時間
+        var edge = g.World.GetZone(0, 0, Zone.SurfaceZ);
+        foreach (var o in edge.AllObjects().Where(o => o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>()).ToList())
+            edge.Remove(o);
+        typeof(GameState).GetProperty("Zone")!.SetValue(g, edge);
+        edge.Remove(g.Player);
+        edge.Add(g.Player, 0, 12);
+        var seg3 = g.Actions.Segments;
+        g.PlayerStep(-1, 0);
+        Assert.Equal("不能往那裡走。", g.Log[^1]);
+        Assert.Equal(seg3, g.Actions.Segments);
+        Assert.Equal((0, 12), (g.Player.X, g.Player.Y));
+    }
+
     // 狼和冒險者中間隔一道開口在另一頭的樹牆（看得到、走不過去），狼要繞過來
     [Fact]
     public void 敵人會繞過擋路的東西追過來()

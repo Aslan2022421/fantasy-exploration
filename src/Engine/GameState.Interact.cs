@@ -63,18 +63,28 @@ public sealed partial class GameState
         Spend(ActionManager.ActionCost);
     }
 
-    // 攻擊了不敵對的生物：牠翻臉；打的是友好的人，同一區友好的全部翻臉
+    // 攻擊了不敵對的生物（照 Qud 的 Brain.Attacked、AIHelpBroadcastEvent）：被打的變成敵對；
+    // 牠向周圍求援：20 格內、看得到牠、跟牠同一群的生物也變成敵對，其他人不變
     private void Provoke(GameObject target)
     {
         if (target.GetPart<Brain>() is not { Hostile: false } brain) return;
-        foreach (var b in brain.Friendly
-                     ? Zone.AllObjects().Select(o => o.GetPart<Brain>()).Where(b => b?.Friendly == true).ToList()
-                     : new List<Brain?> { brain })
+        brain.Hostile = true;
+        brain.Friendly = false;
+        Log.Add($"{target.Name}被激怒了。");
+        if (brain.Group.Length == 0 || target.Zone is not { } zone) return;
+        var helpers = zone.AllObjects()
+            .Where(o => o != target && o.IsCreature && !o.IsDead && o.GetPart<Brain>() is { Hostile: false } &&
+                        SameGroup(target, o) && Math.Max(Math.Abs(o.X - target.X), Math.Abs(o.Y - target.Y)) <= 20 &&
+                        Fov.Compute(zone, o.X, o.Y, 20)[target.X, target.Y])
+            .ToList();
+        if (helpers.Count == 0) return;
+        foreach (var o in helpers)
         {
-            b!.Hostile = true;
+            var b = o.GetPart<Brain>()!;
+            b.Hostile = true;
             b.Friendly = false;
         }
-        Log.Add(target.HasPart<Talker>() ? "村子裡的人都把你當成敵人了。" : $"{target.Name}被激怒了。");
+        Log.Add($"{target.Name}的同伴也把你當成敵人了。");
     }
 
     // 敵人看得到你、而且近到會追過來

@@ -55,11 +55,11 @@ public class AttributeTests
         Act(me, 9);
         Assert.Equal(0, me.GetPart<NaturalHealing>()!.RegenCounter);
         Act(me, 5);
-        Assert.Equal(30, hp.Value);
+        Assert.Equal(6, hp.Value);
         Act(me, 1);
-        Assert.Equal(31, hp.Value);
+        Assert.Equal(7, hp.Value);
         Act(me, 5);
-        Assert.Equal(32, hp.Value);
+        Assert.Equal(8, hp.Value);
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class AttributeTests
     {
         var me = GameObjectFactory.Create("Adventurer");
         Act(me, 50);
-        Assert.Equal(40, me.Stat(Stats.Hitpoints));
+        Assert.Equal(16, me.Stat(Stats.Hitpoints));
         Assert.Equal(0, me.GetStat(Stats.Hitpoints)!.Penalty);
     }
 
@@ -76,11 +76,11 @@ public class AttributeTests
     {
         var me = GameObjectFactory.Create("Adventurer");
         var hp = me.GetStat(Stats.Hitpoints)!;
-        Hit(me, 20);
+        Hit(me, 8);
         me.ChangeBase(Stats.Toughness, 4);
-        Assert.Equal((44, 22), (hp.BaseValue, hp.Penalty));
+        Assert.Equal((20, 10), (hp.BaseValue, hp.Penalty));
         me.ChangeBase(Stats.Toughness, -4);
-        Assert.Equal((40, 22), (hp.BaseValue, hp.Penalty));
+        Assert.Equal((16, 10), (hp.BaseValue, hp.Penalty));
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public class AttributeTests
             me.GetStat(Stats.Energy)!.BaseValue -= ActionManager.ActionCost;
             am.RunUntilReady(z, me, _ => ActionManager.ActionCost);
         }
-        Assert.True(me.Stat(Stats.Hitpoints) > 30);
+        Assert.True(me.Stat(Stats.Hitpoints) > 6);
         Assert.True(goblin.Stat(Stats.Hitpoints) > 7);
     }
 }

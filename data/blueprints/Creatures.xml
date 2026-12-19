@@ -15,7 +15,7 @@
     <inventoryobject Blueprint="StartingArrows" />
     <removepart Name="Brain" />
     <removepart Name="Corpse" />
-    <stat Name="Hitpoints" Value="40" />
+    <stat Name="Hitpoints" Value="16" />
     <tag Name="Player" />
   </object>
 

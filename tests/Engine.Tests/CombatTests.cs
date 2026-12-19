@@ -117,7 +117,7 @@ public class CombatTests
         var bite = wolf.GetPart<MeleeWeapon>()!;
         bite.MinDamage = bite.MaxDamage = 50;
         g.Zone.Add(wolf, g.Player.X + dx, g.Player.Y + dy);
-        g.Player.GetStat(Stats.Hitpoints)!.Penalty = 29;
+        g.Player.GetStat(Stats.Hitpoints)!.Penalty = 15;
         g.Player.GetStat(Stats.DV)!.BaseValue = -100;
         var dir = Path.Combine(Path.GetTempPath(), $"fe-death-{Guid.NewGuid():N}");
         var path = Path.Combine(dir, "save.json");

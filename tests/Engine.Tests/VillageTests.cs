@@ -193,12 +193,12 @@ public class VillageTests
     {
         var g = new GameState(3);
         var (wx, wy) = (g.Zone.WX, g.Zone.WY);
-        g.Player.GetStat(Stats.Hitpoints)!.Penalty = 30;
+        g.Player.GetStat(Stats.Hitpoints)!.Penalty = 10;
         Assert.True(g.TravelTo(wx + 2, wy));
         Assert.Equal((wx + 2, wy), (g.Zone.WX, g.Zone.WY));
         Assert.Equal(2000, g.Actions.Segments);
         Assert.True(g.VisitedZone(wx + 2, wy));
-        Assert.True(g.Player.Stat(Stats.Hitpoints) > 35);
+        Assert.True(g.Player.Stat(Stats.Hitpoints) > 10);
         var wolf = GameObjectFactory.Create("Wolf");
         var (dx, dy) = TestData.FreeDir(g);
         g.Zone.Add(wolf, g.Player.X + dx, g.Player.Y + dy);

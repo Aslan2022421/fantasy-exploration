@@ -14,7 +14,7 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
         var parts = new List<string>();
         if (o.GetPart<MeleeWeapon>() is { } w) parts.Add($"傷害 {w.MinDamage}～{w.MaxDamage}　力量上限 {w.MaxStrengthBonus}");
         if (o.GetPart<MissileWeapon>() is { } m)
-            parts.Add($"每發多偏 ±{m.WeaponAccuracy} 度{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透" : "")}");
+            parts.Add($"每發多偏 {m.WeaponAccuracy} 度（正負）{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透" : "")}");
         if (o.GetPart<Ammo>() is { } am)
             parts.Add($"傷害 {am.MinDamage}～{am.MaxDamage}　穿透上限 {am.BasePenetration + am.StrengthPenetration}");
         if (o.GetPart<Armor>() is { } a) parts.Add($"護甲值 {a.AV:+0;-0;0}{(a.DV == 0 ? "" : $"　閃避值 {a.DV:+0;-0}")}");

@@ -141,21 +141,28 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
         return new WindowSpec(visible || !seen ? "查看" : "查看（記得的樣子）", rows) { Away = (x, y) };
     }
 
-    // 重要地點：這一區看過的樓梯、村長、箱子，和看得到的地上物品；選了就走過去
+    // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯和會給任務的人（村長），
+    // 不列箱子、地上的物品、敵對生物；照距離由近到遠排，a～z 選；站在那裡時寫已經在這裡了
     public void PointsOfInterest()
     {
         var me = Game.Player;
         int Far(GameObject o) => Math.Max(Math.Abs(o.X - me.X), Math.Abs(o.Y - me.Y));
         var rows = Game.Zone.AllObjects()
-            .Where(o => Game.Seen[o.X, o.Y] && Far(o) > 0 && !o.IsDead &&
-                        (o.HasTag("Stairs") || o.HasTag("Place") || o.GetPart<Physics>()?.Takeable == true))
-            .OrderBy(o => o.HasTag("Stairs") ? 0 : o.HasTag("Place") ? 1 : 2).ThenBy(Far)
-            .Select(o => new ListRow(o.GetPart<Render>(), o.Name, $"{GameState.Compass(o.X - me.X, o.Y - me.Y)}　{Far(o)} 格", () =>
+            .Where(o => Game.Seen[o.X, o.Y] && !o.IsDead && o.GetPart<Brain>()?.Hostile != true &&
+                        (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true))
+            .OrderBy(Far)
+            .Select(o => new ListRow(o.GetPart<Render>(), o.Name, Far(o) == 0 ? "腳下" : $"{GameState.Compass(o.X - me.X, o.Y - me.Y)}　{Far(o)} 格", () =>
             {
+                if (Far(o) == 0) { Game.Log.Add($"你已經在{o.Name}這裡了。"); host.Refresh(); return; }
                 host.Close();
                 walkTo(o.X, o.Y);
             })).ToList();
-        if (rows.Count == 0) rows.Add(new ListRow(null, "這一區還沒看到什麼", "", null, Dim: true));
+        if (rows.Count == 0)
+        {
+            Game.Log.Add("附近沒有找到重要地點。");
+            host.Refresh();
+            return;
+        }
         host.Open(new WindowSpec("走去哪裡？", rows));
     }
 }

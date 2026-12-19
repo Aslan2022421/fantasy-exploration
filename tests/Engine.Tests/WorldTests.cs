@@ -120,12 +120,17 @@ public class WorldTests
         foreach (var o in other.AllObjects().Where(o => o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>()).ToList())
             other.Remove(o);
         var wolf = GameObjectFactory.Create("Wolf");
+        wolf.GetStat(Stats.Hitpoints)!.BaseValue = 10000;
         other.Add(wolf, 0, 12);
         var seg2 = g.Actions.Segments;
         g.PlayerStep(1, 0);
         Assert.Same(next, g.Zone);
         Assert.Equal(seg2 + ActionManager.SegmentsPerTurn, g.Actions.Segments);
         Assert.Contains(g.Log, l => l.StartsWith("你用青銅長劍"));
+        // 跨區攻擊的目標在隔壁區，命中圖示不能畫到本區的格子
+        for (var i = 0; i < 100 && !g.Log.Any(l => l.Contains("你用青銅長劍") && l.Contains("中狼")); i++) g.PlayerStep(1, 0);
+        Assert.Contains(g.Log, l => l.Contains("你用青銅長劍") && l.Contains("中狼"));
+        Assert.Empty(g.Marks);
         // 世界盡頭：寫不能往那裡走，不花時間
         var edge = g.World.GetZone(0, 0, Zone.SurfaceZ);
         foreach (var o in edge.AllObjects().Where(o => o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>()).ToList())

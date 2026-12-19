@@ -34,7 +34,8 @@ public sealed partial class GameState
         if (weaponObject.GetPart<MeleeWeapon>() is not { } weapon) return;
         var who = weaponObject == attacker ? attacker.Name : $"{attacker.Name}用{hand}{weaponObject.Name}";
         var hit = MeleeCombat.Resolve(attacker, target, weapon, rng);
-        Marks.Add(HitMark.FromMelee(target.X, target.Y, hit));
+        // 跨區攻擊（C23）的目標在隔壁區，座標跟本區的格子對不上，不畫命中圖示
+        if (target.Zone == Zone) Marks.Add(HitMark.FromMelee(target.X, target.Y, hit));
         if (!hit.Hit)
         {
             Log.Add($"{who}沒{weapon.Verb}中{target.Name}。[命中率 {hit.HitPercent}%]");

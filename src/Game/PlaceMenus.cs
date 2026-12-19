@@ -2,8 +2,8 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Game;
 
-// 跟身邊的人與物互動（空白鍵）、對話、箱子、查看一格、重要地點清單（Backspace）
-internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
+// 跟身邊的人與物互動（空白鍵）、動作選單（右鍵）、對話、箱子、查看一格、重要地點清單（Backspace）
+internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<int, int> lookAt, Action<int, int> fireAt)
 {
     private GameState Game => host.Game;
 
@@ -49,6 +49,69 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo)
         else if (o.HasPart<Container>()) OpenContainer(o);
         else Talk(o);
     }
+
+    // 動作選單（照 Qud 的 AdventureMouseInteract、EquipmentAPI.TwiddleObject）：列出那一格最上面的東西能做的事。
+    // 太遠做不到的也列出來，灰色並寫原因；沒看過的格子沒有選單，回傳 null
+    public WindowSpec? Actions(int x, int y) => ThingsAt(x, y) is { Count: > 0 } things ? ActionsOf(things[0], things.Count > 1) : null;
+
+    // 那一格不只一樣東西時，先選要對哪一樣（Qud 的 AdventureMouseInteractAll）
+    public WindowSpec? Everything(int x, int y)
+    {
+        var things = ThingsAt(x, y);
+        return things.Count < 2 ? Actions(x, y) : new WindowSpec("對哪一樣？",
+            things.Select(o => new ListRow(o.GetPart<Render>(), Game.DisplayName(o), "", () => host.Open(ActionsOf(o, false)))).ToList()) { Away = (x, y) };
+    }
+
+    // 那一格記得或看得到的東西，最上面的在前；有別的東西時不列地面
+    private List<GameObject> ThingsAt(int x, int y)
+    {
+        if (!Game.Seen[x, y]) return new();
+        var all = Game.Zone.ObjectsAt(x, y)
+            .Where(o => !o.IsDead && o.GetPart<Render>() is { } r && (Game.Visible[x, y] || r.RenderLayer < 10))
+            .OrderByDescending(o => o.GetPart<Render>()!.RenderLayer).ToList();
+        var things = all.Where(o => o.GetPart<Render>()!.RenderLayer > 0).ToList();
+        return things.Count > 0 ? things : all.Take(1).ToList();
+    }
+
+    private WindowSpec ActionsOf(GameObject o, bool more)
+    {
+        var (x, y) = (o.X, o.Y);
+        int dx = x - Game.Player.X, dy = y - Game.Player.Y, far = Math.Max(Math.Abs(dx), Math.Abs(dy));
+        var rows = new List<ListRow>();
+        void Add(string text, bool possible, string why, Action act, string detail = "") =>
+            rows.Add(possible ? new ListRow(null, text, detail, act) : new ListRow(null, text, why, null, Dim: true));
+        // 先關掉選單再做，做完重畫
+        Action Do(Action act) => () => { host.Close(); act(); host.Refresh(); };
+
+        if (o == Game.Player) Add("等一回合", true, "", Do(Game.Wait));
+        else if (o.IsCreature)
+        {
+            var hostile = o.GetPart<Brain>()?.Hostile == true;
+            if (GameState.CanTalk(o)) Add("說話", far <= 1, "太遠", () => Talk(o));
+            Add("攻擊", far <= 1, "太遠", Sure(o, hostile, Do(() => Game.ForceAttack(dx, dy))));
+            if (Game.MissileWeaponObject != null)
+            {
+                var cannot = Game.CannotFire();
+                Add("射擊", cannot == null, cannot?.TrimEnd('。') ?? "", Sure(o, hostile, () => { host.Close(); fireAt(x, y); }),
+                    cannot == null ? $"命中率 {Game.Aim(x, y).Percent}%" : "");
+            }
+        }
+        else if (o.HasPart<Door>()) Add(Verb(o), far <= 1, "太遠", Do(() => Game.UseDoor(o)));
+        else if (o.HasPart<Container>()) Add("打開", far <= 1, "太遠", () => OpenContainer(o));
+        else if (o.GetPart<Physics>()?.Takeable == true) Add("撿起", far == 0, "要站在上面", Do(() => Game.PickUp(o)));
+        else if (o.HasPart<StairsDown>()) Add("下樓", far == 0, "要站在上面", Do(() => Game.Climb(down: true)));
+        else if (o.HasPart<StairsUp>()) Add("上樓", far == 0, "要站在上面", Do(() => Game.Climb(down: false)));
+        Add("查看", true, "", () => { host.Close(); lookAt(x, y); });
+        if (more) Add("這一格的其他東西", true, "", () => host.Open(Everything(x, y)!));
+        return new WindowSpec(Game.DisplayName(o), rows) { Away = (x, y) };
+    }
+
+    // 打不是敵人的對象之前先問一次：打了村民全村會翻臉
+    private Action Sure(GameObject target, bool hostile, Action act) => hostile ? act : () => host.Open(new WindowSpec(target.Name, new List<ListRow>
+    {
+        new(null, "是", "", act),
+        new(null, "否", "", host.Close),
+    }) { Text = $"{target.Name}不是敵人，真的要攻擊嗎？", Away = (target.X, target.Y) });
 
     private void OpenContainer(GameObject box)
     {

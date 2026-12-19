@@ -10,7 +10,7 @@ internal sealed class BottomBar : Console
 {
     private static readonly Color Sep = new(90, 90, 90);
 
-    public BottomBar(IFont font, Layout l) : base(l.MapTextCols, 1)
+    public BottomBar(IFont font, Layout l) : base(l.ScreenCols, 1)
     {
         Font = font;
         FontSize = l.TextCell;

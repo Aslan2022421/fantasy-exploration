@@ -5,56 +5,127 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 上方兩行：第一行名字、移動速度、迅捷、護甲值、閃避值、心靈護甲、負重、位置；第二行左半是生命長條、右半是等級長條（長條鋪底色，字寫在上面）
+// 上方三行：第一行名字｜護甲、閃避｜負重，最右邊是地點；下面是生命長條、等級長條，跟地圖一樣寬，上下疊（照 Qud 的 PlayerStatusBar）
 internal sealed class TopBar : Console
 {
     private static readonly Color Sep = new(90, 90, 90);
-    private static readonly Color BarEmpty = new(35, 45, 35);
-    private static readonly Color XpBar = new(50, 80, 150);
-    private static readonly Color XpEmpty = new(30, 35, 50);
+    // 長條與字的顏色照 Qud 場景檔的 HP Bar、XP Bar
+    private static readonly Color HpFill = new(26, 100, 38);
+    private static readonly Color XpFill = new(54, 90, 97);
+    private static readonly Color BarEmpty = new(23, 42, 42);
+    private static readonly Color BarText = new(176, 199, 194);
+    private readonly int barCols;
 
-    public TopBar(IFont font, Layout l) : base(l.MapTextCols, 2)
+    public TopBar(IFont font, Layout l) : base(l.ScreenCols, Layout.TopRows)
     {
         Font = font;
         FontSize = l.TextCell;
+        barCols = l.MapTextCols;
+        UseMouse = false;
     }
 
     public void Draw(GameState game)
     {
         this.Clear();
-        var x = UiText.Print(this, 1, 0, "冒險者", Color.White) + 1;
-        UiText.VLine(this, x + 1, 0, Sep);
-        x += 3;
-        x += UiText.Print(this, x, 0, "移動速度：", Palette.Of(DfColor.LightCyan));
-        x += UiText.Print(this, x, 0, $"{game.PlayerMoveSpeed}（{game.Gait.Name}）", Color.White) + 1;
         var me = game.Player;
-        foreach (var (label, value) in new[]
-                 {
-                     ("迅捷：", me.Stat(Stats.Speed, 100)), ("護甲值：", me.ArmorValue),
-                     ("閃避值：", me.DodgeValue), ("心靈護甲：", me.MentalArmor),
-                 })
+        var x = 1 + UiText.Print(this, 1, 0, "冒險者", Color.White);
+        x = Split(x);
+        x = Value(x, "護甲", me.ArmorValue.ToString(), Color.White) + 2;
+        x = Value(x, "閃避", me.DodgeValue.ToString(), Color.White);
+        x = Split(x);
+        x = Value(x, "負重", $"{me.CarriedWeight}/{me.MaxCarriedWeight}", me.IsOverburdened ? Palette.Of(DfColor.LightRed) : Color.White);
+        // 平常走路不寫，換了步態才寫
+        if (game.Gait != Gait.Walk)
         {
-            x += UiText.Print(this, x, 0, label, Palette.Of(DfColor.LightCyan));
-            x += UiText.Print(this, x, 0, value.ToString(), Color.White) + 1;
+            x = Split(x);
+            Value(x, "步態", game.Gait.Name, Color.White);
         }
-        x += UiText.Print(this, x, 0, "負重：", Palette.Of(DfColor.LightCyan));
-        UiText.Print(this, x, 0, $"{me.CarriedWeight}/{me.MaxCarriedWeight}", me.IsOverburdened ? Palette.Of(DfColor.LightRed) : Color.White);
         var loc = game.Zone.Location;
-        UiText.Print(this, Width - UiText.Width(loc) - 1, 0, loc, Palette.Of(DfColor.LightGray));
+        UiText.Print(this, Width - UiText.Width(loc) - 2, 0, loc, Palette.Of(DfColor.LightGray));
 
-        var (cur, max) = Cp437.Hp(game.Player);
-        var half = Width / 2;
-        Bar(0, half, cur, max, cur * 3 <= max ? Palette.Of(DfColor.Red) : new Color(40, 120, 40), BarEmpty, $"生命：{cur} / {max}");
+        var (cur, max) = Cp437.Hp(me);
+        Bar(1, cur, max, HpFill);
+        x = 1 + UiText.Print(this, 1, 1, "生命 ", Color.White);
+        x += UiText.Print(this, x, 1, cur.ToString(), HealthColor(cur, max));
+        UiText.Print(this, x, 1, $" / {max}", Color.White);
+
         int from = GameState.XpForLevel(game.Level), next = GameState.XpForLevel(game.Level + 1);
-        var points = game.AttributePoints > 0 ? $"　屬性點：{game.AttributePoints}" : "";
-        Bar(half + 1, Width, game.Xp - from, next - from, XpBar, XpEmpty, $"等級：{game.Level}　經驗：{game.Xp} / {next}{points}");
+        Bar(2, game.Xp - from, next - from, XpFill);
+        x = 1 + UiText.Print(this, 1, 2, $"等級 {game.Level}　經驗 {game.Xp} / {next}", BarText);
+        if (game.AttributePoints > 0) UiText.Print(this, x, 2, $"　屬性點 {game.AttributePoints}", Color.White);
     }
 
-    private void Bar(int x0, int x1, int value, int max, Color fill, Color empty, string text)
+    // 剩下的生命數字變色，界線與顏色照 Qud 的 Strings.HealthStatusColor
+    private static Color HealthColor(int cur, int max) => (max > 0 ? cur * 100 / max : 100) switch
     {
-        var filled = x0 + (int)Math.Round((double)(x1 - x0) * Math.Clamp(value, 0, max) / Math.Max(1, max));
-        UiText.FillRow(this, 1, x0, filled, fill);
-        UiText.FillRow(this, 1, filled, x1, empty);
-        UiText.Print(this, x0 + 1, 1, text, Color.White, x1 - x0 - 1);
+        >= 100 => Color.White,
+        >= 66 => new Color(0, 196, 32),
+        >= 33 => new Color(207, 192, 65),
+        >= 15 => new Color(215, 66, 0),
+        _ => new Color(166, 74, 46),
+    };
+
+    private int Split(int x)
+    {
+        UiText.VLine(this, x + 1, 0, Sep);
+        return x + 3;
+    }
+
+    private int Value(int x, string label, string value, Color color)
+    {
+        x += UiText.Print(this, x, 0, label + " ", Palette.Of(DfColor.LightCyan));
+        return x + UiText.Print(this, x, 0, value, color);
+    }
+
+    private void Bar(int y, int value, int max, Color fill)
+    {
+        var filled = (int)Math.Round((double)barCols * Math.Clamp(value, 0, max) / Math.Max(1, max));
+        UiText.FillRow(this, y, 0, filled, fill);
+        UiText.FillRow(this, y, filled, barCols, BarEmpty);
+    }
+}
+
+// 長條右邊的一排按鈕（位置照 Qud 的 PlayerStatusBar）：底兩行高，字放在正中間
+internal sealed class ButtonBar : Console
+{
+    private static readonly Color Face = new(30, 40, 40);
+    private static readonly Color Hot = new(60, 80, 80);
+    private readonly (string Name, Action Press)[] buttons;
+    private readonly Console labels;
+    private readonly int each;
+    private int hot = -1;
+
+    public ButtonBar(IFont font, Layout l, params (string Name, Action Press)[] buttons) : base(l.PanelCols, 2)
+    {
+        this.buttons = buttons;
+        Font = font;
+        FontSize = l.TextCell;
+        each = (l.PanelCols - 1) / buttons.Length;
+        labels = new Console(l.PanelCols, 1) { Font = font, FontSize = l.TextCell, UseMouse = false };
+        labels.UsePixelPositioning = true;
+        labels.Position = new Point(0, l.Row / 2);
+        Children.Add(labels);
+        Draw();
+    }
+
+    private void Draw()
+    {
+        this.Clear();
+        labels.Clear();
+        for (var i = 0; i < buttons.Length; i++)
+        {
+            int x0 = 1 + i * each, w = each - 1;
+            for (var y = 0; y < 2; y++) UiText.FillRow(this, y, x0, x0 + w, i == hot ? Hot : Face);
+            UiText.Print(labels, x0 + (w - UiText.Width(buttons[i].Name)) / 2, 0, buttons[i].Name, Color.White);
+        }
+    }
+
+    public override bool ProcessMouse(SadConsole.Input.MouseScreenObjectState state)
+    {
+        var x = state.CellPosition.X - 1;
+        var next = state.IsOnScreenObject && x >= 0 && x / each < buttons.Length && x % each < each - 1 ? x / each : -1;
+        if (next != hot) { hot = next; Draw(); }
+        if (next >= 0 && state.Mouse.LeftClicked) buttons[next].Press();
+        return base.ProcessMouse(state);
     }
 }

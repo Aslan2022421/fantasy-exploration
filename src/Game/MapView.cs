@@ -8,7 +8,7 @@ namespace FantasyExploration.Game;
 
 // 地圖：看得到的格子照原色，去過但現在看不到的畫成暗灰（只畫地形與東西，不畫生物），沒去過的留黑。
 // Overlay（按住 Alt）：只畫生物、可以撿的東西、箱子、樓梯，各自的字用疊加資訊的顏色，其他整格黑。LookCell 是查看中的格子。
-// 瞄準時箭會飛過的格子加暗黃底，目標那格跟查看一樣亮黃底。Marks 是剛才的命中結果，畫在被打的那一格上方
+// 瞄準時箭會飛過的格子加暗黃底，目標那格跟查看一樣亮黃底。Marks 是剛才的命中結果，暫時蓋掉被打的那個角色的字，時間到再變回來
 internal sealed class MapView : Console
 {
     private static readonly Color CursorBg = new(140, 110, 0);
@@ -79,7 +79,7 @@ internal sealed class MapView : Console
                     _ => DfColor.LightMagenta,
                 },
             };
-            this.SetGlyph(m.X, m.Y > 0 ? m.Y - 1 : m.Y + 1, glyph, Palette.Of(color), Color.Black);
+            this.SetGlyph(m.X, m.Y, glyph, Palette.Of(color), Color.Black);
         }
     }
 

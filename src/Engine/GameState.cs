@@ -52,7 +52,6 @@ public sealed partial class GameState
         Player.GetStat(Stats.Energy)!.BaseValue = ActionManager.ActionCost;
         var spot = Around(Zone.Width / 2, Zone.Height / 2).First(p => Zone.CanEnter(Player, p.x, p.y));
         Zone.Add(Player, spot.x, spot.y);
-        Log.Add(Zone.Location);
         UpdateFov();
     }
 

@@ -2,6 +2,7 @@
 
 輸出到 assets/fonts/sadconsole/：
 - cp437_8x8：地圖用。照 assets/glyphs/cp437/cp437.txt 的 8×8 點陣，16×16 格，字碼就是 CP437 字碼。
+- cp437_20x30：同一套點陣放大成 20×30，邊緣補半透明，筆畫粗細才一致；主地圖用這個大小畫時不會歪。
 - ui_zh_6x12：介面文字用。從 Fusion Pixel 12px 轉出，一格 6×12（半形寬）。
   字碼 0 空白、1 實心、2 淡網點（長條用）、3～8 框線 ─│┌┐└┘，32～126 是英數（一格），
   全形字（中文、全形標點）與比半格寬的英數從 256 起每字佔兩格（左半、右半），
@@ -53,6 +54,15 @@ for code, g in glyphs.items():
 img.save(os.path.join(out_dir, 'cp437_8x8.png'))
 write_font('cp437_8x8', 'cp437_8x8.png', 8, 8, 16, 219)
 print('cp437 glyphs', len(glyphs))
+
+# ---- CP437 20×30：先整數放大再平均縮小，一格一格做，字才不會滲到隔壁格 ----
+big = Image.new('RGBA', (16 * 20, 16 * 30), (0, 0, 0, 0))
+for code in range(256):
+    ox, oy = (code % 16) * 8, (code // 16) * 8
+    alpha = img.crop((ox, oy, ox + 8, oy + 8)).getchannel('A').resize((160, 240), Image.NEAREST).resize((20, 30), Image.BOX)
+    big.paste(Image.merge('RGBA', (alpha,) * 4), ((code % 16) * 20, (code // 16) * 30))
+big.save(os.path.join(out_dir, 'cp437_20x30.png'))
+write_font('cp437_20x30', 'cp437_20x30.png', 20, 30, 16, 219)
 
 # ---- 介面中文 6×12 ----
 ttf = os.path.join(root, 'assets', 'fonts', 'fusion-pixel-12px-proportional-zh_tw.ttf')

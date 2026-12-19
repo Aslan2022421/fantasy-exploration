@@ -5,15 +5,17 @@ using SadRogue.Primitives;
 
 namespace FantasyExploration.Game;
 
-// 整個畫面（版面照 Caves of Qud）：上方狀態與生命長條、左邊地圖、最下面一行、右欄；視窗疊在地圖上，一次只開一個。
+// 整個畫面（版面見 Layout）：視窗疊在地圖上，一次只開一個。
 // 按鍵照 Qud（Commands.xml）：方向鍵走、\ 再選方向強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、C 說話、G 撿、L 查看、
 // Tab 或 X、E、I、J、Q 角色面板、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
-// M 步態照 DF。滑鼠照 Qud 的預設綁定：左鍵、右鍵都是智慧使用（點自己等一回合、點旁邊攻擊或使用、點別處走過去），
-// Ctrl＋左鍵、Shift＋右鍵查看；瞄準時左鍵射擊、右鍵取消
+// M 步態照 DF。滑鼠照 Qud 的預設綁定：左鍵是智慧使用（點自己等一回合、點旁邊攻擊或使用、點別處走過去），
+// 右鍵開動作選單，Ctrl＋右鍵先選那一格的哪一樣東西，Shift＋右鍵查看；Ctrl＋左鍵也是查看。瞄準時左鍵射擊、右鍵取消
 internal sealed class GameScreen : ScreenObject
 {
     private static readonly TimeSpan WalkEvery = TimeSpan.FromMilliseconds(45);
-    private static readonly TimeSpan MarkTime = TimeSpan.FromMilliseconds(160);
+    // 命中符號留多久（Qud 的粒子壽命 10 格）：要比連續出手的間隔短，不然前後兩個接在一起會一直閃
+    // 用實際時間算：畫面卡住時遊戲會連續補算好幾格，用格數算的話符號還沒畫出來就過期了
+    private const long MarkTime = 160;
 
     private readonly MapView map;
     private readonly TopBar top;
@@ -24,11 +26,11 @@ internal sealed class GameScreen : ScreenObject
     private readonly PlaceMenus places;
     private readonly IFont mapFont, uiFont;
     private readonly Layout layout;
-    private ListWindow? list;
+    private ListWindow? list, actionMenu;
     private WorldMapWindow? worldMap;
     private (int x, int y)? walkTarget;
     private TimeSpan walkClock;
-    private TimeSpan marksLeft;
+    private long marksUntil;
     private (int x, int y)? aim;
     private string? aimText;
     private GameObject? aimTarget;
@@ -39,7 +41,8 @@ internal sealed class GameScreen : ScreenObject
     // 關遊戲時存這一局
     public GameState Game => game;
 
-    public GameScreen(IFont mapFont, IFont uiFont, Layout l, GameState start)
+    // mapFont 給圖示、小地圖與世界地圖，bigMapFont 給主地圖
+    public GameScreen(IFont mapFont, IFont bigMapFont, IFont uiFont, Layout l, GameState start)
     {
         game = start;
         this.mapFont = mapFont;
@@ -47,11 +50,15 @@ internal sealed class GameScreen : ScreenObject
         layout = l;
         var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw);
         sheet = new CharacterSheet(host);
-        places = new PlaceMenus(host, StartWalk);
+        places = new PlaceMenus(host, StartWalk, LookAt, FireAt);
         top = Add(new TopBar(uiFont, l), 0, 0);
-        map = Add(new MapView(mapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
+        map = Add(new MapView(bigMapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
         bottom = Add(new BottomBar(uiFont, l), 0, l.BottomY);
-        side = Add(new SidePanel(uiFont, mapFont, l), l.PanelX, 0);
+        side = Add(new SidePanel(uiFont, mapFont, l), l.PanelX, l.PanelY);
+        Add(new ButtonBar(uiFont, l, ("選單", FromButton(OpenMenu)), ("地圖", FromButton(MapButton)),
+            ("查看", FromButton(() => LookAt(game.Player.X, game.Player.Y))),
+            ("角色", FromButton(() => sheet.Open(CharacterSheet.StatusPage))),
+            ("地點", FromButton(places.PointsOfInterest))), l.PanelX, l.Row);
         gaitWindow = Add(new GaitWindow(uiFont, l.TextCell, SelectGait, CloseGait),
             (l.MapW - GaitWindow.Cols * l.TextCell.X) / 2, l.MapY + (l.MapH - GaitWindow.Rows * l.Row) / 2);
         gaitWindow.IsVisible = false;
@@ -74,7 +81,7 @@ internal sealed class GameScreen : ScreenObject
         {
             map.Marks = game.Marks.ToList();
             game.Marks.Clear();
-            marksLeft = MarkTime;
+            marksUntil = Environment.TickCount64 + MarkTime;
         }
         map.Draw(game);
         top.Draw(game);
@@ -125,7 +132,6 @@ internal sealed class GameScreen : ScreenObject
         if (aim != null) EndAim();
         map.LookCell = null;
         map.Marks = new();
-        marksLeft = TimeSpan.Zero;
         OpenList(new WindowSpec("你死了", new List<ListRow>
         {
             new(null, "開始新的世界", "Enter、R", StartNewWorld),
@@ -156,12 +162,35 @@ internal sealed class GameScreen : ScreenObject
         map.LookCell = null;
         map.Overlay = false;
         map.Marks = new();
-        marksLeft = TimeSpan.Zero;
         game = new GameState(Environment.TickCount) { SavePath = savePath };
         Redraw();
     }
 
     private static void ExitGame() => GameHost.Instance.Stop();
+
+    // 按鈕跟按鍵做一樣的事：先停下自動走路、關掉開著的視窗。死掉、瞄準、選攻擊方向時按鈕沒有反應
+    private Action FromButton(Action act) => () =>
+    {
+        if (deathOpen || aim != null || forcePending) return;
+        walkTarget = null;
+        CloseGait();
+        CloseWindows();
+        act();
+    };
+
+    // 離開時自動存檔（見 Program）
+    private void OpenMenu() => OpenList(new WindowSpec("選單", new List<ListRow>
+    {
+        new(null, "繼續", "Esc", CloseWindows),
+        new(null, "存檔並離開遊戲", "", ExitGame),
+    }));
+
+    private void MapButton()
+    {
+        if (game.Zone.Z == Zone.SurfaceZ) { OpenWorldMap(); return; }
+        game.Log.Add("要回到地表才能看世界地圖。");
+        Redraw();
+    }
 
     private void OpenWorldMap()
     {
@@ -236,10 +265,14 @@ internal sealed class GameScreen : ScreenObject
     {
         if (game.PlayerDead) return;
         if (aim != null) { EndAim(); Redraw(); return; }
-        if (shift) { LookFromMap(x, y); return; }
-        if (map.LookCell != null) { CloseWindows(); return; }
+        // 動作選單或查看開著時，右鍵點別格就換成那一格的選單；其他視窗開著時不動
+        if (map.LookCell != null || (list != null && list == actionMenu)) CloseWindows();
         if (AnyWindow) return;
-        SmartUse(x, y);
+        walkTarget = null;
+        if (shift) { LookAt(x, y); return; }
+        if ((ctrl ? places.Everything(x, y) : places.Actions(x, y)) is not { } spec) return;
+        OpenList(spec);
+        actionMenu = list;
     }
 
     private void ClickMap(int x, int y, bool ctrl, bool shift)
@@ -247,7 +280,7 @@ internal sealed class GameScreen : ScreenObject
         if (game.PlayerDead) return;
         if (aim != null) { FireAt(x, y); return; }
         if (ctrl) { LookFromMap(x, y); return; }
-        if (map.LookCell != null) { CloseWindows(); return; }
+        if (map.LookCell != null || (list != null && list == actionMenu)) { CloseWindows(); return; }
         if (AnyWindow) return;
         SmartUse(x, y);
     }
@@ -323,7 +356,7 @@ internal sealed class GameScreen : ScreenObject
         base.Update(delta);
         // 等手上的視窗（例如跟村長的對話）關掉才跳
         if (game.LevelUps.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowLevelUps();
-        if (marksLeft > TimeSpan.Zero && (marksLeft -= delta) <= TimeSpan.Zero)
+        if (map.Marks.Count > 0 && Environment.TickCount64 >= marksUntil)
         {
             map.Marks = new();
             map.Draw(game);
@@ -342,8 +375,13 @@ internal sealed class GameScreen : ScreenObject
         AfterAction();
     }
 
-    // 冒險者做完一件事：重畫
-    private void AfterAction() => Redraw();
+    // 冒險者做完一件事：重畫。這次沒有打鬥就把上次的命中符號收掉，免得角色走開了符號還留在原地
+    private void AfterAction()
+    {
+        if (game.Marks.Count == 0)
+            map.Marks = new();
+        Redraw();
+    }
 
     // ---- 鍵盤 ----
 
@@ -398,6 +436,7 @@ internal sealed class GameScreen : ScreenObject
             AfterAction();
         }
         else if (k.IsKeyPressed(Keys.OemPipe) || k.IsKeyPressed(Keys.OemBackslash)) { forcePending = true; DrawBottom(); }
+        else if (k.IsKeyPressed(Keys.Escape)) OpenMenu();
         else if (k.IsKeyPressed(Keys.F)) StartAim();
         else if (k.IsKeyPressed(Keys.M)) OpenGait();
         else if (k.IsKeyPressed(Keys.G)) sheet.Items.PickUp();

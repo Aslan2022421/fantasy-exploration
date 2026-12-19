@@ -24,6 +24,10 @@ public sealed partial class GameState
         }
     }
 
+    // 兩個生物是不是同一群（Group 不是空的而且一樣）
+    private static bool SameGroup(GameObject a, GameObject b) =>
+        a.GetPart<Brain>() is { Group: { Length: > 0 } g } && b.GetPart<Brain>()?.Group == g;
+
     // 打一下；訊息寫出武器、格擋、穿透次數、傷害，以及命中率與穿透率
     private void Strike(GameObject attacker, GameObject target, GameObject weaponObject, string hand)
     {

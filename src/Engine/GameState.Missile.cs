@@ -88,6 +88,71 @@ public sealed partial class GameState
         Spend(ActionManager.ActionCost);
     }
 
+    // 敵人身上的遠程武器：先找裝備在遠程武器欄的，沒有身體部位的找背包裡的
+    private static GameObject? EnemyMissileWeapon(GameObject c)
+    {
+        if (c.GetPart<Body>() is { } body && (body.In(Body.RightMissileSlot) ?? body.In(Body.LeftMissileSlot)) is { } equipped)
+            return equipped;
+        return c.GetPart<Inventory>()?.Objects.FirstOrDefault(o => o.HasPart<MissileWeapon>());
+    }
+
+    private static GameObject? EnemyAmmo(GameObject c, MissileWeapon w) =>
+        c.GetPart<Inventory>()?.Objects.FirstOrDefault(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind);
+
+    // 敵人射一發（照 Qud 的 Kill.TakeAction、TryMissileWeapon）：用 MissileCombat 同一套判定。
+    // 條件：距離 80 以內、箭的直線路線上沒有牠的同伴或中立的生物、沒有牆、樹、關著的門擋住，背包裡要有箭；
+    // 不能射就回傳 false，輪到牠時照舊走近。相鄰的近戰不走這個
+    private bool TryEnemyShot(GameObject c)
+    {
+        if (Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y)) > 80) return false;
+        if (EnemyMissileWeapon(c) is not { } bowObject || bowObject.GetPart<MissileWeapon>() is not { } bow) return false;
+        var arrowObject = EnemyAmmo(c, bow);
+        if (arrowObject?.GetPart<Ammo>() is not { } ammo) return false;
+        foreach (var (x, y) in MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, 0))
+        {
+            if ((x, y) == (Player.X, Player.Y)) break;
+            if (MissileCombat.Blocks(Zone, x, y)) return false;
+            if (Zone.CreatureAt(x, y) is { } other && other != c
+                && (other.GetPart<Brain>() is not { Hostile: true } || SameGroup(c, other))) return false;
+        }
+        if (--ammo.Count <= 0) c.GetPart<Inventory>()!.Objects.Remove(arrowObject);
+        var angle = MissileCombat.RollAngle(c.StatMod(bow.AimStat), bow.WeaponAccuracy, false, rng);
+        var shot = MissileCombat.Fly(Zone, c, bow, ammo, MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, angle), rng);
+        var name = arrowObject.GetPart<Render>()?.DisplayName ?? bow.AmmoName;
+        if (shot.Victim is not { } victim)
+            Log.Add($"{c.Name}的{name}沒有射中任何東西。");
+        else if (!shot.Hit)
+        {
+            Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Miss));
+            Log.Add($"{c.Name}的{name}從{victim.Name}身邊飛過。");
+        }
+        else EnemyShotHits(c, bowObject, bow, victim, shot);
+        return true;
+    }
+
+    // 敵人射中：訊息照冒險者射擊的寫法（「哥布林用短弓射中你……」）；沒有命中率，因為敵人沒有在瞄準
+    private void EnemyShotHits(GameObject shooter, GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot)
+    {
+        var check = $"[穿透率 {shot.PenetrationPercent}%]";
+        var blow = $"{shooter.Name}用{bowObject.Name}{bow.Verb}中{victim.Name}{(shot.Critical ? "要害" : "")}";
+        if (shot.Penetrations == 0)
+        {
+            Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));
+            Log.Add($"{blow}，沒有穿透護甲。{check}");
+            return;
+        }
+        Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
+        var e = TakeDamageEvent.FromPool();
+        e.Attacker = shooter;
+        e.Damage = shot.Damage;
+        victim.FireEvent(e);
+        Log.Add($"{blow}，穿透 {shot.Penetrations} 次，造成 {e.Damage} 點傷害。{check}");
+        e.Return();
+        if (!victim.IsDead) return;
+        Log.Add($"{victim.Name}死了。");
+        if (shooter == Player) CountKill(victim);
+    }
+
     private void ShotHits(GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot, int aimPercent)
     {
         var check = aimPercent >= 0 ? $"[命中率 {aimPercent}%，穿透率 {shot.PenetrationPercent}%]" : $"[穿透率 {shot.PenetrationPercent}%]";

@@ -173,6 +173,7 @@ public sealed partial class GameState
         if (brain.Hostile && dist <= brain.SightRadius && Visible[c.X, c.Y])
         {
             if (dist == 1) { Attack(c, Player); return ActionManager.ActionCost; }
+            if (TryEnemyShot(c)) return ActionManager.ActionCost;
             if (Pathfinder.Chase(Zone, c, Player) is { } step)
             {
                 Zone.TryMove(c, c.X + step.dx, c.Y + step.dy);

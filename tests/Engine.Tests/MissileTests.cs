@@ -225,6 +225,83 @@ public class MissileTests
         Assert.True(villager.GetPart<Brain>()!.Hostile);
     }
 
+    private static GameObject ArmedGoblin(GameState g, int x, int y)
+    {
+        var goblin = Put(g, "Goblin", x, y);
+        var bag = goblin.GetPart<Inventory>()!.Objects;
+        bag.Clear();
+        bag.Add(GameObjectFactory.Create("ShortBow"));
+        bag.Add(GameObjectFactory.Create("StartingArrows"));
+        return goblin;
+    }
+
+    private static int InventoryArrows(GameObject c) =>
+        c.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Ammo>()).Sum(o => o.GetPart<Ammo>()!.Count);
+
+    [Fact]
+    public void 有弓有箭的敵人會射冒險者_用掉一支箭()
+    {
+        var g = Field(11);
+        var goblin = ArmedGoblin(g, 14, 12);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
+        g.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
+        g.Wait();
+        Assert.Equal(19, InventoryArrows(goblin));
+        Assert.Contains(g.Log, l => l.Contains("哥布林") && (l.Contains("短弓") || l.Contains("木箭")));
+    }
+
+    // 箭的直線路線上不能有中立的生物、同伴，也不能有東西擋住；都沒有時才射
+    [Fact]
+    public void 直線上有中立生物或樹擋住_敵人就不射_走近()
+    {
+        foreach (var blocker in new[] { "Goat", "OakTree" })
+        {
+            var g = Field(12);
+            var goblin = ArmedGoblin(g, 14, 12);
+            Put(g, blocker, 12, 12);
+            g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
+            g.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
+            var before = g.Actions.Segments;
+            g.Wait();
+            Assert.Equal(20, InventoryArrows(goblin));
+            Assert.DoesNotContain(g.Log, l => l.Contains("短弓"));
+            Assert.True(g.Actions.Segments > before);
+        }
+    }
+
+    [Fact]
+    public void 直線上有同伴擋住_敵人就不射_同伴是同一群才算()
+    {
+        var g = Field(13);
+        var goblin = ArmedGoblin(g, 14, 12);
+        var friend = Put(g, "Goblin", 12, 12);
+        goblin.GetPart<Brain>()!.Group = "同夥";
+        friend.GetPart<Brain>()!.Group = "同夥";
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
+        g.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
+        g.Wait();
+        Assert.Equal(20, InventoryArrows(goblin));
+        Assert.DoesNotContain(g.Log, l => l.Contains("短弓"));
+    }
+
+    [Fact]
+    public void 相鄰的敵人用近戰不射箭_沒有箭也不射()
+    {
+        var g = Field(14);
+        var goblin = ArmedGoblin(g, 11, 12);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
+        g.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
+        g.Wait();
+        Assert.Equal(20, InventoryArrows(goblin));
+        var g2 = Field(15);
+        var empty = Put(g2, "Goblin", 14, 12);
+        empty.GetPart<Inventory>()!.Objects.Add(GameObjectFactory.Create("ShortBow"));
+        g2.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
+        g2.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
+        g2.Wait();
+        Assert.DoesNotContain(g2.Log, l => l.Contains("短弓"));
+    }
+
     [Fact]
     public void 近戰攻擊留下命中圖示()
     {

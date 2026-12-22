@@ -65,7 +65,8 @@ public sealed partial class GameState
 
     // 讀檔用：世界、時間、冒險者都已經從存檔放回去
     internal GameState(ZoneManager world, Zone zone, GameObject player, long segments, Gait gait, IEnumerable<string> log,
-        IEnumerable<Quest> quests, IEnumerable<string> knownVillages, IEnumerable<KeyValuePair<string, bool>>? autoPickOverrides = null)
+        IEnumerable<Quest> quests, IEnumerable<string> knownVillages, IEnumerable<KeyValuePair<string, bool>>? autoPickOverrides = null,
+        IEnumerable<Loadout>? loadouts = null)
     {
         rng = new Random(world.WorldSeed ^ (int)segments);
         World = world;
@@ -79,6 +80,7 @@ public sealed partial class GameState
         Quests.AddRange(quests);
         KnownVillages.UnionWith(knownVillages);
         foreach (var kv in autoPickOverrides ?? Enumerable.Empty<KeyValuePair<string, bool>>()) AutoPickOverrides[kv.Key] = kv.Value;
+        Loadouts.AddRange(loadouts ?? Enumerable.Empty<Loadout>());
         UpdateFov();
         SyncLowHpState();
     }

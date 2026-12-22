@@ -1,0 +1,65 @@
+namespace FantasyExploration.Engine;
+
+// 裝備組（D7-9、T2，照 Qud 的 EquipmentSets）：記下每個部位穿的是哪一種藍圖，跟著存檔走。
+// 換上時從背包找同一種東西，找不到的部位維持原樣並寫出缺什麼；不花時間
+public sealed class Loadout
+{
+    public string Name { get; set; } = "";
+    public Dictionary<string, string> Slots { get; set; } = new();
+}
+
+public sealed partial class GameState
+{
+    public List<Loadout> Loadouts { get; } = new();
+
+    private Dictionary<string, string> CurrentOutfit() =>
+        Body.Equipped.ToDictionary(kv => kv.Key, kv => kv.Value.Blueprint);
+
+    private string NextLoadoutName()
+    {
+        for (var n = 1; ; n++)
+            if (Loadouts.All(l => l.Name != $"第 {n} 組")) return $"第 {n} 組";
+    }
+
+    // 把身上的裝備存成一組，名字照序號「第 1 組」
+    public Loadout SaveLoadout()
+    {
+        var loadout = new Loadout { Name = NextLoadoutName(), Slots = CurrentOutfit() };
+        Loadouts.Add(loadout);
+        Log.Add($"你把現在的裝備存成「{loadout.Name}」。");
+        return loadout;
+    }
+
+    // 用身上的裝備蓋掉這一組
+    public void OverwriteLoadout(Loadout loadout)
+    {
+        loadout.Slots = CurrentOutfit();
+        Log.Add($"你把「{loadout.Name}」換成現在身上的裝備。");
+    }
+
+    public void DeleteLoadout(Loadout loadout)
+    {
+        if (!Loadouts.Remove(loadout)) return;
+        Log.Add($"你刪除了裝備組「{loadout.Name}」。");
+    }
+
+    // 換上這一組：每個部位從背包找同一種藍圖（壞的不能裝），找不到就維持原樣並寫出缺什麼；不花時間
+    public void EquipLoadout(Loadout loadout)
+    {
+        if (PlayerDead) return;
+        var missing = new List<string>();
+        foreach (var (slotId, blueprint) in loadout.Slots)
+        {
+            if (Body.Slots.FirstOrDefault(s => s.Id == slotId) is not { } slot) continue;
+            if (Body.In(slot.Id) is { } worn && worn.Blueprint == blueprint && !worn.IsBroken) continue;
+            var item = Bag.Objects.FirstOrDefault(o => o.Blueprint == blueprint && !o.IsBroken && Body.EquipSlotsFor(o).Contains(slot));
+            if (item == null || !EquipFromBag(item, slot))
+            {
+                var name = GameObjectFactory.Template(blueprint)?.GetPart<Render>()?.DisplayName ?? blueprint;
+                missing.Add($"{slot.Name}（{name}）");
+            }
+        }
+        Log.Add($"你換上了「{loadout.Name}」。");
+        if (missing.Count > 0) Log.Add($"背包裡沒有{string.Join("、", missing)}，那些部位維持原樣。");
+    }
+}

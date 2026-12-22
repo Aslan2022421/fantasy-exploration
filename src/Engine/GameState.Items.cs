@@ -74,6 +74,16 @@ public sealed partial class GameState
             Log.Add($"{item.BaseName}壞了，不能裝備。");
             return false;
         }
+        if (!EquipFromBag(item, slot)) return false;
+        Log.Add($"你把{item.Name}裝備在{slot.Name}。");
+        Spend(ActionManager.ActionCost);
+        return true;
+    }
+
+    // 從背包把一樣東西裝到指定部位（不花時間、不寫訊息）；換上的東西放回背包。佔兩格的弓兩格原本的東西都卸下
+    private bool EquipFromBag(GameObject item, BodySlot slot)
+    {
+        if (!Bag.Objects.Contains(item) || !Body.EquipSlotsFor(item).Contains(slot)) return false;
         var one = item.Split(1);
         if (one == item) Bag.Objects.Remove(item);
         item = one;
@@ -89,8 +99,6 @@ public sealed partial class GameState
         }
         item.Holder = Player;
         Body.Equipped[slot.Id] = item;
-        Log.Add($"你把{item.Name}裝備在{slot.Name}。");
-        Spend(ActionManager.ActionCost);
         return true;
     }
 

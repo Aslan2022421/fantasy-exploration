@@ -93,9 +93,42 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
 
     private string Replaces(BodySlot s) => Game.Body.In(s.Id) is { } old ? $"換下{old.Name}" : "";
 
-    public List<ListRow> EquipmentRows() => Body.Slots.Select(s => Game.Body.In(s.Id) is { } o
-        ? new ListRow(o.GetPart<Render>(), $"{s.Name}　{Game.DisplayName(o)}", MenuHost.Describe(o), () => OpenWorn(s, o))
-        : new ListRow(new Render { RenderString = " " }, $"{s.Name}　—", "", () => OpenFitting(s))).ToList();
+    public List<ListRow> EquipmentRows()
+    {
+        var rows = Body.Slots.Select(s => Game.Body.In(s.Id) is { } o
+            ? new ListRow(o.GetPart<Render>(), $"{s.Name}　{Game.DisplayName(o)}", MenuHost.Describe(o), () => OpenWorn(s, o))
+            : new ListRow(new Render { RenderString = " " }, $"{s.Name}　—", "", () => OpenFitting(s))).ToList();
+        // 裝備組（T2）：存成一組、換上哪一組
+        rows.Add(new ListRow(null, "存成一組", Game.Loadouts.Count == 0 ? "" : $"現在有 {Game.Loadouts.Count} 組", () =>
+        {
+            Game.SaveLoadout();
+            Done(CharacterSheet.EquipmentPage);
+        }));
+        rows.Add(new ListRow(null, "換上哪一組", Game.Loadouts.Count == 0 ? "還沒有存的組" : "",
+            Game.Loadouts.Count == 0 ? null : OpenLoadouts, Dim: Game.Loadouts.Count == 0));
+        return rows;
+    }
+
+    private string LoadoutSummary(Loadout loadout)
+    {
+        var worn = Body.Slots.Where(s => loadout.Slots.ContainsKey(s.Id))
+            .Select(s => $"{s.Name}：{GameObjectFactory.Template(loadout.Slots[s.Id])?.GetPart<Render>()?.DisplayName ?? loadout.Slots[s.Id]}");
+        return string.Join("　", worn);
+    }
+
+    private void OpenLoadouts()
+    {
+        var rows = Game.Loadouts.Select(l => new ListRow(null, l.Name, LoadoutSummary(l), () => OpenLoadout(l))).ToList();
+        if (rows.Count == 0) rows.Add(new ListRow(null, "還沒有存的裝備組", "", null, Dim: true));
+        host.Open(new WindowSpec("換上哪一組", rows) { Back = () => openSheet(CharacterSheet.EquipmentPage) });
+    }
+
+    private void OpenLoadout(Loadout loadout) => host.Open(new WindowSpec(loadout.Name, new List<ListRow>
+    {
+        new(null, "換上", LoadoutSummary(loadout), () => { Game.EquipLoadout(loadout); Done(CharacterSheet.EquipmentPage); }),
+        new(null, "覆蓋成現在身上的裝備", "", () => { Game.OverwriteLoadout(loadout); Done(CharacterSheet.EquipmentPage); }),
+        new(null, "刪除", "", () => { Game.DeleteLoadout(loadout); OpenLoadouts(); }),
+    }) { Back = OpenLoadouts });
 
     private void OpenWorn(BodySlot s, GameObject o) => host.Open(new WindowSpec(Game.DisplayName(o), new List<ListRow>
     {

@@ -73,6 +73,56 @@ public sealed partial class GameState
         Spend(ActionManager.ActionCost);
     }
 
+    // 強制攻擊指定那一格（S12，Ctrl＋\ 選格、Ctrl＋左鍵）：旁邊直接打（不敵對、非生物也打），遠的走過去；
+    // 那一格沒有有生命值的東西就寫沒有對象
+    public void ForceAttackCell(int x, int y)
+    {
+        if (PlayerDead || !Zone.Inside(x, y) || (x, y) == (Player.X, Player.Y)) return;
+        var target = Zone.CreatureAt(x, y)
+            ?? Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Player && !o.IsDead && o.GetStat(Stats.Hitpoints) != null);
+        if (target == null)
+        {
+            Log.Add("那裡沒有可以攻擊的對象。");
+            return;
+        }
+        if (Math.Max(Math.Abs(target.X - Player.X), Math.Abs(target.Y - Player.Y)) <= 1)
+        {
+            Provoke(target);
+            Attack(Player, target);
+            straightSteps = 0;
+            Spend(ActionManager.ActionCost);
+            return;
+        }
+        StartWalkTo(target.X, target.Y);
+    }
+
+    // 強制攻擊樓梯另一頭的同格（S12，Ctrl＋Num − 是上方 −1、Ctrl＋Num ＋ 是下方 +1）：
+    // 要站在往那一頭的樓梯上，另一區同一格要有生物
+    public void ForceAttackStairs(int dz)
+    {
+        if (PlayerDead || dz == 0) return;
+        if (StairsHere is not { } s)
+        {
+            Log.Add("你不在樓梯上。");
+            return;
+        }
+        if (!(dz > 0 ? s.HasPart<StairsDown>() : s.HasPart<StairsUp>()))
+        {
+            Log.Add("那裡沒有可以攻擊的對象。");
+            return;
+        }
+        var z = Zone.Z + (dz > 0 ? 1 : -1);
+        if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || World.GetZone(Zone.WX, Zone.WY, z).CreatureAt(Player.X, Player.Y) is not { } target)
+        {
+            Log.Add("那裡沒有可以攻擊的對象。");
+            return;
+        }
+        Provoke(target);
+        Attack(Player, target);
+        straightSteps = 0;
+        Spend(ActionManager.ActionCost);
+    }
+
     // 攻擊旁邊指定的東西：生物，或有生命值的物體（樹、門、箱子、地上的物品），照 Qud 的 Physics「Attack」動作
     public void AttackObject(GameObject target)
     {

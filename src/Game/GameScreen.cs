@@ -6,11 +6,12 @@ using SadRogue.Primitives;
 namespace FantasyExploration.Game;
 
 // 整個畫面（版面見 Layout）：視窗疊在地圖上，一次只開一個。
-// 按鍵照 Qud（Commands.xml）：方向鍵走、\ 再選方向強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、C 說話、G 撿、L 查看、
+// 按鍵照 Qud（Commands.xml）：方向鍵走、Ctrl＋方向八方強制攻擊、Ctrl＋Num −／＋ 攻擊樓梯另一頭、
+// \ 再選方向強制攻擊、Ctrl＋\ 選一格強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、C 說話、G 撿、L 查看、
 // Tab 或 X、E、I、J、Q 角色面板、Ctrl＋E 生效中的效果、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
 // M 步態照 DF。滑鼠照 Qud 的預設綁定：左鍵是智慧使用（點自己等一回合、點旁邊攻擊或使用、點別處走過去），
-// 右鍵開動作選單，Ctrl＋右鍵先選那一格的哪一樣東西，Shift＋右鍵查看；Ctrl＋左鍵也是查看。瞄準時左鍵射擊、右鍵取消。
-// T 投擲裝備在投擲武器格的東西（瞄準畫面跟弓箭共用）
+// 右鍵開動作選單，Ctrl＋右鍵先選那一格的哪一樣東西，Shift＋右鍵查看，Ctrl＋左鍵強制攻擊（旁邊直接打，遠的走過去），
+// Shift＋左鍵強制移動。瞄準時左鍵射擊、右鍵取消。T 投擲裝備在投擲武器格的東西（瞄準畫面跟弓箭共用）
 internal sealed class GameScreen : ScreenObject
 {
     // 命中符號留多久（Qud 的粒子壽命 10 格）：要比連續出手的間隔短，不然前後兩個接在一起會一直閃
@@ -44,6 +45,8 @@ internal sealed class GameScreen : ScreenObject
     // 瞄準的是投擲（T）還是射擊（F）；瞄準畫面共用
     private bool aimThrow;
     private bool forcePending;
+    // Ctrl＋\ 選一格強制攻擊時的選取格
+    private (int x, int y)? forceCell;
     private bool deathOpen;
     private GameState game;
 
@@ -101,7 +104,8 @@ internal sealed class GameScreen : ScreenObject
         if (gaitWindow.IsVisible) gaitWindow.Draw(game.Gait);
     }
 
-    private void DrawBottom() => bottom.Draw(game, aimText ?? (forcePending ? "強制攻擊：選方向　[Esc]取消"
+    private void DrawBottom() => bottom.Draw(game, aimText ?? (forceCell != null ? "選一格強制攻擊：方向鍵移動　[Enter]確認 [Esc]取消"
+        : forcePending ? "強制攻擊：選方向　[Esc]取消"
         : edgePending ? "走到哪一側？　[Esc]取消"
         : game.AutoRunning ? game.AutoProgress : map.HoverText(game)), aimTarget);
 
@@ -168,6 +172,7 @@ internal sealed class GameScreen : ScreenObject
     {
         deathOpen = true;
         forcePending = false;
+        forceCell = null;
         if (aim != null) EndAim();
         map.LookCell = null;
         map.Marks = new();
@@ -196,6 +201,7 @@ internal sealed class GameScreen : ScreenObject
         deathOpen = false;
         RemoveWindows();
         forcePending = false;
+        forceCell = null;
         if (aim != null) EndAim();
         map.LookCell = null;
         map.Overlay = false;
@@ -279,14 +285,6 @@ internal sealed class GameScreen : ScreenObject
         OpenList(places.Look(map.LookCell.Value.x, map.LookCell.Value.y));
     }
 
-    // 查看那一格；有別的視窗開著時只關掉查看
-    private void LookFromMap(int x, int y)
-    {
-        if (AnyWindow && map.LookCell == null) return;
-        StopAuto();
-        LookAt(x, y);
-    }
-
     // 智慧使用：點自己等一回合；點旁邊的格子，有敵對生物就攻擊，有門、箱子、會說話的人就用它，其他走過去
     private void SmartUse(int x, int y)
     {
@@ -331,11 +329,55 @@ internal sealed class GameScreen : ScreenObject
     {
         if (game.PlayerDead) return;
         if (aim != null) { FireAt(x, y); return; }
-        if (ctrl) { LookFromMap(x, y); return; }
         if (map.LookCell != null || menu != null) { CloseWindows(); return; }
         if (AnyWindow) return;
+        // Ctrl＋左鍵強制攻擊（照 Qud）：旁邊直接打，遠的走過去；查看改用 Shift＋右鍵或 L
+        if (ctrl) { ForceAttackCellAt(x, y); return; }
         if (shift) { ForceMove(x, y); return; }
         SmartUse(x, y);
+    }
+
+    private void ForceAttackCellAt(int x, int y)
+    {
+        StopAuto();
+        game.ForceAttackCell(x, y);
+        AfterAction();
+    }
+
+    // Ctrl＋\：選一格強制攻擊（方向鍵移動選取格，Enter、空白鍵或 \ 確認，Esc 取消）
+    private void StartForceCell()
+    {
+        var foe = game.DefaultAimTarget;
+        forceCell = (foe?.X ?? game.Player.X, foe?.Y ?? game.Player.Y);
+        map.AimLine = new();
+        map.AimCell = forceCell;
+        map.Draw(game);
+        DrawBottom();
+    }
+
+    private void PressForceCell(Keyboard k, (int x, int y) fc)
+    {
+        if (k.IsKeyPressed(Keys.Escape))
+        {
+            forceCell = null;
+            map.AimCell = null;
+            Redraw();
+        }
+        else if (k.IsKeyPressed(Keys.Enter) || k.IsKeyPressed(Keys.Space) || k.IsKeyPressed(Keys.OemPipe) || k.IsKeyPressed(Keys.OemBackslash))
+        {
+            forceCell = null;
+            map.AimCell = null;
+            ForceAttackCellAt(fc.x, fc.y);
+        }
+        else if (Direction(k) is { } d)
+        {
+            fc = (Math.Clamp(fc.x + d.dx, 0, Zone.Width - 1), Math.Clamp(fc.y + d.dy, 0, Zone.Height - 1));
+            forceCell = fc;
+            map.AimCell = fc;
+            map.AimLine = new();
+            map.Draw(game);
+            DrawBottom();
+        }
     }
 
     // Shift＋左鍵強制移動：旁邊就走一步（不會變成使用），遠處走過去
@@ -547,6 +589,7 @@ internal sealed class GameScreen : ScreenObject
         if (menu is { } actions) { actions.Press(k); return true; }
         if (list is { } open) { open.Press(k); return true; }
         if (aim is { } at) { PressAiming(k, at); return true; }
+        if (forceCell is { } fc) { PressForceCell(k, fc); return true; }
         if (edgePending)
         {
             if (k.IsKeyPressed(Keys.Escape)) edgePending = false;
@@ -592,6 +635,11 @@ internal sealed class GameScreen : ScreenObject
         else if (alt && Direction(k) is { } e) { StopAuto(); game.StartWalkEdge(e.dx, e.dy); Redraw(); }
         else if (NumPadKeys.Pressed(k, Keys.NumPad0)) { StopAuto(); game.StartExplore(); Redraw(); }
         else if (k.IsKeyPressed(Keys.A) && ctrl) { StopAuto(); game.StartAutoAttack(); Redraw(); }
+        // 強制攻擊：Ctrl＋Num −／＋ 攻擊樓梯另一頭；Ctrl＋方向八方強制攻擊那一方向；Ctrl＋\ 選一格
+        else if (ctrl && NumPadKeys.Pressed(k, Keys.Subtract)) { StopAuto(); game.ForceAttackStairs(-1); AfterAction(); }
+        else if (ctrl && NumPadKeys.Pressed(k, Keys.Add)) { StopAuto(); game.ForceAttackStairs(1); AfterAction(); }
+        else if (ctrl && (k.IsKeyPressed(Keys.OemPipe) || k.IsKeyPressed(Keys.OemBackslash))) StartForceCell();
+        else if (ctrl && Direction(k) is { } fa) { StopAuto(); game.ForceAttack(fa.dx, fa.dy); AfterAction(); }
         else if (Direction(k) is { } d)
         {
             game.PlayerStep(d.dx, d.dy);

@@ -15,4 +15,7 @@ public sealed class GameOptions
 
     // 會自動撿的分類（物品的 Category 標籤）：預設只有任務物品，其他都要用動作選單逐種打開
     public HashSet<string> AutoPickCategories { get; } = new() { "任務物品" };
+
+    // 生命從這個百分比以上掉到以下時跳警告（20～100）；null 表示不警告（預設 40）
+    public int? LowHpWarningPercent { get; set; } = 40;
 }

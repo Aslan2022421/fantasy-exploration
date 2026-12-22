@@ -60,6 +60,7 @@ public sealed partial class GameState
         var spot = Around(Zone.Width / 2, Zone.Height / 2).First(p => Zone.CanEnter(Player, p.x, p.y));
         Zone.Add(Player, spot.x, spot.y);
         UpdateFov();
+        SyncLowHpState();
     }
 
     // 讀檔用：世界、時間、冒險者都已經從存檔放回去
@@ -79,6 +80,7 @@ public sealed partial class GameState
         KnownVillages.UnionWith(knownVillages);
         foreach (var kv in autoPickOverrides ?? Enumerable.Empty<KeyValuePair<string, bool>>()) AutoPickOverrides[kv.Key] = kv.Value;
         UpdateFov();
+        SyncLowHpState();
     }
 
     public void SetGait(Gait gait)
@@ -249,6 +251,7 @@ public sealed partial class GameState
         Actions.RunUntilReady(RunningZones, Player, CreatureAct);
         if (Target is { Zone: null }) Target = null;
         UpdateFov();
+        CheckLowHpWarning();
         if (!PlayerDead || SavePath is not { } path) return;
         SaveGame.ArchiveDeath(this, path, DateTime.Now);
     }

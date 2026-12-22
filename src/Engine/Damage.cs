@@ -51,7 +51,9 @@ public static class Damage
         e.Damage = amount;
         target.FireEvent(e);
         e.Return();
-        if (target.IsDead) zone?.World?.Game?.Died(target, attacker);
+        var game = zone?.World?.Game;
+        if (target.IsDead) game?.Died(target, attacker);
+        else if (game != null && target == game.Player) game.CheckLowHpWarning();
         return amount;
 
         bool Ask<T>(GameObject o) where T : DamageStepEvent<T>, new()

@@ -219,12 +219,19 @@ internal sealed class GameScreen : ScreenObject
         act();
     };
 
-    // 離開時自動存檔（見 Program）
+    // 離開時自動存檔（見 Program）；先問一次
     private void OpenMenu() => OpenList(new WindowSpec("選單", new List<ListRow>
     {
         new(null, "繼續", "Esc", CloseWindows),
-        new(null, "存檔並離開遊戲", "", ExitGame),
+        new(null, "存檔並離開遊戲", "", ConfirmExit),
     }));
+
+    // 存檔並離開遊戲前先問一次
+    private void ConfirmExit() => OpenList(new WindowSpec("離開遊戲", new List<ListRow>
+    {
+        new(null, "是", "", ExitGame),
+        new(null, "否", "Esc", CloseWindows),
+    }) { Text = "要存檔並離開遊戲嗎？", Back = CloseWindows });
 
     private void MapButton()
     {
@@ -402,6 +409,22 @@ internal sealed class GameScreen : ScreenObject
         base.Update(delta);
         // 等手上的視窗（例如跟村長的對話）關掉才跳
         if (game.LevelUps.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowLevelUps();
+        // 生命掉到門檻以下：跳警告視窗（有選項就跳的現在跳）
+        if (game.LowHpWarningPending && !game.PlayerDead && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
+        {
+            game.ClearLowHpWarning();
+            StopAuto();
+            var hp = game.Player.GetStat(Stats.Hitpoints)!;
+            OpenList(new WindowSpec("生命危險", new List<ListRow>
+            {
+                new(null, "我知道了", "空白鍵、Enter", CloseWindows),
+            })
+            {
+                Text = $"你的生命剩下 {hp.Value}／{hp.BaseValue}（{hp.Value * 100 / hp.BaseValue}%），不到 {game.Options.LowHpWarningPercent}%。",
+                Confirm = CloseWindows,
+            });
+            Redraw();
+        }
         if (map.Marks.Count > 0 && Environment.TickCount64 >= marksUntil)
         {
             map.Marks = new();
@@ -461,6 +484,7 @@ internal sealed class GameScreen : ScreenObject
 
     public override bool ProcessKeyboard(Keyboard k)
     {
+        // 同時間最多記兩個按鍵：這裡一幀只處理一個動作，多的不排隊（最多記一個，不超過兩個）
         if (k.KeysPressed.Count > 0 && game.AutoRunning) game.InterruptAuto("你按了鍵");
         if (deathOpen)
         {

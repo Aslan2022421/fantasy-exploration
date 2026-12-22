@@ -121,10 +121,12 @@ public sealed partial class GameState
             return;
         }
         if (TooHeavyToMove()) return;
-        // 走進關著的門（照 Qud 的 Door）：打開並走進去，只花走一步的時間
-        if (Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } door)
+        // 走進關著的門（照 Qud 的 Door）：打開並走進去，只花走一步的時間；鎖著的要有鑰匙才開得了（T7）
+        if (Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } doorObject)
         {
-            door.GetPart<Door>()!.Set(true);
+            var door = doorObject.GetPart<Door>()!;
+            if (door.Locked && !TryUnlock(Player, doorObject, door)) return;
+            door.Set(true);
             Log.Add("你打開了門。");
         }
         if (!Zone.TryMove(Player, tx, ty)) return;
@@ -194,10 +196,12 @@ public sealed partial class GameState
             return;
         }
         if (TooHeavyToMove()) return;
-        // 關著的門打得開，再走過去（照 C21）
-        if (next.ObjectsAt(nx, ny).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } door)
+        // 關著的門打得開，再走過去（照 C21）；鎖著的要有鑰匙才開得了（T7）
+        if (next.ObjectsAt(nx, ny).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } doorObject)
         {
-            door.GetPart<Door>()!.Set(true);
+            var door = doorObject.GetPart<Door>()!;
+            if (door.Locked && !TryUnlock(Player, doorObject, door)) return;
+            door.Set(true);
             Log.Add("你打開了門。");
         }
         if (!next.CanEnter(Player, nx, ny))

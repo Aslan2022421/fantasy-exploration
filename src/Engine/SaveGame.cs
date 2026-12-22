@@ -10,7 +10,7 @@ public static class SaveGame
 {
     // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局。
     // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上；第 11 版起壞掉、裝備組、裝填、筆記、鎖、躲藏是新的零件與資料
-    public const int FormatVersion = 15;
+    public const int FormatVersion = 16;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 

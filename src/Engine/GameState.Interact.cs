@@ -16,10 +16,37 @@ public sealed partial class GameState
     private bool Beside(GameObject o) =>
         o.Zone == Zone && Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= 1;
 
+    // 身上（背包與裝備）裡能開這扇門的鑰匙；沒有是 null（T7）
+    public GameObject? KeyFor(GameObject holder, Door door)
+    {
+        if (door.Key.Length == 0) return null;
+        var keys = door.Key.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return (holder.GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>())
+            .Concat(holder.GetPart<Body>()?.Equipped.Values ?? Enumerable.Empty<GameObject>())
+            .FirstOrDefault(o => keys.Contains(o.Blueprint));
+    }
+
+    // 上鎖的門：身上有鑰匙就解鎖（鑰匙不會消失）並寫訊息；沒有就寫門鎖著、不花時間。回傳門現在開得了嗎
+    public bool TryUnlock(GameObject opener, GameObject doorObject, Door door)
+    {
+        if (!door.Locked) return true;
+        if (KeyFor(opener, door) is not { } key)
+        {
+            if (opener == Player) Log.Add("門鎖著。");
+            return false;
+        }
+        door.Locked = false;
+        var keyName = key.GetPart<Render>()?.DisplayName ?? key.BaseName;
+        if (opener == Player) Log.Add($"你用{keyName}打開了鎖。");
+        else if (opener.Zone == Zone && Visible[opener.X, opener.Y]) Log.Add($"{opener.Name}用{keyName}打開了鎖。");
+        return true;
+    }
+
     // 開門或關門；門口有東西就關不上
     public void UseDoor(GameObject doorObject)
     {
         if (PlayerDead || !Beside(doorObject) || doorObject.GetPart<Door>() is not { } door) return;
+        if (door.Locked && !TryUnlock(Player, doorObject, door)) return;
         if (door.Open && Zone.ObjectsAt(doorObject.X, doorObject.Y).Any(o => o.IsCreature || o.GetPart<Physics>()?.Takeable == true))
         {
             Log.Add("門口有東西擋著，關不上。");

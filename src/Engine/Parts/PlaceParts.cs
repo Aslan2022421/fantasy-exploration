@@ -9,6 +9,10 @@ public sealed class Door : Part, IHandle<EnteringCellEvent>, IHandle<GetActionsE
     public string ClosedGlyph { get; set; } = "+";
     public string OpenGlyph { get; set; } = "'";
 
+    // 上鎖（D8-1、T7）：Key 是鑰匙的藍圖名，可以好幾個用逗號分；身上（背包與裝備）有對應的就能解鎖
+    public bool Locked { get; set; }
+    public string Key { get; set; } = "";
+
     public bool HandleEvent(EnteringCellEvent e) => Open;
 
     public bool HandleEvent(GetActionsEvent e)

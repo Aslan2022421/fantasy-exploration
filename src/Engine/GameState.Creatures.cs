@@ -87,15 +87,16 @@ public sealed partial class GameState
 
     private static bool OpensDoors(GameObject c) => c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;
 
-    // 追冒險者：看不到也照樣用尋路追；人形或智力 7 以上的碰到關著的門會打開走過去；
+    // 追冒險者：看不到也照樣用尋路追；人形或智力 7 以上的碰到關著的門會打開走過去，鎖著的要有鑰匙才開（T7）；
     // 前面被同伴擋住時試著換位，沒換成就算了，下一輪重新找路
     private void StepTowardPlayer(GameObject c)
     {
         var opensDoors = OpensDoors(c);
-        if (Pathfinder.Chase(Zone, c, Player, opensDoors) is { } step)
+        bool HasKey(Door d) => !d.Locked || KeyFor(c, d) != null;
+        if (Pathfinder.Chase(Zone, c, Player, opensDoors, HasKey) is { } step)
         {
             int tx = c.X + step.dx, ty = c.Y + step.dy;
-            if (opensDoors && Pathfinder.ClosedDoorAt(Zone, tx, ty)) OpenDoorAt(Zone, tx, ty);
+            if (opensDoors && Pathfinder.OpenableDoorAt(Zone, tx, ty, HasKey)) OpenDoorAt(Zone, tx, ty, c);
             if (Zone.TryMove(c, tx, ty)) return;
         }
         TrySwapWithBlocker(c);

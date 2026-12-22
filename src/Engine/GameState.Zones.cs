@@ -54,6 +54,7 @@ public sealed partial class GameState
     private void StepAcrossZones(GameObject c)
     {
         var opensDoors = OpensDoors(c);
+        bool HasKey(Door d) => !d.Locked || KeyFor(c, d) != null;
         var start = (c.Zone!, c.X, c.Y);
         var goal = (Zone, Player.X, Player.Y);
         var from = new Dictionary<(Zone zone, int x, int y), (Zone zone, int x, int y)> { [start] = start };
@@ -65,7 +66,7 @@ public sealed partial class GameState
             foreach (var next in StepsFrom(at.zone, at.x, at.y))
             {
                 if (from.ContainsKey(next) || !Between(next.zone, c.Zone!)) continue;
-                if (next != goal && !next.zone.CanEnter(c, next.x, next.y) && !(opensDoors && Pathfinder.ClosedDoorAt(next.zone, next.x, next.y))) continue;
+                if (next != goal && !next.zone.CanEnter(c, next.x, next.y) && !(opensDoors && Pathfinder.OpenableDoorAt(next.zone, next.x, next.y, HasKey))) continue;
                 from[next] = at;
                 queue.Enqueue(next);
             }
@@ -75,7 +76,7 @@ public sealed partial class GameState
         while (from[step] != start) step = from[step];
 
         var (zone, x, y) = step;
-        if (opensDoors && Pathfinder.ClosedDoorAt(zone, x, y)) OpenDoorAt(zone, x, y);
+        if (opensDoors && Pathfinder.OpenableDoorAt(zone, x, y, HasKey)) OpenDoorAt(zone, x, y, c);
         if (!zone.CanEnter(c, x, y)) return;
         if (zone == c.Zone) { zone.TryMove(c, x, y); return; }
         c.Zone!.Remove(c);
@@ -88,8 +89,14 @@ public sealed partial class GameState
         z.WY >= Math.Min(a.WY, Zone.WY) && z.WY <= Math.Max(a.WY, Zone.WY) &&
         z.Z >= Math.Min(a.Z, Zone.Z) && z.Z <= Math.Max(a.Z, Zone.Z);
 
-    private static void OpenDoorAt(Zone zone, int x, int y) =>
-        zone.ObjectsAt(x, y).First(o => o.GetPart<Door>() is { Open: false }).GetPart<Door>()!.Set(true);
+    // 生物開門（T7）：鎖著的要有鑰匙才開，鑰匙不會消失；看到的人會看到解鎖的訊息
+    private void OpenDoorAt(Zone zone, int x, int y, GameObject opener)
+    {
+        if (zone.ObjectsAt(x, y).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is not { } doorObject) return;
+        var door = doorObject.GetPart<Door>()!;
+        if (door.Locked && !TryUnlock(opener, doorObject, door)) return;
+        door.Set(true);
+    }
 
     // 出生地與閒晃的目標是原本那一區的座標，換了區就重新記
     private static void ForgetPlaces(GameObject c)

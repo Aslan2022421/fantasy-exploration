@@ -24,17 +24,23 @@ public static class Pathfinder
             (unseenPassable && !zone.Seen[x, y] ? blocked == null || !blocked.Contains((x, y)) : zone.Seen[x, y] && Passable(x, y)));
 
         bool Passable(int x, int y) =>
-            zone.CanEnter(mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.HasPart<Door>()));
+            zone.CanEnter(mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Locked: false }));
     }
 
-    // 生物追人：繞過牆、樹和其他生物走到目標旁邊；opensDoors 時關著的門（那格沒有別的生物）算走得過去。走不到就是 null
-    public static (int dx, int dy)? Chase(Zone zone, GameObject mover, GameObject target, bool opensDoors = false) =>
+    // 生物追人：繞過牆、樹和其他生物走到目標旁邊；opensDoors 時沒鎖的關著的門（那格沒有別的生物）算走得過去；
+    // canUnlock 對鎖著的門回傳 true（身上有鑰匙）才算走得過去；沒給就一律把鎖著的門當成走不過去（T7）
+    public static (int dx, int dy)? Chase(Zone zone, GameObject mover, GameObject target, bool opensDoors = false,
+        Func<Door, bool>? canUnlock = null) =>
         Step(mover, target.X, target.Y, (x, y) => zone.CanEnter(mover, x, y) ||
-            (opensDoors && ClosedDoorAt(zone, x, y)));
+            (opensDoors && OpenableDoorAt(zone, x, y, canUnlock)));
 
-    // 那一格有關著的門，而且沒有別的生物擋在那裡
+    // 那一格有沒鎖的關著的門，而且沒有別的生物擋在那裡
     public static bool ClosedDoorAt(Zone zone, int x, int y) =>
-        zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Open: false });
+        zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Open: false, Locked: false });
+
+    // 那一格有開得了的關著的門：沒鎖，或鎖著但 canUnlock 說有鑰匙
+    public static bool OpenableDoorAt(Zone zone, int x, int y, Func<Door, bool>? canUnlock = null) =>
+        zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Open: false } d && (!d.Locked || canUnlock?.Invoke(d) == true));
 
     // 生物自己走（閒晃、走回出生的地方）：只走 CanEnter 的格子，不開門，不看有沒有看過
     public static (int dx, int dy)? To(Zone zone, GameObject mover, int tx, int ty) =>

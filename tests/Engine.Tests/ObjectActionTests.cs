@@ -138,6 +138,7 @@ public class ObjectActionTests
     public void 屍體可以撿_重量照Qud的同類(string blueprint, int weight)
     {
         var (g, foe) = Beside(blueprint);
+        foe.GetPart<Corpse>()!.Chance = 100;
         var (x, y) = (foe.X, foe.Y);
         var e = TakeDamageEvent.FromPool();
         e.Attacker = g.Player;

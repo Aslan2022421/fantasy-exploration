@@ -174,6 +174,7 @@ public class ItemTests
     {
         var z = new Zone();
         var goblin = GameObjectFactory.Create("Goblin", new Random(1));
+        goblin.GetPart<Corpse>()!.Chance = 100;
         var item = Assert.Single(goblin.GetPart<Inventory>()!.Objects);
         z.Add(goblin, 3, 3);
         var e = TakeDamageEvent.FromPool();

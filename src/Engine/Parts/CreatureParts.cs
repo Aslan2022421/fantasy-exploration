@@ -39,10 +39,17 @@ public sealed class Corpse : Part, IHandle<DeathEvent>
     // 屍體多重；照 Qud 的同類（狗 10、山羊 40、鬣狗人 40、人形 80）
     public int Weight { get; set; } = 5;
 
+    // 留下屍體的機率（百分比，T4；照 Qud 的 Dog 100、Goat 10、Snapjaw 90、BaseHumanoid 90）
+    public int Chance { get; set; } = 100;
+
     public bool HandleEvent(DeathEvent e)
     {
         var zone = Parent.Zone;
         if (zone == null || !GameObjectFactory.Has(CorpseBlueprint)) return true;
+        // 被燒死（Fire、Heat）的不留屍體
+        if (Parent.LastDamageTags.Contains(DamageTags.Fire) || Parent.LastDamageTags.Contains(DamageTags.Heat)) return true;
+        var rng = zone.World?.Game?.Actions.Rng ?? Random.Shared;
+        if (Chance <= 0 || (Chance < 100 && rng.Next(100) >= Chance)) return true;
         var corpse = GameObjectFactory.Create(CorpseBlueprint);
         var r = corpse.GetPart<Render>();
         if (r != null)

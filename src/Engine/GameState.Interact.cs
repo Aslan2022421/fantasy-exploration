@@ -30,10 +30,13 @@ public sealed partial class GameState
         Spend(ActionManager.ActionCost);
     }
 
-    // 容器拿出、放進不花時間（照 Qud 的 Container、TradeScreen）
+    // 容器拿出、放進不花時間（照 Qud 的 Container、TradeScreen）；放在背包裡面的箱子也能開（T5）
+    private bool CanReachContainer(GameObject container) => Beside(container) || Holds(container);
+
     public void TakeFrom(GameObject container, GameObject item)
     {
-        if (PlayerDead || !Beside(container) || container.GetPart<Inventory>()?.Objects.Remove(item) != true) return;
+        if (PlayerDead || !CanReachContainer(container) || container.GetPart<Inventory>()?.Objects.Remove(item) != true) return;
+        item.Holder = Player;
         Log.Add($"你從{container.Name}拿出{item.Name}。");
         Trespass(item);
         Stow(item);
@@ -47,16 +50,26 @@ public sealed partial class GameState
         Trespass(container);
     }
 
-    // 一疊可以只放幾個
+    // 一疊可以只放幾個；不能把箱子放進自己裡面，也不能放進裡面又裝著它的箱子（T5）
     public void PutInto(GameObject container, GameObject item, int count = int.MaxValue)
     {
-        if (PlayerDead || !Beside(container) || container.GetPart<Inventory>() is not { } box || !Bag.Objects.Contains(item)) return;
+        if (PlayerDead || container.GetPart<Inventory>() is not { } box || !Bag.Objects.Contains(item)) return;
+        if (item == container || ContainsObject(item, container))
+        {
+            Log.Add($"不能把{item.BaseName}放進自己裡面。");
+            return;
+        }
+        if (!CanReachContainer(container)) return;
         var part = item.Split(count);
         if (part == item) Bag.Objects.Remove(item);
         Log.Add($"你把{part.Name}放進{container.Name}。");
         box.Add(part);
         CheckQuestItems();
     }
+
+    // outer 裡面（一層一層）有沒有 target
+    private static bool ContainsObject(GameObject outer, GameObject target) =>
+        outer.GetPart<Inventory>()?.Objects.Any(o => o == target || ContainsObject(o, target)) == true;
 
     // 強制攻擊那個方向（撞上去不會打的中立、友好生物）
     public void ForceAttack(int dx, int dy)

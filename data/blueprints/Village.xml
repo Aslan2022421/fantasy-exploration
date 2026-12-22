@@ -39,6 +39,7 @@
 
   <object Name="Chest" Inherits="Object">
     <part Name="Render" DisplayName="箱子" RenderString="■" Color="Brown" RenderLayer="4" />
+    <part Name="Physics" Takeable="true" Weight="1" />
     <part Name="Inventory" />
     <part Name="Container" />
     <part Name="RandomItem" Table="Loot" />

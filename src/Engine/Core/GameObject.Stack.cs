@@ -8,8 +8,19 @@ public sealed partial class GameObject
     // 這一疊有幾個；不能堆的東西是 1
     public int Count => GetPart<Stacker>()?.Count ?? 1;
 
-    // 整疊的重量，容器連裡面的液體一起算
-    public int Weight => (int)((GetPart<Physics>()?.Weight ?? 0) * Count + (GetPart<LiquidVolume>()?.Weight ?? 0));
+    // 整疊的重量，容器連裡面的東西（一層一層加）與液體一起算（T5）
+    public int Weight
+    {
+        get
+        {
+            var own = (GetPart<Physics>()?.Weight ?? 0) * Count + (GetPart<LiquidVolume>()?.Weight ?? 0);
+            var contents = GetPart<Inventory>()?.Objects.Sum(o => o.Weight) ?? 0;
+            return (int)(own + contents);
+        }
+    }
+
+    // 家具（T5）：有容器或門的那些（箱子、桌子、門），自動撿一律略過；藍圖標 Furniture 的也算
+    public bool IsFurniture => BlueprintTag("Furniture") != null || HasPart<Container>() || HasPart<Door>();
 
     // 一個值多少（照 Qud 的 ValueEach：沒寫是 0.01），容器加上裡面液體的價；壞掉剩 1%（D7-3）
     public double ValueEach

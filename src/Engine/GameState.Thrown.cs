@@ -1,0 +1,132 @@
+namespace FantasyExploration.Engine;
+
+// 冒險者投擲（S9、D6-1，T）：投擲武器格的東西丟向瞄準的格子，一次丟一個、花一個動作。
+// 瞄準畫面跟弓共用；丟自己由畫面先問。數字照 ThrowCombat；落點撞到擋路的東西停在前一格；
+// 沒壞的掉在停下的那一格可以撿回；裝備格空了自動從背包補同一種；打中誰誰就變目前目標
+public sealed partial class GameState
+{
+    public GameObject? ThrownWeaponObject => Body.In(Body.ThrownSlot);
+
+    // 不能投擲的原因；可以丟就是 null
+    public string? CannotThrow()
+    {
+        if (PlayerDead) return "你倒下了。";
+        return ThrownWeaponObject == null ? "你沒有投擲武器。" : null;
+    }
+
+    // 投擲瞄準 (x, y)：不偏時飛過的格子（到目標或第一個擋住的地方為止），那格看得到的生物，以及丟得準的機率（%）
+    public (List<(int x, int y)> Line, GameObject? Target, int Percent) AimThrow(int x, int y)
+    {
+        var line = new List<(int x, int y)>();
+        if ((x, y) == (Player.X, Player.Y)) return (line, null, 0);
+        foreach (var c in MissileCombat.Path(Player.X, Player.Y, x, y, 0))
+        {
+            line.Add(c);
+            if (c == (x, y) || MissileCombat.Blocks(Zone, c.x, c.y)) break;
+        }
+        var target = Visible[x, y] ? Zone.CreatureAt(x, y) : null;
+        var distance = Math.Max(Math.Abs(x - Player.X), Math.Abs(y - Player.Y));
+        return (line, target, ThrowCombat.AimPercent(Player, target, distance));
+    }
+
+    // 朝 (x, y) 丟出投擲武器格的東西。丟自己直接打在自己身上（畫面先問過）
+    public void Throw(int x, int y)
+    {
+        if (CannotThrow() is { } why) { Log.Add(why); return; }
+        var item = ThrownWeaponObject!;
+        var name = item.GetPart<Render>()?.DisplayName ?? item.Name;
+        var profile = ThrowCombat.Profile(item);
+        var tags = new HashSet<string> { DamageTags.Thrown };
+        if (profile.IsBlunt) tags.Add(DamageTags.Blunt);
+        var aimed = AimThrow(x, y);
+
+        // 從裝備格（或那一疊）拿出一個丟出去
+        var thrown = item.Split(1);
+        if (thrown == item)
+        {
+            var key = Body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
+            if (key != null) Body.Equipped.Remove(key);
+        }
+
+        var (lx, ly) = (Player.X, Player.Y);
+        if ((x, y) == (Player.X, Player.Y))
+        {
+            Log.Add($"你把{name}丟向自己。");
+            ThrowHits(thrown, profile, tags, name, Player, -1);
+        }
+        else
+        {
+            var maxRange = ThrowCombat.Range(Player.StatMod(Stats.Strength), rng.Next(1, ThrowCombat.RangeRollMax + 1));
+            var distance = Math.Max(Math.Abs(x - Player.X), Math.Abs(y - Player.Y));
+            // 瞄準點超出席程時，落點再前後差 −1～+1 格
+            var maxSteps = Math.Max(1, maxRange + (distance > maxRange ? rng.Next(-1, 2) : 0));
+            var accurate = ThrowCombat.Accurate(rng.Next(1, Math.Max(1, Player.Stat(Stats.Agility)) + 1));
+            var raw = rng.Next(-ThrowCombat.AngleSpread, ThrowCombat.AngleSpread + 1);
+            var angle = ThrowCombat.Offset(raw, Player.StatMod(Stats.Agility));
+            GameObject? victim = null;
+            var steps = 0;
+            foreach (var c in MissileCombat.Path(Player.X, Player.Y, x, y, angle))
+            {
+                if (steps >= maxSteps) break;
+                // 撞到擋路的東西（牆、樹、關著的門）停在前一格
+                if (MissileCombat.Blocks(Zone, c.x, c.y)) break;
+                (lx, ly) = c;
+                steps++;
+                // 沒丟準的會從所有生物身邊飛過去
+                if (accurate && Zone.CreatureAt(c.x, c.y) is { } found && found != Player)
+                {
+                    victim = found;
+                    break;
+                }
+                // 沒偏到別的地方就落在瞄準的格子
+                if (c == (x, y)) break;
+            }
+            var aimNote = aimed.Target != null ? $"[命中率 {aimed.Percent}%]" : "";
+            if (victim == null)
+                Log.Add(accurate ? $"你丟出{name}，沒有丟中任何東西。{aimNote}" : $"你丟出{name}，沒有丟準。{aimNote}");
+            else
+            {
+                // 打中誰誰就變目前目標
+                Target = victim;
+                Provoke(victim);
+                Alert(victim);
+                ThrowHits(thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1);
+            }
+        }
+        // 沒壞的掉在停下的那一格，可以撿回
+        Zone.Drop(thrown, lx, ly);
+
+        // 裝備格空了自動從背包補同一種，不另外花時間
+        if (ThrownWeaponObject == null && Bag.Objects.FirstOrDefault(o => o.Blueprint == item.Blueprint) is { } same)
+        {
+            var one = same.Split(1);
+            if (one == same) Bag.Objects.Remove(same);
+            Body.Equipped[Body.ThrownSlot] = one;
+        }
+        Spend(ActionManager.ActionCost);
+    }
+
+    // 投擲打中：穿透照近戰同一套（加值＝力量修正至少 1、上限＝投擲物的穿透上限），每穿一次一份傷害
+    private void ThrowHits(GameObject thrownObject, ThrowProfile profile, HashSet<string> tags, string name, GameObject victim, int aimPercent)
+    {
+        var bonus = Math.Max(1, Player.StatMod(Stats.Strength));
+        var armor = victim.ArmorValue;
+        var penPercent = MeleeCombat.PenetrationPercent(bonus, profile.MaxPenetration, armor);
+        var penetrations = MeleeCombat.RollPenetrations(bonus, profile.MaxPenetration, armor, rng);
+        var damage = 0;
+        for (var i = 0; i < penetrations; i++) damage += rng.Next(profile.MinDamage, profile.MaxDamage + 1);
+        var check = aimPercent >= 0 ? $"[命中率 {aimPercent}%，穿透率 {penPercent}%]" : $"[穿透率 {penPercent}%]";
+        var blow = victim == Player ? $"你用{name}砸中自己" : $"你用{name}丟中{victim.Name}";
+        if (victim != Player)
+        {
+            Marks.Add(new HitMark(victim.X, victim.Y, penetrations == 0 ? HitKind.NoPenetration : HitKind.Penetrated, penetrations));
+            if (penetrations == 0)
+            {
+                Log.Add($"{blow}，沒有穿透護甲。{check}");
+                return;
+            }
+        }
+        Damage.Deal(victim, damage, Player, tags, thrownObject,
+            dealt => Log.Add($"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}"));
+    }
+}

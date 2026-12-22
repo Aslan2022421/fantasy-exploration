@@ -13,11 +13,14 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
         new("RightHand", "右手", "Hand"), new("LeftHand", "左手", "Hand"),
         new("Hands", "雙手", "Hands"), new("Feet", "腳", "Feet"),
         new(RightMissileSlot, "右手遠程", "Missile"), new(LeftMissileSlot, "左手遠程", "Missile"),
+        new(ThrownSlot, "投擲武器", "Thrown"),
     };
 
     // 照 Qud：每隻手各有一格遠程武器，弓佔兩格（佔兩格的東西只記在其中一格，另一格靠 In 查得到）
     public const string RightMissileSlot = "RightMissile";
     public const string LeftMissileSlot = "LeftMissile";
+    // 投擲武器格（S9）：任何東西都能裝在這一格；舊存檔沒有這一格，讀進來是空的
+    public const string ThrownSlot = "Thrown";
 
     public Dictionary<string, GameObject> Equipped { get; } = new();
 
@@ -36,6 +39,9 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
             ?? (item.HasPart<MissileWeapon>() ? "Missile" : item.HasPart<MeleeWeapon>() ? "Hand" : null);
         return Slots.Where(s => s.Type == type);
     }
+
+    // 可以手動裝備的部位：原本的部位，加上投擲武器格（任何東西都能裝在這一格，S9）
+    public static IEnumerable<BodySlot> EquipSlotsFor(GameObject item) => SlotsFor(item).Append(Slots.Single(s => s.Id == ThrownSlot));
 
     public int ArmorBonus => Equipped.Values.Sum(o => o.GetPart<Armor>()?.AV ?? 0);
     public int DodgeBonus => Equipped.Values.Sum(o => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0));

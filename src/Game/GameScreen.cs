@@ -9,7 +9,8 @@ namespace FantasyExploration.Game;
 // 按鍵照 Qud（Commands.xml）：方向鍵走、\ 再選方向強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、C 說話、G 撿、L 查看、
 // Tab 或 X、E、I、J、Q 角色面板、Ctrl＋E 生效中的效果、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
 // M 步態照 DF。滑鼠照 Qud 的預設綁定：左鍵是智慧使用（點自己等一回合、點旁邊攻擊或使用、點別處走過去），
-// 右鍵開動作選單，Ctrl＋右鍵先選那一格的哪一樣東西，Shift＋右鍵查看；Ctrl＋左鍵也是查看。瞄準時左鍵射擊、右鍵取消
+// 右鍵開動作選單，Ctrl＋右鍵先選那一格的哪一樣東西，Shift＋右鍵查看；Ctrl＋左鍵也是查看。瞄準時左鍵射擊、右鍵取消。
+// T 投擲裝備在投擲武器格的東西（瞄準畫面跟弓箭共用）
 internal sealed class GameScreen : ScreenObject
 {
     // 命中符號留多久（Qud 的粒子壽命 10 格）：要比連續出手的間隔短，不然前後兩個接在一起會一直閃
@@ -40,6 +41,8 @@ internal sealed class GameScreen : ScreenObject
     private (int x, int y)? aim;
     private string? aimText;
     private GameObject? aimTarget;
+    // 瞄準的是投擲（T）還是射擊（F）；瞄準畫面共用
+    private bool aimThrow;
     private bool forcePending;
     private bool deathOpen;
     private GameState game;
@@ -354,7 +357,17 @@ internal sealed class GameScreen : ScreenObject
 
     private void StartAim()
     {
+        aimThrow = false;
         if (game.CannotFire() is { } why) { game.Log.Add(why); Redraw(); return; }
+        var foe = game.DefaultAimTarget;
+        SetAim(foe?.X ?? game.Player.X, foe?.Y ?? game.Player.Y);
+    }
+
+    // 投擲（T）：瞄準畫面跟弓箭共用，預設對著目前的目標
+    private void StartThrowAim()
+    {
+        aimThrow = true;
+        if (game.CannotThrow() is { } why) { aimThrow = false; game.Log.Add(why); Redraw(); return; }
         var foe = game.DefaultAimTarget;
         SetAim(foe?.X ?? game.Player.X, foe?.Y ?? game.Player.Y);
     }
@@ -362,11 +375,12 @@ internal sealed class GameScreen : ScreenObject
     private void SetAim(int x, int y)
     {
         aim = (Math.Clamp(x, 0, Zone.Width - 1), Math.Clamp(y, 0, Zone.Height - 1));
-        var (line, target, percent) = game.Aim(aim.Value.x, aim.Value.y);
+        var (line, target, percent) = aimThrow ? game.AimThrow(aim.Value.x, aim.Value.y) : game.Aim(aim.Value.x, aim.Value.y);
         map.AimLine = line;
         map.AimCell = aim;
         aimTarget = target;
-        aimText = (target != null ? $"命中率 {percent}%" : "瞄準") + "　[F]射擊 [Esc]取消";
+        aimText = (target != null ? $"命中率 {percent}%" : aimThrow ? "投擲" : "瞄準")
+            + (aimThrow ? "　[T]投擲 [Esc]取消" : "　[F]射擊 [Esc]取消");
         map.Draw(game);
         DrawBottom();
     }
@@ -376,6 +390,7 @@ internal sealed class GameScreen : ScreenObject
         aim = null;
         aimText = null;
         aimTarget = null;
+        aimThrow = false;
         map.AimLine = new();
         map.AimCell = null;
     }
@@ -390,10 +405,30 @@ internal sealed class GameScreen : ScreenObject
     private void PressAiming(Keyboard k, (int x, int y) at)
     {
         if (k.IsKeyPressed(Keys.Escape)) { EndAim(); Redraw(); }
-        // 照 Qud：再按一次 F，或確認鍵（空白鍵、Enter）
-        else if (k.IsKeyPressed(Keys.F) || k.IsKeyPressed(Keys.Space) || k.IsKeyPressed(Keys.Enter)) FireAt(at.x, at.y);
+        // 照 Qud：再按一次 F（投擲是 T），或確認鍵（空白鍵、Enter）
+        else if (aimThrow && (k.IsKeyPressed(Keys.T) || k.IsKeyPressed(Keys.Space) || k.IsKeyPressed(Keys.Enter)))
+        {
+            // 丟自己先問
+            if (at == (game.Player.X, game.Player.Y)) AskThrowSelf(at);
+            else FinishThrow(at);
+        }
+        else if (!aimThrow && (k.IsKeyPressed(Keys.F) || k.IsKeyPressed(Keys.Space) || k.IsKeyPressed(Keys.Enter))) FireAt(at.x, at.y);
         else if (Direction(k) is { } d) SetAim(at.x + d.dx, at.y + d.dy);
     }
+
+    private void FinishThrow((int x, int y) at)
+    {
+        EndAim();
+        game.Throw(at.x, at.y);
+        AfterAction();
+    }
+
+    // 瞄準自己要投擲：先問一次，答否就回到瞄準
+    private void AskThrowSelf((int x, int y) at) => OpenList(new WindowSpec("丟自己", new List<ListRow>
+    {
+        new(null, "是", "", () => { CloseWindows(); EndAim(); game.Throw(at.x, at.y); AfterAction(); }),
+        new(null, "否", "Esc", CloseWindows),
+    }) { Text = "要把投擲武器丟向自己嗎？", Back = CloseWindows });
 
     // ---- 自動走路：交給引擎（GameState.StartWalkTo），一次走一格，中斷規則跟等待共用 ----
 
@@ -565,6 +600,7 @@ internal sealed class GameScreen : ScreenObject
         else if (k.IsKeyPressed(Keys.OemPipe) || k.IsKeyPressed(Keys.OemBackslash)) { forcePending = true; DrawBottom(); }
         else if (k.IsKeyPressed(Keys.Escape)) OpenMenu();
         else if (k.IsKeyPressed(Keys.F)) StartAim();
+        else if (k.IsKeyPressed(Keys.T)) StartThrowAim();
         else if (k.IsKeyPressed(Keys.M)) OpenGait();
         else if (k.IsKeyPressed(Keys.G)) sheet.Items.PickUp();
         else if (k.IsKeyPressed(Keys.Space)) places.Use();

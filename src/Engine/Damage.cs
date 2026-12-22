@@ -9,6 +9,8 @@ public static class DamageTags
     public const string Electric = "Electric", Shock = "Shock", Lightning = "Lightning";
     public const string Poison = "Poison", Bleeding = "Bleeding", Asphyxiation = "Asphyxiation";
     public const string Falling = "Falling", Collision = "Collision", Drain = "Drain", Bite = "Bite";
+    // 投擲（S9）：投出去的東西帶 Thrown；不是專門投擲物的東西再加 Blunt（算鈍擊）
+    public const string Thrown = "Thrown", Blunt = "Blunt";
 
     // 護甲、閃避、抗性以外的減傷都擋不了；IgnoreResist 是不算抗性
     public const string Unavoidable = "Unavoidable", IgnoreResist = "IgnoreResist";

@@ -14,6 +14,15 @@ public sealed class MissileWeapon : Part
     public string AmmoName { get; set; } = "箭";
 }
 
+// 專門的投擲物（照 Qud 的 ThrownWeapon）：傷害 Min～Max，穿透上限 Penetration。
+// 沒有這個零件的東西一樣可以丟，照 ThrowCombat.Profile：1d2、穿透上限 2、算鈍擊
+public sealed class ThrownWeapon : Part
+{
+    public int MinDamage { get; set; } = 1;
+    public int MaxDamage { get; set; } = 2;
+    public int Penetration { get; set; } = 1;
+}
+
 // 彈藥（照 Qud 的 AmmoArrow 加上它射出去的 Projectile）：射一發少一支（一疊幾支記在 Stacker），射出去就沒了。
 // 穿透加值是 BasePenetration，最多到 BasePenetration＋StrengthPenetration；每穿透一次 MinDamage～MaxDamage
 public sealed class Ammo : Part

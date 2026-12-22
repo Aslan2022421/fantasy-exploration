@@ -27,6 +27,7 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
             parts.Add($"每發多偏 {m.WeaponAccuracy} 度（正負）{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透" : "")}");
         if (o.GetPart<Ammo>() is { } am)
             parts.Add($"傷害 {am.MinDamage}～{am.MaxDamage}　穿透上限 {am.BasePenetration + am.StrengthPenetration}");
+        if (o.GetPart<ThrownWeapon>() is { } tw) parts.Add($"投擲傷害 {tw.MinDamage}～{tw.MaxDamage}　穿透上限 {tw.Penetration}");
         if (o.GetPart<Armor>() is { } a) parts.Add($"護甲值 {a.AV:+0;-0;0}{(a.DV == 0 ? "" : $"　閃避值 {a.DV:+0;-0}")}");
         if (o.GetPart<Shield>() is { } s) parts.Add($"格擋時護甲值 {s.AV:+0;-0;0}　閃避值 {s.DV:+0;-0;0}");
         parts.Add($"重 {o.Weight}");
@@ -73,7 +74,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     // 背包裡的一樣東西：裝備到能放的部位，或丟下
     private void OpenItem(GameObject o)
     {
-        var rows = Body.SlotsFor(o).Select(s => new ListRow(null, $"裝備在{s.Name}", Replaces(s), () =>
+        var rows = Body.EquipSlotsFor(o).Select(s => new ListRow(null, $"裝備在{s.Name}", Replaces(s), () =>
         {
             Game.Equip(o, s);
             Done(CharacterSheet.InventoryPage);
@@ -105,7 +106,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     // 空的部位：列出背包裡能放在這裡的東西
     private void OpenFitting(BodySlot s)
     {
-        var rows = Game.Bag.Objects.Where(o => Body.SlotsFor(o).Contains(s)).Select(o => host.Row(o, () =>
+        var rows = Game.Bag.Objects.Where(o => Body.EquipSlotsFor(o).Contains(s)).Select(o => host.Row(o, () =>
         {
             Game.Equip(o, s);
             Done(CharacterSheet.EquipmentPage);

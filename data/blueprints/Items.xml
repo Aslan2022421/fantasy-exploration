@@ -19,6 +19,7 @@
     <part Name="Render" DisplayName="青銅匕首" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="1" />
     <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
+    <part Name="ThrownWeapon" MinDamage="1" MaxDamage="2" Penetration="1" />
     <part Name="Commerce" Value="5" />
     <tag Name="Category" Value="近戰武器" />
     <description>刀身短，邊緣有幾個缺口。</description>

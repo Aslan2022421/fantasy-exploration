@@ -63,7 +63,7 @@ public sealed partial class GameState
     // 一疊只裝備一個，其他的留在背包
     public bool Equip(GameObject item, BodySlot slot)
     {
-        if (PlayerDead || !Bag.Objects.Contains(item) || !Body.SlotsFor(item).Contains(slot)) return false;
+        if (PlayerDead || !Bag.Objects.Contains(item) || !Body.EquipSlotsFor(item).Contains(slot)) return false;
         var one = item.Split(1);
         if (one == item) Bag.Objects.Remove(item);
         item = one;

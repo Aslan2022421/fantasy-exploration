@@ -43,7 +43,7 @@ public class MissileTests
         var bow = g.Body.In(Body.RightMissileSlot)!;
         Assert.Same(bow, g.Body.In(Body.LeftMissileSlot));
         Assert.Equal(2, Body.Slots.Count(s => s.Type == "Missile"));
-        Assert.Equal(2, Body.SlotsFor(bow).Count());
+        Assert.Equal(2, Body.SlotsFor(bow).Count(s => s.Type == "Missile"));
         Assert.Equal(2, Body.Slots.Count(s => s.Name.EndsWith("遠程") && g.Body.In(s.Id) != null));
         var slot = Body.Slots.Single(s => s.Id == Body.LeftMissileSlot);
         g.Unequip(slot);

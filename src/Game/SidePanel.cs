@@ -97,7 +97,8 @@ internal sealed class MiniMap : Console
             for (var y = 0; y < Zone.Height; y++)
             {
                 if (!game.Seen[x, y]) continue;
-                var r = game.Zone.TopRender(x, y);
+                // 看不到的格子只畫記得的地形與東西，不畫生物
+                var r = game.Visible[x, y] ? game.Zone.TopRender(x, y) : game.Zone.TopRender(x, y, below: 10);
                 if (r == null || r.RenderString == " " || (game.OnWorldMap && r.RenderString == "·")) continue;
                 var c = Palette.Of(r.Color);
                 this.SetGlyph(x, y, 219, game.Visible[x, y] ? c : c.GetDarker().GetDarker());

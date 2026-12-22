@@ -94,9 +94,10 @@ public sealed partial class GameState
         door.Set(true);
     }
 
-    // 出生地與閒晃的目標是原本那一區的座標，換了區就重新記
+    // 出生地與閒晃的目標是原本那一區的座標，換了區就重新記；卡住的也脫困
     private static void ForgetPlaces(GameObject c)
     {
+        LeftZone(c);
         if (c.GetPart<Brain>() is { } brain) brain.HomeX = brain.HomeY = brain.WanderX = brain.WanderY = -1;
     }
 }

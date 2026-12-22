@@ -72,7 +72,7 @@ public sealed class PoisonedEffect : WoundEffect, IHandle<TurnStartingEvent>
     public int Level { get; set; } = 1;
 
     public override string Name => "中毒";
-    public override string Details => $"每回合受（{DamageDice}）÷ 2 點傷害。不會自然回血，治療只有一半。毒退了會生病。";
+    public override string Details => $"每回合受 {DamageDice} 的一半那麼多傷害。不會自然回血，治療只有一半。毒退了會生病。";
     public override string StartText => "中毒了！";
     public override EffectKind Kind => EffectKind.Metabolic | EffectKind.Negative | EffectKind.Removable;
     public override EffectMark? Mark => new("♥", DfColor.LightGreen);

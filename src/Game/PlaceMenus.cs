@@ -27,7 +27,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
     // 用那一格能用的東西（滑鼠點旁邊的格子）；那裡沒有可以用的就回傳 false
     public bool UseAt(int x, int y)
     {
-        var o = Game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Game.Player && !o.IsDead && Game.UseOf(o) is { } a && Game.InReach(o, a));
+        var o = Game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Game.Player && !o.IsDead && (!o.IsCreature || Game.Visible[x, y]) && Game.UseOf(o) is { } a && Game.InReach(o, a));
         if (o == null) return false;
         UseOne(o);
         return true;
@@ -255,7 +255,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
         var near = (from dy in Enumerable.Range(-1, 3)
             from dx in Enumerable.Range(-1, 3)
             from o in Game.Zone.ObjectsAt(Game.Player.X + dx, Game.Player.Y + dy)
-            where o != Game.Player && GameState.CanTalk(o)
+            where o != Game.Player && Game.Visible[o.X, o.Y] && GameState.CanTalk(o)
             select o).ToList();
         if (near.Count == 0)
         {

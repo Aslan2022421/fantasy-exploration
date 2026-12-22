@@ -58,8 +58,15 @@ public sealed class TurnStartingEvent : MinEvent<TurnStartingEvent>
 }
 
 // 生物正要自己走開那一格（照 Qud 的 LeaveCell）：送給牠自己，回傳 false 就走不開，這次行動照樣用掉。
-// 走路、換位、跨區、上下樓、上世界地圖都會問（GameState.TryLeave）
+// 走路、換位、跨區、上下樓、上世界地圖都會問（GameState.TryLeave）。倒地的人在這之後才站起來走
 public sealed class LeavingCellEvent : MinEvent<LeavingCellEvent>
+{
+    public Random Rng { get; set; } = null!;
+    public override void Reset() => Rng = null!;
+}
+
+// 生物正要近戰攻擊（照 Qud 的 BeginAttack）：送給牠自己，回傳 false 就打不成，這次行動照樣用掉
+public sealed class StartingAttackEvent : MinEvent<StartingAttackEvent>
 {
     public Random Rng { get; set; } = null!;
     public override void Reset() => Rng = null!;

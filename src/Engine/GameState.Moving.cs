@@ -7,13 +7,39 @@ public sealed partial class GameState
     // 送 LeavingCellEvent 給牠自己；回傳走不走得開
     private bool TryLeave(GameObject o)
     {
-        if (!o.WantsEvent(LeavingCellEvent.TypeID)) return true;
         var e = LeavingCellEvent.FromPool();
+        e.Rng = rng;
+        var ok = o.FireEvent(e);
+        e.Return();
+        if (ok) o.GetEffect<ProneEffect>()?.StandUpToWalk();
+        return ok;
+    }
+
+    // 送 StartingAttackEvent 給牠自己；回傳打不打得出手（近戰）
+    private bool TryStrike(GameObject o)
+    {
+        var e = StartingAttackEvent.FromPool();
         e.Rng = rng;
         var ok = o.FireEvent(e);
         e.Return();
         return ok;
     }
+
+    // 冒險者近戰攻擊的每一個入口都走這裡：卡住時先掙扎，沒掙脫就用掉一個動作
+    private void PlayerAttack(GameObject target)
+    {
+        straightSteps = 0;
+        if (TryStrike(Player))
+        {
+            Provoke(target);
+            Attack(Player, target);
+        }
+        else InterruptAuto("你打不到");
+        Spend(ActionManager.ActionCost);
+    }
+
+    // 換了一區：卡住之類留在原地的效果解除
+    private static void LeftZone(GameObject o) => o.RemoveEffects(e => e.EndsOnZoneChange);
 
     // 冒險者走不走得開；走不開就用掉一個動作。只在確定要走、不會再有「不花時間」的拒絕時才呼叫
     private bool PlayerCanLeave()
@@ -25,11 +51,14 @@ public sealed partial class GameState
         return false;
     }
 
-    // 生物走進 (x, y)（可以是別區）；走不開也算這次行動做完了，花一個動作。回傳 false 是那一格進不去
+    private static int MoveCostOf(GameObject c) => ActionManager.MoveCost(c.Stat(Stats.MoveSpeed, 100));
+
+    // 生物走進 (x, y)（可以是別區），花的能量照移動速度；走不開也算這次行動做完了，花一個動作。回傳 false 是那一格進不去
     private bool CreatureStep(GameObject c, Zone zone, int x, int y)
     {
         if (!zone.CanEnter(c, x, y)) return false;
-        if (!TryLeave(c)) { actCost = ActionManager.ActionCost; return true; }
+        if (!TryLeave(c)) return true;
+        actCost = MoveCostOf(c);
         if (zone == c.Zone) return zone.TryMove(c, x, y);
         c.Zone!.Remove(c);
         ForgetPlaces(c);

@@ -8,13 +8,13 @@ public sealed partial class GameState
     // 找冒險者時最遠看幾格（每次在 5～這個數之間隨機）
     private const int MaxSpotRadius = 15;
 
-    // 這次行動花多少能量；預設是走一步的，途中做了別的事再改
+    // 這次行動花多少能量：預設一個動作，走了一步就照移動速度（CreatureStep）
     private int actCost;
 
     // 生物做一個動作，回傳花了多少能量
     private int CreatureAct(GameObject c)
     {
-        actCost = ActionManager.MoveCost(c.Stat(Stats.MoveSpeed, 100));
+        actCost = ActionManager.ActionCost;
         Act(c);
         return actCost;
     }
@@ -22,7 +22,8 @@ public sealed partial class GameState
     private void Act(GameObject c)
     {
         var brain = c.GetPart<Brain>();
-        if (brain == null) { actCost = ActionManager.ActionCost; return; }
+        if (brain == null) return;
+        if (Stumble(c) || RunAway(c)) return;
         if (!brain.Hostile || !TryTrack(c, brain))
         {
             Idle(c, brain);
@@ -38,9 +39,13 @@ public sealed partial class GameState
             return;
         }
         // 隔著地圖邊緣相鄰也打得到；射箭只在同一區
-        if (dist == 1 && c.Zone!.Z == Zone.Z) { Attack(c, Player); actCost = ActionManager.ActionCost; return; }
+        if (dist == 1 && c.Zone!.Z == Zone.Z) 
+        {
+            if (TryStrike(c)) Attack(c, Player);
+            return;
+        }
         if (c.Zone != Zone) { StepAcrossZones(c); return; }
-        if (TryEnemyShot(c)) { actCost = ActionManager.ActionCost; return; }
+        if (TryEnemyShot(c)) return;
         StepTowardPlayer(c);
     }
 
@@ -126,7 +131,8 @@ public sealed partial class GameState
             if (rng.Next(100) >= percent) continue;
             if (!CanSwap(other)) continue;
             if (!Zone.CanEnter(c, other.X, other.Y, other) || !Zone.CanEnter(other, c.X, c.Y, c)) return false;
-            if (!TryLeave(c)) { actCost = ActionManager.ActionCost; return true; }
+            if (!TryLeave(c)) return true;
+            actCost = MoveCostOf(c);
             var (ox, oy) = (c.X, c.Y);
             Zone.Remove(c);
             Zone.Remove(other);

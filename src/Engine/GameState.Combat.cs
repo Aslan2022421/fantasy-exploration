@@ -8,7 +8,9 @@ public sealed partial class GameState
 
     private void Attack(GameObject attacker, GameObject target)
     {
-        Target = attacker == Player ? target : attacker;
+        // 目前的目標只看跟冒險者有關的：他打誰、誰打他
+        if (attacker == Player) Target = target;
+        else if (target == Player) Target = attacker;
         if (attacker == Player)
         {
             Alert(target);
@@ -39,24 +41,29 @@ public sealed partial class GameState
         if (weaponObject.GetPart<MeleeWeapon>() is not { } weapon) return;
         if (weaponObject.IsBroken) return;
         var who = weaponObject == attacker ? attacker.Name : $"{attacker.Name}用{hand}{weaponObject.Name}";
+        // 生物打別的東西（混亂），冒險者看得到才寫
+        void Tell(string line)
+        {
+            if (attacker == Player || target == Player || (target.Zone == Zone && Visible[target.X, target.Y])) Log.Add(line);
+        }
         var hit = MeleeCombat.Resolve(attacker, target, weapon, rng);
         // 跨區攻擊（C23）的目標在隔壁區，座標跟本區的格子對不上，不畫命中圖示
         if (target.Zone == Zone) Marks.Add(HitMark.FromMelee(target.X, target.Y, hit));
         if (!hit.Hit)
         {
-            Log.Add($"{who}沒{weapon.Verb}中{target.Name}。[命中率 {hit.HitPercent}%]");
+            Tell($"{who}沒{weapon.Verb}中{target.Name}。[命中率 {hit.HitPercent}%]");
             return;
         }
-        if (hit.Blocked > 0) Log.Add($"{target.Name}用盾擋了一下，護甲值 +{hit.Blocked}。");
+        if (hit.Blocked > 0) Tell($"{target.Name}用盾擋了一下，護甲值 +{hit.Blocked}。");
         var check = $"[命中率 {hit.HitPercent}%，穿透率 {hit.PenetrationPercent}%]";
         var blow = $"{who}{weapon.Verb}中{target.Name}{(hit.Critical ? "要害" : "")}";
         if (hit.Penetrations == 0)
         {
-            Log.Add($"{blow}，沒有穿透護甲。{check}");
+            Tell($"{blow}，沒有穿透護甲。{check}");
             return;
         }
         Damage.Deal(target, hit.Damage, attacker, null, weaponObject,
-            dealt => Log.Add($"{blow}，穿透 {hit.Penetrations} 次，造成 {dealt} 點傷害。{check}"));
+            dealt => Tell($"{blow}，穿透 {hit.Penetrations} 次，造成 {dealt} 點傷害。{check}"));
     }
 
     // 有東西死了（Damage.Deal 呼叫）：寫訊息；冒險者打倒的生物給經驗、算任務。打壞別人的東西會惹到主人。

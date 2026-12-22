@@ -56,6 +56,7 @@ public sealed partial class GameState
         rng = new Random(seed);
         World = new ZoneManager(seed) { Game = this };
         Actions.Rng = rng;
+        Actions.ForcedPlayerTurn = ForcedPlayerTurn;
         var (wx, wy) = World.Villages[0];
         Zone = World.GetZone(wx, wy, Zone.SurfaceZ);
         Player = GameObjectFactory.Create("Adventurer", rng);
@@ -75,6 +76,7 @@ public sealed partial class GameState
         World = world;
         World.Game = this;
         Actions.Rng = rng;
+        Actions.ForcedPlayerTurn = ForcedPlayerTurn;
         Zone = zone;
         Player = player;
         Actions.Segments = segments;
@@ -119,9 +121,7 @@ public sealed partial class GameState
                 if (!BlockedByEnclosure() && !TooHeavyToMove()) Bump(target, tx, ty);
                 return;
             }
-            Attack(Player, target);
-            straightSteps = 0;
-            Spend(ActionManager.ActionCost);
+            PlayerAttack(target);
             return;
         }
         if (BlockedByEnclosure() || TooHeavyToMove()) return;
@@ -184,9 +184,7 @@ public sealed partial class GameState
         {
             if (target.GetPart<Brain>() is { Hostile: true })
             {
-                Attack(Player, target);
-                straightSteps = 0;
-                Spend(ActionManager.ActionCost);
+                PlayerAttack(target);
                 return;
             }
             if (TooHeavyToMove()) return;
@@ -260,6 +258,7 @@ public sealed partial class GameState
         var visitedBefore = next.Seen.Cast<bool>().Any(seen => seen);
         var discovered = IsNewVillage(next);
         next.Add(Player, x, y);
+        LeftZone(Player);
         Zone = next;
         Target = null;
         Log.Add(Zone.Location);
@@ -306,16 +305,24 @@ public sealed partial class GameState
     public bool UseLight { get; set; }
     public LightLevel AmbientLight { get; set; } = LightLevel.None;
 
+    // 看得到的範圍變了（失明、恢復）
+    internal void SightChanged(GameObject who)
+    {
+        if (who == Player) UpdateFov();
+    }
+
+    // 失明時跟完全沒有光一樣：只看得到自己那一格，身邊摸得到的 3 格照樣記成看過
     private void UpdateFov()
     {
         Visible = Fov.Compute(Zone, Player.X, Player.Y, UseLight ? 80 : Zone.SightRadius);
+        var blind = Player.HasEffect<BlindEffect>();
         var light = UseLight && !Zone.IsWorldMap ? Lighting.Compute(Zone, Player, AmbientLight) : null;
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)
             {
                 if (!Visible[x, y]) continue;
                 int dx = x - Player.X, dy = y - Player.Y;
-                var lit = light == null || light[x, y] > LightLevel.None;
+                var lit = !blind && (light == null || light[x, y] > LightLevel.None);
                 if (lit || dx * dx + dy * dy <= Lighting.FeelRadius * Lighting.FeelRadius) Seen[x, y] = true;
                 Visible[x, y] = lit || (dx, dy) == (0, 0);
             }

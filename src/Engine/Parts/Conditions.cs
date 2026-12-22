@@ -87,7 +87,7 @@ public sealed class ExhaustedEffect : Effect, IHandle<TurnStartingEvent>
 public sealed class DazedEffect : Effect
 {
     public override string Name => "暈眩";
-    public override string Details => "敏捷 −4、智力 −4、移動速度 −10。再暈眩一次會昏迷。";
+    public override string Details => "敏捷 -4、智力 -4、移動速度 -10。再暈眩一次會昏迷。";
     public override string StartText => "暈眩了！";
     public override string EndText => "不再暈眩了。";
     public override EffectKind Kind => EffectKind.Mental | EffectKind.Negative | EffectKind.Removable;
@@ -111,12 +111,12 @@ public sealed class DazedEffect : Effect
 
 // 倒地（Prone）：掛上時丟掉這一次行動；不是自願的，下次輪到自己而且能動就自動站起，用掉那一次行動。
 // 自願躺下的走動時才站起，多花一個動作。已經倒地、有 NoProne 標籤（沒有腳、扎根）的不會倒
-public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>, IHandle<LeavingCellEvent>
+public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>
 {
     public bool Voluntary { get; set; }
 
     public override string Name => "倒地";
-    public override string Details => "敏捷 −6、閃避值 −5、移動速度 −80。站起來要花一個動作。";
+    public override string Details => "敏捷 -6、閃避值 -5、移動速度 -80。站起來要花一個動作。";
     public override string StartText => Voluntary ? "躺下了。" : "倒地了！";
     public override string EndText => "站起來了。";
     public override EffectKind Kind => Voluntary ? EffectKind.Movement : EffectKind.Movement | EffectKind.Negative | EffectKind.Removable;
@@ -141,10 +141,13 @@ public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>, IHandle
         return false;
     }
 
-    public bool HandleEvent(LeavingCellEvent e)
+    // 躺著要走開：先站起來，多花一個動作（GameState.TryLeave 確定走得開之後才呼叫）
+    internal void StandUpToWalk()
     {
         Parent.GetStat(Stats.Energy)!.BaseValue -= ActionManager.ActionCost;
         Parent.RemoveEffect(this);
-        return true;
     }
+
+    // 站起來了，壓著他的東西也跟著鬆開（Qud 的 Immobilized.LinkedToProne）
+    public override void OnRemove() => Parent.RemoveEffects(e => e is ImmobilizedEffect { LinkedToProne: true });
 }

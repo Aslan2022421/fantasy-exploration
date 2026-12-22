@@ -21,6 +21,9 @@ public sealed class ActionManager
     // 輪到冒險者時有沒有因為不能行動而跳過；自動動作拿來決定要不要停，看之前自己先清掉
     public bool PlayerSkipped { get; set; }
 
+    // 輪到冒險者、也能行動，但由不得他（恐懼逃跑）：做完那一步並回傳花多少能量；0 是由玩家決定
+    public Func<int>? ForcedPlayerTurn { get; set; }
+
     public static int MoveCost(int moveSpeed) => ActionCost * 100 / Math.Max(1, moveSpeed);
 
     // 跑到冒險者的能量滿 1000 為止；途中輪到的生物由 act 決定動作，回傳花了多少能量
@@ -35,10 +38,12 @@ public sealed class ActionManager
         {
             if (playerEnergy.Value >= ActionCost)
             {
-                if (BeginAction(player)) return;
-                // 昏迷、睡著之類：跳過這次，時間繼續往前
+                var able = BeginAction(player);
+                var forced = able && !player.IsDead ? ForcedPlayerTurn?.Invoke() ?? 0 : 0;
+                if (able && forced == 0) return;
+                // 昏迷、睡著、被迫逃跑之類：跳過這次，時間繼續往前
                 PlayerSkipped = true;
-                playerEnergy.BaseValue -= Vary(ActionCost);
+                playerEnergy.BaseValue -= Vary(able ? forced : ActionCost);
                 continue;
             }
             Segments++;

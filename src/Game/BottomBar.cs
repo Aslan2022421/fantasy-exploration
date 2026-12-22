@@ -32,8 +32,9 @@ internal sealed class BottomBar : Console
         x = third + 2 + UiText.Print(this, third + 2, 0, "目標：", Palette.Of(DfColor.LightGray));
         if ((aimed ?? game.Target) is { } t)
         {
+            // 失明時不知道牠現在怎麼樣，只寫名字
             var (cur, max) = Cp437.Hp(t);
-            UiText.Print(this, x, 0, $"{t.Name}（生命 {cur}/{max}）", Palette.Of(DfColor.LightRed), third - 8);
+            UiText.Print(this, x, 0, game.Player.HasEffect<BlindEffect>() ? t.Name : $"{t.Name}（生命 {cur}/{max}）", Palette.Of(DfColor.LightRed), third - 8);
         }
         else UiText.Print(this, x, 0, "[無]", Palette.Of(DfColor.DarkGray));
         UiText.VLine(this, third * 2, 0, Sep);

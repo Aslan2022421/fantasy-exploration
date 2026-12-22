@@ -26,7 +26,10 @@ public sealed partial class GameObject
 
     // 壞掉時名字後面加「（壞了）」（D7-3）
     public bool IsBroken => HasEffect<BrokenEffect>();
-    public string BaseName => (GetPart<Render>()?.DisplayName ?? Blueprint) + (IsBroken ? "（壞了）" : "");
+    public string BaseName => (GetPart<Render>()?.DisplayName ?? Blueprint) + (IsBroken ? "（壞了）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
+
+    // 這件護甲現在的護甲值：破甲扣掉幾點，最少 0
+    public int WornArmorValue => GetPart<Armor>() is { } a ? a.AV - (GetEffect<ShatteredArmorEffect>()?.Amount ?? 0) : 0;
 
     // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）；容器後面寫裡面的液體，一疊後面寫「x 數量」
     public string Name => BaseName

@@ -7,11 +7,11 @@ public class ConditionTests
 {
     public ConditionTests() => TestData.Load();
 
-    // 清成空地，冒險者站在 (40, 12)，時間不浮動
+    // 整區只留冒險者（連地面都拿掉，跑很多回合才快），站在 (40, 12)，時間不浮動
     internal static GameState Field(int seed = 5)
     {
         var g = new GameState(seed);
-        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>())).ToList())
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player).ToList())
             g.Zone.Remove(o);
         g.Zone.TryMove(g.Player, 40, 12);
         g.Actions.VaryEnergy = false;

@@ -50,6 +50,9 @@ public abstract class Effect : Part
     // 走不開（人還能動）：跟牠換位置、扶不扶得起來都看這個；想走的時候能不能掙脫寫在 LeavingCellEvent
     public virtual bool BlocksMoving => false;
 
+    // 換了一區就解除（卡住的東西留在原地）
+    public virtual bool EndsOnZoneChange => false;
+
     // 閃避值當 0
     public virtual bool ZeroesDodge => false;
 

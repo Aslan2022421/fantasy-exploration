@@ -3,12 +3,12 @@ namespace FantasyExploration.Engine;
 // 跟人與物互動、自動走路
 public sealed partial class GameState
 {
-    // 身邊（含腳下）空白鍵能用的東西；能不能用由各零件的動作決定（ObjectAction.Use）
+    // 身邊（含腳下）空白鍵能用的東西；能不能用由各零件的動作決定（ObjectAction.Use）；看不到的生物不列
     public List<GameObject> UsableNearby =>
         (from dy in Enumerable.Range(-1, 3)
             from dx in Enumerable.Range(-1, 3)
             from o in Zone.ObjectsAt(Player.X + dx, Player.Y + dy)
-            where o != Player && !o.IsDead && UseOf(o) is { } a && InReach(o, a)
+            where o != Player && !o.IsDead && (!o.IsCreature || Visible[o.X, o.Y]) && UseOf(o) is { } a && InReach(o, a)
             select o).ToList();
 
     public static bool CanTalk(GameObject o) => o.HasPart<Talker>() && o.GetPart<Brain>()?.Hostile != true && !o.IsDead;
@@ -107,10 +107,7 @@ public sealed partial class GameState
             Log.Add("那裡沒有可以攻擊的對象。");
             return;
         }
-        Provoke(target);
-        Attack(Player, target);
-        straightSteps = 0;
-        Spend(ActionManager.ActionCost);
+        PlayerAttack(target);
     }
 
     // 強制攻擊指定那一格（S12，Ctrl＋\ 選格、Ctrl＋左鍵）：旁邊直接打（不敵對、非生物也打），遠的走過去；
@@ -128,10 +125,7 @@ public sealed partial class GameState
         }
         if (Math.Max(Math.Abs(target.X - Player.X), Math.Abs(target.Y - Player.Y)) <= 1)
         {
-            Provoke(target);
-            Attack(Player, target);
-            straightSteps = 0;
-            Spend(ActionManager.ActionCost);
+            PlayerAttack(target);
             return;
         }
         StartWalkTo(target.X, target.Y, foe: target);
@@ -158,20 +152,14 @@ public sealed partial class GameState
             Log.Add("那裡沒有可以攻擊的對象。");
             return;
         }
-        Provoke(target);
-        Attack(Player, target);
-        straightSteps = 0;
-        Spend(ActionManager.ActionCost);
+        PlayerAttack(target);
     }
 
     // 攻擊旁邊指定的東西：生物，或有生命值的物體（樹、門、箱子、地上的物品），照 Qud 的 Physics「Attack」動作
     public void AttackObject(GameObject target)
     {
         if (PlayerDead || target == Player || !Beside(target) || target.IsDead || target.GetStat(Stats.Hitpoints) == null) return;
-        Provoke(target);
-        Attack(Player, target);
-        straightSteps = 0;
-        Spend(ActionManager.ActionCost);
+        PlayerAttack(target);
     }
 
     // 鎖定目標；null 是取消。有生命值的都能鎖定，自己不行（照 Qud 的 CanBeTargetedByPlayer）。不花時間

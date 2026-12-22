@@ -118,12 +118,12 @@ public sealed class Zone
     public bool BlocksSight(int x, int y) =>
         !Inside(x, y) || cells[x, y].Any(o => o.GetPart<Render>()?.Occluding == true);
 
-    // 這格最上層的外觀（畫面只畫這一個）
-    public Render? TopRender(int x, int y)
+    // 這格最上層的外觀（畫面只畫這一個）；below 是只看比這個低的圖層
+    public Render? TopRender(int x, int y, int below = int.MaxValue)
     {
         Render? best = null;
         foreach (var o in ObjectsAt(x, y))
-            if (o.GetPart<Render>() is { } r && (best == null || r.RenderLayer >= best.RenderLayer)) best = r;
+            if (o.GetPart<Render>() is { } r && r.RenderLayer < below && (best == null || r.RenderLayer >= best.RenderLayer)) best = r;
         return best;
     }
 }

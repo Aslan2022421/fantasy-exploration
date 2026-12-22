@@ -64,7 +64,7 @@ public class SicknessTests
         dry.Tags["Bloodless"] = "";
         Assert.False(dry.ApplyEffect(new BleedingEffect()));
         Assert.False(g.Bag.Objects[0].ApplyEffect(new BleedingEffect()));
-        Assert.False(g.Zone.ObjectsAt(0, 0)[0].ApplyEffect(new PoisonedEffect { Duration = 5 }));
+        Assert.False(ConditionTests.Put(g, "Club", 1, 0).ApplyEffect(new PoisonedEffect { Duration = 5 }));
     }
 
     [Fact]

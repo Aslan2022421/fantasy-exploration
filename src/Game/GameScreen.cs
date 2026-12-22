@@ -531,6 +531,7 @@ internal sealed class GameScreen : ScreenObject
         else if (k.IsKeyPressed(Keys.Enter) && shift) { edgePending = true; DrawBottom(); }
         else if (alt && NumPadKeys.Pressed(k, Keys.NumPad5)) { game.StartWalkCenter(); Redraw(); }
         else if (alt && Direction(k) is { } e) { StopAuto(); game.StartWalkEdge(e.dx, e.dy); Redraw(); }
+        else if (NumPadKeys.Pressed(k, Keys.NumPad0)) { StopAuto(); game.StartExplore(); Redraw(); }
         else if (Direction(k) is { } d)
         {
             game.PlayerStep(d.dx, d.dy);

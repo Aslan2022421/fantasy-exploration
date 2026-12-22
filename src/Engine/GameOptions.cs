@@ -9,4 +9,10 @@ public sealed class GameOptions
 
     // IgnoreBeyondDistance：距離超過這個格數的敵人不會讓自動動作停下；休息時一律不停用這項
     public int? IgnoreBeyondDistance { get; set; }
+
+    // 自動探索每秒最多走幾格；0 表示不限（預設 20）
+    public int AutoexploreRatePerSecond { get; set; } = 20;
+
+    // 會自動撿的分類（物品的 Category 標籤）：預設只有任務物品，其他都要用動作選單逐種打開
+    public HashSet<string> AutoPickCategories { get; } = new() { "任務物品" };
 }

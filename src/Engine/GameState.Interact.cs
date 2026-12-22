@@ -40,8 +40,12 @@ public sealed partial class GameState
         CheckQuestItems();
     }
 
-    // 打開容器看裡面：別人的會惹到主人（畫面先問過）
-    public void OpenedContainer(GameObject container) => Trespass(container);
+    // 打開容器看裡面：別人的會惹到主人（畫面先問過）；開過的記下來，自動探索不會再開一次
+    public void OpenedContainer(GameObject container)
+    {
+        container.Tags["Opened"] = "1";
+        Trespass(container);
+    }
 
     // 一疊可以只放幾個
     public void PutInto(GameObject container, GameObject item, int count = int.MaxValue)

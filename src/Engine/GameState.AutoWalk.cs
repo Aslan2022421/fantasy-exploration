@@ -90,6 +90,31 @@ public sealed partial class GameState
     // 走到這一區的中央
     public bool StartWalkCenter() => StartWalkTo(CenterX, CenterY);
 
+    private enum AutoMove { Arrived, Moved, Stuck, LeftZone }
+
+    // 往 (tx, ty) 走一步。撞到東西（照樣走不過去的格子）先記下來，馬上看下一條路；
+    // 找不到路就是 Stuck。目的地本身走不進去時，走到它旁邊算 Arrived
+    private AutoMove MoveToward(int tx, int ty)
+    {
+        for (var tries = 0; tries < 200; tries++)
+        {
+            if ((Player.X, Player.Y) == (tx, ty)) return AutoMove.Arrived;
+            if (Player.IsOverburdened) return AutoMove.Stuck;
+            var far = Math.Max(Math.Abs(tx - Player.X), Math.Abs(ty - Player.Y));
+            var step = Pathfinder.FirstStep(Zone, Player, tx, ty, walkBlocked, unseenPassable: true);
+            if (step is not { } d) return far <= 1 && !walkBlocked.Contains((tx, ty)) ? AutoMove.Arrived : AutoMove.Stuck;
+            int beforeX = Player.X, beforeY = Player.Y;
+            var beforeZone = Zone;
+            int nx = Player.X + d.dx, ny = Player.Y + d.dy;
+            PlayerStep(d.dx, d.dy);
+            if (Zone != beforeZone) return AutoMove.LeftZone;
+            if (Player.X != beforeX || Player.Y != beforeY) return AutoMove.Moved;
+            // 沒動成（撞到沒看過的東西、被擋住）：記下這一格，重找路
+            walkBlocked.Add((nx, ny));
+        }
+        return AutoMove.Stuck;
+    }
+
     // 走一格；回傳自動走路是否還在進行
     private bool WalkStep()
     {
@@ -105,40 +130,24 @@ public sealed partial class GameState
             FinishWalk();
             return false;
         }
-        if (Player.IsOverburdened)
+        switch (MoveToward(walkX, walkY))
         {
-            InterruptAuto("你帶的東西太重");
-            return false;
-        }
-        var far = Math.Max(Math.Abs(walkX - Player.X), Math.Abs(walkY - Player.Y));
-        var step = Pathfinder.FirstStep(Zone, Player, walkX, walkY, walkBlocked, unseenPassable: true);
-        if (step is not { } d)
-        {
-            // 已經走到目的地旁邊（目的地本身走不進去）就停；被擋住過的那格不能算到
-            if (far <= 1 && !walkBlocked.Contains((walkX, walkY)))
-            {
+            case AutoMove.Moved:
+                return true;
+            case AutoMove.Arrived:
+                if (walkUseTarget is { } use)
+                {
+                    // 走到能用東西的旁邊了
+                    FinishWalk();
+                    AutoUseTarget = use;
+                    return false;
+                }
                 FinishWalk();
                 return false;
-            }
-            InterruptAuto("走不到那裡");
-            return false;
+            default:
+                InterruptAuto(Player.IsOverburdened ? "你帶的東西太重" : "走不到那裡");
+                return false;
         }
-        int beforeX = Player.X, beforeY = Player.Y;
-        var beforeZone = Zone;
-        int nx = Player.X + d.dx, ny = Player.Y + d.dy;
-        PlayerStep(d.dx, d.dy);
-        if (Zone != beforeZone)
-        {
-            // 走出地圖邊緣到隔壁區：本來要走的座標在新區不成立，停在這裡
-            FinishWalk();
-            return false;
-        }
-        if (Player.X == beforeX && Player.Y == beforeY)
-        {
-            // 沒動成（撞到沒看過的東西、太重、被擋住）：記下這一格，下次重算路徑
-            walkBlocked.Add((nx, ny));
-        }
-        return true;
     }
 
     private void FinishWalk()

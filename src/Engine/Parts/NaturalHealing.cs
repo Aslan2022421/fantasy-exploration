@@ -17,6 +17,7 @@ public sealed class NaturalHealing : Part, IHandle<BeginTakeActionEvent>, IHandl
 
     public bool HandleEvent(BeginTakeActionEvent e)
     {
+        if (e.DryRun) return true;
         if (HitCounter > 0) HitCounter--;
         if (HitCounter > 0) return true;
         RegenCounter += Math.Max(0, 20 + 2 * Parent.StatMod(Stats.Toughness) + 2 * Parent.StatMod(Stats.Willpower));

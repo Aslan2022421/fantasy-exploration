@@ -49,8 +49,39 @@ public sealed class EndTurnEvent : MinEvent<EndTurnEvent>
     public override void Reset() => Rng = null!;
 }
 
-// 輪到這個生物行動之前送一次（照 Qud 的 BeginTakeActionEvent）；回傳 false 就跳過這次行動（昏迷、睡著），照樣花一個動作
-public sealed class BeginTakeActionEvent : MinEvent<BeginTakeActionEvent> { }
+// 輪到這個生物行動之前送一次（照 Qud 的 BeginTakeActionEvent）；回傳 false 就跳過這次行動（昏迷、睡著），照樣花一個動作。
+// DryRun 只是問「現在能不能行動」（例如說話前），不能改狀態（不累積回血、不重置盾）
+public sealed class BeginTakeActionEvent : MinEvent<BeginTakeActionEvent>
+{
+    public bool DryRun { get; set; }
+    public override void Reset() => DryRun = false;
+}
+
+// 說話之前送給對方與冒險者（T11）：零件或效果回傳 false 拒絕，Reason 寫一句原因；也可以呼叫 Reject
+public sealed class CanTalkEvent : MinEvent<CanTalkEvent>
+{
+    public GameObject Talker { get; set; } = null!;
+    public GameObject Speaker { get; set; } = null!;
+    // 別名：有的地方用「對方」「冒險者」稱呼
+    public GameObject Other { get => Talker; set => Talker = value; }
+    public GameObject Target { get => Talker; set => Talker = value; }
+    public GameObject Player { get => Speaker; set => Speaker = value; }
+    public GameObject Adventurer { get => Speaker; set => Speaker = value; }
+    public string Reason { get; set; } = "";
+
+    public bool Reject(string reason)
+    {
+        if (Reason.Length == 0) Reason = reason;
+        return false;
+    }
+
+    public override void Reset()
+    {
+        Talker = null!;
+        Speaker = null!;
+        Reason = "";
+    }
+}
 
 // 生命到 0、送 DeathEvent 之前先送這個（S11，照 Qud 的 BeforeDieEvent）：零件回傳 false 就不死，生命留 1
 public sealed class BeforeDieEvent : MinEvent<BeforeDieEvent>

@@ -56,6 +56,7 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
 
     public bool HandleEvent(BeginTakeActionEvent e)
     {
+        if (e.DryRun) return true;
         foreach (var o in Equipped.Values)
             if (o.GetPart<Shield>() is { } s) s.Blocked = false;
         return true;

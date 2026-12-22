@@ -270,7 +270,16 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
         })).ToList()));
     }
 
-    public void Talk(GameObject who) => Talk(who, who.GetPart<Talker>()!.NextLine());
+    public void Talk(GameObject who)
+    {
+        if (!Game.CanTalk(who, out var reason))
+        {
+            Game.Log.Add(reason);
+            host.Refresh();
+            return;
+        }
+        Talk(who, who.GetPart<Talker>()!.NextLine());
+    }
 
     private void Talk(GameObject who, string says)
     {

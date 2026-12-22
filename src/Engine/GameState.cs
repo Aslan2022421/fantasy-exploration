@@ -7,6 +7,9 @@ public sealed partial class GameState
     private readonly Random rng;
     private (int dx, int dy) lastDir;
     private int straightSteps;
+    // 撞上去（T9）：連續撞同一個東西只寫一次，做了別的事再撞才重寫；自動走路與探索不寫
+    private GameObject? lastBumped;
+    private bool hasBumped;
 
     public ZoneManager World { get; }
     public ActionManager Actions { get; } = new();
@@ -97,6 +100,7 @@ public sealed partial class GameState
     {
         if (PlayerDead) return;
         straightSteps = 0;
+        ClearBump();
         Spend(ActionManager.ActionCost);
     }
 
@@ -130,7 +134,13 @@ public sealed partial class GameState
             door.Set(true);
             Log.Add("你打開了門。");
         }
-        if (!Zone.TryMove(Player, tx, ty)) return;
+        if (!Zone.TryMove(Player, tx, ty))
+        {
+            var blocker = Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o != Player &&
+                (o.GetPart<Physics>()?.Solid == true || (o.IsCreature && !o.IsDead)));
+            BumpInto(blocker);
+            return;
+        }
         straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (dx, dy);
         if (StairsHere is { } s) Log.Add($"你經過了{s.Name}。");
@@ -209,7 +219,7 @@ public sealed partial class GameState
         {
             var blocker = next.ObjectsAt(nx, ny).FirstOrDefault(o => o != Player &&
                 (o.GetPart<Physics>()?.Solid == true || (o.IsCreature && !o.IsDead)));
-            Log.Add($"被{blocker?.Name ?? "東西"}擋住了。");
+            BumpInto(blocker);
             return;
         }
         straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
@@ -253,8 +263,25 @@ public sealed partial class GameState
     }
 
     // 冒險者花掉能量，時間往前跑到冒險者再能動
+    // 撞到走不過去的東西：寫「被{名字}擋住了。」不花時間；同一樣東西連續撞只寫一次；自動走路、探索不寫（T9）
+    private void BumpInto(GameObject? blocker)
+    {
+        if (autoKind is AutoKind.Walk or AutoKind.Explore) return;
+        if (hasBumped && ReferenceEquals(lastBumped, blocker)) return;
+        hasBumped = true;
+        lastBumped = blocker;
+        Log.Add($"被{blocker?.Name ?? "東西"}擋住了。");
+    }
+
+    private void ClearBump()
+    {
+        hasBumped = false;
+        lastBumped = null;
+    }
+
     private void Spend(int energy)
     {
+        ClearBump();
         InterruptCell = null;
         Player.GetStat(Stats.Energy)!.BaseValue -= Actions.Vary(energy);
         UpdateFov();

@@ -33,6 +33,7 @@ public sealed partial class GameState
     public void Perform(GameObject o, string command)
     {
         if (PlayerDead || ActionsFor(o).FirstOrDefault(a => a.Command == command) is not { } action || !InReach(o, action)) return;
+        ClearBump();
         if (action.TouchesOwned) Trespass(o);
         var e = PerformActionEvent.FromPool();
         e.Game = this;

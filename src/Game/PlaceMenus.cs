@@ -27,7 +27,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
     // 用那一格能用的東西（滑鼠點旁邊的格子）；那裡沒有可以用的就回傳 false
     public bool UseAt(int x, int y)
     {
-        var o = Game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Game.Player && !o.IsDead && Game.UseOf(o) != null);
+        var o = Game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Game.Player && !o.IsDead && Game.UseOf(o) is { } a && Game.InReach(o, a));
         if (o == null) return false;
         UseOne(o);
         return true;

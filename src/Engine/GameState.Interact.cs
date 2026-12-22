@@ -8,7 +8,7 @@ public sealed partial class GameState
         (from dy in Enumerable.Range(-1, 3)
             from dx in Enumerable.Range(-1, 3)
             from o in Zone.ObjectsAt(Player.X + dx, Player.Y + dy)
-            where o != Player && !o.IsDead && UseOf(o) != null
+            where o != Player && !o.IsDead && UseOf(o) is { } a && InReach(o, a)
             select o).ToList();
 
     public static bool CanTalk(GameObject o) => o.HasPart<Talker>() && o.GetPart<Brain>()?.Hostile != true && !o.IsDead;

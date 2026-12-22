@@ -68,7 +68,7 @@ public sealed class StairsDown : Part, IHandle<GetActionsEvent>, IHandle<Perform
 {
     public bool HandleEvent(GetActionsEvent e)
     {
-        e.Add(new ObjectAction("Descend", 'A', "下樓") { Reach = 0 });
+        e.Add(new ObjectAction("Descend", 'A', "下樓") { Reach = 0, Use = true });
         return true;
     }
 
@@ -83,7 +83,7 @@ public sealed class StairsUp : Part, IHandle<GetActionsEvent>, IHandle<PerformAc
 {
     public bool HandleEvent(GetActionsEvent e)
     {
-        e.Add(new ObjectAction("Ascend", 'A', "上樓") { Reach = 0 });
+        e.Add(new ObjectAction("Ascend", 'A', "上樓") { Reach = 0, Use = true });
         return true;
     }
 

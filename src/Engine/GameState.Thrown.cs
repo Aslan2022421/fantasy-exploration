@@ -26,7 +26,15 @@ public sealed partial class GameState
         }
         var target = Visible[x, y] ? Zone.CreatureAt(x, y) : null;
         var distance = Math.Max(Math.Abs(x - Player.X), Math.Abs(y - Player.Y));
-        return (line, target, ThrowCombat.AimPercent(Player, target, distance));
+        var percent = ThrowCombat.AimPercent(Player, target, distance);
+        // 掩護（S10）：路線每一格有 MissileCover 的東西沒擋到的機率也要算進去
+        if (target != null && percent > 0)
+        {
+            var survive = 1.0;
+            foreach (var c in line) survive *= MissileCombat.CoverSurvive(Zone, c.x, c.y);
+            percent = (int)Math.Round(percent * survive);
+        }
+        return (line, target, percent);
     }
 
     // 朝 (x, y) 丟出投擲武器格的東西。丟自己直接打在自己身上（畫面先問過）
@@ -72,6 +80,16 @@ public sealed partial class GameState
                 if (MissileCombat.Blocks(Zone, c.x, c.y)) break;
                 (lx, ly) = c;
                 steps++;
+                // 掩護（S10）：每進一格對那格每樣有 MissileCover 的東西擲一次，擋到就打在它身上（不管準不準）
+                if (MissileCombat.FindCoverHit(Zone, c.x, c.y, rng) is { } cover)
+                {
+                    if (cover.IsCreature) Target = cover;
+                    Provoke(cover);
+                    Alert(cover);
+                    ThrowHits(thrown, profile, tags, name, cover, -1);
+                    victim = cover;
+                    break;
+                }
                 // 沒丟準的會從所有生物身邊飛過去
                 if (accurate && Zone.CreatureAt(c.x, c.y) is { } found && found != Player)
                 {

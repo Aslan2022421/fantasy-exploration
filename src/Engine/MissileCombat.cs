@@ -1,8 +1,8 @@
 namespace FantasyExploration.Engine;
 
-// 一發的結果：Victim 是被箭碰到的生物（沒碰到是 null），Hit 是有沒有被射中（碰到但閃過是 false），End 是箭停下的格子
+// 一發的結果：Victim 是被箭碰到的東西（生物，或被掩護擋下時的那樣東西；沒碰到是 null），Hit 是有沒有被打中（碰到但閃過是 false），End 是箭停下的格子（Cover 是真的擋在掩護上）
 public readonly record struct MissileResult(
-    GameObject? Victim, (int x, int y) End, bool Hit, bool Critical, int Penetrations, int Damage, int PenetrationPercent);
+    GameObject? Victim, (int x, int y) End, bool Hit, bool Critical, int Penetrations, int Damage, int PenetrationPercent, bool Cover = false);
 
 // 遠程判定：數值與算式照 Qud 2.0.213 的 MissileWeapon.FireEvent、MissileHit、GetMissileWeaponPerformanceEvent。
 // 箭先照偏移角度飛，碰到的第一個生物再判定閃避；擋路的東西（牆、樹、關著的門）會把箭擋下
@@ -91,6 +91,24 @@ public static class MissileCombat
     public static bool Blocks(Zone zone, int x, int y) =>
         zone.ObjectsAt(x, y).Any(o => !o.IsCreature && (o.GetPart<Physics>()?.Solid == true || o.GetPart<Door>() is { Open: false }));
 
+    // 這一格擋下飛行物的機率（S10）：每個有 MissileCover 的東西各擲一次，全部沒擋到才算過去。回傳過去的機率（0～1）
+    public static double CoverSurvive(Zone zone, int x, int y)
+    {
+        var survive = 1.0;
+        foreach (var o in zone.ObjectsAt(x, y))
+            if (o.GetPart<MissileCover>() is { Percent: > 0 } cover)
+                survive *= 1 - Math.Clamp(cover.Percent, 0, 100) / 100.0;
+        return survive;
+    }
+
+    // 飛行物進到那一格：對那格每樣有 MissileCover 的東西擲一次，擋到的回傳那一樣東西（沒有就 null）
+    public static GameObject? FindCoverHit(Zone zone, int x, int y, Random rng)
+    {
+        foreach (var o in zone.ObjectsAt(x, y))
+            if (o.GetPart<MissileCover>() is { Percent: > 0 } cover && rng.Next(100) < cover.Percent) return o;
+        return null;
+    }
+
     // 射中這個目標的機率（%）：Qud 是 1d20 大於 閃避值−5，擲出 20 必中
     public static int DodgeCheckPercent(GameObject target) => MeleeCombat.HitPercent(0, target.DodgeValue - DodgePenalty);
 
@@ -103,6 +121,9 @@ public static class MissileCombat
             var carry = p;
             foreach (var (x, y) in Path(shooter.X, shooter.Y, target.X, target.Y, angle))
             {
+                // 掩護（S10）：這一格每個有 MissileCover 的東西沒擋到的機率
+                carry *= CoverSurvive(zone, x, y);
+                if (carry <= 0) break;
                 if (zone.CreatureAt(x, y) is { } c && c != shooter)
                 {
                     if (c == target) { reach += carry; break; }
@@ -121,6 +142,9 @@ public static class MissileCombat
         var end = path.Count > 0 ? path[^1] : (shooter.X, shooter.Y);
         foreach (var (x, y) in path)
         {
+            // 掩護（S10）：先看那格有沒有東西擋下，擋到就打在它身上
+            if (FindCoverHit(zone, x, y, rng) is { } cover)
+                return Strike(shooter, cover, weapon, ammo, false, (x, y), rng) with { Cover = true };
             if (zone.CreatureAt(x, y) is { } c && c != shooter)
             {
                 var roll = rng.Next(100);

@@ -142,7 +142,9 @@ public sealed partial class GameState
     private void EnemyShotHits(GameObject shooter, GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot)
     {
         var check = $"[穿透率 {shot.PenetrationPercent}%]";
-        var blow = $"{shooter.Name}用{bowObject.Name}{bow.Verb}中{victim.Name}{(shot.Critical ? "要害" : "")}";
+        var blow = shot.Cover
+            ? $"{shooter.Name}用{bowObject.Name}{bow.Verb}在擋路的{victim.Name}上"
+            : $"{shooter.Name}用{bowObject.Name}{bow.Verb}中{victim.Name}{(shot.Critical ? "要害" : "")}";
         if (shot.Penetrations == 0)
         {
             Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));
@@ -157,7 +159,9 @@ public sealed partial class GameState
     private void ShotHits(GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot, int aimPercent)
     {
         var check = aimPercent >= 0 ? $"[命中率 {aimPercent}%，穿透率 {shot.PenetrationPercent}%]" : $"[穿透率 {shot.PenetrationPercent}%]";
-        var blow = $"你用{bowObject.Name}{bow.Verb}中{victim.Name}{(shot.Critical ? "要害" : "")}";
+        var blow = shot.Cover
+            ? $"你用{bowObject.Name}{bow.Verb}在擋路的{victim.Name}上"
+            : $"你用{bowObject.Name}{bow.Verb}中{victim.Name}{(shot.Critical ? "要害" : "")}";
         if (shot.Penetrations == 0)
         {
             Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));

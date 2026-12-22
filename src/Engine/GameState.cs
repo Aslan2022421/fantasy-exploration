@@ -16,6 +16,8 @@ public sealed partial class GameState
     public List<string> Log { get; } = new();
     public Gait Gait { get; private set; } = Gait.Walk;
     public bool[,] Visible { get; private set; } = new bool[Zone.Width, Zone.Height];
+    // 遊戲選項（先只有預設值，沒有設定畫面）
+    public GameOptions Options { get; } = new();
     public bool[,] Seen => Zone.Seen;
     public bool PlayerDead => Player.IsDead;
 

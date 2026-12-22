@@ -32,6 +32,9 @@ internal sealed class GameScreen : ScreenObject
     private NumberWindow? number;
     private (int x, int y)? walkTarget;
     private TimeSpan walkClock;
+    // 自動動作（等待、休息）：每隔一段時間跑一回合，畫面跟著重畫
+    private TimeSpan autoClock;
+    private const int AutoTickMs = 20;
     private long marksUntil;
     private (int x, int y)? aim;
     private string? aimText;
@@ -92,7 +95,7 @@ internal sealed class GameScreen : ScreenObject
         if (gaitWindow.IsVisible) gaitWindow.Draw(game.Gait);
     }
 
-    private void DrawBottom() => bottom.Draw(game, aimText ?? (forcePending ? "強制攻擊：選方向　[Esc]取消" : map.HoverText(game)), aimTarget);
+    private void DrawBottom() => bottom.Draw(game, aimText ?? (forcePending ? "強制攻擊：選方向　[Esc]取消" : game.AutoRunning ? game.AutoProgress : map.HoverText(game)), aimTarget);
 
     // ---- 視窗 ----
 
@@ -401,6 +404,18 @@ internal sealed class GameScreen : ScreenObject
             map.Overlay = alt;
             map.Draw(game);
         }
+        if (game.AutoRunning)
+        {
+            autoClock += delta;
+            if (autoClock >= TimeSpan.FromMilliseconds(AutoTickMs))
+            {
+                autoClock = TimeSpan.Zero;
+                game.TickAuto();
+                AfterAction();
+            }
+            return;
+        }
+        autoClock = TimeSpan.Zero;
         if (walkTarget is not { } t || (walkClock += delta) < WalkEvery) return;
         walkClock = TimeSpan.Zero;
         int hp = Cp437.Hp(game.Player).Current;
@@ -421,7 +436,11 @@ internal sealed class GameScreen : ScreenObject
 
     public override bool ProcessKeyboard(Keyboard k)
     {
-        if (k.KeysPressed.Count > 0) walkTarget = null;
+        if (k.KeysPressed.Count > 0)
+        {
+            walkTarget = null;
+            if (game.AutoRunning) game.InterruptAuto("你按了鍵");
+        }
         if (deathOpen)
         {
             if (k.IsKeyPressed(Keys.R) || k.IsKeyPressed(Keys.Enter)) { StartNewWorld(); return true; }
@@ -466,7 +485,14 @@ internal sealed class GameScreen : ScreenObject
 
     private bool PressInGame(Keyboard k)
     {
-        if (k.IsKeyPressed(Keys.E) && (k.IsKeyDown(Keys.LeftControl) || k.IsKeyDown(Keys.RightControl))) places.ShowEffects(game.Player);
+        var ctrl = k.IsKeyDown(Keys.LeftControl) || k.IsKeyDown(Keys.RightControl);
+        var shift = k.IsKeyDown(Keys.LeftShift) || k.IsKeyDown(Keys.RightShift);
+        if (k.IsKeyPressed(Keys.E) && ctrl) places.ShowEffects(game.Player);
+        // 等待：Shift＋空白等 1；Num . 等 20；Ctrl＋Num . 等 100；` 休息到回滿；Ctrl＋` 開等待選單
+        else if (k.IsKeyPressed(Keys.Space) && shift) { game.Wait(); AfterAction(); }
+        else if (NumPadKeys.Pressed(k, Keys.Decimal)) { if (ctrl) StartWait(100); else StartWait(20); }
+        else if (k.IsKeyPressed(Keys.OemTilde) && ctrl) OpenWaitMenu();
+        else if (k.IsKeyPressed(Keys.OemTilde)) { game.StartRest(); Redraw(); }
         else if (Direction(k) is { } d)
         {
             game.PlayerStep(d.dx, d.dy);
@@ -492,6 +518,31 @@ internal sealed class GameScreen : ScreenObject
         else return false;
         return true;
     }
+
+    // 開始等幾回合，重畫（不能開始時引擎已經寫了原因）
+    private void StartWait(int turns)
+    {
+        game.StartWait(turns);
+        Redraw();
+    }
+
+    // 等待選單（Ctrl＋`）：1、20、100、N 回合、休息到回滿、休息到天亮
+    private void OpenWaitMenu() => OpenList(new WindowSpec("等待", new List<ListRow>
+    {
+        new(null, "等 1 回合", "", () => { CloseWindows(); game.Wait(); AfterAction(); }),
+        new(null, "等 20 回合", "", () => { CloseWindows(); StartWait(20); }),
+        new(null, "等 100 回合", "", () => { CloseWindows(); StartWait(100); }),
+        new(null, "等 N 回合", "", () => AskWaitN()),
+        new(null, "休息到回滿", "", () => { CloseWindows(); game.StartRest(); Redraw(); }),
+        new(null, "休息到天亮", "", () => { CloseWindows(); game.StartRestToDay(); Redraw(); }),
+    }));
+
+    // 問要等幾回合；預設上一次輸入的數字
+    private void AskWaitN() => AskNumber(new NumberSpec("要等幾回合？", 10000, game.LastWaitCount, n =>
+    {
+        CloseWindows();
+        StartWait(n);
+    }));
 
     // < 或 Num -：站在上樓梯上就上樓；地表上不在樓梯上就開世界地圖；
     // 地下不在上樓梯上就問要不要走到最近看過的上樓梯（看不到的寫不知道在哪）

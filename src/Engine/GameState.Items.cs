@@ -46,8 +46,12 @@ public sealed partial class GameState
         Equip(item, slots.FirstOrDefault(s => Body.In(s.Id) == null) ?? slots[0]);
     }
 
-    // 放進背包，一樣的併成一疊；拿到手就是自己的了
-    internal GameObject Stow(GameObject item) => Bag.Add(Disown(item));
+    // 放進背包，一樣的併成一疊；拿到手就是自己的了（自己丟下的記號也清掉）
+    internal GameObject Stow(GameObject item)
+    {
+        item.Tags.Remove("DroppedByPlayer");
+        return Bag.Add(Disown(item));
+    }
 
     private static GameObject Disown(GameObject item)
     {
@@ -104,6 +108,8 @@ public sealed partial class GameState
             item = part;
         }
         var name = item.Name;
+        // 自己丟下的東西不再自動撿
+        item.Tags["DroppedByPlayer"] = "1";
         Zone.Drop(item, Player.X, Player.Y);
         Log.Add($"你丟下了{name}。");
         CheckQuestItems();

@@ -8,7 +8,8 @@ namespace FantasyExploration.Engine;
 public static class SaveGame
 {
     // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局
-    public const int FormatVersion = 9;
+    // 第 10 版：加 AutoPickOverrides（自動撿分類的這一局開關）；第 9 版以前沒有，讀進來是空的
+    public const int FormatVersion = 10;
     public const int OldestReadable = 8;
     public const int LogKept = 200;
 
@@ -55,6 +56,8 @@ public static class SaveGame
             JsonSerializer.Serialize(w, g.Quests);
             w.WritePropertyName("KnownVillages");
             JsonSerializer.Serialize(w, g.KnownVillages);
+            w.WritePropertyName("AutoPickOverrides");
+            JsonSerializer.Serialize(w, g.AutoPickOverrides);
             w.WriteStartArray("Zones");
             foreach (var z in g.World.Zones.Values) WriteZone(w, z);
             w.WriteEndArray();
@@ -159,8 +162,10 @@ public static class SaveGame
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
         var log = root.GetProperty("Log").EnumerateArray().Select(e => e.GetString()!);
+        // 第 10 版以前沒有自動撿分類的開關
+        var autoPick = root.TryGetProperty("AutoPickOverrides", out var apo) ? apo.Deserialize<Dictionary<string, bool>>() : null;
         return new GameState(world, current, player, root.GetProperty("Segments").GetInt64(), gait, log,
-            root.GetProperty("Quests").Deserialize<List<Quest>>()!, root.GetProperty("KnownVillages").Deserialize<List<string>>()!);
+            root.GetProperty("Quests").Deserialize<List<Quest>>()!, root.GetProperty("KnownVillages").Deserialize<List<string>>()!, autoPick);
     }
 
     private static GameObject ReadObject(JsonElement oe)

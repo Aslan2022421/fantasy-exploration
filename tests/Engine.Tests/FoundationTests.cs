@@ -491,7 +491,7 @@ public class FoundationTests
             SaveGame.Save(g, path);
             // 照第 8 版的樣子改回去：沒有 Stacker、Commerce，支數在 Ammo，箭叫 StartingArrows，隨機物品用 ItemTag
             var text = File.ReadAllText(path)
-                .Replace("\"FormatVersion\":9", "\"FormatVersion\":8")
+                .Replace($"\"FormatVersion\":{SaveGame.FormatVersion}", "\"FormatVersion\":8")
                 .Replace("\"Table\":\"Loot\"", "\"ItemTag\":\"Loot\"")
                 .Replace("\"Blueprint\":\"WoodenArrow\"", "\"Blueprint\":\"StartingArrows\"")
                 .Replace("{\"Type\":\"Ammo\",", "{\"Type\":\"Ammo\",\"Count\":\"13\",\"MinCount\":\"20\",\"MaxCount\":\"20\",");

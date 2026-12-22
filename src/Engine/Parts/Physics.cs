@@ -42,6 +42,7 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     // ---- 每樣東西都有的動作。字母、預設值照 Qud 的 InventoryActions.xml ----
 
     public const string Look = "Look", ShowEffects = "ShowEffects", Target = "Target", Attack = "Attack", Take = "CommandTakeObject", Equip = "CommandAutoEquipObject";
+    public const string AutoPickOn = "AutoPickOn", AutoPickOff = "AutoPickOff";
 
     public bool HandleEvent(GetActionsEvent e)
     {
@@ -56,6 +57,11 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
         if (!Takeable) return true;
         e.Add(new ObjectAction(Take, 'G', "撿起") { Default = 30, TouchesOwned = true });
         if (Body.SlotsFor(Parent).Any()) e.Add(new ObjectAction(Equip, 'E', "裝備") { TouchesOwned = true });
+        // 這一種東西以後要不要自動撿：切換這一局的分類開關
+        if (Parent.Category.Length > 0 && e.Game != null)
+            e.Add(e.Game.AutoPickCategory(Parent.Category)
+                ? new ObjectAction(AutoPickOff, 'A', "不要自動撿這一種") { Reach = ObjectAction.Anywhere }
+                : new ObjectAction(AutoPickOn, 'A', "自動撿這一種") { Reach = ObjectAction.Anywhere });
         return true;
     }
 
@@ -67,6 +73,8 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
             case Attack: e.Game.AttackObject(Parent); break;
             case Take: e.Game.PickUp(Parent); break;
             case Equip: e.Game.EquipFromGround(Parent); break;
+            case AutoPickOn: e.Game.SetAutoPickCategory(Parent.Category, true); break;
+            case AutoPickOff: e.Game.SetAutoPickCategory(Parent.Category, false); break;
         }
         return true;
     }

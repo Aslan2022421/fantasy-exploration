@@ -162,12 +162,7 @@ public sealed partial class GameState
         if (bowObject.IsBroken) return false;
         var arrowObject = EnemyAmmo(c, bow);
         if (arrowObject?.GetPart<Ammo>() is not { } ammo) return false;
-        foreach (var (x, y) in MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, 0))
-        {
-            if ((x, y) == (Player.X, Player.Y)) break;
-            if (MissileCombat.Blocks(Zone, x, y)) return false;
-            if (Zone.CreatureAt(x, y) != null) return false;
-        }
+        if (!ClearLine(c)) return false;
         UseOne(c.GetPart<Inventory>()!, arrowObject);
         var angle = MissileCombat.RollAngle(c.StatMod(bow.AimStat), bow.WeaponAccuracy, false, rng);
         var shot = MissileCombat.Fly(Zone, c, bow, ammo, MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, angle), rng);

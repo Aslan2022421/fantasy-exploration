@@ -85,51 +85,22 @@ public sealed partial class GameState
         if ((x, y) == (Player.X, Player.Y))
         {
             Log.Add($"你把{name}丟向自己。");
-            ThrowHits(thrown, profile, tags, name, Player, -1);
+            ThrowHits(Player, thrown, profile, tags, name, Player, -1);
         }
         else
         {
-            var maxRange = ThrowCombat.Range(Player.StatMod(Stats.Strength), rng.Next(1, ThrowCombat.RangeRollMax + 1));
-            var distance = Math.Max(Math.Abs(x - Player.X), Math.Abs(y - Player.Y));
-            // 瞄準點超出射程時，落點再前後差 −1～+1 格
-            var maxSteps = Math.Max(1, maxRange + (distance > maxRange ? rng.Next(-1, 2) : 0));
-            var accurate = ThrowCombat.Accurate(rng.Next(1, Math.Max(1, Player.Stat(Stats.Agility)) + 1));
-            var raw = rng.Next(-ThrowCombat.AngleSpread, ThrowCombat.AngleSpread + 1);
-            var angle = ThrowCombat.Offset(raw, Player.StatMod(Stats.Agility));
-            GameObject? victim = null;
-            var steps = 0;
-            foreach (var c in MissileCombat.Path(Player.X, Player.Y, x, y, angle))
-            {
-                if (steps >= maxSteps) break;
-                // 撞到擋路的東西（牆、樹、關著的門）停在前一格
-                if (MissileCombat.Blocks(Zone, c.x, c.y)) break;
-                (lx, ly) = c;
-                steps++;
-                // 掩護（S10）：每進一格對那格每樣有 MissileCover 的東西擲一次，擋到就打在它身上（不管準不準）
-                if (MissileCombat.FindCoverHit(Zone, c.x, c.y, rng) is { } cover)
-                {
-                    victim = cover;
-                    break;
-                }
-                // 沒丟準的會從所有生物身邊飛過去
-                if (accurate && Zone.CreatureAt(c.x, c.y) is { } found && found != Player)
-                {
-                    victim = found;
-                    break;
-                }
-                // 沒偏到別的地方就落在瞄準的格子
-                if (c == (x, y)) break;
-            }
+            var flight = FlyThrown(Player, x, y);
+            (lx, ly) = flight.End;
             var aimNote = aimed.Target != null ? $"[命中率 {aimed.Percent}%]" : "";
-            if (victim == null)
-                Log.Add(accurate ? $"你丟出{name}，沒有丟中任何東西。{aimNote}" : $"你丟出{name}，沒有丟準。{aimNote}");
+            if (flight.Victim is not { } victim)
+                Log.Add(flight.Accurate ? $"你丟出{name}，沒有丟中任何東西。{aimNote}" : $"你丟出{name}，沒有丟準。{aimNote}");
             else
             {
                 // 打中誰誰就變目前目標（擋下來的東西不算）
                 if (victim.IsCreature) Target = victim;
                 Provoke(victim);
                 Alert(victim);
-                ThrowHits(thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1);
+                ThrowHits(Player, thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1);
             }
         }
         // 沒壞的掉在停下的那一格，可以撿回
@@ -146,10 +117,73 @@ public sealed partial class GameState
         Spend(ActionManager.ActionCost);
     }
 
-    // 投擲打中：穿透照近戰同一套（加值＝力量修正至少 1、上限＝投擲物的穿透上限），每穿一次一份傷害
-    private void ThrowHits(GameObject thrownObject, ThrowProfile profile, HashSet<string> tags, string name, GameObject victim, int aimPercent)
+    // 丟出去的東西怎麼飛（冒險者與生物共用）：停在哪一格、打到誰（沒有是 null）、丟得準不準
+    private (GameObject? Victim, (int x, int y) End, bool Accurate) FlyThrown(GameObject thrower, int x, int y)
     {
-        var bonus = Math.Max(1, Player.StatMod(Stats.Strength)) + victim.PenetrationTaken;
+        var (lx, ly) = (thrower.X, thrower.Y);
+        var maxRange = ThrowCombat.Range(thrower.StatMod(Stats.Strength), rng.Next(1, ThrowCombat.RangeRollMax + 1));
+        var distance = Math.Max(Math.Abs(x - thrower.X), Math.Abs(y - thrower.Y));
+        // 瞄準點超出射程時，落點再前後差 −1～+1 格
+        var maxSteps = Math.Max(1, maxRange + (distance > maxRange ? rng.Next(-1, 2) : 0));
+        var accurate = ThrowCombat.Accurate(rng.Next(1, Math.Max(1, thrower.Stat(Stats.Agility)) + 1));
+        var raw = rng.Next(-ThrowCombat.AngleSpread, ThrowCombat.AngleSpread + 1);
+        var angle = ThrowCombat.Offset(raw, thrower.StatMod(Stats.Agility));
+        var steps = 0;
+        foreach (var c in MissileCombat.Path(thrower.X, thrower.Y, x, y, angle))
+        {
+            // 撞到擋路的東西（牆、樹、關著的門）停在前一格
+            if (steps >= maxSteps || MissileCombat.Blocks(Zone, c.x, c.y)) break;
+            (lx, ly) = c;
+            steps++;
+            // 掩護（S10）：每進一格對那格每樣有 MissileCover 的東西擲一次，擋到就打在它身上（不管準不準）
+            if (MissileCombat.FindCoverHit(Zone, c.x, c.y, rng) is { } cover) return (cover, (lx, ly), accurate);
+            // 沒丟準的會從所有生物身邊飛過去
+            if (accurate && Zone.CreatureAt(c.x, c.y) is { } found && found != thrower) return (found, (lx, ly), accurate);
+            // 沒偏到別的地方就落在瞄準的格子
+            if (c == (x, y)) break;
+        }
+        return (null, (lx, ly), accurate);
+    }
+
+    // 生物丟背包裡的投擲武器（照 Qud 的 Kill.TryThrownWeapon）：距離估起來丟得到、路線上沒有別的生物
+    // （生物只跟冒險者打，彼此都算不敵對）也沒有擋路的東西才丟，不然回傳 false。丟法、傷害、落地跟冒險者一樣。
+    // 智力每 5 點多估一次射程（最多 5 次），取最短的，愈聰明愈不會白丟
+    private bool TryEnemyThrow(GameObject c)
+    {
+        if (c.GetPart<Inventory>() is not { } bag || bag.Objects.FirstOrDefault(o => o.HasPart<ThrownWeapon>() && !o.IsBroken) is not { } item) return false;
+        var guesses = Math.Clamp(c.Stat(Stats.Intelligence) / 5, 1, 5);
+        var roll = Enumerable.Range(0, guesses).Min(_ => rng.Next(1, ThrowCombat.RangeRollMax + 1));
+        if (Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y)) > ThrowCombat.Range(c.StatMod(Stats.Strength), roll)) return false;
+        if (!ClearLine(c)) return false;
+
+        var name = item.GetPart<Render>()?.DisplayName ?? item.Name;
+        var profile = ThrowCombat.Profile(item);
+        var thrown = item.Split(1);
+        if (thrown == item) bag.Objects.Remove(item);
+        thrown.Holder = null;
+        var flight = FlyThrown(c, Player.X, Player.Y);
+        if (flight.Victim is not { } victim)
+            Log.Add($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。");
+        else ThrowHits(c, thrown, profile, new HashSet<string> { DamageTags.Thrown }, name, victim, -1);
+        Zone.Drop(thrown, flight.End.x, flight.End.y);
+        return true;
+    }
+
+    // 牠到冒險者的直線上沒有別的生物、也沒有牆、樹、關著的門（射箭與投擲共用）
+    private bool ClearLine(GameObject c)
+    {
+        foreach (var (x, y) in MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, 0))
+        {
+            if ((x, y) == (Player.X, Player.Y)) break;
+            if (MissileCombat.Blocks(Zone, x, y) || Zone.CreatureAt(x, y) != null) return false;
+        }
+        return true;
+    }
+
+    // 投擲打中：穿透照近戰同一套（加值＝力量修正至少 1、上限＝投擲物的穿透上限），每穿一次一份傷害
+    private void ThrowHits(GameObject thrower, GameObject thrownObject, ThrowProfile profile, HashSet<string> tags, string name, GameObject victim, int aimPercent)
+    {
+        var bonus = Math.Max(1, thrower.StatMod(Stats.Strength)) + victim.PenetrationTaken;
         var maxBonus = profile.MaxPenetration + victim.PenetrationTaken;
         var armor = victim.ArmorValue;
         var penPercent = MeleeCombat.PenetrationPercent(bonus, maxBonus, armor);
@@ -157,8 +191,9 @@ public sealed partial class GameState
         var damage = 0;
         for (var i = 0; i < penetrations; i++) damage += rng.Next(profile.MinDamage, profile.MaxDamage + 1);
         var check = aimPercent >= 0 ? $"[命中率 {aimPercent}%，穿透率 {penPercent}%]" : $"[穿透率 {penPercent}%]";
-        var blow = victim == Player ? $"你用{name}砸中自己" : $"你用{name}丟中{victim.Name}";
-        if (victim != Player)
+        var blow = victim == thrower ? $"你用{name}砸中自己" : $"{thrower.Name}用{name}丟中{victim.Name}";
+        ReachedPlayer(thrower, victim);
+        if (victim != thrower)
         {
             Marks.Add(new HitMark(victim.X, victim.Y, penetrations == 0 ? HitKind.NoPenetration : HitKind.Penetrated, penetrations));
             if (penetrations == 0)
@@ -167,7 +202,7 @@ public sealed partial class GameState
                 return;
             }
         }
-        Damage.Deal(victim, damage, Player, tags, thrownObject,
+        Damage.Deal(victim, damage, thrower, tags, thrownObject,
             dealt => Log.Add($"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}"));
     }
 }

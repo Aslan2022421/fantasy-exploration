@@ -330,6 +330,8 @@ public class MissileTests
             g.Fire(40, 12);
             if (!g.Log[^1].Contains("狼")) continue;
             Assert.True(wolf.GetPart<Brain>()!.Locked);
+            // 能量有浮動，這一回合不一定輪到牠
+            g.Wait();
             Assert.True(wolf.X < 40);
             return;
         }

@@ -43,7 +43,8 @@ public sealed partial class GameState
             if (TryStrike(c)) Attack(c, Player);
             return;
         }
-        if (c.Zone == Zone && TryEnemyShot(c)) return;
+        // 射箭、投擲的先後隨機（Qud 每次打散順序）
+        if (c.Zone == Zone && (rng.Next(2) == 0 ? TryEnemyShot(c) || TryEnemyThrow(c) : TryEnemyThrow(c) || TryEnemyShot(c))) return;
         if (c.Zone == Zone && c.GetPart<KeepDistance>() is { Healthy: true }) { FleeFrom(c, Player, rng.Next(1, 3)); return; }
         if (brain.WaitTurns > 0) { brain.WaitTurns--; return; }
         // 追了 8 次行動以上都沒打到，每次都有機率放棄（照 Qud 的 Kill.TakeMissileAction）

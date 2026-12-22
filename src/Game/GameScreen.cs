@@ -402,6 +402,18 @@ internal sealed class GameScreen : ScreenObject
 
     // ---- 瞄準與射擊：先對著目前的目標（沒有就是最近的敵人），方向鍵移動目標，F、空白鍵或 Enter 射出去 ----
 
+    // R：裝上別種箭（T3）；沒裝備遠程武器就寫一句
+    private void Reload()
+    {
+        if (game.MissileWeaponObject is not { } bow)
+        {
+            game.Log.Add("你沒有裝備遠程武器。");
+            Redraw();
+            return;
+        }
+        places.Reload(bow);
+    }
+
     private void StartAim()
     {
         aimThrow = false;
@@ -658,6 +670,7 @@ internal sealed class GameScreen : ScreenObject
         else if (k.IsKeyPressed(Keys.Escape)) OpenMenu();
         else if (k.IsKeyPressed(Keys.F)) StartAim();
         else if (k.IsKeyPressed(Keys.T)) StartThrowAim();
+        else if (k.IsKeyPressed(Keys.R)) Reload();
         else if (k.IsKeyPressed(Keys.M)) OpenGait();
         else if (k.IsKeyPressed(Keys.G)) sheet.Items.PickUp();
         else if (k.IsKeyPressed(Keys.Space)) places.Use();

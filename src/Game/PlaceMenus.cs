@@ -115,10 +115,31 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             case Container.OpenIt: Game.OpenedContainer(o); host.Refresh(); OpenContainer(o); return;
             case LiquidVolume.Pour: PourTo(o.GetPart<LiquidVolume>()!); return;
             case LiquidVolume.Fill: FillFrom(o.GetPart<LiquidVolume>()!); return;
+            case MissileWeapon.ReloadAmmo: host.Close(); Reload(o); return;
         }
         host.Close();
         Game.Perform(o, a.Command);
         host.Refresh();
+    }
+
+    // 裝上別種箭（T3）：列出背包裡裝得下的，選了花一個動作
+    public void Reload(GameObject bowObject)
+    {
+        if (Game.PlayerDead || bowObject.GetPart<MissileWeapon>() is not { } bow) return;
+        var choices = Game.AmmoChoices(bowObject);
+        if (choices.Count == 0)
+        {
+            Game.Log.Add("背包裡沒有可以裝的箭。");
+            host.Refresh();
+            return;
+        }
+        host.Open(new WindowSpec("裝上別種箭", choices.Select(c => new ListRow(null, c.Name,
+            $"{c.Count} 支{(bow.LoadedAmmo == c.Blueprint ? "（現在裝的）" : "")}", () =>
+            {
+                Game.LoadAmmo(bowObject, c.Blueprint);
+                host.Close();
+                host.Refresh();
+            })).ToList()));
     }
 
     // 身上的狀態效果：名字、剩幾回合、說明

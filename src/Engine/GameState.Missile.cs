@@ -17,7 +17,48 @@ public sealed partial class GameState
 
     public GameObject? MissileWeaponObject => Body.In(Body.RightMissileSlot) ?? Body.In(Body.LeftMissileSlot);
 
-    private GameObject? AmmoFor(MissileWeapon w) => Bag.Objects.FirstOrDefault(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind);
+    // 這把弓現在會射的箭（T3）：有指定就用指定那一種，沒指定或背包裡用完了就用背包裡第一種
+    private GameObject? AmmoFor(MissileWeapon w)
+    {
+        var arrows = Bag.Objects.Where(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind).ToList();
+        return w.LoadedAmmo.Length > 0
+            ? arrows.FirstOrDefault(o => o.Blueprint == w.LoadedAmmo) ?? arrows.FirstOrDefault()
+            : arrows.FirstOrDefault();
+    }
+
+    // 背包裡能裝進這把弓的箭（一種一項）：藍圖名、顯示名稱、幾支
+    public List<(string Blueprint, string Name, int Count)> AmmoChoices(GameObject bowObject)
+    {
+        if (bowObject.GetPart<MissileWeapon>() is not { } w) return new();
+        return Bag.Objects.Where(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind)
+            .GroupBy(o => o.Blueprint)
+            .Select(g => (g.Key, GameObjectFactory.Template(g.Key)?.GetPart<Render>()?.DisplayName ?? g.Key, g.Sum(o => o.Count)))
+            .ToList();
+    }
+
+    // 指定這把弓裝上哪一種箭（T3）：要背包裡有這一種，花一個動作
+    public bool LoadAmmo(GameObject bowObject, string blueprint)
+    {
+        if (PlayerDead || bowObject.GetPart<MissileWeapon>() is not { } bow) return false;
+        var arrow = Bag.Objects.FirstOrDefault(o => o.Blueprint == blueprint && o.GetPart<Ammo>()?.Kind == bow.AmmoKind);
+        if (arrow == null)
+        {
+            Log.Add("背包裡沒有那一種箭。");
+            return false;
+        }
+        bow.LoadedAmmo = blueprint;
+        Log.Add($"你把{bowObject.BaseName}裝上{arrow.GetPart<Render>()?.DisplayName ?? blueprint}。");
+        Spend(ActionManager.ActionCost);
+        return true;
+    }
+
+    // 卸下箭就是清掉指定，不花時間（T3）
+    public void UnloadAmmo(GameObject bowObject)
+    {
+        if (bowObject.GetPart<MissileWeapon>() is not { LoadedAmmo.Length: > 0 } bow) return;
+        bow.LoadedAmmo = "";
+        Log.Add($"你卸下了{bowObject.BaseName}上的箭。");
+    }
 
     // 不能射的原因；可以射就是 null
     public string? CannotFire()

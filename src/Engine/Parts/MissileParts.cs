@@ -3,8 +3,10 @@ namespace FantasyExploration.Engine;
 // 遠程武器（照 Qud 的 MissileWeapon）：裝在右手遠程或左手遠程那一格，射出背包裡 AmmoKind 那一種彈藥。
 // UsesTwoSlots 表示佔兩格（照 Qud 弓的 UsesTwoSlots）：裝上時兩格都算有東西，卸下時兩格一起空出來。
 // WeaponAccuracy：每一發另外再偏 ±這麼多度；AimStat 的修正讓偏移變小；PenetrationStat 的修正加進穿透（複合弓用力量）
-public sealed class MissileWeapon : Part
+public sealed class MissileWeapon : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
+    public const string ReloadAmmo = "ReloadAmmo", UnloadAmmo = "UnloadAmmo";
+
     public string Verb { get; set; } = "射";
     public bool UsesTwoSlots { get; set; }
     public int WeaponAccuracy { get; set; }
@@ -12,6 +14,23 @@ public sealed class MissileWeapon : Part
     public string PenetrationStat { get; set; } = "";
     public string AmmoKind { get; set; } = "Arrow";
     public string AmmoName { get; set; } = "箭";
+
+    // 指定裝著哪一種箭（彈藥的藍圖名，T3）；空字串是沒指定，射的時候用背包裡第一種，用完也照這個
+    public string LoadedAmmo { get; set; } = "";
+
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        if (!e.Held) return true;
+        e.Add(new ObjectAction(ReloadAmmo, 'R', "裝上別種箭"));
+        if (LoadedAmmo.Length > 0) e.Add(new ObjectAction(UnloadAmmo, 'U', "卸下箭"));
+        return true;
+    }
+
+    public bool HandleEvent(PerformActionEvent e)
+    {
+        if (e.Command == UnloadAmmo) e.Game.UnloadAmmo(Parent);
+        return true;
+    }
 }
 
 // 專門的投擲物（照 Qud 的 ThrownWeapon）：傷害 Min～Max，穿透上限 Penetration。

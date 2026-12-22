@@ -1,6 +1,7 @@
 namespace FantasyExploration.Engine;
 
-// 躲進東西裡（D8-2、T8）：進去、出來各花一個動作；在裡面不能走、照 Enclosing 的加減算護甲與閃避；
+// 躲進東西裡（D8-2、T8，照 Qud 的 Enclosing、Enclosed）：進去時站到它那一格，進去、出來各花一個動作；
+// 在裡面不能走、不能上下樓，旁邊的敵人照樣打得到；照 Enclosing 的加減算護甲與閃避；
 // 東西被打壞或搬走就自動出來（不花時間）
 public sealed partial class GameState
 {
@@ -13,7 +14,12 @@ public sealed partial class GameState
     public void EnterEnclosure(GameObject enclosure)
     {
         if (PlayerDead || InsideEnclosure != null || !NearbyEnclosure(enclosure) || enclosure.GetPart<Enclosing>() is not { } enc
-            || enclosure.IsBroken) return;
+            || enclosure.IsBroken || OnWorldMap) return;
+        if ((enclosure.X, enclosure.Y) != (Player.X, Player.Y) && (TooHeavyToMove() || !Zone.TryMove(Player, enclosure.X, enclosure.Y)))
+        {
+            if (!Player.IsOverburdened) Log.Add($"{enclosure.BaseName}那裡有東西擋著，進不去。");
+            return;
+        }
         var effect = new InsideEnclosureEffect
         {
             Duration = Effect.Indefinite, EnclosingBlueprint = enclosure.Blueprint, EnclosingX = enclosure.X, EnclosingY = enclosure.Y,

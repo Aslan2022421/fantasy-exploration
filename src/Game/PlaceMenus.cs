@@ -143,7 +143,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             return;
         }
         host.Open(new WindowSpec("裝上別種箭", choices.Select(c => new ListRow(null, c.Name,
-            $"{c.Count} 支{(bow.LoadedAmmo == c.Blueprint ? "（現在裝的）" : "")}", () =>
+            $"{c.Count} 支{(Game.AmmoFor(bow)?.Blueprint == c.Blueprint ? "（現在裝的）" : "")}", () =>
             {
                 Game.LoadAmmo(bowObject, c.Blueprint);
                 host.Close();
@@ -222,7 +222,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
 
     private void PutInto(GameObject box)
     {
-        var rows = Game.Bag.Objects.Select(o => host.Row(o, () => AskPutCount(box, o))).ToList();
+        var rows = Game.Bag.Objects.Where(o => o != box).Select(o => host.Row(o, () => AskPutCount(box, o))).ToList();
         if (rows.Count == 0) rows.Add(new ListRow(null, "背包裡沒有東西", "", null, Dim: true));
         host.Open(new WindowSpec($"放進{box.Name}", rows) { Back = () => OpenContainer(box) });
     }

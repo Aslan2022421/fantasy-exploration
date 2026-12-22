@@ -52,12 +52,21 @@ public sealed partial class GameState
         {
             if (Body.Slots.FirstOrDefault(s => s.Id == slotId) is not { } slot) continue;
             if (Body.In(slot.Id) is { } worn && worn.Blueprint == blueprint && !worn.IsBroken) continue;
-            var item = Bag.Objects.FirstOrDefault(o => o.Blueprint == blueprint && !o.IsBroken && Body.EquipSlotsFor(o).Contains(slot));
+            var item = FromBag();
+            // 背包裡沒有，但裝在別的部位、而那個部位這一組要換成別的（左右手對調）：先拿下來再裝
+            if (item == null && Body.Equipped.FirstOrDefault(kv => kv.Key != slot.Id && kv.Value.Blueprint == blueprint && !kv.Value.IsBroken
+                    && loadout.Slots.TryGetValue(kv.Key, out var wanted) && wanted != blueprint) is { Key: not null } other)
+            {
+                Body.Equipped.Remove(other.Key);
+                Bag.Add(other.Value);
+                item = FromBag();
+            }
             if (item == null || !EquipFromBag(item, slot))
             {
-                var name = GameObjectFactory.Template(blueprint)?.GetPart<Render>()?.DisplayName ?? blueprint;
-                missing.Add($"{slot.Name}（{name}）");
+                missing.Add($"{slot.Name}（{GameObjectFactory.NameOf(blueprint)}）");
             }
+
+            GameObject? FromBag() => Bag.Objects.FirstOrDefault(o => o.Blueprint == blueprint && !o.IsBroken && Body.EquipSlotsFor(o).Contains(slot));
         }
         Log.Add($"你換上了「{loadout.Name}」。");
         if (missing.Count > 0) Log.Add($"背包裡沒有{string.Join("、", missing)}，那些部位維持原樣。");

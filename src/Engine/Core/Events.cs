@@ -53,20 +53,16 @@ public sealed class EndTurnEvent : MinEvent<EndTurnEvent>
 // DryRun 只是問「現在能不能行動」（例如說話前），不能改狀態（不累積回血、不重置盾）
 public sealed class BeginTakeActionEvent : MinEvent<BeginTakeActionEvent>
 {
+    // 處理這個事件而且會改狀態的零件與效果，開頭都要寫 if (e.DryRun) return ...;
     public bool DryRun { get; set; }
     public override void Reset() => DryRun = false;
 }
 
-// 說話之前送給對方與冒險者（T11）：零件或效果回傳 false 拒絕，Reason 寫一句原因；也可以呼叫 Reject
+// 說話之前送給對方（Talker）與冒險者（Speaker）：零件或效果回傳 false 拒絕，Reason 寫一句原因；也可以呼叫 Reject
 public sealed class CanTalkEvent : MinEvent<CanTalkEvent>
 {
     public GameObject Talker { get; set; } = null!;
     public GameObject Speaker { get; set; } = null!;
-    // 別名：有的地方用「對方」「冒險者」稱呼
-    public GameObject Other { get => Talker; set => Talker = value; }
-    public GameObject Target { get => Talker; set => Talker = value; }
-    public GameObject Player { get => Speaker; set => Speaker = value; }
-    public GameObject Adventurer { get => Speaker; set => Speaker = value; }
     public string Reason { get; set; } = "";
 
     public bool Reject(string reason)

@@ -8,6 +8,7 @@ public sealed partial class GameState
     public bool StartAutoAttack()
     {
         if (PlayerDead) return false;
+        if (Target is { } far && !Beside(far) && BlockedByEnclosure()) return false;
         var why = AttackBlocked(out _);
         if (why != "")
         {
@@ -56,6 +57,11 @@ public sealed partial class GameState
             // 旁邊了：打一下（PlayerStep 打敵對生物）
             PlayerStep(Math.Sign(dx), Math.Sign(dy));
             return true;
+        }
+        if (InsideEnclosure != null)
+        {
+            InterruptAuto($"你在{InsideEnclosure.BaseName}裡面");
+            return false;
         }
         var r = MoveToward(t.X, t.Y);
         if (r is AutoMove.Moved or AutoMove.Arrived) return true;

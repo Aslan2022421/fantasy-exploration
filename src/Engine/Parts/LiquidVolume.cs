@@ -109,6 +109,8 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
         {
             if (Parent.IsBroken && !Empty && Parent.GroundSpot() is { } at)
             {
+                // 在世界地圖上趕路：漏掉就沒了，不在地圖上留一灘
+                if (at.zone.IsWorldMap) { Use(1); return true; }
                 var pool = at.zone.ObjectsAt(at.x, at.y).Select(o => o.GetPart<LiquidVolume>()).FirstOrDefault(v => v is { IsPool: true });
                 if (pool == null)
                 {

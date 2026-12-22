@@ -36,7 +36,11 @@ public class ItemActionsTests
     {
         var g = Quiet(3);
         var cap = GameObjectFactory.Create("LeatherCap");
+        // 地上的東西不能標（照 Qud 只有自己身上的）
         g.Zone.Add(cap, g.Player.X, g.Player.Y);
+        Assert.DoesNotContain(g.ActionsFor(cap), a => a.Command is Physics.MarkImportant or Physics.WriteNote);
+        g.Zone.Remove(cap);
+        g.Bag.Add(cap);
         Assert.Contains(g.ActionsFor(cap), a => a.Command == Physics.MarkImportant && a.Text == "標記重要");
         g.Perform(cap, Physics.MarkImportant);
         Assert.True(cap.HasTag("Important"));
@@ -44,10 +48,12 @@ public class ItemActionsTests
         Assert.Equal(0, g.Actions.Segments);
         Assert.Contains(g.ActionsFor(cap), a => a.Command == Physics.UnmarkImportant && a.Text == "取消重要");
         // 標成重要後自動撿略過，就算這一種打開了也一樣
+        g.Bag.Objects.Remove(cap);
+        g.Zone.Add(cap, g.Player.X, g.Player.Y);
         g.SetAutoPick(cap, true);
         Assert.False(g.WouldAutoPick(cap));
         Assert.Equal(0, g.AutoPickHere());
-        g.Perform(cap, Physics.UnmarkImportant);
+        g.SetImportant(cap, false);
         Assert.False(cap.IsImportant);
         Assert.True(g.WouldAutoPick(cap));
     }

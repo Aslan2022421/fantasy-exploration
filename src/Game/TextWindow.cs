@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using FantasyExploration.Engine;
 using SadConsole;
 using SadConsole.Input;
 using SadRogue.Primitives;
@@ -45,7 +46,7 @@ internal sealed class TextWindow : Console
         this.Clear();
         UiText.Box(this, 0, 0, Cols, Rows, Palette.Of(DfColor.Yellow));
         UiText.Print(this, 2, 1, spec.Title, Color.White, Cols - 4);
-        var lines = UiText.Wrap(value + "_", Cols - 4, 3);
+        var lines = UiText.Wrap(value + "|", Cols - 4);
         for (var i = 0; i < lines.Count; i++) UiText.Print(this, 2, 3 + i, lines[i], Palette.Of(DfColor.LightGreen));
         UiText.Print(this, 2, Rows - 1, "[Enter]確定　[Esc]取消　[Ctrl+V]貼上", Palette.Of(DfColor.DarkGray));
     }

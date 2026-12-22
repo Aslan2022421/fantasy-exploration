@@ -27,7 +27,7 @@ public sealed partial class GameState
     // 從地表上到世界地圖：附近不能有敵人、不能太重、不能迷路
     public bool EnterWorldMap()
     {
-        if (PlayerDead || Zone.Z != Zone.SurfaceZ) return false;
+        if (PlayerDead || Zone.Z != Zone.SurfaceZ || BlockedByEnclosure()) return false;
         if (Lost != null) { Log.Add("你迷路了，不知道該往哪裡走！"); return false; }
         if (ThreatNear) { Log.Add("附近有敵人！"); return false; }
         if (Player.IsOverburdened) { Log.Add("你帶的東西太重，走不動！"); return false; }

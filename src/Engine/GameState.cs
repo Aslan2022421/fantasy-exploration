@@ -110,14 +110,13 @@ public sealed partial class GameState
     {
         if (PlayerDead) return;
         if (OnWorldMap) { WorldStep(dx, dy); return; }
-        if (BlockedByEnclosure()) return;
         int tx = Player.X + dx, ty = Player.Y + dy;
-        if (!Zone.Inside(tx, ty)) { CrossEdge(dx, dy, tx, ty); return; }
+        if (!Zone.Inside(tx, ty)) { if (!BlockedByEnclosure()) CrossEdge(dx, dy, tx, ty); return; }
         if (Zone.CreatureAt(tx, ty) is { } target)
         {
             if (target.GetPart<Brain>() is not { Hostile: true })
             {
-                if (!TooHeavyToMove()) Bump(target, tx, ty);
+                if (!BlockedByEnclosure() && !TooHeavyToMove()) Bump(target, tx, ty);
                 return;
             }
             Attack(Player, target);
@@ -125,7 +124,7 @@ public sealed partial class GameState
             Spend(ActionManager.ActionCost);
             return;
         }
-        if (TooHeavyToMove()) return;
+        if (BlockedByEnclosure() || TooHeavyToMove()) return;
         // 走進關著的門（照 Qud 的 Door）：打開並走進去，只花走一步的時間；鎖著的要有鑰匙才開得了（T7）
         if (Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } doorObject)
         {
@@ -235,7 +234,7 @@ public sealed partial class GameState
         if (PlayerDead || StairsHere is not { } s) return false;
         if (down ? !s.HasPart<StairsDown>() : !s.HasPart<StairsUp>()) return false;
         var z = Zone.Z + (down ? 1 : -1);
-        if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || TooHeavyToMove()) return false;
+        if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || BlockedByEnclosure() || TooHeavyToMove()) return false;
         MoveTo(World.GetZone(Zone.WX, Zone.WY, z), Player.X, Player.Y);
         straightSteps = 0;
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
@@ -262,11 +261,10 @@ public sealed partial class GameState
         TryRegainBearings(next, visitedBefore);
     }
 
-    // 冒險者花掉能量，時間往前跑到冒險者再能動
-    // 撞到走不過去的東西：寫「被{名字}擋住了。」不花時間；同一樣東西連續撞只寫一次；自動走路、探索不寫（T9）
+    // 撞到走不過去的東西：寫「被{名字}擋住了。」不花時間；同一樣東西連續撞只寫一次；自動動作撞到的不寫（T9）
     private void BumpInto(GameObject? blocker)
     {
-        if (autoKind is AutoKind.Walk or AutoKind.Explore) return;
+        if (AutoRunning) return;
         if (hasBumped && ReferenceEquals(lastBumped, blocker)) return;
         hasBumped = true;
         lastBumped = blocker;
@@ -279,6 +277,7 @@ public sealed partial class GameState
         lastBumped = null;
     }
 
+    // 冒險者花掉能量，時間往前跑到冒險者再能動
     private void Spend(int energy)
     {
         ClearBump();

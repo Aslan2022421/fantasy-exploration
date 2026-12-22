@@ -176,7 +176,7 @@ public sealed partial class GameState
         var name = item.GetPart<Render>()?.DisplayName ?? item.Blueprint;
         body.Equipped.Remove(key);
         if (holder.GetPart<Inventory>() is { } bag) bag.Add(item);
-        else item.Zone?.Drop(item, holder.X, holder.Y);
+        else holder.Zone?.Drop(item, holder.X, holder.Y);
         if (holder == Player || (holder.Zone == Zone && Visible[holder.X, holder.Y]))
             Log.Add(holder == Player ? $"{name}壞了，你把它卸下放回背包。" : $"{holder.Name}身上的{name}壞了。");
     }

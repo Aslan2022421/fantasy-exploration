@@ -50,9 +50,6 @@ public sealed class InsideEnclosureEffect : Effect, IHandle<GetActionsEvent>, IH
         Shift(Stats.DV, DV);
     }
 
-    // 出來時把加減退回（讀檔放回來的不會呼叫 OnApply，但 Shifts 有存，Unshift 照樣退得掉）
-    public override void OnRemove() => Shift(Stats.AV, 0);
-
     public GameObject? Find(GameState game) => game.Zone.ObjectsAt(EnclosingX, EnclosingY)
         .FirstOrDefault(o => o.Blueprint == EnclosingBlueprint && o.GetPart<Enclosing>() != null && !o.IsBroken);
 

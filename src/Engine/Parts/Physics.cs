@@ -33,7 +33,6 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
             took.Return();
             return true;
         }
-        // 生命到 0：壞掉過的也一起消失（照舊）
         // 生命到 0：先問 BeforeDieEvent（S11），任何零件回傳 false 就不死，生命留 1
         var before = BeforeDieEvent.FromPool();
         before.Killer = e.Attacker;
@@ -76,15 +75,14 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     public bool HandleEvent(GetActionsEvent e)
     {
         e.Add(new ObjectAction(ShowEffects, 'W', "看狀態") { Reach = ObjectAction.Anywhere });
-        // 物品小動作（T6）：只給不是生物的東西
-        if (!Parent.IsCreature)
+        // 物品小動作（T6）：只給自己身上的東西（照 Qud）
+        if (e.Held)
         {
             e.Add(Parent.HasTag("Important")
                 ? new ObjectAction(UnmarkImportant, 'I', "取消重要")
                 : new ObjectAction(MarkImportant, 'I', "標記重要"));
-            e.Add(Parent.GetPart<Note>() is { Text.Length: > 0 }
-                ? new ObjectAction(DeleteNote, 'N', "刪除筆記")
-                : new ObjectAction(WriteNote, 'N', "寫筆記"));
+            e.Add(new ObjectAction(WriteNote, 'N', "寫筆記"));
+            if (Parent.GetPart<Note>() is { Text.Length: > 0 }) e.Add(new ObjectAction(DeleteNote, 'N', "刪除筆記"));
         }
         if (e.Held)
         {

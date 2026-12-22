@@ -83,6 +83,9 @@ public static class GameObjectFactory
 
     private static readonly ConcurrentDictionary<string, GameObject> Templates = new();
 
+    // 一種東西的顯示名稱；沒有這種藍圖就寫藍圖名
+    public static string NameOf(string blueprint) => Template(blueprint)?.GetPart<Render>()?.DisplayName ?? blueprint;
+
     // 剛照藍圖生出來、還沒隨機變化的樣子：存檔拿來比對哪些改過。只拿來看，不能改
     internal static GameObject? Template(string name) => !Has(name) ? null : Templates.GetOrAdd(name, n =>
     {

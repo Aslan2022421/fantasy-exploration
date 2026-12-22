@@ -83,6 +83,33 @@ public class EnclosureTests
     }
 
     [Fact]
+    public void 從旁邊進去會站到那一格_裡面不能上下樓與自動走_旁邊的敵人打得到()
+    {
+        var g = Quiet(6);
+        var (dx, dy) = TestData.FreeDir(g);
+        var box = GameObjectFactory.Create("THideBox");
+        g.Zone.Add(box, g.Player.X + dx, g.Player.Y + dy);
+        g.Perform(box, Enclosing.Enter);
+        Assert.Equal((box.X, box.Y), (g.Player.X, g.Player.Y));
+        Assert.Same(box, g.InsideEnclosure);
+        var segments = g.Actions.Segments;
+        foreach (var o in g.Zone.ObjectsAt(box.X, box.Y).Where(o => o.HasTag("Stairs")).ToList()) g.Zone.Remove(o);
+        g.Zone.Add(GameObjectFactory.Create("StairsDown"), box.X, box.Y);
+        Assert.False(g.Climb(down: true));
+        Assert.False(g.EnterWorldMap());
+        Assert.False(g.StartWalkTo(box.X + 5, box.Y));
+        Assert.False(g.AutoRunning);
+        Assert.Equal(segments, g.Actions.Segments);
+        // 原本站的那一格來了敵人：照樣打得到
+        var wolf = GameObjectFactory.Create("Wolf");
+        wolf.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
+        g.Zone.Add(wolf, box.X - dx, box.Y - dy);
+        g.PlayerStep(-dx, -dy);
+        Assert.True(g.Actions.Segments > segments);
+        Assert.Same(box, g.InsideEnclosure);
+    }
+
+    [Fact]
     public void 東西被搬走就自動出來()
     {
         var g = Quiet(4);

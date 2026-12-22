@@ -18,7 +18,7 @@ public sealed partial class GameState
     public GameObject? MissileWeaponObject => Body.In(Body.RightMissileSlot) ?? Body.In(Body.LeftMissileSlot);
 
     // 這把弓現在會射的箭（T3）：有指定就用指定那一種，沒指定或背包裡用完了就用背包裡第一種
-    private GameObject? AmmoFor(MissileWeapon w)
+    public GameObject? AmmoFor(MissileWeapon w)
     {
         var arrows = Bag.Objects.Where(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind).ToList();
         return w.LoadedAmmo.Length > 0
@@ -32,7 +32,7 @@ public sealed partial class GameState
         if (bowObject.GetPart<MissileWeapon>() is not { } w) return new();
         return Bag.Objects.Where(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind)
             .GroupBy(o => o.Blueprint)
-            .Select(g => (g.Key, GameObjectFactory.Template(g.Key)?.GetPart<Render>()?.DisplayName ?? g.Key, g.Sum(o => o.Count)))
+            .Select(g => (g.Key, GameObjectFactory.NameOf(g.Key), g.Sum(o => o.Count)))
             .ToList();
     }
 

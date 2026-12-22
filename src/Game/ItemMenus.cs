@@ -104,7 +104,8 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         Game.ActionsFor(o).Where(a => !a.Command.StartsWith(Physics.EquipAtPrefix))
             .Select(a => new ListRow(null, a.Text, "", () => startAction(o, a)));
 
-    private static string About(GameObject o) => $"{o.Description}\n{MenuHost.Describe(o)}".Trim();
+    private string About(GameObject o) =>
+        $"{o.Description}\n{MenuHost.Describe(o)}{(Game.NoteOf(o) is { } note ? $"\n筆記：{note}" : "")}".Trim();
 
     private string Replaces(BodySlot s) => Game.Body.In(s.Id) is { } old ? $"換下{old.Name}" : "";
 
@@ -127,7 +128,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     private string LoadoutSummary(Loadout loadout)
     {
         var worn = Body.Slots.Where(s => loadout.Slots.ContainsKey(s.Id))
-            .Select(s => $"{s.Name}：{GameObjectFactory.Template(loadout.Slots[s.Id])?.GetPart<Render>()?.DisplayName ?? loadout.Slots[s.Id]}");
+            .Select(s => $"{s.Name}：{GameObjectFactory.NameOf(loadout.Slots[s.Id])}");
         return string.Join("　", worn);
     }
 
@@ -147,7 +148,8 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
 
     private void OpenWorn(BodySlot s, GameObject o) => host.Open(new WindowSpec(Game.DisplayName(o), new List<ListRow>
     {
-        new(null, "卸下", "", () => UnequipAndChoose(s, o)),
+        new(null, "卸下", "", () => { Game.Unequip(s); Done(CharacterSheet.EquipmentPage); }),
+        new(null, "換下", "卸下後選別的裝上", () => UnequipAndChoose(s, o)),
         new(null, "丟下", "", () => DropItem(o, CharacterSheet.EquipmentPage, () => Done(CharacterSheet.EquipmentPage))),
     }.Concat(PartActions(o)).ToList()) { Text = About(o), Back = () => openSheet(CharacterSheet.EquipmentPage) });
 

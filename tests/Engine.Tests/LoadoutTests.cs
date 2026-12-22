@@ -68,6 +68,26 @@ public class LoadoutTests
     }
 
     [Fact]
+    public void 左右手對調的兩組換得過去()
+    {
+        var g = Quiet(5);
+        g.Unequip(Slot("RightHand"));
+        g.Bag.Add(GameObjectFactory.Create("BronzeDagger"));
+        void Wear(string blueprint, string slot) => Assert.True(g.Equip(g.Bag.Objects.First(o => o.Blueprint == blueprint), Slot(slot)));
+        Wear("BronzeLongSword", "RightHand");
+        Wear("BronzeDagger", "LeftHand");
+        var first = g.SaveLoadout();
+        g.Unequip(Slot("RightHand"));
+        g.Unequip(Slot("LeftHand"));
+        Wear("BronzeDagger", "RightHand");
+        Wear("BronzeLongSword", "LeftHand");
+        g.EquipLoadout(first);
+        Assert.Equal("BronzeLongSword", g.Body.In("RightHand")?.Blueprint);
+        Assert.Equal("BronzeDagger", g.Body.In("LeftHand")?.Blueprint);
+        Assert.DoesNotContain(g.Log, l => l.Contains("維持原樣"));
+    }
+
+    [Fact]
     public void 可以覆蓋與刪除_存檔跟著走()
     {
         var g = Quiet(4);

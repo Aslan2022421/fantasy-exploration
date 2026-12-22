@@ -28,6 +28,7 @@ public sealed partial class GameState
     public bool StartWalkTo(int tx, int ty, GameObject? useTarget = null, GameObject? foe = null)
     {
         if (PlayerDead || !Zone.Inside(tx, ty) || NoAutoOnWorldMap()) return false;
+        if (BlockedByEnclosure()) return false;
         walkTowardFoe = foe;
         AutoUseTarget = null;
         if (useTarget != null && Beside(useTarget))
@@ -54,7 +55,7 @@ public sealed partial class GameState
     public bool StartWalkEdge(int dx, int dy)
     {
         walkTowardFoe = null;
-        if (PlayerDead || (dx == 0 && dy == 0) || NoAutoOnWorldMap() || VisibleFoesBlock("走過去", resting: false)) return false;
+        if (PlayerDead || (dx == 0 && dy == 0) || NoAutoOnWorldMap() || BlockedByEnclosure() || VisibleFoesBlock("走過去", resting: false)) return false;
         var candidates = new List<(int x, int y)>();
         if (dx != 0 && dy != 0)
         {

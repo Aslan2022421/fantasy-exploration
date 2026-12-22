@@ -53,6 +53,9 @@ public abstract class Effect : Part
     // 閃避值當 0
     public virtual bool ZeroesDodge => false;
 
+    // 不自然回血，其他治療只有一半（中毒、生病）
+    public virtual bool StopsHealing => false;
+
     // 掛上、拿掉時寫在名字後面的一句（「狼」＋「昏迷了！」）；空的就不寫
     public virtual string StartText => "";
     public virtual string EndText => "";

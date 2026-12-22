@@ -31,6 +31,19 @@ public sealed partial class GameObject
     // 走得動：沒有不能行動、也沒有走不開（照 Qud 的 IsMobile）
     public bool IsMobile => !Effects.Any(e => e.BlocksAction || e.BlocksMoving);
 
+    // 中毒、生病時不會自然回血
+    public bool HealsNaturally => !Effects.Any(e => e.StopsHealing);
+
+    // 治療（自然回血以外的，照 Qud 的 Heal）：中毒、生病時只有一半，捨去小數。回傳實際回了幾點
+    public int Heal(int amount)
+    {
+        if (!HealsNaturally) amount /= 2;
+        if (amount <= 0 || GetStat(Stats.Hitpoints) is not { Penalty: > 0 } hp) return 0;
+        var healed = Math.Min(amount, hp.Penalty);
+        hp.Penalty -= healed;
+        return healed;
+    }
+
     // 丟掉下一次行動（照 Qud 的 ForfeitTurn）：攢好的能量歸零
     internal void ForfeitTurn()
     {

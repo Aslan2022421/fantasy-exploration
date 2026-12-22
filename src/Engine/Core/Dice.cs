@@ -21,5 +21,20 @@ public static class Dice
         return total;
     }
 
+    // 擲得出來的最小與最大
+    public static (int Min, int Max) Range(string text)
+    {
+        text = text.Trim();
+        var d = text.IndexOf('d');
+        if (d < 0)
+        {
+            var dash = text.IndexOf('-', 1);
+            return dash < 0 ? (Int(text), Int(text)) : (Int(text[..dash]), Int(text[(dash + 1)..]));
+        }
+        var sign = text.IndexOfAny(new[] { '+', '-' }, d);
+        int count = Int(text[..d]), sides = Int(sign < 0 ? text[(d + 1)..] : text[(d + 1)..sign]), more = sign < 0 ? 0 : Int(text[sign..]);
+        return (count + more, count * sides + more);
+    }
+
     private static int Int(string s) => int.Parse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
 }

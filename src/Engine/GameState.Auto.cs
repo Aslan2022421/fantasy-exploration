@@ -120,9 +120,9 @@ public sealed partial class GameState
         return true;
     }
 
-    // 生命還會自然回復（有 NaturalHealing，而且每次輪到累積的量大於 0）
+    // 生命還會自然回復（有 NaturalHealing、沒有中毒或生病，而且每次輪到累積的量大於 0）
     private bool CanHealNaturally() => Player.GetPart<NaturalHealing>() is not null
-        && 20 + 2 * Player.StatMod(Stats.Toughness) + 2 * Player.StatMod(Stats.Willpower) > 0;
+        && Player.HealsNaturally && 20 + 2 * Player.StatMod(Stats.Toughness) + 2 * Player.StatMod(Stats.Willpower) > 0;
 
     // 休息到回滿：生命滿了就停；本來就滿或不會自然回血，寫一句並不花時間
     public bool StartRest()
@@ -241,6 +241,10 @@ public sealed partial class GameState
                 return false;
             case AutoKind.Rest when Player.GetStat(Stats.Hitpoints) is { Penalty: <= 0 }:
                 FinishAuto("你結束休息。");
+                return false;
+            // 休息到一半中毒變成生病之類：再等也不會回滿
+            case AutoKind.Rest when !CanHealNaturally():
+                InterruptAuto("你不會自然回復生命");
                 return false;
             case AutoKind.RestToDay when Now.IsDay:
                 FinishAuto("你結束休息。");

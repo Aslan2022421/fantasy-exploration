@@ -54,7 +54,7 @@ public static class Damage
         target.FireEvent(e);
         e.Return();
         var game = zone?.World?.Game;
-        if (target.IsDead) game?.Died(target, attacker);
+        if (target.IsDead) game?.Died(target, attacker, zone);
         else if (game != null && target == game.Player) game.CheckLowHpWarning();
         return amount;
 

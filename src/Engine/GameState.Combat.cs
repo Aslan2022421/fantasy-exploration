@@ -62,16 +62,22 @@ public sealed partial class GameState
     // 有東西死了（Damage.Deal 呼叫）：寫訊息；冒險者打倒的生物給經驗、算任務。打壞別人的東西會惹到主人。
     // 死亡訊息可以自訂（S11、D6-7）：藍圖標籤 DeathMessage 是整句（{0} 換成名字），
     // DeathVerb 換掉「死了」那個動詞（「{Name}{DeathVerb}。」）；都沒有就照舊寫
-    internal void Died(GameObject target, GameObject? killer)
+    // 冒險者看不到、也不是他打倒的（流血、中毒死在別處），不寫訊息
+    internal void Died(GameObject target, GameObject? killer, Zone? where)
     {
         if (target == Player) return;
+        if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target);
+        if (killer != Player) return;
+        if (target.IsCreature) CountKill(target);
+        else Trespass(target);
+    }
+
+    private void SayDied(GameObject target)
+    {
         var whole = target.BlueprintTag("DeathMessage") ?? target.Tags.GetValueOrDefault("DeathMessage");
         var verb = target.BlueprintTag("DeathVerb") ?? target.Tags.GetValueOrDefault("DeathVerb");
         if (!string.IsNullOrEmpty(whole)) Log.Add(whole.Replace("{0}", target.Name));
         else if (!string.IsNullOrEmpty(verb)) Log.Add($"{target.Name}{verb}。");
         else Log.Add(target.IsCreature ? $"{target.Name}死了。" : $"{target.Name}被打壞了。");
-        if (killer != Player) return;
-        if (target.IsCreature) CountKill(target);
-        else Trespass(target);
     }
 }

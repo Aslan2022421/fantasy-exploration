@@ -54,7 +54,7 @@ public static class MeleeCombat
         var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus, target.DodgeValue);
         var roll = rng.Next(100);
         var critical = roll < CriticalPercent;
-        var extra = critical ? 1 : 0;
+        var extra = (critical ? 1 : 0) + target.PenetrationTaken;
         var bonus = attacker.StatMod(Stats.Strength) + weapon.PenBonus + extra;
         var maxBonus = weapon.MaxStrengthBonus + weapon.PenBonus + extra;
         if (roll >= hitPercent) return new MeleeResult(false, false, 0, 0, 0, hitPercent, 0);

@@ -28,6 +28,9 @@ public sealed partial class GameObject
     // 有效果讓牠不能行動
     public bool CannotAct => Effects.Any(e => e.BlocksAction);
 
+    // 打中牠的穿透多多少，近戰、弓箭、投擲都算
+    public int PenetrationTaken => Effects.Sum(e => e.PenetrationTaken);
+
     // 走得動：沒有不能行動、也沒有走不開（照 Qud 的 IsMobile）
     public bool IsMobile => !Effects.Any(e => e.BlocksAction || e.BlocksMoving);
 

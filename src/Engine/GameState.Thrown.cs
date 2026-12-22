@@ -149,10 +149,11 @@ public sealed partial class GameState
     // 投擲打中：穿透照近戰同一套（加值＝力量修正至少 1、上限＝投擲物的穿透上限），每穿一次一份傷害
     private void ThrowHits(GameObject thrownObject, ThrowProfile profile, HashSet<string> tags, string name, GameObject victim, int aimPercent)
     {
-        var bonus = Math.Max(1, Player.StatMod(Stats.Strength));
+        var bonus = Math.Max(1, Player.StatMod(Stats.Strength)) + victim.PenetrationTaken;
+        var maxBonus = profile.MaxPenetration + victim.PenetrationTaken;
         var armor = victim.ArmorValue;
-        var penPercent = MeleeCombat.PenetrationPercent(bonus, profile.MaxPenetration, armor);
-        var penetrations = MeleeCombat.RollPenetrations(bonus, profile.MaxPenetration, armor, rng);
+        var penPercent = MeleeCombat.PenetrationPercent(bonus, maxBonus, armor);
+        var penetrations = MeleeCombat.RollPenetrations(bonus, maxBonus, armor, rng);
         var damage = 0;
         for (var i = 0; i < penetrations; i++) damage += rng.Next(profile.MinDamage, profile.MaxDamage + 1);
         var check = aimPercent >= 0 ? $"[命中率 {aimPercent}%，穿透率 {penPercent}%]" : $"[穿透率 {penPercent}%]";

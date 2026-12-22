@@ -1,0 +1,75 @@
+namespace FantasyExploration.Engine;
+
+// 睡著（出處：本機 Qud 2.0.213 的 Effects.Asleep）：不能行動、不能說話，閃避值 -12，打中牠的穿透 +4。
+// 受傷就醒，暈眩 3～4 回合；旁邊的人可以叫醒牠，不暈眩。Voluntary 是自願睡的（冒險者睡床）；
+// 不是自願的醒來後 3～5 回合不會再睡著
+public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
+{
+    public const string Wake = "WakeSleeper";
+
+    public bool Voluntary { get; set; }
+
+    public override string Name => "睡著";
+    public override string Details => "不能行動，閃避值 -12，被打中時穿透 +4。受傷會醒來，還會暈眩一陣子。";
+    public override string StartText => "睡著了。";
+    public override string EndText => "醒來了。";
+    public override EffectKind Kind => Voluntary ? EffectKind.Mental : EffectKind.Mental | EffectKind.Negative | EffectKind.Removable;
+    public override EffectMark? Mark => new("z", DfColor.LightCyan);
+    public override bool BlocksAction => true;
+    public override int PenetrationTaken => 4;
+
+    protected override bool Fits(GameObject target) => !target.HasEffect<AsleepEffect>();
+
+    // 睡著就忘了原本在追誰
+    public override void OnApply()
+    {
+        Shift(Stats.DV, -12);
+        if (!Voluntary) Parent.ForfeitTurn();
+        if (Parent.GetPart<Brain>() is { } brain) brain.Locked = false;
+    }
+
+    public override void OnRemove()
+    {
+        if (!Voluntary) Parent.ApplyEffect(new WakefulEffect { Duration = Rng.Next(3, 6) });
+    }
+
+    public bool HandleEvent(TookDamageEvent e)
+    {
+        Parent.RemoveEffect(this);
+        Parent.ApplyEffect(new DazedEffect { Duration = Rng.Next(3, 5) });
+        return true;
+    }
+
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        if (Parent != e.Game.Player) e.Add(new ObjectAction(Wake, 'W', "叫醒") { Default = 100 });
+        return true;
+    }
+
+    public bool HandleEvent(PerformActionEvent e)
+    {
+        if (e.Command != Wake) return true;
+        e.Game.Log.Add($"你把{Parent.Name}搖醒。");
+        Parent.RemoveEffect(this);
+        e.Energy = ActionManager.ActionCost;
+        return true;
+    }
+
+    private Random Rng => Parent.FindGame()?.Actions.Rng ?? Random.Shared;
+}
+
+// 剛醒（Wakeful）：不會再被弄睡，自願睡的照樣可以。不顯示；又中一次時間相加
+public sealed class WakefulEffect : Effect, IHandle<CanApplyEffectEvent>
+{
+    public override string Name => "";
+    public override EffectKind Kind => EffectKind.Mental;
+
+    public override bool Merge(GameObject target)
+    {
+        if (target.GetEffect<WakefulEffect>() is not { } old) return true;
+        old.Duration += Duration;
+        return false;
+    }
+
+    public bool HandleEvent(CanApplyEffectEvent e) => e.Effect is not AsleepEffect { Voluntary: false };
+}

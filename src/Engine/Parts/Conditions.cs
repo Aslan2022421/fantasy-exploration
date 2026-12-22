@@ -111,8 +111,10 @@ public sealed class DazedEffect : Effect
 
 // 倒地（Prone）：掛上時丟掉這一次行動；不是自願的，下次輪到自己而且能動就自動站起，用掉那一次行動。
 // 自願躺下的走動時才站起，多花一個動作。已經倒地、有 NoProne 標籤（沒有腳、扎根）的不會倒
-public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>
+public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
+    public const string StandUp = "BeStoodUp";
+
     public bool Voluntary { get; set; }
 
     public override string Name => "倒地";
@@ -139,6 +141,22 @@ public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>
         if (e.DryRun || Voluntary || !Parent.IsMobile) return true;
         Parent.RemoveEffect(this);
         return false;
+    }
+
+    // 倒著又自己站不起來的，旁邊的人可以把牠扶起來（字母、預設值照 Qud 的 BeStoodUp）
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        if (Parent != e.Game.Player && Parent.HasEffect<ImmobilizedEffect>()) e.Add(new ObjectAction(StandUp, 'S', "扶起") { Default = 100 });
+        return true;
+    }
+
+    public bool HandleEvent(PerformActionEvent e)
+    {
+        if (e.Command != StandUp) return true;
+        e.Game.Log.Add($"你把{Parent.Name}扶起來。");
+        Parent.RemoveEffect(this);
+        e.Energy = ActionManager.ActionCost;
+        return true;
     }
 
     // 躺著要走開：先站起來，多花一個動作（GameState.TryLeave 確定走得開之後才呼叫）

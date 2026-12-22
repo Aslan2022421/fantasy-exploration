@@ -56,6 +56,9 @@ public abstract class Effect : Part
     // 閃避值當 0
     public virtual bool ZeroesDodge => false;
 
+    // 打中牠的穿透加值與上限多多少（睡著）
+    public virtual int PenetrationTaken => 0;
+
     // 不自然回血，其他治療只有一半（中毒、生病）
     public virtual bool StopsHealing => false;
 

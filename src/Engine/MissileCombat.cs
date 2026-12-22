@@ -159,8 +159,8 @@ public static class MissileCombat
     // 射中之後的穿透與傷害：加值＝箭的 BasePenetration（加上 PenetrationStat 的修正），最多到 BasePenetration＋StrengthPenetration
     private static MissileResult Strike(GameObject shooter, GameObject target, MissileWeapon weapon, Ammo ammo, bool critical, (int, int) at, Random rng)
     {
-        var bonus = ammo.BasePenetration + (weapon.PenetrationStat == "" ? 0 : shooter.StatMod(weapon.PenetrationStat));
-        var maxBonus = ammo.BasePenetration + ammo.StrengthPenetration;
+        var bonus = ammo.BasePenetration + target.PenetrationTaken + (weapon.PenetrationStat == "" ? 0 : shooter.StatMod(weapon.PenetrationStat));
+        var maxBonus = ammo.BasePenetration + target.PenetrationTaken + ammo.StrengthPenetration;
         var armor = target.ArmorValue;
         var penPercent = MeleeCombat.PenetrationPercent(bonus, maxBonus, armor);
         var penetrations = MeleeCombat.RollPenetrations(bonus, maxBonus, armor, rng);

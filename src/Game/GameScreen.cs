@@ -259,7 +259,15 @@ internal sealed class GameScreen : ScreenObject
     {
         new(null, "繼續", "Esc", CloseWindows),
         new(null, "存檔並離開遊戲", "", ConfirmExit),
+        new(null, "放棄這個角色", "", ConfirmAbandon),
     }));
+
+    // 放棄這個角色（照 Qud 的系統選單）：先問一次，答是就開新的世界、重新配點
+    private void ConfirmAbandon() => OpenList(new WindowSpec("放棄這個角色", new List<ListRow>
+    {
+        new(null, "是", "", () => { game.Abandon(); StartNewWorld(); }),
+        new(null, "否", "Esc", CloseWindows),
+    }) { Text = "真的要放棄這個角色嗎？這個角色不能再接著玩，會直接開始新的世界。", Back = CloseWindows });
 
     // 存檔並離開遊戲前先問一次
     private void ConfirmExit() => OpenList(new WindowSpec("離開遊戲", new List<ListRow>

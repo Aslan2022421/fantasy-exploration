@@ -205,6 +205,12 @@ public sealed partial class GameState
         if (PlayerDead) RecordDeath();
     }
 
+    // 放棄這個角色：跟死掉一樣，這一局另存到 deaths 供查閱、刪掉存檔，之後由畫面開新的一局
+    public void Abandon()
+    {
+        if (!PlayerDead) RecordDeath();
+    }
+
     private void RecordDeath()
     {
         if (SavePath is { } path) SaveGame.ArchiveDeath(this, path, DateTime.Now);

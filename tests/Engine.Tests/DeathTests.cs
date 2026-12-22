@@ -119,4 +119,20 @@ public class DeathTests
         Damage.Deal(club, 1000, g.Player);
         Assert.Contains("棍棒被打壞了。", g.Log);
     }
+
+    [Fact]
+    public void 放棄角色_存檔刪掉_另存一份供查閱()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), $"fe-abandon-{Guid.NewGuid():N}");
+        try
+        {
+            var path = Path.Combine(dir, "save.json");
+            var g = new GameState(5) { SavePath = path };
+            SaveGame.Save(g, path);
+            g.Abandon();
+            Assert.False(File.Exists(path));
+            Assert.Single(Directory.GetFiles(Path.Combine(dir, "deaths")));
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
 }

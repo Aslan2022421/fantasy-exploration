@@ -19,7 +19,7 @@ public readonly record struct EffectMark(string? Glyph, DfColor Color, bool Alwa
 
 // 狀態效果（照 Qud 的 Effect）。它也是零件：掛在物件上、聽事件、公開屬性自動存檔，跟其他零件一樣。
 // 新效果：class XxxEffect : Effect，覆寫 Name、Details、Kind；要改數值在 OnApply 裡呼叫 Shift，拿掉時會自動退回；
-// 要讓牠不能動，實作 IHandle<BeginTakeActionEvent> 並回傳 false。掛上去用 GameObject.ApplyEffect
+// 要讓牠不能動，覆寫 BlocksAction；每次輪到自己要做的事（擲抵抗、扣血）處理 TurnStartingEvent。掛上去用 GameObject.ApplyEffect
 public abstract class Effect : Part
 {
     public const int Indefinite = 9999;
@@ -41,6 +41,24 @@ public abstract class Effect : Part
 
     // 冒險者不在、那一區停住的回合，回來時要不要一次扣掉
     public virtual bool CountsWhileSuspended => false;
+
+    // ---- 掛著的時候身體怎麼樣；各處只問 GameObject 的 CannotAct、IsMobile、DodgeValue，不認個別效果 ----
+
+    // 不能行動：輪到牠就跳過（ActionManager），也不能說話
+    public virtual bool BlocksAction => false;
+
+    // 走不開（人還能動）：跟牠換位置、扶不扶得起來都看這個；想走的時候能不能掙脫寫在 LeavingCellEvent
+    public virtual bool BlocksMoving => false;
+
+    // 閃避值當 0
+    public virtual bool ZeroesDodge => false;
+
+    // 掛上、拿掉時寫在名字後面的一句（「狼」＋「昏迷了！」）；空的就不寫
+    public virtual string StartText => "";
+    public virtual string EndText => "";
+
+    // 種類以外的條件，例如沒有腳的不會倒
+    protected virtual bool Fits(GameObject target) => true;
 
     // 正要掛到 target 上。已經有同一種時怎麼疊由各效果決定：改原有的那一個並回傳 false，就不會再掛一個
     public virtual bool Merge(GameObject target) => true;
@@ -72,7 +90,9 @@ public abstract class Effect : Part
         .Select(p => p.Split(':')).ToDictionary(p => p[0], p => int.Parse(p[1]));
 
     // 這種東西會不會中（照 Qud 的 Effect.CanEffectTypeBeAppliedTo）
-    internal bool CanAffect(GameObject o) =>
+    internal bool CanAffect(GameObject o) => Fits(o) && KindFits(o);
+
+    private bool KindFits(GameObject o) =>
         (Kind & (EffectKind.Mental | EffectKind.Metabolic | EffectKind.Respiratory | EffectKind.Circulatory | EffectKind.Movement)) == 0
         || (o.IsCreature
             && !(Kind.HasFlag(EffectKind.Mental) && o.HasTag("Mindless"))

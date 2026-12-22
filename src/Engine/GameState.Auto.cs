@@ -173,6 +173,12 @@ public sealed partial class GameState
         Log.Add($"你停下{name}，因為{reason}。");
     }
 
+    // 冒險者中了負面效果：自動動作停下
+    internal void InterruptedBy(GameObject who, Effect effect)
+    {
+        if (who == Player) InterruptAuto(effect.StartText != "" ? $"你{effect.StartText.TrimEnd('！', '。')}" : $"你{effect.Name}");
+    }
+
     // 接著做上一次被打斷的自動走路、探索或休息；沒有就回傳 false
     public bool ResumePaused()
     {
@@ -218,6 +224,8 @@ public sealed partial class GameState
                 return false;
         }
         if (PlayerDead) { autoKind = AutoKind.None; return false; }
+        // 途中已經停下來了（中了負面效果、走不開）
+        if (autoKind != kind) return false;
         // 這一回合之後有輪到自己卻動不了（昏迷、睡著）：時間已經過了，停下來讓玩家知道
         if (Actions.PlayerSkipped)
         {

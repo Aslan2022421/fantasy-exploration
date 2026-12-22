@@ -130,9 +130,11 @@ public sealed partial class GameState
         {
             var door = doorObject.GetPart<Door>()!;
             if (door.Locked && !TryUnlock(Player, doorObject, door)) return;
+            if (!PlayerCanLeave()) return;
             door.Set(true);
             Log.Add("你打開了門。");
         }
+        else if (Zone.CanEnter(Player, tx, ty) && !PlayerCanLeave()) return;
         if (!Zone.TryMove(Player, tx, ty))
         {
             var blocker = Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o != Player &&
@@ -148,14 +150,15 @@ public sealed partial class GameState
     }
 
     // 撞到不敵對的生物（照 Qud 的 GameObject.Move、CanBePositionSwapped）：跟牠換位置，花一步的時間；
-    // 牠有 NoSwap 標籤或走不進冒險者原本那一格，就寫動不了、不花時間
+    // 牠換不了（CanSwap）或走不進冒險者原本那一格，就寫動不了、不花時間
     private void Bump(GameObject target, int tx, int ty)
     {
-        if (target.HasTag("NoSwap") || !Zone.CanEnter(target, Player.X, Player.Y, Player))
+        if (!CanSwap(target) || !Zone.CanEnter(target, Player.X, Player.Y, Player))
         {
             Log.Add($"{target.Name}動不了。");
             return;
         }
+        if (!PlayerCanLeave()) return;
         int ox = Player.X, oy = Player.Y;
         Zone.Remove(Player);
         Zone.Remove(target);
@@ -187,11 +190,12 @@ public sealed partial class GameState
                 return;
             }
             if (TooHeavyToMove()) return;
-            if (target.HasTag("NoSwap") || !Zone.CanEnter(target, Player.X, Player.Y, Player) || !next.CanEnter(Player, nx, ny, target))
+            if (!CanSwap(target) || !Zone.CanEnter(target, Player.X, Player.Y, Player) || !next.CanEnter(Player, nx, ny, target))
             {
                 Log.Add($"{target.Name}動不了。");
                 return;
             }
+            if (!PlayerCanLeave()) return;
             int ox = Player.X, oy = Player.Y;
             KeepRunning(Zone);
             Zone.Remove(Player);
@@ -211,9 +215,11 @@ public sealed partial class GameState
         {
             var door = doorObject.GetPart<Door>()!;
             if (door.Locked && !TryUnlock(Player, doorObject, door)) return;
+            if (!PlayerCanLeave()) return;
             door.Set(true);
             Log.Add("你打開了門。");
         }
+        else if (next.CanEnter(Player, nx, ny) && !PlayerCanLeave()) return;
         if (!next.CanEnter(Player, nx, ny))
         {
             var blocker = next.ObjectsAt(nx, ny).FirstOrDefault(o => o != Player &&
@@ -234,7 +240,7 @@ public sealed partial class GameState
         if (PlayerDead || StairsHere is not { } s) return false;
         if (down ? !s.HasPart<StairsDown>() : !s.HasPart<StairsUp>()) return false;
         var z = Zone.Z + (down ? 1 : -1);
-        if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || BlockedByEnclosure() || TooHeavyToMove()) return false;
+        if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || BlockedByEnclosure() || TooHeavyToMove() || !PlayerCanLeave()) return false;
         MoveTo(World.GetZone(Zone.WX, Zone.WY, z), Player.X, Player.Y);
         straightSteps = 0;
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));

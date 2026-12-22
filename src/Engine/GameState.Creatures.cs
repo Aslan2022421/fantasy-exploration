@@ -8,16 +8,25 @@ public sealed partial class GameState
     // 找冒險者時最遠看幾格（每次在 5～這個數之間隨機）
     private const int MaxSpotRadius = 15;
 
+    // 這次行動花多少能量；預設是走一步的，途中做了別的事再改
+    private int actCost;
+
     // 生物做一個動作，回傳花了多少能量
     private int CreatureAct(GameObject c)
     {
+        actCost = ActionManager.MoveCost(c.Stat(Stats.MoveSpeed, 100));
+        Act(c);
+        return actCost;
+    }
+
+    private void Act(GameObject c)
+    {
         var brain = c.GetPart<Brain>();
-        var moveCost = ActionManager.MoveCost(c.Stat(Stats.MoveSpeed, 100));
-        if (brain == null) return ActionManager.ActionCost;
+        if (brain == null) { actCost = ActionManager.ActionCost; return; }
         if (!brain.Hostile || !TryTrack(c, brain))
         {
             Idle(c, brain);
-            return moveCost;
+            return;
         }
         var dist = DistanceToPlayer(c);
         // 距離超過 80 累計 5 次還是繼續追，再一次就放棄，回到沒有目標的狀態（照 Qud 的 Kill.LastSeen）
@@ -26,14 +35,13 @@ public sealed partial class GameState
             brain.Locked = false;
             brain.LostCount = 0;
             Idle(c, brain);
-            return moveCost;
+            return;
         }
         // 隔著地圖邊緣相鄰也打得到；射箭只在同一區
-        if (dist == 1 && c.Zone!.Z == Zone.Z) { Attack(c, Player); return ActionManager.ActionCost; }
-        if (c.Zone != Zone) { StepAcrossZones(c); return moveCost; }
-        if (TryEnemyShot(c)) return ActionManager.ActionCost;
+        if (dist == 1 && c.Zone!.Z == Zone.Z) { Attack(c, Player); actCost = ActionManager.ActionCost; return; }
+        if (c.Zone != Zone) { StepAcrossZones(c); return; }
+        if (TryEnemyShot(c)) { actCost = ActionManager.ActionCost; return; }
         StepTowardPlayer(c);
-        return moveCost;
     }
 
     // 還沒鎖定時，每次在隨機 5～15 格的範圍內找看得到的冒險者（從牠那一格算視線），找到就鎖定。
@@ -63,7 +71,7 @@ public sealed partial class GameState
         if (brain.WanderX >= 0)
         {
             if ((c.X, c.Y) == (brain.WanderX, brain.WanderY)) { brain.WanderX = brain.WanderY = -1; return; }
-            if (Pathfinder.To(zone, c, brain.WanderX, brain.WanderY) is { } step && zone.TryMove(c, c.X + step.dx, c.Y + step.dy)) return;
+            if (Pathfinder.To(zone, c, brain.WanderX, brain.WanderY) is { } step && CreatureStep(c, zone, c.X + step.dx, c.Y + step.dy)) return;
             brain.WanderX = brain.WanderY = -1;
             return;
         }
@@ -76,13 +84,13 @@ public sealed partial class GameState
                 if (!zone.CanEnter(c, x, y) || Pathfinder.To(zone, c, x, y) is not { } first) continue;
                 brain.WanderX = x;
                 brain.WanderY = y;
-                zone.TryMove(c, c.X + first.dx, c.Y + first.dy);
+                CreatureStep(c, zone, c.X + first.dx, c.Y + first.dy);
                 return;
             }
             return;
         }
         if (brain.HomeX < 0 || (c.X, c.Y) == (brain.HomeX, brain.HomeY)) return;
-        if (Pathfinder.To(zone, c, brain.HomeX, brain.HomeY) is { } home) zone.TryMove(c, c.X + home.dx, c.Y + home.dy);
+        if (Pathfinder.To(zone, c, brain.HomeX, brain.HomeY) is { } home) CreatureStep(c, zone, c.X + home.dx, c.Y + home.dy);
     }
 
     private static bool OpensDoors(GameObject c) => c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;
@@ -97,7 +105,7 @@ public sealed partial class GameState
         {
             int tx = c.X + step.dx, ty = c.Y + step.dy;
             if (opensDoors && Pathfinder.OpenableDoorAt(Zone, tx, ty, HasKey)) OpenDoorAt(Zone, tx, ty, c);
-            if (Zone.TryMove(c, tx, ty)) return;
+            if (CreatureStep(c, Zone, tx, ty)) return;
         }
         TrySwapWithBlocker(c);
     }
@@ -116,7 +124,9 @@ public sealed partial class GameState
             if (Math.Max(Math.Abs(other.X - Player.X), Math.Abs(other.Y - Player.Y)) > Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y))) continue;
             var percent = other.GetPart<Brain>() is { Hostile: true, Locked: true } ? 2 : 5;
             if (rng.Next(100) >= percent) continue;
+            if (!CanSwap(other)) continue;
             if (!Zone.CanEnter(c, other.X, other.Y, other) || !Zone.CanEnter(other, c.X, c.Y, c)) return false;
+            if (!TryLeave(c)) { actCost = ActionManager.ActionCost; return true; }
             var (ox, oy) = (c.X, c.Y);
             Zone.Remove(c);
             Zone.Remove(other);

@@ -15,10 +15,16 @@ public sealed partial class GameState
     {
         if (PlayerDead || InsideEnclosure != null || !NearbyEnclosure(enclosure) || enclosure.GetPart<Enclosing>() is not { } enc
             || enclosure.IsBroken || OnWorldMap) return;
-        if ((enclosure.X, enclosure.Y) != (Player.X, Player.Y) && (TooHeavyToMove() || !Zone.TryMove(Player, enclosure.X, enclosure.Y)))
+        if ((enclosure.X, enclosure.Y) != (Player.X, Player.Y))
         {
-            if (!Player.IsOverburdened) Log.Add($"{enclosure.BaseName}那裡有東西擋著，進不去。");
-            return;
+            if (TooHeavyToMove()) return;
+            if (!Zone.CanEnter(Player, enclosure.X, enclosure.Y))
+            {
+                Log.Add($"{enclosure.BaseName}那裡有東西擋著，進不去。");
+                return;
+            }
+            if (!PlayerCanLeave()) return;
+            Zone.TryMove(Player, enclosure.X, enclosure.Y);
         }
         var effect = new InsideEnclosureEffect
         {

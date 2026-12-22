@@ -31,6 +31,7 @@ public sealed partial class GameState
         if (Lost != null) { Log.Add("你迷路了，不知道該往哪裡走！"); return false; }
         if (ThreatNear) { Log.Add("附近有敵人！"); return false; }
         if (Player.IsOverburdened) { Log.Add("你帶的東西太重，走不動！"); return false; }
+        if (!PlayerCanLeave()) return false;
         MapReturn = $"{Zone.Id}|{Player.X}|{Player.Y}";
         var (x, y) = (Zone.WX / ZoneManager.ZonesPerCell, Zone.WY / ZoneManager.ZonesPerCell);
         RefreshWorldMap();

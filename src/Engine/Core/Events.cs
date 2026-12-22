@@ -49,6 +49,22 @@ public sealed class EndTurnEvent : MinEvent<EndTurnEvent>
     public override void Reset() => Rng = null!;
 }
 
+// 輪到這個生物、還沒看牠能不能行動之前送一次（照 Qud 的 BeforeBeginTakeActionEvent）：不能行動的也收得到，
+// 毒發作、昏迷擲抵抗都在這裡。回傳值不影響能不能行動
+public sealed class TurnStartingEvent : MinEvent<TurnStartingEvent>
+{
+    public Random Rng { get; set; } = null!;
+    public override void Reset() => Rng = null!;
+}
+
+// 生物正要自己走開那一格（照 Qud 的 LeaveCell）：送給牠自己，回傳 false 就走不開，這次行動照樣用掉。
+// 走路、換位、跨區、上下樓、上世界地圖都會問（GameState.TryLeave）
+public sealed class LeavingCellEvent : MinEvent<LeavingCellEvent>
+{
+    public Random Rng { get; set; } = null!;
+    public override void Reset() => Rng = null!;
+}
+
 // 輪到這個生物行動之前送一次（照 Qud 的 BeginTakeActionEvent）；回傳 false 就跳過這次行動（昏迷、睡著），照樣花一個動作。
 // DryRun 只是問「現在能不能行動」（例如說話前），不能改狀態（不累積回血、不重置盾）
 public sealed class BeginTakeActionEvent : MinEvent<BeginTakeActionEvent>

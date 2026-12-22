@@ -77,11 +77,7 @@ public sealed partial class GameState
 
         var (zone, x, y) = step;
         if (opensDoors && Pathfinder.OpenableDoorAt(zone, x, y, HasKey)) OpenDoorAt(zone, x, y, c);
-        if (!zone.CanEnter(c, x, y)) return;
-        if (zone == c.Zone) { zone.TryMove(c, x, y); return; }
-        c.Zone!.Remove(c);
-        ForgetPlaces(c);
-        zone.Add(c, x, y);
+        CreatureStep(c, zone, x, y);
     }
 
     private bool Between(Zone z, Zone a) =>

@@ -91,13 +91,18 @@ public sealed class ActionManager
         }
     }
 
-    // 輪到它了：效果先倒數，再問能不能動
-    private static bool BeginAction(GameObject actor)
+    // 輪到它了：效果先倒數，再讓每次輪到自己的事發生（毒、擲抵抗），最後問能不能動
+    private bool BeginAction(GameObject actor)
     {
         actor.CountDownEffects();
+        var start = TurnStartingEvent.FromPool();
+        start.Rng = Rng ?? Random.Shared;
+        actor.FireEvent(start);
+        start.Return();
+        if (actor.IsDead) return true;
         var e = BeginTakeActionEvent.FromPool();
         var able = actor.FireEvent(e);
         e.Return();
-        return able;
+        return able && !actor.CannotAct;
     }
 }

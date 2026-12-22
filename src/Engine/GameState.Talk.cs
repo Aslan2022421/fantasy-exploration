@@ -55,6 +55,6 @@ public sealed partial class GameState
         e.DryRun = true;
         var ok = o.FireEvent(e);
         e.Return();
-        return ok;
+        return ok && !o.CannotAct;
     }
 }

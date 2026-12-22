@@ -122,6 +122,8 @@ public sealed partial class GameState
             PlayerStep(d.dx, d.dy);
             if (Zone != beforeZone) return AutoMove.LeftZone;
             if (Player.X != beforeX || Player.Y != beforeY) return AutoMove.Moved;
+            // 自己走不開（卡住、動不了）：不是那一格有東西擋
+            if (!AutoRunning) return AutoMove.Stuck;
             // 沒動成（撞到沒看過的東西、被擋住）：記下這一格，重找路；花了時間就先停在這一回合
             walkBlocked.Add((nx, ny));
             if (Actions.Segments != before) return AutoMove.Moved;

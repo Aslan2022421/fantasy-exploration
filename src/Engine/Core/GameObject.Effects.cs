@@ -20,7 +20,21 @@ public sealed partial class GameObject
         if (!effect.Merge(this)) return true;
         AddPart(effect);
         effect.OnApply();
+        if (effect.StartText != "") Say(Name + effect.StartText);
+        if (effect.Kind.HasFlag(EffectKind.Negative)) FindGame()?.InterruptedBy(this, effect);
         return true;
+    }
+
+    // 有效果讓牠不能行動
+    public bool CannotAct => Effects.Any(e => e.BlocksAction);
+
+    // 走得動：沒有不能行動、也沒有走不開（照 Qud 的 IsMobile）
+    public bool IsMobile => !Effects.Any(e => e.BlocksAction || e.BlocksMoving);
+
+    // 丟掉下一次行動（照 Qud 的 ForfeitTurn）：攢好的能量歸零
+    internal void ForfeitTurn()
+    {
+        if (GetStat(Stats.Energy) is { } energy) energy.BaseValue = Math.Min(energy.BaseValue, 0);
     }
 
     public void RemoveEffect(Effect effect)
@@ -28,6 +42,7 @@ public sealed partial class GameObject
         if (!parts.Contains(effect)) return;
         effect.Unshift();
         RemovePart(effect);
+        if (effect.EndText != "") Say(Name + effect.EndText);
         effect.OnRemove();
     }
 

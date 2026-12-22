@@ -1,11 +1,14 @@
 namespace FantasyExploration.Engine;
 
 // 實體（照 Qud 的 Physics）：擋不擋路、重量、能不能撿；受傷時扣生命，生命歸零就送 DeathEvent 並離開地圖
-public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDamageEvent>
+public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDamageEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public bool Solid { get; set; }
     public int Weight { get; set; }
     public bool Takeable { get; set; }
+
+    // 主人是哪一群（對到 Brain.Group）；動了他們的東西，看到的人會翻臉
+    public string Owner { get; set; } = "";
 
     public bool HandleEvent(EnteringCellEvent e) => !Solid;
 
@@ -13,8 +16,7 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     {
         var hp = Parent.GetStat(Stats.Hitpoints);
         if (hp == null || e.Damage <= 0) return true;
-        // 打不壞的東西（照 Qud 的 NoDamage）；看藍圖的標籤，舊存檔裡的也算
-        if (GameObjectFactory.Has(Parent.Blueprint) && GameObjectFactory.Get(Parent.Blueprint).Tags.ContainsKey("NoDamage"))
+        if (Parent.TakesNoDamage)
         {
             e.Damage = 0;
             return true;
@@ -34,6 +36,38 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
         Parent.FireEvent(death);
         death.Return();
         Parent.Zone?.Remove(Parent);
+        return true;
+    }
+
+    // ---- 每樣東西都有的動作。字母、預設值照 Qud 的 InventoryActions.xml ----
+
+    public const string Look = "Look", ShowEffects = "ShowEffects", Target = "Target", Attack = "Attack", Take = "CommandTakeObject", Equip = "CommandAutoEquipObject";
+
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        e.Add(new ObjectAction(ShowEffects, 'W', "看狀態") { Reach = ObjectAction.Anywhere });
+        if (e.Held) return true;
+        e.Add(new ObjectAction(Look, 'L', "查看") { Reach = ObjectAction.Anywhere });
+        if (Parent != e.Game.Player && Parent.GetStat(Stats.Hitpoints) != null)
+        {
+            e.Add(new ObjectAction(Target, 'T', Parent == e.Game.Target ? "取消鎖定" : "鎖定目標") { Reach = ObjectAction.Anywhere });
+            e.Add(new ObjectAction(Attack, 'K', "攻擊") { Default = -10 });
+        }
+        if (!Takeable) return true;
+        e.Add(new ObjectAction(Take, 'G', "撿起") { Default = 30, TouchesOwned = true });
+        if (Body.SlotsFor(Parent).Any()) e.Add(new ObjectAction(Equip, 'E', "裝備") { TouchesOwned = true });
+        return true;
+    }
+
+    public bool HandleEvent(PerformActionEvent e)
+    {
+        switch (e.Command)
+        {
+            case Target: e.Game.SetTarget(Parent == e.Game.Target ? null : Parent); break;
+            case Attack: e.Game.AttackObject(Parent); break;
+            case Take: e.Game.PickUp(Parent); break;
+            case Equip: e.Game.EquipFromGround(Parent); break;
+        }
         return true;
     }
 }

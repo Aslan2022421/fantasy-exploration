@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  隨機掉的東西，數字是階級。格式見 src/Engine/Populations.cs。
+  權重與數量照本機 Qud 2.0.213 的 PopulationTables.xml（Junk 1、Junk 1C、Junk 1R、Ammo 1、Melee Weapons 1C／1R、
+  Armor 1C、Missile 1、Missile 2），只留我們有的東西；C 是普通、R 是稀有。
+  自訂：皮手套、皮靴用 Qud 同一張表裡同部位那一件的權重（Boar-skin gloves 10、Leather Moccasins 20）。
+-->
+<populations>
+  <population Name="Loot 1">
+    <group Style="pickone">
+      <table Name="Loot 1C" Weight="95" />
+      <table Name="Loot 1R" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Loot 1C">
+    <group Style="pickone">
+      <table Name="Ammo 1" Weight="40" />
+      <table Name="Melee 1C" Weight="40" />
+      <table Name="Armor 1C" Weight="40" />
+      <table Name="Missile 1" Weight="20" />
+    </group>
+  </population>
+
+  <population Name="Loot 1R">
+    <group Style="pickone">
+      <table Name="Melee 1R" Weight="40" />
+      <table Name="Missile 1" Weight="20" />
+    </group>
+  </population>
+
+  <population Name="Ammo 1">
+    <group Style="pickone">
+      <object Blueprint="WoodenArrow" Weight="100" Number="3d6" />
+      <object Blueprint="IronArrow" Weight="10" Number="1d4" />
+    </group>
+  </population>
+
+  <population Name="Melee 1C">
+    <group Style="pickone">
+      <object Blueprint="Club" Weight="20" />
+      <object Blueprint="BronzeDagger" Weight="20" />
+      <object Blueprint="BronzeLongSword" Weight="20" />
+      <object Blueprint="IronLongSword" Weight="10" />
+    </group>
+  </population>
+
+  <population Name="Melee 1R">
+    <group Style="pickone">
+      <object Blueprint="IronLongSword" Weight="20" />
+    </group>
+  </population>
+
+  <population Name="Armor 1C">
+    <group Style="pickone">
+      <object Blueprint="WoodenShield" Weight="20" />
+      <object Blueprint="LeatherArmor" Weight="20" />
+      <object Blueprint="LeatherCap" Weight="20" />
+      <object Blueprint="LeatherBoots" Weight="20" />
+      <object Blueprint="LeatherGloves" Weight="10" />
+    </group>
+  </population>
+
+  <population Name="Missile 1">
+    <group Style="pickone">
+      <object Blueprint="ShortBow" Weight="15" />
+      <table Name="Missile 2" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Missile 2">
+    <group Style="pickone">
+      <object Blueprint="CompoundBow" Weight="2" />
+    </group>
+  </population>
+</populations>

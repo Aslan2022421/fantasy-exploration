@@ -50,6 +50,10 @@
     <stat Name="AV" Value="0" />
     <stat Name="DV" Value="0" />
     <stat Name="MA" Value="0" />
+    <stat Name="HeatResistance" Value="0" Min="-100" Max="100" />
+    <stat Name="ColdResistance" Value="0" Min="-100" Max="100" />
+    <stat Name="AcidResistance" Value="0" Min="-100" Max="100" />
+    <stat Name="ElectricResistance" Value="0" Min="-100" Max="100" />
     <tag Name="Creature" />
   </object>
 
@@ -67,10 +71,18 @@
   <object Name="Corpse" Inherits="Item">
     <part Name="Render" DisplayName="屍體" RenderString="%" Color="Red" RenderLayer="4" />
     <part Name="Physics" Takeable="true" Weight="5" />
+    <part Name="Stacker" />
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <tag Name="Corpse" />
+    <tag Name="Category" Value="屍體" />
     <description>已經不動了。</description>
+  </object>
+
+  <!-- 地上的一灘液體：名字與顏色照裡面最多的那一種（LiquidVolume） -->
+  <object Name="Pool" Inherits="Object">
+    <part Name="Render" DisplayName="一灘液體" RenderString="~" Color="Blue" RenderLayer="1" />
+    <part Name="LiquidVolume" MaxVolume="-1" />
   </object>
 
   <object Name="StairsDown" Inherits="Item">

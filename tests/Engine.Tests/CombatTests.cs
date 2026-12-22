@@ -110,12 +110,13 @@ public class CombatTests
     public void 死掉以後存檔搬到死亡紀錄_死因是打死你的生物()
     {
         var g = new GameState(6);
+        g.Actions.VaryEnergy = false;
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && o.IsCreature).ToList()) g.Zone.Remove(o);
         var (dx, dy) = TestData.FreeDir(g);
         var wolf = GameObjectFactory.Create("Wolf");
         wolf.GetStat(Stats.Hitpoints)!.BaseValue = 100000;
         var bite = wolf.GetPart<MeleeWeapon>()!;
-        bite.MinDamage = bite.MaxDamage = 50;
+        bite.MinDamage = bite.MaxDamage = bite.PenBonus = 50;
         g.Zone.Add(wolf, g.Player.X + dx, g.Player.Y + dy);
         g.Player.GetStat(Stats.Hitpoints)!.Penalty = 15;
         g.Player.GetStat(Stats.DV)!.BaseValue = -100;

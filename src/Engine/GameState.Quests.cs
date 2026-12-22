@@ -57,17 +57,18 @@ public sealed partial class GameState
         cave.Add(item, spot.x, spot.y);
     }
 
-    // 回報：交出東西、拿報酬
-    public void TurnInQuest(Quest q)
+    // 回報：交出東西、拿報酬（照這一區階級的 Loot 表擲一次）；回傳報酬的名字
+    public string TurnInQuest(Quest q)
     {
-        if (!q.Ready) return;
+        if (!q.Ready) return "";
         if (q.Kind == QuestKind.Fetch) Bag.Objects.RemoveAll(o => IsQuestItem(o, q));
         q.TurnedIn = true;
-        var choices = GameObjectFactory.WithTag("Loot");
-        var reward = GameObjectFactory.Create(choices[rng.Next(choices.Count)], rng);
-        Log.Add($"任務「{q.Title}」完成了，你拿到{reward.Name}。");
-        Stow(reward);
+        var rewards = Populations.Create("Loot", Zone.Tier, rng);
+        var names = string.Join("、", rewards.Select(o => o.Name));
+        Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
+        foreach (var o in rewards) Stow(o);
         AwardXp(QuestXp);
+        return names;
     }
 
     private static bool IsQuestItem(GameObject o, Quest q) => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString();

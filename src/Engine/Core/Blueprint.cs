@@ -6,7 +6,7 @@ namespace FantasyExploration.Engine;
 //   <object Name="Wolf" Inherits="Creature">
 //     <part Name="Render" DisplayName="狼" RenderString="C" Color="LightGray" />
 //     <removepart Name="Corpse" />
-//     <inventoryobject Blueprint="Club" Equip="true" />   （生出來就帶著；Equip 直接裝備）
+//     <inventoryobject Blueprint="Club" Equip="true" />   （生出來就帶著；Equip 直接裝備，Count 是一疊幾個）
 //     <stat Name="Hitpoints" Value="8" />
 //     <tag Name="Creature" />
 //     <removetag Name="Loot" />                            （不要父藍圖的這個標籤）
@@ -22,7 +22,7 @@ public sealed class Blueprint
     public Dictionary<string, Dictionary<string, string>> Stats { get; } = new();
     public Dictionary<string, string> Tags { get; } = new();
     public HashSet<string> RemoveTags { get; } = new();
-    public List<(string Blueprint, bool Equip)> Items { get; } = new();
+    public List<(string Blueprint, bool Equip, int Count)> Items { get; } = new();
     public string Description { get; set; } = "";
 
     public static IEnumerable<Blueprint> ParseXml(string xml)
@@ -41,7 +41,7 @@ public sealed class Blueprint
                     case "stat": bp.Stats[name] = attrs; break;
                     case "description": bp.Description = e.Value.Trim(); break;
                     case "inventoryobject":
-                        bp.Items.Add(((string)e.Attribute("Blueprint")!, (bool?)e.Attribute("Equip") ?? false));
+                        bp.Items.Add(((string)e.Attribute("Blueprint")!, (bool?)e.Attribute("Equip") ?? false, (int?)e.Attribute("Count") ?? 1));
                         break;
                     case "tag": bp.Tags[name] = (string?)e.Attribute("Value") ?? ""; break;
                     case "removetag": bp.RemoveTags.Add(name); break;

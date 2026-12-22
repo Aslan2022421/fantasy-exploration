@@ -1,13 +1,27 @@
 namespace FantasyExploration.Engine;
 
 // 門（照 Qud 的 Door）：關著時擋路也擋視線，走進去就打開；開著時可以用「使用」關上
-public sealed class Door : Part, IHandle<EnteringCellEvent>
+public sealed class Door : Part, IHandle<EnteringCellEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
+    public const string Toggle = "OpenClose";
+
     public bool Open { get; set; }
     public string ClosedGlyph { get; set; } = "+";
     public string OpenGlyph { get; set; } = "'";
 
     public bool HandleEvent(EnteringCellEvent e) => Open;
+
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        e.Add(new ObjectAction(Toggle, Open ? 'C' : 'O', Open ? "關上" : "打開") { Default = 10, Use = true });
+        return true;
+    }
+
+    public bool HandleEvent(PerformActionEvent e)
+    {
+        if (e.Command == Toggle) e.Game.UseDoor(Parent);
+        return true;
+    }
 
     public void Set(bool open)
     {
@@ -18,15 +32,33 @@ public sealed class Door : Part, IHandle<EnteringCellEvent>
     }
 }
 
-// 容器：裡面的東西放在同一個物件的 Inventory
-public sealed class Container : Part { }
+// 容器：裡面的東西放在同一個物件的 Inventory；打開由畫面列清單
+public sealed class Container : Part, IHandle<GetActionsEvent>
+{
+    public const string OpenIt = "OpenContainer";
+
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        e.Add(new ObjectAction(OpenIt, 'O', "打開") { Use = true, TouchesOwned = true });
+        return true;
+    }
+}
 
 // 會說話的人：Lines 用 | 分開，每聊一次換一句；QuestGiver 是會給任務的人
-public sealed class Talker : Part
+public sealed class Talker : Part, IHandle<GetActionsEvent>
 {
+    public const string Chat = "Chat";
+
     public string Lines { get; set; } = "";
     public int Next { get; set; }
     public bool QuestGiver { get; set; }
+
+    // 說話由畫面開對話
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        if (GameState.CanTalk(Parent)) e.Add(new ObjectAction(Chat, 'H', "說話") { Default = 10, Use = true });
+        return true;
+    }
 
     public string NextLine()
     {

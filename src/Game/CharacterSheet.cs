@@ -11,10 +11,10 @@ internal sealed class CharacterSheet
     private readonly MenuHost host;
     private readonly ItemMenus items;
 
-    public CharacterSheet(MenuHost host)
+    public CharacterSheet(MenuHost host, Action<GameObject, ObjectAction> startAction)
     {
         this.host = host;
-        items = new ItemMenus(host, Open);
+        items = new ItemMenus(host, Open, startAction);
     }
 
     public ItemMenus Items => items;
@@ -60,10 +60,11 @@ internal sealed class CharacterSheet
             Value("生命", $"{hp} / {max}"),
             Value("護甲值", me.ArmorValue.ToString()),
             Value("閃避值", me.DodgeValue.ToString()),
+            Value("抗性", string.Join("　", Damage.Resistances.Select(r => $"{r.Name} {me.Stat(r.Stat)}"))),
             Value("迅捷", me.Stat(Stats.Speed, 100).ToString()),
             Value("移動速度", $"{host.Game.PlayerMoveSpeed}（{host.Game.Gait.Name}）"),
             Value("負重", $"{me.CarriedWeight} / {me.MaxCarriedWeight}"),
-            Value("經過", $"{host.Game.Actions.Turns:0} 回合"),
+            Value("時間", $"{game.Now.Year} 年 {game.Now.DateText} {game.Now.TimeText}", $"經過 {game.TurnsSurvived} 回合"),
         };
     }
 

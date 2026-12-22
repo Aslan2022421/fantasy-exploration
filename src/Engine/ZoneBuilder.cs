@@ -87,7 +87,7 @@ public static class ZoneBuilder
         foreach (var (bp, count) in table)
             for (var i = 0; i < count; i++)
             {
-                var c = GameObjectFactory.Create(bp, rng);
+                var c = GameObjectFactory.Create(bp, rng, zone.Tier);
                 for (var tries = 0; tries < 500; tries++)
                 {
                     int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
@@ -99,17 +99,15 @@ public static class ZoneBuilder
             }
     }
 
-    // 地上隨機放 2～3 樣東西（帶 Loot 標籤的藍圖），放在走得進去、沒有樓梯的格子
+    // 地上隨機放 2～3 樣東西（照這一區階級的 Loot 表），放在走得進去、沒有樓梯的格子
     private static void ScatterItems(Zone zone, Random rng)
     {
-        var choices = GameObjectFactory.WithTag("Loot");
-        if (choices.Count == 0) return;
         var count = rng.Next(2, 4);
         for (var tries = 0; count > 0 && tries < 2000; tries++)
         {
             int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
-            if (IsSolid(zone, x, y) || zone.ObjectsAt(x, y).Any(o => o.HasTag("Stairs") || o.IsCreature)) continue;
-            zone.Add(GameObjectFactory.Create(choices[rng.Next(choices.Count)], rng), x, y);
+            if (IsSolid(zone, x, y) || zone.ObjectsAt(x, y).Any(o => o.HasTag("Stairs") || o.IsCreature || o.GetPart<Physics>()?.Takeable == true)) continue;
+            foreach (var o in Populations.Create("Loot", zone.Tier, rng)) zone.Add(o, x, y);
             count--;
         }
     }
@@ -124,7 +122,7 @@ public static class ZoneBuilder
             select (x, y)).ToList();
         if (corners.Count == 0) return;
         var (cx, cy) = corners[rng.Next(corners.Count)];
-        zone.Add(GameObjectFactory.Create("Chest", rng), cx, cy);
+        zone.Add(GameObjectFactory.Create("Chest", rng, zone.Tier), cx, cy);
     }
 
     private static bool IsSolid(Zone zone, int x, int y) => zone.ObjectsAt(x, y).Any(o => o.GetPart<Physics>()?.Solid == true);

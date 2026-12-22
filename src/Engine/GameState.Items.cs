@@ -22,6 +22,7 @@ public sealed partial class GameState
     public void PickUp(GameObject item)
     {
         if (PlayerDead || !CanTake(item)) return;
+        Trespass(item);
         Zone.Remove(item);
         Log.Add($"你撿起了{item.Name}。");
         Stow(item);
@@ -38,25 +39,30 @@ public sealed partial class GameState
         if (PlayerDead || !CanTake(item)) return;
         var slots = Body.SlotsFor(item).ToList();
         if (slots.Count == 0) return;
+        Trespass(item);
         Zone.Remove(item);
         Bag.Objects.Add(item);
+        Disown(item);
         Equip(item, slots.FirstOrDefault(s => Body.In(s.Id) == null) ?? slots[0]);
     }
 
-    // 放進背包；彈藥跟背包裡同名、同種的併成一疊
-    internal void Stow(GameObject item)
+    // 放進背包，一樣的併成一疊；拿到手就是自己的了
+    internal GameObject Stow(GameObject item) => Bag.Add(Disown(item));
+
+    private static GameObject Disown(GameObject item)
     {
-        if (item.GetPart<Ammo>() is { } a && Bag.Objects.FirstOrDefault(o => o.GetPart<Ammo>()?.Kind == a.Kind
-                && o.GetPart<Render>()?.DisplayName == item.GetPart<Render>()?.DisplayName) is { } pile)
-            pile.GetPart<Ammo>()!.Count += a.Count;
-        else Bag.Objects.Add(item);
+        if (item.GetPart<Physics>() is { } p) p.Owner = "";
+        return item;
     }
 
-    // 把背包裡的東西裝備到指定部位；那個部位原本有東西就換下來放回背包。佔兩格的東西（弓）兩格原本的東西都卸下
+    // 把背包裡的東西裝備到指定部位；那個部位原本有東西就換下來放回背包。佔兩格的東西（弓）兩格原本的東西都卸下。
+    // 一疊只裝備一個，其他的留在背包
     public bool Equip(GameObject item, BodySlot slot)
     {
         if (PlayerDead || !Bag.Objects.Contains(item) || !Body.SlotsFor(item).Contains(slot)) return false;
-        Bag.Objects.Remove(item);
+        var one = item.Split(1);
+        if (one == item) Bag.Objects.Remove(item);
+        item = one;
         var freed = item.GetPart<MissileWeapon>() is { UsesTwoSlots: true }
             ? new[] { Body.RightMissileSlot, Body.LeftMissileSlot }
             : new[] { slot.Id };
@@ -65,7 +71,7 @@ public sealed partial class GameState
         {
             if (Body.In(id) is not { } old) continue;
             Body.Equipped.Remove(Body.Equipped.First(kv => kv.Value == old).Key);
-            Bag.Objects.Add(old);
+            Bag.Add(old);
         }
         Body.Equipped[slot.Id] = item;
         Log.Add($"你把{item.Name}裝備在{slot.Name}。");
@@ -80,19 +86,26 @@ public sealed partial class GameState
         var key = Body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
         if (key == null) return;
         Body.Equipped.Remove(key);
-        Bag.Objects.Add(item);
+        Bag.Add(item);
         Log.Add($"你卸下了{item.Name}。");
     }
 
-    // 丟在腳下；裝備中的也可以直接丟
-    public void Drop(GameObject item)
+    // 丟在腳下，一疊可以只丟幾個；裝備中的也可以直接丟
+    public void Drop(GameObject item, int count = int.MaxValue)
     {
         if (PlayerDead) return;
         var worn = Body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
         if (worn != null) Body.Equipped.Remove(worn);
-        else if (!Bag.Objects.Remove(item)) return;
-        Zone.Add(item, Player.X, Player.Y);
-        Log.Add($"你丟下了{item.Name}。");
+        else if (!Bag.Objects.Contains(item)) return;
+        else
+        {
+            var part = item.Split(count);
+            if (part == item) Bag.Objects.Remove(item);
+            item = part;
+        }
+        var name = item.Name;
+        Zone.Drop(item, Player.X, Player.Y);
+        Log.Add($"你丟下了{name}。");
         CheckQuestItems();
     }
 

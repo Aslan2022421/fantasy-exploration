@@ -10,10 +10,19 @@ internal static class TestData
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "FantasyExploration.sln"))) dir = dir.Parent;
         GameObjectFactory.LoadDirectory(Path.Combine(dir!.FullName, "data", "blueprints"));
+        Populations.LoadDirectory(Path.Combine(dir!.FullName, "data", "populations"));
         return true;
     });
 
     public static void Load() => _ = Loaded.Value;
+
+    // 一疊木箭
+    public static GameObject Arrows(int count)
+    {
+        var o = GameObjectFactory.Create("WoodenArrow");
+        o.GetPart<Stacker>()!.Count = count;
+        return o;
+    }
 
     // 冒險者四周第一個走得進去的方向
     public static (int dx, int dy) FreeDir(GameState g)

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
 
@@ -8,9 +9,16 @@ public static class GameObjectFactory
 {
     private static readonly Dictionary<string, Blueprint> Raw = new();
     private static readonly Dictionary<string, Blueprint> Flat = new();
-    private static readonly Dictionary<string, Type> PartTypes = typeof(Part).Assembly.GetTypes()
-        .Where(t => t.IsSubclassOf(typeof(Part)) && !t.IsAbstract)
-        .ToDictionary(t => t.Name);
+    private static readonly ConcurrentDictionary<string, Type> PartTypes = new(PartsIn(typeof(Part).Assembly));
+
+    private static IEnumerable<KeyValuePair<string, Type>> PartsIn(Assembly a) => a.GetTypes()
+        .Where(t => t.IsSubclassOf(typeof(Part)) && !t.IsAbstract).Select(t => KeyValuePair.Create(t.Name, t));
+
+    // 引擎以外的零件（測試用的）要先登記，才能寫在藍圖裡、存檔再讀回來
+    public static void RegisterParts(Assembly a)
+    {
+        foreach (var (name, type) in PartsIn(a)) PartTypes.TryAdd(name, type);
+    }
 
     public static void LoadDirectory(string dir)
     {
@@ -44,29 +52,25 @@ public static class GameObjectFactory
 
     public static IEnumerable<string> Names => Raw.Keys;
 
-    // 有某個標籤的藍圖，照名稱排序（隨機挑的時候，同一個種子結果才一樣）
-    public static List<string> WithTag(string tag)
-    {
-        lock (Raw) return Raw.Keys.Where(n => Get(n).Tags.ContainsKey(tag)).Order(StringComparer.Ordinal).ToList();
-    }
-
-    // 照藍圖生一個物件；rng 給隨機外觀之類用（生成一區時傳那一區的亂數，結果才固定）
-    public static GameObject Create(string name, Random? rng = null)
+    // 照藍圖生一個物件；rng 給隨機外觀之類用（生成一區時傳那一區的亂數，結果才固定），tier 是那一區的階級
+    public static GameObject Create(string name, Random? rng = null, int tier = 1)
     {
         var bp = Get(name);
         var obj = new GameObject { Blueprint = name };
         foreach (var (n, a) in bp.Parts) obj.AddPart(CreatePart(n, a));
         AddMissingStats(obj);
         foreach (var kv in bp.Tags) obj.Tags[kv.Key] = kv.Value;
-        foreach (var (itemName, equip) in bp.Items)
+        foreach (var (itemName, equip, count) in bp.Items)
         {
-            var item = Create(itemName, rng);
+            var item = Create(itemName, rng, tier);
+            if (item.GetPart<Stacker>() is { } pile) pile.Count = count;
             var slot = equip ? Body.SlotsFor(item).FirstOrDefault(s => obj.GetPart<Body>()?.In(s.Id) == null) : null;
             if (slot != null && obj.GetPart<Body>() is { } body) body.Equipped[slot.Id] = item;
-            else obj.GetPart<Inventory>()?.Objects.Add(item);
+            else obj.GetPart<Inventory>()?.Add(item);
         }
         var created = ObjectCreatedEvent.FromPool();
         created.Rng = rng ?? Random.Shared;
+        created.Tier = tier;
         obj.FireEvent(created);
         created.Return();
         return obj;

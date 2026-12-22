@@ -115,11 +115,11 @@ public class NeighborZoneTests
         var bag = archer.GetPart<Inventory>()!.Objects;
         bag.Clear();
         bag.Add(GameObjectFactory.Create("ShortBow"));
-        bag.Add(GameObjectFactory.Create("StartingArrows"));
+        bag.Add(TestData.Arrows(20));
         g2.PlayerStep(1, 0);
-        var before = bag.Single(o => o.HasPart<Ammo>()).GetPart<Ammo>()!.Count;
+        var before = bag.Single(o => o.HasPart<Ammo>()).Count;
         while (archer.Zone == here2 && g2.TurnsSurvived < 30) g2.PlayerStep(1, 0);
-        Assert.Equal(before, bag.Single(o => o.HasPart<Ammo>()).GetPart<Ammo>()!.Count);
+        Assert.Equal(before, bag.Single(o => o.HasPart<Ammo>()).Count);
     }
 
     [Fact]

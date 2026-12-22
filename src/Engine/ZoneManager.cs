@@ -14,7 +14,14 @@ public sealed class ZoneManager
     public int WorldSeed { get; }
     public IReadOnlyDictionary<string, Zone> Zones => zones;
 
+    // 現在玩的這一局（GameState 建好時設定），零件要寫訊息、給經驗時用
+    public GameState? Game { get; internal set; }
+
     public ZoneManager(int worldSeed) => WorldSeed = worldSeed;
+
+    // 第 z 層是第幾階（照 Qud 的 Zone.NewTier）：第 16 層以下是 2＋（層數−16）÷5，最高 8；
+    // 以上照地形，草原是 1
+    public static int TierAt(int z) => z < 16 ? 1 : Math.Min(8, 2 + (z - 16) / 5);
 
     public static string MakeId(int wx, int wy, int z) => $"{wx}.{wy}.{z}";
 
@@ -28,7 +35,7 @@ public sealed class ZoneManager
         if (zones.TryGetValue(id, out var zone)) return zone;
         var rng = new Random(ZoneSeed(wx, wy, z, 0));
         zone = z == Zone.SurfaceZ ? ZoneBuilder.Surface(this, wx, wy, rng) : ZoneBuilder.Cave(this, wx, wy, z, rng);
-        zones[id] = zone;
+        Restore(zone);
         return zone;
     }
 
@@ -42,8 +49,12 @@ public sealed class ZoneManager
 
     public string PlaceName(int wx, int wy) => IsVillage(wx, wy) ? "村莊" : "草原";
 
-    // 讀檔時把存下來的區放回來
-    public void Restore(Zone zone) => zones[zone.Id] = zone;
+    // 收進一區（剛生成的，或讀檔放回來的）
+    public void Restore(Zone zone)
+    {
+        zone.World = this;
+        zones[zone.Id] = zone;
+    }
 
     // 從第 z 層往下的樓梯在哪一格（下一層往上的樓梯在同一格）
     public (int x, int y) StairsDownPosition(int wx, int wy, int z)

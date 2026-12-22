@@ -7,7 +7,7 @@ namespace FantasyExploration.Game;
 
 // 整個畫面（版面見 Layout）：視窗疊在地圖上，一次只開一個。
 // 按鍵照 Qud（Commands.xml）：方向鍵走、\ 再選方向強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、C 說話、G 撿、L 查看、
-// Tab 或 X、E、I、J、Q 角色面板、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
+// Tab 或 X、E、I、J、Q 角色面板、Ctrl＋E 生效中的效果、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
 // M 步態照 DF。滑鼠照 Qud 的預設綁定：左鍵是智慧使用（點自己等一回合、點旁邊攻擊或使用、點別處走過去），
 // 右鍵開動作選單，Ctrl＋右鍵先選那一格的哪一樣東西，Shift＋右鍵查看；Ctrl＋左鍵也是查看。瞄準時左鍵射擊、右鍵取消
 internal sealed class GameScreen : ScreenObject
@@ -29,6 +29,7 @@ internal sealed class GameScreen : ScreenObject
     private ListWindow? list;
     private ActionMenu? menu;
     private WorldMapWindow? worldMap;
+    private NumberWindow? number;
     private (int x, int y)? walkTarget;
     private TimeSpan walkClock;
     private long marksUntil;
@@ -49,12 +50,12 @@ internal sealed class GameScreen : ScreenObject
         this.mapFont = mapFont;
         this.uiFont = uiFont;
         layout = l;
-        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw);
-        sheet = new CharacterSheet(host);
+        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber);
         places = new PlaceMenus(host, StartWalk, LookAt, OpenActions);
+        sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, l), 0, 0);
         map = Add(new MapView(bigMapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
-        bottom = Add(new BottomBar(uiFont, l), 0, l.BottomY);
+        bottom = Add(new BottomBar(uiFont, l, FromButton(() => places.ShowEffects(game.Player))), 0, l.BottomY);
         side = Add(new SidePanel(uiFont, mapFont, l), l.PanelX, l.PanelY);
         Add(new ButtonBar(uiFont, l, ("選單", FromButton(OpenMenu)), ("地圖", FromButton(MapButton)),
             ("查看", FromButton(() => LookAt(game.Player.X, game.Player.Y))),
@@ -95,7 +96,7 @@ internal sealed class GameScreen : ScreenObject
 
     // ---- 視窗 ----
 
-    private bool AnyWindow => list != null || menu != null || worldMap != null || gaitWindow.IsVisible;
+    private bool AnyWindow => list != null || menu != null || number != null || worldMap != null || gaitWindow.IsVisible;
 
     // 換上一個視窗，放在地圖中間；要讓開某一格時放到另外半邊
     private void OpenList(WindowSpec spec)
@@ -124,8 +125,17 @@ internal sealed class GameScreen : ScreenObject
         Add(menu, Covers(first) && !Covers(other) ? other : first, y);
     }
 
+    private void AskNumber(NumberSpec spec)
+    {
+        RemoveWindows();
+        number = new NumberWindow(uiFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
+        Add(number, (layout.MapW - NumberWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - NumberWindow.Rows * layout.Row) / 2);
+    }
+
     private void RemoveWindows()
     {
+        if (number != null) Children.Remove(number);
+        number = null;
         if (menu != null) Children.Remove(menu);
         menu = null;
         if (list != null) Children.Remove(list);
@@ -379,6 +389,12 @@ internal sealed class GameScreen : ScreenObject
             map.Marks = new();
             map.Draw(game);
         }
+        var phase = (int)(Environment.TickCount64 % 1000 * MapView.EffectPhases / 1000);
+        if (phase != map.EffectPhase)
+        {
+            map.EffectPhase = phase;
+            if (MapView.HasEffectMarks(game)) map.Draw(game);
+        }
         var alt = GameHost.Instance.Keyboard.IsKeyDown(Keys.LeftAlt) || GameHost.Instance.Keyboard.IsKeyDown(Keys.RightAlt);
         if (alt != map.Overlay)
         {
@@ -428,6 +444,7 @@ internal sealed class GameScreen : ScreenObject
             else list?.Press(k);
             return true;
         }
+        if (number is { } ask) { ask.Press(k); return true; }
         if (menu is { } actions) { actions.Press(k); return true; }
         if (list is { } open) { open.Press(k); return true; }
         if (aim is { } at) { PressAiming(k, at); return true; }
@@ -449,7 +466,8 @@ internal sealed class GameScreen : ScreenObject
 
     private bool PressInGame(Keyboard k)
     {
-        if (Direction(k) is { } d)
+        if (k.IsKeyPressed(Keys.E) && (k.IsKeyDown(Keys.LeftControl) || k.IsKeyDown(Keys.RightControl))) places.ShowEffects(game.Player);
+        else if (Direction(k) is { } d)
         {
             game.PlayerStep(d.dx, d.dy);
             AfterAction();

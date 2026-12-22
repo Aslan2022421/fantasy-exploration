@@ -54,7 +54,7 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     public bool HandleEvent(DeathEvent e)
     {
         if (Parent.Zone is not { } zone) return true;
-        foreach (var o in Equipped.Values) zone.Add(o, Parent.X, Parent.Y);
+        foreach (var o in Equipped.Values) zone.Drop(o, Parent.X, Parent.Y);
         Equipped.Clear();
         return true;
     }

@@ -9,8 +9,14 @@ public sealed partial class GameState
 
     public bool IsRunning(Zone zone) => zone == Zone || zone.ActiveUntil >= Actions.Segments;
 
-    private void KeepRunning(Zone zone) =>
+    private void KeepRunning(Zone zone)
+    {
+        // 停過的區又開始跑：會算停住時間的效果一次扣掉（照 Qud 的 ZoneThawedEvent）
+        var frozen = (Actions.Segments - zone.ActiveUntil) / ActionManager.SegmentsPerTurn;
+        if (zone.ActiveUntil >= 0 && frozen > 0)
+            foreach (var o in zone.AllObjects().Where(o => o != Player).ToList()) o.ThawEffects((int)Math.Min(frozen, int.MaxValue));
         zone.ActiveUntil = Actions.Segments + ZoneStaysActiveTurns * ActionManager.SegmentsPerTurn;
+    }
 
     private List<Zone> RunningZones()
     {

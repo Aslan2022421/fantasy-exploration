@@ -11,6 +11,7 @@ public class ObjectActionTests
     private static (GameState G, GameObject Thing) Beside(string blueprint, int seed = 2)
     {
         var g = new GameState(seed);
+        g.Actions.VaryEnergy = false;
         foreach (var c in g.Zone.AllObjects().Where(o => o.IsCreature && o != g.Player).ToList()) g.Zone.Remove(c);
         var (dx, dy) = TestData.FreeDir(g);
         var o = GameObjectFactory.Create(blueprint, new Random(1));

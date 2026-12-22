@@ -48,6 +48,7 @@ public class ItemTests
     public void 撿起與裝備各花一個動作_卸下與丟下不花()
     {
         var g = Quiet(2);
+        g.Actions.VaryEnergy = false;
         var cap = PutHere(g, "LeatherCap");
         g.PickUp(cap);
         Assert.Contains(cap, g.Bag.Objects);
@@ -156,6 +157,7 @@ public class ItemTests
     public void 沒有身體部位的生物一次只打一下()
     {
         var g = Quiet(4);
+        g.Actions.VaryEnergy = false;
         var (dx, dy) = TestData.FreeDir(g);
         var wolf = GameObjectFactory.Create("Wolf");
         wolf.GetStat(Stats.Hitpoints)!.BaseValue = 1_000_000;
@@ -205,7 +207,7 @@ public class ItemTests
             SaveGame.Save(g, path);
             var back = SaveGame.Load(path)!;
             Assert.Equal("鐵長劍", Assert.Single(back.Bag.Objects, o => !o.HasPart<Ammo>()).Name);
-            Assert.Equal(20, Assert.Single(back.Bag.Objects, o => o.HasPart<Ammo>()).GetPart<Ammo>()!.Count);
+            Assert.Equal(20, Assert.Single(back.Bag.Objects, o => o.HasPart<Ammo>()).Count);
             Assert.Equal(g.Body.Equipped.Select(kv => (kv.Key, kv.Value.Name)).Order(), back.Body.Equipped.Select(kv => (kv.Key, kv.Value.Name)).Order());
             Assert.Equal((g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight), (back.Player.ArmorValue, back.Player.DodgeValue, back.Player.CarriedWeight));
         }

@@ -13,7 +13,7 @@
     <inventoryobject Blueprint="BronzeLongSword" Equip="true" />
     <inventoryobject Blueprint="LeatherArmor" Equip="true" />
     <inventoryobject Blueprint="ShortBow" Equip="true" />
-    <inventoryobject Blueprint="StartingArrows" />
+    <inventoryobject Blueprint="WoodenArrow" Count="20" />
     <removepart Name="Brain" />
     <removepart Name="Corpse" />
     <stat Name="Hitpoints" Value="16" />
@@ -39,7 +39,7 @@
     <part Name="MeleeWeapon" Verb="刺" MinDamage="2" MaxDamage="4" />
     <part Name="Corpse" Weight="40" />
     <part Name="Inventory" />
-    <part Name="RandomItem" ItemTag="Loot" />
+    <part Name="RandomItem" Table="Loot" />
     <stat Name="Hitpoints" Value="12" />
     <stat Name="Level" Value="2" />
     <tag Name="Humanoid" />

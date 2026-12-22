@@ -65,7 +65,7 @@ public sealed partial class GameState
         var arrowObject = AmmoFor(bow)!;
         var arrow = arrowObject.GetPart<Ammo>()!;
         var aimed = Aim(x, y);
-        if (--arrow.Count <= 0) Bag.Objects.Remove(arrowObject);
+        UseOne(Bag, arrowObject);
         if (aimed.Target != null) Target = aimed.Target;
 
         var angle = MissileCombat.RollAngle(Player.StatMod(bow.AimStat), bow.WeaponAccuracy, Engaged, rng);
@@ -87,6 +87,13 @@ public sealed partial class GameState
             else ShotHits(bowObject, bow, victim, shot, aimed.Target == victim ? aimed.Percent : -1);
         }
         Spend(ActionManager.ActionCost);
+    }
+
+    // 用掉一疊裡的一個，用光就從背包拿掉
+    private static void UseOne(Inventory bag, GameObject item)
+    {
+        if (item.GetPart<Stacker>() is { Count: > 1 } pile) pile.Count--;
+        else bag.Objects.Remove(item);
     }
 
     // 敵人身上的遠程武器：先找裝備在遠程武器欄的，沒有身體部位的找背包裡的
@@ -116,7 +123,7 @@ public sealed partial class GameState
             if (MissileCombat.Blocks(Zone, x, y)) return false;
             if (Zone.CreatureAt(x, y) != null) return false;
         }
-        if (--ammo.Count <= 0) c.GetPart<Inventory>()!.Objects.Remove(arrowObject);
+        UseOne(c.GetPart<Inventory>()!, arrowObject);
         var angle = MissileCombat.RollAngle(c.StatMod(bow.AimStat), bow.WeaponAccuracy, false, rng);
         var shot = MissileCombat.Fly(Zone, c, bow, ammo, MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, angle), rng);
         var name = arrowObject.GetPart<Render>()?.DisplayName ?? bow.AmmoName;
@@ -143,13 +150,8 @@ public sealed partial class GameState
             return;
         }
         Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
-        var e = TakeDamageEvent.FromPool();
-        e.Attacker = shooter;
-        e.Damage = shot.Damage;
-        victim.FireEvent(e);
-        Log.Add($"{blow}，穿透 {shot.Penetrations} 次，造成 {e.Damage} 點傷害。{check}");
-        e.Return();
-        if (victim != Player && victim.IsDead) Log.Add($"{victim.Name}死了。");
+        Damage.Deal(victim, shot.Damage, shooter, null, bowObject,
+            dealt => Log.Add($"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}"));
     }
 
     private void ShotHits(GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot, int aimPercent)
@@ -163,14 +165,7 @@ public sealed partial class GameState
             return;
         }
         Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
-        var e = TakeDamageEvent.FromPool();
-        e.Attacker = Player;
-        e.Damage = shot.Damage;
-        victim.FireEvent(e);
-        Log.Add($"{blow}，穿透 {shot.Penetrations} 次，造成 {e.Damage} 點傷害。{check}");
-        e.Return();
-        if (!victim.IsDead) return;
-        Log.Add($"{victim.Name}死了。");
-        CountKill(victim);
+        Damage.Deal(victim, shot.Damage, Player, null, bowObject,
+            dealt => Log.Add($"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}"));
     }
 }

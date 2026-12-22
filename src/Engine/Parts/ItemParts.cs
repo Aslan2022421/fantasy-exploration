@@ -25,25 +25,44 @@ public sealed class Inventory : Part, IHandle<DeathEvent>
 {
     public List<GameObject> Objects { get; } = new();
 
+    // 放進來；裡面有完全一樣的就併成一疊。回傳現在的那一疊
+    public GameObject Add(GameObject o)
+    {
+        if (o.MergeInto(Objects) is { } pile) return pile;
+        Objects.Add(o);
+        return o;
+    }
+
     public bool HandleEvent(DeathEvent e)
     {
         if (Parent.Zone is not { } zone) return true;
-        foreach (var o in Objects) zone.Add(o, Parent.X, Parent.Y);
+        foreach (var o in Objects) zone.Drop(o, Parent.X, Parent.Y);
         Objects.Clear();
         return true;
     }
 }
 
-// 生出來時，從帶有 ItemTag 標籤的藍圖裡隨機挑一樣放進背包
+// 生出來時，照那一區的階級擲一次生成表（「Loot」加階級），東西放進背包
 public sealed class RandomItem : Part, IHandle<ObjectCreatedEvent>
 {
-    public string ItemTag { get; set; } = "Loot";
+    public string Table { get; set; } = "Loot";
 
     public bool HandleEvent(ObjectCreatedEvent e)
     {
-        var choices = GameObjectFactory.WithTag(ItemTag);
-        if (choices.Count > 0 && Parent.GetPart<Inventory>() is { } bag)
-            bag.Objects.Add(GameObjectFactory.Create(choices[e.Rng.Next(choices.Count)], e.Rng));
+        if (Parent.GetPart<Inventory>() is { } bag)
+            foreach (var o in Populations.Create(Table, e.Tier, e.Rng)) bag.Add(o);
         return true;
     }
+}
+
+// 一疊（照 Qud 的 Stacker）：有這個零件的東西，完全一樣的會合成一疊。家具沒有，所以不堆
+public sealed class Stacker : Part
+{
+    public int Count { get; set; } = 1;
+}
+
+// 一個值多少（照 Qud 的 Commerce）
+public sealed class Commerce : Part
+{
+    public double Value { get; set; } = 0.01;
 }

@@ -33,6 +33,12 @@ public static class Stats
     public const string DV = "DV";
     public const string MA = "MA";
 
+    // 四種抗性：少受百分之幾，-100～100
+    public const string HeatResistance = "HeatResistance";
+    public const string ColdResistance = "ColdResistance";
+    public const string AcidResistance = "AcidResistance";
+    public const string ElectricResistance = "ElectricResistance";
+
     // 等級；累計的經驗、還沒花的屬性點（只有冒險者有）
     public const string Level = "Level";
     public const string XP = "XP";

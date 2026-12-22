@@ -24,18 +24,16 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
         })).ToList()));
     }
 
-    // 用那一格的門、容器或會說話的人（滑鼠點旁邊的格子）；那裡沒有可以用的就回傳 false
+    // 用那一格能用的東西（滑鼠點旁邊的格子）；那裡沒有可以用的就回傳 false
     public bool UseAt(int x, int y)
     {
-        var o = Game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Game.Player && !o.IsDead &&
-            (o.HasPart<Door>() || o.HasPart<Container>() || GameState.CanTalk(o)));
+        var o = Game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Game.Player && !o.IsDead && Game.UseOf(o) != null);
         if (o == null) return false;
         UseOne(o);
         return true;
     }
 
-    public static string Verb(GameObject o) =>
-        o.GetPart<Door>() is { } d ? (d.Open ? "關上" : "打開") : o.HasPart<Container>() ? "打開" : "說話";
+    private string Verb(GameObject o) => Game.UseOf(o)?.Text ?? "";
 
     private string Direction(GameObject o)
     {
@@ -45,9 +43,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
 
     private void UseOne(GameObject o)
     {
-        if (o.HasPart<Door>()) { Game.UseDoor(o); host.Refresh(); }
-        else if (o.HasPart<Container>()) OpenContainer(o);
-        else Talk(o);
+        if (Game.UseOf(o) is { } use) Start(o, use);
     }
 
     // 動作選單（照 Qud 的 AdventureMouseInteract、EquipmentAPI.TwiddleObject）：列出那一格最上面的東西能做的事。
@@ -67,40 +63,14 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
         .Where(o => !o.IsDead && o.GetPart<Render>() is { RenderLayer: > 0 } r && (Game.Visible[x, y] || r.RenderLayer < 10))
         .OrderByDescending(o => o.GetPart<Render>()!.RenderLayer).ToList();
 
-    // 字母、預設值照 Qud 的 InventoryActions.xml：照字母排，預設值最高的一開始就亮著。
-    // 太遠的照樣列出，選了才說做不到；查看和鎖定目標多遠都行
+    // 那樣東西的零件各自加的動作（GameState.ActionsFor）；預設值最高的一開始就亮著。太遠的照樣列出，選了才說做不到
     private ActionSpec ActionsOf(GameObject o)
     {
-        var at = (x: o.X, y: o.Y);
-        var far = Math.Max(Math.Abs(o.X - Game.Player.X), Math.Abs(o.Y - Game.Player.Y));
-        var actions = new List<(ActionItem Item, int Default)>();
-        void Add(char key, string text, int @default, int reach, Action act) =>
-            actions.Add((new ActionItem(key, text, far <= reach ? act : () => CannotFromHere(o)), @default));
-        // 先關掉選單再做，做完重畫
-        Action Do(Action act) => () => { host.Close(); act(); host.Refresh(); };
-
-        Add('L', "查看", 0, int.MaxValue, () => { host.Close(); lookAt(at.x, at.y); });
-        if (o != Game.Player && o.GetStat(Stats.Hitpoints) != null)
+        var actions = Game.ActionsFor(o);
+        return new ActionSpec(Game.DisplayName(o), o.GetPart<Render>(), actions.Select(a => new ActionItem(a.Key, a.Text,
+            Game.InReach(o, a) ? () => Start(o, a) : () => CannotFromHere(o))).ToList(), (o.X, o.Y))
         {
-            if (o == Game.Target) Add('T', "取消鎖定", 0, int.MaxValue, Do(() => Game.SetTarget(null)));
-            else Add('T', "鎖定目標", 0, int.MaxValue, Do(() => Game.SetTarget(o)));
-            Add('K', "攻擊", -10, 1, Sure(o, Do(() => Game.AttackObject(o))));
-        }
-        if (GameState.CanTalk(o)) Add('H', "說話", 10, 1, () => Talk(o));
-        if (o.GetPart<Door>() is { } door) Add(door.Open ? 'C' : 'O', door.Open ? "關上" : "打開", 10, 1, Do(() => Game.UseDoor(o)));
-        if (o.HasPart<Container>()) Add('O', "打開", 0, 1, () => OpenContainer(o));
-        if (o.GetPart<Physics>()?.Takeable == true)
-        {
-            Add('G', "撿起", 30, 1, Do(() => Game.PickUp(o)));
-            if (Body.SlotsFor(o).Any()) Add('E', "裝備", 0, 1, Do(() => Game.EquipFromGround(o)));
-        }
-        if (o.HasPart<StairsDown>()) Add('A', "下樓", 0, 0, Do(() => Game.Climb(down: true)));
-        if (o.HasPart<StairsUp>()) Add('A', "上樓", 0, 0, Do(() => Game.Climb(down: false)));
-
-        var sorted = actions.OrderBy(a => a.Item.Key).ToList();
-        return new ActionSpec(Game.DisplayName(o), o.GetPart<Render>(), sorted.Select(a => a.Item).ToList(), at)
-        {
-            Selected = sorted.FindIndex(a => a.Default == sorted.Max(b => b.Default)),
+            Selected = actions.FindIndex(a => a.Default == actions.Max(b => b.Default)),
         };
     }
 
@@ -111,11 +81,92 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             { Text = "你從這裡做不到。", Back = back });
     }
 
-    // 不是敵人、也不是目前鎖定的目標時，攻擊前先問一次（照 Qud 的 Physics「ReallyAttack」）
-    private Action Sure(GameObject target, Action act) => target.GetPart<Brain>()?.Hostile == true || target == Game.Target ? act
-        : () => openActions(new ActionSpec(Game.DisplayName(target), target.GetPart<Render>(),
-            new List<ActionItem> { new('Y', "是", act), new('N', "否", host.Close) }, (target.X, target.Y))
-            { Text = $"真的要攻擊{target.Name}嗎？", Selected = 1 });
+    // 做一件事之前要問的都問過才做：不是敵人也不是目前目標時攻擊（照 Qud 的 Physics「ReallyAttack」）、
+    // 動別人的東西、用掉重要的東西、動作自己的警告
+    public void Start(GameObject o, ObjectAction a)
+    {
+        var name = Game.DisplayName(o);
+        var ask = new List<string>();
+        if (a.Command == Physics.Attack && o.GetPart<Brain>()?.Hostile != true && o != Game.Target) ask.Add($"真的要攻擊{name}嗎？");
+        if (a.TouchesOwned && Game.WouldOffend(o)) ask.Add($"{name}是別人的東西，被看到會惹上麻煩。真的要{a.Text}嗎？");
+        if (a.Consumes && o.IsImportant) ask.Add($"{name}很重要。真的要{a.Text}嗎？");
+        if (a.Warning != "") ask.Add(a.Warning);
+        Next();
+
+        void Next()
+        {
+            if (ask.Count == 0) { Do(o, a); return; }
+            var question = ask[0];
+            ask.RemoveAt(0);
+            var at = Game.Holds(o) ? (Game.Player.X, Game.Player.Y) : (o.X, o.Y);
+            openActions(new ActionSpec(name, o.GetPart<Render>(), new List<ActionItem> { new('Y', "是", Next), new('N', "否", host.Close) }, at)
+                { Text = question, Selected = 1 });
+        }
+    }
+
+    // 要開視窗的在這裡做，其他的交給零件
+    private void Do(GameObject o, ObjectAction a)
+    {
+        switch (a.Command)
+        {
+            case Physics.Look: host.Close(); lookAt(o.X, o.Y); return;
+            case Physics.ShowEffects: ShowEffects(o); return;
+            case Talker.Chat: Talk(o); return;
+            case Container.OpenIt: Game.OpenedContainer(o); host.Refresh(); OpenContainer(o); return;
+            case LiquidVolume.Pour: PourTo(o.GetPart<LiquidVolume>()!); return;
+            case LiquidVolume.Fill: FillFrom(o.GetPart<LiquidVolume>()!); return;
+        }
+        host.Close();
+        Game.Perform(o, a.Command);
+        host.Refresh();
+    }
+
+    // 身上的狀態效果：名字、剩幾回合、說明
+    public void ShowEffects(GameObject o)
+    {
+        var rows = new List<ListRow>();
+        foreach (var e in o.Effects.Where(e => e.Name != ""))
+        {
+            rows.Add(new ListRow(null, e.Name, e.Duration == Effect.Indefinite ? "" : $"剩 {e.Duration} 回合", null));
+            if (e.Details != "") rows.AddRange(UiText.Wrap("  " + e.Details, ListWindow.Cols - 4, 2).Select(l => new ListRow(null, l, "", null, Dim: true)));
+        }
+        if (rows.Count == 0) rows.Add(new ListRow(null, "沒有生效中的效果", "", null, Dim: true));
+        host.Open(new WindowSpec($"{Game.DisplayName(o)}的狀態", rows));
+    }
+
+    // ---- 液體：先選倒到哪、從哪裡裝，再問幾份 ----
+
+    private void PourTo(LiquidVolume source)
+    {
+        var rows = Game.ContainersFor(source, source: false).Select(o => host.Row(o, () => AskPour(source, o.GetPart<LiquidVolume>()!))).ToList();
+        rows.AddRange(from dy in Enumerable.Range(-1, 3)
+            from dx in Enumerable.Range(-1, 3)
+            let at = (x: Game.Player.X + dx, y: Game.Player.Y + dy)
+            where Zone.Inside(at.x, at.y) && Game.Zone.ObjectsAt(at.x, at.y).All(o => o.GetPart<Physics>()?.Solid != true)
+            select new ListRow(null, "地上", dx == 0 && dy == 0 ? "腳下" : GameState.Compass(dx, dy), () => host.Ask(new NumberSpec(
+                "要倒幾份？", source.Volume, source.Volume, n => Finish(() => Game.PourOnGround(source, n, at))))));
+        host.Open(new WindowSpec("倒到哪裡？", rows));
+    }
+
+    private void FillFrom(LiquidVolume to)
+    {
+        var rows = Game.ContainersFor(to, source: true).Select(o => host.Row(o, () => AskPour(o.GetPart<LiquidVolume>()!, to))).ToList();
+        if (rows.Count == 0) rows.Add(new ListRow(null, "沒有可以倒進來的液體", "", null, Dim: true));
+        host.Open(new WindowSpec("從哪裡裝？", rows));
+    }
+
+    private void AskPour(LiquidVolume from, LiquidVolume to)
+    {
+        var most = Math.Min(from.Volume, to.Room);
+        host.Ask(new NumberSpec("要倒幾份？", most, most, n => Finish(() => Game.PourLiquid(from, to, n))));
+    }
+
+    private void Finish(Action act)
+    {
+        host.Close();
+        act();
+        host.Refresh();
+    }
 
     private void OpenContainer(GameObject box)
     {
@@ -141,11 +192,11 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
 
     private void PutInto(GameObject box)
     {
-        var rows = Game.Bag.Objects.Select(o => host.Row(o, () =>
+        var rows = Game.Bag.Objects.Select(o => host.Row(o, () => host.AskCount($"要放幾個{MenuHost.PlainName(o)}？", o, n =>
         {
-            Game.PutInto(box, o);
+            Game.PutInto(box, o, n);
             Again(() => PutInto(box));
-        })).ToList();
+        }, () => PutInto(box)))).ToList();
         if (rows.Count == 0) rows.Add(new ListRow(null, "背包裡沒有東西", "", null, Dim: true));
         host.Open(new WindowSpec($"放進{box.Name}", rows) { Back = () => OpenContainer(box) });
     }
@@ -192,9 +243,9 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             }
             else if (q.Ready) Say($"「{q.Title}」辦好了。", () =>
             {
-                Game.TurnInQuest(q);
+                var reward = Game.TurnInQuest(q);
                 host.Refresh();
-                Talk(who, $"太好了。這個你拿去，{Game.Bag.Objects[^1].Name}。");
+                Talk(who, $"太好了。這個你拿去，{reward}。");
             });
             else Say($"「{q.Title}」是怎麼回事？", () => Talk(who, q.Text));
         }
@@ -234,6 +285,8 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             if (worn.Count > 0) rows.Add(new ListRow(null, "     身上：" + string.Join("、", worn), "", null, Dim: true));
             var mood = o.HasTag("Player") ? "" : (o.GetPart<Brain>() switch { { Hostile: true } => "敵對", { Friendly: true } => "友好", _ => "中立" }) + "，";
             rows.Add(new ListRow(null, "     " + mood + o.WoundLevel, "", null, Dim: true));
+            var effects = string.Join("、", o.Effects.Select(e => e.Name).Where(n => n != ""));
+            if (effects != "") rows.Add(new ListRow(null, "     狀態：" + effects, "", null, Dim: true));
         }
         if (rows.Count == 0) rows.Add(new ListRow(null, "還沒看過這裡", "", null, Dim: true));
         return new WindowSpec(visible || !seen ? "查看" : "查看（記得的樣子）", rows) { Away = (x, y) };

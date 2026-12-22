@@ -15,6 +15,13 @@ public sealed class Zone
     public int Z { get; init; } = SurfaceZ;
     public string Id => ZoneManager.MakeId(WX, WY, Z);
 
+    // 屬於哪個世界（ZoneManager 收進這一區時設定；測試裡單獨建的區沒有）
+    public ZoneManager? World { get; internal set; }
+
+    // 難度的階級 1～8，乘 5 是這一區的等級（照 Qud 的 NewTier、ZoneTier）
+    public int Tier => ZoneManager.TierAt(Z);
+    public int Level => Tier * 5;
+
     // 地名；在這層看得多遠；去過、看過的格子（換區回來還記得）
     public string Name { get; set; } = "";
     public int SightRadius { get; set; } = 80;
@@ -53,6 +60,14 @@ public sealed class Zone
         cells[x, y].Add(obj);
         // 生物第一次放進區裡的那一格就是出生的地方（不閒晃的走回這裡）
         if (obj.GetPart<Brain>() is { HomeX: < 0 } brain) { brain.HomeX = x; brain.HomeY = y; }
+    }
+
+    // 放在地上：那一格有完全一樣的就併成一疊。回傳現在的那一疊
+    public GameObject Drop(GameObject obj, int x, int y)
+    {
+        if (obj.MergeInto(cells[x, y]) is { } pile) return pile;
+        Add(obj, x, y);
+        return obj;
     }
 
     public void Remove(GameObject obj)

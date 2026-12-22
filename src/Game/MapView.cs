@@ -23,6 +23,10 @@ internal sealed class MapView : Console
     public List<(int x, int y)> AimLine { get; set; } = new();
     public List<HitMark> Marks { get; set; } = new();
 
+    // 效果記號輪到第幾段：一輪 60 格畫面（1 秒）分六段，第 n 個效果的記號只在第 n＋1 段出現
+    public const int EffectPhases = 6;
+    public int EffectPhase { get; set; }
+
     public MapView(IFont font, Point fontSize, Action onHover, Action<int, int, bool, bool> onLeft, Action<int, int, bool, bool> onRight) : base(Zone.Width, Zone.Height)
     {
         Font = font;
@@ -56,7 +60,8 @@ internal sealed class MapView : Console
                     var visible = game.Visible[x, y];
                     var o = Top(game, x, y, visible);
                     if (o?.GetPart<Render>() is not { } r) continue;
-                    this.SetGlyph(x, y, Cp437.Of(r), visible ? Palette.Of(r.Color) : Palette.Remembered, Color.Black);
+                    var (glyph, color) = visible ? WithEffects(o, r) : (r.RenderString, r.Color);
+                    this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.Of(color) : Palette.Remembered, Color.Black);
                 }
         }
         foreach (var (x, y) in AimLine) this.SetBackground(x, y, AimBg);
@@ -82,6 +87,24 @@ internal sealed class MapView : Console
             this.SetGlyph(m.X, m.Y, glyph, Palette.Of(color), Color.Black);
         }
     }
+
+    // 身上有效果的東西照輪到的那一段換成效果的記號（照 Qud 各效果的 Render）
+    private (string Glyph, DfColor Color) WithEffects(GameObject o, Render r)
+    {
+        var (glyph, color) = (r.RenderString, r.Color);
+        var n = 0;
+        foreach (var e in o.Effects)
+        {
+            if (e.Mark is not { } mark) continue;
+            if (!mark.Always && ++n != EffectPhase) continue;
+            (glyph, color) = (mark.Glyph ?? glyph, mark.Color);
+        }
+        return (glyph, color);
+    }
+
+    // 看得到的東西裡有沒有會閃的記號（有才需要一直重畫）
+    public static bool HasEffectMarks(GameState game) =>
+        game.Zone.AllObjects().Any(o => game.Visible[o.X, o.Y] && o.Effects.Any(e => e.Mark is { Always: false }));
 
     private static GameObject? Top(GameState game, int x, int y, bool visible)
     {

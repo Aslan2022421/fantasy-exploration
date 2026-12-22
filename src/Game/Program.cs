@@ -12,6 +12,9 @@ var fontDir = Path.Combine(baseDir, "assets", "fonts", "sadconsole");
 UiText.Load(Path.Combine(fontDir, "ui_zh_wide.txt"));
 Cp437.Load(Path.Combine(baseDir, "assets", "glyphs", "cp437", "cp437.txt"));
 GameObjectFactory.LoadDirectory(Path.Combine(baseDir, "data", "blueprints"));
+Populations.LoadDirectory(Path.Combine(baseDir, "data", "populations"));
+// 遊戲裡還沒有液體，有資料檔時才讀
+if (Directory.Exists(Path.Combine(baseDir, "data", "liquids"))) Liquid.LoadDirectory(Path.Combine(baseDir, "data", "liquids"));
 
 // 存檔放在 exe 旁邊的 saves 資料夾：開遊戲接著上次玩，關遊戲自動存；讀不了（版本不同、壞掉、上次已經死了）就開新的一局
 var savePath = SaveGame.DefaultPath;

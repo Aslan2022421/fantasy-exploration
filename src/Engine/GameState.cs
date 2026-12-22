@@ -22,9 +22,13 @@ public sealed partial class GameState
     // 存檔路徑；冒險者死掉時這一局另存到 deaths 資料夾，再刪掉這個檔案（畫面那一側設定，測試用暫存路徑）
     public string? SavePath { get; set; }
 
-    // 死因：最後一次傷害的攻擊者；沒有攻擊者就寫「你死了」。活了幾個回合照時間算
-    public string DeathCause => Player.LastDamageAttacker is { } killer ? $"被{killer.Name}殺死" : "你死了";
+    // 死因：照最後一次傷害的標記與攻擊者（Damage.DeathCause）。活了幾個回合照時間算
+    public string DeathCause => Damage.DeathCause(Player.LastDamageTags, Player.LastDamageAttacker);
     public long TurnsSurvived => Actions.Segments / ActionManager.SegmentsPerTurn;
+
+    // 現在的日期與時刻：開局是某一天的早上 6 點半，哪一天由世界種子決定
+    public Calendar Now => new((long)new Random(World.WorldSeed ^ 0x5EED).Next(Calendar.DaysPerYear) * Calendar.TurnsPerDay
+        + Calendar.StartTurnOfDay + TurnsSurvived);
 
     // 冒險者現在的移動速度（100 為一般人）：移動速度數值 × 步態；會加速的步態朝同一方向連走時逐步提高
     public int PlayerMoveSpeed
@@ -45,7 +49,8 @@ public sealed partial class GameState
     public GameState(int seed)
     {
         rng = new Random(seed);
-        World = new ZoneManager(seed);
+        World = new ZoneManager(seed) { Game = this };
+        Actions.Rng = rng;
         int wx = ZoneManager.WorldWidth / 2, wy = ZoneManager.WorldHeight / 2;
         Zone = World.GetZone(wx, wy, Zone.SurfaceZ);
         Player = GameObjectFactory.Create("Adventurer", rng);
@@ -61,6 +66,8 @@ public sealed partial class GameState
     {
         rng = new Random(world.WorldSeed ^ (int)segments);
         World = world;
+        World.Game = this;
+        Actions.Rng = rng;
         Zone = zone;
         Player = player;
         Actions.Segments = segments;
@@ -223,13 +230,13 @@ public sealed partial class GameState
         Zone = next;
         Target = null;
         Log.Add(Zone.Location);
-        if (discovered) AwardXp(VillageXp);
+        if (discovered) AwardXp(VillageXp * next.Tier);
     }
 
     // 冒險者花掉能量，時間往前跑到冒險者再能動
     private void Spend(int energy)
     {
-        Player.GetStat(Stats.Energy)!.BaseValue -= energy;
+        Player.GetStat(Stats.Energy)!.BaseValue -= Actions.Vary(energy);
         UpdateFov();
         Actions.RunUntilReady(RunningZones, Player, CreatureAct);
         if (Target is { Zone: null }) Target = null;

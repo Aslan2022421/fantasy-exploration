@@ -57,8 +57,13 @@ public static class VillageBuilder
             }
     }
 
-    private static void Put(Zone zone, string blueprint, int x, int y, Random rng) =>
-        zone.Add(GameObjectFactory.Create(blueprint, rng), x, y);
+    // 屋裡的東西都是村民的，連裡面裝的一起
+    private static void Put(Zone zone, string blueprint, int x, int y, Random rng)
+    {
+        var o = GameObjectFactory.Create(blueprint, rng, zone.Tier);
+        foreach (var owned in (o.GetPart<Inventory>()?.Objects ?? new()).Append(o)) owned.GetPart<Physics>()!.Owner = "村民";
+        zone.Add(o, x, y);
+    }
 
     // 生物放在指定的格子，進不去就放旁邊
     private static void Place(Zone zone, string blueprint, int x, int y, Random rng)

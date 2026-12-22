@@ -2,10 +2,20 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Game;
 
-// 選單共用的東西：現在這一局、開視窗、關視窗、重畫地圖與右欄
-internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, Action Close, Action Refresh)
+// 選單共用的東西：現在這一局、開視窗、關視窗、重畫地圖與右欄、問一個數字
+internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, Action Close, Action Refresh, Action<NumberSpec> Ask)
 {
     public GameState Game => State();
+
+    // 一疊的先問要幾個（預設全部），只有一個就直接做
+    public void AskCount(string title, GameObject o, Action<int> done, Action back)
+    {
+        if (o.Count == 1) done(1);
+        else Ask(new NumberSpec(title, o.Count, o.Count, done, back));
+    }
+
+    // 不寫數量的名字
+    public static string PlainName(GameObject o) => o.GetPart<Render>()?.DisplayName ?? o.Name;
 
     public ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), Game.DisplayName(o), Describe(o), choose);
 
@@ -19,13 +29,13 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
             parts.Add($"傷害 {am.MinDamage}～{am.MaxDamage}　穿透上限 {am.BasePenetration + am.StrengthPenetration}");
         if (o.GetPart<Armor>() is { } a) parts.Add($"護甲值 {a.AV:+0;-0;0}{(a.DV == 0 ? "" : $"　閃避值 {a.DV:+0;-0}")}");
         if (o.GetPart<Shield>() is { } s) parts.Add($"格擋時護甲值 {s.AV:+0;-0;0}　閃避值 {s.DV:+0;-0;0}");
-        parts.Add($"重 {o.GetPart<Physics>()?.Weight ?? 0}");
+        parts.Add($"重 {o.Weight}");
         return string.Join("　", parts);
     }
 }
 
 // 物品的選單：撿（G）、物品欄與裝備兩頁的內容、對一樣東西做什麼
-internal sealed class ItemMenus(MenuHost host, Action<int> openSheet)
+internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<GameObject, ObjectAction> startAction)
 {
     private GameState Game => host.Game;
 
@@ -34,13 +44,18 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet)
     {
         var here = Game.TakeableHere;
         if (here.Count == 0) Game.Log.Add("這裡沒有東西可以撿。");
-        if (here.Count == 1) Game.PickUp(here[0]);
-        if (here.Count <= 1) { host.Refresh(); return; }
+        if (here.Count == 1) Take(here[0]);
+        if (here.Count == 0) host.Refresh();
+        if (here.Count <= 1) return;
         PickUpList();
     }
 
+    // 走動作選單的那一條路，別人的東西才會先問
+    private void Take(GameObject o) => startAction(o, Game.ActionsFor(o).First(a => a.Command == Physics.Take));
+
     private void PickUpList() => host.Open(new WindowSpec("撿起什麼？", Game.TakeableHere.Select(o => host.Row(o, () =>
     {
+        if (Game.WouldOffend(o)) { Take(o); return; }
         Game.PickUp(o);
         host.Refresh();
         if (!Game.PlayerDead && Game.TakeableHere.Count > 0) PickUpList(); else host.Close();
@@ -63,9 +78,15 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet)
             Game.Equip(o, s);
             Done(CharacterSheet.InventoryPage);
         })).ToList();
-        rows.Add(new ListRow(null, "丟下", "", () => { Game.Drop(o); Done(CharacterSheet.InventoryPage); }));
+        rows.AddRange(PartActions(o));
+        rows.Add(new ListRow(null, "丟下", "", () => host.AskCount($"要丟下幾個{MenuHost.PlainName(o)}？", o,
+            n => { Game.Drop(o, n); Done(CharacterSheet.InventoryPage); }, () => OpenItem(o))));
         host.Open(new WindowSpec(Game.DisplayName(o), rows) { Text = About(o), Back = () => openSheet(CharacterSheet.InventoryPage) });
     }
+
+    // 零件加的動作（喝、倒、封口、看狀態……）
+    private IEnumerable<ListRow> PartActions(GameObject o) =>
+        Game.ActionsFor(o).Select(a => new ListRow(null, a.Text, "", () => startAction(o, a)));
 
     private static string About(GameObject o) => $"{o.Description}\n{MenuHost.Describe(o)}".Trim();
 
@@ -79,7 +100,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet)
     {
         new(null, "卸下", "", () => { Game.Unequip(s); Done(CharacterSheet.EquipmentPage); }),
         new(null, "丟下", "", () => { Game.Drop(o); Done(CharacterSheet.EquipmentPage); }),
-    }) { Text = About(o), Back = () => openSheet(CharacterSheet.EquipmentPage) });
+    }.Concat(PartActions(o)).ToList()) { Text = About(o), Back = () => openSheet(CharacterSheet.EquipmentPage) });
 
     // 空的部位：列出背包裡能放在這裡的東西
     private void OpenFitting(BodySlot s)

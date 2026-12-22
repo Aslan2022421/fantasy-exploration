@@ -41,7 +41,7 @@
     <part Name="Render" DisplayName="箱子" RenderString="■" Color="Brown" RenderLayer="4" />
     <part Name="Inventory" />
     <part Name="Container" />
-    <part Name="RandomItem" ItemTag="Loot" />
+    <part Name="RandomItem" Table="Loot" />
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <tag Name="Place" />
@@ -51,6 +51,7 @@
   <object Name="QuestItem" Inherits="Equipment">
     <part Name="Render" DisplayName="失物" RenderString="*" Color="LightCyan" />
     <part Name="Physics" Weight="1" />
+    <tag Name="Category" Value="任務物品" />
     <tag Name="NoDamage" />
     <description>村長託你找的東西。</description>
   </object>

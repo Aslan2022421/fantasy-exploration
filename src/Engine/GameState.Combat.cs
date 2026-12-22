@@ -54,14 +54,17 @@ public sealed partial class GameState
             Log.Add($"{blow}，沒有穿透護甲。{check}");
             return;
         }
-        var e = TakeDamageEvent.FromPool();
-        e.Attacker = attacker;
-        e.Damage = hit.Damage;
-        target.FireEvent(e);
-        Log.Add($"{blow}，穿透 {hit.Penetrations} 次，造成 {e.Damage} 點傷害。{check}");
-        e.Return();
-        if (target == Player || !target.IsDead) return;
+        Damage.Deal(target, hit.Damage, attacker, null, weaponObject,
+            dealt => Log.Add($"{blow}，穿透 {hit.Penetrations} 次，造成 {dealt} 點傷害。{check}"));
+    }
+
+    // 有東西死了（Damage.Deal 呼叫）：寫訊息；冒險者打倒的生物給經驗、算任務。打壞別人的東西會惹到主人
+    internal void Died(GameObject target, GameObject? killer)
+    {
+        if (target == Player) return;
         Log.Add(target.IsCreature ? $"{target.Name}死了。" : $"{target.Name}被打壞了。");
-        if (attacker == Player && target.IsCreature) CountKill(target);
+        if (killer != Player) return;
+        if (target.IsCreature) CountKill(target);
+        else Trespass(target);
     }
 }

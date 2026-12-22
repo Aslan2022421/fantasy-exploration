@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 世界上的每樣東西（冒險者、生物、樹、地面、屍體、樓梯）都是 GameObject（照 Qud）：
 // 本身只有藍圖名稱、位置、數值表、標籤，會做什麼看掛了哪些零件
-public sealed class GameObject
+public sealed partial class GameObject
 {
     private readonly List<Part> parts = new();
     private readonly Dictionary<int, Part[]> wantCache = new();
@@ -18,8 +18,12 @@ public sealed class GameObject
     // 最後一次受到傷害的攻擊者（Physics 從 TakeDamageEvent.Attacker 記下），死因用
     public GameObject? LastDamageAttacker { get; internal set; }
 
-    // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）；一疊的彈藥後面加支數（介面字型沒有「×」，寫成「（18 支）」）
-    public string Name => (GetPart<Render>()?.DisplayName ?? Blueprint) + (GetPart<Ammo>() is { Count: > 1 } a ? $"（{a.Count} 支）" : "");
+    // 最後一次傷害的標記（Damage.Deal 記下），死因用
+    internal IReadOnlySet<string> LastDamageTags { get; set; } = new HashSet<string>();
+
+    // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）；容器後面寫裡面的液體，一疊後面寫「x 數量」
+    public string Name => (GetPart<Render>()?.DisplayName ?? Blueprint)
+        + (GetPart<LiquidVolume>() is { IsPool: false } v ? v.Suffix : "") + (Count > 1 ? $" x{Count}" : "");
 
     // 查看時的一句描述，寫在藍圖裡
     public string Description => GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "";
@@ -84,7 +88,7 @@ public sealed class GameObject
     public int CarriedWeight =>
         (GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>())
         .Concat(GetPart<Body>()?.Equipped.Values ?? Enumerable.Empty<GameObject>())
-        .Sum(o => o.GetPart<Physics>()?.Weight ?? 0);
+        .Sum(o => o.Weight);
     public int MaxCarriedWeight => Stat(Stats.Strength) * 15;
     public bool IsOverburdened => CarriedWeight > MaxCarriedWeight;
 

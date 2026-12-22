@@ -4,12 +4,13 @@
   Dagger、Club、Long Sword、Long Sword2、Wooden Buckler、Leather Armor、Leather Cap、Leather Gloves、Leather Boots；
   弓與箭照 Short Bow、Compound Bow、Wooden Arrow、Steel Arrow 與它們射出的 ProjectileWoodenArrow、ProjectileSteelArrow）。
   地圖字照 Qud 的 MeleeWeapon「\」、Armor「]」、Shield「}」、MissileWeapon「)」與 Projectile「/」。
-  MaxStrengthBonus 是力量修正最多算到多少；標籤 Loot 表示會隨機出現在地上與哥布林身上。
-  自訂：地上與哥布林身上的箭一疊 5～15 支，冒險者開局帶 20 支。
+  MaxStrengthBonus 是力量修正最多算到多少。Commerce 是一個值多少，照同一批 Qud 藍圖；沒寫的是 0.01。
+  標籤 Category 是物品分類。哪裡會掉什麼、一疊幾個寫在 data/populations/Loot.xml。
 -->
 <objects>
   <object Name="Equipment" Inherits="Item">
     <part Name="Physics" Takeable="true" />
+    <part Name="Stacker" />
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
   </object>
@@ -18,7 +19,8 @@
     <part Name="Render" DisplayName="青銅匕首" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="1" />
     <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="近戰武器" />
     <description>刀身短，邊緣有幾個缺口。</description>
   </object>
 
@@ -26,7 +28,8 @@
     <part Name="Render" DisplayName="棍棒" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="5" />
     <part Name="MeleeWeapon" Verb="敲" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="2" />
+    <tag Name="Category" Value="近戰武器" />
     <description>一頭粗一頭細的硬木棍。</description>
   </object>
 
@@ -34,7 +37,8 @@
     <part Name="Render" DisplayName="青銅長劍" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="5" />
     <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="3" MaxStrengthBonus="1" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="15" />
+    <tag Name="Category" Value="近戰武器" />
     <description>顏色發黃的青銅劍，用布條纏了握把。</description>
   </object>
 
@@ -42,7 +46,8 @@
     <part Name="Render" DisplayName="鐵長劍" RenderString="\" Color="LightGray" />
     <part Name="Physics" Weight="5" />
     <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="4" MaxStrengthBonus="2" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="近戰武器" />
     <description>磨得很亮的鐵劍，比青銅的利。</description>
   </object>
 
@@ -50,7 +55,8 @@
     <part Name="Render" DisplayName="短弓" RenderString=")" Color="Brown" />
     <part Name="Physics" Weight="5" />
     <part Name="MissileWeapon" UsesTwoSlots="true" WeaponAccuracy="11" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="15" />
+    <tag Name="Category" Value="遠程武器" />
     <description>獸骨烤過後彎成的反曲弓，弦是獸筋。</description>
   </object>
 
@@ -58,36 +64,34 @@
     <part Name="Render" DisplayName="複合弓" RenderString=")" Color="LightGray" />
     <part Name="Physics" Weight="5" />
     <part Name="MissileWeapon" UsesTwoSlots="true" WeaponAccuracy="5" PenetrationStat="Strength" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="50" />
+    <tag Name="Category" Value="遠程武器" />
     <description>弓臂兩端裝了滑輪，拉得越用力，射得越深。</description>
   </object>
 
   <object Name="WoodenArrow" Inherits="Equipment">
     <part Name="Render" DisplayName="木箭" RenderString="/" Color="Brown" />
     <part Name="Physics" Weight="0" />
-    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="2" MinDamage="1" MaxDamage="4" MinCount="5" MaxCount="15" />
-    <tag Name="Loot" />
+    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="2" MinDamage="1" MaxDamage="4" />
+    <tag Name="Category" Value="彈藥" />
     <description>羽毛做尾羽的細箭，箭頭是削尖的木頭。</description>
   </object>
 
   <object Name="IronArrow" Inherits="Equipment">
     <part Name="Render" DisplayName="鐵箭" RenderString="/" Color="White" />
     <part Name="Physics" Weight="0" />
-    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="3" MinDamage="2" MaxDamage="4" MinCount="5" MaxCount="15" />
-    <tag Name="Loot" />
+    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="3" MinDamage="2" MaxDamage="4" />
+    <part Name="Commerce" Value="0.02" />
+    <tag Name="Category" Value="彈藥" />
     <description>羽毛做尾羽的細箭，箭頭是鐵打的。</description>
-  </object>
-
-  <object Name="StartingArrows" Inherits="WoodenArrow">
-    <part Name="Ammo" MinCount="20" MaxCount="20" />
-    <removetag Name="Loot" />
   </object>
 
   <object Name="WoodenShield" Inherits="Equipment">
     <part Name="Render" DisplayName="木盾" RenderString="}" Color="Brown" />
     <part Name="Physics" Weight="5" />
     <part Name="Shield" WornOn="Arm" AV="1" DV="-1" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="盾" />
     <description>木板拼的圓盾，綁在手臂上用。</description>
   </object>
 
@@ -95,7 +99,8 @@
     <part Name="Render" DisplayName="皮甲" RenderString="]" Color="Brown" />
     <part Name="Physics" Weight="15" />
     <part Name="Armor" WornOn="Body" AV="2" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="護甲" />
     <description>煮硬的皮革縫成的護甲。</description>
   </object>
 
@@ -103,7 +108,8 @@
     <part Name="Render" DisplayName="皮帽" RenderString="]" Color="Brown" />
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Head" AV="1" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="護甲" />
     <description>蓋得住耳朵的皮帽。</description>
   </object>
 
@@ -111,7 +117,8 @@
     <part Name="Render" DisplayName="皮手套" RenderString="]" Color="Brown" />
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Hands" AV="1" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="護甲" />
     <description>手背加厚的皮手套。</description>
   </object>
 
@@ -119,7 +126,8 @@
     <part Name="Render" DisplayName="皮靴" RenderString="]" Color="Brown" />
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Feet" AV="1" />
-    <tag Name="Loot" />
+    <part Name="Commerce" Value="10" />
+    <tag Name="Category" Value="護甲" />
     <description>底很厚的皮靴。</description>
   </object>
 </objects>

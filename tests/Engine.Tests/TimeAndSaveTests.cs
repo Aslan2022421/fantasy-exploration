@@ -10,6 +10,7 @@ public class TimeAndSaveTests
     public void 走一格花_1000除以移動速度_的能量_行走一回合()
     {
         var g = new GameState(5);
+        g.Actions.VaryEnergy = false;
         var (dx, dy) = TestData.FreeDir(g);
         g.PlayerStep(dx, dy);
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
@@ -66,6 +67,7 @@ public class TimeAndSaveTests
     public void 等待花一個動作_時間前進一回合()
     {
         var g = new GameState(5);
+        g.Actions.VaryEnergy = false;
         var (x, y) = (g.Player.X, g.Player.Y);
         g.Wait();
         Assert.Equal((x, y), (g.Player.X, g.Player.Y));

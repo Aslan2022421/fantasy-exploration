@@ -11,6 +11,13 @@ public sealed class ActionManager
     public long Segments { get; set; }
     public double Turns => (double)Segments / SegmentsPerTurn;
 
+    // 每次花的能量在 90%～110% 之間浮動（照 Qud 的 GameObject.UseEnergy），出手順序才不會死板。
+    // VaryEnergy 關掉就不浮動，測試要算準時間時用
+    public Random? Rng { get; set; }
+    public bool VaryEnergy { get; set; } = true;
+
+    public int Vary(int energy) => Rng == null || !VaryEnergy || energy <= 0 ? energy : Math.Max(1, energy * (900 + Rng.Next(0, 201)) / 1000);
+
     public static int MoveCost(int moveSpeed) => ActionCost * 100 / Math.Max(1, moveSpeed);
 
     // 跑到冒險者的能量滿 1000 為止；途中輪到的生物由 act 決定動作，回傳花了多少能量
@@ -21,8 +28,15 @@ public sealed class ActionManager
     public void RunUntilReady(Func<IReadOnlyList<Zone>> running, GameObject player, Func<GameObject, int> act)
     {
         var playerEnergy = player.GetStat(Stats.Energy)!;
-        while (playerEnergy.Value < ActionCost && !player.IsDead)
+        while (!player.IsDead)
         {
+            if (playerEnergy.Value >= ActionCost)
+            {
+                if (BeginAction(player)) return;
+                // 昏迷、睡著之類：跳過這次，時間繼續往前
+                playerEnergy.BaseValue -= Vary(ActionCost);
+                continue;
+            }
             Segments++;
             var actors = running().SelectMany(z => z.AllObjects()).Where(o => o.IsCreature && !o.IsDead && o.GetStat(Stats.Energy) != null).ToList();
             foreach (var a in actors) a.GetStat(Stats.Energy)!.BaseValue += a.Stat(Stats.Speed, 100);
@@ -32,25 +46,54 @@ public sealed class ActionManager
                 var energy = a.GetStat(Stats.Energy)!;
                 while (a.Zone != null && !a.IsDead && !player.IsDead && energy.Value >= ActionCost)
                 {
-                    BeginAction(a);
-                    energy.BaseValue -= Math.Max(1, act(a));
+                    var able = BeginAction(a);
+                    if (a.IsDead) break;
+                    energy.BaseValue -= Vary(able ? Math.Max(1, act(a)) : ActionCost);
                 }
             }
+            if (Segments % SegmentsPerTurn == 0)
+                foreach (var o in running().SelectMany(z => z.AllObjects()).ToList())
+                    if (o.Zone != null) EndTurn(o);
         }
-        if (!player.IsDead) BeginAction(player);
     }
 
-    // 冒險者自己趕路，不在任何一區裡跑：過 count 個動作的時間，每個動作照樣送 BeginTakeActionEvent（回復生命）
+    // 一回合結束：送給這樣東西，以及它背包裡、身上的東西。沒有腦的東西（家具、物品）身上的效果在這時候倒數
+    private void EndTurn(GameObject o)
+    {
+        if (o.GetPart<Inventory>() is { Objects.Count: > 0 } bag)
+            foreach (var item in bag.Objects.ToList()) EndTurn(item);
+        if (o.GetPart<Body>() is { Equipped.Count: > 0 } body)
+            foreach (var item in body.Equipped.Values.ToList()) EndTurn(item);
+        if (o.WantsEvent(EndTurnEvent.TypeID))
+        {
+            var e = EndTurnEvent.FromPool();
+            e.Rng = Rng ?? Random.Shared;
+            o.FireEvent(e);
+            e.Return();
+        }
+        if (!o.IsCreature) o.CountDownEffects();
+    }
+
+    // 冒險者自己趕路，不在任何一區裡跑：過 count 個動作的時間，每個動作照樣開始行動一次（回復生命、效果倒數），每過一回合照樣送 EndTurnEvent
     public void PassAlone(GameObject player, int count, int cost)
     {
-        Segments += (long)count * cost / Math.Max(1, player.Stat(Stats.Speed, 100));
-        for (var i = 0; i < count; i++) BeginAction(player);
+        long start = Segments, length = (long)count * cost / Math.Max(1, player.Stat(Stats.Speed, 100));
+        for (var i = 1; i <= count && !player.IsDead; i++)
+        {
+            BeginAction(player);
+            var until = start + length * i / count;
+            for (var turns = until / SegmentsPerTurn - Segments / SegmentsPerTurn; turns > 0 && !player.IsDead; turns--) EndTurn(player);
+            Segments = until;
+        }
     }
 
-    private static void BeginAction(GameObject actor)
+    // 輪到它了：效果先倒數，再問能不能動
+    private static bool BeginAction(GameObject actor)
     {
+        actor.CountDownEffects();
         var e = BeginTakeActionEvent.FromPool();
-        actor.FireEvent(e);
+        var able = actor.FireEvent(e);
         e.Return();
+        return able;
     }
 }

@@ -3,12 +3,12 @@ namespace FantasyExploration.Engine;
 // 跟人與物互動、自動走路、世界地圖移動
 public sealed partial class GameState
 {
-    // 身邊（含腳下）能用的東西：門、容器、會說話的人
+    // 身邊（含腳下）空白鍵能用的東西；能不能用由各零件的動作決定（ObjectAction.Use）
     public List<GameObject> UsableNearby =>
         (from dy in Enumerable.Range(-1, 3)
             from dx in Enumerable.Range(-1, 3)
             from o in Zone.ObjectsAt(Player.X + dx, Player.Y + dy)
-            where o != Player && !o.IsDead && (o.HasPart<Door>() || o.HasPart<Container>() || CanTalk(o))
+            where o != Player && !o.IsDead && UseOf(o) != null
             select o).ToList();
 
     public static bool CanTalk(GameObject o) => o.HasPart<Talker>() && o.GetPart<Brain>()?.Hostile != true && !o.IsDead;
@@ -35,15 +35,22 @@ public sealed partial class GameState
     {
         if (PlayerDead || !Beside(container) || container.GetPart<Inventory>()?.Objects.Remove(item) != true) return;
         Log.Add($"你從{container.Name}拿出{item.Name}。");
+        Trespass(item);
         Stow(item);
         CheckQuestItems();
     }
 
-    public void PutInto(GameObject container, GameObject item)
+    // 打開容器看裡面：別人的會惹到主人（畫面先問過）
+    public void OpenedContainer(GameObject container) => Trespass(container);
+
+    // 一疊可以只放幾個
+    public void PutInto(GameObject container, GameObject item, int count = int.MaxValue)
     {
-        if (PlayerDead || !Beside(container) || container.GetPart<Inventory>() is not { } box || !Bag.Objects.Remove(item)) return;
-        box.Objects.Add(item);
-        Log.Add($"你把{item.Name}放進{container.Name}。");
+        if (PlayerDead || !Beside(container) || container.GetPart<Inventory>() is not { } box || !Bag.Objects.Contains(item)) return;
+        var part = item.Split(count);
+        if (part == item) Bag.Objects.Remove(item);
+        Log.Add($"你把{part.Name}放進{container.Name}。");
+        box.Add(part);
         CheckQuestItems();
     }
 
@@ -88,18 +95,7 @@ public sealed partial class GameState
         brain.Friendly = false;
         Log.Add($"{target.Name}被激怒了。");
         if (brain.Group.Length == 0 || target.Zone is not { } zone) return;
-        var helpers = zone.AllObjects()
-            .Where(o => o != target && o.IsCreature && !o.IsDead && o.GetPart<Brain>() is { Hostile: false } &&
-                        SameGroup(target, o) && Math.Max(Math.Abs(o.X - target.X), Math.Abs(o.Y - target.Y)) <= 20 &&
-                        Fov.Compute(zone, o.X, o.Y, 20)[target.X, target.Y])
-            .ToList();
-        if (helpers.Count == 0) return;
-        foreach (var o in helpers)
-        {
-            var b = o.GetPart<Brain>()!;
-            b.Hostile = true;
-            b.Friendly = false;
-        }
+        if (CallForHelp(zone, target.X, target.Y, brain.Group, target) == 0) return;
         Log.Add($"{target.Name}的同伴也把你當成敵人了。");
     }
 

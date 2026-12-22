@@ -24,7 +24,7 @@ public class MissileTests
         return o;
     }
 
-    private static int Arrows(GameState g) => g.Bag.Objects.Where(o => o.HasPart<Ammo>()).Sum(o => o.GetPart<Ammo>()!.Count);
+    private static int Arrows(GameState g) => g.Bag.Objects.Where(o => o.HasPart<Ammo>()).Sum(o => o.Count);
 
     [Fact]
     public void 開局帶著短弓與二十支木箭()
@@ -156,6 +156,7 @@ public class MissileTests
     public void 射一發用掉一支箭_花一個動作()
     {
         var g = Field(5);
+        g.Actions.VaryEnergy = false;
         var wolf = Put(g, "Wolf", 14, 12);
         g.Fire(wolf.X, wolf.Y);
         Assert.Equal(19, Arrows(g));
@@ -222,8 +223,8 @@ public class MissileTests
     {
         var g = Field(7);
         var pile = Put(g, "WoodenArrow", g.Player.X, g.Player.Y);
-        var count = pile.GetPart<Ammo>()!.Count;
-        Assert.InRange(count, 5, 15);
+        pile.GetPart<Stacker>()!.Count = 7;
+        var count = pile.Count;
         g.PickUp(pile);
         Assert.Equal(20 + count, Arrows(g));
         Assert.Single(g.Bag.Objects, o => o.HasPart<Ammo>());
@@ -244,12 +245,12 @@ public class MissileTests
         var bag = goblin.GetPart<Inventory>()!.Objects;
         bag.Clear();
         bag.Add(GameObjectFactory.Create("ShortBow"));
-        bag.Add(GameObjectFactory.Create("StartingArrows"));
+        bag.Add(TestData.Arrows(20));
         return goblin;
     }
 
     private static int InventoryArrows(GameObject c) =>
-        c.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Ammo>()).Sum(o => o.GetPart<Ammo>()!.Count);
+        c.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Ammo>()).Sum(o => o.Count);
 
     [Fact]
     public void 有弓有箭的敵人會射冒險者_用掉一支箭()

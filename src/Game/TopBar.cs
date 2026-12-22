@@ -5,7 +5,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 上方三行：第一行名字｜護甲、閃避｜負重，最右邊是地點；下面是生命長條、等級長條，跟地圖一樣寬，上下疊（照 Qud 的 PlayerStatusBar）
+// 上方三行：第一行名字｜護甲、閃避｜負重，最右邊是日期、時刻與地點；下面是生命長條、等級長條，跟地圖一樣寬，上下疊（照 Qud 的 PlayerStatusBar）
 internal sealed class TopBar : Console
 {
     private static readonly Color Sep = new(90, 90, 90);
@@ -40,7 +40,7 @@ internal sealed class TopBar : Console
             x = Split(x);
             Value(x, "步態", game.Gait.Name, Color.White);
         }
-        var loc = game.Zone.Location;
+        var loc = $"{game.Now.DateText} {game.Now.TimeText}　{game.Zone.Location}";
         UiText.Print(this, Width - UiText.Width(loc) - 2, 0, loc, Palette.Of(DfColor.LightGray));
 
         var (cur, max) = Cp437.Hp(me);

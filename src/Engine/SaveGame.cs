@@ -7,8 +7,9 @@ namespace FantasyExploration.Engine;
 // 以及每個零件的可存屬性（GameObjectFactory.SavedProperties）、背包與裝備裡的東西。讀檔時照存下來的原樣放回去，不重新生成
 public static class SaveGame
 {
-    // 存檔的形狀改了就加一；讀到不同版本的存檔不讀，開新的一局
-    public const int FormatVersion = 8;
+    // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局
+    public const int FormatVersion = 9;
+    public const int OldestReadable = 8;
     public const int LogKept = 200;
 
     // 存檔放在 exe 旁邊的 saves 資料夾；存檔、讀檔與死亡時刪檔都用同一個路徑
@@ -132,7 +133,7 @@ public static class SaveGame
         if (!File.Exists(path)) return null;
         using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
         var root = doc.RootElement;
-        if (root.GetProperty("FormatVersion").GetInt32() != FormatVersion) return null;
+        if (root.GetProperty("FormatVersion").GetInt32() is < OldestReadable or > FormatVersion) return null;
         var world = new ZoneManager(root.GetProperty("WorldSeed").GetInt32());
         GameObject? player = null;
         foreach (var ze in root.GetProperty("Zones").EnumerateArray())
@@ -164,11 +165,18 @@ public static class SaveGame
 
     private static GameObject ReadObject(JsonElement oe)
     {
-        var o = new GameObject { Blueprint = oe.GetProperty("Blueprint").GetString()! };
+        // 第 8 版：開局的箭另有一個藍圖
+        var blueprint = oe.GetProperty("Blueprint").GetString()!;
+        var o = new GameObject { Blueprint = blueprint == "StartingArrows" ? "WoodenArrow" : blueprint };
         foreach (var pe in oe.GetProperty("Parts").EnumerateArray())
         {
             var attrs = pe.EnumerateObject().Where(p => p.Name != "Type" && p.Name[0] != '@').ToDictionary(p => p.Name, p => p.Value.GetString()!);
-            var part = o.AddPart(GameObjectFactory.CreatePart(pe.GetProperty("Type").GetString()!, attrs));
+            var type = pe.GetProperty("Type").GetString()!;
+            // 第 8 版：一疊幾支箭記在 Ammo；其他已經沒有的屬性略過
+            if (type == nameof(Ammo) && attrs.TryGetValue("Count", out var arrows))
+                o.AddPart(new Stacker { Count = int.Parse(arrows, CultureInfo.InvariantCulture) });
+            var known = GameObjectFactory.SavedProperties(GameObjectFactory.PartType(type)).Select(p => p.Name).ToHashSet();
+            var part = o.AddPart(GameObjectFactory.CreatePart(type, attrs.Where(a => known.Contains(a.Key)).ToDictionary(a => a.Key, a => a.Value)));
             if (part is Inventory bag) bag.Objects.AddRange(pe.GetProperty("@Objects").EnumerateArray().Select(ReadObject));
             if (part is Body body)
                 foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject()) body.Equipped[slot.Name] = ReadObject(slot.Value);
@@ -179,6 +187,11 @@ public static class SaveGame
             o.Statistics[se.Name] = new Statistic { Name = se.Name, BaseValue = v[0], Bonus = v[1], Penalty = v[2], Min = v[3], Max = v[4] };
         }
         GameObjectFactory.AddMissingStats(o);
+        // 第 8 版沒有這兩種零件，照藍圖補上
+        if (GameObjectFactory.Has(o.Blueprint))
+            foreach (var (name, attrs) in GameObjectFactory.Get(o.Blueprint).Parts)
+                if ((name == nameof(Stacker) && !o.HasPart<Stacker>()) || (name == nameof(Commerce) && !o.HasPart<Commerce>()))
+                    o.AddPart(GameObjectFactory.CreatePart(name, attrs));
         foreach (var te in oe.GetProperty("Tags").EnumerateObject()) o.Tags[te.Name] = te.Value.GetString()!;
         return o;
     }

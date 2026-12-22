@@ -252,7 +252,7 @@ public class VillageTests
         var g = new GameState(3);
         var (wx, wy) = (g.Zone.WX, g.Zone.WY);
         g.Player.GetStat(Stats.Hitpoints)!.Penalty = 10;
-        Assert.True(g.TravelTo(wx + 2, wy));
+        TestData.Travel(g, wx + 2, wy, 200);
         Assert.Equal((wx + 2, wy), (g.Zone.WX, g.Zone.WY));
         Assert.Equal(2000, g.Actions.Segments);
         Assert.True(g.VisitedZone(wx + 2, wy));
@@ -261,8 +261,7 @@ public class VillageTests
         var (dx, dy) = TestData.FreeDir(g);
         g.Zone.Add(wolf, g.Player.X + dx, g.Player.Y + dy);
         Assert.True(g.ThreatNear);
-        Assert.False(g.TravelTo(wx, wy));
-        Assert.False(g.TravelTo(99, 0));
+        Assert.False(g.EnterWorldMap());
     }
 
     // 照 Qud 的 AreHostilesNearby：從冒險者那一格只經過不擋路的格子走 7 步以內碰得到敵人就擋出發，不管看不看得到
@@ -284,7 +283,7 @@ public class VillageTests
         Assert.True(g.ThreatNear);
         // 自動走路只看看得到的敵人
         Assert.False(g.FoeInSight);
-        Assert.False(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
+        Assert.False(g.EnterWorldMap());
         Assert.Equal("附近有敵人！", g.Log[^1]);
         // 走到 8 步以外、中間沒牆就不算有敵人
         g.Zone.Remove(wolf);
@@ -298,21 +297,21 @@ public class VillageTests
         var heavy = GameObjectFactory.Create("Club");
         heavy.GetPart<Physics>()!.Weight = 500;
         g.Bag.Objects.Add(heavy);
-        Assert.False(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
+        Assert.False(g.EnterWorldMap());
         Assert.Equal("你帶的東西太重，走不動！", g.Log[^1]);
         g.Bag.Objects.Remove(heavy);
-        Assert.True(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
+        Assert.True(g.EnterWorldMap());
     }
 
     [Fact]
     public void 從世界地圖過去_不會落在敵人旁邊()
     {
         var g = new GameState(21);
-        for (var x = 0; x < ZoneManager.WorldWidth; x++)
-            for (var y = 0; y < ZoneManager.WorldHeight; y++)
+        for (var x = 100; x < 109; x++)
+            for (var y = 30; y < 39; y++)
             {
                 if (x == g.Zone.WX && y == g.Zone.WY) continue;
-                Assert.True(g.TravelTo(x, y));
+                g.GoTo(x, y);
                 Assert.False(g.ThreatNear, $"{x}.{y}");
                 foreach (var f in g.Zone.AllObjects().Where(o => o.GetPart<Brain>()?.Hostile == true))
                     Assert.True(Math.Max(Math.Abs(f.X - g.Player.X), Math.Abs(f.Y - g.Player.Y)) > 15, $"{x}.{y} 離{f.Name}太近");
@@ -323,7 +322,7 @@ public class VillageTests
     public void 打聽會說出別的村莊_方位對得上_問完為止()
     {
         var g = new GameState(3);
-        var total = Enumerable.Range(0, 9).SelectMany(x => Enumerable.Range(0, 9).Select(y => (x, y))).Count(p => g.World.IsVillage(p.x, p.y));
+        var total = g.World.Villages.Count;
         for (var i = 0; i < total - 1; i++) Assert.Contains("有另一個村莊", g.AskAround());
         Assert.Equal("別的村子你都知道了。", g.AskAround());
         Assert.Equal(total - 1, g.KnownVillages.Count);

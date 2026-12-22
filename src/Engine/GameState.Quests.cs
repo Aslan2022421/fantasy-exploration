@@ -30,11 +30,8 @@ public sealed partial class GameState
         }
         q.Kind = QuestKind.Fetch;
         q.TargetName = LostThings[r.Next(LostThings.Length)];
-        var spots = new List<(int dx, int dy)> { (0, 0), (0, -1), (0, 1), (-1, 0), (1, 0) }
-            .Where(d => ZoneManager.Exists(Zone.WX + d.dx, Zone.WY + d.dy, Zone.Z + 1)).ToList();
-        var (dx, dy) = spots[r.Next(spots.Count)];
-        q.Target = ZoneManager.MakeId(Zone.WX + dx, Zone.WY + dy, Zone.Z + 1);
-        q.Place = (dx == 0 && dy == 0 ? "村子" : $"村子{Compass(dx, dy)}邊那一區") + "的地下第1層";
+        q.Target = ZoneManager.MakeId(Zone.WX, Zone.WY, Zone.Z + 1);
+        q.Place = "村子的地下第1層";
         q.Title = $"找回{q.TargetName}";
         q.Text = $"哥布林摸進村子，偷走了{q.TargetName}，躲進{q.Place}。把它拿回來。";
         return q;
@@ -94,14 +91,11 @@ public sealed partial class GameState
     // 打聽附近：說出最近、還不知道的村莊在哪，並記到世界地圖上
     public string AskAround()
     {
-        var near = (from x in Enumerable.Range(0, ZoneManager.WorldWidth)
-            from y in Enumerable.Range(0, ZoneManager.WorldHeight)
-            where World.IsVillage(x, y) && (x != Zone.WX || y != Zone.WY) && !KnownVillages.Contains($"{x}.{y}")
-            orderby Math.Max(Math.Abs(x - Zone.WX), Math.Abs(y - Zone.WY))
-            select (x, y)).Cast<(int x, int y)?>().FirstOrDefault();
+        var near = World.Villages.Where(p => (p.x != Zone.WX || p.y != Zone.WY) && !KnownVillages.Contains($"{p.x}.{p.y}"))
+            .OrderBy(p => Math.Max(Math.Abs(p.x - Zone.WX), Math.Abs(p.y - Zone.WY))).Cast<(int x, int y)?>().FirstOrDefault();
         if (near is not { } v) return "別的村子你都知道了。";
         KnownVillages.Add($"{v.x}.{v.y}");
-        return $"往{Compass(v.x - Zone.WX, v.y - Zone.WY)}走，過 {Math.Max(Math.Abs(v.x - Zone.WX), Math.Abs(v.y - Zone.WY))} 區有另一個村莊。";
+        return $"往{Compass(v.x - Zone.WX, v.y - Zone.WY)}走，在世界地圖上過 {Math.Max(Math.Abs(v.x - Zone.WX), Math.Abs(v.y - Zone.WY)) / ZoneManager.ZonesPerCell} 格有另一個村莊。";
     }
 
     public static string Compass(int dx, int dy)

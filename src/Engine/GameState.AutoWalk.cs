@@ -27,7 +27,7 @@ public sealed partial class GameState
     // 看得到敵人就不讓開始（foe 是正要走過去打的那一個，不算）；已經沒路就寫沒有路可以走過去，不花時間
     public bool StartWalkTo(int tx, int ty, GameObject? useTarget = null, GameObject? foe = null)
     {
-        if (PlayerDead || !Zone.Inside(tx, ty)) return false;
+        if (PlayerDead || !Zone.Inside(tx, ty) || NoAutoOnWorldMap()) return false;
         walkTowardFoe = foe;
         AutoUseTarget = null;
         if (useTarget != null && Beside(useTarget))
@@ -54,7 +54,7 @@ public sealed partial class GameState
     public bool StartWalkEdge(int dx, int dy)
     {
         walkTowardFoe = null;
-        if (PlayerDead || (dx == 0 && dy == 0) || VisibleFoesBlock("走過去", resting: false)) return false;
+        if (PlayerDead || (dx == 0 && dy == 0) || NoAutoOnWorldMap() || VisibleFoesBlock("走過去", resting: false)) return false;
         var candidates = new List<(int x, int y)>();
         if (dx != 0 && dy != 0)
         {
@@ -89,6 +89,13 @@ public sealed partial class GameState
         }
         Log.Add("走不到那裡。");
         return false;
+    }
+
+    // 世界地圖上不能自動走（照 Qud）
+    private bool NoAutoOnWorldMap()
+    {
+        if (OnWorldMap) Log.Add("在世界地圖上不能自動走。");
+        return OnWorldMap;
     }
 
     // 走到這一區的中央

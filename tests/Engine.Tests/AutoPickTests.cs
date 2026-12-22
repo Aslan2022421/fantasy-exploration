@@ -146,9 +146,6 @@ public class AutoPickTests
             var back = SaveGame.Load(path)!;
             Assert.True(back.AutoPicks(club));
             Assert.False(back.AutoPicks(quest));
-            // 沒有這一項的舊存檔（同一個版本號）照樣讀得進來
-            File.WriteAllText(path, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path), ",\"AutoPickOverrides\":\\{[^}]*\\}", ""));
-            Assert.False(SaveGame.Load(path)!.AutoPicks(club));
         }
         finally { File.Delete(path); }
     }

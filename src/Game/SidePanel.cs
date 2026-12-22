@@ -98,7 +98,7 @@ internal sealed class MiniMap : Console
             {
                 if (!game.Seen[x, y]) continue;
                 var r = game.Zone.TopRender(x, y);
-                if (r == null || r.RenderString == " ") continue;
+                if (r == null || r.RenderString == " " || (game.OnWorldMap && r.RenderString == "·")) continue;
                 var c = Palette.Of(r.Color);
                 this.SetGlyph(x, y, 219, game.Visible[x, y] ? c : c.GetDarker().GetDarker());
             }

@@ -124,7 +124,7 @@ public class ThrownTests
         Assert.True(ThrowCombat.Accurate(3));
         Assert.True(ThrowCombat.Accurate(16));
         // 敏捷 16：1d16 有 14/16 會準（畫面四捨五入到整數百分比）
-        Assert.Equal(88, ThrowCombat.AimPercent(GameObjectFactory.Create("Adventurer"), GameObjectFactory.Create("Club"), 3));
+        Assert.Equal(0.875, ThrowCombat.AccurateChance(16));
     }
 
     [Fact]
@@ -235,6 +235,45 @@ public class ThrownTests
         Assert.Contains("丟向自己", g.Log.Last(l => l.Contains("丟向自己")));
         Assert.Contains(g.Zone.ObjectsAt(g.Player.X, g.Player.Y), o => o.Blueprint == "BronzeDagger");
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments - before);
+    }
+
+    // 近、遠、超出射程、斜向、中間有別的生物
+    [Theory]
+    [InlineData(13, 12, false)]
+    [InlineData(17, 12, false)]
+    [InlineData(20, 12, false)]
+    [InlineData(16, 15, false)]
+    [InlineData(17, 12, true)]
+    public void 瞄準寫的命中率跟實際丟中的比例一致(int x, int y, bool other)
+    {
+        var g = Field();
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1_000_000;
+        GameObject Dummy(int dx, int dy)
+        {
+            var o = Put(g, "Wolf", dx, dy);
+            o.RemovePart(o.GetPart<Brain>()!);
+            o.GetStat(Stats.Hitpoints)!.BaseValue = 1_000_000;
+            return o;
+        }
+        var target = Dummy(x, y);
+        if (other) Dummy(14, 13);
+        var dagger = GameObjectFactory.Create("BronzeDagger");
+        const int n = 1000;
+        var percent = 0;
+        var hits = 0;
+        for (var i = 0; i < n; i++)
+        {
+            foreach (var o in g.Zone.AllObjects().Where(o => o.Blueprint == "BronzeDagger").ToList()) g.Zone.Remove(o);
+            dagger = GameObjectFactory.Create("BronzeDagger");
+            g.Body.Equipped[Body.ThrownSlot] = dagger;
+            if (i == 0) percent = g.AimThrow(x, y).Percent;
+            g.Log.Clear();
+            g.Throw(x, y);
+            if (g.Log.Any(l => l.StartsWith("你用青銅匕首丟中")) && g.Target == target) hits++;
+            g.SetTarget(null);
+        }
+        Assert.InRange(hits * 100.0 / n, percent - 5, percent + 5);
+        Assert.InRange(percent, 5, 95);
     }
 
     [Fact]

@@ -19,6 +19,7 @@ if (Directory.Exists(Path.Combine(baseDir, "data", "liquids"))) Liquid.LoadDirec
 // 存檔放在 exe 旁邊的 saves 資料夾：開遊戲接著上次玩，關遊戲自動存；讀不了（版本不同、壞掉、上次已經死了）就開新的一局
 var savePath = SaveGame.DefaultPath;
 GameState start;
+SaveGame.SetAside(savePath, DateTime.Now);
 try { start = SaveGame.Load(savePath) ?? new GameState(Environment.TickCount); }
 catch (Exception e) when (e is IOException or System.Text.Json.JsonException or KeyNotFoundException or FormatException or InvalidOperationException)
 {

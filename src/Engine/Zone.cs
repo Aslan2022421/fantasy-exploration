@@ -8,6 +8,10 @@ public sealed class Zone
     public const int Height = 25;
     public const int SurfaceZ = 10;
 
+    // 世界地圖那一區的層數（不在 0～49 裡）
+    public const int WorldMapZ = -1;
+    public bool IsWorldMap => Z == WorldMapZ;
+
     private readonly List<GameObject>[,] cells = new List<GameObject>[Width, Height];
 
     public int WX { get; init; }
@@ -31,7 +35,7 @@ public sealed class Zone
     public long ActiveUntil { get; set; } = -1;
 
     public int Depth => Z - SurfaceZ;
-    public string Location => Depth == 0 ? $"{Name}，地表" : $"{Name}，地下第{Depth}層";
+    public string Location => IsWorldMap ? Name : Depth == 0 ? $"{Name}，地表" : $"{Name}，地下第{Depth}層";
 
     public Zone()
     {

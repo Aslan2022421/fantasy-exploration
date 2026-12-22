@@ -12,7 +12,7 @@ public sealed partial class GameState
     public bool StartExplore()
     {
         walkTowardFoe = null;
-        if (PlayerDead || VisibleFoesBlock("探索", resting: false)) return false;
+        if (PlayerDead || NoAutoOnWorldMap() || VisibleFoesBlock("探索", resting: false)) return false;
         exploreObject = null;
         exploreCell = null;
         exploreFailed.Clear();

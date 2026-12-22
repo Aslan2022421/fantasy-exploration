@@ -4,13 +4,14 @@ using System.Text.Json;
 namespace FantasyExploration.Engine;
 
 // 存檔直接存世界狀態（照 Qud）：去過的每一區、區裡每個物件的藍圖、位置、數值、標籤，
-// 以及每個零件的可存屬性（GameObjectFactory.SavedProperties）、背包與裝備裡的東西。讀檔時照存下來的原樣放回去，不重新生成
+// 以及每個零件的可存屬性（GameObjectFactory.SavedProperties）、背包與裝備裡的東西。讀檔時照存下來的原樣放回去，不重新生成。
+// 跟藍圖一樣的數值、標籤、屬性不寫（一區有兩千多樣東西，大多是沒變過的地面），讀檔時照藍圖補
 public static class SaveGame
 {
-    // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局
-    // 第 10 版：加 AutoPickOverrides（自動撿分類的這一局開關）；第 9 版以前沒有，讀進來是空的
+    // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局。
+    // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上
     public const int FormatVersion = 10;
-    public const int OldestReadable = 8;
+    public const int OldestReadable = 10;
     public const int LogKept = 200;
 
     // 存檔放在 exe 旁邊的 saves 資料夾；存檔、讀檔與死亡時刪檔都用同一個路徑
@@ -36,6 +37,27 @@ public static class SaveGame
         if (File.Exists(path)) File.Delete(path);
     }
 
+    // 讀不了的存檔（版本太舊、壞掉）不蓋掉：改名留在旁邊，回傳新的檔名；沒有檔案、讀得了就是 null
+    public static string? SetAside(string path, DateTime when)
+    {
+        if (!File.Exists(path)) return null;
+        var version = "broken";
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
+            var v = doc.RootElement.GetProperty("FormatVersion").GetInt32();
+            if (v is >= OldestReadable and <= FormatVersion) return null;
+            version = $"v{v}";
+        }
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { }
+        var dir = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        var name = $"{Path.GetFileNameWithoutExtension(path)}-{version}-{when:yyyyMMdd}";
+        var to = Path.Combine(dir, name + ".json");
+        for (var n = 2; File.Exists(to); n++) to = Path.Combine(dir, $"{name}-{n}.json");
+        File.Move(path, to);
+        return to;
+    }
+
     public static void Save(GameState g, string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
@@ -49,6 +71,7 @@ public static class SaveGame
             w.WriteNumber("Segments", g.Actions.Segments);
             w.WriteString("Gait", g.Gait.Name);
             w.WriteString("CurrentZone", g.Zone.Id);
+            w.WriteString("MapReturn", g.MapReturn);
             w.WriteStartArray("Log");
             foreach (var m in g.Log.Skip(Math.Max(0, g.Log.Count - LogKept))) w.WriteStringValue(m);
             w.WriteEndArray();
@@ -90,24 +113,30 @@ public static class SaveGame
         w.WriteString("Blueprint", o.Blueprint);
         w.WriteNumber("X", o.X);
         w.WriteNumber("Y", o.Y);
+        var fresh = GameObjectFactory.Template(o.Blueprint);
         w.WriteStartObject("Stats");
         foreach (var s in o.Statistics.Values)
         {
+            if (fresh?.GetStat(s.Name) is { } f && (f.BaseValue, f.Bonus, f.Penalty, f.Min, f.Max) == (s.BaseValue, s.Bonus, s.Penalty, s.Min, s.Max)) continue;
             w.WriteStartArray(s.Name);
             foreach (var v in new[] { s.BaseValue, s.Bonus, s.Penalty, s.Min, s.Max }) w.WriteNumberValue(v);
             w.WriteEndArray();
         }
         w.WriteEndObject();
-        w.WriteStartObject("Tags");
-        foreach (var kv in o.Tags) w.WriteString(kv.Key, kv.Value);
-        w.WriteEndObject();
+        if (fresh == null || fresh.Tags.Count != o.Tags.Count || o.Tags.Any(kv => fresh.Tags.GetValueOrDefault(kv.Key) != kv.Value))
+        {
+            w.WriteStartObject("Tags");
+            foreach (var kv in o.Tags) w.WriteString(kv.Key, kv.Value);
+            w.WriteEndObject();
+        }
         w.WriteStartArray("Parts");
         foreach (var p in o.Parts)
         {
             w.WriteStartObject();
             w.WriteString("Type", p.GetType().Name);
+            var same = fresh?.Parts.FirstOrDefault(f => f.GetType() == p.GetType());
             foreach (var prop in GameObjectFactory.SavedProperties(p.GetType()))
-                w.WriteString(prop.Name, Convert.ToString(prop.GetValue(p), CultureInfo.InvariantCulture) ?? "");
+                if (same == null || !Equals(prop.GetValue(p), prop.GetValue(same))) w.WriteString(prop.Name, Convert.ToString(prop.GetValue(p), CultureInfo.InvariantCulture) ?? "");
             if (p is Inventory bag)
             {
                 w.WriteStartArray("@Objects");
@@ -162,26 +191,28 @@ public static class SaveGame
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
         var log = root.GetProperty("Log").EnumerateArray().Select(e => e.GetString()!);
-        // 第 10 版以前沒有自動撿分類的開關
-        var autoPick = root.TryGetProperty("AutoPickOverrides", out var apo) ? apo.Deserialize<Dictionary<string, bool>>() : null;
         return new GameState(world, current, player, root.GetProperty("Segments").GetInt64(), gait, log,
-            root.GetProperty("Quests").Deserialize<List<Quest>>()!, root.GetProperty("KnownVillages").Deserialize<List<string>>()!, autoPick);
+            root.GetProperty("Quests").Deserialize<List<Quest>>()!, root.GetProperty("KnownVillages").Deserialize<List<string>>()!,
+            root.GetProperty("AutoPickOverrides").Deserialize<Dictionary<string, bool>>()!)
+            { MapReturn = root.GetProperty("MapReturn").GetString()! };
     }
 
     private static GameObject ReadObject(JsonElement oe)
     {
-        // 第 8 版：開局的箭另有一個藍圖
-        var blueprint = oe.GetProperty("Blueprint").GetString()!;
-        var o = new GameObject { Blueprint = blueprint == "StartingArrows" ? "WoodenArrow" : blueprint };
+        var o = new GameObject { Blueprint = oe.GetProperty("Blueprint").GetString()! };
+        var fresh = GameObjectFactory.Template(o.Blueprint);
         foreach (var pe in oe.GetProperty("Parts").EnumerateArray())
         {
             var attrs = pe.EnumerateObject().Where(p => p.Name != "Type" && p.Name[0] != '@').ToDictionary(p => p.Name, p => p.Value.GetString()!);
             var type = pe.GetProperty("Type").GetString()!;
-            // 第 8 版：一疊幾支箭記在 Ammo；其他已經沒有的屬性略過
-            if (type == nameof(Ammo) && attrs.TryGetValue("Count", out var arrows))
-                o.AddPart(new Stacker { Count = int.Parse(arrows, CultureInfo.InvariantCulture) });
+            // 已經沒有的屬性略過
             var known = GameObjectFactory.SavedProperties(GameObjectFactory.PartType(type)).Select(p => p.Name).ToHashSet();
-            var part = o.AddPart(GameObjectFactory.CreatePart(type, attrs.Where(a => known.Contains(a.Key)).ToDictionary(a => a.Key, a => a.Value)));
+            // 沒寫的屬性跟藍圖一樣
+            var full = GameObjectFactory.Has(o.Blueprint)
+                ? new Dictionary<string, string>(GameObjectFactory.Get(o.Blueprint).Parts.FirstOrDefault(p => p.Name == type).Attrs ?? new()) : new();
+            foreach (var (key, value) in attrs)
+                if (known.Contains(key)) full[key] = value;
+            var part = o.AddPart(GameObjectFactory.CreatePart(type, full));
             if (part is Inventory bag) bag.Objects.AddRange(pe.GetProperty("@Objects").EnumerateArray().Select(ReadObject));
             if (part is Body body)
                 foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject()) body.Equipped[slot.Name] = ReadObject(slot.Value);
@@ -192,12 +223,10 @@ public static class SaveGame
             o.Statistics[se.Name] = new Statistic { Name = se.Name, BaseValue = v[0], Bonus = v[1], Penalty = v[2], Min = v[3], Max = v[4] };
         }
         GameObjectFactory.AddMissingStats(o);
-        // 第 8 版沒有這兩種零件，照藍圖補上
-        if (GameObjectFactory.Has(o.Blueprint))
-            foreach (var (name, attrs) in GameObjectFactory.Get(o.Blueprint).Parts)
-                if ((name == nameof(Stacker) && !o.HasPart<Stacker>()) || (name == nameof(Commerce) && !o.HasPart<Commerce>()))
-                    o.AddPart(GameObjectFactory.CreatePart(name, attrs));
-        foreach (var te in oe.GetProperty("Tags").EnumerateObject()) o.Tags[te.Name] = te.Value.GetString()!;
+        if (oe.TryGetProperty("Tags", out var tags))
+            foreach (var te in tags.EnumerateObject()) o.Tags[te.Name] = te.Value.GetString()!;
+        else
+            foreach (var kv in fresh?.Tags ?? new()) o.Tags[kv.Key] = kv.Value;
         return o;
     }
 }

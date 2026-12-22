@@ -35,8 +35,9 @@ public class WorldTests
     public void 地表往下的樓梯與地下往上的樓梯在同一格()
     {
         var zm = new ZoneManager(4);
-        var down = zm.GetZone(1, 1, 10).AllObjects().Single(o => o.HasPart<StairsDown>());
-        var up = zm.GetZone(1, 1, 11).AllObjects().Single(o => o.HasPart<StairsUp>());
+        var (wx, wy) = zm.Villages[1];
+        var down = zm.GetZone(wx, wy, 10).AllObjects().Single(o => o.HasPart<StairsDown>());
+        var up = zm.GetZone(wx, wy, 11).AllObjects().Single(o => o.HasPart<StairsUp>());
         Assert.Equal((down.X, down.Y), (up.X, up.Y));
     }
 
@@ -210,7 +211,8 @@ public class WorldTests
     [Fact]
     public void 洞穴從樓梯走得到很多格()
     {
-        var cave = new ZoneManager(9).GetZone(4, 4, 11);
+        var world = new ZoneManager(9);
+        var cave = world.GetZone(world.Villages[0].x, world.Villages[0].y, 11);
         var up = cave.AllObjects().Single(o => o.HasPart<StairsUp>());
         var seen = new HashSet<(int, int)> { (up.X, up.Y) };
         var queue = new Queue<(int x, int y)>(seen);

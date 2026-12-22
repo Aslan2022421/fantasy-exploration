@@ -96,6 +96,7 @@ public sealed partial class GameState
     public void Drop(GameObject item, int count = int.MaxValue)
     {
         if (PlayerDead) return;
+        if (OnWorldMap) { Log.Add("在世界地圖上不能丟東西。"); return; }
         var worn = Body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
         if (worn != null) Body.Equipped.Remove(worn);
         else if (!Bag.Objects.Contains(item)) return;

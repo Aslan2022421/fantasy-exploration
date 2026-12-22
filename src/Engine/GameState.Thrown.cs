@@ -11,10 +11,11 @@ public sealed partial class GameState
     public string? CannotThrow()
     {
         if (PlayerDead) return "你倒下了。";
+        if (OnWorldMap) return "在世界地圖上不能投擲。";
         return ThrownWeaponObject == null ? "你沒有投擲武器。" : null;
     }
 
-    // 投擲瞄準 (x, y)：不偏時飛過的格子（到目標或第一個擋住的地方為止），那格看得到的生物，以及丟得準的機率（%）
+    // 投擲瞄準 (x, y)：不偏時飛過的格子（到目標或第一個擋住的地方為止），那格看得到的生物，以及丟中它的機率（%）
     public (List<(int x, int y)> Line, GameObject? Target, int Percent) AimThrow(int x, int y)
     {
         var line = new List<(int x, int y)>();
@@ -25,16 +26,38 @@ public sealed partial class GameState
             if (c == (x, y) || MissileCombat.Blocks(Zone, c.x, c.y)) break;
         }
         var target = Visible[x, y] ? Zone.CreatureAt(x, y) : null;
-        var distance = Math.Max(Math.Abs(x - Player.X), Math.Abs(y - Player.Y));
-        var percent = ThrowCombat.AimPercent(Player, target, distance);
-        // 掩護（S10）：路線每一格有 MissileCover 的東西沒擋到的機率也要算進去
-        if (target != null && percent > 0)
+        return (line, target, target == null ? 0 : (int)Math.Round(100 * ThrowChance(target)));
+    }
+
+    // 丟中 target 的機率：每一種偏移角度、射程照 Throw 的規則飛一次，中途被擋下、先碰到別的生物都不算，
+    // 再乘上丟得準的機率。跟實際丟中的比例一致
+    private double ThrowChance(GameObject target)
+    {
+        var distance = Math.Max(Math.Abs(target.X - Player.X), Math.Abs(target.Y - Player.Y));
+        var reached = 0.0;
+        for (var raw = -ThrowCombat.AngleSpread; raw <= ThrowCombat.AngleSpread; raw++)
         {
-            var survive = 1.0;
-            foreach (var c in line) survive *= MissileCombat.CoverSurvive(Zone, c.x, c.y);
-            percent = (int)Math.Round(percent * survive);
+            var path = MissileCombat.Path(Player.X, Player.Y, target.X, target.Y, ThrowCombat.Offset(raw, Player.StatMod(Stats.Agility)));
+            // 要飛幾格才碰到 target、一路沒被掩護擋下的機率；碰不到是 0
+            var (need, survive) = (0, 1.0);
+            var hit = false;
+            foreach (var c in path)
+            {
+                if (MissileCombat.Blocks(Zone, c.x, c.y)) break;
+                need++;
+                survive *= MissileCombat.CoverSurvive(Zone, c.x, c.y);
+                if (Zone.CreatureAt(c.x, c.y) is { } found && found != Player) { hit = found == target; break; }
+                if (c == (target.X, target.Y)) break;
+            }
+            if (!hit) continue;
+            for (var roll = 1; roll <= ThrowCombat.RangeRollMax; roll++)
+            {
+                var range = ThrowCombat.Range(Player.StatMod(Stats.Strength), roll);
+                var steps = distance > range ? new[] { range - 1, range, range + 1 } : new[] { range };
+                reached += survive * steps.Count(s => Math.Max(1, s) >= need) / steps.Length;
+            }
         }
-        return (line, target, percent);
+        return reached / ((2 * ThrowCombat.AngleSpread + 1) * ThrowCombat.RangeRollMax) * ThrowCombat.AccurateChance(Player.Stat(Stats.Agility));
     }
 
     // 朝 (x, y) 丟出投擲武器格的東西。丟自己直接打在自己身上（畫面先問過）

@@ -39,6 +39,7 @@ internal sealed class BottomBar : Console
         UiText.VLine(this, third * 2, 0, Sep);
 
         var here = new List<string>();
+        if (game.OnWorldMap) here.Add("[>]進入這裡");
         if (game.StairsHere is { } s) here.Add(s.HasPart<StairsDown>() ? "[>]下樓" : "[<]上樓");
         if (game.TakeableHere.Count > 0) here.Add("[G]撿起");
         if (game.UsableNearby is { Count: > 0 } near) here.Add(near.Count == 1 ? $"[空白鍵]{game.UseOf(near[0])?.Text}：{near[0].Name}" : "[空白鍵]使用");

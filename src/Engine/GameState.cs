@@ -53,7 +53,7 @@ public sealed partial class GameState
         rng = new Random(seed);
         World = new ZoneManager(seed) { Game = this };
         Actions.Rng = rng;
-        int wx = ZoneManager.WorldWidth / 2, wy = ZoneManager.WorldHeight / 2;
+        var (wx, wy) = World.Villages[0];
         Zone = World.GetZone(wx, wy, Zone.SurfaceZ);
         Player = GameObjectFactory.Create("Adventurer", rng);
         Player.GetStat(Stats.Energy)!.BaseValue = ActionManager.ActionCost;
@@ -103,6 +103,7 @@ public sealed partial class GameState
     public void PlayerStep(int dx, int dy)
     {
         if (PlayerDead) return;
+        if (OnWorldMap) { WorldStep(dx, dy); return; }
         int tx = Player.X + dx, ty = Player.Y + dy;
         if (!Zone.Inside(tx, ty)) { CrossEdge(dx, dy, tx, ty); return; }
         if (Zone.CreatureAt(tx, ty) is { } target)
@@ -234,12 +235,14 @@ public sealed partial class GameState
     // 冒險者到了另一區（已經從原本那一區拿掉）
     private void Arrive(Zone next, int x, int y)
     {
+        var visitedBefore = next.Seen.Cast<bool>().Any(seen => seen);
         var discovered = IsNewVillage(next);
         next.Add(Player, x, y);
         Zone = next;
         Target = null;
         Log.Add(Zone.Location);
         if (discovered) AwardXp(VillageXp * next.Tier);
+        TryRegainBearings(next, visitedBefore);
     }
 
     // 冒險者花掉能量，時間往前跑到冒險者再能動
@@ -252,16 +255,31 @@ public sealed partial class GameState
         if (Target is { Zone: null }) Target = null;
         UpdateFov();
         CheckLowHpWarning();
-        if (!PlayerDead || SavePath is not { } path) return;
-        SaveGame.ArchiveDeath(this, path, DateTime.Now);
+        if (PlayerDead) RecordDeath();
     }
+
+    private void RecordDeath()
+    {
+        if (SavePath is { } path) SaveGame.ArchiveDeath(this, path, DateTime.Now);
+    }
+
+    // 看不看得清要不要看亮度。還沒有火把、日光（D3-2、D3-3），打開的話晚上和地下什麼都看不到，所以先關著
+    public bool UseLight { get; set; }
+    public LightLevel AmbientLight { get; set; } = LightLevel.None;
 
     private void UpdateFov()
     {
-        Visible = Fov.Compute(Zone, Player.X, Player.Y, Zone.SightRadius);
+        Visible = Fov.Compute(Zone, Player.X, Player.Y, UseLight ? 80 : Zone.SightRadius);
+        var light = UseLight && !Zone.IsWorldMap ? Lighting.Compute(Zone, Player, AmbientLight) : null;
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)
-                if (Visible[x, y]) Seen[x, y] = true;
+            {
+                if (!Visible[x, y]) continue;
+                int dx = x - Player.X, dy = y - Player.Y;
+                var lit = light == null || light[x, y] > LightLevel.None;
+                if (lit || dx * dx + dy * dy <= Lighting.FeelRadius * Lighting.FeelRadius) Seen[x, y] = true;
+                Visible[x, y] = lit || (dx, dy) == (0, 0);
+            }
     }
 
     internal static IEnumerable<(int x, int y)> Neighbors(int x, int y)

@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 跟人與物互動、自動走路、世界地圖移動
+// 跟人與物互動、自動走路
 public sealed partial class GameState
 {
     // 身邊（含腳下）空白鍵能用的東西；能不能用由各零件的動作決定（ObjectAction.Use）
@@ -189,42 +189,9 @@ public sealed partial class GameState
     // 往目的地走一步；回傳還有沒有路要走（到了、走不到、沒動成都是 false）
     public bool WalkToward(int tx, int ty)
     {
-        if (PlayerDead || Pathfinder.FirstStep(Zone, Player, tx, ty) is not { } d) return false;
+        if (PlayerDead || OnWorldMap || Pathfinder.FirstStep(Zone, Player, tx, ty) is not { } d) return false;
         var before = (Player.X, Player.Y, Actions.Segments);
         PlayerStep(d.dx, d.dy);
         return before != (Player.X, Player.Y, Actions.Segments);
-    }
-
-    public bool VisitedZone(int wx, int wy) => World.Zones.ContainsKey(ZoneManager.MakeId(wx, wy, Zone.SurfaceZ));
-
-    // 在世界地圖上移動到另一區：只能從地表出發、附近不能有敵人。
-    // 一區＝300 ÷（迅捷 ÷ 100）÷ 3 回合（Qud 一格 3×3 區，這裡一格一區；草原倍率 1），走幾區就乘幾倍，路上照樣回復生命
-    public bool TravelTo(int wx, int wy)
-    {
-        if (PlayerDead || Zone.Z != Zone.SurfaceZ || !ZoneManager.Exists(wx, wy, Zone.Z) || (wx == Zone.WX && wy == Zone.WY)) return false;
-        if (ThreatNear) { Log.Add("附近有敵人！"); return false; }
-        if (Player.IsOverburdened) { Log.Add("你帶的東西太重，走不動！"); return false; }
-        var quickness = Player.Stat(Stats.Speed, 100);
-        var zones = Math.Max(Math.Abs(wx - Zone.WX), Math.Abs(wy - Zone.WY));
-        var turns = (int)Math.Round(zones * 300.0 / (quickness / 100.0) / 3.0);
-        var next = World.GetZone(wx, wy, Zone.Z);
-        // 落在離中央最近的安全格子：離這一區的敵人超過 MaxSpotRadius（牠們找不到），離隔壁區的敵人超過 ThreatSteps
-        // （牠們只有鎖定了才會跨區）；整區都沒有就挑最寬裕的。敵人的位置換成 next 的座標
-        var foes = World.Zones.Values
-            .Where(z => z.Z == next.Z && Math.Abs(z.WX - next.WX) <= 1 && Math.Abs(z.WY - next.WY) <= 1)
-            .SelectMany(z => z.AllObjects()
-                .Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true)
-                .Select(o => (X: (z.WX - next.WX) * Zone.Width + o.X, Y: (z.WY - next.WY) * Zone.Height + o.Y,
-                    Keep: z == next ? MaxSpotRadius : ThreatSteps))).ToList();
-        int Spare((int x, int y) p) =>
-            foes.Count == 0 ? int.MaxValue : foes.Min(f => Math.Max(Math.Abs(f.X - p.x), Math.Abs(f.Y - p.y)) - f.Keep);
-        var open = Around(Zone.Width / 2, Zone.Height / 2).Where(p => next.CanEnter(Player, p.x, p.y)).ToList();
-        var safe = open.FindIndex(p => Spare(p) > 0);
-        var spot = safe >= 0 ? open[safe] : open.MaxBy(Spare);
-        MoveTo(next, spot.x, spot.y);
-        // PassAlone 把 count 個動作（每個 cost 能量）照迅捷換算成時間；cost 傳 10×迅捷，一個動作剛好過一回合
-        Actions.PassAlone(Player, turns, ActionManager.SegmentsPerTurn * quickness);
-        UpdateFov();
-        return true;
     }
 }

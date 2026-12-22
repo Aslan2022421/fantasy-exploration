@@ -114,3 +114,72 @@ public class IdleTests
         Assert.Equal(7, ConditionTests.Reload(g).Zone.AllObjects().Single(o => o.Blueprint == "Goat").GetPart<Brain>()!.WaitTurns);
     }
 }
+
+// U10 成群
+public class FlockTests
+{
+    public FlockTests() => TestData.Load();
+
+    private static GameObject Goat(GameState g, int dx, int dy, string with = "")
+    {
+        var o = ConditionTests.Put(g, "Goat", dx, dy, hostile: false);
+        o.AddPart(new Flocks { FlocksWith = with });
+        // 出生點不算，牠跟著群走
+        (o.GetPart<Brain>()!.HomeX, o.GetPart<Brain>()!.HomeY) = (-1, -1);
+        return o;
+    }
+
+    private static int Far(GameObject a, GameObject b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+
+    [Fact]
+    public void 八格內看得到就靠過去_不會貼在一起()
+    {
+        var g = ConditionTests.Field();
+        var (a, b) = (Goat(g, 20, 0), Goat(g, 28, 0));
+        for (var i = 0; i < 40; i++) g.Wait();
+        Assert.InRange(Far(a, b), 1, 4);
+        int apart = 0, inRange = 0;
+        for (var i = 0; i < 300; i++)
+        {
+            g.Wait();
+            if (Far(a, b) > 8) apart++;
+            if (Far(a, b) is >= 2 and <= 4) inRange++;
+        }
+        Assert.Equal(0, apart);
+        Assert.True(inRange > 250, $"{inRange}");
+    }
+
+    [Fact]
+    public void 超過八格或被擋住就不靠過去()
+    {
+        var g = ConditionTests.Field();
+        var (a, b) = (Goat(g, 20, 0), Goat(g, 29, 0));
+        for (var y = 0; y < Zone.Height; y++) g.Zone.Add(GameObjectFactory.Create("Rock"), g.Player.X + 6, y);
+        var c = Goat(g, 4, 8);
+        var d = Goat(g, 9, 8);
+        for (var i = 0; i < 40; i++) g.Wait();
+        Assert.Equal(9, Far(a, b));
+        Assert.Equal((44, 20, 49, 20), (c.X, c.Y, d.X, d.Y));
+    }
+
+    [Fact]
+    public void 可以指定跟別的藍圖_有目標時不管群()
+    {
+        var g = ConditionTests.Field();
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
+        var villager = ConditionTests.Put(g, "Villager", 26, 0, hostile: false);
+        var goat = Goat(g, 20, 0, with: "Villager");
+        var alone = Goat(g, -20, 8);
+        for (var i = 0; i < 20; i++) g.Wait();
+        Assert.InRange(Far(goat, villager), 2, 3);
+        Assert.Equal(20, alone.Y);
+        var brain = goat.GetPart<Brain>()!;
+        (brain.Hostile, brain.Locked) = (true, true);
+        for (var i = 0; i < 6; i++) g.Wait();
+        Assert.True(Far(goat, villager) > 6);
+    }
+
+    [Fact]
+    public void 現有的生物都不成群() =>
+        Assert.DoesNotContain(new[] { "Wolf", "Goat", "Goblin", "Villager" }, b => GameObjectFactory.Create(b).HasPart<Flocks>());
+}

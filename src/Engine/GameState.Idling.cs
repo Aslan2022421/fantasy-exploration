@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 沒有目標時做什麼（照 Qud 的 GoalHandlers.Bored、Wander、WanderRandomly、Wait）：
-// 正在閒晃就走完；正在等就繼續等；離開出生點的走回去；有機率去閒晃；都沒有就等 1～10 回合再想。
+// 正在閒晃就走完；正在等就繼續等；成群的往同伴靠；離開出生點的走回去；有機率去閒晃；都沒有就等 1～10 回合再想。
 // 看到冒險者（TryTrack 在這之前先問過）或被打，等待就中斷
 public sealed partial class GameState
 {
@@ -13,6 +13,7 @@ public sealed partial class GameState
         if (brain.WanderX >= 0) { KeepWandering(c, brain); return; }
         if (brain.StrollSteps > 0) { Stroll(c, brain); return; }
         if (brain.WaitTurns > 0) { brain.WaitTurns--; return; }
+        if (Flock(c)) return;
 
         var strolls = c.HasTag("Wanderer");
         if (!brain.Wanders && !strolls && brain.HomeX >= 0 && (c.X, c.Y) != (brain.HomeX, brain.HomeY)
@@ -29,6 +30,32 @@ public sealed partial class GameState
         if (!strolls && brain.Wanders && rng.Next(100) < chance && StartWandering(c, brain)) return;
         // 等 1～10 回合，這一次也算
         brain.WaitTurns = rng.Next(1, 11) - 1;
+    }
+
+    // 找同伴時看幾格（方形範圍）
+    private const int FlockSight = 8;
+
+    // 成群：太近就隨機挪一步，離同伴中心太遠就走過去；剛剛好、附近沒有同伴是 false，做別的事
+    private bool Flock(GameObject c)
+    {
+        if (c.GetPart<Flocks>() is not { } flock) return false;
+        var kind = flock.FlocksWith.Length > 0 ? flock.FlocksWith : c.Blueprint;
+        int Far(int x, int y) => Math.Max(Math.Abs(x - c.X), Math.Abs(y - c.Y));
+        var near = c.Zone!.AllObjects().Where(o => o != c && o.Blueprint == kind && o.IsCreature && !o.IsDead && Far(o.X, o.Y) <= FlockSight).ToList();
+        if (near.Count == 0) return false;
+        // 方形範圍的角落離得比 8 格遠
+        var sight = Fov.Compute(c.Zone!, c.X, c.Y, FlockSight * 3 / 2);
+        near.RemoveAll(o => !sight[o.X, o.Y]);
+        if (near.Count == 0) return false;
+        if (near.Any(o => Far(o.X, o.Y) <= flock.MinDistance))
+        {
+            var (dx, dy) = Directions[rng.Next(Directions.Length)];
+            CreatureStep(c, c.Zone!, c.X + dx, c.Y + dy);
+            return true;
+        }
+        int mx = near.Sum(o => o.X) / near.Count, my = near.Sum(o => o.Y) / near.Count;
+        return Far(mx, my) > flock.MaxDistance && Pathfinder.To(c.Zone!, c, mx, my) is { } step
+            && CreatureStep(c, c.Zone!, c.X + step.dx, c.Y + step.dy);
     }
 
     // 往閒晃的目標走一步；走到或走不過去就停

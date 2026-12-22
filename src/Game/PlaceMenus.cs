@@ -116,11 +116,20 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             case LiquidVolume.Pour: PourTo(o.GetPart<LiquidVolume>()!); return;
             case LiquidVolume.Fill: FillFrom(o.GetPart<LiquidVolume>()!); return;
             case MissileWeapon.ReloadAmmo: host.Close(); Reload(o); return;
+            case Physics.WriteNote: host.Close(); WriteNote(o); return;
         }
         host.Close();
         Game.Perform(o, a.Command);
         host.Refresh();
     }
+
+    // 寫筆記（T6）：開文字輸入框，確定後記在物品的零件上
+    private void WriteNote(GameObject o) => host.AskText(new TextSpec($"寫筆記：{o.BaseName}", Game.NoteOf(o) ?? "", 80, text =>
+    {
+        host.Close();
+        Game.SetNote(o, text);
+        host.Refresh();
+    }, host.Close));
 
     // 裝上別種箭（T3）：列出背包裡裝得下的，選了花一個動作
     public void Reload(GameObject bowObject)
@@ -213,13 +222,25 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
 
     private void PutInto(GameObject box)
     {
-        var rows = Game.Bag.Objects.Select(o => host.Row(o, () => host.AskCount($"要放幾個{MenuHost.PlainName(o)}？", o, n =>
+        var rows = Game.Bag.Objects.Select(o => host.Row(o, () => AskPutCount(box, o))).ToList();
+        if (rows.Count == 0) rows.Add(new ListRow(null, "背包裡沒有東西", "", null, Dim: true));
+        host.Open(new WindowSpec($"放進{box.Name}", rows) { Back = () => OpenContainer(box) });
+    }
+
+    // 放進箱子：重要的東西先問一次（T6）
+    private void AskPutCount(GameObject box, GameObject o)
+    {
+        void Ask() => host.AskCount($"要放幾個{MenuHost.PlainName(o)}？", o, n =>
         {
             Game.PutInto(box, o, n);
             Again(() => PutInto(box));
-        }, () => PutInto(box)))).ToList();
-        if (rows.Count == 0) rows.Add(new ListRow(null, "背包裡沒有東西", "", null, Dim: true));
-        host.Open(new WindowSpec($"放進{box.Name}", rows) { Back = () => OpenContainer(box) });
+        }, () => PutInto(box));
+        if (!o.IsImportant) { Ask(); return; }
+        host.Open(new WindowSpec("確定嗎", new List<ListRow>
+        {
+            new(null, "是", "", Ask),
+            new(null, "否", "Esc", () => PutInto(box)),
+        }) { Text = $"{o.BaseName}很重要。真的要放進{box.Name}嗎？", Back = () => PutInto(box) });
     }
 
     private void Again(Action next)
@@ -303,6 +324,8 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
                 rows.Add(new ListRow(o.GetPart<Render>(), Game.DisplayName(o), o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "", null));
                 if (o.Description.Length > 0)
                     rows.AddRange(UiText.Wrap("     " + o.Description, ListWindow.Cols - 4, 5).Select(l => new ListRow(null, l, "", null, Dim: true)));
+                if (Game.NoteOf(o) is { } note)
+                    rows.AddRange(UiText.Wrap("     筆記：" + note, ListWindow.Cols - 4, 3).Select(l => new ListRow(null, l, "", null, Dim: true)));
                 continue;
             }
             rows.Add(new ListRow(o.GetPart<Render>(), o.Name, "", null));

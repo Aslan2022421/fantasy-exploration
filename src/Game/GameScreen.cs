@@ -30,6 +30,7 @@ internal sealed class GameScreen : ScreenObject
     private ListWindow? list;
     private ActionMenu? menu;
     private NumberWindow? number;
+    private TextWindow? text;
     // 自動動作（等待、休息、走路…）：每隔一段時間跑一回合，畫面跟著重畫
     private TimeSpan autoClock;
     // Shift＋Enter 之後要先選走到哪一側
@@ -61,7 +62,7 @@ internal sealed class GameScreen : ScreenObject
         this.mapFont = mapFont;
         this.uiFont = uiFont;
         layout = l;
-        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber);
+        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText);
         places = new PlaceMenus(host, StartWalk, LookAt, OpenActions);
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, l), 0, 0);
@@ -112,7 +113,7 @@ internal sealed class GameScreen : ScreenObject
 
     // ---- 視窗 ----
 
-    private bool AnyWindow => list != null || menu != null || number != null || gaitWindow.IsVisible;
+    private bool AnyWindow => list != null || menu != null || number != null || text != null || gaitWindow.IsVisible;
 
     // 換上一個視窗，放在地圖中間；要讓開某一格時放到另外半邊
     private void OpenList(WindowSpec spec)
@@ -148,8 +149,17 @@ internal sealed class GameScreen : ScreenObject
         Add(number, (layout.MapW - NumberWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - NumberWindow.Rows * layout.Row) / 2);
     }
 
+    private void AskText(TextSpec spec)
+    {
+        RemoveWindows();
+        text = new TextWindow(uiFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
+        Add(text, (layout.MapW - TextWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - TextWindow.Rows * layout.Row) / 2);
+    }
+
     private void RemoveWindows()
     {
+        if (text != null) Children.Remove(text);
+        text = null;
         if (number != null) Children.Remove(number);
         number = null;
         if (menu != null) Children.Remove(menu);
@@ -477,15 +487,35 @@ internal sealed class GameScreen : ScreenObject
 
     private void FinishThrow((int x, int y) at)
     {
+        if (ConfirmImportantThrow(() => { EndAim(); game.Throw(at.x, at.y); AfterAction(); })) return;
         EndAim();
         game.Throw(at.x, at.y);
         AfterAction();
     }
 
+    // 標記重要的投擲物丟出去前先問一次（T6）；鍵盤與滑鼠共用
+    private bool ConfirmImportantThrow(Action proceed)
+    {
+        if (game.ThrownWeaponObject is not { IsImportant: true } item) return false;
+        OpenList(new WindowSpec("確定嗎", new List<ListRow>
+        {
+            new(null, "是", "", () => { CloseWindows(); proceed(); }),
+            new(null, "否", "Esc", CloseWindows),
+        }) { Text = $"{item.BaseName}很重要。真的要丟出去嗎？", Back = CloseWindows });
+        return true;
+    }
+
     // 瞄準自己要投擲：先問一次，答否就回到瞄準
     private void AskThrowSelf((int x, int y) at) => OpenList(new WindowSpec("丟自己", new List<ListRow>
     {
-        new(null, "是", "", () => { CloseWindows(); EndAim(); game.Throw(at.x, at.y); AfterAction(); }),
+        new(null, "是", "", () =>
+        {
+            CloseWindows();
+            if (ConfirmImportantThrow(() => { EndAim(); game.Throw(at.x, at.y); AfterAction(); })) return;
+            EndAim();
+            game.Throw(at.x, at.y);
+            AfterAction();
+        }),
         new(null, "否", "Esc", CloseWindows),
     }) { Text = "要把投擲武器丟向自己嗎？", Back = CloseWindows });
 
@@ -603,6 +633,7 @@ internal sealed class GameScreen : ScreenObject
             else list?.Press(k);
             return true;
         }
+        if (text is { } input) { input.Press(k); return true; }
         if (number is { } ask) { ask.Press(k); return true; }
         if (menu is { } actions) { actions.Press(k); return true; }
         if (list is { } open) { open.Press(k); return true; }

@@ -20,8 +20,8 @@ public sealed partial class GameState
         Log.Add(on ? $"以後會自動撿{name}。" : $"以後不會自動撿{name}。");
     }
 
-    // 這一樣東西本身符不符合自動撿的條件（不管在哪裡、看不看得到）；家具一律略過（T5）
-    private bool AutoPickKind(GameObject o) => o.GetPart<Physics>()?.Takeable == true && !o.IsFurniture
+    // 這一樣東西本身符不符合自動撿的條件（不管在哪裡、看不看得到）；家具（T5）與標記重要的（T6）一律略過
+    private bool AutoPickKind(GameObject o) => o.GetPart<Physics>()?.Takeable == true && !o.IsFurniture && !o.IsImportant
         && o.Owner.Length == 0 && !o.HasTag("DroppedByPlayer") && AutoPicks(o);
 
     // 地上的東西會不會自動撿（附近有敵人時不撿）

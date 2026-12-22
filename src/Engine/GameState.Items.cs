@@ -135,6 +135,36 @@ public sealed partial class GameState
         CheckQuestItems();
     }
 
+    // ---- 物品小動作（T6）----
+
+    // 標記重要／取消重要：用標籤 Important；標了之後丟下、放進箱子、丟出去先問，自動動作略過
+    public void SetImportant(GameObject o, bool on)
+    {
+        if (on) o.Tags["Important"] = "1";
+        else o.Tags.Remove("Important");
+        Log.Add(on ? $"你把{o.BaseName}標記為重要。" : $"你取消了{o.BaseName}的重要標記。");
+    }
+
+    // 物品上的筆記；沒有或空的是 null
+    public string? NoteOf(GameObject o) => o.GetPart<Note>() is { Text.Length: > 0 } n ? n.Text : null;
+
+    // 寫筆記：文字存在 Note 零件上（空白就當成刪除）；不花時間
+    public void SetNote(GameObject o, string text)
+    {
+        var trimmed = text.Trim();
+        if (trimmed.Length == 0) { DeleteNote(o); return; }
+        if (o.GetPart<Note>() is not { } note) note = o.AddPart(new Note());
+        note.Text = trimmed;
+        Log.Add($"你在{o.BaseName}上寫下筆記。");
+    }
+
+    // 刪除筆記就拔掉 Note 零件，回到能跟同種併成一疊
+    public void DeleteNote(GameObject o)
+    {
+        if (o.GetPart<Note>() is { } note) o.RemovePart(note);
+        Log.Add($"你刪除了{o.BaseName}的筆記。");
+    }
+
     // 東西壞掉（Physics 判斷生命掉到上限四分之一以下時呼叫，D7-3）：穿在身上的自動卸下放回背包並寫訊息
     public void ItemBroke(GameObject item)
     {

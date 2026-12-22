@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 namespace FantasyExploration.Game;
 
 // 選單共用的東西：現在這一局、開視窗、關視窗、重畫地圖與右欄、問一個數字
-internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, Action Close, Action Refresh, Action<NumberSpec> Ask)
+internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, Action Close, Action Refresh, Action<NumberSpec> Ask, Action<TextSpec> AskText)
 {
     public GameState Game => State();
 
@@ -71,7 +71,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         return rows;
     }
 
-    // 背包裡的一樣東西：裝備到能放的部位，或丟下
+    // 背包裡的一樣東西：裝備到能放的部位，或丟下（重要的先問）
     private void OpenItem(GameObject o)
     {
         var rows = Body.EquipSlotsFor(o).Select(s => new ListRow(null, $"裝備在{s.Name}", Replaces(s), () =>
@@ -80,14 +80,29 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
             Done(CharacterSheet.InventoryPage);
         })).ToList();
         rows.AddRange(PartActions(o));
-        rows.Add(new ListRow(null, "丟下", "", () => host.AskCount($"要丟下幾個{MenuHost.PlainName(o)}？", o,
-            n => { Game.Drop(o, n); Done(CharacterSheet.InventoryPage); }, () => OpenItem(o))));
+        rows.Add(new ListRow(null, "丟下", "", () => DropItem(o, CharacterSheet.InventoryPage, () => OpenItem(o))));
         host.Open(new WindowSpec(Game.DisplayName(o), rows) { Text = About(o), Back = () => openSheet(CharacterSheet.InventoryPage) });
     }
 
-    // 零件加的動作（喝、倒、封口、看狀態……）
+    // 丟下：重要的東西先問一次；一疊的再問幾個
+    private void DropItem(GameObject o, int page, Action back)
+    {
+        void DoDrop() => host.AskCount($"要丟下幾個{MenuHost.PlainName(o)}？", o,
+            n => { Game.Drop(o, n); Done(page); }, back);
+        if (o.IsImportant) Confirm($"{o.BaseName}很重要。真的要丟下嗎？", DoDrop, back);
+        else DoDrop();
+    }
+
+    private void Confirm(string text, Action yes, Action no) => host.Open(new WindowSpec("確定嗎", new List<ListRow>
+    {
+        new(null, "是", "", yes),
+        new(null, "否", "Esc", no),
+    }) { Text = text, Back = no });
+
+    // 零件加的動作（喝、倒、封口、看狀態、標記重要、筆記……）；裝備在哪個部位物品欄自己列，這裡不重複
     private IEnumerable<ListRow> PartActions(GameObject o) =>
-        Game.ActionsFor(o).Select(a => new ListRow(null, a.Text, "", () => startAction(o, a)));
+        Game.ActionsFor(o).Where(a => !a.Command.StartsWith(Physics.EquipAtPrefix))
+            .Select(a => new ListRow(null, a.Text, "", () => startAction(o, a)));
 
     private static string About(GameObject o) => $"{o.Description}\n{MenuHost.Describe(o)}".Trim();
 
@@ -132,14 +147,29 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
 
     private void OpenWorn(BodySlot s, GameObject o) => host.Open(new WindowSpec(Game.DisplayName(o), new List<ListRow>
     {
-        new(null, "卸下", "", () => { Game.Unequip(s); Done(CharacterSheet.EquipmentPage); }),
-        new(null, "丟下", "", () => { Game.Drop(o); Done(CharacterSheet.EquipmentPage); }),
+        new(null, "卸下", "", () => UnequipAndChoose(s, o)),
+        new(null, "丟下", "", () => DropItem(o, CharacterSheet.EquipmentPage, () => Done(CharacterSheet.EquipmentPage))),
     }.Concat(PartActions(o)).ToList()) { Text = About(o), Back = () => openSheet(CharacterSheet.EquipmentPage) });
+
+    // 卸下之後馬上列出能裝在那個部位的其他東西（T6）
+    private void UnequipAndChoose(BodySlot s, GameObject old)
+    {
+        Game.Unequip(s);
+        var rows = Game.Bag.Objects.Where(o => o != old && !o.IsBroken && Body.EquipSlotsFor(o).Contains(s))
+            .Select(o => host.Row(o, () => { Game.Equip(o, s); Done(CharacterSheet.EquipmentPage); })).ToList();
+        if (rows.Count == 0)
+        {
+            Game.Log.Add($"背包裡沒有其他能裝備在{s.Name}的東西。");
+            Done(CharacterSheet.EquipmentPage);
+            return;
+        }
+        host.Open(new WindowSpec($"裝備在{s.Name}", rows) { Back = () => Done(CharacterSheet.EquipmentPage) });
+    }
 
     // 空的部位：列出背包裡能放在這裡的東西
     private void OpenFitting(BodySlot s)
     {
-        var rows = Game.Bag.Objects.Where(o => Body.EquipSlotsFor(o).Contains(s)).Select(o => host.Row(o, () =>
+        var rows = Game.Bag.Objects.Where(o => !o.IsBroken && Body.EquipSlotsFor(o).Contains(s)).Select(o => host.Row(o, () =>
         {
             Game.Equip(o, s);
             Done(CharacterSheet.EquipmentPage);

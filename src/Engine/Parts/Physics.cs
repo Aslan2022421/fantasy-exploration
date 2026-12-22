@@ -69,11 +69,31 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
 
     public const string Look = "Look", ShowEffects = "ShowEffects", Target = "Target", Attack = "Attack", Take = "CommandTakeObject", Equip = "CommandAutoEquipObject";
     public const string AutoPickOn = "AutoPickOn", AutoPickOff = "AutoPickOff";
+    // 物品小動作（T6）：標記重要、寫筆記、刪除筆記；從背包直接裝備在指定部位用 EquipAtPrefix + 部位編號
+    public const string MarkImportant = "MarkImportant", UnmarkImportant = "UnmarkImportant";
+    public const string WriteNote = "WriteNote", DeleteNote = "DeleteNote", EquipAtPrefix = "EquipAt:";
 
     public bool HandleEvent(GetActionsEvent e)
     {
         e.Add(new ObjectAction(ShowEffects, 'W', "看狀態") { Reach = ObjectAction.Anywhere });
-        if (e.Held) return true;
+        // 物品小動作（T6）：只給不是生物的東西
+        if (!Parent.IsCreature)
+        {
+            e.Add(Parent.HasTag("Important")
+                ? new ObjectAction(UnmarkImportant, 'I', "取消重要")
+                : new ObjectAction(MarkImportant, 'I', "標記重要"));
+            e.Add(Parent.GetPart<Note>() is { Text.Length: > 0 }
+                ? new ObjectAction(DeleteNote, 'N', "刪除筆記")
+                : new ObjectAction(WriteNote, 'N', "寫筆記"));
+        }
+        if (e.Held)
+        {
+            // 背包裡的東西：列出能裝在哪個部位（T6；物品欄自己也有這幾列，畫面會把這些命令濾掉）
+            if (e.Game.Bag.Objects.Contains(Parent))
+                foreach (var slot in Body.EquipSlotsFor(Parent))
+                    e.Add(new ObjectAction(EquipAtPrefix + slot.Id, 'E', $"裝備在{slot.Name}"));
+            return true;
+        }
         e.Add(new ObjectAction(Look, 'L', "查看") { Reach = ObjectAction.Anywhere });
         if (Parent != e.Game.Player && Parent.GetStat(Stats.Hitpoints) != null)
         {
@@ -93,6 +113,12 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
 
     public bool HandleEvent(PerformActionEvent e)
     {
+        if (e.Command.StartsWith(EquipAtPrefix))
+        {
+            var id = e.Command[EquipAtPrefix.Length..];
+            if (Body.Slots.FirstOrDefault(s => s.Id == id) is { } slot) e.Game.Equip(Parent, slot);
+            return true;
+        }
         switch (e.Command)
         {
             case Target: e.Game.SetTarget(Parent == e.Game.Target ? null : Parent); break;
@@ -101,6 +127,9 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
             case Equip: e.Game.EquipFromGround(Parent); break;
             case AutoPickOn: e.Game.SetAutoPick(Parent, true); break;
             case AutoPickOff: e.Game.SetAutoPick(Parent, false); break;
+            case MarkImportant: e.Game.SetImportant(Parent, true); break;
+            case UnmarkImportant: e.Game.SetImportant(Parent, false); break;
+            case DeleteNote: e.Game.DeleteNote(Parent); break;
         }
         return true;
     }

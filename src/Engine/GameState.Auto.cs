@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 自動動作（等待、休息；S2 起中斷規則讓自動走路、探索、攻擊共用）。一次只跑一回合：
 // 畫面每隔一段時間呼叫 TickAuto，跑完一回合就重畫，途中可以被打斷。
 // 看得到敵人就不讓開始，訊息寫看到誰；進行的進度寫在 AutoProgress，做完在訊息寫結束
-public enum AutoKind { None, Wait, Rest, RestToDay, Walk, Explore }
+public enum AutoKind { None, Wait, Rest, RestToDay, Walk, Explore, AutoAttack }
 
 public sealed partial class GameState
 {
@@ -24,14 +24,15 @@ public sealed partial class GameState
         AutoKind.Rest or AutoKind.RestToDay => "休息",
         AutoKind.Walk => "走路",
         AutoKind.Explore => "探索",
+        AutoKind.AutoAttack => "攻擊",
         _ => "",
     };
 
-    // 畫面每隔幾毫秒呼叫一次 TickAuto：等待與休息 20ms，走路 45ms（每秒約 22 格），
+    // 畫面每隔幾毫秒呼叫一次 TickAuto：等待與休息 20ms，走路與攻擊 45ms（每秒約 22 格），
     // 探索照 GameOptions.AutoexploreRatePerSecond（0 是不限）
     public int AutoStepMs => autoKind switch
     {
-        AutoKind.Walk => 45,
+        AutoKind.Walk or AutoKind.AutoAttack => 45,
         AutoKind.Explore => Options.AutoexploreRatePerSecond > 0 ? 1000 / Options.AutoexploreRatePerSecond : 0,
         _ => 20,
     };
@@ -44,6 +45,7 @@ public sealed partial class GameState
         AutoKind.RestToDay => $"休息到天亮：還剩 {Now.TurnsUntilDay} 回合",
         AutoKind.Walk => $"走路中：還剩 {Math.Max(Math.Abs(walkX - Player.X), Math.Abs(walkY - Player.Y))} 格",
         AutoKind.Explore => "探索中",
+        AutoKind.AutoAttack => Target != null ? $"攻擊中：還剩 {Math.Max(Math.Abs(Target.X - Player.X), Math.Abs(Target.Y - Player.Y))} 格" : "攻擊中",
         _ => "",
     };
 
@@ -180,12 +182,15 @@ public sealed partial class GameState
             case AutoKind.Explore:
                 if (!ExploreStep()) return false;
                 break;
+            case AutoKind.AutoAttack:
+                if (!AttackStep()) return false;
+                break;
             default:
                 autoKind = AutoKind.None;
                 return false;
         }
         if (PlayerDead) { autoKind = AutoKind.None; return false; }
-        if (CheckInterrupt(kind)) return false;
+        if (kind != AutoKind.AutoAttack && CheckInterrupt(kind)) return false;
         autoLastHp = CurrentHp;
         switch (kind)
         {

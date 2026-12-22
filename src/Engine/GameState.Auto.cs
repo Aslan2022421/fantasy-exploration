@@ -9,6 +9,7 @@ public sealed partial class GameState
 {
     private AutoKind autoKind = AutoKind.None;
     private int autoTotal, autoDone;
+    private int autoLastHp;
 
     // 等 N 回合上次輸入的數字（等待視窗的預設值）
     public int LastWaitCount { get; set; } = 20;
@@ -33,29 +34,66 @@ public sealed partial class GameState
         _ => "",
     };
 
+    // 打斷自動動作的那一格（看到敵人時），畫面閃紅框用
+    public (int x, int y)? InterruptCell { get; private set; }
+
+    public void ClearInterruptCell() => InterruptCell = null;
+
     // 看得到的敵對生物
     public List<GameObject> VisibleFoes => Zone.AllObjects()
         .Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true && Visible[o.X, o.Y])
         .OrderBy(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y))).ToList();
 
-    // 可以看到敵人就不讓開始等待或休息，寫看到誰
-    private bool VisibleFoesBlock(string what)
+    // 會打斷自動動作的敵人：照選項忽略弱於某難度或遠於某格的；休息時一律不忽略
+    private List<GameObject> InterruptingFoes(bool resting)
     {
         var foes = VisibleFoes;
+        if (resting) return foes;
+        if (Options.IgnoreBeyondDistance is { } far)
+            foes = foes.Where(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= far).ToList();
+        if (Options.IgnoreBelowDifficulty is { } weak)
+            foes = foes.Where(o => Difficulty.Value(Player, o) >= weak).ToList();
+        return foes;
+    }
+
+    // 可以看到敵人就不讓開始等待或休息，寫看到誰
+    private bool VisibleFoesBlock(string what, bool resting)
+    {
+        var foes = InterruptingFoes(resting);
         if (foes.Count == 0) return false;
         Log.Add($"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}，不能開始{what}。");
         return true;
     }
 
+    // 玩家現在能不能行動（效果處理 BeginTakeActionEvent 回傳 false 就是不能）；沒有零件聽就不必問
+    private bool PlayerCanAct()
+    {
+        if (!Player.WantsEvent(BeginTakeActionEvent.TypeID)) return true;
+        var e = BeginTakeActionEvent.FromPool();
+        var able = Player.FireEvent(e);
+        e.Return();
+        return able;
+    }
+
+    private void BeginAuto(AutoKind kind, int total = 0)
+    {
+        autoKind = kind;
+        autoTotal = total;
+        autoDone = 0;
+        autoLastHp = CurrentHp;
+        InterruptCell = null;
+    }
+
+    // 現在的生命（沒有這項數值算 0）
+    private int CurrentHp => Player.GetStat(Stats.Hitpoints)?.Value ?? 0;
+
     // 等 turns 回合；0 或已經死了就不做
     public bool StartWait(int turns)
     {
         if (PlayerDead || turns <= 0) return false;
-        if (VisibleFoesBlock("等待")) return false;
+        if (VisibleFoesBlock("等待", resting: false)) return false;
         LastWaitCount = turns;
-        autoKind = AutoKind.Wait;
-        autoTotal = turns;
-        autoDone = 0;
+        BeginAuto(AutoKind.Wait, turns);
         return true;
     }
 
@@ -77,10 +115,8 @@ public sealed partial class GameState
             Log.Add("你不會自然回復生命。");
             return false;
         }
-        if (VisibleFoesBlock("休息")) return false;
-        autoKind = AutoKind.Rest;
-        autoTotal = 0;
-        autoDone = 0;
+        if (VisibleFoesBlock("休息", resting: true)) return false;
+        BeginAuto(AutoKind.Rest);
         return true;
     }
 
@@ -93,10 +129,8 @@ public sealed partial class GameState
             Log.Add("現在是白天。");
             return false;
         }
-        if (VisibleFoesBlock("休息")) return false;
-        autoKind = AutoKind.RestToDay;
-        autoTotal = 0;
-        autoDone = 0;
+        if (VisibleFoesBlock("休息", resting: true)) return false;
+        BeginAuto(AutoKind.RestToDay);
         return true;
     }
 
@@ -109,35 +143,56 @@ public sealed partial class GameState
         Log.Add($"你停下{name}，因為{reason}。");
     }
 
-    // 跑一回合；回傳自動動作是否還在進行
+    // 跑一回合；回傳自動動作是否還在進行。
+    // 一次一回合，每回合前後檢查中斷條件：不能行動、看到敵人、受傷；死了就停（不寫訊息）
     public bool TickAuto()
     {
         if (autoKind == AutoKind.None) return false;
         if (PlayerDead) { autoKind = AutoKind.None; return false; }
-        switch (autoKind)
+        var kind = autoKind;
+        if (!PlayerCanAct())
         {
-            case AutoKind.Wait:
-                autoDone++;
-                Wait();
-                if (PlayerDead) { autoKind = AutoKind.None; return false; }
-                if (autoDone >= autoTotal) { FinishAuto("你結束等待。"); return false; }
-                return true;
-            case AutoKind.Rest:
-                autoDone++;
-                Wait();
-                if (PlayerDead) { autoKind = AutoKind.None; return false; }
-                if (Player.GetStat(Stats.Hitpoints) is { Penalty: <= 0 }) { FinishAuto("你結束休息。"); return false; }
-                return true;
-            case AutoKind.RestToDay:
-                autoDone++;
-                Wait();
-                if (PlayerDead) { autoKind = AutoKind.None; return false; }
-                if (Now.IsDay) { FinishAuto("你結束休息。"); return false; }
-                return true;
-            default:
-                autoKind = AutoKind.None;
-                return false;
+            InterruptAuto("你不能行動");
+            return false;
         }
+        autoDone++;
+        Wait();
+        if (PlayerDead) { autoKind = AutoKind.None; return false; }
+        if (CheckInterrupt(kind)) return false;
+        autoLastHp = CurrentHp;
+        switch (kind)
+        {
+            case AutoKind.Wait when autoDone >= autoTotal:
+                FinishAuto("你結束等待。");
+                return false;
+            case AutoKind.Rest when Player.GetStat(Stats.Hitpoints) is { Penalty: <= 0 }:
+                FinishAuto("你結束休息。");
+                return false;
+            case AutoKind.RestToDay when Now.IsDay:
+                FinishAuto("你結束休息。");
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    // 看到敵人（照選項忽略的以外）、生命變少就中斷；回傳有沒有中斷
+    private bool CheckInterrupt(AutoKind kind)
+    {
+        var resting = kind is AutoKind.Rest or AutoKind.RestToDay;
+        if (InterruptingFoes(resting) is { Count: > 0 } foes)
+        {
+            var first = foes[0];
+            InterruptCell = (first.X, first.Y);
+            InterruptAuto($"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}");
+            return true;
+        }
+        if (CurrentHp < autoLastHp)
+        {
+            InterruptAuto("你受傷了");
+            return true;
+        }
+        return false;
     }
 
     private void FinishAuto(string message)

@@ -35,6 +35,9 @@ internal sealed class GameScreen : ScreenObject
     // 自動動作（等待、休息）：每隔一段時間跑一回合，畫面跟著重畫
     private TimeSpan autoClock;
     private const int AutoTickMs = 20;
+    // 中斷的位置閃紅框：閃一小段時間（約一秒），每 250 毫秒換一次亮暗
+    private long alertUntil;
+    private bool alertPhase;
     private long marksUntil;
     private (int x, int y)? aim;
     private string? aimText;
@@ -82,6 +85,8 @@ internal sealed class GameScreen : ScreenObject
     private void Redraw()
     {
         if (game.PlayerDead && !deathOpen) ShowDeath();
+        map.AlertCell = game.InterruptCell;
+        map.AlertOn = alertPhase;
         if (game.Marks.Count > 0)
         {
             map.Marks = game.Marks.ToList();
@@ -411,11 +416,24 @@ internal sealed class GameScreen : ScreenObject
             {
                 autoClock = TimeSpan.Zero;
                 game.TickAuto();
+                if (game.InterruptCell != null) { alertUntil = Environment.TickCount64 + 1000; alertPhase = true; }
                 AfterAction();
             }
             return;
         }
         autoClock = TimeSpan.Zero;
+        // 紅框還在閃：亮暗輪替，時間到就收掉
+        if (game.InterruptCell != null)
+        {
+            var now = Environment.TickCount64;
+            if (now >= alertUntil) { game.ClearInterruptCell(); map.AlertCell = null; map.Draw(game); }
+            else if ((now / 250) % 2 == 0 != alertPhase)
+            {
+                alertPhase = !alertPhase;
+                map.AlertOn = alertPhase;
+                map.Draw(game);
+            }
+        }
         if (walkTarget is not { } t || (walkClock += delta) < WalkEvery) return;
         walkClock = TimeSpan.Zero;
         int hp = Cp437.Hp(game.Player).Current;

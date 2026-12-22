@@ -19,6 +19,9 @@ internal sealed class MapView : Console
 
     public bool Overlay { get; set; }
     public (int x, int y)? LookCell { get; set; }
+    // 打斷自動動作的敵人那一格：紅框閃爍（AlertOn 是亮著的那一下）
+    public (int x, int y)? AlertCell { get; set; }
+    public bool AlertOn { get; set; }
     public (int x, int y)? AimCell { get; set; }
     public List<(int x, int y)> AimLine { get; set; } = new();
     public List<HitMark> Marks { get; set; } = new();
@@ -63,6 +66,12 @@ internal sealed class MapView : Console
                     var (glyph, color) = visible ? WithEffects(o, r) : (r.RenderString, r.Color);
                     this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.Of(color) : Palette.Remembered, Color.Black);
                 }
+        }
+        // 中斷的那一格閃紅框：亮的那一下整格紅底白字
+        if (AlertCell is { } alertCell && AlertOn)
+        {
+            this.SetBackground(alertCell.x, alertCell.y, new Color(150, 0, 0));
+            this.SetForeground(alertCell.x, alertCell.y, Color.White);
         }
         foreach (var (x, y) in AimLine) this.SetBackground(x, y, AimBg);
         if (AimCell is { } a) this.SetBackground(a.x, a.y, CursorBg);

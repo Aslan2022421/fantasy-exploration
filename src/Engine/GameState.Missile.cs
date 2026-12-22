@@ -186,6 +186,7 @@ public sealed partial class GameState
     // 敵人射中：訊息照冒險者射擊的寫法（「哥布林用短弓射中你……」）；沒有命中率，因為敵人沒有在瞄準
     private void EnemyShotHits(GameObject shooter, GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot)
     {
+        ReachedPlayer(shooter, victim);
         var check = $"[穿透率 {shot.PenetrationPercent}%]";
         var blow = shot.Cover
             ? $"{shooter.Name}用{bowObject.Name}{bow.Verb}在擋路的{victim.Name}上"

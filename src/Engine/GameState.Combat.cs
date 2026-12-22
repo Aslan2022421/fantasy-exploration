@@ -54,6 +54,7 @@ public sealed partial class GameState
             Tell($"{who}沒{weapon.Verb}中{target.Name}。[命中率 {hit.HitPercent}%]");
             return;
         }
+        ReachedPlayer(attacker, target);
         if (hit.Blocked > 0) Tell($"{target.Name}用盾擋了一下，護甲值 +{hit.Blocked}。");
         var check = $"[命中率 {hit.HitPercent}%，穿透率 {hit.PenetrationPercent}%]";
         var blow = $"{who}{weapon.Verb}中{target.Name}{(hit.Critical ? "要害" : "")}";

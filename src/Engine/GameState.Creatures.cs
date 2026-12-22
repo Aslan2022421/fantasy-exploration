@@ -33,8 +33,7 @@ public sealed partial class GameState
         // 距離超過 80 累計 5 次還是繼續追，再一次就放棄，回到沒有目標的狀態（照 Qud 的 Kill.LastSeen）
         if (dist > 80 && ++brain.LostCount > 5)
         {
-            brain.Locked = false;
-            brain.LostCount = 0;
+            GiveUp(brain);
             Idle(c, brain);
             return;
         }
@@ -44,10 +43,41 @@ public sealed partial class GameState
             if (TryStrike(c)) Attack(c, Player);
             return;
         }
-        if (c.Zone != Zone) { StepAcrossZones(c); return; }
-        if (TryEnemyShot(c)) return;
-        if (c.GetPart<KeepDistance>() is { Healthy: true }) { FleeFrom(c, Player, rng.Next(1, 3)); return; }
-        StepTowardPlayer(c);
+        if (c.Zone == Zone && TryEnemyShot(c)) return;
+        if (c.Zone == Zone && c.GetPart<KeepDistance>() is { Healthy: true }) { FleeFrom(c, Player, rng.Next(1, 3)); return; }
+        if (brain.WaitTurns > 0) { brain.WaitTurns--; return; }
+        // 追了 8 次行動以上都沒打到，每次都有機率放棄（照 Qud 的 Kill.TakeMissileAction）
+        if (++brain.ChaseTurns > ChaseBeforeDoubt && rng.Next(100) < GiveUpPercent(c)) { GiveUp(brain); return; }
+        if (c.Zone == Zone ? StepTowardPlayer(c) : StepAcrossZones(c)) brain.PathFails = 0;
+        // 找不到路：等 1～3 回合再試一次，還是沒路就放棄
+        else if (++brain.PathFails > 1) GiveUp(brain);
+        else brain.WaitTurns = rng.Next(1, 4);
+    }
+
+    // 追多久之後才開始懷疑追不追得到
+    public const int ChaseBeforeDoubt = 8;
+
+    // 每次行動放棄的機率（%）：6 − 1.5 × 智力修正，捨去小數，至少 1
+    public static int GiveUpPercent(GameObject c) => Math.Max(1, 6 - c.StatMod(Stats.Intelligence) * 3 / 2);
+
+    // 放棄目標；之後看得到冒險者可以重新鎖定
+    private static void GiveUp(Brain brain)
+    {
+        brain.Locked = false;
+        brain.LostCount = brain.ChaseTurns = brain.PathFails = brain.WaitTurns = 0;
+    }
+
+    // 鎖定冒險者：從頭開始追，正在等也馬上回神
+    private static void Lock(Brain brain)
+    {
+        GiveUp(brain);
+        brain.Locked = true;
+    }
+
+    // 生物打中冒險者（近戰、射箭、投擲），追了多久歸零
+    private void ReachedPlayer(GameObject attacker, GameObject target)
+    {
+        if (target == Player && attacker.GetPart<Brain>() is { } brain) brain.ChaseTurns = 0;
     }
 
     // 還沒鎖定時，每次在隨機 5～15 格的範圍內找看得到的冒險者（從牠那一格算視線），找到就鎖定。
@@ -58,15 +88,14 @@ public sealed partial class GameState
         if (c.Zone != Zone) return false;
         var fov = Fov.Compute(Zone, c.X, c.Y, rng.Next(5, MaxSpotRadius + 1));
         if (!fov[Player.X, Player.Y]) return false;
-        brain.Locked = true;
-        brain.LostCount = 0;
+        Lock(brain);
         return true;
     }
 
     // 冒險者攻擊敵人：牠還沒有目標就立刻鎖定，多遠都一樣（照 Qud 的 Brain.Attacked）
     private static void Alert(GameObject target)
     {
-        if (target.GetPart<Brain>() is { Hostile: true } brain) brain.Locked = true;
+        if (target.GetPart<Brain>() is { Hostile: true, Locked: false } brain) Lock(brain);
     }
 
     // 沒目標時的動作：正在閒晃就走下去，走到或走不過去就停；會閒晃的有 10% 機率挑這一區一個走得到的格子開始走，
@@ -102,8 +131,8 @@ public sealed partial class GameState
     private static bool OpensDoors(GameObject c) => c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;
 
     // 追冒險者：看不到也照樣用尋路追；人形或智力 7 以上的碰到關著的門會打開走過去，鎖著的要有鑰匙才開（T7）；
-    // 前面被同伴擋住時試著換位，沒換成就算了，下一輪重新找路
-    private void StepTowardPlayer(GameObject c)
+    // 前面被同伴擋住時試著換位，沒換成就算了，下一輪重新找路。回傳有沒有路（有路但走不進去也算）
+    private bool StepTowardPlayer(GameObject c)
     {
         var opensDoors = OpensDoors(c);
         bool HasKey(Door d) => !d.Locked || KeyFor(c, d) != null;
@@ -111,9 +140,10 @@ public sealed partial class GameState
         {
             int tx = c.X + step.dx, ty = c.Y + step.dy;
             if (opensDoors && Pathfinder.OpenableDoorAt(Zone, tx, ty, HasKey)) OpenDoorAt(Zone, tx, ty, c);
-            if (CreatureStep(c, Zone, tx, ty)) return;
+            if (!CreatureStep(c, Zone, tx, ty)) TrySwapWithBlocker(c);
+            return true;
         }
-        TrySwapWithBlocker(c);
+        return TrySwapWithBlocker(c);
     }
 
     // 前面被同伴擋住（照 Qud 的 GoalHandlers.Step）：找往冒險者方向擋路的會動生物換位，

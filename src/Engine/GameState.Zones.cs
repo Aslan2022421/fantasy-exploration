@@ -50,8 +50,8 @@ public sealed partial class GameState
 
     private Zone? Generated(int wx, int wy, int z) => World.Zones.GetValueOrDefault(ZoneManager.MakeId(wx, wy, z));
 
-    // 在別區的敵人往冒險者走一步：只找牠那一區到冒險者這一區之間的格子，走不到就原地等
-    private void StepAcrossZones(GameObject c)
+    // 在別區的敵人往冒險者走一步：只找牠那一區到冒險者這一區之間的格子，回傳有沒有路
+    private bool StepAcrossZones(GameObject c)
     {
         var opensDoors = OpensDoors(c);
         bool HasKey(Door d) => !d.Locked || KeyFor(c, d) != null;
@@ -71,13 +71,14 @@ public sealed partial class GameState
                 queue.Enqueue(next);
             }
         }
-        if (!from.ContainsKey(goal)) return;
+        if (!from.ContainsKey(goal)) return false;
         var step = goal;
         while (from[step] != start) step = from[step];
 
         var (zone, x, y) = step;
         if (opensDoors && Pathfinder.OpenableDoorAt(zone, x, y, HasKey)) OpenDoorAt(zone, x, y, c);
         CreatureStep(c, zone, x, y);
+        return true;
     }
 
     private bool Between(Zone z, Zone a) =>

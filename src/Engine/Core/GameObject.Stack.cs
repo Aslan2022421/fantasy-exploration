@@ -11,8 +11,15 @@ public sealed partial class GameObject
     // 整疊的重量，容器連裡面的液體一起算
     public int Weight => (int)((GetPart<Physics>()?.Weight ?? 0) * Count + (GetPart<LiquidVolume>()?.Weight ?? 0));
 
-    // 一個值多少（照 Qud 的 ValueEach：沒寫是 0.01），容器加上裡面液體的價
-    public double ValueEach => (GetPart<Commerce>()?.Value ?? 0.01) + (GetPart<LiquidVolume>()?.Value ?? 0);
+    // 一個值多少（照 Qud 的 ValueEach：沒寫是 0.01），容器加上裡面液體的價；壞掉剩 1%（D7-3）
+    public double ValueEach
+    {
+        get
+        {
+            var v = (GetPart<Commerce>()?.Value ?? 0.01) + (GetPart<LiquidVolume>()?.Value ?? 0);
+            return IsBroken ? v * 0.01 : v;
+        }
+    }
     public double Value => ValueEach * Count;
 
     // 物品分類（近戰武器、護甲……），寫在藍圖的標籤 Category

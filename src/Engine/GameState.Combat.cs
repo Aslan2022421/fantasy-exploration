@@ -37,6 +37,7 @@ public sealed partial class GameState
     private void Strike(GameObject attacker, GameObject target, GameObject weaponObject, string hand)
     {
         if (weaponObject.GetPart<MeleeWeapon>() is not { } weapon) return;
+        if (weaponObject.IsBroken) return;
         var who = weaponObject == attacker ? attacker.Name : $"{attacker.Name}用{hand}{weaponObject.Name}";
         var hit = MeleeCombat.Resolve(attacker, target, weapon, rng);
         // 跨區攻擊（C23）的目標在隔壁區，座標跟本區的格子對不上，不畫命中圖示

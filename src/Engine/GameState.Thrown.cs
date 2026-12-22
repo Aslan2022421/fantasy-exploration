@@ -12,7 +12,8 @@ public sealed partial class GameState
     {
         if (PlayerDead) return "你倒下了。";
         if (OnWorldMap) return "在世界地圖上不能投擲。";
-        return ThrownWeaponObject == null ? "你沒有投擲武器。" : null;
+        if (ThrownWeaponObject is not { } item) return "你沒有投擲武器。";
+        return item.IsBroken ? $"{item.BaseName}，不能投擲。" : null;
     }
 
     // 投擲瞄準 (x, y)：不偏時飛過的格子（到目標或第一個擋住的地方為止），那格看得到的生物，以及丟中它的機率（%）
@@ -78,6 +79,7 @@ public sealed partial class GameState
             var key = Body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
             if (key != null) Body.Equipped.Remove(key);
         }
+        thrown.Holder = null;
 
         var (lx, ly) = (Player.X, Player.Y);
         if ((x, y) == (Player.X, Player.Y))
@@ -138,6 +140,7 @@ public sealed partial class GameState
         {
             var one = same.Split(1);
             if (one == same) Bag.Objects.Remove(same);
+            one.Holder = Player;
             Body.Equipped[Body.ThrownSlot] = one;
         }
         Spend(ActionManager.ActionCost);

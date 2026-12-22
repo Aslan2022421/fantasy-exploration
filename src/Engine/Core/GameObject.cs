@@ -21,9 +21,32 @@ public sealed partial class GameObject
     // 最後一次傷害的標記（Damage.Deal 記下），死因用
     internal IReadOnlySet<string> LastDamageTags { get; set; } = new HashSet<string>();
 
+    // 放在背包或身上時，直接裝著它的那個物件（不在容器裡、不在身上就是 null）；找主人、找所在位置用
+    internal GameObject? Holder { get; set; }
+
+    // 壞掉時名字後面加「（壞了）」（D7-3）
+    public bool IsBroken => HasEffect<BrokenEffect>();
+    public string BaseName => (GetPart<Render>()?.DisplayName ?? Blueprint) + (IsBroken ? "（壞了）" : "");
+
     // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）；容器後面寫裡面的液體，一疊後面寫「x 數量」
-    public string Name => (GetPart<Render>()?.DisplayName ?? Blueprint)
+    public string Name => BaseName
         + (GetPart<LiquidVolume>() is { IsPool: false } v ? v.Suffix : "") + (Count > 1 ? $" x{Count}" : "");
+
+    // 這一樣東西（或裝著它的東西）在哪一區、哪一格；在背包裡就是主人站的那一格
+    internal (Zone zone, int x, int y)? GroundSpot()
+    {
+        for (var o = this; o != null; o = o.Holder)
+            if (o.Zone is { } zone) return (zone, o.X, o.Y);
+        return null;
+    }
+
+    // 所在那一局（沿著 Holder 往上找，在區裡就是那一區的遊戲）
+    internal GameState? FindGame()
+    {
+        for (var o = this; o != null; o = o.Holder)
+            if (o.Zone?.World?.Game is { } game) return game;
+        return null;
+    }
 
     // 查看時的一句描述，寫在藍圖裡
     public string Description => GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "";

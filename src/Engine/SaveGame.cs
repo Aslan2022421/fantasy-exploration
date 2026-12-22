@@ -9,8 +9,8 @@ namespace FantasyExploration.Engine;
 public static class SaveGame
 {
     // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局。
-    // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上
-    public const int FormatVersion = 10;
+    // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上；第 11 版起壞掉、裝備組、裝填、筆記、鎖、躲藏是新的零件與資料
+    public const int FormatVersion = 11;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -213,9 +213,19 @@ public static class SaveGame
             foreach (var (key, value) in attrs)
                 if (known.Contains(key)) full[key] = value;
             var part = o.AddPart(GameObjectFactory.CreatePart(type, full));
-            if (part is Inventory bag) bag.Objects.AddRange(pe.GetProperty("@Objects").EnumerateArray().Select(ReadObject));
+            if (part is Inventory bag)
+                foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Select(ReadObject))
+                {
+                    item.Holder = o;
+                    bag.Objects.Add(item);
+                }
             if (part is Body body)
-                foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject()) body.Equipped[slot.Name] = ReadObject(slot.Value);
+                foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject())
+                {
+                    var item = ReadObject(slot.Value);
+                    item.Holder = o;
+                    body.Equipped[slot.Name] = item;
+                }
         }
         foreach (var se in oe.GetProperty("Stats").EnumerateObject())
         {

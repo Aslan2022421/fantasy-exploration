@@ -15,7 +15,7 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
     }
 
     // 不寫數量的名字
-    public static string PlainName(GameObject o) => o.GetPart<Render>()?.DisplayName ?? o.Name;
+    public static string PlainName(GameObject o) => o.BaseName;
 
     public ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), Game.DisplayName(o), Describe(o), choose);
 

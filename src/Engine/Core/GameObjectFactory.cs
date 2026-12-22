@@ -66,7 +66,11 @@ public static class GameObjectFactory
             var item = Create(itemName, rng, tier);
             if (item.GetPart<Stacker>() is { } pile) pile.Count = count;
             var slot = equip ? Body.SlotsFor(item).FirstOrDefault(s => obj.GetPart<Body>()?.In(s.Id) == null) : null;
-            if (slot != null && obj.GetPart<Body>() is { } body) body.Equipped[slot.Id] = item;
+            if (slot != null && obj.GetPart<Body>() is { } body)
+            {
+                item.Holder = obj;
+                body.Equipped[slot.Id] = item;
+            }
             else obj.GetPart<Inventory>()?.Add(item);
         }
         var created = ObjectCreatedEvent.FromPool();

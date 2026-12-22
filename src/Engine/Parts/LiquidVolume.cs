@@ -102,10 +102,26 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
         return true;
     }
 
-    // 蒸發（照 Qud 的 ProcessTurns）：只有地上、還沒到涉水深度的；每一份各自擲一次，容易乾的成分先少
+    // 壞掉的容器每回合漏 1 份到地上（在背包裡就漏在腳下，D7-3）
     public bool HandleEvent(EndTurnEvent e)
     {
-        if (!IsPool || Volume >= WadingDepth || Empty) return true;
+        if (!IsPool)
+        {
+            if (Parent.IsBroken && !Empty && Parent.GroundSpot() is { } at)
+            {
+                var pool = at.zone.ObjectsAt(at.x, at.y).Select(o => o.GetPart<LiquidVolume>()).FirstOrDefault(v => v is { IsPool: true });
+                if (pool == null)
+                {
+                    var made = GameObjectFactory.Create("Pool");
+                    pool = made.GetPart<LiquidVolume>()!;
+                    at.zone.Add(made, at.x, at.y);
+                }
+                pool.Take(this, 1);
+            }
+            return true;
+        }
+        // 蒸發（照 Qud 的 ProcessTurns）：只有地上、還沒到涉水深度的；每一份各自擲一次，容易乾的成分先少
+        if (Volume >= WadingDepth || Empty) return true;
         var parts = Parts;
         double drying = parts.Sum(p => (double)p.Liquid.Evaporativity * p.Permille);
         if (drying == 0) return true;

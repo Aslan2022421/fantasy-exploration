@@ -24,7 +24,8 @@ public sealed partial class GameState
     {
         if (PlayerDead) return "你倒下了。";
         if (OnWorldMap) return "在世界地圖上不能射擊。";
-        if (MissileWeaponObject?.GetPart<MissileWeapon>() is not { } w) return "你沒有裝備遠程武器。";
+        if (MissileWeaponObject is not { } bowObject || bowObject.GetPart<MissileWeapon>() is not { } w) return "你沒有裝備遠程武器。";
+        if (bowObject.IsBroken) return $"{bowObject.BaseName}，不能射擊。";
         return AmmoFor(w) == null ? $"你沒有{w.AmmoName}了。" : null;
     }
 
@@ -116,6 +117,7 @@ public sealed partial class GameState
     {
         if (Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y)) > 80) return false;
         if (EnemyMissileWeapon(c) is not { } bowObject || bowObject.GetPart<MissileWeapon>() is not { } bow) return false;
+        if (bowObject.IsBroken) return false;
         var arrowObject = EnemyAmmo(c, bow);
         if (arrowObject?.GetPart<Ammo>() is not { } ammo) return false;
         foreach (var (x, y) in MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, 0))

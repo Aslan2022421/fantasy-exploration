@@ -11,7 +11,7 @@ public sealed partial class GameState
     {
         if (o.GetPart<MissileWeapon>() is not { } w) return o.Name;
         var arrow = AmmoFor(w);
-        return $"{o.GetPart<Render>()?.DisplayName ?? o.Name}［{arrow?.GetPart<Render>()?.DisplayName ?? "空"}］";
+        return $"{o.BaseName}［{arrow?.GetPart<Render>()?.DisplayName ?? "空"}］";
     }
 
     // 腳下可以撿的東西
@@ -24,6 +24,7 @@ public sealed partial class GameState
         if (PlayerDead || !CanTake(item)) return;
         Trespass(item);
         Zone.Remove(item);
+        item.Holder = Player;
         Log.Add($"你撿起了{item.Name}。");
         Stow(item);
         CheckQuestItems();
@@ -39,8 +40,14 @@ public sealed partial class GameState
         if (PlayerDead || !CanTake(item)) return;
         var slots = Body.SlotsFor(item).ToList();
         if (slots.Count == 0) return;
+        if (item.IsBroken)
+        {
+            Log.Add($"{item.BaseName}壞了，不能裝備。");
+            return;
+        }
         Trespass(item);
         Zone.Remove(item);
+        item.Holder = Player;
         Bag.Objects.Add(item);
         Disown(item);
         Equip(item, slots.FirstOrDefault(s => Body.In(s.Id) == null) ?? slots[0]);
@@ -62,6 +69,11 @@ public sealed partial class GameState
     public bool Equip(GameObject item, BodySlot slot)
     {
         if (PlayerDead || !Bag.Objects.Contains(item) || !Body.EquipSlotsFor(item).Contains(slot)) return false;
+        if (item.IsBroken)
+        {
+            Log.Add($"{item.BaseName}壞了，不能裝備。");
+            return false;
+        }
         var one = item.Split(1);
         if (one == item) Bag.Objects.Remove(item);
         item = one;
@@ -75,6 +87,7 @@ public sealed partial class GameState
             Body.Equipped.Remove(Body.Equipped.First(kv => kv.Value == old).Key);
             Bag.Add(old);
         }
+        item.Holder = Player;
         Body.Equipped[slot.Id] = item;
         Log.Add($"你把{item.Name}裝備在{slot.Name}。");
         Spend(ActionManager.ActionCost);
@@ -112,6 +125,20 @@ public sealed partial class GameState
         Zone.Drop(item, Player.X, Player.Y);
         Log.Add($"你丟下了{name}。");
         CheckQuestItems();
+    }
+
+    // 東西壞掉（Physics 判斷生命掉到上限四分之一以下時呼叫，D7-3）：穿在身上的自動卸下放回背包並寫訊息
+    public void ItemBroke(GameObject item)
+    {
+        if (item.Holder is not { } holder || holder.GetPart<Body>() is not { } body) return;
+        var key = body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
+        if (key == null) return;
+        var name = item.GetPart<Render>()?.DisplayName ?? item.Blueprint;
+        body.Equipped.Remove(key);
+        if (holder.GetPart<Inventory>() is { } bag) bag.Add(item);
+        else item.Zone?.Drop(item, holder.X, holder.Y);
+        if (holder == Player || (holder.Zone == Zone && Visible[holder.X, holder.Y]))
+            Log.Add(holder == Player ? $"{name}壞了，你把它卸下放回背包。" : $"{holder.Name}身上的{name}壞了。");
     }
 
     // 太重時走不動；攻擊、換裝、丟東西都還可以

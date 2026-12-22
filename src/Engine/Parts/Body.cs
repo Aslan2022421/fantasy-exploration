@@ -46,11 +46,12 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     // 穿戴著的東西；投擲武器格裡的只是準備要丟，不算
     private IEnumerable<GameObject> Worn => Equipped.Where(kv => kv.Key != ThrownSlot).Select(kv => kv.Value);
 
-    public int ArmorBonus => Worn.Sum(o => o.GetPart<Armor>()?.AV ?? 0);
-    public int DodgeBonus => Worn.Sum(o => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0));
+    // 壞掉的東西功能停掉（D7-3）：不算護甲值、閃避值，也不能擋
+    public int ArmorBonus => Worn.Where(o => !o.IsBroken).Sum(o => o.GetPart<Armor>()?.AV ?? 0);
+    public int DodgeBonus => Worn.Where(o => !o.IsBroken).Sum(o => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0));
 
     // 還能擋的盾裡護甲值最高的
-    public Shield? ReadyShield => Worn.Select(o => o.GetPart<Shield>())
+    public Shield? ReadyShield => Worn.Where(o => !o.IsBroken).Select(o => o.GetPart<Shield>())
         .Where(s => s is { Blocked: false }).MaxBy(s => s!.AV);
 
     public bool HandleEvent(BeginTakeActionEvent e)

@@ -29,6 +29,7 @@ public sealed class Inventory : Part, IHandle<DeathEvent>
     public GameObject Add(GameObject o)
     {
         if (o.MergeInto(Objects) is { } pile) return pile;
+        o.Holder = Parent;
         Objects.Add(o);
         return o;
     }

@@ -22,15 +22,18 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
             return true;
         }
         Parent.LastDamageAttacker = e.Attacker;
+        var beforeHp = hp.Value;
         hp.Penalty += e.Damage;
         if (hp.Value > 0)
         {
+            BreakIfNeeded(beforeHp);
             var took = TookDamageEvent.FromPool();
             took.Damage = e.Damage;
             Parent.FireEvent(took);
             took.Return();
             return true;
         }
+        // 生命到 0：壞掉過的也一起消失（照舊）
         // 生命到 0：先問 BeforeDieEvent（S11），任何零件回傳 false 就不死，生命留 1
         var before = BeforeDieEvent.FromPool();
         before.Killer = e.Attacker;
@@ -47,6 +50,19 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
         death.Return();
         Parent.Zone?.Remove(Parent);
         return true;
+    }
+
+    // 沒有生命的東西生命從上限四分之一以上掉到四分之一以下、還大於 0 就壞掉（D7-3）。
+    // 不會壞的：生物（那是死）、牆、樹、樓梯、NoDamage（任務物品）、屍體
+    private void BreakIfNeeded(int before)
+    {
+        if (Parent.IsCreature || Parent.TakesNoDamage || Parent.IsBroken || Parent.HasTag("Wall") || Parent.HasTag("Tree")
+            || Parent.HasTag("Stairs") || Parent.HasTag("Corpse")) return;
+        if (Parent.GetStat(Stats.Hitpoints) is not { } hp) return;
+        var max = hp.BaseValue + hp.Bonus;
+        if (max <= 0 || before * 4 <= max || hp.Value * 4 > max || hp.Value <= 0) return;
+        Parent.ApplyEffect(new BrokenEffect { Duration = Effect.Indefinite });
+        Parent.FindGame()?.ItemBroke(Parent);
     }
 
     // ---- 每樣東西都有的動作。字母、預設值照 Qud 的 InventoryActions.xml ----

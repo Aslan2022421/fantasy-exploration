@@ -59,6 +59,7 @@ public sealed class Zone
     public void Add(GameObject obj, int x, int y)
     {
         obj.Zone = this;
+        obj.Holder = null;
         obj.X = x;
         obj.Y = y;
         cells[x, y].Add(obj);

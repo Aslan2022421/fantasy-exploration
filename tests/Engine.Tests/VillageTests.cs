@@ -36,7 +36,7 @@ public class VillageTests
             var g = new GameState(seed);
             Assert.Equal("村莊，地表", g.Zone.Location);
             Assert.Single(g.Zone.AllObjects(), o => o.Blueprint == "VillageElder");
-            Assert.Single(g.Zone.AllObjects(), o => o.HasPart<Container>());
+            Assert.Single(g.Zone.AllObjects(), o => o.Blueprint == "Chest");
             Assert.InRange(g.Zone.AllObjects().Count(o => o.Blueprint == "Villager"), 3, 5);
             Assert.DoesNotContain(g.Zone.AllObjects(), o => o.GetPart<Brain>()?.Hostile == true);
             ShowAll(g.Zone);

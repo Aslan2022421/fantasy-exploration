@@ -10,6 +10,8 @@
 <objects>
   <object Name="Equipment" Inherits="Item">
     <part Name="Physics" Takeable="true" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
   </object>
 
   <object Name="BronzeDagger" Inherits="Equipment">

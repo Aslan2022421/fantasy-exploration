@@ -16,16 +16,24 @@
   <object Name="Door" Inherits="Object">
     <part Name="Render" DisplayName="木門" RenderString="+" Color="Yellow" RenderLayer="4" Occluding="true" />
     <part Name="Door" />
+    <stat Name="Hitpoints" Value="300" Min="0" />
+    <stat Name="AV" Value="2" />
     <description>木板拼的門，沒有鎖。</description>
   </object>
 
   <object Name="Bed" Inherits="Object">
     <part Name="Render" DisplayName="床" RenderString="Θ" Color="Brown" RenderLayer="3" />
+    <stat Name="Hitpoints" Value="300" Min="0" />
+    <stat Name="AV" Value="3" />
     <description>鋪著乾草的木床。</description>
   </object>
 
   <object Name="Table" Inherits="Object">
     <part Name="Render" DisplayName="桌子" RenderString="π" Color="Brown" RenderLayer="3" />
+    <part Name="Inventory" />
+    <part Name="Container" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
     <description>桌面被刀劃過很多次。</description>
   </object>
 
@@ -34,6 +42,8 @@
     <part Name="Inventory" />
     <part Name="Container" />
     <part Name="RandomItem" ItemTag="Loot" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
     <tag Name="Place" />
     <description>釘著鐵條的木箱。</description>
   </object>
@@ -41,6 +51,7 @@
   <object Name="QuestItem" Inherits="Equipment">
     <part Name="Render" DisplayName="失物" RenderString="*" Color="LightCyan" />
     <part Name="Physics" Weight="1" />
+    <tag Name="NoDamage" />
     <description>村長託你找的東西。</description>
   </object>
 

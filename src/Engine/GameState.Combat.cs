@@ -61,7 +61,7 @@ public sealed partial class GameState
         Log.Add($"{blow}，穿透 {hit.Penetrations} 次，造成 {e.Damage} 點傷害。{check}");
         e.Return();
         if (target == Player || !target.IsDead) return;
-        Log.Add($"{target.Name}死了。");
-        if (attacker == Player) CountKill(target);
+        Log.Add(target.IsCreature ? $"{target.Name}死了。" : $"{target.Name}被打壞了。");
+        if (attacker == Player && target.IsCreature) CountKill(target);
     }
 }

@@ -26,7 +26,8 @@ internal sealed class GameScreen : ScreenObject
     private readonly PlaceMenus places;
     private readonly IFont mapFont, uiFont;
     private readonly Layout layout;
-    private ListWindow? list, actionMenu;
+    private ListWindow? list;
+    private ActionMenu? menu;
     private WorldMapWindow? worldMap;
     private (int x, int y)? walkTarget;
     private TimeSpan walkClock;
@@ -50,7 +51,7 @@ internal sealed class GameScreen : ScreenObject
         layout = l;
         var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw);
         sheet = new CharacterSheet(host);
-        places = new PlaceMenus(host, StartWalk, LookAt, FireAt);
+        places = new PlaceMenus(host, StartWalk, LookAt, OpenActions);
         top = Add(new TopBar(uiFont, l), 0, 0);
         map = Add(new MapView(bigMapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
         bottom = Add(new BottomBar(uiFont, l), 0, l.BottomY);
@@ -94,7 +95,7 @@ internal sealed class GameScreen : ScreenObject
 
     // ---- 視窗 ----
 
-    private bool AnyWindow => list != null || worldMap != null || gaitWindow.IsVisible;
+    private bool AnyWindow => list != null || menu != null || worldMap != null || gaitWindow.IsVisible;
 
     // 換上一個視窗，放在地圖中間；要讓開某一格時放到另外半邊
     private void OpenList(WindowSpec spec)
@@ -107,8 +108,26 @@ internal sealed class GameScreen : ScreenObject
         Add(list, (layout.MapW - ListWindow.Cols * layout.TextCell.X) / 2, layout.MapY + Math.Max(0, y));
     }
 
+    // 動作選單：開在目標那一格旁邊，往畫面中間那一側展開（照 Qud 的 PopupMessage.ShowPopup），不蓋住目標，也不超出地圖區
+    private void OpenActions(ActionSpec spec)
+    {
+        RemoveWindows();
+        menu = new ActionMenu(uiFont, mapFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
+        int w = menu.Width * layout.TextCell.X, h = menu.Height * layout.Row;
+        int cx = layout.MapX + spec.At.x * layout.MapCell.X, cy = layout.MapY + spec.At.y * layout.MapCell.Y;
+        int left = Math.Clamp(cx - w, 0, layout.MapW - w), right = Math.Clamp(cx + layout.MapCell.X, 0, layout.MapW - w);
+        var y = Math.Clamp(spec.At.y < Zone.Height / 2 ? cy : cy + layout.MapCell.Y - h, layout.PanelY, layout.BottomY - h);
+        // 會蓋到冒險者就換到另一邊；兩邊都會蓋到就照原本的
+        int px = layout.MapX + game.Player.X * layout.MapCell.X, py = layout.MapY + game.Player.Y * layout.MapCell.Y;
+        bool Covers(int x) => px + layout.MapCell.X > x && px < x + w && py + layout.MapCell.Y > y && py < y + h;
+        var (first, other) = spec.At.x < Zone.Width / 2 ? (right, left) : (left, right);
+        Add(menu, Covers(first) && !Covers(other) ? other : first, y);
+    }
+
     private void RemoveWindows()
     {
+        if (menu != null) Children.Remove(menu);
+        menu = null;
         if (list != null) Children.Remove(list);
         if (worldMap != null) Children.Remove(worldMap);
         list = null;
@@ -266,13 +285,12 @@ internal sealed class GameScreen : ScreenObject
         if (game.PlayerDead) return;
         if (aim != null) { EndAim(); Redraw(); return; }
         // 動作選單或查看開著時，右鍵點別格就換成那一格的選單；其他視窗開著時不動
-        if (map.LookCell != null || (list != null && list == actionMenu)) CloseWindows();
+        if (map.LookCell != null || menu != null) CloseWindows();
         if (AnyWindow) return;
         walkTarget = null;
         if (shift) { LookAt(x, y); return; }
         if ((ctrl ? places.Everything(x, y) : places.Actions(x, y)) is not { } spec) return;
-        OpenList(spec);
-        actionMenu = list;
+        OpenActions(spec);
     }
 
     private void ClickMap(int x, int y, bool ctrl, bool shift)
@@ -280,7 +298,7 @@ internal sealed class GameScreen : ScreenObject
         if (game.PlayerDead) return;
         if (aim != null) { FireAt(x, y); return; }
         if (ctrl) { LookFromMap(x, y); return; }
-        if (map.LookCell != null || (list != null && list == actionMenu)) { CloseWindows(); return; }
+        if (map.LookCell != null || menu != null) { CloseWindows(); return; }
         if (AnyWindow) return;
         SmartUse(x, y);
     }
@@ -410,6 +428,7 @@ internal sealed class GameScreen : ScreenObject
             else list?.Press(k);
             return true;
         }
+        if (menu is { } actions) { actions.Press(k); return true; }
         if (list is { } open) { open.Press(k); return true; }
         if (aim is { } at) { PressAiming(k, at); return true; }
         if (forcePending)

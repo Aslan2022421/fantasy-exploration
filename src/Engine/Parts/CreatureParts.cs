@@ -36,6 +36,9 @@ public sealed class Corpse : Part, IHandle<DeathEvent>
 {
     public string CorpseBlueprint { get; set; } = "Corpse";
 
+    // 屍體多重；照 Qud 的同類（狗 10、山羊 40、鬣狗人 40、人形 80）
+    public int Weight { get; set; } = 5;
+
     public bool HandleEvent(DeathEvent e)
     {
         var zone = Parent.Zone;
@@ -47,6 +50,7 @@ public sealed class Corpse : Part, IHandle<DeathEvent>
             r.DisplayName = Parent.Name + "的屍體";
             r.Color = Parent.GetPart<Render>()?.Color ?? r.Color;
         }
+        if (corpse.GetPart<Physics>() is { } body) body.Weight = Weight;
         zone.Add(corpse, Parent.X, Parent.Y);
         return true;
     }

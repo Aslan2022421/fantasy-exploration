@@ -62,6 +62,23 @@ public sealed partial class GameState
         Spend(ActionManager.ActionCost);
     }
 
+    // 攻擊旁邊指定的東西：生物，或有生命值的物體（樹、門、箱子、地上的物品），照 Qud 的 Physics「Attack」動作
+    public void AttackObject(GameObject target)
+    {
+        if (PlayerDead || target == Player || !Beside(target) || target.IsDead || target.GetStat(Stats.Hitpoints) == null) return;
+        Provoke(target);
+        Attack(Player, target);
+        straightSteps = 0;
+        Spend(ActionManager.ActionCost);
+    }
+
+    // 鎖定目標；null 是取消。有生命值的都能鎖定，自己不行（照 Qud 的 CanBeTargetedByPlayer）。不花時間
+    public void SetTarget(GameObject? target)
+    {
+        if (target != null && (target == Player || target.Zone != Zone || target.IsDead || target.GetStat(Stats.Hitpoints) == null)) return;
+        Target = target;
+    }
+
     // 攻擊了不敵對的生物（照 Qud 的 Brain.Attacked、AIHelpBroadcastEvent）：被打的變成敵對；
     // 牠向周圍求援：20 格內、看得到牠、跟牠同一群的生物也變成敵對，其他人不變
     private void Provoke(GameObject target)

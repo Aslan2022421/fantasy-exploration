@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 namespace FantasyExploration.Game;
 
 // 跟身邊的人與物互動（空白鍵）、動作選單（右鍵）、對話、箱子、查看一格、重要地點清單（Backspace）
-internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<int, int> lookAt, Action<int, int> fireAt)
+internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<int, int> lookAt, Action<ActionSpec> openActions)
 {
     private GameState Game => host.Game;
 
@@ -51,67 +51,71 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
     }
 
     // 動作選單（照 Qud 的 AdventureMouseInteract、EquipmentAPI.TwiddleObject）：列出那一格最上面的東西能做的事。
-    // 太遠做不到的也列出來，灰色並寫原因；沒看過的格子沒有選單，回傳 null
-    public WindowSpec? Actions(int x, int y) => ThingsAt(x, y) is { Count: > 0 } things ? ActionsOf(things[0], things.Count > 1) : null;
+    // 沒看過的格子、只有地面的格子沒有選單，回傳 null
+    public ActionSpec? Actions(int x, int y) => ThingsAt(x, y).FirstOrDefault() is { } top ? ActionsOf(top) : null;
 
     // 那一格不只一樣東西時，先選要對哪一樣（Qud 的 AdventureMouseInteractAll）
-    public WindowSpec? Everything(int x, int y)
+    public ActionSpec? Everything(int x, int y)
     {
         var things = ThingsAt(x, y);
-        return things.Count < 2 ? Actions(x, y) : new WindowSpec("對哪一樣？",
-            things.Select(o => new ListRow(o.GetPart<Render>(), Game.DisplayName(o), "", () => host.Open(ActionsOf(o, false)))).ToList()) { Away = (x, y) };
+        return things.Count < 2 ? Actions(x, y) : new ActionSpec("對哪一樣？", null,
+            things.Take(26).Select((o, i) => new ActionItem((char)('A' + i), Game.DisplayName(o), () => openActions(ActionsOf(o)))).ToList(), (x, y));
     }
 
-    // 那一格記得或看得到的東西，最上面的在前；有別的東西時不列地面
-    private List<GameObject> ThingsAt(int x, int y)
-    {
-        if (!Game.Seen[x, y]) return new();
-        var all = Game.Zone.ObjectsAt(x, y)
-            .Where(o => !o.IsDead && o.GetPart<Render>() is { } r && (Game.Visible[x, y] || r.RenderLayer < 10))
-            .OrderByDescending(o => o.GetPart<Render>()!.RenderLayer).ToList();
-        var things = all.Where(o => o.GetPart<Render>()!.RenderLayer > 0).ToList();
-        return things.Count > 0 ? things : all.Take(1).ToList();
-    }
+    // 那一格記得或看得到的東西，最上面的在前；不含地面
+    private List<GameObject> ThingsAt(int x, int y) => !Game.Seen[x, y] ? new() : Game.Zone.ObjectsAt(x, y)
+        .Where(o => !o.IsDead && o.GetPart<Render>() is { RenderLayer: > 0 } r && (Game.Visible[x, y] || r.RenderLayer < 10))
+        .OrderByDescending(o => o.GetPart<Render>()!.RenderLayer).ToList();
 
-    private WindowSpec ActionsOf(GameObject o, bool more)
+    // 字母、預設值照 Qud 的 InventoryActions.xml：照字母排，預設值最高的一開始就亮著。
+    // 太遠的照樣列出，選了才說做不到；查看和鎖定目標多遠都行
+    private ActionSpec ActionsOf(GameObject o)
     {
-        var (x, y) = (o.X, o.Y);
-        int dx = x - Game.Player.X, dy = y - Game.Player.Y, far = Math.Max(Math.Abs(dx), Math.Abs(dy));
-        var rows = new List<ListRow>();
-        void Add(string text, bool possible, string why, Action act, string detail = "") =>
-            rows.Add(possible ? new ListRow(null, text, detail, act) : new ListRow(null, text, why, null, Dim: true));
+        var at = (x: o.X, y: o.Y);
+        var far = Math.Max(Math.Abs(o.X - Game.Player.X), Math.Abs(o.Y - Game.Player.Y));
+        var actions = new List<(ActionItem Item, int Default)>();
+        void Add(char key, string text, int @default, int reach, Action act) =>
+            actions.Add((new ActionItem(key, text, far <= reach ? act : () => CannotFromHere(o)), @default));
         // 先關掉選單再做，做完重畫
         Action Do(Action act) => () => { host.Close(); act(); host.Refresh(); };
 
-        if (o == Game.Player) Add("等一回合", true, "", Do(Game.Wait));
-        else if (o.IsCreature)
+        Add('L', "查看", 0, int.MaxValue, () => { host.Close(); lookAt(at.x, at.y); });
+        if (o != Game.Player && o.GetStat(Stats.Hitpoints) != null)
         {
-            var hostile = o.GetPart<Brain>()?.Hostile == true;
-            if (GameState.CanTalk(o)) Add("說話", far <= 1, "太遠", () => Talk(o));
-            Add("攻擊", far <= 1, "太遠", Sure(o, hostile, Do(() => Game.ForceAttack(dx, dy))));
-            if (Game.MissileWeaponObject != null)
-            {
-                var cannot = Game.CannotFire();
-                Add("射擊", cannot == null, cannot?.TrimEnd('。') ?? "", Sure(o, hostile, () => { host.Close(); fireAt(x, y); }),
-                    cannot == null ? $"命中率 {Game.Aim(x, y).Percent}%" : "");
-            }
+            if (o == Game.Target) Add('T', "取消鎖定", 0, int.MaxValue, Do(() => Game.SetTarget(null)));
+            else Add('T', "鎖定目標", 0, int.MaxValue, Do(() => Game.SetTarget(o)));
+            Add('K', "攻擊", -10, 1, Sure(o, Do(() => Game.AttackObject(o))));
         }
-        else if (o.HasPart<Door>()) Add(Verb(o), far <= 1, "太遠", Do(() => Game.UseDoor(o)));
-        else if (o.HasPart<Container>()) Add("打開", far <= 1, "太遠", () => OpenContainer(o));
-        else if (o.GetPart<Physics>()?.Takeable == true) Add("撿起", far == 0, "要站在上面", Do(() => Game.PickUp(o)));
-        else if (o.HasPart<StairsDown>()) Add("下樓", far == 0, "要站在上面", Do(() => Game.Climb(down: true)));
-        else if (o.HasPart<StairsUp>()) Add("上樓", far == 0, "要站在上面", Do(() => Game.Climb(down: false)));
-        Add("查看", true, "", () => { host.Close(); lookAt(x, y); });
-        if (more) Add("這一格的其他東西", true, "", () => host.Open(Everything(x, y)!));
-        return new WindowSpec(Game.DisplayName(o), rows) { Away = (x, y) };
+        if (GameState.CanTalk(o)) Add('H', "說話", 10, 1, () => Talk(o));
+        if (o.GetPart<Door>() is { } door) Add(door.Open ? 'C' : 'O', door.Open ? "關上" : "打開", 10, 1, Do(() => Game.UseDoor(o)));
+        if (o.HasPart<Container>()) Add('O', "打開", 0, 1, () => OpenContainer(o));
+        if (o.GetPart<Physics>()?.Takeable == true)
+        {
+            Add('G', "撿起", 30, 1, Do(() => Game.PickUp(o)));
+            if (Body.SlotsFor(o).Any()) Add('E', "裝備", 0, 1, Do(() => Game.EquipFromGround(o)));
+        }
+        if (o.HasPart<StairsDown>()) Add('A', "下樓", 0, 0, Do(() => Game.Climb(down: true)));
+        if (o.HasPart<StairsUp>()) Add('A', "上樓", 0, 0, Do(() => Game.Climb(down: false)));
+
+        var sorted = actions.OrderBy(a => a.Item.Key).ToList();
+        return new ActionSpec(Game.DisplayName(o), o.GetPart<Render>(), sorted.Select(a => a.Item).ToList(), at)
+        {
+            Selected = sorted.FindIndex(a => a.Default == sorted.Max(b => b.Default)),
+        };
     }
 
-    // 打不是敵人的對象之前先問一次：打了村民全村會翻臉
-    private Action Sure(GameObject target, bool hostile, Action act) => hostile ? act : () => host.Open(new WindowSpec(target.Name, new List<ListRow>
+    private void CannotFromHere(GameObject o)
     {
-        new(null, "是", "", act),
-        new(null, "否", "", host.Close),
-    }) { Text = $"{target.Name}不是敵人，真的要攻擊嗎？", Away = (target.X, target.Y) });
+        Action back = () => openActions(ActionsOf(o));
+        openActions(new ActionSpec(Game.DisplayName(o), o.GetPart<Render>(), new List<ActionItem> { new('B', "返回", back) }, (o.X, o.Y))
+            { Text = "你從這裡做不到。", Back = back });
+    }
+
+    // 不是敵人、也不是目前鎖定的目標時，攻擊前先問一次（照 Qud 的 Physics「ReallyAttack」）
+    private Action Sure(GameObject target, Action act) => target.GetPart<Brain>()?.Hostile == true || target == Game.Target ? act
+        : () => openActions(new ActionSpec(Game.DisplayName(target), target.GetPart<Render>(),
+            new List<ActionItem> { new('Y', "是", act), new('N', "否", host.Close) }, (target.X, target.Y))
+            { Text = $"真的要攻擊{target.Name}嗎？", Selected = 1 });
 
     private void OpenContainer(GameObject box)
     {

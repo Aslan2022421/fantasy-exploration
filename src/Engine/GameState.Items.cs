@@ -18,15 +18,29 @@ public sealed partial class GameState
     public List<GameObject> TakeableHere =>
         Zone.ObjectsAt(Player.X, Player.Y).Where(o => o.GetPart<Physics>()?.Takeable == true).ToList();
 
+    // 腳下或旁邊的東西都撿得到（Qud 的動作選單在旁邊就能用）
     public void PickUp(GameObject item)
     {
-        if (PlayerDead || !TakeableHere.Contains(item)) return;
+        if (PlayerDead || !CanTake(item)) return;
         Zone.Remove(item);
         Log.Add($"你撿起了{item.Name}。");
         Stow(item);
         CheckQuestItems();
         if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
         Spend(ActionManager.ActionCost);
+    }
+
+    private bool CanTake(GameObject item) => Beside(item) && item.GetPart<Physics>()?.Takeable == true;
+
+    // 地上的東西直接裝備（照 Qud 的 CommandAutoEquipObject）：空的部位優先，沒有空的就換下第一個部位原本的；花一個動作
+    public void EquipFromGround(GameObject item)
+    {
+        if (PlayerDead || !CanTake(item)) return;
+        var slots = Body.SlotsFor(item).ToList();
+        if (slots.Count == 0) return;
+        Zone.Remove(item);
+        Bag.Objects.Add(item);
+        Equip(item, slots.FirstOrDefault(s => Body.In(s.Id) == null) ?? slots[0]);
     }
 
     // 放進背包；彈藥跟背包裡同名、同種的併成一疊

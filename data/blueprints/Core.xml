@@ -3,6 +3,9 @@
   基礎藍圖（格式照 Caves of Qud 的 ObjectBlueprints）。
   圖層 RenderLayer：0 地面、2 牆與岩石、4 物品（樓梯、屍體、樹）、10 生物。
   Color 是 DF 的 16 色名稱（見 src/Engine/DfColor.cs）；RenderString 寫畫面上的字（CP437 裡有的字）。
+  有 Hitpoints 的東西都能攻擊，打到 0 就壞掉消失；生命與護甲照本機 Qud 2.0.213 的同類：一般物品、樹、箱子、桌子 25／2
+  （PhysicalObject），門 300／2、床 300／3（MountedFurniture、BaseBed），牆 100／5（Wall），岩石 200／10（Shale）。
+  標籤 NoDamage 表示打不壞（Qud 的樓梯就是）。
 -->
 <objects>
   <object Name="Object">
@@ -17,6 +20,8 @@
   <object Name="Wall" Inherits="Object">
     <part Name="Render" DisplayName="牆" RenderString="#" Color="LightGray" RenderLayer="2" Occluding="true" />
     <part Name="Physics" Solid="true" />
+    <stat Name="Hitpoints" Value="100" Min="0" />
+    <stat Name="AV" Value="5" />
     <tag Name="Wall" />
   </object>
 
@@ -29,7 +34,7 @@
     <part Name="Physics" Solid="false" Weight="200" />
     <part Name="Brain" Hostile="false" SightRadius="8" />
     <part Name="MeleeWeapon" Verb="打" MinDamage="1" MaxDamage="2" />
-    <part Name="Corpse" CorpseBlueprint="Corpse" />
+    <part Name="Corpse" CorpseBlueprint="Corpse" Weight="80" />
     <part Name="NaturalHealing" />
     <stat Name="Strength" Value="16" Min="1" />
     <stat Name="Agility" Value="16" Min="1" />
@@ -50,6 +55,7 @@
 
   <!-- 動物：屬性照 Qud 的 Animal（身體 14、心智 6） -->
   <object Name="Animal" Inherits="Creature">
+    <part Name="Corpse" Weight="40" />
     <stat Name="Strength" Value="14" />
     <stat Name="Agility" Value="14" />
     <stat Name="Toughness" Value="14" />
@@ -60,6 +66,9 @@
 
   <object Name="Corpse" Inherits="Item">
     <part Name="Render" DisplayName="屍體" RenderString="%" Color="Red" RenderLayer="4" />
+    <part Name="Physics" Takeable="true" Weight="5" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
     <tag Name="Corpse" />
     <description>已經不動了。</description>
   </object>
@@ -67,14 +76,20 @@
   <object Name="StairsDown" Inherits="Item">
     <part Name="Render" DisplayName="向下的樓梯" RenderString="&gt;" Color="White" RenderLayer="4" />
     <part Name="StairsDown" />
+    <stat Name="Hitpoints" Value="9999" Min="0" />
+    <stat Name="AV" Value="2" />
     <tag Name="Stairs" />
+    <tag Name="NoDamage" />
     <description>石階往下，底下很暗。</description>
   </object>
 
   <object Name="StairsUp" Inherits="Item">
     <part Name="Render" DisplayName="向上的樓梯" RenderString="&lt;" Color="White" RenderLayer="4" />
     <part Name="StairsUp" />
+    <stat Name="Hitpoints" Value="9999" Min="0" />
+    <stat Name="AV" Value="2" />
     <tag Name="Stairs" />
+    <tag Name="NoDamage" />
     <description>石階往上，看得到一點光。</description>
   </object>
 </objects>

@@ -20,6 +20,8 @@
   <object Name="OakTree" Inherits="Object">
     <part Name="Render" DisplayName="橡樹" RenderString="♣" Color="LightGreen" RenderLayer="4" />
     <part Name="Physics" Solid="true" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
     <tag Name="Tree" />
     <description>樹幹很粗的橡樹。</description>
   </object>
@@ -27,6 +29,8 @@
   <object Name="PineTree" Inherits="Object">
     <part Name="Render" DisplayName="松樹" RenderString="↑" Color="Green" RenderLayer="4" />
     <part Name="Physics" Solid="true" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
     <tag Name="Tree" />
     <description>針葉落了一地的松樹。</description>
   </object>
@@ -42,6 +46,8 @@
 
   <object Name="Rock" Inherits="Wall">
     <part Name="Render" DisplayName="岩石" RenderString="#" Color="LightGray" />
-    <description>整塊的岩石，挖不動。</description>
+    <stat Name="Hitpoints" Value="200" Min="0" />
+    <stat Name="AV" Value="10" />
+    <description>整塊的岩石，很硬。</description>
   </object>
 </objects>

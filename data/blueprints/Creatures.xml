@@ -26,6 +26,7 @@
     <part Name="Render" DisplayName="狼" RenderString="C" Color="LightGray" />
     <part Name="Brain" Hostile="true" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="10" />
     <stat Name="Hitpoints" Value="8" />
     <stat Name="AV" Value="2" />
     <stat Name="MoveSpeed" Value="140" />
@@ -36,6 +37,7 @@
     <part Name="Render" DisplayName="哥布林" RenderString="g" Color="LightGreen" />
     <part Name="Brain" Hostile="true" SightRadius="8" />
     <part Name="MeleeWeapon" Verb="刺" MinDamage="2" MaxDamage="4" />
+    <part Name="Corpse" Weight="40" />
     <part Name="Inventory" />
     <part Name="RandomItem" ItemTag="Loot" />
     <stat Name="Hitpoints" Value="12" />

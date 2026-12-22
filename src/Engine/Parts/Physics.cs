@@ -13,6 +13,12 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     {
         var hp = Parent.GetStat(Stats.Hitpoints);
         if (hp == null || e.Damage <= 0) return true;
+        // 打不壞的東西（照 Qud 的 NoDamage）；看藍圖的標籤，舊存檔裡的也算
+        if (GameObjectFactory.Has(Parent.Blueprint) && GameObjectFactory.Get(Parent.Blueprint).Tags.ContainsKey("NoDamage"))
+        {
+            e.Damage = 0;
+            return true;
+        }
         Parent.LastDamageAttacker = e.Attacker;
         hp.Penalty += e.Damage;
         if (hp.Value > 0)

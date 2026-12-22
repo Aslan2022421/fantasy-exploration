@@ -74,9 +74,10 @@ public sealed class GameObject
     // 屬性修正；沒有這項屬性的東西算 0
     public int StatMod(string name) => Statistics.TryGetValue(name, out var s) ? s.Modifier : 0;
 
-    // 防禦數值（照 Qud 說明檔）：閃避值 6＋敏捷修正、心靈護甲 4＋意志力修正，再加上數值表與身上裝備的加成
+    // 防禦數值（照 Qud 說明檔）：閃避值 6＋敏捷修正、心靈護甲 4＋意志力修正，再加上數值表與身上裝備的加成。
+    // 不會動的東西閃避值固定 −10（Qud 的 Stats.GetCombatDV），等於一定打得中
     public int ArmorValue => Stat(Stats.AV) + (GetPart<Body>()?.ArmorBonus ?? 0);
-    public int DodgeValue => 6 + StatMod(Stats.Agility) + Stat(Stats.DV) + (GetPart<Body>()?.DodgeBonus ?? 0);
+    public int DodgeValue => !IsCreature ? -10 : 6 + StatMod(Stats.Agility) + Stat(Stats.DV) + (GetPart<Body>()?.DodgeBonus ?? 0);
     public int MentalArmor => 4 + StatMod(Stats.Willpower) + Stat(Stats.MA);
 
     // 負重：背包加裝備的重量；上限是力量 × 15（Qud 的 MAXIMUM_CARRIED_WEIGHT_PER_STRENGTH），超過就走不動

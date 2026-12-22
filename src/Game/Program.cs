@@ -19,11 +19,18 @@ if (Directory.Exists(Path.Combine(baseDir, "data", "liquids"))) Liquid.LoadDirec
 // 存檔放在 exe 旁邊的 saves 資料夾：開遊戲接著上次玩，關遊戲自動存；讀不了（版本不同、壞掉、上次已經死了）就開新的一局
 var savePath = SaveGame.DefaultPath;
 GameState start;
+var fresh = false;
 SaveGame.SetAside(savePath, DateTime.Now);
-try { start = SaveGame.Load(savePath) ?? new GameState(Environment.TickCount); }
+try
+{
+    var saved = SaveGame.Load(savePath);
+    fresh = saved == null;
+    start = saved ?? new GameState(Environment.TickCount);
+}
 catch (Exception e) when (e is IOException or System.Text.Json.JsonException or KeyNotFoundException or FormatException or InvalidOperationException)
 {
     start = new GameState(Environment.TickCount);
+    fresh = true;
 }
 start.SavePath = savePath;
 
@@ -42,14 +49,14 @@ Builder config = new Builder()
         // 左右置中、標題列貼著桌面上緣，下緣才不會被工作列蓋住
         SadConsole.Game.Instance.MonoGameInstance.Window.Position =
             new Microsoft.Xna.Framework.Point((Screen.Metric(0) - layout.Window.X) / 2, Screen.Metric(4) + Screen.Border);
-        return screen = new GameScreen(host.Fonts["cp437_8x8"], host.Fonts[layout.MapFont], host.Fonts["ui_zh_6x12"], layout, start);
+        return screen = new GameScreen(host.Fonts["cp437_8x8"], host.Fonts[layout.MapFont], host.Fonts["ui_zh_6x12"], layout, start, fresh);
     })
     .IsStartingScreenFocused(true);
 
 SadConsole.Game.Create(config);
 SadConsole.Game.Instance.Run();
 SadConsole.Game.Instance.Dispose();
-if (screen != null && !screen.Game.PlayerDead) SaveGame.Save(screen.Game, savePath);
+if (screen != null && !screen.Game.PlayerDead && !screen.Building) SaveGame.Save(screen.Game, savePath);
 // 正常結束會卡在收掉圖形與音效套件的時候，視窗關了程式還留在背景（Environment.Exit 也一樣）；存好檔就直接停掉
 System.Diagnostics.Process.GetCurrentProcess().Kill();
 

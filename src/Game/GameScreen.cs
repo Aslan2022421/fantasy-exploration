@@ -31,6 +31,9 @@ internal sealed class GameScreen : ScreenObject
     private ActionMenu? menu;
     private NumberWindow? number;
     private TextWindow? text;
+    // 開局配點還沒選好（選好才開始玩，這時候關遊戲不存檔）
+    private AttributeWindow? building;
+    public bool Building => building != null;
     // 自動動作（等待、休息、走路…）：每隔一段時間跑一回合，畫面跟著重畫
     private TimeSpan autoClock;
     // Shift＋Enter 之後要先選走到哪一側
@@ -56,7 +59,7 @@ internal sealed class GameScreen : ScreenObject
     public GameState Game => game;
 
     // mapFont 給圖示、小地圖與世界地圖，bigMapFont 給主地圖
-    public GameScreen(IFont mapFont, IFont bigMapFont, IFont uiFont, Layout l, GameState start)
+    public GameScreen(IFont mapFont, IFont bigMapFont, IFont uiFont, Layout l, GameState start, bool fresh)
     {
         game = start;
         this.mapFont = mapFont;
@@ -78,6 +81,19 @@ internal sealed class GameScreen : ScreenObject
         gaitWindow.IsVisible = false;
         UseKeyboard = true;
         Redraw();
+        if (fresh) ChooseAttributes();
+    }
+
+    // 開新的一局：先配屬性，按開始才套上去
+    private void ChooseAttributes()
+    {
+        building = Add(new AttributeWindow(uiFont, layout.TextCell, build =>
+        {
+            Children.Remove(building!);
+            building = null;
+            game.Begin(build);
+            Redraw();
+        }), (layout.MapW - AttributeWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - AttributeWindow.Rows * layout.Row) / 2);
     }
 
     private T Add<T>(T c, int px, int py) where T : ScreenSurface
@@ -113,7 +129,7 @@ internal sealed class GameScreen : ScreenObject
 
     // ---- 視窗 ----
 
-    private bool AnyWindow => list != null || menu != null || number != null || text != null || gaitWindow.IsVisible;
+    private bool AnyWindow => building != null || list != null || menu != null || number != null || text != null || gaitWindow.IsVisible;
 
     // 換上一個視窗，放在地圖中間；要讓開某一格時放到另外半邊
     private void OpenList(WindowSpec spec)
@@ -217,6 +233,7 @@ internal sealed class GameScreen : ScreenObject
         map.Marks = new();
         game = new GameState(Environment.TickCount) { SavePath = savePath };
         Redraw();
+        ChooseAttributes();
     }
 
     private static void ExitGame() => GameHost.Instance.Stop();
@@ -230,7 +247,7 @@ internal sealed class GameScreen : ScreenObject
     // 按鈕跟按鍵做一樣的事：先停下自動走路、關掉開著的視窗。死掉、瞄準、選攻擊方向時按鈕沒有反應
     private Action FromButton(Action act) => () =>
     {
-        if (deathOpen || aim != null || forcePending || edgePending || forceCell != null) return;
+        if (Building || deathOpen || aim != null || forcePending || edgePending || forceCell != null) return;
         StopAuto();
         CloseGait();
         CloseWindows();
@@ -321,7 +338,7 @@ internal sealed class GameScreen : ScreenObject
 
     private void RightClickMap(int x, int y, bool ctrl, bool shift)
     {
-        if (game.PlayerDead) return;
+        if (game.PlayerDead || Building) return;
         if (aim != null) { EndAim(); Redraw(); return; }
         if (forceCell != null) { forceCell = null; map.AimCell = null; Redraw(); return; }
         // 動作選單或查看開著時，右鍵點別格就換成那一格的選單；其他視窗開著時不動
@@ -335,7 +352,7 @@ internal sealed class GameScreen : ScreenObject
 
     private void ClickMap(int x, int y, bool ctrl, bool shift)
     {
-        if (game.PlayerDead) return;
+        if (game.PlayerDead || Building) return;
         if (aim != null)
         {
             if (!aimThrow) FireAt(x, y);
@@ -610,6 +627,7 @@ internal sealed class GameScreen : ScreenObject
 
     public override bool ProcessKeyboard(Keyboard k)
     {
+        if (building is { } attributes) { attributes.Press(k); return true; }
         // 一幀只處理一個動作，按太快多的不排隊
         if (k.KeysPressed.Count > 0 && game.AutoRunning) game.InterruptAuto("你按了鍵");
         if (deathOpen)

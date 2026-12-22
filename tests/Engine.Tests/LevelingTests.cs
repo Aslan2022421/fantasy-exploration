@@ -120,10 +120,10 @@ public class LevelingTests
         Assert.Equal(0, g.Xp);
         var village = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
             where g.World.IsVillage(x, y) && (x, y) != home select (x, y)).First();
-        Assert.True(g.TravelTo(village.x, village.y));
+        TestData.Travel(g, village.x, village.y);
         Assert.Equal(250, g.Xp);
-        Assert.True(g.TravelTo(home.WX, home.WY));
-        Assert.True(g.TravelTo(village.x, village.y));
+        TestData.Travel(g, home.WX, home.WY);
+        TestData.Travel(g, village.x, village.y);
         Assert.Equal(250, g.Xp);
         var q = g.OfferQuest();
         g.AcceptQuest(q);
@@ -133,7 +133,7 @@ public class LevelingTests
     }
 
     [Fact]
-    public void 等級與經驗跟著存檔_沒有這幾項的舊存檔從一級開始()
+    public void 等級與經驗跟著存檔()
     {
         var g = new GameState(3);
         Award(g, 600);
@@ -144,11 +144,6 @@ public class LevelingTests
             var back = SaveGame.Load(path)!;
             Assert.Equal((g.Level, g.Xp, g.AttributePoints), (back.Level, back.Xp, back.AttributePoints));
             Assert.Equal((3, 600, 1), (back.Level, back.Xp, back.AttributePoints));
-            File.WriteAllText(path, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path), ",\"(Level|XP|AP)\":\\[[^\\]]*\\]", ""));
-            var old = SaveGame.Load(path)!;
-            Assert.Equal((1, 0, 0), (old.Level, old.Xp, old.AttributePoints));
-            Award(old, 220);
-            Assert.Equal(2, old.Level);
         }
         finally { File.Delete(path); }
     }

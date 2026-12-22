@@ -35,10 +35,13 @@ public static class ZoneBuilder
             if (!IsSolid(zone, x, y) && !(village && VillageBuilder.Covers(x, y))) zone.Add(GameObjectFactory.Create(rng.Next(2) == 0 ? "PineTree" : "OakTree", rng), x, y);
         }
 
-        // 往下的樓梯：位置由區的編號決定，那格的樹清掉
+        // 往下的樓梯：有沒有、在哪一格都由區的編號決定，那格的樹清掉
         var (sx, sy) = zm.StairsDownPosition(wx, wy, zone.Z);
-        foreach (var o in zone.ObjectsAt(sx, sy).Where(o => o.HasTag("Tree")).ToList()) zone.Remove(o);
-        zone.Add(GameObjectFactory.Create("StairsDown", rng), sx, sy);
+        if (zm.HasStairsDown(wx, wy, zone.Z))
+        {
+            foreach (var o in zone.ObjectsAt(sx, sy).Where(o => o.HasTag("Tree")).ToList()) zone.Remove(o);
+            zone.Add(GameObjectFactory.Create("StairsDown", rng), sx, sy);
+        }
 
         if (village)
         {
@@ -50,16 +53,18 @@ public static class ZoneBuilder
         return zone;
     }
 
-    // 地下一層：整片岩石，從往上的樓梯那格開始，幾條隨機走的路挖出相連的洞穴
+    // 地下：整片岩石，從第一個出入口隨機走幾條路挖出洞穴，再把每一個出入口（樓梯、通到隔壁區的洞口）都挖通
     public static Zone Cave(ZoneManager zm, int wx, int wy, int z, Random rng)
     {
         var zone = new Zone { WX = wx, WY = wy, Z = z, Name = zm.PlaceName(wx, wy), SightRadius = 10 };
-        var (ux, uy) = zm.StairsDownPosition(wx, wy, z - 1);
+        var openings = zm.CaveOpenings(wx, wy, z);
+        var (ux, uy) = openings[0];
         var open = new bool[Zone.Width, Zone.Height];
         open[ux, uy] = true;
         for (var w = 0; w < 5; w++)
         {
-            int x = ux, y = uy;
+            int x = Math.Clamp(ux, 1, Zone.Width - 2), y = Math.Clamp(uy, 1, Zone.Height - 2);
+            open[x, y] = true;
             for (var step = 0; step < 300; step++)
             {
                 var dir = rng.Next(4);
@@ -70,14 +75,45 @@ public static class ZoneBuilder
                     open[Math.Clamp(x + rng.Next(-1, 2), 1, Zone.Width - 2), Math.Clamp(y + rng.Next(-1, 2), 1, Zone.Height - 2)] = true;
             }
         }
+        foreach (var o in openings.Skip(1)) Tunnel(open, o, (ux, uy), rng);
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)
                 zone.Add(GameObjectFactory.Create(!open[x, y] ? "Rock" : rng.Next(100) < 50 ? "CaveFloor" : "CaveFloorMarks", rng), x, y);
-        zone.Add(GameObjectFactory.Create("StairsUp", rng), ux, uy);
+        if (zm.HasStairsDown(wx, wy, z - 1))
+        {
+            var (x, y) = zm.StairsDownPosition(wx, wy, z - 1);
+            zone.Add(GameObjectFactory.Create("StairsUp", rng), x, y);
+        }
+        if (zm.HasStairsDown(wx, wy, z))
+        {
+            var (x, y) = zm.StairsDownPosition(wx, wy, z);
+            zone.Add(GameObjectFactory.Create("StairsDown", rng), x, y);
+        }
         Populate(zone, rng, ("Goblin", 4));
         AddChest(zone, ux, uy, rng);
         ScatterItems(zone, rng);
         return zone;
+    }
+
+    // 從 from 彎彎曲曲挖到 to：四步裡有三步朝目標，一步隨便走；沿路旁邊的格子有一半跟著挖開。
+    // 只有起點可以在地圖邊緣，其他都離邊緣一格，才不會挖出隔壁區沒有對上的洞口
+    private static void Tunnel(bool[,] open, (int x, int y) from, (int x, int y) to, Random rng)
+    {
+        open[from.x, from.y] = true;
+        int x = Math.Clamp(from.x, 1, Zone.Width - 2), y = Math.Clamp(from.y, 1, Zone.Height - 2);
+        int tx = Math.Clamp(to.x, 1, Zone.Width - 2), ty = Math.Clamp(to.y, 1, Zone.Height - 2);
+        open[x, y] = true;
+        while ((x, y) != (tx, ty))
+        {
+            int dx = Math.Sign(tx - x), dy = Math.Sign(ty - y);
+            var alongX = dx != 0 && (dy == 0 || rng.Next(Math.Abs(tx - x) + Math.Abs(ty - y)) < Math.Abs(tx - x));
+            if (rng.Next(4) == 0) (alongX, dx, dy) = (rng.Next(2) == 0, rng.Next(2) * 2 - 1, rng.Next(2) * 2 - 1);
+            if (alongX) x = Math.Clamp(x + dx, 1, Zone.Width - 2);
+            else y = Math.Clamp(y + dy, 1, Zone.Height - 2);
+            open[x, y] = true;
+            if (rng.Next(2) == 0)
+                open[Math.Clamp(x + rng.Next(-1, 2), 1, Zone.Width - 2), Math.Clamp(y + rng.Next(-1, 2), 1, Zone.Height - 2)] = true;
+        }
     }
 
     // 撒生物：隨機挑走得進去、不在樓梯旁邊的格子

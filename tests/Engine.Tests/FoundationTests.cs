@@ -101,7 +101,7 @@ public class FoundationTests
     {
         var g = Quiet(5);
         var c = g.Player.AddPart(new TurnCounter());
-        Assert.True(g.TravelTo(g.Zone.WX + 1, g.Zone.WY));
+        TestData.Travel(g, g.Zone.WX + 1, g.Zone.WY);
         Assert.Equal(100, c.Turns);
         Assert.Equal(100, g.TurnsSurvived);
     }
@@ -299,8 +299,8 @@ public class FoundationTests
         home.Add(villager, 2, 2);
         villager.ApplyEffect(new SlowEffect { Duration = 1000 });
         g.Wait();
-        Assert.True(g.TravelTo(home.WX + 1, home.WY));
-        Assert.True(g.TravelTo(home.WX, home.WY));
+        TestData.Travel(g, home.WX + 1, home.WY);
+        TestData.Travel(g, home.WX, home.WY);
         g.Wait();
         Assert.InRange(villager.GetEffect<SlowEffect>()!.Duration, 790, 845);
     }
@@ -476,34 +476,5 @@ public class FoundationTests
         g.Zone.Add(o, (g.Player.X + 40) % Zone.Width, g.Player.Y);
         g.Perform(o, "Ring");
         Assert.Equal(1, bell.Rung);
-    }
-
-    // ---- 舊存檔 ----
-
-    [Fact]
-    public void 第8版的存檔讀得進來_箭的支數與堆疊補上()
-    {
-        var g = Quiet(5);
-        g.Bag.Objects.Add(GameObjectFactory.Create("Club"));
-        var path = Path.Combine(Path.GetTempPath(), $"fe-v8-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            // 照第 8 版的樣子改回去：沒有 Stacker、Commerce，支數在 Ammo，箭叫 StartingArrows，隨機物品用 ItemTag
-            var text = File.ReadAllText(path)
-                .Replace("\"FormatVersion\":9", "\"FormatVersion\":8")
-                .Replace("\"Table\":\"Loot\"", "\"ItemTag\":\"Loot\"")
-                .Replace("\"Blueprint\":\"WoodenArrow\"", "\"Blueprint\":\"StartingArrows\"")
-                .Replace("{\"Type\":\"Ammo\",", "{\"Type\":\"Ammo\",\"Count\":\"13\",\"MinCount\":\"20\",\"MaxCount\":\"20\",");
-            text = System.Text.RegularExpressions.Regex.Replace(text, ",\\{\"Type\":\"(Stacker|Commerce)\"[^}]*\\}", "");
-            Assert.DoesNotContain("Stacker", text);
-            File.WriteAllText(path, text);
-            var back = SaveGame.Load(path)!;
-            Assert.Equal(13, Assert.Single(back.Bag.Objects, o => o.Blueprint == "WoodenArrow").Count);
-            back.Bag.Add(GameObjectFactory.Create("Club"));
-            var clubs = Assert.Single(back.Bag.Objects, o => o.Blueprint == "Club");
-            Assert.Equal((2, 4.0), (clubs.Count, clubs.Value));
-        }
-        finally { File.Delete(path); }
     }
 }

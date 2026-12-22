@@ -249,6 +249,12 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             });
             else Say($"「{q.Title}」是怎麼回事？", () => Talk(who, q.Text));
         }
+        if (Game.IsLost) Say("我迷路了，這裡是哪裡？", () =>
+        {
+            var answer = Game.AskWhereIAm();
+            host.Refresh();
+            Talk(who, answer);
+        });
         Say("這附近還有別的村子嗎？", () => Talk(who, Game.AskAround()));
         Say("最近怎麼樣？", () => Talk(who));
         Say("再見。", host.Close);

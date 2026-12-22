@@ -32,6 +32,7 @@ public static class GameObjectFactory
         {
             foreach (var bp in Blueprint.ParseXml(xml)) Raw[bp.Name] = bp;
             Flat.Clear();
+            Templates.Clear();
         }
     }
 
@@ -75,6 +76,19 @@ public static class GameObjectFactory
         created.Return();
         return obj;
     }
+
+    private static readonly ConcurrentDictionary<string, GameObject> Templates = new();
+
+    // 剛照藍圖生出來、還沒隨機變化的樣子：存檔拿來比對哪些改過。只拿來看，不能改
+    internal static GameObject? Template(string name) => !Has(name) ? null : Templates.GetOrAdd(name, n =>
+    {
+        var bp = Get(n);
+        var o = new GameObject { Blueprint = n };
+        foreach (var (part, attrs) in bp.Parts) o.AddPart(CreatePart(part, attrs));
+        AddMissingStats(o);
+        foreach (var kv in bp.Tags) o.Tags[kv.Key] = kv.Value;
+        return o;
+    });
 
     // 照藍圖補上物件還沒有的數值（生物件時，以及讀到比較舊、少了幾項數值的存檔時）
     public static void AddMissingStats(GameObject obj)

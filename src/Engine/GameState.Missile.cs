@@ -23,6 +23,7 @@ public sealed partial class GameState
     public string? CannotFire()
     {
         if (PlayerDead) return "你倒下了。";
+        if (OnWorldMap) return "在世界地圖上不能射擊。";
         if (MissileWeaponObject?.GetPart<MissileWeapon>() is not { } w) return "你沒有裝備遠程武器。";
         return AmmoFor(w) == null ? $"你沒有{w.AmmoName}了。" : null;
     }

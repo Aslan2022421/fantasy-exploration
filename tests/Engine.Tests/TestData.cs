@@ -16,6 +16,13 @@ internal static class TestData
 
     public static void Load() => _ = Loaded.Value;
 
+    // 直接到地表的另一區，途中過了 turns 回合（不走世界地圖）
+    public static void Travel(GameState g, int wx, int wy, int turns = 100)
+    {
+        g.GoTo(wx, wy);
+        g.Actions.PassAlone(g.Player, turns, ActionManager.SegmentsPerTurn * g.Player.Stat(Stats.Speed, 100));
+    }
+
     // 一疊木箭
     public static GameObject Arrows(int count)
     {

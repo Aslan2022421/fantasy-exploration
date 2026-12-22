@@ -28,7 +28,6 @@ internal sealed class GameScreen : ScreenObject
     private readonly Layout layout;
     private ListWindow? list;
     private ActionMenu? menu;
-    private WorldMapWindow? worldMap;
     private NumberWindow? number;
     private (int x, int y)? walkTarget;
     private TimeSpan walkClock;
@@ -96,7 +95,7 @@ internal sealed class GameScreen : ScreenObject
 
     // ---- 視窗 ----
 
-    private bool AnyWindow => list != null || menu != null || number != null || worldMap != null || gaitWindow.IsVisible;
+    private bool AnyWindow => list != null || menu != null || number != null || gaitWindow.IsVisible;
 
     // 換上一個視窗，放在地圖中間；要讓開某一格時放到另外半邊
     private void OpenList(WindowSpec spec)
@@ -139,9 +138,7 @@ internal sealed class GameScreen : ScreenObject
         if (menu != null) Children.Remove(menu);
         menu = null;
         if (list != null) Children.Remove(list);
-        if (worldMap != null) Children.Remove(worldMap);
         list = null;
-        worldMap = null;
     }
 
     private void CloseWindows()
@@ -216,23 +213,18 @@ internal sealed class GameScreen : ScreenObject
 
     private void MapButton()
     {
-        if (game.Zone.Z == Zone.SurfaceZ) { OpenWorldMap(); return; }
-        game.Log.Add("要回到地表才能看世界地圖。");
-        Redraw();
+        if (game.OnWorldMap) game.LeaveWorldMap();
+        else if (game.Zone.Z == Zone.SurfaceZ) game.EnterWorldMap();
+        else game.Log.Add("要回到地表才能看世界地圖。");
+        AfterAction();
     }
 
-    private void OpenWorldMap()
+    // 在世界地圖上經過還不知道的地方：問要不要去看看
+    private void AskDiscovery() => OpenList(new WindowSpec("發現", new List<ListRow>
     {
-        if (game.Zone.Z != Zone.SurfaceZ) return;
-        RemoveWindows();
-        worldMap = new WorldMapWindow(uiFont, mapFont, layout, game, (x, y) =>
-        {
-            CloseWindows();
-            game.TravelTo(x, y);
-            Redraw();
-        }, CloseWindows);
-        Add(worldMap, (layout.MapW - WorldMapWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - WorldMapWindow.Rows * layout.Row) / 2);
-    }
+        new(null, "去看看", "", () => { CloseWindows(); game.AnswerDiscovery(true); AfterAction(); }),
+        new(null, "繼續趕路", "", () => { CloseWindows(); game.AnswerDiscovery(false); }),
+    }) { Text = "你發現了一座村莊。要去看看嗎？", Back = () => { CloseWindows(); game.AnswerDiscovery(false); } });
 
     private void OpenGait()
     {
@@ -285,6 +277,7 @@ internal sealed class GameScreen : ScreenObject
                 AfterAction();
                 return;
             }
+            if (game.OnWorldMap) { game.PlayerStep(dx, dy); AfterAction(); return; }
             if (places.UseAt(x, y)) { AfterAction(); return; }
         }
         StartWalk(x, y);
@@ -362,9 +355,9 @@ internal sealed class GameScreen : ScreenObject
 
     private void StartWalk(int x, int y)
     {
-        if (game.FoeInSight)
+        if (game.OnWorldMap || game.FoeInSight)
         {
-            game.Log.Add("附近有敵人，不能自動走過去。");
+            game.Log.Add(game.OnWorldMap ? "在世界地圖上不能自動走。" : "附近有敵人，不能自動走過去。");
             Redraw();
             return;
         }
@@ -415,6 +408,7 @@ internal sealed class GameScreen : ScreenObject
         if (game.Marks.Count == 0)
             map.Marks = new();
         Redraw();
+        if (game.Discovery != null && !AnyWindow) AskDiscovery();
     }
 
     // ---- 鍵盤 ----
@@ -436,7 +430,6 @@ internal sealed class GameScreen : ScreenObject
             if (k.IsKeyPressed(Keys.Enter) || k.IsKeyPressed(Keys.Escape) || k.IsKeyPressed(Keys.M)) CloseGait();
             return true;
         }
-        if (worldMap is { } world) { world.Press(k, Direction(k)); return true; }
         if (map.LookCell is { } c)
         {
             if (k.IsKeyPressed(Keys.Escape) || k.IsKeyPressed(Keys.L) || k.IsKeyPressed(Keys.Enter)) CloseWindows();
@@ -487,19 +480,19 @@ internal sealed class GameScreen : ScreenObject
         else if (k.IsKeyPressed(Keys.Q)) sheet.Open(CharacterSheet.QuestPage);
         else if (k.IsKeyPressed(Keys.Back)) places.PointsOfInterest();
         // > 是 Shift＋句號、< 是 Shift＋逗號；沒按 Shift 也算。Num - 跟 < 一樣
-        else if (k.IsKeyPressed(Keys.OemPeriod)) { if (game.Climb(down: true)) Redraw(); }
+        else if (k.IsKeyPressed(Keys.OemPeriod)) { if (game.OnWorldMap ? game.LeaveWorldMap() : game.Climb(down: true)) AfterAction(); }
         else if (k.IsKeyPressed(Keys.OemComma) || k.IsKeyPressed(Keys.Subtract)) TryGoUp();
         else return false;
         return true;
     }
 
-    // < 或 Num -：站在上樓梯上就上樓；地表上不在樓梯上就開世界地圖；
+    // < 或 Num -：站在上樓梯上就上樓；地表上不在樓梯上就到世界地圖上（在那裡按 > 下來）；
     // 地下不在上樓梯上就問要不要走到最近看過的上樓梯（看不到的寫不知道在哪）
     private void TryGoUp()
     {
-        if (game.PlayerDead) return;
+        if (game.PlayerDead || game.OnWorldMap) return;
         if (game.Climb(down: false)) { Redraw(); return; }
-        if (game.Zone.Z == Zone.SurfaceZ) { OpenWorldMap(); return; }
+        if (game.Zone.Z == Zone.SurfaceZ) { game.EnterWorldMap(); AfterAction(); return; }
         if (game.StairsHere is { } here && here.HasPart<StairsUp>()) { Redraw(); return; }
         var up = game.Zone.AllObjects()
             .Where(o => o.HasPart<StairsUp>() && game.Seen[o.X, o.Y])

@@ -575,6 +575,9 @@ internal sealed class GameScreen : ScreenObject
         new(null, "等 N 回合", "", () => AskWaitN()),
         new(null, "休息到回滿", "", () => { CloseWindows(); game.StartRest(); Redraw(); }),
         new(null, "休息到天亮", "", () => { CloseWindows(); game.StartRestToDay(); Redraw(); }),
+        game.CanResume
+            ? new(null, "繼續剛才的事", game.ResumeText, () => { CloseWindows(); game.ResumePaused(); Redraw(); })
+            : new(null, "繼續剛才的事", "沒有被打斷的事", null, Dim: true),
     }));
 
     // 問要等幾回合；預設上一次輸入的數字

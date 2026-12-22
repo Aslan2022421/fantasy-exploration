@@ -10,6 +10,21 @@ public sealed partial class GameState
     private AutoKind autoKind = AutoKind.None;
     private int autoTotal, autoDone;
     private int autoLastHp;
+    // 上一次被打斷的自動動作（自動走路、探索、休息），等待選單的「繼續剛才的事」用
+    private AutoKind pausedKind = AutoKind.None;
+    private int pausedWalkX, pausedWalkY;
+    private GameObject? pausedUseTarget;
+
+    public bool CanResume => pausedKind != AutoKind.None;
+
+    // 繼續剛才的事的說明
+    public string ResumeText => pausedKind switch
+    {
+        AutoKind.Walk => $"繼續走到（{pausedWalkX}, {pausedWalkY}）",
+        AutoKind.Explore => "繼續探索",
+        AutoKind.Rest or AutoKind.RestToDay => "繼續休息",
+        _ => "",
+    };
 
     // 等 N 回合上次輸入的數字（等待視窗的預設值）
     public int LastWaitCount { get; set; } = 20;
@@ -97,6 +112,7 @@ public sealed partial class GameState
         autoDone = 0;
         autoLastHp = CurrentHp;
         InterruptCell = null;
+        pausedKind = AutoKind.None;
     }
 
     // 現在的生命（沒有這項數值算 0）
@@ -149,13 +165,37 @@ public sealed partial class GameState
         return true;
     }
 
-    // 中斷現在的自動動作，寫「你停下…，因為…」
+    // 中斷現在的自動動作，寫「你停下…，因為…」；自動走路、探索、休息記得起來，以後可以接著做
     public void InterruptAuto(string reason)
     {
         if (autoKind == AutoKind.None) return;
         var name = AutoName;
+        if (autoKind is AutoKind.Walk or AutoKind.Explore or AutoKind.Rest or AutoKind.RestToDay)
+        {
+            pausedKind = autoKind;
+            pausedWalkX = walkX;
+            pausedWalkY = walkY;
+            pausedUseTarget = walkUseTarget;
+        }
         autoKind = AutoKind.None;
         Log.Add($"你停下{name}，因為{reason}。");
+    }
+
+    // 接著做上一次被打斷的自動走路、探索或休息；沒有就回傳 false
+    public bool ResumePaused()
+    {
+        if (pausedKind == AutoKind.None || PlayerDead) return false;
+        var kind = pausedKind;
+        var (x, y, use) = (pausedWalkX, pausedWalkY, pausedUseTarget);
+        pausedKind = AutoKind.None;
+        return kind switch
+        {
+            AutoKind.Walk => StartWalkTo(x, y, use),
+            AutoKind.Explore => StartExplore(),
+            AutoKind.Rest => StartRest(),
+            AutoKind.RestToDay => StartRestToDay(),
+            _ => false,
+        };
     }
 
     // 跑一回合；回傳自動動作是否還在進行。

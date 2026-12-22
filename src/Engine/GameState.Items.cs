@@ -170,6 +170,7 @@ public sealed partial class GameState
     {
         // 躲在裡面的東西壞掉，裡面的人先自動出來（T8）
         EnclosureGone(item);
+        BedGone(item);
         if (item.Holder is not { } holder || holder.GetPart<Body>() is not { } body) return;
         var key = body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
         if (key == null) return;

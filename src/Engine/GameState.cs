@@ -57,6 +57,7 @@ public sealed partial class GameState
         World = new ZoneManager(seed) { Game = this };
         Actions.Rng = rng;
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;
+        Actions.ReturnEachTurn = () => VoluntarySleep != null;
         var (wx, wy) = World.Villages[0];
         Zone = World.GetZone(wx, wy, Zone.SurfaceZ);
         Player = GameObjectFactory.Create("Adventurer", rng);
@@ -77,6 +78,7 @@ public sealed partial class GameState
         World.Game = this;
         Actions.Rng = rng;
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;
+        Actions.ReturnEachTurn = () => VoluntarySleep != null;
         Zone = zone;
         Player = player;
         Actions.Segments = segments;
@@ -88,6 +90,8 @@ public sealed partial class GameState
         Loadouts.AddRange(loadouts ?? Enumerable.Empty<Loadout>());
         UpdateFov();
         SyncLowHpState();
+        // 睡到一半存的檔：接著睡
+        if (VoluntarySleep is { } sleep) BeginAuto(AutoKind.Sleep, sleep.Duration);
     }
 
     public void SetGait(Gait gait)

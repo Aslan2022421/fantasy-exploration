@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 自動動作（等待、休息；S2 起中斷規則讓自動走路、探索、攻擊共用）。一次只跑一回合：
 // 畫面每隔一段時間呼叫 TickAuto，跑完一回合就重畫，途中可以被打斷。
 // 看得到敵人就不讓開始，訊息寫看到誰；進行的進度寫在 AutoProgress，做完在訊息寫結束
-public enum AutoKind { None, Wait, Rest, RestToDay, Walk, Explore, AutoAttack }
+public enum AutoKind { None, Wait, Rest, RestToDay, Walk, Explore, AutoAttack, Sleep }
 
 public sealed partial class GameState
 {
@@ -40,6 +40,7 @@ public sealed partial class GameState
         AutoKind.Walk => "走路",
         AutoKind.Explore => "探索",
         AutoKind.AutoAttack => "攻擊",
+        AutoKind.Sleep => "睡覺",
         _ => "",
     };
 
@@ -60,6 +61,7 @@ public sealed partial class GameState
         AutoKind.RestToDay => $"休息到天亮：還剩 {Now.TurnsUntilDay} 回合",
         AutoKind.Walk => $"走路中：還剩 {Math.Max(Math.Abs(walkX - Player.X), Math.Abs(walkY - Player.Y))} 格",
         AutoKind.Explore => "探索中",
+        AutoKind.Sleep => $"睡覺中：還剩 {VoluntarySleep?.Duration ?? 0} 回合",
         AutoKind.AutoAttack => Target != null ? $"攻擊中：還剩 {Math.Max(Math.Abs(Target.X - Player.X), Math.Abs(Target.Y - Player.Y))} 格" : "攻擊中",
         _ => "",
     };
@@ -171,12 +173,13 @@ public sealed partial class GameState
         }
         autoKind = AutoKind.None;
         Log.Add($"你停下{name}，因為{reason}。");
+        if (name == "睡覺") WakePlayer();
     }
 
-    // 冒險者中了負面效果：自動動作停下
+    // 冒險者中了負面效果：自動動作停下；睡著的時候只有受傷才會醒，別的不會
     internal void InterruptedBy(GameObject who, Effect effect)
     {
-        if (who == Player) InterruptAuto(effect.StartText != "" ? $"你{effect.StartText.TrimEnd('！', '。')}" : $"你{effect.Name}");
+        if (who == Player && !(autoKind == AutoKind.Sleep && VoluntarySleep != null)) InterruptAuto(effect.StartText != "" ? $"你{effect.StartText.TrimEnd('！', '。')}" : $"你{effect.Name}");
     }
 
     // 接著做上一次被打斷的自動走路、探索或休息；沒有就回傳 false
@@ -207,7 +210,7 @@ public sealed partial class GameState
         Actions.PlayerSkipped = false;
         switch (kind)
         {
-            case AutoKind.Wait or AutoKind.Rest or AutoKind.RestToDay:
+            case AutoKind.Wait or AutoKind.Rest or AutoKind.RestToDay or AutoKind.Sleep:
                 Wait();
                 break;
             case AutoKind.Walk:
@@ -226,6 +229,7 @@ public sealed partial class GameState
         if (PlayerDead) { autoKind = AutoKind.None; return false; }
         // 途中已經停下來了（中了負面效果、走不開）
         if (autoKind != kind) return false;
+        if (kind == AutoKind.Sleep) return SleepTicked();
         // 這一回合之後有輪到自己卻動不了（昏迷、睡著）：時間已經過了，停下來讓玩家知道
         if (Actions.PlayerSkipped)
         {

@@ -1,0 +1,62 @@
+namespace FantasyExploration.Engine;
+
+// 冒險者睡床（照 Qud 的 Bed.AttemptSleep、Asleep）：睡著是效果，時間一回合一回合跑，跟等待共用 TickAuto。
+// 敵人靠近不會叫醒；受傷、床沒了會醒。自訂（使用者定）：按任何鍵就提早醒來，時間只算到醒來那一回合
+public sealed partial class GameState
+{
+    private AsleepEffect? VoluntarySleep => Player.GetEffect<AsleepEffect>() is { Voluntary: true } sleep ? sleep : null;
+
+    // 不能在這張床上睡的原因；可以睡是 null
+    public string? CannotSleep(GameObject bed)
+    {
+        if (PlayerDead || !Beside(bed) || !bed.HasPart<Bed>()) return "你從這裡做不到。";
+        if (bed.IsBroken) return $"{bed.GetPart<Render>()?.DisplayName}壞了，不能睡。";
+        if (Zone.ObjectsAt(bed.X, bed.Y).Any(o => o != Player && o.IsCreature && !o.IsDead)) return $"{bed.BaseName}上有別人。";
+        return VisibleFoes is { Count: > 0 } foes ? $"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}，不能睡覺。" : null;
+    }
+
+    // 睡 turns 回合。在床旁邊會先走上去（花走一步的時間）；走不上去、走過去之後不能睡了就算了
+    public bool Sleep(GameObject bed, int turns)
+    {
+        if (CannotSleep(bed) is { } why) { Log.Add(why); return false; }
+        if ((bed.X, bed.Y) != (Player.X, Player.Y))
+        {
+            PlayerStep(bed.X - Player.X, bed.Y - Player.Y);
+            if (PlayerDead || (bed.X, bed.Y) != (Player.X, Player.Y)) return false;
+        }
+        else if (BlockedByEnclosure()) return false;
+        Trespass(bed);
+        if (CannotSleep(bed) is { } now) { Log.Add(now); return false; }
+        if (!Player.ApplyEffect(new AsleepEffect { Voluntary = true, Duration = turns, OnBed = true, BedX = bed.X, BedY = bed.Y })) return false;
+        BeginAuto(AutoKind.Sleep, turns);
+        return true;
+    }
+
+    // 睡了一回合：還睡著就繼續；醒了是睡完，或是受傷、床沒了（那時候已經寫過）
+    private bool SleepTicked()
+    {
+        if (VoluntarySleep != null) return true;
+        FinishAuto("你結束睡覺。");
+        return false;
+    }
+
+    // 停下睡覺就是醒來，不暈眩。身上還有別的不能行動的，時間照樣跑到能動為止
+    private void WakePlayer()
+    {
+        if (VoluntarySleep is not { } sleep) return;
+        Player.RemoveEffect(sleep);
+        if (Player.CannotAct) Spend(ActionManager.ActionCost);
+    }
+
+    // 床壞了或不在了：睡在上面的醒來，不暈眩
+    public void BedGone(GameObject bed)
+    {
+        if (!bed.HasPart<Bed>() || bed.Zone is not { } zone) return;
+        foreach (var sleeper in zone.ObjectsAt(bed.X, bed.Y).ToList())
+        {
+            if (sleeper.GetEffect<AsleepEffect>() is not { OnBed: true } sleep || (sleep.BedX, sleep.BedY) != (bed.X, bed.Y)) continue;
+            if (sleeper == Player && autoKind == AutoKind.Sleep) InterruptAuto(bed.IsBroken ? "床壞了" : "床不在了");
+            else sleeper.RemoveEffect(sleep);
+        }
+    }
+}

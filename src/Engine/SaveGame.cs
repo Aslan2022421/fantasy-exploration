@@ -231,6 +231,8 @@ public static class SaveGame
                     body.Equipped[slot.Name] = item;
                 }
         }
+        // 第 17 版以前的床沒有這個零件，不能睡
+        if (fresh?.HasPart<Bed>() == true && !o.HasPart<Bed>()) o.AddPart(new Bed());
         foreach (var se in oe.GetProperty("Stats").EnumerateObject())
         {
             var v = se.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray();

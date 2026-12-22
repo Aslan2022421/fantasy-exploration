@@ -80,6 +80,8 @@ public sealed class Zone
         if (obj.Zone != this) return;
         // 躲在裡面的東西被搬走或拿走就自動出來（T8）
         World?.Game?.EnclosureGone(obj);
+        // 床沒了，睡在上面的醒來
+        World?.Game?.BedGone(obj);
         cells[obj.X, obj.Y].Remove(obj);
         obj.Zone = null;
     }

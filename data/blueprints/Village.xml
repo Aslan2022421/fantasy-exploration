@@ -23,6 +23,7 @@
 
   <object Name="Bed" Inherits="Object">
     <part Name="Render" DisplayName="床" RenderString="Θ" Color="Brown" RenderLayer="3" />
+    <part Name="Bed" />
     <stat Name="Hitpoints" Value="300" Min="0" />
     <stat Name="AV" Value="3" />
     <description>鋪著乾草的木床。</description>

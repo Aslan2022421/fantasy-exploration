@@ -36,6 +36,24 @@ public sealed class Door : Part, IHandle<EnteringCellEvent>, IHandle<GetActionsE
     }
 }
 
+// 床（照 Qud 的 Bed）：空白鍵或動作選單「睡覺」，睡多久由畫面問（GameState.Sleep）
+public sealed class Bed : Part, IHandle<GetActionsEvent>
+{
+    public const string SleepOn = "SleepOnBed";
+
+    // 睡在上面時，除了自然回血，每幾回合再回 1 點（Qud 是 10 減床的階級，我們沒有物品階級）
+    public const int TurnsPerHeal = 10;
+
+    // 可以睡幾回合（3、7.5、12 小時）
+    public static readonly int[] Lengths = { 150, 375, 600 };
+
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        e.Add(new ObjectAction(SleepOn, 'S', "睡覺") { Default = 10, Use = true, TouchesOwned = true });
+        return true;
+    }
+}
+
 // 容器：裡面的東西放在同一個物件的 Inventory；打開由畫面列清單
 public sealed class Container : Part, IHandle<GetActionsEvent>
 {

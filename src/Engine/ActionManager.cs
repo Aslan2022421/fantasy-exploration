@@ -21,6 +21,10 @@ public sealed class ActionManager
     // 輪到冒險者時有沒有因為不能行動而跳過；自動動作拿來決定要不要停，看之前自己先清掉
     public bool PlayerSkipped { get; set; }
 
+    // 冒險者不能行動，但還是一回合一回合交回去（自願睡覺：畫面要跟著跑，也要能按鍵醒來）。
+    // 交回去時那一次行動的能量還沒扣，下一回合開始才扣，醒來就能馬上動
+    public Func<bool>? ReturnEachTurn { get; set; }
+
     // 輪到冒險者、也能行動，但由不得他（恐懼逃跑）：做完那一步並回傳花多少能量；0 是由玩家決定
     public Func<int>? ForcedPlayerTurn { get; set; }
 
@@ -41,6 +45,7 @@ public sealed class ActionManager
                 var able = BeginAction(player);
                 var forced = able && !player.IsDead ? ForcedPlayerTurn?.Invoke() ?? 0 : 0;
                 if (able && forced == 0) return;
+                if (!able && ReturnEachTurn?.Invoke() == true) { PlayerSkipped = true; return; }
                 // 昏迷、睡著、被迫逃跑之類：跳過這次，時間繼續往前
                 PlayerSkipped = true;
                 playerEnergy.BaseValue -= Vary(able ? forced : ActionCost);

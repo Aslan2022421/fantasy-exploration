@@ -116,11 +116,26 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             case LiquidVolume.Pour: PourTo(o.GetPart<LiquidVolume>()!); return;
             case LiquidVolume.Fill: FillFrom(o.GetPart<LiquidVolume>()!); return;
             case MissileWeapon.ReloadAmmo: host.Close(); Reload(o); return;
+            case Bed.SleepOn: AskSleep(o); return;
             case Physics.WriteNote: host.Close(); WriteNote(o); return;
         }
         host.Close();
         Game.Perform(o, a.Command);
         host.Refresh();
+    }
+
+    // 睡覺：選睡到幾點；不能睡就只寫原因
+    private void AskSleep(GameObject bed)
+    {
+        if (Game.CannotSleep(bed) is { } why)
+        {
+            host.Close();
+            Game.Log.Add(why);
+            host.Refresh();
+            return;
+        }
+        host.Open(new WindowSpec("要睡多久？", Bed.Lengths.Select(turns => new ListRow(null,
+            $"睡到 {new Calendar(Game.Now.Ticks + turns).TimeText}", $"{turns} 回合", () => Finish(() => Game.Sleep(bed, turns)))).ToList()));
     }
 
     // 寫筆記（T6）：開文字輸入框，確定後記在物品的零件上

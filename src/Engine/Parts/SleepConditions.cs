@@ -3,11 +3,17 @@ namespace FantasyExploration.Engine;
 // 睡著（出處：本機 Qud 2.0.213 的 Effects.Asleep）：不能行動、不能說話，閃避值 -12，打中牠的穿透 +4。
 // 受傷就醒，暈眩 3～4 回合；旁邊的人可以叫醒牠，不暈眩。Voluntary 是自願睡的（冒險者睡床）；
 // 不是自願的醒來後 3～5 回合不會再睡著
-public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
+public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<EndTurnEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const string Wake = "WakeSleeper";
 
     public bool Voluntary { get; set; }
+
+    // 睡在床上：床在 (BedX, BedY)，HealTurns 數到 Bed.TurnsPerHeal 就多回 1 點
+    public bool OnBed { get; set; }
+    public int BedX { get; set; }
+    public int BedY { get; set; }
+    public int HealTurns { get; set; }
 
     public override string Name => "睡著";
     public override string Details => "不能行動，閃避值 -12，被打中時穿透 +4。受傷會醒來，還會暈眩一陣子。";
@@ -37,6 +43,14 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<Get
     {
         Parent.RemoveEffect(this);
         Parent.ApplyEffect(new DazedEffect { Duration = Rng.Next(3, 5) });
+        return true;
+    }
+
+    public bool HandleEvent(EndTurnEvent e)
+    {
+        if (!OnBed || ++HealTurns < Bed.TurnsPerHeal) return true;
+        HealTurns = 0;
+        Parent.Heal(1);
         return true;
     }
 

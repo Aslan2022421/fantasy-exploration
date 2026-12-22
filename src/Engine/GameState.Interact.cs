@@ -187,27 +187,27 @@ public sealed partial class GameState
 
     // 附近有敵人（照 Qud 的 GameObject.AreHostilesNearby）：從冒險者那一格往外，只經過不擋路的格子，
     // 走 7 步以內碰得到敵對的生物就算有，不管看不看得到，隔壁區和樓梯那一頭也算。關著的門打得開，不算擋路
-    public bool ThreatNear
+    public bool ThreatNear => ReachableWithin(Zone, Player.X, Player.Y, ThreatSteps, c => c != Player && c.GetPart<Brain>()?.Hostile == true);
+
+    // 從那一格走 most 步以內，碰不碰得到符合條件的生物
+    private bool ReachableWithin(Zone from, int fx, int fy, int most, Func<GameObject, bool> wanted)
     {
-        get
+        var start = (from, fx, fy);
+        var seen = new HashSet<(Zone zone, int x, int y)> { start };
+        var queue = new Queue<((Zone zone, int x, int y) Cell, int Steps)>();
+        queue.Enqueue((start, 0));
+        while (queue.Count > 0)
         {
-            var start = (Zone, Player.X, Player.Y);
-            var seen = new HashSet<(Zone zone, int x, int y)> { start };
-            var queue = new Queue<((Zone zone, int x, int y) Cell, int Steps)>();
-            queue.Enqueue((start, 0));
-            while (queue.Count > 0)
+            var ((zone, x, y), steps) = queue.Dequeue();
+            if (steps > 0 && zone.CreatureAt(x, y) is { } c && wanted(c)) return true;
+            if (steps == most) continue;
+            foreach (var next in StepsFrom(zone, x, y))
             {
-                var ((zone, x, y), steps) = queue.Dequeue();
-                if (steps > 0 && zone.CreatureAt(x, y) is { } c && c != Player && c.GetPart<Brain>()?.Hostile == true) return true;
-                if (steps == ThreatSteps) continue;
-                foreach (var next in StepsFrom(zone, x, y))
-                {
-                    if (!seen.Add(next) || next.zone.ObjectsAt(next.x, next.y).Any(o => o.GetPart<Physics>()?.Solid == true)) continue;
-                    queue.Enqueue((next, steps + 1));
-                }
+                if (!seen.Add(next) || next.zone.ObjectsAt(next.x, next.y).Any(o => o.GetPart<Physics>()?.Solid == true)) continue;
+                queue.Enqueue((next, steps + 1));
             }
-            return false;
         }
+        return false;
     }
 
     // 看得到的敵人進到牠的 SightRadius 以內：自動走路要停（跟能不能前往世界地圖的 ThreatNear 分開）

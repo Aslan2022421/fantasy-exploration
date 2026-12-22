@@ -23,7 +23,7 @@ public sealed partial class GameState
     {
         var brain = c.GetPart<Brain>();
         if (brain == null) return;
-        if (Stumble(c) || RunAway(c)) return;
+        if (Stumble(c) || RunAway(c) || Retreat(c, brain)) return;
         if (!brain.Hostile || !TryTrack(c, brain))
         {
             Idle(c, brain);
@@ -46,6 +46,7 @@ public sealed partial class GameState
         }
         if (c.Zone != Zone) { StepAcrossZones(c); return; }
         if (TryEnemyShot(c)) return;
+        if (c.GetPart<KeepDistance>() is { Healthy: true }) { FleeFrom(c, Player, rng.Next(1, 3)); return; }
         StepTowardPlayer(c);
     }
 

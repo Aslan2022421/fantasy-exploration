@@ -31,6 +31,16 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
             took.Return();
             return true;
         }
+        // 生命到 0：先問 BeforeDieEvent（S11），任何零件回傳 false 就不死，生命留 1
+        var before = BeforeDieEvent.FromPool();
+        before.Killer = e.Attacker;
+        var dies = Parent.FireEvent(before);
+        before.Return();
+        if (!dies)
+        {
+            hp.Penalty = Math.Max(0, hp.BaseValue + hp.Bonus - 1);
+            return true;
+        }
         var death = DeathEvent.FromPool();
         death.Killer = e.Attacker;
         Parent.FireEvent(death);

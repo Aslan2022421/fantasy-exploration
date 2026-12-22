@@ -52,6 +52,13 @@ public sealed class EndTurnEvent : MinEvent<EndTurnEvent>
 // 輪到這個生物行動之前送一次（照 Qud 的 BeginTakeActionEvent）；回傳 false 就跳過這次行動（昏迷、睡著），照樣花一個動作
 public sealed class BeginTakeActionEvent : MinEvent<BeginTakeActionEvent> { }
 
+// 生命到 0、送 DeathEvent 之前先送這個（S11，照 Qud 的 BeforeDieEvent）：零件回傳 false 就不死，生命留 1
+public sealed class BeforeDieEvent : MinEvent<BeforeDieEvent>
+{
+    public GameObject Killer { get; set; } = null!;
+    public override void Reset() => Killer = null!;
+}
+
 // 死了：送給死掉的物件（還在地圖上），讓它留下屍體之類
 public sealed class DeathEvent : MinEvent<DeathEvent>
 {

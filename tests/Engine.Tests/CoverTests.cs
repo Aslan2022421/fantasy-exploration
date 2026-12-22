@@ -101,6 +101,8 @@ public class CoverTests
         g.Throw(14, 12);
         Assert.Equal(0, wolf.GetStat(Stats.Hitpoints)!.Penalty);
         Assert.True(chest.Zone == null || chest.GetStat(Stats.Hitpoints)!.Penalty > 0);
+        // 傷害只算一次
+        Assert.Single(g.Log, l => l.Contains("青銅匕首") && l.Contains("箱子"));
         // 投擲物停在掩護那一格
         Assert.Contains(g.Zone.ObjectsAt(12, 12), o => o.Blueprint == "BronzeDagger");
     }

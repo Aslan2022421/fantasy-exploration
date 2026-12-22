@@ -50,20 +50,53 @@ public class InterruptTests
         Assert.Null(g.InterruptCell);
     }
 
+    // 第 After 次輪到自己時動不了一次
     private sealed class Stunned : Part, IHandle<BeginTakeActionEvent>
     {
-        public bool HandleEvent(BeginTakeActionEvent e) => false;
+        public int After { get; set; }
+        public bool HandleEvent(BeginTakeActionEvent e) => After-- != 0;
     }
 
     [Fact]
     public void 不能行動_停下寫原因()
     {
         var g = Quiet();
-        g.Player.AddPart(new Stunned());
+        g.Player.AddPart(new Stunned { After = 1 });
         Assert.True(g.StartWait(5));
+        Assert.True(g.TickAuto());
         Assert.False(g.TickAuto());
         Assert.Equal("你停下等待，因為你不能行動。", g.Log[^1]);
-        Assert.Equal(0, g.Actions.Segments);
+        // 等 2 回合，加上動不了的 1 回合
+        Assert.Equal(3, g.TurnsSurvived);
+    }
+
+    [Fact]
+    public void 自動休息跟一回合一回合等_回血一樣快()
+    {
+        var (auto, manual) = (Quiet(), Quiet());
+        foreach (var g in new[] { auto, manual })
+        {
+            g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100;
+            g.Player.GetStat(Stats.Hitpoints)!.Penalty = 90;
+        }
+        Assert.True(auto.StartRest());
+        for (var i = 0; i < 60; i++) { auto.TickAuto(); manual.Wait(); }
+        Assert.Equal(60, auto.TurnsSurvived);
+        Assert.Equal(manual.Player.Stat(Stats.Hitpoints), auto.Player.Stat(Stats.Hitpoints));
+    }
+
+    [Fact]
+    public void 看得到敵人不讓開始走路與探索()
+    {
+        var g = Quiet();
+        Beside(g, "Wolf");
+        g.Wait();
+        var before = g.Actions.Segments;
+        Assert.False(g.StartWalkCenter());
+        Assert.False(g.StartWalkEdge(1, 0));
+        Assert.False(g.StartExplore());
+        Assert.Equal(before, g.Actions.Segments);
+        Assert.Contains("看到狼，不能開始走過去。", g.Log);
     }
 
     [Fact]

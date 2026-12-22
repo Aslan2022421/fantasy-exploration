@@ -58,7 +58,6 @@ public class AutoPickTests
     public void 分類開關打開以後就會撿()
     {
         var g = Field();
-        Assert.False(g.AutoPickCategory("近戰武器"));
         g.Options.AutoPickCategories.Add("近戰武器");
         var club = StepOnto(g, "Club");
         Assert.Contains(club, g.Bag.Objects);
@@ -120,12 +119,14 @@ public class AutoPickTests
         g.Zone.Add(club, g.Player.X + 1, g.Player.Y);
         Assert.Contains(g.ActionsFor(club), a => a.Command == Physics.AutoPickOn && a.Text == "自動撿這一種");
         g.Perform(club, Physics.AutoPickOn);
-        Assert.True(g.AutoPickCategory("近戰武器"));
+        Assert.True(g.AutoPicks(club));
+        // 只管這一種，同一類的別種不受影響
+        Assert.False(g.AutoPicks(GameObjectFactory.Create("BronzeDagger")));
         Assert.DoesNotContain(g.ActionsFor(club), a => a.Command == Physics.AutoPickOn);
         Assert.Contains(g.ActionsFor(club), a => a.Command == Physics.AutoPickOff && a.Text == "不要自動撿這一種");
         // 任務物品預設要撿，切換成不要就不撿
         g.Perform(GameObjectFactory.Create("QuestItem"), Physics.AutoPickOff);
-        Assert.False(g.AutoPickCategory("任務物品"));
+        Assert.False(g.AutoPicks(GameObjectFactory.Create("QuestItem")));
         // 切換不花時間
         Assert.Equal(0, g.Actions.Segments);
     }
@@ -134,19 +135,20 @@ public class AutoPickTests
     public void 這一局的開關跟著存檔()
     {
         var g = Field();
-        g.SetAutoPickCategory("近戰武器", true);
-        g.SetAutoPickCategory("任務物品", false);
+        GameObject club = GameObjectFactory.Create("Club"), quest = GameObjectFactory.Create("QuestItem");
+        g.SetAutoPick(club, true);
+        g.SetAutoPick(quest, false);
         var path = Path.Combine(Path.GetTempPath(), $"fe-autopick-{Guid.NewGuid():N}.json");
         try
         {
             SaveGame.Save(g, path);
             Assert.Contains($"\"FormatVersion\":{SaveGame.FormatVersion}", File.ReadAllText(path));
             var back = SaveGame.Load(path)!;
-            Assert.True(back.AutoPickCategory("近戰武器"));
-            Assert.False(back.AutoPickCategory("任務物品"));
+            Assert.True(back.AutoPicks(club));
+            Assert.False(back.AutoPicks(quest));
             // 沒有這一項的舊存檔（同一個版本號）照樣讀得進來
             File.WriteAllText(path, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path), ",\"AutoPickOverrides\":\\{[^}]*\\}", ""));
-            Assert.False(SaveGame.Load(path)!.AutoPickCategory("近戰武器"));
+            Assert.False(SaveGame.Load(path)!.AutoPicks(club));
         }
         finally { File.Delete(path); }
     }

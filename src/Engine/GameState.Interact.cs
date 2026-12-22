@@ -78,8 +78,9 @@ public sealed partial class GameState
     public void ForceAttackCell(int x, int y)
     {
         if (PlayerDead || !Zone.Inside(x, y) || (x, y) == (Player.X, Player.Y)) return;
-        var target = Zone.CreatureAt(x, y)
-            ?? Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Player && !o.IsDead && o.GetStat(Stats.Hitpoints) != null);
+        // 看不到的生物、沒看過的格子不能當對象，不然會洩漏那裡有什麼
+        var target = !Seen[x, y] ? null : (Visible[x, y] ? Zone.CreatureAt(x, y) : null)
+            ?? Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Player && !o.IsCreature && !o.IsDead && o.GetStat(Stats.Hitpoints) != null);
         if (target == null)
         {
             Log.Add("那裡沒有可以攻擊的對象。");
@@ -93,7 +94,7 @@ public sealed partial class GameState
             Spend(ActionManager.ActionCost);
             return;
         }
-        StartWalkTo(target.X, target.Y);
+        StartWalkTo(target.X, target.Y, foe: target);
     }
 
     // 強制攻擊樓梯另一頭的同格（S12，Ctrl＋Num − 是上方 −1、Ctrl＋Num ＋ 是下方 +1）：

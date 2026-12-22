@@ -49,6 +49,8 @@ internal sealed class GameScreen : ScreenObject
     private (int x, int y)? forceCell;
     private bool deathOpen;
     private GameState game;
+    // 按住方向鍵會連發：走一步之後有新的敵人出現，就不再理會這次按住的，放開再按才走
+    private bool holdStopped;
 
     // 關遊戲時存這一局
     public GameState Game => game;
@@ -221,7 +223,7 @@ internal sealed class GameScreen : ScreenObject
     // 按鈕跟按鍵做一樣的事：先停下自動走路、關掉開著的視窗。死掉、瞄準、選攻擊方向時按鈕沒有反應
     private Action FromButton(Action act) => () =>
     {
-        if (deathOpen || aim != null || forcePending) return;
+        if (deathOpen || aim != null || forcePending || edgePending || forceCell != null) return;
         StopAuto();
         CloseGait();
         CloseWindows();
@@ -307,7 +309,9 @@ internal sealed class GameScreen : ScreenObject
             if (places.UseAt(x, y)) { AfterAction(); return; }
         }
         // 遠處能用的東西：走過去，到了旁邊就用它（引擎走到旁邊會把東西交給這裡）
-        var usable = game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != game.Player && !o.IsDead && game.UseOf(o) != null);
+        // 只看知道的：沒看過的格子、看不到的生物不算
+        var usable = !game.Seen[x, y] ? null : game.Zone.ObjectsAt(x, y)
+            .FirstOrDefault(o => o != game.Player && !o.IsDead && (!o.IsCreature || game.Visible[x, y]) && game.UseOf(o) != null);
         game.StartWalkTo(x, y, usable);
         Redraw();
     }
@@ -316,6 +320,7 @@ internal sealed class GameScreen : ScreenObject
     {
         if (game.PlayerDead) return;
         if (aim != null) { EndAim(); Redraw(); return; }
+        if (forceCell != null) { forceCell = null; map.AimCell = null; Redraw(); return; }
         // 動作選單或查看開著時，右鍵點別格就換成那一格的選單；其他視窗開著時不動
         if (map.LookCell != null || menu != null) CloseWindows();
         if (AnyWindow) return;
@@ -328,7 +333,14 @@ internal sealed class GameScreen : ScreenObject
     private void ClickMap(int x, int y, bool ctrl, bool shift)
     {
         if (game.PlayerDead) return;
-        if (aim != null) { FireAt(x, y); return; }
+        if (aim != null)
+        {
+            if (!aimThrow) FireAt(x, y);
+            else if ((x, y) == (game.Player.X, game.Player.Y)) AskThrowSelf((x, y));
+            else FinishThrow((x, y));
+            return;
+        }
+        if (forceCell != null) { forceCell = null; map.AimCell = null; ForceAttackCellAt(x, y); return; }
         if (map.LookCell != null || menu != null) { CloseWindows(); return; }
         if (AnyWindow) return;
         // Ctrl＋左鍵強制攻擊（照 Qud）：旁邊直接打，遠的走過去；查看改用 Shift＋右鍵或 L
@@ -484,6 +496,7 @@ internal sealed class GameScreen : ScreenObject
     public override void Update(TimeSpan delta)
     {
         base.Update(delta);
+        if (GameHost.Instance.Keyboard.KeysDown.Count == 0) holdStopped = false;
         // 等手上的視窗（例如跟村長的對話）關掉才跳
         if (game.LevelUps.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowLevelUps();
         // 生命掉到門檻以下：跳警告視窗（有選項就跳的現在跳）
@@ -561,7 +574,7 @@ internal sealed class GameScreen : ScreenObject
 
     public override bool ProcessKeyboard(Keyboard k)
     {
-        // 同時間最多記兩個按鍵：這裡一幀只處理一個動作，多的不排隊（最多記一個，不超過兩個）
+        // 一幀只處理一個動作，按太快多的不排隊
         if (k.KeysPressed.Count > 0 && game.AutoRunning) game.InterruptAuto("你按了鍵");
         if (deathOpen)
         {
@@ -642,7 +655,10 @@ internal sealed class GameScreen : ScreenObject
         else if (ctrl && Direction(k) is { } fa) { StopAuto(); game.ForceAttack(fa.dx, fa.dy); AfterAction(); }
         else if (Direction(k) is { } d)
         {
+            if (holdStopped) return true;
+            var known = game.VisibleFoes;
             game.PlayerStep(d.dx, d.dy);
+            holdStopped = game.VisibleFoes.Except(known).Any();
             AfterAction();
         }
         else if (k.IsKeyPressed(Keys.OemPipe) || k.IsKeyPressed(Keys.OemBackslash)) { forcePending = true; DrawBottom(); }
@@ -684,7 +700,14 @@ internal sealed class GameScreen : ScreenObject
         new(null, "休息到回滿", "", () => { CloseWindows(); game.StartRest(); Redraw(); }),
         new(null, "休息到天亮", "", () => { CloseWindows(); game.StartRestToDay(); Redraw(); }),
         game.CanResume
-            ? new(null, "繼續剛才的事", game.ResumeText, () => { CloseWindows(); game.ResumePaused(); Redraw(); })
+            ? new(null, "繼續剛才的事", game.ResumeText, () =>
+            {
+                CloseWindows();
+                game.ResumePaused();
+                // 已經在要用的東西旁邊就直接用
+                if (game.TakeAutoUseTarget() is { } use) places.UseAt(use.X, use.Y);
+                Redraw();
+            })
             : new(null, "繼續剛才的事", "沒有被打斷的事", null, Dim: true),
     }));
 

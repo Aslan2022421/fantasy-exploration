@@ -66,7 +66,7 @@ public sealed partial class GameState
         {
             var maxRange = ThrowCombat.Range(Player.StatMod(Stats.Strength), rng.Next(1, ThrowCombat.RangeRollMax + 1));
             var distance = Math.Max(Math.Abs(x - Player.X), Math.Abs(y - Player.Y));
-            // 瞄準點超出席程時，落點再前後差 −1～+1 格
+            // 瞄準點超出射程時，落點再前後差 −1～+1 格
             var maxSteps = Math.Max(1, maxRange + (distance > maxRange ? rng.Next(-1, 2) : 0));
             var accurate = ThrowCombat.Accurate(rng.Next(1, Math.Max(1, Player.Stat(Stats.Agility)) + 1));
             var raw = rng.Next(-ThrowCombat.AngleSpread, ThrowCombat.AngleSpread + 1);
@@ -83,10 +83,6 @@ public sealed partial class GameState
                 // 掩護（S10）：每進一格對那格每樣有 MissileCover 的東西擲一次，擋到就打在它身上（不管準不準）
                 if (MissileCombat.FindCoverHit(Zone, c.x, c.y, rng) is { } cover)
                 {
-                    if (cover.IsCreature) Target = cover;
-                    Provoke(cover);
-                    Alert(cover);
-                    ThrowHits(thrown, profile, tags, name, cover, -1);
                     victim = cover;
                     break;
                 }
@@ -104,8 +100,8 @@ public sealed partial class GameState
                 Log.Add(accurate ? $"你丟出{name}，沒有丟中任何東西。{aimNote}" : $"你丟出{name}，沒有丟準。{aimNote}");
             else
             {
-                // 打中誰誰就變目前目標
-                Target = victim;
+                // 打中誰誰就變目前目標（擋下來的東西不算）
+                if (victim.IsCreature) Target = victim;
                 Provoke(victim);
                 Alert(victim);
                 ThrowHits(thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1);

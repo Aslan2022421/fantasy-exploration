@@ -18,6 +18,9 @@ public sealed class ActionManager
 
     public int Vary(int energy) => Rng == null || !VaryEnergy || energy <= 0 ? energy : Math.Max(1, energy * (900 + Rng.Next(0, 201)) / 1000);
 
+    // 輪到冒險者時有沒有因為不能行動而跳過；自動動作拿來決定要不要停，看之前自己先清掉
+    public bool PlayerSkipped { get; set; }
+
     public static int MoveCost(int moveSpeed) => ActionCost * 100 / Math.Max(1, moveSpeed);
 
     // 跑到冒險者的能量滿 1000 為止；途中輪到的生物由 act 決定動作，回傳花了多少能量
@@ -34,6 +37,7 @@ public sealed class ActionManager
             {
                 if (BeginAction(player)) return;
                 // 昏迷、睡著之類：跳過這次，時間繼續往前
+                PlayerSkipped = true;
                 playerEnergy.BaseValue -= Vary(ActionCost);
                 continue;
             }

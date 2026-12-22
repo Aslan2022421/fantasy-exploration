@@ -5,24 +5,24 @@ namespace FantasyExploration.Engine;
 // 有主人、自己丟下、附近有敵人、看不到的都不撿
 public sealed partial class GameState
 {
-    // 這一局用動作選單蓋過的開關（分類 → 撿不撿），跟著存檔走
+    // 這一局用動作選單蓋過的開關（哪一種東西的藍圖 → 撿不撿），跟著存檔走
     public Dictionary<string, bool> AutoPickOverrides { get; } = new();
 
-    // 這一類東西現在會不會自動撿：先看這一局蓋過的，沒有才照 GameOptions 的預設
-    public bool AutoPickCategory(string category) =>
-        AutoPickOverrides.TryGetValue(category, out var on) ? on : Options.AutoPickCategories.Contains(category);
+    // 這一種東西現在會不會自動撿：先看這一局蓋過的，沒有才照 GameOptions 的分類開關
+    public bool AutoPicks(GameObject o) =>
+        AutoPickOverrides.TryGetValue(o.Blueprint, out var on) ? on : Options.AutoPickCategories.Contains(o.Category);
 
-    // 動作選單切換某一類要不要自動撿（不花時間）
-    public void SetAutoPickCategory(string category, bool on)
+    // 動作選單切換這一種要不要自動撿（不花時間）
+    public void SetAutoPick(GameObject o, bool on)
     {
-        if (category.Length == 0) return;
-        AutoPickOverrides[category] = on;
-        Log.Add(on ? $"以後會自動撿{category}。" : $"以後不會自動撿{category}。");
+        AutoPickOverrides[o.Blueprint] = on;
+        var name = o.GetPart<Render>()?.DisplayName ?? o.Name;
+        Log.Add(on ? $"以後會自動撿{name}。" : $"以後不會自動撿{name}。");
     }
 
-    // 這一樣東西本身自動步驜的條件（不管在哪裡、看不看得到）
+    // 這一樣東西本身符不符合自動撿的條件（不管在哪裡、看不看得到）
     private bool AutoPickKind(GameObject o) => o.GetPart<Physics>()?.Takeable == true
-        && o.Owner.Length == 0 && !o.HasTag("DroppedByPlayer") && AutoPickCategory(o.Category);
+        && o.Owner.Length == 0 && !o.HasTag("DroppedByPlayer") && AutoPicks(o);
 
     // 地上的東西會不會自動撿（附近有敵人時不撿）
     public bool WouldAutoPick(GameObject o) => o.Zone == Zone && o != Player && AutoPickKind(o) && !ThreatNear;

@@ -43,11 +43,14 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     // 可以手動裝備的部位：原本的部位，加上投擲武器格（任何東西都能裝在這一格，S9）
     public static IEnumerable<BodySlot> EquipSlotsFor(GameObject item) => SlotsFor(item).Append(Slots.Single(s => s.Id == ThrownSlot));
 
-    public int ArmorBonus => Equipped.Values.Sum(o => o.GetPart<Armor>()?.AV ?? 0);
-    public int DodgeBonus => Equipped.Values.Sum(o => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0));
+    // 穿戴著的東西；投擲武器格裡的只是準備要丟，不算
+    private IEnumerable<GameObject> Worn => Equipped.Where(kv => kv.Key != ThrownSlot).Select(kv => kv.Value);
+
+    public int ArmorBonus => Worn.Sum(o => o.GetPart<Armor>()?.AV ?? 0);
+    public int DodgeBonus => Worn.Sum(o => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0));
 
     // 還能擋的盾裡護甲值最高的
-    public Shield? ReadyShield => Equipped.Values.Select(o => o.GetPart<Shield>())
+    public Shield? ReadyShield => Worn.Select(o => o.GetPart<Shield>())
         .Where(s => s is { Blocked: false }).MaxBy(s => s!.AV);
 
     public bool HandleEvent(BeginTakeActionEvent e)

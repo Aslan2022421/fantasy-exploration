@@ -46,15 +46,13 @@ public sealed partial class GameState
         Equip(item, slots.FirstOrDefault(s => Body.In(s.Id) == null) ?? slots[0]);
     }
 
-    // 放進背包，一樣的併成一疊；拿到手就是自己的了（自己丟下的記號也清掉）
-    internal GameObject Stow(GameObject item)
-    {
-        item.Tags.Remove("DroppedByPlayer");
-        return Bag.Add(Disown(item));
-    }
+    // 放進背包，一樣的併成一疊；拿到手就是自己的了
+    internal GameObject Stow(GameObject item) => Bag.Add(Disown(item));
 
+    // 拿到手：主人與「自己丟下」的記號都清掉，才能跟身上一樣的併在一起
     private static GameObject Disown(GameObject item)
     {
+        item.Tags.Remove("DroppedByPlayer");
         if (item.GetPart<Physics>() is { } p) p.Owner = "";
         return item;
     }
@@ -67,7 +65,7 @@ public sealed partial class GameState
         var one = item.Split(1);
         if (one == item) Bag.Objects.Remove(item);
         item = one;
-        var freed = item.GetPart<MissileWeapon>() is { UsesTwoSlots: true }
+        var freed = slot.Type == "Missile" && item.GetPart<MissileWeapon>() is { UsesTwoSlots: true }
             ? new[] { Body.RightMissileSlot, Body.LeftMissileSlot }
             : new[] { slot.Id };
         // 用 In 找：原本佔兩格的弓可能記在另一格

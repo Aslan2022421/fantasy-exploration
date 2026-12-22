@@ -9,6 +9,8 @@ public sealed partial class GameState
     private const int CenterX = Zone.Width / 2, CenterY = Zone.Height / 2;
     private int walkX, walkY;
     private GameObject? walkUseTarget;
+    // 正要走過去打的那一個（Ctrl＋左鍵）：看到牠不算中斷
+    private GameObject? walkTowardFoe;
     private readonly HashSet<(int x, int y)> walkBlocked = new();
 
     // 走到旁邊要用的東西（畫面在這裡取走）
@@ -22,17 +24,18 @@ public sealed partial class GameState
     }
 
     // 走到 (tx, ty)；useTarget 不是 null 時，走到它旁邊就停，並把 AutoUseTarget 設成它。
-    // 已經沒路就寫沒有路可以走過去，不花時間
-    public bool StartWalkTo(int tx, int ty, GameObject? useTarget = null)
+    // 看得到敵人就不讓開始（foe 是正要走過去打的那一個，不算）；已經沒路就寫沒有路可以走過去，不花時間
+    public bool StartWalkTo(int tx, int ty, GameObject? useTarget = null, GameObject? foe = null)
     {
         if (PlayerDead || !Zone.Inside(tx, ty)) return false;
+        walkTowardFoe = foe;
         AutoUseTarget = null;
         if (useTarget != null && Beside(useTarget))
         {
             AutoUseTarget = useTarget;
             return false;
         }
-        if ((tx, ty) == (Player.X, Player.Y)) return false;
+        if ((tx, ty) == (Player.X, Player.Y) || VisibleFoesBlock("走過去", resting: false)) return false;
         walkBlocked.Clear();
         if (Pathfinder.FirstStep(Zone, Player, tx, ty, walkBlocked, unseenPassable: true) == null
             && Math.Max(Math.Abs(tx - Player.X), Math.Abs(ty - Player.Y)) > 1)
@@ -50,7 +53,8 @@ public sealed partial class GameState
     // 走到那一側邊緣（dx、dy 是指的方向；斜向走到那個角落）；走不到寫走不到那裡
     public bool StartWalkEdge(int dx, int dy)
     {
-        if (PlayerDead || (dx == 0 && dy == 0)) return false;
+        walkTowardFoe = null;
+        if (PlayerDead || (dx == 0 && dy == 0) || VisibleFoesBlock("走過去", resting: false)) return false;
         var candidates = new List<(int x, int y)>();
         if (dx != 0 && dy != 0)
         {
@@ -104,13 +108,15 @@ public sealed partial class GameState
             var step = Pathfinder.FirstStep(Zone, Player, tx, ty, walkBlocked, unseenPassable: true);
             if (step is not { } d) return far <= 1 && !walkBlocked.Contains((tx, ty)) ? AutoMove.Arrived : AutoMove.Stuck;
             int beforeX = Player.X, beforeY = Player.Y;
+            var before = Actions.Segments;
             var beforeZone = Zone;
             int nx = Player.X + d.dx, ny = Player.Y + d.dy;
             PlayerStep(d.dx, d.dy);
             if (Zone != beforeZone) return AutoMove.LeftZone;
             if (Player.X != beforeX || Player.Y != beforeY) return AutoMove.Moved;
-            // 沒動成（撞到沒看過的東西、被擋住）：記下這一格，重找路
+            // 沒動成（撞到沒看過的東西、被擋住）：記下這一格，重找路；花了時間就先停在這一回合
             walkBlocked.Add((nx, ny));
+            if (Actions.Segments != before) return AutoMove.Moved;
         }
         return AutoMove.Stuck;
     }

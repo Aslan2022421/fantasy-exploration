@@ -32,7 +32,7 @@ public sealed partial class GameState
     public AutoKind AutoKind => autoKind;
     public bool AutoRunning => autoKind != AutoKind.None;
 
-    // 中断訊息裡「在做的事」
+    // 中斷訊息裡「在做的事」
     public string AutoName => autoKind switch
     {
         AutoKind.Wait => "等待",
@@ -79,6 +79,7 @@ public sealed partial class GameState
     {
         var foes = VisibleFoes;
         if (resting) return foes;
+        foes.RemoveAll(o => o == walkTowardFoe);
         if (Options.IgnoreBeyondDistance is { } far)
             foes = foes.Where(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= far).ToList();
         if (Options.IgnoreBelowDifficulty is { } weak)
@@ -95,16 +96,6 @@ public sealed partial class GameState
         return true;
     }
 
-    // 玩家現在能不能行動（效果處理 BeginTakeActionEvent 回傳 false 就是不能）；沒有零件聽就不必問
-    private bool PlayerCanAct()
-    {
-        if (!Player.WantsEvent(BeginTakeActionEvent.TypeID)) return true;
-        var e = BeginTakeActionEvent.FromPool();
-        var able = Player.FireEvent(e);
-        e.Return();
-        return able;
-    }
-
     private void BeginAuto(AutoKind kind, int total = 0)
     {
         autoKind = kind;
@@ -113,6 +104,7 @@ public sealed partial class GameState
         autoLastHp = CurrentHp;
         InterruptCell = null;
         pausedKind = AutoKind.None;
+        if (kind != AutoKind.Walk) walkTowardFoe = null;
     }
 
     // 現在的生命（沒有這項數值算 0）
@@ -199,18 +191,14 @@ public sealed partial class GameState
     }
 
     // 跑一回合；回傳自動動作是否還在進行。
-    // 一次一回合，每回合前後檢查中斷條件：不能行動、看到敵人、受傷；死了就停（不寫訊息）
+    // 一次一回合，跑完檢查中斷條件：不能行動、看到敵人、受傷；死了就停（不寫訊息）
     public bool TickAuto()
     {
         if (autoKind == AutoKind.None) return false;
         if (PlayerDead) { autoKind = AutoKind.None; return false; }
         var kind = autoKind;
-        if (!PlayerCanAct())
-        {
-            InterruptAuto("你不能行動");
-            return false;
-        }
         autoDone++;
+        Actions.PlayerSkipped = false;
         switch (kind)
         {
             case AutoKind.Wait or AutoKind.Rest or AutoKind.RestToDay:
@@ -230,6 +218,12 @@ public sealed partial class GameState
                 return false;
         }
         if (PlayerDead) { autoKind = AutoKind.None; return false; }
+        // 這一回合之後有輪到自己卻動不了（昏迷、睡著）：時間已經過了，停下來讓玩家知道
+        if (Actions.PlayerSkipped)
+        {
+            InterruptAuto("你不能行動");
+            return false;
+        }
         if (kind != AutoKind.AutoAttack && CheckInterrupt(kind)) return false;
         autoLastHp = CurrentHp;
         switch (kind)

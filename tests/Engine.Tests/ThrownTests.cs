@@ -236,4 +236,22 @@ public class ThrownTests
         Assert.Contains(g.Zone.ObjectsAt(g.Player.X, g.Player.Y), o => o.Blueprint == "BronzeDagger");
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments - before);
     }
+
+    [Fact]
+    public void 放在投擲格的盾與護甲不加防禦_弓不會卸下遠程格()
+    {
+        var g = new GameState(5);
+        var slot = Body.Slots.Single(s => s.Id == Body.ThrownSlot);
+        var (av, dv) = (g.Player.ArmorValue, g.Player.DodgeValue);
+        foreach (var blueprint in new[] { "LeatherCap", "WoodenShield", "CompoundBow" })
+        {
+            var item = GameObjectFactory.Create(blueprint);
+            g.Bag.Objects.Add(item);
+            Assert.True(g.Equip(item, slot));
+            Assert.Same(item, g.ThrownWeaponObject);
+            Assert.Equal((av, dv), (g.Player.ArmorValue, g.Player.DodgeValue));
+            Assert.Null(g.Body.ReadyShield);
+            Assert.Equal("ShortBow", g.Body.In(Body.RightMissileSlot)!.Blueprint);
+        }
+    }
 }

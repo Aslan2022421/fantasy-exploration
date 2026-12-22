@@ -29,7 +29,7 @@ public static class ThrowCombat
         return new(1, 2, 2, true);
     }
 
-    // 瞄準時顯示的命中率：只看丟得準的機率（1d 敏捷值 ≥3）；目標超出生最大射程就是 0
+    // 瞄準時顯示的命中率：只看丟得準的機率（1d 敏捷值 ≥3）；目標超出最大射程就是 0
     public static int AimPercent(GameObject shooter, GameObject? target, int distance)
     {
         if (target == null) return 0;

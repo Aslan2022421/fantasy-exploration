@@ -86,6 +86,29 @@ public class ForceAttackTests
     }
 
     [Fact]
+    public void 強制攻擊遠處的敵人_走到牠旁邊為止_不會被牠自己打斷()
+    {
+        var g = Field();
+        var wolf = Put(g, "Wolf", 20, 12);
+        wolf.GetStat(Stats.Speed)!.BaseValue = 1;
+        g.Wait();
+        g.ForceAttackCell(20, 12);
+        for (var i = 0; i < 50 && g.TickAuto(); i++) { }
+        Assert.Equal(1, Math.Max(Math.Abs(wolf.X - g.Player.X), Math.Abs(wolf.Y - g.Player.Y)));
+        Assert.DoesNotContain(g.Log, l => l.Contains("你停下"));
+    }
+
+    [Fact]
+    public void 沒看過的格子不能當對象()
+    {
+        var g = Field();
+        Put(g, "Goat", 11, 12);
+        g.Zone.Seen[11, 12] = false;
+        g.ForceAttackCell(11, 12);
+        Assert.Equal("那裡沒有可以攻擊的對象。", g.Log[^1]);
+    }
+
+    [Fact]
     public void 那一格沒有東西可以打_寫原因不花時間()
     {
         var g = Field();

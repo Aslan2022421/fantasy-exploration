@@ -8,13 +8,20 @@ namespace FantasyExploration.Engine;
 public static class Pathfinder
 {
     // 冒險者自動走路：只走看過的格子，關著的門算走得過去（走到時會打開）；
-    // 目的地本身走不進去（人、箱子、樹）時，走到它旁邊為止。已經到了或走不到就是 null
-    public static (int dx, int dy)? FirstStep(Zone zone, GameObject mover, int tx, int ty)
+    // 目的地本身走不進去（人、箱子、樹）時，走到它旁邊為止。已經到了或走不到就是 null。
+    // unseenPassable：沒看過的格子也當成走得過去（左鍵點沒看過的格子）；blocked 是撞到過、要避開的格子
+    public static (int dx, int dy)? FirstStep(Zone zone, GameObject mover, int tx, int ty) =>
+        FirstStep(zone, mover, tx, ty, null, false);
+
+    public static (int dx, int dy)? FirstStep(Zone zone, GameObject mover, int tx, int ty,
+        IReadOnlySet<(int x, int y)>? blocked, bool unseenPassable)
     {
-        if (!Zone.Inside(tx, ty) || !zone.Seen[tx, ty]) return null;
+        if (!Zone.Inside(tx, ty) || (!unseenPassable && !zone.Seen[tx, ty])) return null;
+        if (blocked != null && blocked.Contains((tx, ty))) return null;
         var far = Math.Max(Math.Abs(tx - mover.X), Math.Abs(ty - mover.Y));
         if (far == 0 || (far == 1 && !Passable(tx, ty))) return null;
-        return Step(mover, tx, ty, (x, y) => zone.Seen[x, y] && Passable(x, y));
+        return Step(mover, tx, ty, (x, y) =>
+            (unseenPassable && !zone.Seen[x, y] ? blocked == null || !blocked.Contains((x, y)) : zone.Seen[x, y] && Passable(x, y)));
 
         bool Passable(int x, int y) =>
             zone.CanEnter(mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.HasPart<Door>()));

@@ -1,0 +1,149 @@
+namespace FantasyExploration.Engine;
+
+// 自動走路（S3）：走到某一格、某一側邊緣、中央，或走到一樣東西旁邊再用它。
+// 一次走一格（TickAuto 呼叫 WalkStep）；走過的格子沿路重算路徑，
+// 點沒看過的格子當成走得過去，撞到了記下來重找，找不到就停。
+// 走到旁邊要用的東西放在 AutoUseTarget，畫面那邊拿去做（開箱、說話要開視窗）
+public sealed partial class GameState
+{
+    private const int CenterX = Zone.Width / 2, CenterY = Zone.Height / 2;
+    private int walkX, walkY;
+    private GameObject? walkUseTarget;
+    private readonly HashSet<(int x, int y)> walkBlocked = new();
+
+    // 走到旁邊要用的東西（畫面在這裡取走）
+    public GameObject? AutoUseTarget { get; private set; }
+
+    public GameObject? TakeAutoUseTarget()
+    {
+        var t = AutoUseTarget;
+        AutoUseTarget = null;
+        return t;
+    }
+
+    // 走到 (tx, ty)；useTarget 不是 null 時，走到它旁邊就停，並把 AutoUseTarget 設成它。
+    // 已經沒路就寫沒有路可以走過去，不花時間
+    public bool StartWalkTo(int tx, int ty, GameObject? useTarget = null)
+    {
+        if (PlayerDead || !Zone.Inside(tx, ty)) return false;
+        AutoUseTarget = null;
+        if (useTarget != null && Beside(useTarget))
+        {
+            AutoUseTarget = useTarget;
+            return false;
+        }
+        if ((tx, ty) == (Player.X, Player.Y)) return false;
+        walkBlocked.Clear();
+        if (Pathfinder.FirstStep(Zone, Player, tx, ty, walkBlocked, unseenPassable: true) == null
+            && Math.Max(Math.Abs(tx - Player.X), Math.Abs(ty - Player.Y)) > 1)
+        {
+            Log.Add("沒有路可以走過去。");
+            return false;
+        }
+        walkX = tx;
+        walkY = ty;
+        walkUseTarget = useTarget;
+        BeginAuto(AutoKind.Walk);
+        return true;
+    }
+
+    // 走到那一側邊緣（dx、dy 是指的方向；斜向走到那個角落）；走不到寫走不到那裡
+    public bool StartWalkEdge(int dx, int dy)
+    {
+        if (PlayerDead || (dx == 0 && dy == 0)) return false;
+        var candidates = new List<(int x, int y)>();
+        if (dx != 0 && dy != 0)
+        {
+            // 斜向：先試那個角落，再試兩邊靠角落的格子
+            var corner = (x: dx < 0 ? 0 : Zone.Width - 1, y: dy < 0 ? 0 : Zone.Height - 1);
+            candidates.Add(corner);
+            for (var i = 1; i < Zone.Width; i++) candidates.Add((corner.x - dx * i, corner.y));
+            for (var i = 1; i < Zone.Height; i++) candidates.Add((corner.x, corner.y - dy * i));
+        }
+        else if (dx != 0)
+        {
+            var x = dx < 0 ? 0 : Zone.Width - 1;
+            candidates.AddRange(Enumerable.Range(0, Zone.Height).OrderBy(y => Math.Abs(y - Player.Y)).Select(y => (x, y)));
+        }
+        else
+        {
+            var y = dy < 0 ? 0 : Zone.Height - 1;
+            candidates.AddRange(Enumerable.Range(0, Zone.Width).OrderBy(x => Math.Abs(x - Player.X)).Select(x => (x, y)));
+        }
+        foreach (var c in candidates)
+        {
+            if (c == (Player.X, Player.Y)) continue;
+            if (Math.Max(Math.Abs(c.x - Player.X), Math.Abs(c.y - Player.Y)) > 1
+                && Pathfinder.FirstStep(Zone, Player, c.x, c.y, null, unseenPassable: true) == null) continue;
+            walkBlocked.Clear();
+            walkX = c.x;
+            walkY = c.y;
+            walkUseTarget = null;
+            AutoUseTarget = null;
+            BeginAuto(AutoKind.Walk);
+            return true;
+        }
+        Log.Add("走不到那裡。");
+        return false;
+    }
+
+    // 走到這一區的中央
+    public bool StartWalkCenter() => StartWalkTo(CenterX, CenterY);
+
+    // 走一格；回傳自動走路是否還在進行
+    private bool WalkStep()
+    {
+        if (walkUseTarget != null && Beside(walkUseTarget))
+        {
+            var target = walkUseTarget;
+            FinishWalk();
+            AutoUseTarget = target;
+            return false;
+        }
+        if ((Player.X, Player.Y) == (walkX, walkY))
+        {
+            FinishWalk();
+            return false;
+        }
+        if (Player.IsOverburdened)
+        {
+            InterruptAuto("你帶的東西太重");
+            return false;
+        }
+        var far = Math.Max(Math.Abs(walkX - Player.X), Math.Abs(walkY - Player.Y));
+        var step = Pathfinder.FirstStep(Zone, Player, walkX, walkY, walkBlocked, unseenPassable: true);
+        if (step is not { } d)
+        {
+            // 已經走到目的地旁邊（目的地本身走不進去）就停；被擋住過的那格不能算到
+            if (far <= 1 && !walkBlocked.Contains((walkX, walkY)))
+            {
+                FinishWalk();
+                return false;
+            }
+            InterruptAuto("走不到那裡");
+            return false;
+        }
+        int beforeX = Player.X, beforeY = Player.Y;
+        var beforeZone = Zone;
+        int nx = Player.X + d.dx, ny = Player.Y + d.dy;
+        PlayerStep(d.dx, d.dy);
+        if (Zone != beforeZone)
+        {
+            // 走出地圖邊緣到隔壁區：本來要走的座標在新區不成立，停在這裡
+            FinishWalk();
+            return false;
+        }
+        if (Player.X == beforeX && Player.Y == beforeY)
+        {
+            // 沒動成（撞到沒看過的東西、太重、被擋住）：記下這一格，下次重算路徑
+            walkBlocked.Add((nx, ny));
+        }
+        return true;
+    }
+
+    private void FinishWalk()
+    {
+        autoKind = AutoKind.None;
+        walkUseTarget = null;
+    }
+}

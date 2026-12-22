@@ -12,7 +12,6 @@ namespace FantasyExploration.Game;
 // 右鍵開動作選單，Ctrl＋右鍵先選那一格的哪一樣東西，Shift＋右鍵查看；Ctrl＋左鍵也是查看。瞄準時左鍵射擊、右鍵取消
 internal sealed class GameScreen : ScreenObject
 {
-    private static readonly TimeSpan WalkEvery = TimeSpan.FromMilliseconds(45);
     // 命中符號留多久（Qud 的粒子壽命 10 格）：要比連續出手的間隔短，不然前後兩個接在一起會一直閃
     // 用實際時間算：畫面卡住時遊戲會連續補算好幾格，用格數算的話符號還沒畫出來就過期了
     private const long MarkTime = 160;
@@ -30,11 +29,10 @@ internal sealed class GameScreen : ScreenObject
     private ActionMenu? menu;
     private WorldMapWindow? worldMap;
     private NumberWindow? number;
-    private (int x, int y)? walkTarget;
-    private TimeSpan walkClock;
-    // 自動動作（等待、休息）：每隔一段時間跑一回合，畫面跟著重畫
+    // 自動動作（等待、休息、走路…）：每隔一段時間跑一回合，畫面跟著重畫
     private TimeSpan autoClock;
-    private const int AutoTickMs = 20;
+    // Shift＋Enter 之後要先選走到哪一側
+    private bool edgePending;
     // 中斷的位置閃紅框：閃一小段時間（約一秒），每 250 毫秒換一次亮暗
     private long alertUntil;
     private bool alertPhase;
@@ -100,7 +98,9 @@ internal sealed class GameScreen : ScreenObject
         if (gaitWindow.IsVisible) gaitWindow.Draw(game.Gait);
     }
 
-    private void DrawBottom() => bottom.Draw(game, aimText ?? (forcePending ? "強制攻擊：選方向　[Esc]取消" : game.AutoRunning ? game.AutoProgress : map.HoverText(game)), aimTarget);
+    private void DrawBottom() => bottom.Draw(game, aimText ?? (forcePending ? "強制攻擊：選方向　[Esc]取消"
+        : edgePending ? "走到哪一側？　[Esc]取消"
+        : game.AutoRunning ? game.AutoProgress : map.HoverText(game)), aimTarget);
 
     // ---- 視窗 ----
 
@@ -164,7 +164,6 @@ internal sealed class GameScreen : ScreenObject
     private void ShowDeath()
     {
         deathOpen = true;
-        walkTarget = null;
         forcePending = false;
         if (aim != null) EndAim();
         map.LookCell = null;
@@ -179,7 +178,7 @@ internal sealed class GameScreen : ScreenObject
     // 升級：寫每一級得到什麼；有屬性點可以直接去角色頁花
     private void ShowLevelUps()
     {
-        walkTarget = null;
+        StopAuto();
         var text = string.Join("\n", game.LevelUps.Select(u => $"升到 {u.Level} 級：{string.Join("、", u.Gains)}"));
         game.LevelUps.Clear();
         var rows = new List<ListRow>();
@@ -193,7 +192,6 @@ internal sealed class GameScreen : ScreenObject
         var savePath = game.SavePath;
         deathOpen = false;
         RemoveWindows();
-        walkTarget = null;
         forcePending = false;
         if (aim != null) EndAim();
         map.LookCell = null;
@@ -205,11 +203,17 @@ internal sealed class GameScreen : ScreenObject
 
     private static void ExitGame() => GameHost.Instance.Stop();
 
+    // 停下自動動作（滑鼠操作或按鈕時）；正在做的話寫停下與原因
+    private void StopAuto()
+    {
+        if (game.AutoRunning) game.InterruptAuto("你做了別的事");
+    }
+
     // 按鈕跟按鍵做一樣的事：先停下自動走路、關掉開著的視窗。死掉、瞄準、選攻擊方向時按鈕沒有反應
     private Action FromButton(Action act) => () =>
     {
         if (deathOpen || aim != null || forcePending) return;
-        walkTarget = null;
+        StopAuto();
         CloseGait();
         CloseWindows();
         act();
@@ -269,16 +273,16 @@ internal sealed class GameScreen : ScreenObject
     private void LookFromMap(int x, int y)
     {
         if (AnyWindow && map.LookCell == null) return;
-        walkTarget = null;
+        StopAuto();
         LookAt(x, y);
     }
 
     // 智慧使用：點自己等一回合；點旁邊的格子，有敵對生物就攻擊，有門、箱子、會說話的人就用它，其他走過去
     private void SmartUse(int x, int y)
     {
+        StopAuto();
         if (x == game.Player.X && y == game.Player.Y)
         {
-            walkTarget = null;
             game.Wait();
             AfterAction();
             return;
@@ -286,7 +290,6 @@ internal sealed class GameScreen : ScreenObject
         int dx = x - game.Player.X, dy = y - game.Player.Y;
         if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == 1)
         {
-            walkTarget = null;
             if (game.Zone.CreatureAt(x, y)?.GetPart<Brain>()?.Hostile == true)
             {
                 game.PlayerStep(dx, dy);
@@ -295,7 +298,10 @@ internal sealed class GameScreen : ScreenObject
             }
             if (places.UseAt(x, y)) { AfterAction(); return; }
         }
-        StartWalk(x, y);
+        // 遠處能用的東西：走過去，到了旁邊就用它（引擎走到旁邊會把東西交給這裡）
+        var usable = game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != game.Player && !o.IsDead && game.UseOf(o) != null);
+        game.StartWalkTo(x, y, usable);
+        Redraw();
     }
 
     private void RightClickMap(int x, int y, bool ctrl, bool shift)
@@ -305,7 +311,7 @@ internal sealed class GameScreen : ScreenObject
         // 動作選單或查看開著時，右鍵點別格就換成那一格的選單；其他視窗開著時不動
         if (map.LookCell != null || menu != null) CloseWindows();
         if (AnyWindow) return;
-        walkTarget = null;
+        StopAuto();
         if (shift) { LookAt(x, y); return; }
         if ((ctrl ? places.Everything(x, y) : places.Actions(x, y)) is not { } spec) return;
         OpenActions(spec);
@@ -318,7 +324,23 @@ internal sealed class GameScreen : ScreenObject
         if (ctrl) { LookFromMap(x, y); return; }
         if (map.LookCell != null || menu != null) { CloseWindows(); return; }
         if (AnyWindow) return;
+        if (shift) { ForceMove(x, y); return; }
         SmartUse(x, y);
+    }
+
+    // Shift＋左鍵強制移動：旁邊就走一步（不會變成使用），遠處走過去
+    private void ForceMove(int x, int y)
+    {
+        StopAuto();
+        int dx = x - game.Player.X, dy = y - game.Player.Y;
+        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == 1)
+        {
+            game.PlayerStep(dx, dy);
+            AfterAction();
+            return;
+        }
+        game.StartWalkTo(x, y);
+        Redraw();
     }
 
     // ---- 瞄準與射擊：先對著目前的目標（沒有就是最近的敵人），方向鍵移動目標，F、空白鍵或 Enter 射出去 ----
@@ -366,25 +388,13 @@ internal sealed class GameScreen : ScreenObject
         else if (Direction(k) is { } d) SetAim(at.x + d.dx, at.y + d.dy);
     }
 
-    // ---- 自動走路：一步一步走，敵人靠近、受傷（跌破警戒線一定是受傷）、按任何鍵就停；生命低的時候照樣可以起步 ----
+    // ---- 自動走路：交給引擎（GameState.StartWalkTo），一次走一格，中斷規則跟等待共用 ----
 
     private void StartWalk(int x, int y)
     {
-        if (game.FoeInSight)
-        {
-            game.Log.Add("附近有敵人，不能自動走過去。");
-            Redraw();
-            return;
-        }
-        if ((x, y) != (game.Player.X, game.Player.Y) && Pathfinder.FirstStep(game.Zone, game.Player, x, y) == null
-            && Math.Max(Math.Abs(x - game.Player.X), Math.Abs(y - game.Player.Y)) > 1)
-        {
-            game.Log.Add("沒有路可以走過去。");
-            Redraw();
-            return;
-        }
-        walkTarget = (x, y);
-        walkClock = WalkEvery;
+        StopAuto();
+        game.StartWalkTo(x, y);
+        Redraw();
     }
 
     public override void Update(TimeSpan delta)
@@ -411,12 +421,15 @@ internal sealed class GameScreen : ScreenObject
         }
         if (game.AutoRunning)
         {
+            var stepMs = game.AutoStepMs;
             autoClock += delta;
-            if (autoClock >= TimeSpan.FromMilliseconds(AutoTickMs))
+            if (stepMs == 0 || autoClock >= TimeSpan.FromMilliseconds(stepMs))
             {
                 autoClock = TimeSpan.Zero;
                 game.TickAuto();
                 if (game.InterruptCell != null) { alertUntil = Environment.TickCount64 + 1000; alertPhase = true; }
+                // 走到能用的東西旁邊了：直接用（開箱、說話這些要開視窗的由這裡做）
+                if (game.TakeAutoUseTarget() is { } use) places.UseAt(use.X, use.Y);
                 AfterAction();
             }
             return;
@@ -434,12 +447,6 @@ internal sealed class GameScreen : ScreenObject
                 map.Draw(game);
             }
         }
-        if (walkTarget is not { } t || (walkClock += delta) < WalkEvery) return;
-        walkClock = TimeSpan.Zero;
-        int hp = Cp437.Hp(game.Player).Current;
-        var zone = game.Zone;
-        if (!game.WalkToward(t.x, t.y) || game.FoeInSight || game.Zone != zone || Cp437.Hp(game.Player).Current < hp) walkTarget = null;
-        AfterAction();
     }
 
     // 冒險者做完一件事：重畫。這次沒有打鬥就把上次的命中符號收掉，免得角色走開了符號還留在原地
@@ -454,11 +461,7 @@ internal sealed class GameScreen : ScreenObject
 
     public override bool ProcessKeyboard(Keyboard k)
     {
-        if (k.KeysPressed.Count > 0)
-        {
-            walkTarget = null;
-            if (game.AutoRunning) game.InterruptAuto("你按了鍵");
-        }
+        if (k.KeysPressed.Count > 0 && game.AutoRunning) game.InterruptAuto("你按了鍵");
         if (deathOpen)
         {
             if (k.IsKeyPressed(Keys.R) || k.IsKeyPressed(Keys.Enter)) { StartNewWorld(); return true; }
@@ -485,6 +488,18 @@ internal sealed class GameScreen : ScreenObject
         if (menu is { } actions) { actions.Press(k); return true; }
         if (list is { } open) { open.Press(k); return true; }
         if (aim is { } at) { PressAiming(k, at); return true; }
+        if (edgePending)
+        {
+            if (k.IsKeyPressed(Keys.Escape)) edgePending = false;
+            else if (Direction(k) is { } e)
+            {
+                edgePending = false;
+                game.StartWalkEdge(e.dx, e.dy);
+                AfterAction();
+            }
+            DrawBottom();
+            return true;
+        }
         if (forcePending)
         {
             if (k.IsKeyPressed(Keys.Escape)) forcePending = false;
@@ -505,12 +520,17 @@ internal sealed class GameScreen : ScreenObject
     {
         var ctrl = k.IsKeyDown(Keys.LeftControl) || k.IsKeyDown(Keys.RightControl);
         var shift = k.IsKeyDown(Keys.LeftShift) || k.IsKeyDown(Keys.RightShift);
+        var alt = k.IsKeyDown(Keys.LeftAlt) || k.IsKeyDown(Keys.RightAlt);
         if (k.IsKeyPressed(Keys.E) && ctrl) places.ShowEffects(game.Player);
         // 等待：Shift＋空白等 1；Num . 等 20；Ctrl＋Num . 等 100；` 休息到回滿；Ctrl＋` 開等待選單
         else if (k.IsKeyPressed(Keys.Space) && shift) { game.Wait(); AfterAction(); }
         else if (NumPadKeys.Pressed(k, Keys.Decimal)) { if (ctrl) StartWait(100); else StartWait(20); }
         else if (k.IsKeyPressed(Keys.OemTilde) && ctrl) OpenWaitMenu();
         else if (k.IsKeyPressed(Keys.OemTilde)) { game.StartRest(); Redraw(); }
+        // 走到區的邊緣：Shift＋Enter 再選方向；Alt＋方向直接走到那一側，Alt＋Num 5 走到中央（Alt 同時也是疊加資訊）
+        else if (k.IsKeyPressed(Keys.Enter) && shift) { edgePending = true; DrawBottom(); }
+        else if (alt && NumPadKeys.Pressed(k, Keys.NumPad5)) { game.StartWalkCenter(); Redraw(); }
+        else if (alt && Direction(k) is { } e) { StopAuto(); game.StartWalkEdge(e.dx, e.dy); Redraw(); }
         else if (Direction(k) is { } d)
         {
             game.PlayerStep(d.dx, d.dy);
@@ -531,7 +551,7 @@ internal sealed class GameScreen : ScreenObject
         else if (k.IsKeyPressed(Keys.Q)) sheet.Open(CharacterSheet.QuestPage);
         else if (k.IsKeyPressed(Keys.Back)) places.PointsOfInterest();
         // > 是 Shift＋句號、< 是 Shift＋逗號；沒按 Shift 也算。Num - 跟 < 一樣
-        else if (k.IsKeyPressed(Keys.OemPeriod)) { if (game.Climb(down: true)) Redraw(); }
+        else if (k.IsKeyPressed(Keys.OemPeriod)) TryGoDown();
         else if (k.IsKeyPressed(Keys.OemComma) || k.IsKeyPressed(Keys.Subtract)) TryGoUp();
         else return false;
         return true;
@@ -584,6 +604,28 @@ internal sealed class GameScreen : ScreenObject
             new(null, "是", "", () => { CloseWindows(); StartWalk(up.X, up.Y); }),
             new(null, "否", "", CloseWindows),
         }) { Text = "要走到最近的上樓梯嗎？" });
+    }
+
+    // >：站在下樓梯上就下樓；不在下樓梯上就問要不要走到最近看過的下樓梯
+    private void TryGoDown()
+    {
+        if (game.PlayerDead) return;
+        if (game.Climb(down: true)) { Redraw(); return; }
+        if (game.StairsHere is { } here && here.HasPart<StairsDown>()) { Redraw(); return; }
+        var down = game.Zone.AllObjects()
+            .Where(o => o.HasPart<StairsDown>() && game.Seen[o.X, o.Y])
+            .MinBy(o => Math.Max(Math.Abs(o.X - game.Player.X), Math.Abs(o.Y - game.Player.Y)));
+        if (down == null)
+        {
+            game.Log.Add("你不知道下樓梯在哪裡。");
+            Redraw();
+            return;
+        }
+        OpenList(new WindowSpec("下樓", new List<ListRow>
+        {
+            new(null, "是", "", () => { CloseWindows(); StartWalk(down.X, down.Y); }),
+            new(null, "否", "", CloseWindows),
+        }) { Text = "要走到最近的下樓梯嗎？" });
     }
 
     // 方向鍵、WASD 走四方向；數字鍵區 1～9 走八方向（5 不動）

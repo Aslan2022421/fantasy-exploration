@@ -1,0 +1,124 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Engine.Tests;
+
+// S3 自動走路：走到某格、走到旁邊使用、沒看過的格子、被擋住、走到邊緣與中央
+public class AutoWalkTests
+{
+    public AutoWalkTests() => TestData.Load();
+
+    // 一片空地：清掉生物、擋路的東西與門，冒險者站在 (10, 12)
+    private static GameState Field(int seed = 5)
+    {
+        var g = new GameState(seed);
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>())).ToList())
+            g.Zone.Remove(o);
+        g.Zone.Remove(g.Player);
+        g.Zone.Add(g.Player, 10, 12);
+        g.Actions.VaryEnergy = false;
+        return g;
+    }
+
+    // 跑到自動動作停為止（上限 steps 步）
+    private static int Run(GameState g, int steps = 500)
+    {
+        var n = 0;
+        while (g.TickAuto() && n++ < steps) { }
+        return n;
+    }
+
+    [Fact]
+    public void 走到指定格就停()
+    {
+        var g = Field();
+        Assert.True(g.StartWalkTo(20, 12));
+        Assert.True(g.AutoRunning);
+        Assert.Contains("走路中", g.AutoProgress);
+        Run(g);
+        Assert.False(g.AutoRunning);
+        Assert.Equal((20, 12), (g.Player.X, g.Player.Y));
+    }
+
+    [Fact]
+    public void 走到能用的東西旁邊就停_交給畫面去用()
+    {
+        var g = Field();
+        var chest = GameObjectFactory.Create("Chest");
+        g.Zone.Add(chest, 20, 12);
+        Assert.True(g.StartWalkTo(20, 12, chest));
+        Run(g);
+        Assert.False(g.AutoRunning);
+        Assert.True(Math.Max(Math.Abs(chest.X - g.Player.X), Math.Abs(chest.Y - g.Player.Y)) <= 1);
+        Assert.Same(chest, g.TakeAutoUseTarget());
+        Assert.Null(g.TakeAutoUseTarget());
+    }
+
+    // 把所有格子改成沒看過，只留冒險者腳下那一格：沒看過的格子當成走得過去
+    [Fact]
+    public void 沒看過的格子照樣走過去()
+    {
+        var g = Field();
+        for (var x = 0; x < Zone.Width; x++)
+            for (var y = 0; y < Zone.Height; y++)
+                g.Zone.Seen[x, y] = false;
+        g.Zone.Seen[g.Player.X, g.Player.Y] = true;
+        Assert.Null(Pathfinder.FirstStep(g.Zone, g.Player, 20, 12));
+        Assert.True(g.StartWalkTo(20, 12));
+        Run(g);
+        Assert.Equal((20, 12), (g.Player.X, g.Player.Y));
+    }
+
+    [Fact]
+    public void 沒看過的格子上有樹牆_撞到重找_走不到就停()
+    {
+        var g = Field();
+        for (var y = 0; y < Zone.Height; y++) g.Zone.Add(GameObjectFactory.Create("OakTree"), 15, y);
+        for (var x = 0; x < Zone.Width; x++)
+            for (var y = 0; y < Zone.Height; y++)
+                g.Zone.Seen[x, y] = false;
+        g.Zone.Seen[g.Player.X, g.Player.Y] = true;
+        Assert.True(g.StartWalkTo(20, 12));
+        Run(g, 2000);
+        Assert.False(g.AutoRunning);
+        Assert.True(g.Player.X < 15);
+        Assert.Contains(g.Log, l => l.StartsWith("你停下走路，因為"));
+    }
+
+    [Fact]
+    public void 走到一半出現敵人_停下寫看到誰()
+    {
+        var g = Field();
+        Assert.True(g.StartWalkTo(30, 12));
+        Assert.True(g.TickAuto());
+        var wolf = GameObjectFactory.Create("Wolf");
+        g.Zone.Add(wolf, g.Player.X + 2, g.Player.Y);
+        Assert.False(g.TickAuto());
+        Assert.Equal((wolf.X, wolf.Y), g.InterruptCell);
+        Assert.Contains(g.Log, l => l.StartsWith("你停下走路，因為看到狼"));
+    }
+
+    [Fact]
+    public void 走到那一側邊緣_走到中央()
+    {
+        var g = Field();
+        Assert.True(g.StartWalkEdge(1, 0));
+        Run(g);
+        Assert.Equal(Zone.Width - 1, g.Player.X);
+        Assert.Equal((Zone.Width - 1, 12), (g.Player.X, g.Player.Y));
+        Assert.True(g.StartWalkCenter());
+        Run(g);
+        Assert.Equal((Zone.Width / 2, Zone.Height / 2), (g.Player.X, g.Player.Y));
+        Assert.True(g.StartWalkEdge(-1, -1));
+        Run(g);
+        Assert.Equal((0, 0), (g.Player.X, g.Player.Y));
+    }
+
+    [Fact]
+    public void 已經在要到的格子_不花時間也不開始()
+    {
+        var g = Field();
+        Assert.False(g.StartWalkTo(g.Player.X, g.Player.Y));
+        Assert.False(g.AutoRunning);
+        Assert.Equal(0, g.Actions.Segments);
+    }
+}

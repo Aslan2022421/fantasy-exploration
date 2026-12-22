@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 自動動作（等待、休息；S2 起中斷規則讓自動走路、探索、攻擊共用）。一次只跑一回合：
 // 畫面每隔一段時間呼叫 TickAuto，跑完一回合就重畫，途中可以被打斷。
 // 看得到敵人就不讓開始，訊息寫看到誰；進行的進度寫在 AutoProgress，做完在訊息寫結束
-public enum AutoKind { None, Wait, Rest, RestToDay }
+public enum AutoKind { None, Wait, Rest, RestToDay, Walk }
 
 public sealed partial class GameState
 {
@@ -22,8 +22,12 @@ public sealed partial class GameState
     {
         AutoKind.Wait => "等待",
         AutoKind.Rest or AutoKind.RestToDay => "休息",
+        AutoKind.Walk => "走路",
         _ => "",
     };
+
+    // 畫面每隔幾毫秒呼叫一次 TickAuto：等待與休息 20ms，走路 45ms（每秒約 22 格）
+    public int AutoStepMs => autoKind == AutoKind.Walk ? 45 : 20;
 
     // 最下面一行寫的進度
     public string AutoProgress => autoKind switch
@@ -31,6 +35,7 @@ public sealed partial class GameState
         AutoKind.Wait => $"等待中：第 {Math.Min(autoDone + 1, autoTotal)} 回合（剩 {Math.Max(0, autoTotal - autoDone)} 回合）",
         AutoKind.Rest => $"休息中：第 {autoDone} 回合",
         AutoKind.RestToDay => $"休息到天亮：還剩 {Now.TurnsUntilDay} 回合",
+        AutoKind.Walk => $"走路中：還剩 {Math.Max(Math.Abs(walkX - Player.X), Math.Abs(walkY - Player.Y))} 格",
         _ => "",
     };
 
@@ -156,7 +161,18 @@ public sealed partial class GameState
             return false;
         }
         autoDone++;
-        Wait();
+        switch (kind)
+        {
+            case AutoKind.Wait or AutoKind.Rest or AutoKind.RestToDay:
+                Wait();
+                break;
+            case AutoKind.Walk:
+                if (!WalkStep()) return false;
+                break;
+            default:
+                autoKind = AutoKind.None;
+                return false;
+        }
         if (PlayerDead) { autoKind = AutoKind.None; return false; }
         if (CheckInterrupt(kind)) return false;
         autoLastHp = CurrentHp;

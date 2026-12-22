@@ -30,6 +30,8 @@ public class NeighborZoneTests
     private static GameObject Put(Zone z, string blueprint, int x, int y, bool locked = false)
     {
         var o = GameObjectFactory.Create(blueprint);
+        // 身上隨機帶的東西拿掉，不然剛好是弓或匕首時會射、會丟
+        if (o.IsCreature) o.GetPart<Inventory>()?.Objects.Clear();
         z.Add(o, x, y);
         if (o.GetPart<Brain>() is { } b) (b.Locked, b.Wanders) = (locked, false);
         return o;

@@ -24,6 +24,8 @@ public class CoverTests
     private static GameObject Put(GameState g, string blueprint, int x, int y)
     {
         var o = GameObjectFactory.Create(blueprint);
+        // 身上隨機帶的東西拿掉，不然剛好是弓或匕首時會射、會丟
+        if (o.IsCreature) o.GetPart<Inventory>()?.Objects.Clear();
         g.Zone.Add(o, x, y);
         return o;
     }

@@ -127,6 +127,8 @@ public class LockTests
         Assert.False(door.Open);
         // 帶鑰匙：門被解鎖打開
         goblin.GetPart<Inventory>()!.Objects.Add(GameObjectFactory.Create("LeatherCap"));
+        // 剛才找不到路，可能正在等或已經放棄了：重新開始追
+        (goblin.GetPart<Brain>()!.Locked, goblin.GetPart<Brain>()!.WaitTurns, goblin.GetPart<Brain>()!.PathFails) = (true, 0, 0);
         for (var i = 0; i < 3 && !door.Open; i++) g.Wait();
         Assert.False(door.Locked);
         Assert.True(door.Open);

@@ -78,6 +78,8 @@ public sealed class Zone
     public void Remove(GameObject obj)
     {
         if (obj.Zone != this) return;
+        // 躲在裡面的東西被搬走或拿走就自動出來（T8）
+        World?.Game?.EnclosureGone(obj);
         cells[obj.X, obj.Y].Remove(obj);
         obj.Zone = null;
     }

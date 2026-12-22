@@ -168,6 +168,8 @@ public sealed partial class GameState
     // 東西壞掉（Physics 判斷生命掉到上限四分之一以下時呼叫，D7-3）：穿在身上的自動卸下放回背包並寫訊息
     public void ItemBroke(GameObject item)
     {
+        // 躲在裡面的東西壞掉，裡面的人先自動出來（T8）
+        EnclosureGone(item);
         if (item.Holder is not { } holder || holder.GetPart<Body>() is not { } body) return;
         var key = body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
         if (key == null) return;

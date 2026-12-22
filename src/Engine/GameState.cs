@@ -106,6 +106,7 @@ public sealed partial class GameState
     {
         if (PlayerDead) return;
         if (OnWorldMap) { WorldStep(dx, dy); return; }
+        if (BlockedByEnclosure()) return;
         int tx = Player.X + dx, ty = Player.Y + dy;
         if (!Zone.Inside(tx, ty)) { CrossEdge(dx, dy, tx, ty); return; }
         if (Zone.CreatureAt(tx, ty) is { } target)

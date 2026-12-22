@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 生物的行為（照 Qud 的 GoalHandlers.Bored、Kill、Step）：
-// 沒目標時在隨機 5～15 格的視線範圍內找看得到的冒險者，找到就鎖定；沒找到就閒晃或走回出生的地方。
+// 沒目標時在隨機 5～15 格的視線範圍內找看得到的冒險者，找到就鎖定；沒找到的在 GameState.Idling.cs。
 // 鎖定後看不到也照樣用尋路追，人形或智力 7 以上的會開門，前面被同伴擋住有小機率換位
 public sealed partial class GameState
 {
@@ -96,36 +96,6 @@ public sealed partial class GameState
     private static void Alert(GameObject target)
     {
         if (target.GetPart<Brain>() is { Hostile: true, Locked: false } brain) Lock(brain);
-    }
-
-    // 沒目標時的動作：正在閒晃就走下去，走到或走不過去就停；會閒晃的有 10% 機率挑這一區一個走得到的格子開始走，
-    // 其餘時間原地等；不會閒晃的走回出生的那一格
-    private void Idle(GameObject c, Brain brain)
-    {
-        var zone = c.Zone!;
-        if (brain.WanderX >= 0)
-        {
-            if ((c.X, c.Y) == (brain.WanderX, brain.WanderY)) { brain.WanderX = brain.WanderY = -1; return; }
-            if (Pathfinder.To(zone, c, brain.WanderX, brain.WanderY) is { } step && CreatureStep(c, zone, c.X + step.dx, c.Y + step.dy)) return;
-            brain.WanderX = brain.WanderY = -1;
-            return;
-        }
-        if (brain.Wanders)
-        {
-            if (rng.Next(10) != 0) return;
-            for (var tries = 0; tries < 30; tries++)
-            {
-                int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
-                if (!zone.CanEnter(c, x, y) || Pathfinder.To(zone, c, x, y) is not { } first) continue;
-                brain.WanderX = x;
-                brain.WanderY = y;
-                CreatureStep(c, zone, c.X + first.dx, c.Y + first.dy);
-                return;
-            }
-            return;
-        }
-        if (brain.HomeX < 0 || (c.X, c.Y) == (brain.HomeX, brain.HomeY)) return;
-        if (Pathfinder.To(zone, c, brain.HomeX, brain.HomeY) is { } home) CreatureStep(c, zone, c.X + home.dx, c.Y + home.dy);
     }
 
     private static bool OpensDoors(GameObject c) => c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;

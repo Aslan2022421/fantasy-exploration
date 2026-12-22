@@ -1,11 +1,12 @@
 namespace FantasyExploration.Engine;
 
 // 大腦（照 Qud 的 Brain）：敵不敵對、友不友好（都不是就是中立）、會不會閒晃。
+// 藍圖標籤 Restless 是每次無聊都去閒晃，Wanderer 是隨便亂走幾步（StrollSteps 是還要走幾步）的那一型，不管 Wanders。
 // Group 是「同一群」的記號（村民和村長同一個村子）：群內的人會跟著翻臉、會擋住同伴的箭線；空字串表示沒有群。
 // Locked 是鎖定冒險者了（看不到也照樣追）、LostCount 是距離超過 80 累計幾次；
 // ChaseTurns 是鎖定後沒打到冒險者、一直在追的行動次數；PathFails 是連續幾次找不到路；WaitTurns 是還要原地等幾次行動；
 // WanderX／WanderY 是正在閒晃的目標格，HomeX／HomeY 是出生的那一格（不閒晃的會走回去），-1 表示沒有
-public sealed class Brain : Part
+public sealed class Brain : Part, IHandle<TookDamageEvent>
 {
     public bool Hostile { get; set; }
     public bool Friendly { get; set; }
@@ -21,6 +22,14 @@ public sealed class Brain : Part
     public int WanderY { get; set; } = -1;
     public int HomeX { get; set; } = -1;
     public int HomeY { get; set; } = -1;
+    public int StrollSteps { get; set; }
+
+    // 被打立刻回神，不再等
+    public bool HandleEvent(TookDamageEvent e)
+    {
+        WaitTurns = 0;
+        return true;
+    }
 }
 
 // 近戰武器（生物天生的爪牙也用這個，照 Qud 的 MeleeWeapon）：命中加值、穿透加值、力量修正最多算到多少、

@@ -56,13 +56,27 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     // 走動作選單的那一條路，別人的東西才會先問
     private void Take(GameObject o) => startAction(o, Game.ActionsFor(o).First(a => a.Command == Physics.Take));
 
-    private void PickUpList() => host.Open(new WindowSpec("撿起什麼？", Game.TakeableHere.Select(o => host.Row(o, () =>
+    // 「全部拿走」那一列（V10，撿東西與開箱共用）：不到兩樣就不列；裡面有別人的先問一次
+    public static IEnumerable<ListRow> TakeAllRow(MenuHost host, GameObject? box, Action after, Action back)
+    {
+        var list = host.Game.TakeAllOf(box);
+        if (list.Count < 2) yield break;
+        void Take() { host.Game.TakeAll(box); after(); }
+        yield return new ListRow(null, "全部拿走", $"{list.Sum(o => o.Count)} 件　重 {list.Sum(o => o.Weight)}", () =>
+        {
+            if (!list.Any(host.Game.WouldOffend)) { Take(); return; }
+            host.Open(new WindowSpec("確定嗎", new List<ListRow> { new(null, "是", "", Take), new(null, "否", "Esc", back) })
+                { Text = "裡面有別人的東西，被看到會惹上麻煩。真的要全部拿走嗎？", Back = back });
+        });
+    }
+
+    private void PickUpList() => host.Open(new WindowSpec("撿起什麼？", TakeAllRow(host, null, () => { host.Close(); host.Refresh(); }, PickUpList).Concat(Game.TakeableHere.Select(o => host.Row(o, () =>
     {
         if (Game.WouldOffend(o)) { Take(o); return; }
         Game.PickUp(o);
         host.Refresh();
         if (!Game.PlayerDead && Game.TakeableHere.Count > 0) PickUpList(); else host.Close();
-    })).ToList()));
+    }))).ToList()));
 
     public string Weight => $"負重 {Game.Player.CarriedWeight}/{Game.Player.MaxCarriedWeight}";
 

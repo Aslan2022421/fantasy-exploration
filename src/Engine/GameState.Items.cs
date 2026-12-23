@@ -25,14 +25,45 @@ public sealed partial class GameState
     public void PickUp(GameObject item)
     {
         if (PlayerDead || !CanTake(item)) return;
+        PickOne(item);
+        if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
+        Spend(ActionManager.ActionCost);
+    }
+
+    private void PickOne(GameObject item)
+    {
         Trespass(item);
         Zone.Remove(item);
         item.Holder = Player;
         Log.Add($"你撿起了{item.Name}。");
         Stow(item);
         CheckQuestItems();
-        if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
-        Spend(ActionManager.ActionCost);
+    }
+
+    // 全部拿走（V10）會拿哪些：腳下的（box 是 null）或箱子裡的；屍體、家具不拿
+    public List<GameObject> TakeAllOf(GameObject? box) => (box == null ? TakeableHere : box.GetPart<Inventory>()?.Objects ?? new())
+        .Where(o => o.GetPart<Physics>()?.Takeable == true && !o.HasTag("Corpse") && !o.IsFurniture).ToList();
+
+    // 全部拿走：跟一樣一樣拿花的時間一樣（地上的一樣一個動作，箱子裡的不花時間）；太重照樣拿，最後寫一次。
+    // 撿到一半有新的敵人出現或受傷就停
+    public void TakeAll(GameObject? box)
+    {
+        var known = VisibleFoes;
+        var hp = CurrentHp;
+        var list = TakeAllOf(box);
+        for (var i = 0; i < list.Count && !PlayerDead; i++)
+        {
+            if (box != null) { TakeFrom(box, list[i]); continue; }
+            if (!CanTake(list[i])) continue;
+            PickOne(list[i]);
+            Spend(ActionManager.ActionCost);
+            if (PlayerDead || i == list.Count - 1) break;
+            var foes = VisibleFoes.Except(known).ToList();
+            if (foes.Count == 0 && CurrentHp >= hp) continue;
+            Log.Add($"你停下撿東西，因為{(foes.Count > 0 ? $"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}" : "你受傷了")}。");
+            break;
+        }
+        if (!PlayerDead && Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
     }
 
     private bool CanTake(GameObject item) => Beside(item) && item.GetPart<Physics>()?.Takeable == true;

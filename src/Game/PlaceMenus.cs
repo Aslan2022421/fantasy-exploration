@@ -363,6 +363,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
         void Dim(string line, int most) => rows.AddRange(UiText.Wrap("     " + line, ListWindow.Cols - 4, most).Select(l => new ListRow(null, l, "", null, Dim: true)));
         rows.Add(new ListRow(o.GetPart<Render>(), o.IsCreature ? o.Name : Game.DisplayName(o), o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "", null));
         if (o.Description.Length > 0) Dim(o.Description, 5);
+        if (GameState.DemeanorOf(o) is { Length: > 0 } demeanor) rows.Add(new ListRow(null, "     " + demeanor, "", null, Tint: Palette.OfQud('g')));
         if (!o.IsCreature)
         {
             if (Game.NoteOf(o) is { } note) Dim("筆記：" + note, 5);

@@ -45,16 +45,13 @@ public class DescribeTests
     }
 
     [Fact]
-    public void 失明與走到看不見的地方_目標照樣寫()
+    public void 溫和的生物查看時多一行性情()
     {
-        var (g, wolf) = WithWolf();
-        g.Player.ApplyEffect(new BlindEffect { Duration = 5 });
-        Assert.Equal("狼（完好，敵對，普通）", g.TargetText(wolf));
-        g.Player.RemoveEffects(_ => true);
-        var (x, y) = (from hx in Enumerable.Range(0, Zone.Width) from hy in Enumerable.Range(0, Zone.Height)
-            where !g.Visible[hx, hy] && g.Zone.CanEnter(wolf, hx, hy) select (hx, hy)).First();
-        g.Zone.Remove(wolf);
-        g.Zone.Add(wolf, x, y);
-        Assert.Equal("狼（完好，敵對，普通）", g.TargetText(wolf));
+        var g = new GameState(3);
+        foreach (var id in new[] { "Villager", "VillageElder", "Merchant" })
+            Assert.Equal("性情：溫順", GameState.DemeanorOf(g.Zone.Creatures.First(o => o.Blueprint == id)));
+        foreach (var id in new[] { "Wolf", "Goblin", "Goat", "OakTree" })
+            Assert.Equal("", GameState.DemeanorOf(GameObjectFactory.Create(id)));
+        Assert.Equal("", GameState.DemeanorOf(g.Player));
     }
 }

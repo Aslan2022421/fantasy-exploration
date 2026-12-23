@@ -8,9 +8,8 @@ public sealed partial class GameState
 
     private void Attack(GameObject attacker, GameObject target)
     {
-        // 目前的目標只看跟冒險者有關的：他打誰、誰打他
-        if (attacker == Player) Target = target;
-        else if (target == Player) Target = attacker;
+        // 目前的目標只看跟冒險者有關的：他打誰、誰打他。看不到對方就不設（照 Qud 的 Combat）
+        if ((attacker == Player ? target : target == Player ? attacker : null) is { } other && other.Zone == Zone && Visible[other.X, other.Y]) Target = other;
         if (attacker == Player && target.Zone is { } there) KeepRunning(there);
         Swing(attacker, target);
         // 不管打沒打中都是被攻擊了（Combat.PerformMeleeAttack）

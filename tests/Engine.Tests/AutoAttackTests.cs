@@ -51,7 +51,7 @@ public class AutoAttackTests
     }
 
     [Fact]
-    public void 看不到目標_不開始()
+    public void 看不到目標就取消_不開始()
     {
         var g = Field();
         var wolf = GameObjectFactory.Create("Wolf");
@@ -62,7 +62,8 @@ public class AutoAttackTests
         g.Wait();
         Assert.False(g.Visible[wolf.X, wolf.Y]);
         Assert.False(g.StartAutoAttack());
-        Assert.Contains("看不到狼", g.Log[^1]);
+        Assert.Contains("你看不到狼了。", g.Log);
+        Assert.Equal("你沒有目標。", g.Log[^1]);
     }
 
     [Fact]

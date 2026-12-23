@@ -205,8 +205,8 @@ public sealed partial class GameState
         UpdateFov();
         Actions.RunUntilReady(RunningZones, Player, CreatureAct);
         SettleFalls();
-        if (Target is { Zone: null }) Target = null;
         UpdateFov();
+        DropUnseenTarget();
         // 分隔線（照 Qud 的 ActionManager，Options.LogTurnSeparator）
         if (Options.TurnSeparator && !PlayerDead && VisibleFoes.Count > 0) Log.Add("--- 新的一回合 ---");
         CheckLowHpWarning();
@@ -234,6 +234,15 @@ public sealed partial class GameState
         var light = Lighting.Compute(Zone, Player);
         if (Zone.Z == Zone.SurfaceZ) Lighting.AddDaylight(light, Player, Now.DaylightRadius);
         return light;
+    }
+
+    // 看不到目標就取消（照 Qud 的 XRLCore.RenderBaseToBuffer）：走遠、天黑、火把熄掉、失明、換區都算。
+    // 每次輪到冒險者時看一次；死掉、消失的不寫訊息
+    private void DropUnseenTarget()
+    {
+        if (Target is not { } t || (t.Zone == Zone && Visible[t.X, t.Y])) return;
+        Target = null;
+        if (t is { Zone: not null, IsDead: false }) Log.Add($"你看不到{t.Name}了。");
     }
 
     // 看得到的範圍變了（失明、恢復）

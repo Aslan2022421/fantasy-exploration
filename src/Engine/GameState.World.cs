@@ -38,6 +38,7 @@ public sealed partial class GameState
         MoveTo(World.WorldMap, x, y);
         straightSteps = 0;
         UpdateFov();
+        DropUnseenTarget();
         return true;
     }
 
@@ -154,6 +155,7 @@ public sealed partial class GameState
         MoveTo(next, spot.x, spot.y);
         straightSteps = 0;
         UpdateFov();
+        DropUnseenTarget();
     }
 
     // 照現在知道的事更新世界地圖每一格：任務要去的 !、去過的村莊亮黃 =、聽說的村莊暗黃 =、走過的草原 "、其他 ·

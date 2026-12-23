@@ -93,7 +93,6 @@ public sealed partial class GameState
         LeftZone(Player);
         Zone = next;
         zonesSinceSave++;
-        Target = null;
         Hurts.Clear();
         Log.Add(Zone.Location);
         if (discovered) AwardXp(VillageXp * next.Tier);

@@ -247,6 +247,8 @@ public class ThrownTests
     public void 瞄準寫的命中率跟實際丟中的比例一致(int x, int y, bool other)
     {
         var g = Field();
+        // 丟一千次會丟到天黑，看不到的不會變成目標
+        g.UseLight = false;
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1_000_000;
         GameObject Dummy(int dx, int dy)
         {

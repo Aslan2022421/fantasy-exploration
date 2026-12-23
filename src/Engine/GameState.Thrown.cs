@@ -97,8 +97,8 @@ public sealed partial class GameState
                 Log.Add(flight.Accurate ? $"你丟出{name}，沒有丟中任何東西。{aimNote}" : $"你丟出{name}，沒有丟準。{aimNote}");
             else
             {
-                // 打中誰誰就變目前目標（擋下來的東西不算）
-                if (victim.IsCreature) Target = victim;
+                // 打中誰誰就變目前目標（擋下來的東西、看不到的不算）
+                if (victim.IsCreature && Visible[victim.X, victim.Y]) Target = victim;
                 Alert(victim);
                 if (Stray(victim, aimedAt, (x, y)) is { } stray) tags.UnionWith(stray);
                 if (ThrowHits(Player, thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1)) HurtFromAfar(victim, Player, aimedAt);

@@ -75,7 +75,7 @@ internal sealed class GameScreen : ScreenObject
         top = Add(new TopBar(uiFont, l), 0, 0);
         map = Add(new MapView(bigMapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
         bottom = Add(new BottomBar(uiFont, l, FromButton(() => places.ShowEffects(game.Player))), 0, l.BottomY);
-        side = Add(new SidePanel(uiFont, mapFont, l), l.PanelX, l.PanelY);
+        side = Add(new SidePanel(uiFont, mapFont, l, o => FromButton(() => OpenActions(places.ActionsOf(o)))()), l.PanelX, l.PanelY);
         Add(new ButtonBar(uiFont, l, ("選單", FromButton(OpenMenu)), ("地圖", FromButton(MapButton)),
             ("查看", FromButton(() => LookAt(game.Player.X, game.Player.Y))),
             ("角色", FromButton(() => sheet.Open(CharacterSheet.StatusPage))),

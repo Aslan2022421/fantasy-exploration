@@ -64,7 +64,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
         .OrderByDescending(o => o.GetPart<Render>()!.RenderLayer).ToList();
 
     // 那樣東西的零件各自加的動作（GameState.ActionsFor）；預設值最高的一開始就亮著。太遠的照樣列出，選了才說做不到
-    private ActionSpec ActionsOf(GameObject o)
+    public ActionSpec ActionsOf(GameObject o)
     {
         var actions = Game.ActionsFor(o);
         return new ActionSpec(Game.DisplayName(o), o.GetPart<Render>(), actions.Select(a => new ActionItem(a.Key, a.Text,

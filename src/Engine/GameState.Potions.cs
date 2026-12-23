@@ -56,7 +56,7 @@ public sealed partial class GameState
     }
 
     // 用掉一個：一疊的少一個，最後一個從地上、背包或身上拿掉
-    private static void RemoveOne(GameObject o)
+    internal static void RemoveOne(GameObject o)
     {
         if (o.GetPart<Stacker>() is { Count: > 1 } pile) pile.Count--;
         else if (o.Zone is { } zone) zone.Remove(o);

@@ -1,0 +1,109 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Game;
+
+// 查看一格、附近的東西、重要地點
+internal sealed partial class PlaceMenus
+{
+    // 查看那一格時看得到、記得的東西，最上面的在前；地面排最後，有別的東西就不算
+    private List<GameObject> LookThings(int x, int y)
+    {
+        if (!Game.Seen[x, y]) return new();
+        var all = Game.Zone.ObjectsAt(x, y).Where(o => Game.Visible[x, y] || o.GetPart<Render>()?.RenderLayer < 10)
+            .OrderByDescending(o => o.GetPart<Render>()?.RenderLayer ?? 0).ToList();
+        return all.Any(o => o.GetPart<Render>()?.RenderLayer > 0) ? all.Where(o => o.GetPart<Render>()?.RenderLayer > 0).ToList() : all;
+    }
+
+    // 查看的第幾樣；只有地面就是 null
+    public GameObject? ThingAt(int x, int y, int index) => LookThings(x, y).Where(o => o.GetPart<Render>()?.RenderLayer > 0).ElementAtOrDefault(index);
+
+    // 查看一格：一次看一樣，好幾樣時標題寫「第幾個／共幾個」（照 Qud 的 Look.ShowLooker）。index 超過範圍就停在頭尾
+    public WindowSpec Look(int x, int y, ref int index)
+    {
+        var things = LookThings(x, y);
+        index = Math.Clamp(index, 0, Math.Max(0, things.Count - 1));
+        var title = $"查看{(things.Count > 1 ? $"（{index + 1}／{things.Count}）" : "")}{(Game.Visible[x, y] || !Game.Seen[x, y] ? "" : "　記得的樣子")}";
+        var rows = things.Count == 0 ? new List<ListRow> { new(null, "還沒看過這裡", "", null, Dim: true) } : LookRows(things[index]);
+        if (things.Count > 1) rows.Add(new ListRow(null, "", "[+][-]看別樣", null));
+        return new WindowSpec(title, rows) { Away = (x, y) };
+    }
+
+    private List<ListRow> LookRows(GameObject o)
+    {
+        var rows = new List<ListRow>();
+        void Dim(string line, int most) => rows.AddRange(UiText.Wrap("     " + line, ListWindow.Cols - 4, most).Select(l => new ListRow(null, l, "", null, Dim: true)));
+        rows.Add(new ListRow(o.GetPart<Render>(), o.IsCreature ? o.Name : Game.DisplayName(o), o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "", null));
+        if (o.Description.Length > 0) Dim(o.Description, 5);
+        if (GameState.DemeanorOf(o) is { Length: > 0 } demeanor) rows.Add(new ListRow(null, "     " + demeanor, "", null, Tint: Palette.OfQud('g')));
+        if (Game.SwarmTextOf(o) is { Length: > 0 } swarm) rows.Add(new ListRow(null, "     " + swarm, "", null, Tint: Palette.OfQud('C')));
+        if (!o.IsCreature)
+        {
+            if (Game.NoteOf(o) is { } note) Dim("筆記：" + note, 5);
+            return rows;
+        }
+        var worn = Body.Slots.Select(s => o.GetPart<Body>()?.In(s.Id)).Where(i => i != null).Distinct().Select(i => o == Game.Player ? Game.DisplayName(i!) : i!.Name).ToList();
+        if (worn.Count > 0) Dim("身上：" + string.Join("、", worn), 5);
+        rows.Add(new ListRow(null, "     " + Game.ConditionOf(o), "", null, Dim: true));
+        var effects = string.Join("、", o.Effects.Select(e => e.Name).Where(n => n != ""));
+        if (effects != "") Dim("狀態：" + effects, 5);
+        return rows;
+    }
+
+    private IEnumerable<GameObject> ThingsAround => from dy in Enumerable.Range(-1, 3)
+        from dx in Enumerable.Range(-1, 3)
+        where Zone.Inside(Game.Player.X + dx, Game.Player.Y + dy)
+        from o in ThingsAt(Game.Player.X + dx, Game.Player.Y + dy)
+        where o != Game.Player
+        select o;
+
+    // O：打開旁邊的箱子或門；只有一樣就直接開
+    public void OpenNearby()
+    {
+        ObjectAction? Opens(GameObject o) => Game.ActionsFor(o).FirstOrDefault(a => a.Command is Container.OpenIt or Door.Toggle && Game.InReach(o, a));
+        var near = ThingsAround.Where(o => Opens(o) != null).ToList();
+        Choose("打開什麼？", near, "附近沒有可以打開的東西。", o => Start(o, Opens(o)!));
+    }
+
+    // Ctrl＋空白、Ctrl＋G：旁邊的東西都列出來（牆除外），選了開它的動作選單
+    public void InteractNearby() => Choose("跟哪一樣互動？", ThingsAround.Where(o => !o.HasTag("Wall")).ToList(), "附近沒有東西。", o => openActions(ActionsOf(o)));
+
+    private void Choose(string title, List<GameObject> near, string none, Action<GameObject> act)
+    {
+        if (near.Count == 0)
+        {
+            Game.Log.Add(none);
+            host.Refresh();
+        }
+        else if (near.Count == 1) act(near[0]);
+        else host.Open(new WindowSpec(title, near.Select(o => new ListRow(o.GetPart<Render>(), Game.DisplayName(o), Direction(o), () =>
+        {
+            host.Close();
+            act(o);
+        })).ToList()));
+    }
+
+    // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯和會給任務的人（村長），
+    // 不列箱子、地上的物品、敵對生物；照距離由近到遠排，a～z 選；站在那裡時寫已經在這裡了
+    public void PointsOfInterest()
+    {
+        var me = Game.Player;
+        int Far(GameObject o) => Math.Max(Math.Abs(o.X - me.X), Math.Abs(o.Y - me.Y));
+        var rows = Game.Zone.AllObjects()
+            .Where(o => Game.Seen[o.X, o.Y] && !o.IsDead && !Game.IsHostile(o) &&
+                        (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true))
+            .OrderBy(Far)
+            .Select(o => new ListRow(o.GetPart<Render>(), o.Name, Far(o) == 0 ? "腳下" : $"{GameState.Compass(o.X - me.X, o.Y - me.Y)}　{Far(o)} 格", () =>
+            {
+                host.Close();
+                if (Far(o) == 0) { Game.Log.Add($"你已經在{o.Name}這裡了。"); host.Refresh(); return; }
+                walkTo(o.X, o.Y);
+            })).ToList();
+        if (rows.Count == 0)
+        {
+            Game.Log.Add("附近沒有找到重要地點。");
+            host.Refresh();
+            return;
+        }
+        host.Open(new WindowSpec("走去哪裡？", rows));
+    }
+}

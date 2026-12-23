@@ -30,7 +30,7 @@ public sealed class Food : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
             e.Game.Log.Add($"你還沒餓到肯吃{Parent.BaseName}。");
             return true;
         }
-        e.Game.UseUpOne(Parent);
+        GameState.RemoveOne(Parent);
         stomach.AddWater(Thirst);
         if (Satiation == "Meal") stomach.AddFood(Stomach.Max);
         else if (Satiation == "Snack") stomach.AddFood(Stomach.SnackFood);
@@ -59,7 +59,7 @@ public sealed class Butcherable : Part, IHandle<GetActionsEvent>, IHandle<Perfor
         if (e.Command != Butcher) return true;
         var meat = GameObjectFactory.Create(Meat, e.Game.Actions.Rng);
         e.Game.Log.Add($"你從{Parent.BaseName}切下{meat.BaseName}。");
-        e.Game.UseUpOne(Parent);
+        GameState.RemoveOne(Parent);
         e.Game.Stow(meat);
         e.Energy = ActionManager.ActionCost;
         return true;

@@ -34,10 +34,6 @@ public static class Pathfinder
         Step(mover, target.X, target.Y, (x, y) => zone.PitAt(x, y) == null && (zone.CanEnter(mover, x, y) ||
             (opensDoors && OpenableDoorAt(zone, x, y, canUnlock))));
 
-    // 那一格有沒鎖的關著的門，而且沒有別的生物擋在那裡
-    public static bool ClosedDoorAt(Zone zone, int x, int y) =>
-        zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Open: false, Locked: false });
-
     // 那一格有開得了的關著的門：沒鎖，或鎖著但 canUnlock 說有鑰匙
     public static bool OpenableDoorAt(Zone zone, int x, int y, Func<Door, bool>? canUnlock = null) =>
         zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Open: false } d && (!d.Locked || canUnlock?.Invoke(d) == true));

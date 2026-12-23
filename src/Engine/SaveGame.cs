@@ -6,7 +6,7 @@ namespace FantasyExploration.Engine;
 // 存檔直接存世界狀態（照 Qud）：去過的每一區、區裡每個物件的藍圖、位置、數值、標籤，
 // 以及每個零件的可存屬性（GameObjectFactory.SavedProperties）、背包與裝備裡的東西。讀檔時照存下來的原樣放回去，不重新生成。
 // 跟藍圖一樣的數值、標籤、屬性不寫（一區有兩千多樣東西，大多是沒變過的地面），讀檔時照藍圖補
-public static class SaveGame
+public static partial class SaveGame
 {
     // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局。
     // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上；第 11 版起壞掉、裝備組、裝填、筆記、鎖、躲藏是新的零件與資料；
@@ -22,65 +22,6 @@ public static class SaveGame
 
     // 存檔放在 exe 旁邊的 saves 資料夾；存檔、讀檔與死亡時刪檔都用同一個路徑
     public static string DefaultPath => Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "saves", "save.json");
-
-    // 死亡紀錄：存檔旁邊的 deaths 資料夾，檔名是死亡的日期時間（到秒，同一分鐘死兩次也不會蓋掉）
-    public static string DeathPath(string savePath, DateTime when) =>
-        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(savePath))!, "deaths", when.ToString("yyyy-MM-dd-HHmmss") + ".json");
-
-    // 冒險者死掉：把死掉當下的這一局另存成死亡紀錄（之後查得到發生什麼事），再刪掉存檔與備份，這個角色不能接著玩（照 Qud 經典模式）。
-    // 回傳死亡紀錄的路徑
-    public static string ArchiveDeath(GameState g, string savePath, DateTime when)
-    {
-        var record = DeathPath(savePath, when);
-        Save(g, record);
-        Delete(savePath);
-        for (var n = 1; n <= MostBackups; n++) Delete(BackupPath(savePath, n));
-        return record;
-    }
-
-    // 備份（照 Qud 的 XRLGame.StartSession）：開遊戲接著玩時，把那一份存檔輪成 save.1.json，更早的往後挪到 save.2.json、save.3.json，
-    // 留幾份照選項（預設 3），多的刪掉。之後存檔只蓋 save.json。讀檔只讀 save.json，備份要自己改名
-    public const int MostBackups = 9;
-
-    public static string BackupPath(string savePath, int n) =>
-        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(savePath))!, $"{Path.GetFileNameWithoutExtension(savePath)}.{n}.json");
-
-    public static void RollBackups(string savePath, int keep = 3)
-    {
-        if (!File.Exists(savePath)) return;
-        for (var n = Math.Max(0, keep) + 1; n <= MostBackups; n++) Delete(BackupPath(savePath, n));
-        if (keep <= 0) return;
-        for (var n = keep; n > 1; n--)
-            if (File.Exists(BackupPath(savePath, n - 1))) File.Move(BackupPath(savePath, n - 1), BackupPath(savePath, n), overwrite: true);
-        File.Copy(savePath, BackupPath(savePath, 1), overwrite: true);
-    }
-
-    // 刪掉存檔；檔案已經不在就什麼都不做
-    public static void Delete(string path)
-    {
-        if (File.Exists(path)) File.Delete(path);
-    }
-
-    // 讀不了的存檔（版本太舊、壞掉）不蓋掉：改名留在旁邊，回傳新的檔名；沒有檔案、讀得了就是 null
-    public static string? SetAside(string path, DateTime when)
-    {
-        if (!File.Exists(path)) return null;
-        var version = "broken";
-        try
-        {
-            using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
-            var v = doc.RootElement.GetProperty("FormatVersion").GetInt32();
-            if (v is >= OldestReadable and <= FormatVersion) return null;
-            version = $"v{v}";
-        }
-        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { }
-        var dir = Path.GetDirectoryName(Path.GetFullPath(path))!;
-        var name = $"{Path.GetFileNameWithoutExtension(path)}-{version}-{when:yyyyMMdd}";
-        var to = Path.Combine(dir, name + ".json");
-        for (var n = 2; File.Exists(to); n++) to = Path.Combine(dir, $"{name}-{n}.json");
-        File.Move(path, to);
-        return to;
-    }
 
     public static void Save(GameState g, string path)
     {
@@ -250,34 +191,6 @@ public static class SaveGame
             game.Understanding[blueprint] = level;
         game.RestoreGrudges(angry);
         return game;
-    }
-
-    // 第 22 版以前沒有派系：會說話的人算進最近的那個村子（追人追到隔壁區的也認得回來），「村民」的東西改記那個村子
-    private static void AdoptFactions(ZoneManager world)
-    {
-        foreach (var zone in world.Zones.Values.Where(z => !z.IsWorldMap))
-        {
-            var (vx, vy) = world.Villages.MinBy(v => Math.Max(Math.Abs(v.x - zone.WX), Math.Abs(v.y - zone.WY)));
-            var faction = Factions.OfVillage(vx, vy);
-            foreach (var o in zone.AllObjects()) Adopt(o, faction);
-        }
-
-        static void Adopt(GameObject o, string faction)
-        {
-            if (o.HasPart<Talker>() && o.GetPart<Brain>() is { } brain) brain.Faction = faction;
-            if (o.GetPart<Physics>() is { Owner: "村民" } body) body.Owner = faction;
-            foreach (var item in o.GetPart<Inventory>()?.Objects ?? new()) Adopt(item, faction);
-        }
-    }
-
-    // 第 25 版以前屋子的牆沒有主人，開局村的商人要等下次補貨才有鎬
-    private static void AdoptWalls(ZoneManager world)
-    {
-        foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)))
-        {
-            foreach (var wall in village.AllObjects().Where(o => o.Blueprint == "HouseWall")) wall.GetPart<Physics>()!.Owner = Factions.OfVillage(village.WX, village.WY);
-            if ((village.WX, village.WY) == world.Villages[0]) VillageBuilder.SellPickaxe(village, now: false);
-        }
     }
 
     // angry 收第 22 版以前已經翻臉的生物（Brain 存著 Hostile）

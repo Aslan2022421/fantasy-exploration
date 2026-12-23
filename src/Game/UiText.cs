@@ -8,7 +8,6 @@ namespace FantasyExploration.Game;
 internal static class UiText
 {
     public const int Solid = 1;
-    public const int Shade = 2;
     private static Dictionary<char, int> wide = new();
 
     public static void Load(string path)

@@ -9,7 +9,7 @@
     <part Name="Render" DisplayName="鹿" RenderString="D" Color="Brown" />
     <part Name="Brain" Faction="Prey" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="頂" MinDamage="1" MaxDamage="2" />
-    <part Name="Corpse" Weight="40" Chance="10" />
+    <part Name="Corpse" Meat="DeerMeat" Weight="40" Chance="10" />
     <stat Name="Strength" Value="14" />
     <stat Name="Agility" Value="16" />
     <stat Name="Toughness" Value="14" />
@@ -25,7 +25,7 @@
     <part Name="Render" DisplayName="胡狼" RenderString="j" Color="Brown" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
-    <part Name="Corpse" Weight="10" Chance="100" />
+    <part Name="Corpse" Meat="JackalMeat" Weight="10" Chance="100" />
     <part Name="Swarmer" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="16" />
@@ -42,7 +42,7 @@
     <part Name="Render" DisplayName="鬣狗" RenderString="h" Color="Brown" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
-    <part Name="Corpse" Weight="30" Chance="50" />
+    <part Name="Corpse" Meat="HyenaMeat" Weight="30" Chance="50" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="16" />
     <stat Name="Toughness" Value="18" />
@@ -58,7 +58,7 @@
     <part Name="Render" DisplayName="野豬" RenderString="p" Color="Brown" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="頂" MinDamage="1" MaxDamage="3" />
-    <part Name="Corpse" Weight="40" Chance="15" />
+    <part Name="Corpse" Meat="BoarMeat" Weight="40" Chance="15" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="16" />
     <stat Name="Toughness" Value="18" />
@@ -74,7 +74,7 @@
     <part Name="Render" DisplayName="棕熊" RenderString="B" Color="Brown" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
-    <part Name="Corpse" Weight="200" Chance="50" />
+    <part Name="Corpse" Meat="BrownBearMeat" Weight="200" Chance="50" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="17" />
     <stat Name="Toughness" Value="20" />
@@ -90,7 +90,7 @@
     <part Name="Render" DisplayName="老虎" RenderString="T" Color="Yellow" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="3" />
-    <part Name="Corpse" Weight="100" Chance="5" />
+    <part Name="Corpse" Meat="TigerMeat" Weight="100" Chance="5" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="23" />
     <stat Name="Toughness" Value="20" />
@@ -106,7 +106,7 @@
     <part Name="Render" DisplayName="巨蛙" RenderString="F" Color="LightGreen" />
     <part Name="Brain" Faction="Reptiles" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="4" />
-    <part Name="Corpse" Weight="40" Chance="10" />
+    <part Name="Corpse" Meat="GiantFrogMeat" Weight="40" Chance="10" />
     <stat Name="Strength" Value="14" />
     <stat Name="Agility" Value="18" />
     <stat Name="Toughness" Value="14" />
@@ -122,7 +122,7 @@
     <part Name="Render" DisplayName="巨蟒" RenderString="S" Color="Brown" />
     <part Name="Brain" Faction="Reptiles" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="5" />
-    <part Name="Corpse" Weight="80" Chance="10" />
+    <part Name="Corpse" Meat="PythonMeat" Weight="80" Chance="10" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="20" />
     <stat Name="Toughness" Value="20" />
@@ -154,7 +154,7 @@
     <part Name="Render" DisplayName="巨蠍" RenderString="S" Color="Yellow" />
     <part Name="Brain" Faction="Insects" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="夾" MinDamage="1" MaxDamage="4" />
-    <part Name="Corpse" Weight="30" Chance="10" />
+    <part Name="Corpse" Meat="GiantScorpionMeat" Weight="30" Chance="10" />
     <stat Name="Strength" Value="16" />
     <stat Name="Agility" Value="23" />
     <stat Name="Toughness" Value="13" />
@@ -205,7 +205,7 @@
     <part Name="Render" DisplayName="駱駝" RenderString="C" Color="Brown" />
     <part Name="Brain" Faction="Prey" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="踢" MinDamage="2" MaxDamage="4" />
-    <part Name="Corpse" Weight="200" Chance="10" />
+    <part Name="Corpse" Meat="CamelMeat" Weight="200" Chance="10" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="17" />
     <stat Name="Toughness" Value="20" />
@@ -221,7 +221,7 @@
     <part Name="Render" DisplayName="巨鷹" RenderString="E" Color="Brown" />
     <part Name="Brain" Faction="Birds" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="4" />
-    <part Name="Corpse" Weight="40" Chance="50" />
+    <part Name="Corpse" Meat="GiantEagleMeat" Weight="40" Chance="50" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="24" />
     <stat Name="Toughness" Value="16" />

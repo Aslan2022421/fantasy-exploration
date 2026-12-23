@@ -12,6 +12,9 @@ public sealed class Food : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
     public bool Gross { get; set; }
     public bool IllOnEat { get; set; }
 
+    // 在營火上烤過變成哪一種（藍圖名）；空的不能烤
+    public string Roasted { get; set; } = "";
+
     public bool HandleEvent(GetActionsEvent e)
     {
         if (e.Game.Player.HasPart<Stomach>())
@@ -33,6 +36,31 @@ public sealed class Food : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
         else if (Satiation == "Snack") stomach.AddFood(Stomach.SnackFood);
         e.Game.Log.Add($"你吃了{Parent.BaseName}。你現在{Stomach.NameOf(stomach.FoodStage)}、{Stomach.NameOf(stomach.WaterStage)}。");
         if (IllOnEat) e.Game.Player.ApplyEffect(new IllEffect { Duration = IllTurns });
+        e.Energy = ActionManager.ActionCost;
+        return true;
+    }
+}
+
+// 切得到肉的屍體（照 Qud 的 Butcherable）：花一個動作，屍體沒了，得到一份生肉。自訂：不用技能，也不用刀
+public sealed class Butcherable : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
+{
+    public const string Butcher = "Butcher";
+
+    public string Meat { get; set; } = "";
+
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        e.Add(new ObjectAction(Butcher, 'B', "切肉") { Default = 20, Consumes = true, TouchesOwned = true });
+        return true;
+    }
+
+    public bool HandleEvent(PerformActionEvent e)
+    {
+        if (e.Command != Butcher) return true;
+        var meat = GameObjectFactory.Create(Meat, e.Game.Actions.Rng);
+        e.Game.Log.Add($"你從{Parent.BaseName}切下{meat.BaseName}。");
+        e.Game.UseUpOne(Parent);
+        e.Game.Stow(meat);
         e.Energy = ActionManager.ActionCost;
         return true;
     }

@@ -103,7 +103,7 @@
   <object Name="Goat" Inherits="Animal">
     <part Name="Render" DisplayName="山羊" RenderString="g" Color="Brown" />
     <part Name="Brain" Faction="Prey" />
-    <part Name="Corpse" Chance="10" />
+    <part Name="Corpse" Meat="GoatMeat" Chance="10" />
     <part Name="MeleeWeapon" Verb="頂" MinDamage="1" MaxDamage="2" />
     <stat Name="Hitpoints" Value="15" />
     <stat Name="AV" Value="4" />

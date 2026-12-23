@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  肉：切屍體得到生的，拿到營火烤成熟的（兩件事都是自訂：Qud 切肉要屠宰技能，也不能烤）。
+  生肉的重量、價格與吃了生病照本機 Qud 2.0.213 的 Raw Meat、Raw Bear Meat；熟的不會生病，其他一樣。
+  名字照 v0.1 的 data/material/animal.json。
+-->
+<objects>
+  <object Name="RawMeat" Inherits="Food">
+    <part Name="Render" DisplayName="生肉" Color="Red" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Food" Satiation="Meal" IllOnEat="true" />
+    <part Name="Commerce" Value="2" />
+    <description>還在滴血，生吃會生病。</description>
+  </object>
+
+  <object Name="RoastMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="烤肉" Color="Brown" />
+    <part Name="Food" IllOnEat="false" />
+    <description>外皮烤得焦香。</description>
+  </object>
+
+  <object Name="WolfMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="狼肉" />
+    <part Name="Food" Roasted="RoastWolfMeat" />
+  </object>
+
+  <object Name="RoastWolfMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤狼肉" />
+  </object>
+
+  <object Name="GoatMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="山羊肉" />
+    <part Name="Food" Roasted="RoastGoatMeat" />
+  </object>
+
+  <object Name="RoastGoatMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤山羊肉" />
+  </object>
+
+  <object Name="DeerMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="鹿肉" />
+    <part Name="Food" Roasted="RoastDeerMeat" />
+  </object>
+
+  <object Name="RoastDeerMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤鹿肉" />
+  </object>
+
+  <object Name="JackalMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="胡狼肉" />
+    <part Name="Food" Roasted="RoastJackalMeat" />
+  </object>
+
+  <object Name="RoastJackalMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤胡狼肉" />
+  </object>
+
+  <object Name="HyenaMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="鬣狗肉" />
+    <part Name="Food" Roasted="RoastHyenaMeat" />
+  </object>
+
+  <object Name="RoastHyenaMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤鬣狗肉" />
+  </object>
+
+  <object Name="BoarMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="野豬肉" />
+    <part Name="Food" Roasted="RoastBoarMeat" />
+  </object>
+
+  <object Name="RoastBoarMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤野豬肉" />
+  </object>
+
+  <object Name="BrownBearMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="棕熊肉" />
+    <part Name="Food" Roasted="RoastBrownBearMeat" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Commerce" Value="4" />
+  </object>
+
+  <object Name="RoastBrownBearMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤棕熊肉" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Commerce" Value="4" />
+  </object>
+
+  <object Name="TigerMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="老虎肉" />
+    <part Name="Food" Roasted="RoastTigerMeat" />
+  </object>
+
+  <object Name="RoastTigerMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤老虎肉" />
+  </object>
+
+  <object Name="GiantFrogMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="巨蛙肉" />
+    <part Name="Food" Roasted="RoastGiantFrogMeat" />
+  </object>
+
+  <object Name="RoastGiantFrogMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤巨蛙肉" />
+  </object>
+
+  <object Name="PythonMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="巨蟒肉" />
+    <part Name="Food" Roasted="RoastPythonMeat" />
+  </object>
+
+  <object Name="RoastPythonMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤巨蟒肉" />
+  </object>
+
+  <object Name="GiantScorpionMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="巨蠍肉" />
+    <part Name="Food" Roasted="RoastGiantScorpionMeat" />
+  </object>
+
+  <object Name="RoastGiantScorpionMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤巨蠍肉" />
+  </object>
+
+  <object Name="CamelMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="駱駝肉" />
+    <part Name="Food" Roasted="RoastCamelMeat" />
+  </object>
+
+  <object Name="RoastCamelMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤駱駝肉" />
+  </object>
+
+  <object Name="GiantEagleMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="巨鷹肉" />
+    <part Name="Food" Roasted="RoastGiantEagleMeat" />
+  </object>
+
+  <object Name="RoastGiantEagleMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤巨鷹肉" />
+  </object>
+</objects>

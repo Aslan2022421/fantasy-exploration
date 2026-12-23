@@ -142,6 +142,53 @@ public class SustenanceTests
     }
 
     [Fact]
+    public void 打倒動物切肉_烤熟吃了不生病_哥布林切不到()
+    {
+        var (g, s) = Quiet();
+        GameObject Kill(string blueprint)
+        {
+            var foe = GameObjectFactory.Create(blueprint);
+            foe.GetPart<Corpse>()!.Chance = 100;
+            g.Zone.Add(foe, g.Player.X, g.Player.Y + 1);
+            Damage.Deal(foe, 1000);
+            return g.Zone.ObjectsAt(g.Player.X, g.Player.Y + 1).Single(o => o.HasTag("Corpse"));
+        }
+        var goblin = Kill("Goblin");
+        Assert.DoesNotContain(g.ActionsFor(goblin), a => a.Command == Butcherable.Butcher);
+        g.Zone.Remove(goblin);
+        for (var i = 0; i < 2; i++)
+        {
+            var wolf = Kill("Wolf");
+            g.Perform(wolf, Butcherable.Butcher);
+            Assert.Null(wolf.Zone);
+        }
+        var raw = g.Bag.Objects.Single(o => o.Blueprint == "WolfMeat");
+        Assert.Equal(("狼肉", 2, 2L), (raw.BaseName, raw.Count, g.TurnsSurvived));
+        var fire = GameObjectFactory.Create("Campfire");
+        g.Zone.Add(fire, g.Player.X, g.Player.Y);
+        g.Perform(fire, Campfire.Roast);
+        var cooked = g.Bag.Objects.Single(o => o.HasPart<Food>());
+        Assert.Equal(("烤狼肉", 2, 3L), (cooked.BaseName, cooked.Count, g.TurnsSurvived));
+        s.Food = 100;
+        g.Perform(cooked, Food.Eat);
+        Assert.False(g.Player.HasEffect<IllEffect>());
+        Assert.Equal(FoodStage.Sated, s.FoodStage);
+        Assert.DoesNotContain(g.ActionsFor(fire), a => a.Command == Campfire.Roast);
+    }
+
+    [Fact]
+    public void 每種肉都有熟的_熟的不會再烤()
+    {
+        foreach (var name in GameObjectFactory.Names.Where(n => GameObjectFactory.Create(n).GetPart<Food>() is { Roasted.Length: > 0 }).ToList())
+        {
+            var cooked = GameObjectFactory.Create(GameObjectFactory.Create(name).GetPart<Food>()!.Roasted).GetPart<Food>()!;
+            Assert.Equal((false, "", "Meal"), (cooked.IllOnEat, cooked.Roasted, cooked.Satiation));
+        }
+        foreach (var name in GameObjectFactory.Names)
+            if (GameObjectFactory.Create(name).GetPart<Corpse>() is { Meat: { Length: > 0 } meat }) Assert.True(GameObjectFactory.Has(meat), meat);
+    }
+
+    [Fact]
     public void 營火煮飯不花時間_飽了最多三次_有敵人不行()
     {
         var (g, s) = Quiet();

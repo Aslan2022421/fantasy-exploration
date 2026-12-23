@@ -35,7 +35,7 @@
     <part Name="Render" DisplayName="狼" RenderString="C" Color="LightGray" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
-    <part Name="Corpse" Weight="10" Chance="100" />
+    <part Name="Corpse" Meat="WolfMeat" Weight="10" Chance="100" />
     <part Name="Swarmer" />
     <stat Name="Hitpoints" Value="8" />
     <stat Name="AV" Value="2" />

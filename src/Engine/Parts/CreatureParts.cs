@@ -162,6 +162,9 @@ public sealed class Corpse : Part, IHandle<DeathEvent>
     // 留下屍體的機率（百分比，T4；照 Qud 的 Dog 100、Goat 10、Snapjaw 90、BaseHumanoid 90）
     public int Chance { get; set; } = 100;
 
+    // 屍體切得到哪一種肉（藍圖名）；空的切不到
+    public string Meat { get; set; } = "";
+
     public bool HandleEvent(DeathEvent e)
     {
         var zone = Parent.Zone;
@@ -178,6 +181,7 @@ public sealed class Corpse : Part, IHandle<DeathEvent>
             r.Color = Parent.GetPart<Render>()?.Color ?? r.Color;
         }
         if (corpse.GetPart<Physics>() is { } body) body.Weight = Weight;
+        if (Meat != "") corpse.AddPart(new Butcherable { Meat = Meat });
         zone.Drop(corpse, Parent.X, Parent.Y);
         return true;
     }

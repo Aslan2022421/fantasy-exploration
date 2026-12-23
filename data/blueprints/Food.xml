@@ -64,9 +64,15 @@
   <object Name="FishMeat" Inherits="Food">
     <part Name="Render" DisplayName="魚肉" Color="LightGray" />
     <part Name="Physics" Weight="3" />
-    <part Name="Food" Satiation="Meal" IllOnEat="true" />
+    <part Name="Food" Satiation="Meal" IllOnEat="true" Roasted="RoastFishMeat" />
     <part Name="Commerce" Value="2" />
     <description>還是生的，聞起來很腥。</description>
+  </object>
+
+  <object Name="RoastFishMeat" Inherits="FishMeat">
+    <part Name="Render" DisplayName="烤魚肉" Color="Brown" />
+    <part Name="Food" IllOnEat="false" Roasted="" />
+    <description>烤到皮都捲起來了。</description>
   </object>
 
   <object Name="Campfire" Inherits="Object">

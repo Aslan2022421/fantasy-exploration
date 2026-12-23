@@ -321,6 +321,8 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             host.Refresh();
             Talk(who, answer);
         });
+        // 交易（V4）：對方不能交易就不列（CanTrade 看說話、在旁邊、有 Inventory、NoTrade 與打鬥）
+        if (Game.CanTrade(who, out _)) Say("交易。", () => { host.Close(); host.OpenTrade(who); });
         Say("這附近還有別的村子嗎？", () => Talk(who, Game.AskAround()));
         Say("最近怎麼樣？", () => Talk(who));
         Say("再見。", host.Close);

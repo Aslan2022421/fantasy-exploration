@@ -2,8 +2,8 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Game;
 
-// 選單共用的東西：現在這一局、開視窗、關視窗、重畫地圖與右欄、問一個數字
-internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, Action Close, Action Refresh, Action<NumberSpec> Ask, Action<TextSpec> AskText)
+// 選單共用的東西：現在這一局、開視窗、關視窗、重畫地圖與右欄、問一個數字、開交易畫面
+internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, Action Close, Action Refresh, Action<NumberSpec> Ask, Action<TextSpec> AskText, Action<GameObject> OpenTrade)
 {
     public GameState Game => State();
 

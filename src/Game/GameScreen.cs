@@ -28,6 +28,7 @@ internal sealed class GameScreen : ScreenObject
     private readonly IFont mapFont, uiFont;
     private readonly Layout layout;
     private ListWindow? list;
+    private TradeWindow? trade;
     private ActionMenu? menu;
     private NumberWindow? number;
     private TextWindow? text;
@@ -65,7 +66,7 @@ internal sealed class GameScreen : ScreenObject
         this.mapFont = mapFont;
         this.uiFont = uiFont;
         layout = l;
-        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText);
+        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade);
         places = new PlaceMenus(host, StartWalk, LookAt, OpenActions);
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, l), 0, 0);
@@ -129,7 +130,21 @@ internal sealed class GameScreen : ScreenObject
 
     // ---- 視窗 ----
 
-    private bool AnyWindow => building != null || list != null || menu != null || number != null || text != null || gaitWindow.IsVisible;
+    private bool AnyWindow => building != null || list != null || menu != null || number != null || text != null || trade != null || gaitWindow.IsVisible;
+
+    // 交易畫面（V4）：跟對話一樣放在地圖中間
+    private void OpenTrade(GameObject trader)
+    {
+        RemoveWindows();
+        trade = new TradeWindow(uiFont, layout.TextCell, game, trader, CloseTrade, Redraw);
+        Add(trade, (layout.MapW - TradeWindow.Cols * layout.TextCell.X) / 2, layout.MapY + Math.Max(0, (layout.MapH - TradeWindow.Rows * layout.Row) / 2));
+    }
+
+    private void CloseTrade()
+    {
+        RemoveWindows();
+        Redraw();
+    }
 
     // 換上一個視窗，放在地圖中間；要讓開某一格時放到另外半邊
     private void OpenList(WindowSpec spec)
@@ -182,6 +197,8 @@ internal sealed class GameScreen : ScreenObject
         menu = null;
         if (list != null) Children.Remove(list);
         list = null;
+        if (trade != null) Children.Remove(trade);
+        trade = null;
     }
 
     private void CloseWindows()
@@ -662,6 +679,7 @@ internal sealed class GameScreen : ScreenObject
         if (text is { } input) { input.Press(k); return true; }
         if (number is { } ask) { ask.Press(k); return true; }
         if (menu is { } actions) { actions.Press(k); return true; }
+        if (trade is { } shop) { shop.Press(k); return true; }
         if (list is { } open) { open.Press(k); return true; }
         if (aim is { } at) { PressAiming(k, at); return true; }
         if (forceCell is { } fc) { PressForceCell(k, fc); return true; }

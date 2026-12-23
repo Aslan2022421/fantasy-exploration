@@ -120,7 +120,7 @@ public sealed partial class GameState
             return false;
         }
         if (!EquipFromBag(item, slot)) return false;
-        Log.Add($"你把{item.Name}裝備在{slot.Name}。");
+        Log.Add($"你把{Body.In(slot.Id)!.Name}裝備在{slot.Name}。");
         Spend(ActionManager.ActionCost);
         return true;
     }
@@ -144,6 +144,7 @@ public sealed partial class GameState
         }
         item.Holder = Player;
         Body.Equipped[slot.Id] = item;
+        item.GetPart<Torch>()?.Moved();
         return true;
     }
 
@@ -164,7 +165,11 @@ public sealed partial class GameState
         if (PlayerDead) return;
         if (OnWorldMap) { Log.Add("在世界地圖上不能丟東西。"); return; }
         var worn = Body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
-        if (worn != null) Body.Equipped.Remove(worn);
+        if (worn != null)
+        {
+            Body.Equipped.Remove(worn);
+            item.GetPart<Torch>()?.Set(false);
+        }
         else if (!Bag.Objects.Contains(item)) return;
         else
         {
@@ -225,6 +230,20 @@ public sealed partial class GameState
         else holder.Zone?.Drop(item, holder.X, holder.Y);
         if (holder == Player || (holder.Zone == Zone && Visible[holder.X, holder.Y]))
             Log.Add(holder == Player ? $"{name}壞了，你把它卸下放回背包。" : $"{holder.Name}身上的{name}壞了。");
+    }
+
+    // 火把燒完了：不見了；冒險者拿著的寫一句，正在做的自動動作停下
+    internal void BurntOut(GameObject torch, bool mine)
+    {
+        if (torch.Zone is { } zone) zone.Remove(torch);
+        else if (torch.Holder is { } holder)
+        {
+            if (holder.GetPart<Body>() is { } body && body.Equipped.FirstOrDefault(kv => kv.Value == torch).Key is { } key) body.Equipped.Remove(key);
+            holder.GetPart<Inventory>()?.Objects.Remove(torch);
+        }
+        if (!mine) return;
+        Log.Add("你的火把燒完了。");
+        InterruptAuto("火把燒完了");
     }
 
     // 太重時走不動；攻擊、換裝、丟東西都還可以

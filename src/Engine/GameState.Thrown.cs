@@ -104,6 +104,8 @@ public sealed partial class GameState
                 if (ThrowHits(Player, thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1)) HurtFromAfar(victim, Player, aimedAt);
             }
         }
+        // 丟出去的火把會點著（TorchProperties 的 AfterThrownEvent）
+        thrown.GetPart<Torch>()?.Set(true);
         // 沒壞的掉在停下的那一格，可以撿回
         Zone.Drop(thrown, lx, ly);
 

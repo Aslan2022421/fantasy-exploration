@@ -11,6 +11,9 @@ public static class VillageBuilder
     public const int MerchantChancePercent = 30;
     public const int MerchantSalt = 7;
 
+    // 火把架用的 salt，跟商人一樣不動村子生成的亂數
+    public const int LampSalt = 9;
+
     // 村子的範圍，生成草原時這裡不長樹
     public static bool Covers(int x, int y) => x >= Left && x <= Right && y >= Top && y <= Bottom;
 
@@ -62,6 +65,30 @@ public static class VillageBuilder
         if (spots.Count == 0) return;
         var (x, y) = spots.OrderBy(p => p).ElementAt(rng.Next(spots.Count));
         Place(zone, "Merchant", x, y, rng);
+    }
+
+    // 火把架：每間屋子門外兩格內 1～2 盞、屋內角落 1～2 盞（Qud 的 PopulationTables：Torchpost，OutsideDoor:2 與 InsideCorner；
+    // 每間都放是自訂）。只看已經在區裡的門和地板，舊存檔補燈也用這個
+    public static void AddLamps(Zone zone, Random rng)
+    {
+        bool Floor(int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
+        bool Wall(int x, int y) => zone.ObjectsAt(x, y).Any(o => o.HasTag("Wall"));
+        bool Free(int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).All(o => o.HasTag("Floor") || o.IsCreature);
+        foreach (var door in zone.AllObjects().Where(o => o.HasPart<Door>() && Floor(o.X, o.Y)).ToList())
+        {
+            var room = Room(zone, door.X, door.Y);
+            // 門的哪一邊是外面：另一邊是屋裡的地板
+            var out1 = Floor(door.X, door.Y + 1) ? -1 : 1;
+            var outside = (from dx in new[] { -2, -1, 1, 2 } where Free(door.X + dx, door.Y + out1) && !Floor(door.X + dx, door.Y + out1) select (door.X + dx, door.Y + out1)).ToList();
+            var corners = room.Where(p => Free(p.x, p.y) && (Wall(p.x - 1, p.y) || Wall(p.x + 1, p.y)) && (Wall(p.x, p.y - 1) || Wall(p.x, p.y + 1))).OrderBy(p => p).ToList();
+            foreach (var spots in new[] { outside, corners })
+                for (var left = rng.Next(1, 3); left > 0 && spots.Count > 0; left--)
+                {
+                    var i = rng.Next(spots.Count);
+                    Put(zone, "TorchSconce", spots[i].Item1, spots[i].Item2, rng);
+                    spots.RemoveAt(i);
+                }
+        }
     }
 
     // 從 (x, y) 只走木地板走得到的格子，就是那一間屋子（牆和門底下也鋪了地板）

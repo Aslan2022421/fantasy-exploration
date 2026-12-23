@@ -13,8 +13,9 @@ public static class SaveGame
     // 第 18 版起多了狀態效果，第 19 版起多了生物的習性，第 20 版起多了商人與 Restocker（讀更舊的存檔時，開局村沒有商人就補一位）；
     // 第 22 版起多了每一行訊息的顏色（LogColors，沒有就都是灰的）；
     // 第 23 版起多了派系聲望、恩怨、物件編號（更舊的在 AdoptFactions 轉換）；
-    // 第 24 版起不存每一區看得多遠，看得到哪裡照光線
-    public const int FormatVersion = 24;
+    // 第 24 版起不存每一區看得多遠，看得到哪裡照光線；
+    // 第 25 版起村莊有火把架（更舊的，已經生成過的村莊補上）
+    public const int FormatVersion = 25;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -221,6 +222,9 @@ public static class SaveGame
         if (root.GetProperty("FormatVersion").GetInt32() < 20 && world.Zones.TryGetValue(ZoneManager.MakeId(world.Villages[0].x, world.Villages[0].y, Zone.SurfaceZ), out var home)
             && !home.AllObjects().Any(o => o.Blueprint == "Merchant"))
             VillageBuilder.AddMerchant(home, new Random(world.ZoneSeed(home.WX, home.WY, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1)));
+        if (root.GetProperty("FormatVersion").GetInt32() < 25)
+            foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)))
+                VillageBuilder.AddLamps(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.LampSalt)));
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;

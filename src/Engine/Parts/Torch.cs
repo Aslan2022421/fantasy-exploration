@@ -1,0 +1,72 @@
+namespace FantasyExploration.Engine;
+
+// 火把（照 Qud 的 TorchProperties）：拿在手上自動點著，放進背包、卸下就熄；點著時每回合燒掉 1 份燃料，燒完就沒了。
+// 亮不亮是同一樣東西上的 LightSource。燃料不一樣的不會併疊（GameObject.SameAs 比每個屬性）
+public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
+{
+    public const string LightIt = "TorchLight", PutOut = "TorchExtinguish";
+
+    public int Fuel { get; set; } = 5000;
+
+    public bool Lit => Parent.GetPart<LightSource>()?.Lit == true;
+
+    // 拿著它的人；放在背包、投擲武器格、地上是 null
+    private GameObject? HeldBy => Parent.Holder is { } o && o.GetPart<Body>() is { } body
+        && (body.In("RightHand") == Parent || body.In("LeftHand") == Parent) ? o : null;
+
+    public void Set(bool lit)
+    {
+        if (Parent.GetPart<LightSource>() is { } light) light.Lit = lit && Fuel > 0;
+    }
+
+    // 裝上、放進背包、卸下之後：在手上就點著，不然就熄
+    internal void Moved() => Set(HeldBy != null);
+
+    // 名字後面寫剩多少，點著跟沒點的說法不同
+    public string Suffix => $"（{(Lit, Fuel) switch
+    {
+        (true, > 3500) => "熾烈",
+        (true, > 2000) => "明亮",
+        (true, > 500) => "昏暗",
+        (true, _) => "將熄",
+        (false, > 3500) => "全新",
+        (false, > 2000) => "燒過一半",
+        (false, > 500) => "快燒完",
+        _ => "只剩一點",
+    }}）";
+
+    public bool HandleEvent(EndTurnEvent e)
+    {
+        var game = Parent.FindGame();
+        var holder = HeldBy;
+        var mine = game != null && holder == game.Player;
+        // 世界地圖上不燒，也不自動點熄
+        if (mine && game!.OnWorldMap) return true;
+        // 自動點熄：冒險者拿著的，地表白天熄掉，晚上與地下點著，不花時間
+        if (mine && game!.Options.AutoTorch)
+        {
+            if (game.Zone.Z == Zone.SurfaceZ) Set(!game.Now.IsDay);
+            else Set(true);
+        }
+        if (!Lit || --Fuel > 0) return true;
+        Set(false);
+        game?.BurntOut(Parent, mine);
+        return true;
+    }
+
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        if (HeldBy != e.Game.Player) return true;
+        e.Add(Lit ? new ObjectAction(PutOut, 'X', "熄滅") : new ObjectAction(LightIt, 'I', "點著"));
+        return true;
+    }
+
+    public bool HandleEvent(PerformActionEvent e)
+    {
+        if (e.Command is not (LightIt or PutOut)) return true;
+        Set(e.Command == LightIt);
+        e.Game.Log.Add($"你{(Lit ? "點著" : "熄滅")}了{Parent.BaseName}。");
+        e.Energy = ActionManager.ActionCost;
+        return true;
+    }
+}

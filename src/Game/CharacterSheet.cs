@@ -27,7 +27,7 @@ internal sealed class CharacterSheet
         {
             StatusPage => ("", StatusRows()),
             EquipmentPage => (items.Weight, items.EquipmentRows()),
-            InventoryPage => ($"{items.Weight}　[S]{(items.SortByName ? "名稱" : "分類")}", items.InventoryRows()),
+            InventoryPage => ($"{items.Weight} [S]{(items.SortByName ? "名稱" : "分類")}", items.InventoryRows()),
             JournalPage => ("", JournalRows()),
             QuestPage => ("", QuestRows()),
             _ => ($"[S]{SortNames[reputationSort]}", ReputationRows()),

@@ -467,7 +467,7 @@ public class WorldMapTests
     public void 打開光線之後_暗的地方看不到_身邊三格記成看過()
     {
         var g = new GameState(5);
-        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>())).ToList()) g.Zone.Remove(o);
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>() || o.HasPart<LightSource>())).ToList()) g.Zone.Remove(o);
         g.Zone.Remove(g.Player);
         g.Zone.Add(g.Player, 40, 12);
         Array.Clear(g.Zone.Seen);

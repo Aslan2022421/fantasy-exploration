@@ -28,6 +28,8 @@ public sealed class Inventory : Part, IHandle<DeathEvent>
     // 放進來；裡面有完全一樣的就併成一疊。回傳現在的那一疊
     public GameObject Add(GameObject o)
     {
+        // 收起來的火把熄掉，先熄才能跟沒點過的比
+        o.GetPart<Torch>()?.Set(false);
         if (o.MergeInto(Objects) is { } pile) return pile;
         o.Holder = Parent;
         Objects.Add(o);

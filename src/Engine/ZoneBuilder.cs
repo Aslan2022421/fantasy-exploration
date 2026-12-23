@@ -50,6 +50,7 @@ public static class ZoneBuilder
             if ((wx, wy) == zm.Villages[0] || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
                 merchantRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1));
             VillageBuilder.Build(zone, sx, sy, rng, merchantRng);
+            VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
             return zone;
         }
         Populate(zone, rng, ("Wolf", 3), ("Goblin", 2), ("Goat", 3));

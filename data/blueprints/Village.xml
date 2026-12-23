@@ -52,6 +52,17 @@
     <description>釘著鐵條的木箱。</description>
   </object>
 
+  <!-- 火把架（W6）：照 6 格，不會燒完、拿不走，生命 300、10% 掩護（Qud 的 Torchpost、MountedFurniture） -->
+  <object Name="TorchSconce" Inherits="Object">
+    <part Name="Render" DisplayName="火把架" RenderString="☼" Color="Yellow" RenderLayer="4" />
+    <part Name="LightSource" Radius="6" Lit="true" />
+    <part Name="MissileCover" Percent="10" />
+    <stat Name="Hitpoints" Value="300" Min="0" />
+    <stat Name="AV" Value="2" />
+    <tag Name="Furniture" />
+    <description>鐵架上插著火把，火一直燒著。</description>
+  </object>
+
   <object Name="QuestItem" Inherits="Equipment">
     <part Name="Render" DisplayName="失物" RenderString="*" Color="LightCyan" />
     <part Name="Physics" Weight="1" />

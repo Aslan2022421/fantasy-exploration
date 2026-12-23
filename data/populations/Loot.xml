@@ -19,6 +19,7 @@
       <table Name="Melee 1C" Weight="40" />
       <table Name="Armor 1C" Weight="40" />
       <table Name="Missile 1" Weight="20" />
+      <table Name="Utility 1" Weight="40" />
       <!-- 錢幣 10 枚（V1；照 Qud 的 Cash 1，權重 40） -->
       <object Blueprint="Coin" Weight="40" Number="10" />
     </group>
@@ -28,6 +29,13 @@
     <group Style="pickone">
       <table Name="Melee 1R" Weight="40" />
       <table Name="Missile 1" Weight="20" />
+    </group>
+  </population>
+
+  <!-- 工具類（Qud 的 Utility 1）：同表的水袋還沒有，先只放火把 -->
+  <population Name="Utility 1">
+    <group Style="pickone">
+      <object Blueprint="Torch" Weight="20" Number="1d6" />
     </group>
   </population>
 

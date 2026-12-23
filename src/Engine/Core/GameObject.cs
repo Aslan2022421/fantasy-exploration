@@ -34,9 +34,9 @@ public sealed partial class GameObject
     // 這件護甲現在的護甲值：破甲扣掉幾點，最少 0
     public int WornArmorValue => GetPart<Armor>() is { } a ? a.AV - (GetEffect<ShatteredArmorEffect>()?.Amount ?? 0) : 0;
 
-    // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）；容器後面寫裡面的液體，一疊後面寫「x 數量」
+    // 顯示名稱在 Render 零件上（照 Qud 的 DisplayName）；容器後面寫裡面的液體，火把寫剩多少，一疊後面寫「x 數量」
     public string Name => BaseName
-        + (GetPart<LiquidVolume>() is { IsPool: false } v ? v.Suffix : "") + (Count > 1 ? $" x{Count}" : "");
+        + (GetPart<LiquidVolume>() is { IsPool: false } v ? v.Suffix : "") + (GetPart<Torch>()?.Suffix ?? "") + (Count > 1 ? $" x{Count}" : "");
 
     // 這一樣東西（或裝著它的東西）在哪一區、哪一格；在背包裡就是主人站的那一格
     internal (Zone zone, int x, int y)? GroundSpot()

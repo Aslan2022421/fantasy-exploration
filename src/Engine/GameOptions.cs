@@ -13,6 +13,9 @@ public sealed class GameOptions
     // 自動探索每秒最多走幾格；0 表示不限（預設 20）
     public int AutoexploreRatePerSecond { get; set; } = 20;
 
+    // 自動點熄火把：地表白天自動熄，晚上與地下自動點（Qud 的 OptionAutoTorch）
+    public bool AutoTorch { get; set; } = true;
+
     // 會自動撿的分類（物品的 Category 標籤）：預設只有任務物品，其他都要用動作選單逐種打開
     public HashSet<string> AutoPickCategories { get; } = new() { "任務物品" };
 

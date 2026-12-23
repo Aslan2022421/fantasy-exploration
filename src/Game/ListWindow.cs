@@ -38,6 +38,8 @@ internal sealed class ListWindow : Console
     public const int Cols = 72;
     private const int MaxRows = 17;
     private const int CloseX = Cols - 9, CloseW = 8;
+    // 分頁之間空幾格：六頁加上標題剛好放得下
+    private const int TabGap = 2;
 
     private readonly WindowSpec spec;
     private readonly Action close;
@@ -85,7 +87,7 @@ internal sealed class ListWindow : Console
         {
             var x = 2;
             for (var i = 0; i < tabs.Length; i++)
-                x += UiText.Print(this, x, 2, tabs[i], i == spec.Tab ? Palette.Of(DfColor.Yellow) : Palette.Of(DfColor.DarkGray)) + 3;
+                x += UiText.Print(this, x, 2, tabs[i], i == spec.Tab ? Palette.Of(DfColor.Yellow) : Palette.Of(DfColor.DarkGray)) + TabGap;
             titleX = x + 1;
             UiText.Print(this, titleX, 2, spec.Title, Color.White, CloseX - titleX - 1);
         }
@@ -156,7 +158,7 @@ internal sealed class ListWindow : Console
             {
                 var w = UiText.Width(tabs[i]);
                 if (x >= left && x < left + w) { spec.OnTab?.Invoke(i); return true; }
-                left += w + 3;
+                left += w + TabGap;
             }
             if (x >= titleX && x < titleX + UiText.Width(spec.Title)) spec.TitleAction?.Invoke();
         }

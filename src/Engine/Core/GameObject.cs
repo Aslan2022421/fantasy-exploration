@@ -157,7 +157,15 @@ public sealed partial class GameObject
     public bool IsDead => Statistics.TryGetValue(Stats.Hitpoints, out var hp) && hp.Value <= 0;
 
     // 零件要聽的事件改了（例如門開關）時呼叫，下次送事件重新問 WantEvent
-    public void FlushWantEventCache() => wantCache = Array.Empty<(int, Part[])>();
+    public void FlushWantEventCache() 
+    {
+        wantCache = Array.Empty<(int, Part[])>();
+        idle = null;
+    }
+
+    // 回合結束時沒有事要做：不聽那個事件、身上沒有效果、也不裝東西。一區兩千多樣東西大多是這樣，記著就不用每回合問
+    private bool? idle;
+    internal bool NothingAtEndOfTurn => idle ??= !WantsEvent(EndTurnEvent.TypeID) && !HasPart<Effect>() && !HasPart<Inventory>() && !HasPart<Body>();
 
     // 送事件給要聽的零件，照掛上的順序；有零件回傳 false 就停止，整件事算被擋下
     public bool FireEvent<T>(T e) where T : MinEvent<T>, new()

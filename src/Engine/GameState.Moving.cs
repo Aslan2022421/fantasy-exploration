@@ -30,10 +30,7 @@ public sealed partial class GameState
     {
         straightSteps = 0;
         if (TryStrike(Player))
-        {
-            Provoke(target);
             Attack(Player, target);
-        }
         else InterruptAuto("你打不到");
         Spend(ActionManager.ActionCost);
     }

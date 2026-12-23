@@ -169,18 +169,6 @@ public sealed partial class GameState
         Target = target;
     }
 
-    // 攻擊了不敵對的生物（照 Qud 的 Brain.Attacked、AIHelpBroadcastEvent）：被打的變成敵對；
-    // 牠向周圍求援：20 格內、看得到牠、跟牠同一派的生物也變成敵對，其他人不變
-    private void Provoke(GameObject target)
-    {
-        if (target.GetPart<Brain>() is not { } brain || IsHostile(target)) return;
-        brain.AddOpinion(Player, OpinionKind.Attack, TurnNow);
-        Log.Add($"{target.Name}被激怒了。");
-        if (brain.Faction.Length == 0 || target.Zone is not { } zone) return;
-        if (CallForHelp(zone, target.X, target.Y, brain.Faction, target) == 0) return;
-        Log.Add($"{target.Name}的同伴也把你當成敵人了。");
-    }
-
     // 附近有敵人是指幾步以內碰得到
     private const int ThreatSteps = 7;
 

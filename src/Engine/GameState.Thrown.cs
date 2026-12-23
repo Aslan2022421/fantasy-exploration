@@ -71,6 +71,7 @@ public sealed partial class GameState
         var tags = new HashSet<string> { DamageTags.Thrown };
         if (profile.IsBlunt) tags.Add(DamageTags.Blunt);
         var aimed = AimThrow(x, y);
+        var aimedAt = Zone.CreatureAt(x, y);
 
         // 從裝備格（或那一疊）拿出一個丟出去
         var thrown = item.Split(1);
@@ -98,9 +99,8 @@ public sealed partial class GameState
             {
                 // 打中誰誰就變目前目標（擋下來的東西不算）
                 if (victim.IsCreature) Target = victim;
-                Provoke(victim);
                 Alert(victim);
-                ThrowHits(Player, thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1);
+                if (ThrowHits(Player, thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1)) HurtFromAfar(victim, Player, aimedAt);
             }
         }
         // 沒壞的掉在停下的那一格，可以撿回
@@ -164,7 +164,7 @@ public sealed partial class GameState
         var flight = FlyThrown(c, Player.X, Player.Y);
         if (flight.Victim is not { } victim)
             Log.Add($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。");
-        else ThrowHits(c, thrown, profile, new HashSet<string> { DamageTags.Thrown }, name, victim, -1);
+        else if (ThrowHits(c, thrown, profile, new HashSet<string> { DamageTags.Thrown }, name, victim, -1)) HurtFromAfar(victim, c, Player);
         Zone.Drop(thrown, flight.End.x, flight.End.y);
         return true;
     }
@@ -180,8 +180,8 @@ public sealed partial class GameState
         return true;
     }
 
-    // 投擲打中：穿透照近戰同一套（加值＝力量修正至少 1、上限＝投擲物的穿透上限），每穿一次一份傷害
-    private void ThrowHits(GameObject thrower, GameObject thrownObject, ThrowProfile profile, HashSet<string> tags, string name, GameObject victim, int aimPercent)
+    // 投擲打中：穿透照近戰同一套（加值＝力量修正至少 1、上限＝投擲物的穿透上限），每穿一次一份傷害。回傳有沒有受傷
+    private bool ThrowHits(GameObject thrower, GameObject thrownObject, ThrowProfile profile, HashSet<string> tags, string name, GameObject victim, int aimPercent)
     {
         var bonus = Math.Max(1, thrower.StatMod(Stats.Strength)) + victim.PenetrationTaken;
         var maxBonus = profile.MaxPenetration + victim.PenetrationTaken;
@@ -201,10 +201,10 @@ public sealed partial class GameState
             if (penetrations == 0)
             {
                 AddLine(LogColor.Mark(color, $"{blow}，沒有穿透護甲。{check}"));
-                return;
+                return false;
             }
         }
-        Damage.Deal(victim, damage, thrower, tags, thrownObject,
-            dealt => AddLine(LogColor.Mark(color, $"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}")));
+        return Damage.Deal(victim, damage, thrower, tags, thrownObject,
+            dealt => AddLine(LogColor.Mark(color, $"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}"))) > 0;
     }
 }

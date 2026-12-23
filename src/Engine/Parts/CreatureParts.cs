@@ -44,6 +44,29 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     public int OpinionOf(GameObject other, long now) =>
         other.Id == 0 ? 0 : opinions.Where(o => o.Target == other.Id && !o.Expired(now)).Sum(o => o.Points);
 
+    public bool HasOpinion(GameObject other, OpinionKind kind) => other.Id != 0 && opinions.Any(o => o.Target == other.Id && o.Kind == kind);
+
+    // 被誰意外傷過幾次，存檔用：「誰:幾次」用 ; 分開
+    private readonly Dictionary<int, int> mishaps = new();
+    public string Mishaps
+    {
+        get => string.Join(';', mishaps.Select(m => $"{m.Key}:{m.Value}"));
+        set
+        {
+            mishaps.Clear();
+            foreach (var p in value.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Split(':'))) mishaps[int.Parse(p[0])] = int.Parse(p[1]);
+        }
+    }
+
+    // 被 attacker 意外傷過幾次；hurt 是這次也算
+    public int CountMishap(GameObject attacker, bool hurt)
+    {
+        var id = attacker.EnsureId();
+        var times = mishaps.GetValueOrDefault(id) + (hurt ? 1 : 0);
+        if (hurt) mishaps[id] = times;
+        return times;
+    }
+
     // 記一筆恩怨：同一種再發生就累加到上限，時間重新算；還在間隔內的不算（Brain.AddOpinion）
     public void AddOpinion(GameObject other, OpinionKind kind, long now, double magnitude = 1)
     {

@@ -407,7 +407,7 @@ public class FoundationTests
     // ---- 別人的東西 ----
 
     [Fact]
-    public void 拿村民箱子裡的東西_看到的人翻臉_拿到手就是自己的()
+    public void 拿村民箱子裡的東西_看到的人記恨_拿到手就是自己的()
     {
         var g = Quiet(5);
         var (x, y) = (g.Player.X, g.Player.Y);
@@ -422,9 +422,11 @@ public class FoundationTests
         g.Zone.Add(villager, x + dx, y + dy);
         Assert.True(g.WouldOffend(box));
         g.TakeFrom(box, item);
-        Assert.True(g.IsHostile(villager));
+        // 溫和的人不會因為一次就翻臉
+        Assert.True(villager.GetPart<Brain>()!.HasOpinion(g.Player, OpinionKind.Trespass));
+        Assert.False(g.IsHostile(villager));
         Assert.Equal("", item.Owner);
-        Assert.False(g.WouldOffend(box));
+        Assert.True(g.WouldOffend(box));
     }
 
     [Fact]

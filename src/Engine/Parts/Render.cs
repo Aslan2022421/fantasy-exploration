@@ -8,7 +8,21 @@ public sealed class Render : Part
     public string RenderString { get; set; } = "?";
     public DfColor Color { get; set; } = DfColor.LightGray;
     public int RenderLayer { get; set; }
-    public bool Occluding { get; set; }
+
+    private bool occluding;
+    public bool Occluding
+    {
+        get => occluding;
+        set
+        {
+            if (value == occluding) return;
+            occluding = value;
+            Parent?.Zone?.Sights.Clear();
+        }
+    }
+
+    public override void Attach() => Parent.Zone?.Sights.Clear();
+    public override void Remove() => Parent.Zone?.Sights.Clear();
 }
 
 // 生出來時從 Glyphs 裡隨機挑一個字（地面的 . , ` ' 這類），同一區同一個種子挑出來一樣

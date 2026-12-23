@@ -11,11 +11,14 @@ public sealed partial class GameState
         // 目前的目標只看跟冒險者有關的：他打誰、誰打他
         if (attacker == Player) Target = target;
         else if (target == Player) Target = attacker;
-        if (attacker == Player)
-        {
-            Alert(target);
-            if (target.Zone is { } there) KeepRunning(there);
-        }
+        if (attacker == Player && target.Zone is { } there) KeepRunning(there);
+        Swing(attacker, target);
+        // 不管打沒打中都是被攻擊了（Combat.PerformMeleeAttack）
+        Attacked(target, attacker);
+    }
+
+    private void Swing(GameObject attacker, GameObject target)
+    {
         if (attacker.GetPart<Body>() is not { } body)
         {
             Strike(attacker, target, attacker, "");
@@ -63,6 +66,7 @@ public sealed partial class GameState
         Damage.Deal(target, hit.Damage, attacker, null, weaponObject,
             dealt => Tell(LogColor.Mark(attacker == Player ? dealt > 0 ? 'g' : 'r' : target == Player && dealt > 0 ? 'R' : LogColor.Default,
                 $"{blow}，{LogColor.Mark(LogColor.OfPenetrations(hit.Penetrations), $"穿透 {hit.Penetrations} 次")}，造成 {dealt} 點傷害。{check}")));
+        Attacked(target, attacker);
     }
 
     // 有東西死了（Damage.Deal 呼叫）：寫訊息；冒險者打倒的生物給經驗、算任務。打壞別人的東西會惹到主人。
@@ -72,6 +76,7 @@ public sealed partial class GameState
     internal void Died(GameObject target, GameObject? killer, Zone? where)
     {
         if (target == Player) return;
+        if (killer != null && where != null) Avenge(target, killer, where);
         if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target);
         if (killer != Player) return;
         if (target.IsCreature) CountKill(target);

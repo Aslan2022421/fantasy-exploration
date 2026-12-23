@@ -109,6 +109,7 @@ public sealed partial class GameState
         var arrowObject = AmmoFor(bow)!;
         var arrow = arrowObject.GetPart<Ammo>()!;
         var aimed = Aim(x, y);
+        var apparent = AimAnnoys(Player, x, y);
         UseOne(Bag, arrowObject);
         if (aimed.Target != null) Target = aimed.Target;
 
@@ -121,14 +122,16 @@ public sealed partial class GameState
         else
         {
             if (shot.Hit && Target == null && IsHostile(victim) && Visible[victim.X, victim.Y]) Target = victim;
-            Provoke(victim);
             Alert(victim);
             if (!shot.Hit)
             {
                 Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Miss));
                 Log.Add($"{name}從{victim.Name}身邊飛過。{aimNote}");
             }
-            else ShotHits(bowObject, bow, victim, shot, aimed.Target == victim ? aimed.Percent : -1);
+            else {
+                ShotHits(bowObject, bow, victim, shot, aimed.Target == victim ? aimed.Percent : -1);
+                if (shot.Penetrations > 0) HurtFromAfar(victim, Player, apparent);
+            }
         }
         Spend(ActionManager.ActionCost);
     }
@@ -174,7 +177,11 @@ public sealed partial class GameState
             Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Miss));
             Log.Add($"{c.Name}的{name}從{victim.Name}身邊飛過。");
         }
-        else EnemyShotHits(c, bowObject, bow, victim, shot);
+        else
+        {
+            EnemyShotHits(c, bowObject, bow, victim, shot);
+            if (shot.Penetrations > 0) HurtFromAfar(victim, c, Player);
+        }
         return true;
     }
 

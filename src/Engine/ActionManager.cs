@@ -74,6 +74,7 @@ public sealed class ActionManager
     // 一回合結束：送給這樣東西，以及它背包裡、身上的東西。沒有腦的東西（家具、物品）身上的效果在這時候倒數
     private void EndTurn(GameObject o)
     {
+        if (o.NothingAtEndOfTurn) return;
         if (o.GetPart<Inventory>() is { Objects.Count: > 0 } bag)
             foreach (var item in bag.Objects.ToList()) EndTurn(item);
         if (o.GetPart<Body>() is { Equipped.Count: > 0 } body)

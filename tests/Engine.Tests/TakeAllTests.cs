@@ -86,7 +86,8 @@ public class TakeAllTests
         foreach (var b in new[] { "IronLongSword", "Club", "LeatherCap", "LeatherBoots" }) Drop(g, b).GetPart<Physics>()!.Owner = "Village:1.1";
         var (dx, dy) = TestData.FreeDir(g);
         var villager = GameObjectFactory.Create("Villager");
-        villager.GetPart<Brain>()!.Faction = "Village:1.1";
+        // 不是溫和的，闖入一次就會翻臉
+        (villager.GetPart<Brain>()!.Faction, villager.GetPart<Brain>()!.Calm) = ("Village:1.1", false);
         g.Zone.Add(villager, g.Player.X + dx, g.Player.Y + dy);
         g.TakeAll(null);
         // 看到的村民翻臉：拿了第一樣就停

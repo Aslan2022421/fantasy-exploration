@@ -26,6 +26,8 @@ public sealed partial class GameState
         if (Stumble(c) || RunAway(c) || Retreat(c, brain)) return;
         if (!IsHostile(c) || !TryTrack(c, brain))
         {
+            // 恩怨消了、聲望變好：不再追
+            if (brain.Locked) GiveUp(brain);
             Idle(c, brain);
             return;
         }

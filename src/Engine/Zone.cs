@@ -64,6 +64,23 @@ public sealed class Zone
         if (o.GetPart<Render>() is { Occluding: true }) Sights.Clear();
     }
 
+    // 坑洞：有幾個，以及那一格的坑洞。大多數的區一個都沒有，先看數量
+    private readonly List<GameObject> pits = new();
+    public Pit? PitAt(int x, int y) => pits.Count == 0 ? null : pits.Find(o => (o.X, o.Y) == (x, y))?.GetPart<Pit>();
+    internal void PitsChanged(GameObject o)
+    {
+        if (!pits.Contains(o)) pits.Add(o);
+    }
+
+    // 東西到了坑洞那一格：記下來，等這個動作做完再往下掉（GameState.SettleFalls）
+    private void Arrived(GameObject obj)
+    {
+        if (pits.Count == 0) return;
+        if (obj.HasPart<Pit>())
+            foreach (var o in cells[obj.X, obj.Y]) World?.Falling.Enqueue(o);
+        else if (PitAt(obj.X, obj.Y) != null) World?.Falling.Enqueue(obj);
+    }
+
     // 這一區的生物（連死了還沒移走的），順序跟 AllObjects 一樣；每一段時間都要問，所以另外記，不用掃整區
     public List<GameObject> Creatures => creatures
         .OrderBy(o => o.X).ThenBy(o => o.Y).ThenBy(o => cells[o.X, o.Y].IndexOf(o)).ToList();
@@ -78,6 +95,8 @@ public sealed class Zone
         obj.Y = y;
         cells[x, y].Add(obj);
         if (obj.IsCreature) creatures.Add(obj);
+        if (obj.HasPart<Pit>()) PitsChanged(obj);
+        Arrived(obj);
         SightChanged(obj);
         // 生物第一次放進區裡的那一格就是出生的地方（不閒晃的走回這裡）
         if (obj.GetPart<Brain>() is { HomeX: < 0 } brain) { brain.HomeX = x; brain.HomeY = y; }
@@ -100,6 +119,7 @@ public sealed class Zone
         World?.Game?.BedGone(obj);
         cells[obj.X, obj.Y].Remove(obj);
         creatures.Remove(obj);
+        pits.Remove(obj);
         SightChanged(obj);
         obj.Zone = null;
     }
@@ -131,6 +151,7 @@ public sealed class Zone
         obj.Y = y;
         cells[x, y].Add(obj);
         SightChanged(obj);
+        Arrived(obj);
         return true;
     }
 

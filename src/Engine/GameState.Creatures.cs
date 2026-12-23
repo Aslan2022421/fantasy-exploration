@@ -13,6 +13,7 @@ public sealed partial class GameState
     {
         actCost = ActionManager.ActionCost;
         Act(c);
+        SettleFalls();
         return actCost;
     }
 

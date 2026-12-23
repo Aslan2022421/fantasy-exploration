@@ -114,11 +114,12 @@ public sealed partial class GameState
     // 有關著的門就打開並走進去（照 C21）；走出地圖邊緣就到隔壁區；撞牆不花時間
     public void PlayerStep(int dx, int dy)
     {
-        AskDig = null;
+        AskDig = AskJump = null;
         if (PlayerDead) return;
         if (OnWorldMap) { WorldStep(dx, dy); return; }
         int tx = Player.X + dx, ty = Player.Y + dy;
         if (!Zone.Inside(tx, ty)) { if (!BlockedByEnclosure()) CrossEdge(dx, dy, tx, ty); return; }
+        if (AsksBeforeJump(dx, dy)) return;
         if (Zone.CreatureAt(tx, ty) is { } target)
         {
             if (!IsHostile(target))
@@ -197,11 +198,13 @@ public sealed partial class GameState
     private void Spend(int energy)
     {
         if (!takingAll) SettleTheft();
+        SettleFalls();
         ClearBump();
         InterruptCell = null;
         Player.GetStat(Stats.Energy)!.BaseValue -= Actions.Vary(energy);
         UpdateFov();
         Actions.RunUntilReady(RunningZones, Player, CreatureAct);
+        SettleFalls();
         if (Target is { Zone: null }) Target = null;
         UpdateFov();
         CheckLowHpWarning();

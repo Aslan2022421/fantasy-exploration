@@ -337,6 +337,13 @@ internal sealed class GameScreen : ScreenObject
         new(null, "否", "Esc", () => { CloseWindows(); game.AnswerDig(false); }),
     }) { Text = "這是別人的牆，被看到會惹上麻煩。真的要挖嗎？", Back = () => { CloseWindows(); game.AnswerDig(false); } });
 
+    // 走進會掉很深的坑洞：先問
+    private void AskJump() => OpenList(new WindowSpec("坑洞", new List<ListRow>
+    {
+        new(null, "是", "", () => { CloseWindows(); game.AnswerJump(true); AfterAction(); }),
+        new(null, "否", "Esc", () => { CloseWindows(); game.AnswerJump(false); }),
+    }) { Text = "看起來會掉很深。真的要跳下去嗎？", Back = () => { CloseWindows(); game.AnswerJump(false); } });
+
     private void OpenGait()
     {
         gaitWindow.IsVisible = true;
@@ -695,6 +702,7 @@ internal sealed class GameScreen : ScreenObject
         Redraw();
         if (game.Discovery != null && !AnyWindow) AskDiscovery();
         if (game.AskDig != null && !AnyWindow) AskDig();
+        if (game.AskJump != null && !AnyWindow) AskJump();
     }
 
     // ---- 鍵盤 ----

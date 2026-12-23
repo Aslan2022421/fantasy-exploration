@@ -25,6 +25,9 @@ public sealed class ZoneManager
     // 有村莊的區，開局的那個在第一個
     public IReadOnlyList<(int x, int y)> Villages { get; }
 
+    // 剛到坑洞那一格、還沒往下掉的東西（GameState.SettleFalls）
+    internal Queue<GameObject> Falling { get; } = new();
+
     // 現在玩的這一局（GameState 建好時設定），零件要寫訊息、給經驗時用
     public GameState? Game { get; internal set; }
 

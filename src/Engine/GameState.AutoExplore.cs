@@ -120,7 +120,7 @@ public sealed partial class GameState
                         continue;
                     }
                     bool door = Zone.CreatureAt(n.x, n.y) == null && Zone.ObjectsAt(n.x, n.y).Any(o => o.GetPart<Door>() is { Locked: false });
-                    if (!Zone.CanEnter(Player, n.x, n.y) && !door) continue;
+                    if (Zone.PitAt(n.x, n.y) != null || (!Zone.CanEnter(Player, n.x, n.y) && !door)) continue;
                     queue.Enqueue((n, steps + 1));
                 }
         }

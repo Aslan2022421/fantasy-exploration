@@ -4,7 +4,7 @@ using SadRogue.Primitives.GridViews;
 
 namespace FantasyExploration.Engine;
 
-// 尋路：用 GoRogue 的 A*，直走斜走都算一步。只回傳第一步，每走一步重算，路上有東西擋住就會改道
+// 尋路（坑洞一律當成走不過去）：用 GoRogue 的 A*，直走斜走都算一步。只回傳第一步，每走一步重算，路上有東西擋住就會改道
 public static class Pathfinder
 {
     // 冒險者自動走路：只走看過的格子，關著的門算走得過去（走到時會打開）；
@@ -23,16 +23,16 @@ public static class Pathfinder
         return Step(mover, tx, ty, (x, y) =>
             (unseenPassable && !zone.Seen[x, y] ? blocked == null || !blocked.Contains((x, y)) : zone.Seen[x, y] && Passable(x, y)));
 
-        bool Passable(int x, int y) =>
-            zone.CanEnter(mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Locked: false }));
+        bool Passable(int x, int y) => zone.PitAt(x, y) == null &&
+            (zone.CanEnter(mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Locked: false })));
     }
 
     // 生物追人：繞過牆、樹和其他生物走到目標旁邊；opensDoors 時沒鎖的關著的門（那格沒有別的生物）算走得過去；
     // canUnlock 對鎖著的門回傳 true（身上有鑰匙）才算走得過去；沒給就一律把鎖著的門當成走不過去（T7）
     public static (int dx, int dy)? Chase(Zone zone, GameObject mover, GameObject target, bool opensDoors = false,
         Func<Door, bool>? canUnlock = null) =>
-        Step(mover, target.X, target.Y, (x, y) => zone.CanEnter(mover, x, y) ||
-            (opensDoors && OpenableDoorAt(zone, x, y, canUnlock)));
+        Step(mover, target.X, target.Y, (x, y) => zone.PitAt(x, y) == null && (zone.CanEnter(mover, x, y) ||
+            (opensDoors && OpenableDoorAt(zone, x, y, canUnlock))));
 
     // 那一格有沒鎖的關著的門，而且沒有別的生物擋在那裡
     public static bool ClosedDoorAt(Zone zone, int x, int y) =>
@@ -44,7 +44,7 @@ public static class Pathfinder
 
     // 生物自己走（閒晃、走回出生的地方）：只走 CanEnter 的格子，不開門，不看有沒有看過
     public static (int dx, int dy)? To(Zone zone, GameObject mover, int tx, int ty) =>
-        Step(mover, tx, ty, (x, y) => zone.CanEnter(mover, x, y));
+        Step(mover, tx, ty, (x, y) => zone.PitAt(x, y) == null && zone.CanEnter(mover, x, y));
 
     // 起點和終點不管走不走得進去都當成可以，所以終點是人或箱子時，路會停在它面前
     private static (int dx, int dy)? Step(GameObject mover, int tx, int ty, Func<int, int, bool> passable)

@@ -26,7 +26,7 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
         if (o.GetPart<MeleeWeapon>() is { } w) parts.Add($"傷害 {w.MinDamage}～{w.MaxDamage}　"
             + (wielder == null ? $"力量上限 {w.MaxStrengthBonus}" : $"力量加成最多 +{w.MaxStrengthBonus}（你有 {wielder.StatMod(Stats.Strength):+0;-0;+0}）"));
         if (o.GetPart<MissileWeapon>() is { } m)
-            parts.Add($"每發多偏 {m.WeaponAccuracy} 度（正負）{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透（上限看箭）" : "")}");
+            parts.Add($"每發多偏 {m.WeaponAccuracy} 度" + (wielder == null ? "" : $"（正負）{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透（上限看箭）" : "")}"));
         if (o.GetPart<Ammo>() is { } am)
             parts.Add($"傷害 {am.MinDamage}～{am.MaxDamage}　穿透上限 {am.BasePenetration + am.StrengthPenetration}");
         if (o.GetPart<ThrownWeapon>() is { } tw && (wielder != null || !o.HasPart<MeleeWeapon>())) parts.Add($"投擲傷害 {tw.MinDamage}～{tw.MaxDamage}　穿透上限 {tw.Penetration}");

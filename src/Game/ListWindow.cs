@@ -46,6 +46,8 @@ internal sealed class ListWindow : Console
     private readonly Console icons;
     private readonly List<(string Text, string Colors)> text;
     private readonly int rowTop, capacity;
+    // 一列一個字母；有分頁時 Q、E 是換頁，TitleKey 也有別的用，都跳過
+    private readonly char[] letters;
     private int scroll, titleX = 2;
 
     public ListWindow(IFont uiFont, IFont mapFont, Point cell, WindowSpec spec, Action close)
@@ -57,6 +59,8 @@ internal sealed class ListWindow : Console
         FontSize = cell;
         Surface.DefaultBackground = Color.Black;
         text = TextLines(spec);
+        letters = Enumerable.Range('a', 26).Select(c => (char)c)
+            .Where(c => !(spec.Tabs != null && c is 'q' or 'e') && !(spec.TitleAction != null && spec.TitleKey == Keys.A + (c - 'a'))).ToArray();
         rowTop = 4 + (text.Count > 0 ? text.Count + 1 : 0);
         capacity = Height - rowTop - 1;
         // 圖示用地圖字型，一個圖示佔兩個半格寬
@@ -100,7 +104,7 @@ internal sealed class ListWindow : Console
         {
             var r = spec.Rows[scroll + i];
             var y = rowTop + i;
-            if (r.Choose != null) UiText.Print(this, 2, y, ((char)('a' + i)).ToString(), Palette.Of(DfColor.LightGreen));
+            if (r.Choose != null && i < letters.Length) UiText.Print(this, 2, y, letters[i].ToString(), Palette.Of(DfColor.LightGreen));
             if (r.Icon != null) icons.SetGlyph(0, i, Cp437.Of(r.Icon), Palette.Of(r.Icon.Color));
             var textX = r.Icon != null ? 7 : r.Choose != null ? 4 : 2;
             var detailX = Cols - 2 - UiText.Width(r.Detail);
@@ -128,15 +132,15 @@ internal sealed class ListWindow : Console
         if (spec.Confirm is { } confirm && (k.IsKeyPressed(Keys.Space) || k.IsKeyPressed(Keys.Enter))) { confirm(); return; }
         if (k.IsKeyPressed(Keys.PageUp)) { Scroll(-capacity); return; }
         if (k.IsKeyPressed(Keys.PageDown)) { Scroll(capacity); return; }
-        // 翻頁照 Qud 的 Page Left、Page Right：只用 Num 7／Home 往前、Num 9／End 往後
+        // 翻頁照 Qud 的 Page Left、Page Right：Q、Num 7、Home 往前，E、Num 9、End 往後
         if (spec is { Tabs: { } tabs, OnTab: { } onTab })
         {
-            if (k.IsKeyPressed(Keys.Home) || NumPadKeys.Pressed(k, Keys.NumPad7)) { onTab((spec.Tab + tabs.Length - 1) % tabs.Length); return; }
-            if (k.IsKeyPressed(Keys.End) || NumPadKeys.Pressed(k, Keys.NumPad9)) { onTab((spec.Tab + 1) % tabs.Length); return; }
+            if (k.IsKeyPressed(Keys.Q) || k.IsKeyPressed(Keys.Home) || NumPadKeys.Pressed(k, Keys.NumPad7)) { onTab((spec.Tab + tabs.Length - 1) % tabs.Length); return; }
+            if (k.IsKeyPressed(Keys.E) || k.IsKeyPressed(Keys.End) || NumPadKeys.Pressed(k, Keys.NumPad9)) { onTab((spec.Tab + 1) % tabs.Length); return; }
         }
         if (spec.TitleAction is { } titled && k.IsKeyPressed(spec.TitleKey)) { titled(); return; }
-        for (var i = 0; i < Math.Min(26, capacity); i++)
-            if (k.IsKeyPressed(Keys.A + i)) { Choose(i); return; }
+        for (var i = 0; i < Math.Min(letters.Length, capacity); i++)
+            if (k.IsKeyPressed(Keys.A + (letters[i] - 'a'))) { Choose(i); return; }
     }
 
     private void Choose(int line)

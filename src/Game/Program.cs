@@ -5,7 +5,7 @@ using SadConsole;
 using SadConsole.Configuration;
 
 // 遊戲入口：載入地圖字型（CP437 8×8）與中文介面字型，照螢幕實際像素挑放大倍數（見 Layout）
-Settings.WindowTitle = "Fantasy Exploration";
+SadConsole.Settings.WindowTitle = "Fantasy Exploration";
 
 var baseDir = AppContext.BaseDirectory;
 var fontDir = Path.Combine(baseDir, "assets", "fonts", "sadconsole");
@@ -19,6 +19,7 @@ if (Directory.Exists(Path.Combine(baseDir, "data", "liquids"))) Liquid.LoadDirec
 
 // 存檔放在 exe 旁邊的 saves 資料夾：開遊戲接著上次玩，關遊戲自動存；讀不了（版本不同、壞掉、上次已經死了）就開新的一局
 var savePath = SaveGame.DefaultPath;
+var settings = FantasyExploration.Engine.Settings.Load(FantasyExploration.Engine.Settings.DefaultPath);
 GameState start;
 var fresh = false;
 SaveGame.SetAside(savePath, DateTime.Now);
@@ -37,7 +38,7 @@ start.SavePath = savePath;
 // 接著玩的那一份先留備份；備份不成（磁碟滿了、檔案被佔住）照樣開始玩
 if (!fresh)
 {
-    try { SaveGame.RollBackups(savePath); }
+    try { SaveGame.RollBackups(savePath, settings.Options.Backups); }
     catch (Exception e) when (e is IOException or UnauthorizedAccessException) { start.SaveFailed = true; }
 }
 
@@ -56,7 +57,7 @@ Builder config = new Builder()
         // 左右置中、標題列貼著桌面上緣，下緣才不會被工作列蓋住
         SadConsole.Game.Instance.MonoGameInstance.Window.Position =
             new Microsoft.Xna.Framework.Point((Screen.Metric(0) - layout.Window.X) / 2, Screen.Metric(4) + Screen.Border);
-        return screen = new GameScreen(host.Fonts["cp437_8x8"], host.Fonts[layout.MapFont], host.Fonts["ui_zh_6x12"], layout, start, fresh);
+        return screen = new GameScreen(host.Fonts["cp437_8x8"], host.Fonts[layout.MapFont], host.Fonts["ui_zh_6x12"], layout, start, fresh, settings);
     })
     .IsStartingScreenFocused(true);
 

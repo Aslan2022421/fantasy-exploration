@@ -41,7 +41,7 @@ public sealed partial class GameState
                     && (o.X != Player.X || o.Y != Player.Y))
                 .MinBy(Distance);
             // 2. 看得到、沒主人、沒開過、裡面有東西的箱子
-            exploreObject ??= Zone.AllObjects()
+            if (Options.ExploreOpensChests) exploreObject ??= Zone.AllObjects()
                 .Where(o => o != Player && Visible[o.X, o.Y] && !exploreFailed.Contains(o) && IsExploreChest(o))
                 .MinBy(Distance);
             // 3. 最近的沒看過格子

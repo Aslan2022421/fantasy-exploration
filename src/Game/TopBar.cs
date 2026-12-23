@@ -74,7 +74,7 @@ internal sealed class TopBar : Console
     }
 
     // 剩下的生命數字變色，界線與顏色照 Qud 的 Strings.HealthStatusColor
-    private static Color HealthColor(int cur, int max) => (max > 0 ? cur * 100 / max : 100) switch
+    public static Color HealthColor(int cur, int max) => (max > 0 ? cur * 100 / max : 100) switch
     {
         >= 100 => Color.White,
         >= 66 => new Color(0, 196, 32),
@@ -103,47 +103,84 @@ internal sealed class TopBar : Console
     }
 }
 
-// 長條右邊的一排按鈕（位置照 Qud 的 PlayerStatusBar）：底兩行高，字放在正中間
+// 長條右邊的一排按鈕（位置照 Qud 的 PlayerStatusBar），一行高；寬度照字數分
 internal sealed class ButtonBar : Console
 {
     private static readonly Color Face = new(30, 40, 40);
     private static readonly Color Hot = new(60, 80, 80);
     private readonly (string Name, Action Press)[] buttons;
-    private readonly Console labels;
-    private readonly int each;
+    private readonly (int x, int w)[] slots;
     private int hot = -1;
 
-    public ButtonBar(IFont font, Layout l, params (string Name, Action Press)[] buttons) : base(l.PanelCols, 2)
+    public ButtonBar(IFont font, Layout l, params (string Name, Action Press)[] buttons) : base(l.PanelCols, 1)
     {
         this.buttons = buttons;
         Font = font;
         FontSize = l.TextCell;
-        each = (l.PanelCols - 1) / buttons.Length;
-        labels = new Console(l.PanelCols, 1) { Font = font, FontSize = l.TextCell, UseMouse = false };
-        labels.UsePixelPositioning = true;
-        labels.Position = new Point(0, l.Row / 2);
-        Children.Add(labels);
+        // 字的寬度加上平均分到的空白，按鈕之間空一格；剛好放不下時就不空
+        int cols = l.PanelW / l.TextCell.X, words = buttons.Sum(b => UiText.Width(b.Name)), spare = Math.Max(0, cols - words - (buttons.Length - 1));
+        var gap = cols - words >= buttons.Length - 1 ? 1 : 0;
+        slots = new (int, int)[buttons.Length];
+        for (int i = 0, x = 0; i < buttons.Length; i++)
+        {
+            var w = UiText.Width(buttons[i].Name) + spare / buttons.Length + (i < spare % buttons.Length ? 1 : 0);
+            slots[i] = (x, w);
+            x += w + gap;
+        }
         Draw();
     }
 
     private void Draw()
     {
         this.Clear();
-        labels.Clear();
         for (var i = 0; i < buttons.Length; i++)
         {
-            int x0 = 1 + i * each, w = each - 1;
-            for (var y = 0; y < 2; y++) UiText.FillRow(this, y, x0, x0 + w, i == hot ? Hot : Face);
-            UiText.Print(labels, x0 + (w - UiText.Width(buttons[i].Name)) / 2, 0, buttons[i].Name, Color.White);
+            var (x, w) = slots[i];
+            UiText.FillRow(this, 0, x, x + w, i == hot ? Hot : Face);
+            UiText.Print(this, x + (w - UiText.Width(buttons[i].Name)) / 2, 0, buttons[i].Name, Color.White);
         }
     }
 
     public override bool ProcessMouse(SadConsole.Input.MouseScreenObjectState state)
     {
-        var x = state.CellPosition.X - 1;
-        var next = state.IsOnScreenObject && x >= 0 && x / each < buttons.Length && x % each < each - 1 ? x / each : -1;
+        var x = state.CellPosition.X;
+        var next = state.IsOnScreenObject ? Array.FindIndex(slots, s => x >= s.x && x < s.x + s.w) : -1;
         if (next != hot) { hot = next; Draw(); }
         if (next >= 0 && state.Mouse.LeftClicked) buttons[next].Press();
         return base.ProcessMouse(state);
+    }
+}
+
+// 地圖邊緣的箭頭：點了走到那一側。Hidden 的疊在地圖上，滑鼠靠過去才畫出來，免得一直蓋住地圖
+internal sealed class EdgeArrow : Console
+{
+    public const int Cols = 4;
+    private readonly string glyph;
+    private readonly Action press;
+    private readonly bool hidden;
+    private bool hot;
+
+    public EdgeArrow(IFont font, Point cell, string glyph, Action press, bool hidden) : base(Cols, 1)
+    {
+        (this.glyph, this.press, this.hidden) = (glyph, press, hidden);
+        Font = font;
+        FontSize = cell;
+        Draw();
+    }
+
+    private void Draw()
+    {
+        this.Clear();
+        if (hidden && !hot) return;
+        UiText.FillRow(this, 0, 0, Cols, hot ? new Color(60, 80, 80) : new Color(30, 40, 40));
+        UiText.Print(this, 1, 0, glyph, Color.White);
+    }
+
+    public override bool ProcessMouse(SadConsole.Input.MouseScreenObjectState state)
+    {
+        if (state.IsOnScreenObject != hot) { hot = state.IsOnScreenObject; Draw(); }
+        if (!hot) return base.ProcessMouse(state);
+        if (state.Mouse.LeftClicked) press();
+        return true;
     }
 }

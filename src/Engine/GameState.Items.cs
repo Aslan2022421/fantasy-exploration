@@ -9,10 +9,13 @@ public sealed partial class GameState
     // 身上有幾枚錢幣：背包裡標籤 Currency 的東西的總數（V1；算法在 GameState.Trade.cs 的 CoinsOf）
     public int Coins => CoinsOf(Player);
 
-    // 弓的名字後面寫背包裡第一疊會射出去的箭（「短弓［木箭］」，沒有箭寫「短弓［空］」）；只影響顯示，射擊照舊從背包拿
+    // 弓的名字後面寫背包裡第一疊會射出去的箭（「短弓［木箭］」，沒有箭寫「短弓［空］」）；只影響顯示，射擊照舊從背包拿。
+    // 選項開著時，近戰武器後面寫穿透加值、上限與傷害（Qud 的 ShowDetailedWeaponStats）
     public string DisplayName(GameObject o)
     {
-        if (o.GetPart<MissileWeapon>() is not { } w) return o.Name;
+        if (o.GetPart<MissileWeapon>() is not { } w)
+            return Options.DetailedWeaponNames && o.GetPart<MeleeWeapon>() is { } m
+                ? $"{o.Name}（穿透 {Math.Min(Player.StatMod(Stats.Strength), m.MaxStrengthBonus) + m.PenBonus:+0;-0;+0}，上限 {m.MaxStrengthBonus + m.PenBonus:+0;-0;+0}，傷害 {m.MinDamage}～{m.MaxDamage}）" : o.Name;
         var arrow = AmmoFor(w);
         return $"{o.BaseName}［{arrow?.GetPart<Render>()?.DisplayName ?? "空"}］";
     }
@@ -41,9 +44,9 @@ public sealed partial class GameState
     }
 
     // 全部拿走（V10，照 Qud 的 PickItem.TakeAll、GameObject.ShouldTakeAll）會拿哪些：腳下的（box 是 null）或箱子裡的，
-    // 搬得動的都拿，屍體除外
+    // 搬得動的都拿，屍體照選項（預設不拿）
     public List<GameObject> TakeAllOf(GameObject? box) => (box == null ? TakeableHere : box.GetPart<Inventory>()?.Objects ?? new())
-        .Where(o => o.GetPart<Physics>()?.Takeable == true && !o.HasTag("Corpse")).ToList();
+        .Where(o => o.GetPart<Physics>()?.Takeable == true && (Options.TakeAllCorpses || !o.HasTag("Corpse"))).ToList();
 
     // 本來不會太重、全部拿走就會超過負重上限：畫面先問一次
     public bool TakeAllOverloads(GameObject? box) => (box == null || !Holds(box)) && !Player.IsOverburdened

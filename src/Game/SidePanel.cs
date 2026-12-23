@@ -16,7 +16,9 @@ internal sealed class SidePanel : Console
     private readonly MiniMap mini;
     private readonly Console glyphs;
     private const int NearbyMax = 8;
-    private readonly int header, logHeader;
+    // 小地圖佔幾行；兩個標題在哪一行看小地圖、附近物品開不開（選項），關掉的位置讓給下面
+    private readonly int miniRows, rowHeight, glyphX;
+    private int header, logHeader;
     private readonly Action<GameObject> onThing;
     // 現在列出來的附近物品，點一列就對它做事
     private List<GameObject> things = new();
@@ -32,12 +34,11 @@ internal sealed class SidePanel : Console
         mini.UsePixelPositioning = true;
         mini.Position = new Point((l.PanelW - mini.WidthPixels) / 2, l.Row / 2);
         Children.Add(mini);
-        header = (mini.HeightPixels + l.Row - 1) / l.Row + 1;
-        logHeader = header + 1 + NearbyMax;
+        miniRows = (mini.HeightPixels + l.Row - 1) / l.Row + 1;
+        (rowHeight, glyphX) = (l.Row, l.TextCell.X);
         // 附近物品的圖示用地圖字型，一個圖示佔兩個半格寬、一行高
         glyphs = new Console(1, NearbyMax) { Font = mapFont, FontSize = new Point(l.TextCell.X * 2, l.Row), UseMouse = false };
         glyphs.UsePixelPositioning = true;
-        glyphs.Position = new Point(l.TextCell.X, (header + 1) * l.Row);
         Children.Add(glyphs);
     }
 
@@ -45,8 +46,19 @@ internal sealed class SidePanel : Console
     {
         this.Clear();
         glyphs.Clear();
-        mini.Draw(game);
+        mini.IsVisible = game.Options.ShowMiniMap;
+        if (mini.IsVisible) mini.Draw(game);
+        glyphs.IsVisible = game.Options.ShowNearby;
+        header = mini.IsVisible ? miniRows : 0;
+        logHeader = header + (glyphs.IsVisible ? 1 + NearbyMax : 0);
+        glyphs.Position = new Point(glyphX, (header + 1) * rowHeight);
+        things = new();
+        if (glyphs.IsVisible) DrawNearby(game);
+        DrawLog(game);
+    }
 
+    private void DrawNearby(GameState game)
+    {
         UiText.FillRow(this, header, 0, Width, HeaderBg);
         UiText.Print(this, 1, header, "附近物品", Palette.Of(DfColor.LightGray));
         var p = game.Player;
@@ -71,7 +83,10 @@ internal sealed class SidePanel : Console
             UiText.Print(this, nameX, y, here ? $"{o.Name}（腳下）" : o.Name, Color.White, weightX - nameX - 1);
             UiText.Print(this, weightX, y, weight, Palette.Of(DfColor.LightGray));
         }
+    }
 
+    private void DrawLog(GameState game)
+    {
         UiText.FillRow(this, logHeader, 0, Width, HeaderBg);
         UiText.Print(this, 1, logHeader, "訊息紀錄", Palette.Of(DfColor.LightGray));
         var room = Height - logHeader - 1;

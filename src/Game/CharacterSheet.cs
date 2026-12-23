@@ -3,7 +3,7 @@ using SadConsole.Input;
 
 namespace FantasyExploration.Game;
 
-// 角色面板（照 Qud）：角色（X）、裝備（E）、物品欄（I）、日誌（J）、任務（Q）、聲望（Ctrl＋F）六頁，用 Num 7／Home、Num 9／End 或點分頁切換
+// 角色面板（照 Qud）：角色（X）、裝備（E）、物品欄（I）、日誌（J）、任務（Q）、聲望（Ctrl＋F）六頁，用 Q／E、Num 7／Num 9、Home／End 或點分頁切換
 internal sealed class CharacterSheet
 {
     public const int StatusPage = 0, EquipmentPage = 1, InventoryPage = 2, JournalPage = 3, QuestPage = 4, ReputationPage = 5;

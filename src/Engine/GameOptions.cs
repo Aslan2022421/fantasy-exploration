@@ -1,6 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace FantasyExploration.Engine;
 
-// 遊戲設定（先只有預設值，沒有設定畫面）。放在 GameState 上，測試可以各自增減
+// 遊戲選項：預設值照 Qud 的 Options；選項畫面有哪些列在 OptionRow.All，跟按鍵一起存在 Settings
 public sealed class GameOptions
 {
     // 自動動作被敵人打斷的設定：null 表示不忽略（預設）。
@@ -10,7 +12,7 @@ public sealed class GameOptions
     // IgnoreBeyondDistance：距離超過這個格數的敵人不會讓自動動作停下；休息時一律不停用這項
     public int? IgnoreBeyondDistance { get; set; }
 
-    // 自動探索每秒最多走幾格；0 表示不限（預設 20）
+    // 自動走路、探索、攻擊、挖掘每秒最多走幾格；0 表示不限（預設 20）
     public int AutoexploreRatePerSecond { get; set; } = 20;
 
     // 自動點熄火把：地表白天自動熄，晚上與地下自動點（Qud 的 OptionAutoTorch）
@@ -20,7 +22,39 @@ public sealed class GameOptions
     public bool DigOnMove { get; set; } = true;
 
     // 會自動撿的分類（物品的 Category 標籤）：預設只有任務物品，其他都要用動作選單逐種打開
+    [JsonIgnore]
     public HashSet<string> AutoPickCategories { get; } = new() { "任務物品" };
+
+    // 自動探索時開看得到、沒主人的箱子
+    public bool ExploreOpensChests { get; set; } = true;
+
+    // 按住方向鍵時，看到新的敵人、走進沒去過的區要不要停下來
+    public bool StopHeldMoveOnFoe { get; set; } = true;
+    public bool StopHeldMoveOnNewZone { get; set; }
+
+    // 不在樓梯上按上下樓，要不要先問再走過去；上到世界地圖前要不要先問
+    public bool AskBeforeStairs { get; set; } = true;
+    public bool AskBeforeWorldMap { get; set; }
+
+    // 全部拿走時連屍體一起
+    public bool TakeAllCorpses { get; set; }
+
+    // 看得到敵人時，每次輪到自己在訊息紀錄加一條分隔線
+    public bool TurnSeparator { get; set; }
+
+    // 武器的名字後面寫穿透與傷害
+    public bool DetailedWeaponNames { get; set; }
+
+    // 畫面：飄傷害數字、冒險者的字依生命變色、樓梯一直標亮、右欄的小地圖與附近物品（Qud 右欄兩樣預設關，我們開，自訂）
+    public bool FloatingDamage { get; set; } = true;
+    public bool HpColor { get; set; } = true;
+    public bool HighlightStairs { get; set; }
+    public bool ShowMiniMap { get; set; } = true;
+    public bool ShowNearby { get; set; } = true;
+
+    // 換區幾次自動存檔（0 是不自動存）、開遊戲時留幾份備份
+    public int ZonesPerAutoSave { get; set; } = 5;
+    public int Backups { get; set; } = 3;
 
     // 生命從這個百分比以上掉到以下時跳警告（20～100）；null 表示不警告（預設 40）
     public int? LowHpWarningPercent { get; set; } = 40;

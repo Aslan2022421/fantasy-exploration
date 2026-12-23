@@ -4,3 +4,4 @@ obj/
 /saves/
 node_modules/
 dist/
+/settings.json

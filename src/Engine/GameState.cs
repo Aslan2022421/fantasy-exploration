@@ -19,8 +19,8 @@ public sealed partial class GameState
     public List<string> Log { get; } = new();
     public Gait Gait { get; private set; } = Gait.Walk;
     public bool[,] Visible { get; private set; } = new bool[Zone.Width, Zone.Height];
-    // 遊戲選項（先只有預設值，沒有設定畫面）
-    public GameOptions Options { get; } = new();
+    // 遊戲選項；畫面那一側換成玩家的設定
+    public GameOptions Options { get; set; } = new();
     public bool[,] Seen => Zone.Seen;
     public bool PlayerDead => Player.IsDead;
 
@@ -207,6 +207,8 @@ public sealed partial class GameState
         SettleFalls();
         if (Target is { Zone: null }) Target = null;
         UpdateFov();
+        // 分隔線（照 Qud 的 ActionManager，Options.LogTurnSeparator）
+        if (Options.TurnSeparator && !PlayerDead && VisibleFoes.Count > 0) Log.Add("--- 新的一回合 ---");
         CheckLowHpWarning();
         if (PlayerDead) RecordDeath();
         else AutoSaveIfDue();

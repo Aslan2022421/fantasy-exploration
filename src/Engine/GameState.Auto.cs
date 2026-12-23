@@ -45,12 +45,10 @@ public sealed partial class GameState
         _ => "",
     };
 
-    // 畫面每隔幾毫秒呼叫一次 TickAuto：等待與休息 20ms，走路與攻擊 45ms（每秒約 22 格），
-    // 探索照 GameOptions.AutoexploreRatePerSecond（0 是不限）
+    // 畫面每隔幾毫秒呼叫一次 TickAuto：等待與休息 20ms，會動的照 GameOptions.AutoexploreRatePerSecond（0 是不限）
     public int AutoStepMs => autoKind switch
     {
-        AutoKind.Walk or AutoKind.AutoAttack or AutoKind.Dig => 45,
-        AutoKind.Explore => Options.AutoexploreRatePerSecond > 0 ? 1000 / Options.AutoexploreRatePerSecond : 0,
+        AutoKind.Walk or AutoKind.AutoAttack or AutoKind.Dig or AutoKind.Explore => Options.AutoexploreRatePerSecond > 0 ? 1000 / Options.AutoexploreRatePerSecond : 0,
         _ => 20,
     };
 

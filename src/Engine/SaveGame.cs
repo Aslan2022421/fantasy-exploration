@@ -34,21 +34,23 @@ public static class SaveGame
         var record = DeathPath(savePath, when);
         Save(g, record);
         Delete(savePath);
-        for (var n = 1; n <= Backups; n++) Delete(BackupPath(savePath, n));
+        for (var n = 1; n <= MostBackups; n++) Delete(BackupPath(savePath, n));
         return record;
     }
 
     // 備份（照 Qud 的 XRLGame.StartSession）：開遊戲接著玩時，把那一份存檔輪成 save.1.json，更早的往後挪到 save.2.json、save.3.json，
-    // 最舊的刪掉。之後存檔只蓋 save.json。讀檔只讀 save.json，備份要自己改名
-    public const int Backups = 3;
+    // 留幾份照選項（預設 3），多的刪掉。之後存檔只蓋 save.json。讀檔只讀 save.json，備份要自己改名
+    public const int MostBackups = 9;
 
     public static string BackupPath(string savePath, int n) =>
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(savePath))!, $"{Path.GetFileNameWithoutExtension(savePath)}.{n}.json");
 
-    public static void RollBackups(string savePath)
+    public static void RollBackups(string savePath, int keep = 3)
     {
         if (!File.Exists(savePath)) return;
-        for (var n = Backups; n > 1; n--)
+        for (var n = Math.Max(0, keep) + 1; n <= MostBackups; n++) Delete(BackupPath(savePath, n));
+        if (keep <= 0) return;
+        for (var n = keep; n > 1; n--)
             if (File.Exists(BackupPath(savePath, n - 1))) File.Move(BackupPath(savePath, n - 1), BackupPath(savePath, n), overwrite: true);
         File.Copy(savePath, BackupPath(savePath, 1), overwrite: true);
     }

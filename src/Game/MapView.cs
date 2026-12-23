@@ -13,6 +13,7 @@ internal sealed class MapView : Console
 {
     private static readonly Color CursorBg = new(140, 110, 0);
     private static readonly Color AimBg = new(70, 55, 0);
+    private static readonly Color StairsBg = new(110, 30, 130);
     private readonly Action onHover;
     private readonly Action<int, int, bool, bool> onLeft, onRight;
     private (int x, int y)? hover;
@@ -65,6 +66,18 @@ internal sealed class MapView : Console
                     if (o?.GetPart<Render>() is not { } r) continue;
                     var (glyph, color) = visible ? WithEffects(o, r) : (r.RenderString, r.Color);
                     this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.Of(color) : Palette.Remembered, Color.Black);
+                    // 冒險者的字照剩下的生命變色（Qud 的 HPColor）；有效果記號時照記號
+                    if (o == game.Player && game.Options.HpColor && color == r.Color && glyph == r.RenderString)
+                    {
+                        var (hp, max) = Cp437.Hp(o);
+                        this.SetForeground(x, y, TopBar.HealthColor(hp, max));
+                    }
+                    // 樓梯一直標亮：記得的也用原色加底色
+                    if (game.Options.HighlightStairs && game.Zone.ObjectsAt(x, y).Any(t => t.HasTag("Stairs")))
+                    {
+                        if (o.HasTag("Stairs")) this.SetForeground(x, y, Color.White);
+                        this.SetBackground(x, y, StairsBg);
+                    }
                 }
         }
         // 中斷的那一格閃紅框：亮的那一下整格紅底白字

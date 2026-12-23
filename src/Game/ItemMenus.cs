@@ -19,15 +19,17 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
 
     public ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), Game.DisplayName(o), Describe(o), choose);
 
-    public static string Describe(GameObject o)
+    // 一樣東西的數字。清單裡一行放不下，寫短的；wielder 有值時（選了那一樣東西）寫全，力量加成連他現在有多少一起寫
+    public static string Describe(GameObject o, GameObject? wielder = null)
     {
         var parts = new List<string>();
-        if (o.GetPart<MeleeWeapon>() is { } w) parts.Add($"傷害 {w.MinDamage}～{w.MaxDamage}　力量上限 {w.MaxStrengthBonus}");
+        if (o.GetPart<MeleeWeapon>() is { } w) parts.Add($"傷害 {w.MinDamage}～{w.MaxDamage}　"
+            + (wielder == null ? $"力量上限 {w.MaxStrengthBonus}" : $"力量加成最多 +{w.MaxStrengthBonus}（你有 {wielder.StatMod(Stats.Strength):+0;-0;+0}）"));
         if (o.GetPart<MissileWeapon>() is { } m)
-            parts.Add($"每發多偏 {m.WeaponAccuracy} 度（正負）{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透" : "")}");
+            parts.Add($"每發多偏 {m.WeaponAccuracy} 度（正負）{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透（上限看箭）" : "")}");
         if (o.GetPart<Ammo>() is { } am)
             parts.Add($"傷害 {am.MinDamage}～{am.MaxDamage}　穿透上限 {am.BasePenetration + am.StrengthPenetration}");
-        if (o.GetPart<ThrownWeapon>() is { } tw) parts.Add($"投擲傷害 {tw.MinDamage}～{tw.MaxDamage}　穿透上限 {tw.Penetration}");
+        if (o.GetPart<ThrownWeapon>() is { } tw && (wielder != null || !o.HasPart<MeleeWeapon>())) parts.Add($"投擲傷害 {tw.MinDamage}～{tw.MaxDamage}　穿透上限 {tw.Penetration}");
         if (o.GetPart<Armor>() is { } a) parts.Add($"護甲值 {o.WornArmorValue:+0;-0;0}{(a.DV == 0 ? "" : $"　閃避值 {a.DV:+0;-0}")}");
         if (o.GetPart<Shield>() is { } s) parts.Add($"格擋時護甲值 {s.AV:+0;-0;0}　閃避值 {s.DV:+0;-0;0}");
         parts.Add($"重 {o.Weight}");
@@ -74,7 +76,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     // 背包裡的一樣東西：裝備到能放的部位，或丟下（重要的先問）
     private void OpenItem(GameObject o)
     {
-        var rows = Body.EquipSlotsFor(o).Select(s => new ListRow(null, $"裝備在{s.Name}", Replaces(s), () =>
+        var rows = Body.EquipSlotsFor(o).Select(s => new ListRow(null, $"裝備在{s.Name}", Replaces(s, o), () =>
         {
             Game.Equip(o, s);
             Done(CharacterSheet.InventoryPage);
@@ -105,9 +107,11 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
             .Select(a => new ListRow(null, a.Text, "", () => startAction(o, a)));
 
     private string About(GameObject o) =>
-        $"{o.Description}\n{MenuHost.Describe(o)}{(Game.NoteOf(o) is { } note ? $"\n筆記：{note}" : "")}".Trim();
+        $"{o.Description}\n{MenuHost.Describe(o, Game.Player)}{(Game.NoteOf(o) is { } note ? $"\n筆記：{note}" : "")}".Trim();
 
-    private string Replaces(BodySlot s) => Game.Body.In(s.Id) is { } old ? $"換下{old.Name}" : "";
+    // 換下哪一件，以及差在哪；一樣好就只寫換下誰
+    private string Replaces(BodySlot s, GameObject now) =>
+        Game.Body.In(s.Id) is not { } old ? "" : string.Join("　", GearCompare.Changes(old, now, s).Prepend($"換下{old.Name}"));
 
     public List<ListRow> EquipmentRows()
     {

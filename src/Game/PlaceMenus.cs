@@ -359,8 +359,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
                 rows.AddRange(UiText.Wrap("     " + o.Description, ListWindow.Cols - 4, 5).Select(l => new ListRow(null, l, "", null, Dim: true)));
             var worn = Body.Slots.Select(s => o.GetPart<Body>()?.In(s.Id)).Where(i => i != null).Distinct().Select(i => o == Game.Player ? Game.DisplayName(i!) : i!.Name).ToList();
             if (worn.Count > 0) rows.Add(new ListRow(null, "     身上：" + string.Join("、", worn), "", null, Dim: true));
-            var mood = o.HasTag("Player") ? "" : (o.GetPart<Brain>() switch { { Hostile: true } => "敵對", { Friendly: true } => "友好", _ => "中立" }) + "，";
-            rows.Add(new ListRow(null, "     " + mood + o.WoundLevel, "", null, Dim: true));
+            rows.Add(new ListRow(null, "     " + Game.ConditionOf(o), "", null, Dim: true));
             var effects = string.Join("、", o.Effects.Select(e => e.Name).Where(n => n != ""));
             if (effects != "") rows.Add(new ListRow(null, "     狀態：" + effects, "", null, Dim: true));
         }

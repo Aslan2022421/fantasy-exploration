@@ -151,18 +151,17 @@ internal sealed class ButtonBar : Console
     }
 }
 
-// 地圖邊緣的箭頭：點了走到那一側。Hidden 的疊在地圖上，滑鼠靠過去才畫出來，免得一直蓋住地圖
+// 地圖邊緣的箭頭：點了走到那一側。滑鼠靠過去才畫出來，免得看起來像地圖上的東西
 internal sealed class EdgeArrow : Console
 {
     public const int Cols = 4;
     private readonly string glyph;
     private readonly Action press;
-    private readonly bool hidden;
     private bool hot;
 
-    public EdgeArrow(IFont font, Point cell, string glyph, Action press, bool hidden) : base(Cols, 1)
+    public EdgeArrow(IFont font, Point cell, string glyph, Action press) : base(Cols, 1)
     {
-        (this.glyph, this.press, this.hidden) = (glyph, press, hidden);
+        (this.glyph, this.press) = (glyph, press);
         Font = font;
         FontSize = cell;
         Draw();
@@ -171,8 +170,8 @@ internal sealed class EdgeArrow : Console
     private void Draw()
     {
         this.Clear();
-        if (hidden && !hot) return;
-        UiText.FillRow(this, 0, 0, Cols, hot ? new Color(60, 80, 80) : new Color(30, 40, 40));
+        if (!hot) return;
+        UiText.FillRow(this, 0, 0, Cols, new Color(60, 80, 80));
         UiText.Print(this, 1, 0, glyph, Color.White);
     }
 

@@ -116,17 +116,17 @@ internal sealed partial class GameScreen : ScreenObject
         Redraw();
     }
 
-    // 地圖上下的空白處各一個箭頭，左右的疊在地圖邊緣正中央、滑鼠靠過去才出現：點了走到那一側
+    // 地圖四邊正中央各一個箭頭，滑鼠靠過去才出現：點了走到那一側。上下有空白處就放在地圖外面
     private void AddEdgeArrows(Layout l)
     {
-        void Arrow(string glyph, int dx, int dy, int px, int py, bool hidden) =>
-            Add(new EdgeArrow(uiFont, l.TextCell, glyph, FromButton(() => { game.StartWalkEdge(dx, dy); Redraw(); }), hidden), px, py);
+        void Arrow(string glyph, int dx, int dy, int px, int py) =>
+            Add(new EdgeArrow(uiFont, l.TextCell, glyph, FromButton(() => { game.StartWalkEdge(dx, dy); Redraw(); })), px, py);
         int cx = l.MapX + (l.MapW - EdgeArrow.Cols * l.TextCell.X) / 2, cy = l.MapY + (l.MapH - l.Row) / 2, w = EdgeArrow.Cols * l.TextCell.X;
         var gap = l.MapY - l.PanelY >= l.Row;
-        Arrow("↑", 0, -1, cx, gap ? l.MapY - l.Row : l.MapY, !gap);
-        Arrow("↓", 0, 1, cx, gap ? l.MapY + l.MapH : l.MapY + l.MapH - l.Row, !gap);
-        Arrow("←", -1, 0, l.MapX, cy, true);
-        Arrow("→", 1, 0, l.MapX + l.MapW - w, cy, true);
+        Arrow("↑", 0, -1, cx, gap ? l.MapY - l.Row : l.MapY);
+        Arrow("↓", 0, 1, cx, gap ? l.MapY + l.MapH : l.MapY + l.MapH - l.Row);
+        Arrow("←", -1, 0, l.MapX, cy);
+        Arrow("→", 1, 0, l.MapX + l.MapW - w, cy);
     }
 
     private T Add<T>(T c, int px, int py) where T : ScreenSurface

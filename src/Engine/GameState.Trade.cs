@@ -16,7 +16,10 @@ public sealed partial class GameState
 
     // 買一件、賣一件的價格；Currency 的東西兩邊都照原價
     public double BuyPrice(GameObject item, GameObject? trader = null) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach / TradeFactor(trader);
-    public double SellPrice(GameObject item, GameObject? trader = null) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach * TradeFactor(trader);
+    public double SellPrice(GameObject item, GameObject? trader = null) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach * UnknownDiscount(item) * TradeFactor(trader);
+
+    // 冒險者自己還不認得的東西賣不到價：完全不認得剩一成，懂一部分剩兩成（Examiner 的 AdjustValueEvent）。商人的貨照原價
+    private double UnknownDiscount(GameObject item) => item.GetPart<Examiner>() is not { Understood: false } ? 1 : UnderstandingOf(item.Blueprint) > 0 ? 0.2 : 0.1;
 
     // 差額取整：先往遠離 0 的方向加 0.0001，絕對值小於 10 往上取整（Math.Ceiling，負的也是），
     // 10 以上四捨五入（MidpointRounding.AwayFromZero）

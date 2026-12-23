@@ -104,6 +104,8 @@ public sealed partial class GameObject
                 .ToDictionary(q => q.Name, q => Convert.ToString(q.GetValue(p), CultureInfo.InvariantCulture) ?? "")));
         foreach (var (name, s) in Statistics) o.Statistics[name] = s.Clone();
         foreach (var (name, value) in Tags) o.Tags[name] = value;
+        // 拆出來的那一份哪裡都不在，要帶著是哪一局，才知道認不認得
+        if (GetPart<Examiner>() is { } known) o.GetPart<Examiner>()!.Game = known.Game;
         return o;
     }
 }

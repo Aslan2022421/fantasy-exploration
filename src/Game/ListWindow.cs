@@ -105,7 +105,7 @@ internal sealed class ListWindow : Console
             var r = spec.Rows[scroll + i];
             var y = rowTop + i;
             if (r.Choose != null && i < letters.Length) UiText.Print(this, 2, y, letters[i].ToString(), Palette.Of(DfColor.LightGreen));
-            if (r.Icon != null) icons.SetGlyph(0, i, Cp437.Of(r.Icon), Palette.Of(r.Icon.Color));
+            if (r.Icon != null) icons.SetGlyph(0, i, Cp437.Of(r.Icon), Palette.Of(r.Icon.ShownColor));
             var textX = r.Icon != null ? 7 : r.Choose != null ? 4 : 2;
             var detailX = Cols - 2 - UiText.Width(r.Detail);
             if (r.Colors is { } colors) UiText.PrintColored(this, textX, y, r.Text, colors);

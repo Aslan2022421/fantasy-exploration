@@ -43,7 +43,9 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
 
     private void UseOne(GameObject o)
     {
-        if (Game.UseOf(o) is { } use) Start(o, use);
+        // 還不認得的不直接用，先看能做什麼（照 Qud 的 Examiner）
+        if (o.GetPart<Examiner>() is { Understood: false }) openActions(ActionsOf(o));
+        else if (Game.UseOf(o) is { } use) Start(o, use);
     }
 
     // 動作選單（照 Qud 的 AdventureMouseInteract、EquipmentAPI.TwiddleObject）：列出那一格最上面的東西能做的事。
@@ -118,6 +120,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             case MissileWeapon.ReloadAmmo: host.Close(); Reload(o); return;
             case Bed.SleepOn: AskSleep(o); return;
             case DiggingTool.DigTo: host.Close(); pickCell("挖到哪一格？", (x, y) => { Game.StartDigTo(x, y); host.Refresh(); }); return;
+            case Tonic.ApplyTo: host.Close(); pickCell("用在誰身上？", (x, y) => { Game.GivePotion(o, x, y); host.Refresh(); }); return;
             case Physics.WriteNote: host.Close(); WriteNote(o); return;
         }
         host.Close();

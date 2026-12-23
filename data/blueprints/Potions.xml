@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  藥水（數字照本機 Qud 2.0.213 的 Items.xml 的 Tonic、Medication 與各種 injector）。
+  效果由零件 Tonic 的 Kind 決定（src/Engine/Parts/TonicEffect.cs）；不認得時寫瓶子顏色（GameState.Knowledge.cs），
+  地圖上的顏色也照瓶子，這裡的 Color 只是找不到是哪一局時用。
+  沒有 Hitpoints，打不壞；標籤 NoAIEquipAsThrownWeapon 是生物不會拿來丟。
+-->
+<objects>
+  <object Name="Potion" Inherits="Item">
+    <part Name="Render" DisplayName="藥水" RenderString="!" Color="White" RenderLayer="5" />
+    <part Name="Physics" Takeable="true" Weight="0" />
+    <part Name="Stacker" />
+    <part Name="Examiner" Complexity="1" Unknown="藥水" UnknownDescription="小玻璃瓶裡裝著說不出是什麼的液體。" />
+    <part Name="Tonic" />
+    <part Name="MeleeWeapon" Verb="砸" MinDamage="1" MaxDamage="2" MaxStrengthBonus="0" />
+    <part Name="ThrownWeapon" MinDamage="1" MaxDamage="1" Penetration="3" />
+    <part Name="Commerce" Value="40" />
+    <tag Name="Category" Value="藥水" />
+    <tag Name="NoAIEquipAsThrownWeapon" />
+    <description>裝在小玻璃瓶裡的藥液。</description>
+  </object>
+
+  <object Name="SalvePotion" Inherits="Potion">
+    <part Name="Render" DisplayName="癒傷藥水" />
+    <part Name="Tonic" Kind="Salve" />
+    <description>喝了之後，5 回合內每回合回復生命。</description>
+  </object>
+
+  <object Name="UbernostrumPotion" Inherits="Potion">
+    <part Name="Render" DisplayName="回春靈藥" />
+    <part Name="Tonic" Kind="Ubernostrum" />
+    <part Name="Commerce" Value="75" />
+    <description>喝了之後，10 回合內每回合回復生命，最後止住流血、解毒、治好病。</description>
+  </object>
+
+  <object Name="BlazePotion" Inherits="Potion">
+    <part Name="Render" DisplayName="熾血藥水" />
+    <part Name="Tonic" Kind="Blaze" />
+    <description>喝了動作變快、不怕火，但怕冷。要一直移動，站著不動藥效很快就沒了。</description>
+  </object>
+
+  <object Name="HulkHoneyPotion" Inherits="Potion">
+    <part Name="Render" DisplayName="蠻力蜜" />
+    <part Name="Tonic" Kind="HulkHoney" />
+    <description>喝了力氣大增、生命上限變高、不會恐懼，但走得慢，生命會慢慢減少。</description>
+  </object>
+
+  <object Name="SkulkPotion" Inherits="Potion">
+    <part Name="Render" DisplayName="夜行藥水" />
+    <part Name="Tonic" Kind="Skulk" />
+    <description>喝了在黑暗中看得見，夜間與地下走得快、身手靈活；地表的白天反而變慢。</description>
+  </object>
+
+  <object Name="RubbergumPotion" Inherits="Potion">
+    <part Name="Render" DisplayName="韌膠藥水" />
+    <part Name="Tonic" Kind="Rubbergum" />
+    <description>喝了不怕電、耐敲、耐摔、容易掙脫，但護甲值變低，流血也難止住。</description>
+  </object>
+
+  <object Name="NectarPotion" Inherits="Potion">
+    <part Name="Render" DisplayName="古神漿" />
+    <part Name="Tonic" Kind="Nectar" />
+    <part Name="Commerce" Value="100" />
+    <description>喝了永久多 1 點屬性點。</description>
+  </object>
+</objects>

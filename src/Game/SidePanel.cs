@@ -71,7 +71,7 @@ internal sealed class SidePanel : Console
         {
             var o = things[i];
             var r = o.GetPart<Render>()!;
-            glyphs.SetGlyph(0, i, Cp437.Of(r), Palette.Of(r.Color));
+            glyphs.SetGlyph(0, i, Cp437.Of(r), Palette.Of(r.ShownColor));
             var y = header + 1 + i;
             var here = o.X == p.X && o.Y == p.Y;
             if (!here) UiText.Print(this, 4, y, Arrow(o.X - p.X, o.Y - p.Y), Palette.Of(DfColor.LightGray));
@@ -141,7 +141,7 @@ internal sealed class MiniMap : Console
                 if (!game.Seen[x, y]) continue;
                 var r = game.Visible[x, y] ? game.Zone.TopRender(x, y) : game.Zone.TopRender(x, y, below: 10);
                 if (r == null || r.RenderString is " " or "·") continue;
-                var c = Palette.Of(r.Color);
+                var c = Palette.Of(r.ShownColor);
                 this.SetGlyph(x, y, 219, game.Visible[x, y] ? c : c.GetDarker().GetDarker());
             }
         this.SetGlyph(game.Player.X, game.Player.Y, 219, Color.White);

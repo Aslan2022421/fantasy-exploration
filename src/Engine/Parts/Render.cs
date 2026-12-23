@@ -9,6 +9,9 @@ public sealed class Render : Part
     public DfColor Color { get; set; } = DfColor.LightGray;
     public int RenderLayer { get; set; }
 
+    // 畫出來的顏色：藥水照這一局的瓶子顏色，其他就是 Color
+    public DfColor ShownColor => Parent?.GetPart<Examiner>()?.BottleColor ?? Color;
+
     private bool occluding;
     public bool Occluding
     {

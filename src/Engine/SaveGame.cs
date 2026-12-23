@@ -112,6 +112,8 @@ public static class SaveGame
             JsonSerializer.Serialize(w, g.Loadouts);
             w.WritePropertyName("Reputations");
             JsonSerializer.Serialize(w, g.Reputations);
+            w.WritePropertyName("Understanding");
+            JsonSerializer.Serialize(w, g.Understanding);
             w.WriteStartArray("Zones");
             foreach (var z in g.World.Zones.Values) WriteZone(w, z);
             w.WriteEndArray();
@@ -243,6 +245,9 @@ public static class SaveGame
         if (root.TryGetProperty("LogColors", out var colors)) game.RestoreColors(colors.EnumerateArray().Select(c => c.GetString()!));
         foreach (var (faction, value) in root.TryGetProperty("Reputations", out var reputations) ? reputations.Deserialize<Dictionary<string, int>>()! : new())
             game.Reputations[faction] = value;
+        // 沒寫這一項的存檔照樣能讀，當成什麼都還不認得
+        foreach (var (blueprint, level) in root.TryGetProperty("Understanding", out var understanding) ? understanding.Deserialize<Dictionary<string, int>>()! : new())
+            game.Understanding[blueprint] = level;
         game.RestoreGrudges(angry);
         return game;
     }

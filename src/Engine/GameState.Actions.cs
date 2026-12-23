@@ -89,7 +89,7 @@ public sealed partial class GameState
         if (PlayerDead || from.Sealed || to.Sealed || from == to) return;
         var what = from.LiquidName;
         var poured = to.Take(from, amount);
-        if (poured > 0) Log.Add($"你把 {poured} 份{what}倒進{to.Parent.GetPart<Render>()?.DisplayName}。");
+        if (poured > 0) Log.Add($"你把 {poured} 份{what}倒進{to.Parent.PlainName}。");
     }
 
     // 倒在地上：那一格有一灘就混進去，沒有就多一灘；不花時間

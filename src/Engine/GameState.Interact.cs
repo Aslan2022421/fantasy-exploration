@@ -36,7 +36,7 @@ public sealed partial class GameState
             return false;
         }
         door.Locked = false;
-        var keyName = key.GetPart<Render>()?.DisplayName ?? key.BaseName;
+        var keyName = key.PlainName;
         if (opener == Player) Log.Add($"你用{keyName}打開了鎖。");
         else if (opener.Zone == Zone && Visible[opener.X, opener.Y]) Log.Add($"{opener.Name}用{keyName}打開了鎖。");
         return true;

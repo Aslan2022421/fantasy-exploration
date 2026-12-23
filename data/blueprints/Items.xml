@@ -5,7 +5,7 @@
   弓與箭照 Short Bow、Compound Bow、Wooden Arrow、Steel Arrow 與它們射出的 ProjectileWoodenArrow、ProjectileSteelArrow）。
   地圖字照 Qud 的 MeleeWeapon「\」、Armor「]」、Shield「}」、MissileWeapon「)」與 Projectile「/」。
   MaxStrengthBonus 是力量修正最多算到多少。Commerce 是一個值多少，照同一批 Qud 藍圖；沒寫的是 0.01。
-  標籤 Category 是物品分類。哪裡會掉什麼、一疊幾個寫在 data/populations/Loot.xml。
+  標籤 Category 是物品分類，Blunt 是鈍器。哪裡會掉什麼、一疊幾個寫在 data/populations/Loot.xml。
 -->
 <objects>
   <object Name="Equipment" Inherits="Item">
@@ -64,6 +64,7 @@
     <part Name="MeleeWeapon" Verb="敲" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
     <part Name="Commerce" Value="2" />
     <tag Name="Category" Value="近戰武器" />
+    <tag Name="Blunt" />
     <description>一頭粗一頭細的硬木棍。</description>
   </object>
 

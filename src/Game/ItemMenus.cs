@@ -174,7 +174,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     private string LoadoutSummary(Loadout loadout)
     {
         var worn = Body.Slots.Where(s => loadout.Slots.ContainsKey(s.Id))
-            .Select(s => $"{s.Name}：{GameObjectFactory.NameOf(loadout.Slots[s.Id])}");
+            .Select(s => $"{s.Name}：{Game.NameOf(loadout.Slots[s.Id])}");
         return string.Join("　", worn);
     }
 

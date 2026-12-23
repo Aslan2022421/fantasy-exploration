@@ -64,7 +64,7 @@ internal sealed class MapView : Console
                     var visible = game.Visible[x, y];
                     var o = Top(game, x, y, visible);
                     if (o?.GetPart<Render>() is not { } r) continue;
-                    var (glyph, color) = visible ? WithEffects(o, r) : (r.RenderString, r.Color);
+                    var (glyph, color) = visible ? WithEffects(o, r) : (r.RenderString, r.ShownColor);
                     this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.Of(color) : Palette.Remembered, Color.Black);
                     // 冒險者的字照剩下的生命變色（Qud 的 HPColor）；有效果記號時照記號
                     if (o == game.Player && game.Options.HpColor && color == r.Color && glyph == r.RenderString)
@@ -113,7 +113,7 @@ internal sealed class MapView : Console
     // 身上有效果的東西照輪到的那一段換成效果的記號（照 Qud 各效果的 Render）
     private (string Glyph, DfColor Color) WithEffects(GameObject o, Render r)
     {
-        var (glyph, color) = (r.RenderString, r.Color);
+        var (glyph, color) = (r.RenderString, r.ShownColor);
         var n = 0;
         foreach (var e in o.Effects)
         {

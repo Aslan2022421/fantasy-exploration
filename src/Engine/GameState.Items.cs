@@ -227,7 +227,7 @@ public sealed partial class GameState
         if (item.Holder is not { } holder || holder.GetPart<Body>() is not { } body) return;
         var key = body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
         if (key == null) return;
-        var name = item.GetPart<Render>()?.DisplayName ?? item.Blueprint;
+        var name = item.PlainName;
         body.Equipped.Remove(key);
         if (holder.GetPart<Inventory>() is { } bag) bag.Add(item);
         else holder.Zone?.Drop(item, holder.X, holder.Y);

@@ -27,9 +27,12 @@ public sealed partial class GameObject
     // 放在背包或身上時，直接裝著它的那個物件（不在容器裡、不在身上就是 null）；找主人、找所在位置用
     internal GameObject? Holder { get; set; }
 
+    // 光是名字，不加任何後綴；還不認得的東西是代稱（Examiner）。要寫給玩家看的名字都從這裡來，不直接讀 Render.DisplayName
+    public string PlainName => GetPart<Examiner>()?.Alias ?? GetPart<Render>()?.DisplayName ?? Blueprint;
+
     // 壞掉時名字後面加「（壞了）」（D7-3）
     public bool IsBroken => HasEffect<BrokenEffect>();
-    public string BaseName => (GetPart<Render>()?.DisplayName ?? Blueprint) + (IsBroken ? "（壞了）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
+    public string BaseName => PlainName + (IsBroken ? "（壞了）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
 
     // 這件護甲現在的護甲值：破甲扣掉幾點，最少 0
     public int WornArmorValue => GetPart<Armor>() is { } a ? a.AV - (GetEffect<ShatteredArmorEffect>()?.Amount ?? 0) : 0;
@@ -63,8 +66,8 @@ public sealed partial class GameObject
         return null;
     }
 
-    // 查看時的一句描述，寫在藍圖裡
-    public string Description => GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "";
+    // 查看時的一句描述，寫在藍圖裡；還不認得的寫代稱的那一句
+    public string Description => GetPart<Examiner>()?.AliasDescription ?? (GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "");
 
     // 傷勢文字（照 Qud 的 WoundLevel）：看剩下的生命比例，不分數字；滿的完好，低於 100% 輕傷、66% 受傷、33% 重傷、15% 瀕死
     public string WoundLevel

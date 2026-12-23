@@ -81,6 +81,7 @@ public sealed partial class GameState
         for (var tries = 0; tries < 200 && choices.Count < RewardChoices; tries++)
         {
             var pick = Populations.Create("Loot", Zone.Tier, r);
+            pick.ForEach(Introduce);
             if (pick.Count > 0 && choices.All(c => c[0].Blueprint != pick[0].Blueprint)) choices.Add(pick);
         }
         return choices;

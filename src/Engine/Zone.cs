@@ -75,9 +75,16 @@ public sealed class Zone
         if (!pits.Contains(o)) pits.Add(o);
     }
 
-    // 東西到了坑洞那一格：記下來，等這個動作做完再往下掉（GameState.SettleFalls）
+    // 東西到了新的一格：生物先收到 EnteredCellEvent；那一格是坑洞就記下來，等這個動作做完再往下掉（GameState.SettleFalls）
     private void Arrived(GameObject obj)
     {
+        if (obj.IsCreature && obj.WantsEvent(EnteredCellEvent.TypeID))
+        {
+            var e = EnteredCellEvent.FromPool();
+            e.Rng = World?.Game?.Actions.Rng;
+            obj.FireEvent(e);
+            e.Return();
+        }
         if (pits.Count == 0) return;
         if (obj.HasPart<Pit>())
             foreach (var o in cells[obj.X, obj.Y]) World?.Falling.Enqueue(o);

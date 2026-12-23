@@ -66,7 +66,7 @@ public sealed partial class GameState
     {
         if (CannotThrow() is { } why) { Log.Add(why); return; }
         var item = ThrownWeaponObject!;
-        var name = item.GetPart<Render>()?.DisplayName ?? item.Name;
+        var name = item.PlainName;
         var profile = ThrowCombat.Profile(item);
         var tags = new HashSet<string> { DamageTags.Thrown };
         if (profile.IsBlunt) tags.Add(DamageTags.Blunt);
@@ -81,12 +81,13 @@ public sealed partial class GameState
             if (key != null) Body.Equipped.Remove(key);
         }
         thrown.Holder = null;
+        var left = true;
 
         var (lx, ly) = (Player.X, Player.Y);
         if ((x, y) == (Player.X, Player.Y))
         {
             Log.Add($"你把{name}丟向自己。");
-            ThrowHits(Player, thrown, profile, tags, name, Player, -1);
+            ThrowHits(Player, thrown, profile, tags, name, Player, -1, out left);
         }
         else
         {
@@ -101,13 +102,13 @@ public sealed partial class GameState
                 if (victim.IsCreature && Visible[victim.X, victim.Y]) Target = victim;
                 Alert(victim);
                 if (Stray(victim, aimedAt, (x, y)) is { } stray) tags.UnionWith(stray);
-                if (ThrowHits(Player, thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1)) HurtFromAfar(victim, Player, aimedAt);
+                if (ThrowHits(Player, thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1, out left)) HurtFromAfar(victim, Player, aimedAt);
             }
         }
         // 丟出去的火把會點著（TorchProperties 的 AfterThrownEvent）
         thrown.GetPart<Torch>()?.Set(true);
-        // 沒壞的掉在停下的那一格，可以撿回
-        Zone.Drop(thrown, lx, ly);
+        // 沒壞的、沒用掉的掉在停下的那一格，可以撿回
+        if (left) Zone.Drop(thrown, lx, ly);
 
         // 裝備格空了自動從背包補同一種，不另外花時間
         if (ThrownWeaponObject == null && Bag.Objects.FirstOrDefault(o => o.Blueprint == item.Blueprint) is { } same)
@@ -154,24 +155,25 @@ public sealed partial class GameState
     // 智力每 5 點多估一次射程（最多 5 次），取最短的，愈聰明愈不會白丟
     private bool TryEnemyThrow(GameObject c, GameObject target)
     {
-        if (c.GetPart<Inventory>() is not { } bag || bag.Objects.FirstOrDefault(o => o.HasPart<ThrownWeapon>() && !o.IsBroken) is not { } item) return false;
+        if (c.GetPart<Inventory>() is not { } bag || bag.Objects.FirstOrDefault(o => o.HasPart<ThrownWeapon>() && !o.IsBroken && o.BlueprintTag("NoAIEquipAsThrownWeapon") == null) is not { } item) return false;
         var guesses = Math.Clamp(c.Stat(Stats.Intelligence) / 5, 1, 5);
         var roll = Enumerable.Range(0, guesses).Min(_ => rng.Next(1, ThrowCombat.RangeRollMax + 1));
         if (Steps(c, target) > ThrowCombat.Range(c.StatMod(Stats.Strength), roll)) return false;
         if (!ClearLine(c, target)) return false;
 
-        var name = item.GetPart<Render>()?.DisplayName ?? item.Name;
+        var name = item.PlainName;
         var profile = ThrowCombat.Profile(item);
         var thrown = item.Split(1);
         if (thrown == item) bag.Objects.Remove(item);
         thrown.Holder = null;
+        var left = true;
         var flight = FlyThrown(c, target.X, target.Y);
         if (flight.Victim is not { } victim)
         {
             if (Witnessed(c, target)) Log.Add($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。");
         }
-        else if (ThrowHits(c, thrown, profile, (Stray(victim, target, (target.X, target.Y)) ?? new()).Append(DamageTags.Thrown).ToHashSet(), name, victim, -1)) HurtFromAfar(victim, c, target);
-        c.Zone!.Drop(thrown, flight.End.x, flight.End.y);
+        else if (ThrowHits(c, thrown, profile, (Stray(victim, target, (target.X, target.Y)) ?? new()).Append(DamageTags.Thrown).ToHashSet(), name, victim, -1, out left)) HurtFromAfar(victim, c, target);
+        if (left) c.Zone!.Drop(thrown, flight.End.x, flight.End.y);
         return true;
     }
 
@@ -187,8 +189,9 @@ public sealed partial class GameState
         return true;
     }
 
-    // 投擲打中：穿透照近戰同一套（加值＝力量修正至少 1、上限＝投擲物的穿透上限），每穿一次一份傷害。回傳有沒有受傷
-    private bool ThrowHits(GameObject thrower, GameObject thrownObject, ThrowProfile profile, HashSet<string> tags, string name, GameObject victim, int aimPercent)
+    // 投擲打中：穿透照近戰同一套（加值＝力量修正至少 1、上限＝投擲物的穿透上限），每穿一次一份傷害。回傳有沒有受傷；
+    // left 是丟出去的東西還在不在（藥水生效就用掉了，沒穿透就碎了）
+    private bool ThrowHits(GameObject thrower, GameObject thrownObject, ThrowProfile profile, HashSet<string> tags, string name, GameObject victim, int aimPercent, out bool left)
     {
         var bonus = Math.Max(1, thrower.StatMod(Stats.Strength)) + victim.PenetrationTaken;
         var maxBonus = profile.MaxPenetration + victim.PenetrationTaken;
@@ -209,10 +212,13 @@ public sealed partial class GameState
             if (penetrations == 0)
             {
                 Tell(LogColor.Mark(color, $"{blow}，沒有穿透護甲。{check}"));
+                left = ThrownPotionLeft(thrower, thrownObject, victim, penetrations);
                 return false;
             }
         }
-        return Damage.Deal(victim, damage, thrower, tags, thrownObject,
-            dealt => Tell(LogColor.Mark(color, $"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}"))) > 0;
+        var dealtTotal = Damage.Deal(victim, damage, thrower, tags, thrownObject,
+            dealt => Tell(LogColor.Mark(color, $"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}")));
+        left = ThrownPotionLeft(thrower, thrownObject, victim, penetrations);
+        return dealtTotal > 0;
     }
 }

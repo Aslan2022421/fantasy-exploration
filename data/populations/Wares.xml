@@ -16,6 +16,9 @@
       <object Blueprint="Waterskin" Number="4" />
       <object Blueprint="EmptyWaterskin" Number="4" />
       <table Name="Food 1" Number="5-7" />
+      <!-- 藥水照 Qud 2 階村子的藥師 -->
+      <table Name="Potion Wares 1" Chance="20" />
+      <object Blueprint="SalvePotion" Number="1-2" Chance="20" />
       <object Blueprint="Coin" Number="4d65-4" />
     </group>
   </population>

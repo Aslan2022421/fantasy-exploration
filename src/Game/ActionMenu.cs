@@ -48,7 +48,7 @@ internal sealed class ActionMenu : Console
             var icon = new Console(1, 1) { Font = mapFont, FontSize = new Point(cell.X * 2, cell.Y), UseMouse = false };
             icon.UsePixelPositioning = true;
             icon.Position = new Point(2 * cell.X, cell.Y);
-            icon.SetGlyph(0, 0, Cp437.Of(r), Palette.Of(r.Color));
+            icon.SetGlyph(0, 0, Cp437.Of(r), Palette.Of(r.ShownColor));
             Children.Add(icon);
         }
         Draw();

@@ -21,7 +21,7 @@ public sealed partial class GameState
     public void SetAutoPick(GameObject o, bool on)
     {
         AutoPickOverrides[o.Blueprint] = on;
-        var name = o.GetPart<Render>()?.DisplayName ?? o.Name;
+        var name = o.PlainName;
         Log.Add(on ? $"以後會自動撿{name}。" : $"以後不會自動撿{name}。");
     }
 

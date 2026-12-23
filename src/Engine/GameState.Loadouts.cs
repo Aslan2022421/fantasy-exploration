@@ -63,7 +63,7 @@ public sealed partial class GameState
             }
             if (item == null || !EquipFromBag(item, slot))
             {
-                missing.Add($"{slot.Name}（{GameObjectFactory.NameOf(blueprint)}）");
+                missing.Add($"{slot.Name}（{NameOf(blueprint)}）");
             }
 
             GameObject? FromBag() => Bag.Objects.FirstOrDefault(o => o.Blueprint == blueprint && !o.IsBroken && Body.EquipSlotsFor(o).Contains(slot));

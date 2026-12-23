@@ -10,7 +10,7 @@ public sealed partial class GameState
     public string? CannotSleep(GameObject bed)
     {
         if (PlayerDead || !Beside(bed) || !bed.HasPart<Bed>()) return "你從這裡做不到。";
-        if (bed.IsBroken) return $"{bed.GetPart<Render>()?.DisplayName}壞了，不能睡。";
+        if (bed.IsBroken) return $"{bed.PlainName}壞了，不能睡。";
         if (Zone.ObjectsAt(bed.X, bed.Y).Any(o => o != Player && o.IsCreature && !o.IsDead)) return $"{bed.BaseName}上有別人。";
         return VisibleFoes is { Count: > 0 } foes ? $"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}，不能睡覺。" : null;
     }

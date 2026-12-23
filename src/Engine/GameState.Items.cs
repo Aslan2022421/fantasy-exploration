@@ -6,8 +6,8 @@ public sealed partial class GameState
     public Inventory Bag => Player.GetPart<Inventory>()!;
     public Body Body => Player.GetPart<Body>()!;
 
-    // 身上有幾枚錢幣：背包裡標籤 Currency 的東西的總數（V1）
-    public int Coins => Bag.Objects.Where(o => o.HasTag("Currency")).Sum(o => o.Count);
+    // 身上有幾枚錢幣：背包裡標籤 Currency 的東西的總數（V1；算法在 GameState.Trade.cs 的 CoinsOf）
+    public int Coins => CoinsOf(Player);
 
     // 弓的名字後面寫背包裡第一疊會射出去的箭（「短弓［木箭］」，沒有箭寫「短弓［空］」）；只影響顯示，射擊照舊從背包拿
     public string DisplayName(GameObject o)

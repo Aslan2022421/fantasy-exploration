@@ -55,7 +55,7 @@ internal sealed class CharacterSheet
             Attribute("堅韌", Stats.Toughness, "生命上限、回復速度"),
             Attribute("智力", Stats.Intelligence, ""),
             Attribute("意志力", Stats.Willpower, "回復速度"),
-            Attribute("自我", Stats.Ego, ""),
+            Attribute("自我", Stats.Ego, "交易價格"),
             new(null, "", "", null),
             Value("生命", $"{hp} / {max}"),
             Value("護甲值", me.ArmorValue.ToString()),

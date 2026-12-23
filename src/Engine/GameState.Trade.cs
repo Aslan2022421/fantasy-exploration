@@ -1,0 +1,132 @@
+namespace FantasyExploration.Engine;
+
+// 交易（V3；出處 Qud 的 GetTradePerformanceEvent、TradeUI）：價格、差額取整、成交搬東西。
+// 交易不花時間；東西移動一律 Split 再 Inventory.Add，清掉主人、Stock、DroppedByPlayer
+public sealed partial class GameState
+{
+    // 價格係數＝0.35＋0.07×自我修正，夾在 0.05～0.95：自我越高，買越便宜、賣越貴
+    public const double TradeBaseFactor = 0.35, TradeEgoStep = 0.07, TradeMinFactor = 0.05, TradeMaxFactor = 0.95;
+
+    public double TradeFactor => Math.Clamp(TradeBaseFactor + TradeEgoStep * Player.StatMod(Stats.Ego), TradeMinFactor, TradeMaxFactor);
+
+    // 買一件、賣一件的價格；Currency 的東西兩邊都照原價
+    public double BuyPrice(GameObject item) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach / TradeFactor;
+    public double SellPrice(GameObject item) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach * TradeFactor;
+
+    // 差額取整：先往遠離 0 的方向加 0.0001，絕對值小於 10 往上取整（Math.Ceiling，負的也是），
+    // 10 以上四捨五入（MidpointRounding.AwayFromZero）
+    public static int RoundTradeBalance(double diff)
+    {
+        if (diff > 0) diff += 0.0001;
+        else if (diff < 0) diff -= 0.0001;
+        return Math.Abs(diff) < 10 ? (int)Math.Ceiling(diff) : (int)Math.Round(diff, MidpointRounding.AwayFromZero);
+    }
+
+    // 差額：要買的合計 − 要賣的合計，正的是冒險者付
+    public int TradeBalance(IEnumerable<(GameObject Item, int Count)> buy, IEnumerable<(GameObject Item, int Count)> sell) =>
+        RoundTradeBalance(buy.Sum(p => BuyPrice(p.Item) * p.Count) - sell.Sum(p => SellPrice(p.Item) * p.Count));
+
+    // 誰身上（背包裡）有幾枚錢幣
+    public static int CoinsOf(GameObject holder) =>
+        (holder.GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>()).Where(o => o.HasTag("Currency")).Sum(o => o.Count);
+
+    // 能交易的人：不是正在打鬥（敵對）、能說話（GameState.CanTalk）、在旁邊、有 Inventory、沒有 NoTrade 標籤。
+    // 不能交易的原因寫在 reason；規格沒有寫的幾種情形（不在旁邊、沒有東西、NoTrade）reason 留空，畫面不列選項就好
+    public bool CanTrade(GameObject trader, out string reason)
+    {
+        reason = "";
+        if (trader.GetPart<Brain>() is { Hostile: true })
+        {
+            reason = $"{trader.Name}正在打鬥，沒空交易。";
+            return false;
+        }
+        if (!CanTalk(trader, out reason)) return false;
+        return Beside(trader) && trader.GetPart<Inventory>() != null && !trader.HasTag("NoTrade");
+    }
+
+    // 不能賣：任務物品、裝備中的、裡面有東西的箱子（不在背包裡的也不能賣）
+    public bool CanSell(GameObject item)
+    {
+        if (!Bag.Objects.Contains(item)) return false;
+        if (item.HasTag("Quest") || item.HasTag("NoSell") || item.Category == "任務物品") return false;
+        if (item.GetPart<Inventory>() is { Objects.Count: > 0 }) return false;
+        return true;
+    }
+
+    // 成交：把選好的東西搬過去、差額用錢幣補，不花時間。
+    // acceptShortPayer 是對方錢幣不夠時已經問過、答是照樣成交（只收到他有的）。
+    // 冒險者錢幣不夠不成交，寫「你的錢幣不夠，還差 N 枚。」。買到太重照樣成交，再寫一句走不動
+    public bool Trade(GameObject trader, IReadOnlyList<(GameObject Item, int Count)> buy, IReadOnlyList<(GameObject Item, int Count)> sell,
+        bool acceptShortPayer = false)
+    {
+        if (PlayerDead || !CanTrade(trader, out _)) return false;
+        var traderBag = trader.GetPart<Inventory>()!;
+        if (buy.Count == 0 && sell.Count == 0) return false;
+        if (buy.Any(p => !traderBag.Objects.Contains(p.Item) || p.Count <= 0 || p.Count > p.Item.Count)) return false;
+        if (sell.Any(p => !CanSell(p.Item) || p.Count <= 0 || p.Count > p.Item.Count)) return false;
+        var diff = TradeBalance(buy, sell);
+        if (diff > 0 && Coins < diff)
+        {
+            Log.Add($"你的錢幣不夠，還差 {diff - Coins} 枚。");
+            return false;
+        }
+        if (diff < 0 && !acceptShortPayer && CoinsOf(trader) < -diff) return false;
+
+        // 先把東西搬過去（賣的進對方背包、買的進冒險者背包），再補差額的錢幣
+        foreach (var (item, count) in sell) MoveItems(item, count, traderBag);
+        foreach (var (item, count) in buy) MoveItems(item, count, Bag);
+        var paid = 0;
+        if (diff > 0) paid = MoveCurrency(diff, Bag, traderBag);
+        else if (diff < 0) paid = MoveCurrency(-diff, traderBag, Bag);
+
+        // 訊息紀錄：買了什麼、賣了什麼、付或收幾枚
+        var parts = new List<string>();
+        if (buy.Count > 0) parts.Add("買了" + ItemList(buy));
+        if (sell.Count > 0) parts.Add("賣了" + ItemList(sell));
+        if (diff > 0) parts.Add($"付了 {paid} 枚錢幣");
+        else if (diff < 0) parts.Add($"收了 {paid} 枚錢幣");
+        Log.Add("你" + string.Join("，", parts) + "。");
+        if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
+        CheckQuestItems();
+        return true;
+    }
+
+    // 從原本的背包搬 count 個到 to 的背包；主人、Stock、DroppedByPlayer 清掉
+    private static void MoveItems(GameObject item, int count, Inventory to)
+    {
+        var from = item.Holder?.GetPart<Inventory>();
+        if (from == null || !from.Objects.Contains(item)) return;
+        var part = item.Split(count);
+        if (part == item) from.Objects.Remove(item);
+        CleanMoved(part);
+        to.Add(part);
+    }
+
+    // 從 from 搬 amount 枚錢幣給 to，回傳實際搬了幾枚（不夠就是全部）
+    private static int MoveCurrency(int amount, Inventory from, Inventory to)
+    {
+        var moved = 0;
+        foreach (var stack in from.Objects.Where(o => o.HasTag("Currency")).ToList())
+        {
+            if (moved >= amount) break;
+            var take = Math.Min(stack.Count, amount - moved);
+            var part = stack.Split(take);
+            if (part == stack) from.Objects.Remove(stack);
+            CleanMoved(part);
+            to.Add(part);
+            moved += take;
+        }
+        return moved;
+    }
+
+    // 換了主人的東西：主人、Stock、DroppedByPlayer 的記號都清掉
+    private static void CleanMoved(GameObject item)
+    {
+        item.Tags.Remove("DroppedByPlayer");
+        item.Tags.Remove(Restocker.StockTag);
+        if (item.GetPart<Physics>() is { } p) p.Owner = "";
+    }
+
+    private static string ItemList(IEnumerable<(GameObject Item, int Count)> list) =>
+        string.Join("、", list.Select(p => p.Count > 1 ? $"{p.Item.BaseName} x{p.Count}" : p.Item.BaseName));
+}

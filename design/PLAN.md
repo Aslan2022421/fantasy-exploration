@@ -1169,7 +1169,7 @@ C9～C24 確認後的規則（跟上面規格不同或補充的，以這裡為�
   - 冒險者買走的東西要拿掉 `Stock`，不然跟身上同樣的併不起來。
   - 存檔 `FormatVersion` 加到 20。讀第 19 版以前的存檔時，開局村的地表已經生成過而且沒有商人，就補一位。
   - 完成：開局村必有、其他村比例約 30%（多個種子）、補貨清舊留新、舊存檔補人、存檔讀檔的測試。
-- [ ] V3 價格與規則（`src/Engine/GameState.Trade.cs`；出處 Qud 的 `GetTradePerformanceEvent`、`TradeUI`）
+- [x] V3 價格與規則（`src/Engine/GameState.Trade.cs`；出處 Qud 的 `GetTradePerformanceEvent`、`TradeUI`）
   - 係數＝0.35＋0.07×冒險者的自我修正，夾在 0.05～0.95。買一件的價格＝`ValueEach`÷係數，賣一件＝`ValueEach`×係數；`Currency` 的東西兩邊都照原價。
   - 差額＝要買的合計−要賣的合計，正的是冒險者付。先往遠離 0 的方向加 0.0001，絕對值小於 10 的往上取整（`Math.Ceiling`，負的也是），10 以上四捨五入（`MidpointRounding.AwayFromZero`）。
   - 可以全用以物易物，差額用錢幣補。冒險者錢幣不夠就不成交，寫「你的錢幣不夠，還差 N 枚。」；對方不夠時問「{名字}只有 N 枚錢幣，不夠付。照樣成交嗎？」，答是就只收到他有的。不做賒帳。交易不花時間。

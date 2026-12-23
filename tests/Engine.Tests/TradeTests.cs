@@ -1,0 +1,251 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Engine.Tests;
+
+// V3 價格與規則：係數與價格、差額取整、以物易物與錢幣、不能賣、能交易的人、成交搬東西與存檔
+public class TradeTests
+{
+    public TradeTests() => TestData.Load();
+
+    private static GameState Quiet(int seed)
+    {
+        var g = new GameState(seed);
+        foreach (var o in g.Zone.AllObjects().Where(o => o.IsCreature && o != g.Player).ToList()) g.Zone.Remove(o);
+        g.Actions.VaryEnergy = false;
+        return g;
+    }
+
+    private static GameObject Make(string blueprint, int count = 1)
+    {
+        var o = GameObjectFactory.Create(blueprint);
+        if (count > 1) o.GetPart<Stacker>()!.Count = count;
+        return o;
+    }
+
+    // 冒險者旁邊一位空的商人（貨清掉，由測試自己放）
+    private static GameObject TraderAt(GameState g)
+    {
+        var (dx, dy) = TestData.FreeDir(g);
+        var t = GameObjectFactory.Create("Merchant", new Random(1));
+        t.GetPart<Inventory>()!.Objects.Clear();
+        g.Zone.Add(t, g.Player.X + dx, g.Player.Y + dy);
+        return t;
+    }
+
+    private static void AddCoins(GameState g, GameObject holder, int count)
+    {
+        if (count <= 0) return;
+        holder.GetPart<Inventory>()!.Add(Make("Coin", count));
+    }
+
+    [Theory]
+    [InlineData(13, 0.21, 119)]
+    [InlineData(16, 0.35, 71)]
+    [InlineData(20, 0.49, 51)]
+    public void 自我的交易係數與鐵長劍買價(int ego, double factor, int price)
+    {
+        var g = Quiet(2);
+        g.Player.GetStat(Stats.Ego)!.BaseValue = ego;
+        Assert.Equal(factor, g.TradeFactor, 6);
+        var sword = Make("IronLongSword");
+        Assert.Equal(25, sword.ValueEach);
+        Assert.Equal(price, GameState.RoundTradeBalance(g.BuyPrice(sword)));
+    }
+
+    [Fact]
+    public void 賣價照係數_錢幣兩邊都照原價()
+    {
+        var g = Quiet(3);
+        var sword = Make("IronLongSword");
+        Assert.Equal(25 * 0.35, g.SellPrice(sword), 6);
+        var coin = Make("Coin");
+        Assert.Equal((1.0, 1.0), (g.BuyPrice(coin), g.SellPrice(coin)));
+    }
+
+    [Theory]
+    [InlineData(3.2, 4)]
+    [InlineData(0.3, 1)]
+    [InlineData(9.5, 10)]
+    [InlineData(-3.2, -3)]
+    [InlineData(-0.5, 0)]
+    [InlineData(-9.5, -9)]
+    [InlineData(10.4, 10)]
+    [InlineData(10.5, 11)]
+    [InlineData(-10.5, -11)]
+    [InlineData(12.4, 12)]
+    [InlineData(-12.4, -12)]
+    [InlineData(10.0, 10)]
+    [InlineData(3.0, 4)]
+    public void 差額取整_小於10往上取整_10以上四捨五入(double diff, int expected) =>
+        Assert.Equal(expected, GameState.RoundTradeBalance(diff));
+
+    [Fact]
+    public void 一疊只賣幾個_剩下的留著()
+    {
+        var g = Quiet(4);
+        var trader = TraderAt(g);
+        g.Bag.Add(Make("WoodenArrow", 10)); // 開局有 20 支，併成一疊 30 支
+        var arrows = Assert.Single(g.Bag.Objects, o => o.Blueprint == "WoodenArrow");
+        Assert.Equal(30, arrows.Count);
+        Assert.True(g.Trade(trader, Array.Empty<(GameObject, int)>(), new[] { (arrows, 3) }));
+        Assert.Equal(27, Assert.Single(g.Bag.Objects, o => o.Blueprint == "WoodenArrow").Count);
+        Assert.Equal(3, Assert.Single(trader.GetPart<Inventory>()!.Objects, o => o.Blueprint == "WoodenArrow").Count);
+        Assert.Equal(0, g.Actions.Segments);
+    }
+
+    [Fact]
+    public void 冒險者錢幣不夠不成交_寫還差幾枚()
+    {
+        var g = Quiet(5);
+        var trader = TraderAt(g);
+        var sword = Make("IronLongSword");
+        trader.GetPart<Inventory>()!.Add(sword);
+        AddCoins(g, g.Player, 10);
+        Assert.False(g.Trade(trader, new[] { (sword, 1) }, Array.Empty<(GameObject, int)>()));
+        Assert.Equal("你的錢幣不夠，還差 61 枚。", g.Log[^1]);
+        Assert.Contains(sword, trader.GetPart<Inventory>()!.Objects);
+        Assert.Equal(10, g.Coins);
+        Assert.Equal(0, g.Actions.Segments);
+    }
+
+    [Fact]
+    public void 對方錢幣不夠_要先答應_只收到他有的()
+    {
+        var g = Quiet(6);
+        var trader = TraderAt(g);
+        var sword = Make("IronLongSword");
+        g.Bag.Add(sword); // 賣 8.75 → 差額 -8（對方要付 8 枚）
+        Assert.False(g.Trade(trader, Array.Empty<(GameObject, int)>(), new[] { (sword, 1) }));
+        Assert.Contains(sword, g.Bag.Objects);
+        Assert.Empty(trader.GetPart<Inventory>()!.Objects.Where(o => !o.HasTag("Currency")));
+        Assert.True(g.Trade(trader, Array.Empty<(GameObject, int)>(), new[] { (sword, 1) }, acceptShortPayer: true));
+        Assert.Contains("收了 0 枚錢幣", g.Log[^1]);
+        Assert.Equal(0, g.Coins);
+        Assert.Contains(sword, trader.GetPart<Inventory>()!.Objects);
+    }
+
+    [Fact]
+    public void 買賣前後兩邊的東西與錢幣總數不變()
+    {
+        var g = Quiet(7);
+        var trader = TraderAt(g);
+        var traderBag = trader.GetPart<Inventory>()!;
+        var sword = Make("IronLongSword");
+        traderBag.Add(sword);
+        AddCoins(g, trader, 50);
+        AddCoins(g, g.Player, 100);
+        int TotalCoins() => g.Coins + GameState.CoinsOf(trader);
+        int TotalItems() => g.Bag.Objects.Count(o => !o.HasTag("Currency")) + traderBag.Objects.Count(o => !o.HasTag("Currency"));
+        var (coins, items) = (TotalCoins(), TotalItems());
+        Assert.True(g.Trade(trader, new[] { (sword, 1) }, Array.Empty<(GameObject, int)>()));
+        // 買價 71：冒險者 29、對方 121
+        Assert.Equal((29, 121), (g.Coins, GameState.CoinsOf(trader)));
+        Assert.Equal((coins, items), (TotalCoins(), TotalItems()));
+        Assert.Contains(sword, g.Bag.Objects);
+        // 再賣回去：賣價 8.75 → 差額 -8，冒險者收 8 枚
+        Assert.True(g.Trade(trader, Array.Empty<(GameObject, int)>(), new[] { (sword, 1) }));
+        Assert.Equal((37, 113), (g.Coins, GameState.CoinsOf(trader)));
+        Assert.Equal((coins, items), (TotalCoins(), TotalItems()));
+    }
+
+    [Fact]
+    public void 買下來的貨清掉Stock_跟身上一樣的併成一疊()
+    {
+        var g = Quiet(8);
+        var trader = TraderAt(g);
+        var stock = Make("IronLongSword");
+        stock.Tags[Restocker.StockTag] = "1";
+        stock.GetPart<Physics>()!.Owner = "村民";
+        trader.GetPart<Inventory>()!.Add(stock);
+        var mine = Make("IronLongSword");
+        g.Bag.Add(mine);
+        AddCoins(g, g.Player, 200);
+        Assert.True(g.Trade(trader, new[] { (stock, 1) }, Array.Empty<(GameObject, int)>()));
+        var pile = Assert.Single(g.Bag.Objects, o => o.Blueprint == "IronLongSword");
+        Assert.Equal(2, pile.Count);
+        Assert.False(pile.HasTag(Restocker.StockTag));
+        Assert.Equal("", pile.Owner);
+    }
+
+    [Fact]
+    public void 買到太重照樣成交並寫走不動()
+    {
+        var g = Quiet(9);
+        var trader = TraderAt(g);
+        var club = Make("Club");
+        club.GetPart<Physics>()!.Weight = 500;
+        trader.GetPart<Inventory>()!.Add(club);
+        AddCoins(g, g.Player, 10);
+        Assert.True(g.Trade(trader, new[] { (club, 1) }, Array.Empty<(GameObject, int)>()));
+        Assert.True(g.Player.IsOverburdened);
+        Assert.Equal("你帶的東西太重，走不動了。", g.Log[^1]);
+    }
+
+    [Fact]
+    public void 能交易的人_敵對正在打鬥_沒有東西或NoTrade不能交易()
+    {
+        var g = Quiet(10);
+        var trader = TraderAt(g);
+        Assert.True(g.CanTrade(trader, out var reason));
+        Assert.Equal("", reason);
+        trader.GetPart<Brain>()!.Hostile = true;
+        Assert.False(g.CanTrade(trader, out reason));
+        Assert.Equal("商人正在打鬥，沒空交易。", reason);
+        trader.GetPart<Brain>()!.Hostile = false;
+        trader.Tags["NoTrade"] = "1";
+        Assert.False(g.CanTrade(trader, out reason));
+        trader.Tags.Remove("NoTrade");
+        // 太遠
+        g.Zone.TryMove(trader, 1, 1);
+        Assert.False(g.CanTrade(trader, out reason));
+        // 會說話但沒有東西可以交易（村民沒有 Inventory）
+        var villager = GameObjectFactory.Create("Villager");
+        var (dx, dy) = TestData.FreeDir(g);
+        g.Zone.Add(villager, g.Player.X + dx, g.Player.Y + dy);
+        Assert.False(g.CanTrade(villager, out _));
+    }
+
+    [Fact]
+    public void 不能賣任務物品_裝備中的_裡面有東西的箱子()
+    {
+        var g = Quiet(11);
+        var quest = Make("QuestItem");
+        g.Bag.Add(quest);
+        Assert.False(g.CanSell(quest));
+        Assert.False(g.CanSell(g.Body.In("RightHand")!));
+        var chest = Make("Chest");
+        g.Bag.Add(chest);
+        chest.GetPart<Inventory>()!.Add(Make("Club"));
+        Assert.False(g.CanSell(chest));
+        var empty = Make("Chest");
+        empty.GetPart<Inventory>()!.Objects.Clear();
+        g.Bag.Add(empty);
+        Assert.True(g.CanSell(empty));
+        Assert.True(g.CanSell(Make("Club")) == false); // 不在背包裡
+    }
+
+    [Fact]
+    public void 交易後兩邊背包存檔讀檔原樣回來()
+    {
+        var g = Quiet(12);
+        var trader = TraderAt(g);
+        var sword = Make("IronLongSword");
+        sword.Tags[Restocker.StockTag] = "1";
+        trader.GetPart<Inventory>()!.Add(sword);
+        AddCoins(g, trader, 30);
+        AddCoins(g, g.Player, 100);
+        Assert.True(g.Trade(trader, new[] { (sword, 1) }, Array.Empty<(GameObject, int)>()));
+        var path = Path.Combine(Path.GetTempPath(), $"fe-trade-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            var back = SaveGame.Load(path)!;
+            Assert.Equal(29, back.Coins);
+            Assert.Contains(back.Bag.Objects, o => o.Blueprint == "IronLongSword");
+            var t2 = back.Zone.AllObjects().Single(o => o.Blueprint == "Merchant");
+            Assert.Equal(101, GameState.CoinsOf(t2));
+            Assert.DoesNotContain(t2.GetPart<Inventory>()!.Objects, o => o.Blueprint == "IronLongSword");
+        }
+        finally { File.Delete(path); }
+    }
+}

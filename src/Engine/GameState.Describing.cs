@@ -12,6 +12,14 @@ public sealed partial class GameState
     // 查看時描述下面的一行（照 Qud 的 Brain，Calm 寫 docile）：溫和的生物不會為小事翻臉。其他是空的
     public static string DemeanorOf(GameObject o) => o.GetPart<Brain>() is { Calm: true } ? "性情：溫順" : "";
 
+    // 查看時寫會不會圍攻、現在加多少（照 Qud 的 Swarmer）：對牠正在打的，沒有就對冒險者。不會的是空的
+    public string SwarmTextOf(GameObject o)
+    {
+        if (o.GetPart<Swarmer>() is not { } swarmer) return "";
+        var target = Find(o.GetPart<Brain>()?.TargetId ?? 0) ?? Player;
+        return $"圍攻：第二隻同伴起，每隻讓命中、穿透各 +1（現在 +{swarmer.BonusAgainst(target)}）";
+    }
+
     // 「敵對，普通」；自己與沒有腦的東西是空的
     private string MoodOf(GameObject o) => o == Player || !o.HasPart<Brain>() ? ""
         : $"{AttitudeOf(o, Player) switch { Attitude.Hostile => "敵對", Attitude.Friendly => "友好", _ => "中立" }}，{Difficulty.Of(Player, o)}";

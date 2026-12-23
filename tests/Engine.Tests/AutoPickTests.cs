@@ -44,14 +44,64 @@ public class AutoPickTests
     [Theory]
     [InlineData("Club")]
     [InlineData("LeatherCap")]
-    [InlineData("WoodenArrow")]
     [InlineData("Corpse")]
-    public void 現有的分類預設都不撿(string blueprint)
+    public void 有重量的預設都不撿(string blueprint)
     {
         var g = Field();
         var item = StepOnto(g, blueprint);
         Assert.DoesNotContain(item, g.Bag.Objects);
         Assert.Same(g.Zone, item.Zone);
+    }
+
+    [Theory]
+    [InlineData("Coin")]
+    [InlineData("WoodenArrow")]
+    [InlineData("Torch")]
+    [InlineData("Pickaxe")]
+    public void 錢幣與沒有重量的預設會撿_選項各管各的(string blueprint)
+    {
+        var g = Field();
+        var item = GameObjectFactory.Create(blueprint);
+        Assert.True(g.AutoPicks(item));
+        g.Options.AutoPickCoins = false;
+        Assert.Equal(blueprint != "Coin", g.AutoPicks(item));
+        (g.Options.AutoPickCoins, g.Options.AutoPickWeightless) = (true, false);
+        Assert.Equal(blueprint == "Coin", g.AutoPicks(item));
+        g.Options.AutoPickWeightless = true;
+        var there = g.Zone;
+        item = StepOnto(g, blueprint);
+        Assert.Contains(g.Bag.Objects, o => o.Blueprint == blueprint);
+        Assert.DoesNotContain(item, there.AllObjects());
+    }
+
+    [Fact]
+    public void 沒有重量的也照樣不撿別人的_自己丟下的_有敵人時的()
+    {
+        var g = Field();
+        var arrow = GameObjectFactory.Create("IronArrow");
+        g.Zone.Add(arrow, g.Player.X, g.Player.Y);
+        arrow.GetPart<Physics>()!.Owner = "Village:1.1";
+        Assert.False(g.WouldAutoPick(arrow));
+        arrow.GetPart<Physics>()!.Owner = "";
+        Assert.True(g.WouldAutoPick(arrow));
+        arrow.Tags["DroppedByPlayer"] = "1";
+        Assert.False(g.WouldAutoPick(arrow));
+        arrow.Tags.Remove("DroppedByPlayer");
+        g.Zone.Add(GameObjectFactory.Create("Wolf"), g.Player.X + 5, g.Player.Y);
+        Assert.False(g.WouldAutoPick(arrow));
+    }
+
+    [Fact]
+    public void 自動探索會去撿看得到的錢幣()
+    {
+        var g = Field();
+        foreach (var o in g.Zone.AllObjects().Where(o => o.GetPart<Physics>()?.Takeable == true).ToList()) g.Zone.Remove(o);
+        var coin = GameObjectFactory.Create("Coin");
+        g.Zone.Add(coin, g.Player.X + 6, g.Player.Y);
+        g.Wait();
+        Assert.True(g.StartExplore());
+        for (var i = 0; i < 20 && g.TickAuto(); i++) { }
+        Assert.True(g.Coins >= 1);
     }
 
     [Fact]

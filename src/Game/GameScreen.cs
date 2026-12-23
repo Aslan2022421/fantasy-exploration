@@ -52,6 +52,9 @@ internal sealed partial class GameScreen : ScreenObject
     private bool aimThrow;
     private bool forcePending;
     private bool deathOpen;
+
+    // 死亡視窗列最後幾則訊息
+    private const int LastMessages = 30;
     private GameState game;
     // 按住方向鍵會連發：走一步之後有新的敵人出現，就不再理會這次按住的，放開再按才走
     private bool holdStopped;
@@ -75,7 +78,7 @@ internal sealed partial class GameScreen : ScreenObject
         map = Add(new MapView(bigMapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
         floats = new FloatingNumbers(uiFont, l);
         Children.Add(floats);
-        bottom = Add(new BottomBar(uiFont, l, FromButton(() => places.ShowEffects(game.Player))), 0, l.BottomY);
+        bottom = Add(new BottomBar(uiFont, l, FromButton(() => places.ShowEffects(game.Player)), FromButton(() => Run("Target"))), 0, l.BottomY);
         side = Add(new SidePanel(uiFont, mapFont, l, o => FromButton(() => OpenActions(places.ActionsOf(o)))()), l.PanelX, l.PanelY);
         // 按鈕兩排（照 Qud 的 PlayerStatusBar.ClickButton）
         Add(new ButtonBar(uiFont, l, ("選單", FromButton(OpenMenu)), ("地圖", FromButton(MapButton)),
@@ -244,7 +247,8 @@ internal sealed partial class GameScreen : ScreenObject
         DrawBottom();
     }
 
-    // 冒險者死掉：地圖中間開「你死了」視窗，寫死因與活了幾回合；存檔在引擎裡已經刪掉
+    // 冒險者死掉：地圖中間開「你死了」視窗，寫死因、日期、等級、活了幾回合，下面列最後 30 則訊息，新的在上
+    // （照 Qud 的 XRLCore.ConstructScore）；存檔在引擎裡已經刪掉
     private void ShowDeath()
     {
         deathOpen = true;
@@ -253,11 +257,20 @@ internal sealed partial class GameScreen : ScreenObject
         if (aim != null) EndAim();
         map.LookCell = null;
         map.Marks = new();
-        OpenList(new WindowSpec("你死了", new List<ListRow>
+        var rows = new List<ListRow>
         {
             new(null, "開始新的世界", "Enter、R", StartNewWorld),
             new(null, "離開遊戲", "Esc", ExitGame),
-        }) { Text = $"{game.DeathCause}\n活了 {game.TurnsSurvived} 回合", Back = ExitGame });
+            new(null, "", "", null),
+            new(null, "最後的訊息（新的在上）", "", null, Tint: Palette.Of(DfColor.Yellow)),
+        };
+        for (var i = game.Log.Count - 1; i >= Math.Max(0, game.Log.Count - LastMessages); i--)
+            rows.AddRange(UiText.WrapLog(game.Log[i], game.ColorsOf(i), ListWindow.Cols - 4).Select(l => new ListRow(null, l.Text, "", null, Colors: l.Colors)));
+        OpenList(new WindowSpec("你死了", rows)
+        {
+            Text = $"{game.DeathCause}\n{game.Now.Year} 年 {game.Now.DateText} {game.Now.TimeText}，等級 {game.Level}，活了 {game.TurnsSurvived} 回合",
+            Back = ExitGame,
+        });
     }
 
     // 升級：寫每一級得到什麼；有屬性點可以直接去角色頁花

@@ -11,12 +11,13 @@ internal sealed class BottomBar : Console
 {
     private static readonly Color Sep = new(90, 90, 90);
 
-    private readonly Action onEffects;
+    private readonly Action onEffects, onTarget;
 
-    // 點效果那一段開效果說明
-    public BottomBar(IFont font, Layout l, Action onEffects) : base(l.ScreenCols, 1)
+    // 點效果那一段開效果說明，點目標那一段選目標（照 Qud 的 AbilityBar）
+    public BottomBar(IFont font, Layout l, Action onEffects, Action onTarget) : base(l.ScreenCols, 1)
     {
         this.onEffects = onEffects;
+        this.onTarget = onTarget;
         Font = font;
         FontSize = l.TextCell;
     }
@@ -48,7 +49,12 @@ internal sealed class BottomBar : Console
 
     public override bool ProcessMouse(MouseScreenObjectState state)
     {
-        if (state.IsOnScreenObject && state.Mouse.LeftClicked && state.CellPosition.X < Width / 3) onEffects();
+        if (state.IsOnScreenObject && state.Mouse.LeftClicked)
+        {
+            var third = Width / 3;
+            if (state.CellPosition.X < third) onEffects();
+            else if (state.CellPosition.X < third * 2) onTarget();
+        }
         return base.ProcessMouse(state);
     }
 }

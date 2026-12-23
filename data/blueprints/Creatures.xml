@@ -4,6 +4,7 @@
   Speed（出手快慢）與 MoveSpeed（走路快慢）都以 100 為一般人；MoveSpeed 140 表示走一格只花一般人的 100/140。
   Faction 是派系（data/factions）：狼用 Qud 的 Beasts，不用開局就友好的 Dogs。
   Level 決定打倒牠得多少經驗（等級 × 25；標籤 Role 是 Minion、Leader、Hero 時倍數不同）。哥布林 2 級是自訂。
+  Swarmer（圍攻）照 Qud 的 Dog 與 Snapjaw Scavenger。
 -->
 <objects>
   <object Name="Adventurer" Inherits="Creature">
@@ -28,6 +29,7 @@
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
     <part Name="Corpse" Weight="10" Chance="100" />
+    <part Name="Swarmer" />
     <stat Name="Hitpoints" Value="8" />
     <stat Name="AV" Value="2" />
     <description>肋骨看得見的灰狼，耳朵朝著你。</description>
@@ -38,6 +40,7 @@
     <part Name="Brain" Faction="Goblins" SightRadius="8" />
     <part Name="MeleeWeapon" Verb="刺" MinDamage="2" MaxDamage="4" />
     <part Name="Corpse" Weight="40" Chance="90" />
+    <part Name="Swarmer" />
     <part Name="Inventory" />
     <part Name="RandomItem" Table="Loot" />
     <stat Name="Hitpoints" Value="12" />

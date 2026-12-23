@@ -52,6 +52,8 @@ public sealed record OptionRow(string Category, string Name, string[] Choices, F
     {
         Switch(Auto, "自動點熄火把", o => o.AutoTorch, (o, v) => o.AutoTorch = v),
         Switch(Auto, "拿著挖掘工具走向牆就挖", o => o.DigOnMove, (o, v) => o.DigOnMove = v),
+        Switch(Auto, "自動撿錢幣", o => o.AutoPickCoins, (o, v) => o.AutoPickCoins = v),
+        Switch(Auto, "自動撿沒有重量的東西", o => o.AutoPickWeightless, (o, v) => o.AutoPickWeightless = v),
         Switch(Auto, "自動探索時開箱子", o => o.ExploreOpensChests, (o, v) => o.ExploreOpensChests = v),
         Number(Auto, "忽略弱於這個難度的敵人", [None, -10, -5, 5], v => v == None ? "不忽略" : Difficulty.Text(v), o => o.IgnoreBelowDifficulty ?? None, (o, v) => o.IgnoreBelowDifficulty = v == None ? null : v),
         Number(Auto, "忽略這麼遠以外的敵人", [None, 40, 20, 10, 5], v => v == None ? "不忽略" : $"{v} 格", o => o.IgnoreBeyondDistance ?? None, (o, v) => o.IgnoreBeyondDistance = v == None ? null : v),

@@ -23,6 +23,21 @@ public sealed class Flocks : Part
     public int MaxDistance { get; set; } = 3;
 }
 
+// 圍攻（照 Qud 的 Swarmer）：跟別隻會圍攻的一起圍著同一個目標時，近戰命中與穿透提高
+public sealed class Swarmer : Part
+{
+    // 打 target 時加多少：自己要在牠旁邊；target 那一格與周圍每一格，有別隻會圍攻又對牠敵對的算 1，第二隻起才加
+    public int BonusAgainst(GameObject target)
+    {
+        if (target.Zone is not { } zone || zone != Parent.Zone || zone.World?.Game is not { } game) return 0;
+        if (Math.Max(Math.Abs(target.X - Parent.X), Math.Abs(target.Y - Parent.Y)) > 1) return 0;
+        var others = zone.Creatures.Where(o => o != Parent && !o.IsDead && o.HasPart<Swarmer>()
+                && Math.Max(Math.Abs(target.X - o.X), Math.Abs(target.Y - o.Y)) <= 1 && game.AttitudeOf(o, target) == Attitude.Hostile)
+            .Select(o => (o.X, o.Y)).Where(p => p != (Parent.X, Parent.Y)).Distinct().Count();
+        return Math.Max(0, others - 1);
+    }
+}
+
 // 保持距離（照 Qud 的 AITryKeepDistance）：生命過半時，不相鄰就不靠近，反而逃 1～2 回合
 public sealed class KeepDistance : Part
 {

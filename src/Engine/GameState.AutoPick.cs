@@ -1,16 +1,21 @@
 namespace FantasyExploration.Engine;
 
 // 自動撿東西（S4、S5）：走到那一格就撿，不另外花時間。
-// 每一類一個開關（GameOptions.AutoPickCategories，預設只有任務物品），
+// 錢幣、沒有重量的東西各有一個選項，另外照分類開關（GameOptions.AutoPickCategories，預設只有任務物品），
 // 有主人、自己丟下、附近有敵人、看不到的都不撿
 public sealed partial class GameState
 {
     // 這一局用動作選單蓋過的開關（哪一種東西的藍圖 → 撿不撿），跟著存檔走
     public Dictionary<string, bool> AutoPickOverrides { get; } = new();
 
-    // 這一種東西現在會不會自動撿：先看這一局蓋過的，沒有才照 GameOptions 的分類開關
-    public bool AutoPicks(GameObject o) =>
-        AutoPickOverrides.TryGetValue(o.Blueprint, out var on) ? on : Options.AutoPickCategories.Contains(o.Category);
+    // 這一種東西現在會不會自動撿：先看這一局蓋過的，沒有才照 GameOptions。
+    // 錢幣只看錢幣的選項，其他的整疊不到 1 重就算沒有重量（照 Qud 的 GameObject.ShouldAutoget）
+    public bool AutoPicks(GameObject o)
+    {
+        if (AutoPickOverrides.TryGetValue(o.Blueprint, out var on)) return on;
+        if (o.HasTag("Currency")) return Options.AutoPickCoins;
+        return Options.AutoPickCategories.Contains(o.Category) || (Options.AutoPickWeightless && Math.Floor((double)o.Weight) <= 0);
+    }
 
     // 動作選單切換這一種要不要自動撿（不花時間）
     public void SetAutoPick(GameObject o, bool on)

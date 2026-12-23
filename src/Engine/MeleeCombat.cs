@@ -53,10 +53,11 @@ public static class MeleeCombat
     {
         // 挖掘工具打牆（Drill 的 GetWeaponHitDice、WeaponDealDamage）
         var drill = target.HasTag("Wall") ? weapon.Parent?.GetPart<DiggingTool>() : null;
-        var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus + attacker.ToHitFromEffects, target.DodgeValue);
+        var swarm = attacker.GetPart<Swarmer>()?.BonusAgainst(target) ?? 0;
+        var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus + attacker.ToHitFromEffects + swarm, target.DodgeValue);
         var roll = rng.Next(100);
         var critical = roll < CriticalPercent;
-        var extra = (critical ? 1 : 0) + target.PenetrationTaken;
+        var extra = (critical ? 1 : 0) + target.PenetrationTaken + swarm;
         var bonus = attacker.StatMod(Stats.Strength) + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
         var maxBonus = weapon.MaxStrengthBonus + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
         if (roll >= hitPercent) return new MeleeResult(false, false, 0, 0, 0, hitPercent, 0);

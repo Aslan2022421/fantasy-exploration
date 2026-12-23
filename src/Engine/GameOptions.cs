@@ -21,7 +21,11 @@ public sealed class GameOptions
     // 手上拿著挖掘工具走向牆就挖（Qud 的 OptionDigOnMove）
     public bool DigOnMove { get; set; } = true;
 
-    // 會自動撿的分類（物品的 Category 標籤）：預設只有任務物品，其他都要用動作選單逐種打開
+    // 自動撿錢幣、沒有重量的東西（Qud 的 OptionAutogetNuggets、OptionAutogetZeroWeight）
+    public bool AutoPickCoins { get; set; } = true;
+    public bool AutoPickWeightless { get; set; } = true;
+
+    // 另外會自動撿的分類（物品的 Category 標籤）：預設只有任務物品，其他要用動作選單逐種打開
     [JsonIgnore]
     public HashSet<string> AutoPickCategories { get; } = new() { "任務物品" };
 

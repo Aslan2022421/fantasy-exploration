@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 補貨（V2）：商人的貨照 Table 生成表生，每 Interval 回合換一批。
 // 冒險者跟商人在同一區而且滿了 Interval 回合時，清掉還帶著 Stock 的舊貨（標記重要的留著），
-// 照表生一批新的並加上 Stock；冒險者賣給他的沒有 Stock，會留著。看得到他時寫一行訊息
+// 照表生一批新的並加上 Stock；冒險者賣給他的沒有 Stock，會留著。補貨時寫一行訊息
 public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTurnEvent>
 {
     public const string StockTag = "Stock";
@@ -28,7 +28,8 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
         if (game.Actions.Turns < LastTurn + Interval) return true;
         LastTurn = (int)game.Actions.Turns;
         Stock(e.Rng, Parent.Zone.Tier);
-        if (game.Visible[Parent.X, Parent.Y]) game.Log.Add($"{Parent.Name}補了新的貨。");
+        // 在同一區就會知道，看不看得到都一樣（Qud 的 PerformStock，AlwaysVisible）
+        game.Log.Add($"{Parent.Name}補了新的貨。");
         return true;
     }
 

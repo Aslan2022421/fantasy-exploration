@@ -24,7 +24,7 @@ public static class MiniMapCell
         if (o.IsCreature)
             return !visible || o.IsDead ? MiniMapKind.Ground : o.GetPart<Brain>()?.Hostile == true ? MiniMapKind.Foe : MiniMapKind.Creature;
         if (o.HasTag("Stairs")) return MiniMapKind.Stairs;
-        if (o.HasPart<Container>()) return MiniMapKind.Chest;
+        if (o.BlueprintTag("Chest") != null) return MiniMapKind.Chest;
         if (o.HasPart<Door>()) return MiniMapKind.Door;
         if (o.HasTag("Wall")) return MiniMapKind.Wall;
         return o.GetPart<LiquidVolume>() is { IsPool: true } ? MiniMapKind.Liquid : MiniMapKind.Ground;

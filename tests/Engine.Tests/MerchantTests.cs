@@ -49,22 +49,30 @@ public class MerchantTests
     }
 
     [Fact]
-    public void 商人站在一間不是村長家的屋子門口外面()
+    public void 商人在一間不是村長家的屋子裡()
     {
+        var inside = 0;
         for (var seed = 0; seed < 20; seed++)
         {
             var g = new GameState(seed);
             var merchant = g.Zone.AllObjects().Single(o => o.Blueprint == "Merchant");
             var chest = g.Zone.AllObjects().Single(o => o.Blueprint == "Chest");
-            Assert.False(g.Zone.ObjectsAt(merchant.X, merchant.Y).Any(o => o.Blueprint == "WoodFloor"));
-            // 在一扇門的外面、讓開門的正前方，而且那扇門不是村長家（箱子那一間）的門
-            Assert.DoesNotContain(g.Zone.ObjectsAt(merchant.X, merchant.Y - 1).Concat(g.Zone.ObjectsAt(merchant.X, merchant.Y + 1)), o => o.HasPart<Door>());
-            var door = g.Zone.ObjectsAt(merchant.X - 1, merchant.Y - 1).Concat(g.Zone.ObjectsAt(merchant.X - 1, merchant.Y + 1))
-                .FirstOrDefault(o => o.HasPart<Door>());
-            Assert.NotNull(door);
-            Assert.True(Math.Abs(door!.X - chest.X) + Math.Abs(door.Y - chest.Y) > 1);
+            if (!Wood(g.Zone, merchant.X, merchant.Y)) continue;
+            inside++;
+            // 走木地板走不到村長的箱子
+            var seen = new HashSet<(int, int)> { (merchant.X, merchant.Y) };
+            var queue = new Queue<(int x, int y)>();
+            queue.Enqueue((merchant.X, merchant.Y));
+            while (queue.TryDequeue(out var at))
+                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    if (Wood(g.Zone, at.x + dx, at.y + dy) && seen.Add((at.x + dx, at.y + dy))) queue.Enqueue((at.x + dx, at.y + dy));
+            Assert.DoesNotContain((chest.X, chest.Y), seen);
         }
+        // 1% 在屋外
+        Assert.InRange(inside, 18, 20);
     }
+
+    private static bool Wood(Zone z, int x, int y) => Zone.Inside(x, y) && z.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
 
     [Fact]
     public void 其他村的商人比例約三成()

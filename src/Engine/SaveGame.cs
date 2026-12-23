@@ -11,8 +11,8 @@ public static class SaveGame
     // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局。
     // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上；第 11 版起壞掉、裝備組、裝填、筆記、鎖、躲藏是新的零件與資料；
     // 第 18 版起多了狀態效果，第 19 版起多了生物的習性，第 20 版起多了商人與 Restocker（讀更舊的存檔時，開局村沒有商人就補一位）；
-    // 第 21 版起多了每一行訊息的語氣（LogTones，沒有就照原本的顏色）
-    public const int FormatVersion = 21;
+    // 第 22 版起多了每一行訊息的顏色（LogColors，沒有就都是灰的）
+    public const int FormatVersion = 22;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -23,7 +23,7 @@ public static class SaveGame
     public static string DeathPath(string savePath, DateTime when) =>
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(savePath))!, "deaths", when.ToString("yyyy-MM-dd-HHmmss") + ".json");
 
-    // 冒險者死掉：把死掉當下的這一局另存成死亡紀錄（之後查得到發生什麼事），再刪掉存檔與自動存檔的備份，這個角色不能接著玩（照 Qud 經典模式）。
+    // 冒險者死掉：把死掉當下的這一局另存成死亡紀錄（之後查得到發生什麼事），再刪掉存檔與備份，這個角色不能接著玩（照 Qud 經典模式）。
     // 回傳死亡紀錄的路徑
     public static string ArchiveDeath(GameState g, string savePath, DateTime when)
     {
@@ -34,19 +34,19 @@ public static class SaveGame
         return record;
     }
 
-    // 自動存檔（V12）：先把現在的存檔輪成 save.1.json，更早的往後挪到 save.2.json、save.3.json，最舊的蓋掉，再存這一局。
-    // 用複製的，存到一半出錯時原本的 save.json 還在。讀檔只讀 save.json，備份要自己改名
+    // 備份（照 Qud 的 XRLGame.StartSession）：開遊戲接著玩時，把那一份存檔輪成 save.1.json，更早的往後挪到 save.2.json、save.3.json，
+    // 最舊的刪掉。之後存檔只蓋 save.json。讀檔只讀 save.json，備份要自己改名
     public const int Backups = 3;
 
     public static string BackupPath(string savePath, int n) =>
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(savePath))!, $"{Path.GetFileNameWithoutExtension(savePath)}.{n}.json");
 
-    public static void AutoSave(GameState g, string savePath)
+    public static void RollBackups(string savePath)
     {
+        if (!File.Exists(savePath)) return;
         for (var n = Backups; n > 1; n--)
             if (File.Exists(BackupPath(savePath, n - 1))) File.Move(BackupPath(savePath, n - 1), BackupPath(savePath, n), overwrite: true);
-        if (File.Exists(savePath)) File.Copy(savePath, BackupPath(savePath, 1), overwrite: true);
-        Save(g, savePath);
+        File.Copy(savePath, BackupPath(savePath, 1), overwrite: true);
     }
 
     // 刪掉存檔；檔案已經不在就什麼都不做
@@ -93,8 +93,8 @@ public static class SaveGame
             w.WriteStartArray("Log");
             foreach (var m in g.Log.Skip(Math.Max(0, g.Log.Count - LogKept))) w.WriteStringValue(m);
             w.WriteEndArray();
-            w.WriteStartArray("LogTones");
-            for (var i = Math.Max(0, g.Log.Count - LogKept); i < g.Log.Count; i++) w.WriteNumberValue((int)g.ToneOf(i));
+            w.WriteStartArray("LogColors");
+            for (var i = Math.Max(0, g.Log.Count - LogKept); i < g.Log.Count; i++) w.WriteStringValue(g.ColorsOf(i) is var c && c.All(x => x == LogColor.Default) ? "" : c);
             w.WriteEndArray();
             w.WritePropertyName("Quests");
             JsonSerializer.Serialize(w, g.Quests);
@@ -223,7 +223,7 @@ public static class SaveGame
             root.GetProperty("AutoPickOverrides").Deserialize<Dictionary<string, bool>>()!,
             root.TryGetProperty("Loadouts", out var loadouts) ? loadouts.Deserialize<List<Loadout>>() : null)
             { MapReturn = root.GetProperty("MapReturn").GetString()! };
-        if (root.TryGetProperty("LogTones", out var tones)) game.RestoreTones(tones.EnumerateArray().Select(t => (LogTone)t.GetInt32()));
+        if (root.TryGetProperty("LogColors", out var colors)) game.RestoreColors(colors.EnumerateArray().Select(c => c.GetString()!));
         return game;
     }
 

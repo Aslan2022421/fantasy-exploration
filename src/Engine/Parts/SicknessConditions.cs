@@ -20,7 +20,7 @@ public abstract class WoundEffect : Effect
     {
         if (Parent.IsDead) return;
         Damage.Deal(Parent, amount, Owner, tags.Append(DamageTags.Unavoidable), null,
-            dealt => { if (dealt > 0) Parent.Say($"{Parent.Name}{how}，受到 {dealt} 點傷害。", Parent.HasTag("Player") ? LogTone.Bad : LogTone.Normal); });
+            dealt => { if (dealt > 0) Parent.Say($"{Parent.Name}{how}，受到 {dealt} 點傷害。", badFor: Parent.HasTag("Player")); });
     }
 }
 

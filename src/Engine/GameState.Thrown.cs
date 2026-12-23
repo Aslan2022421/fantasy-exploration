@@ -93,7 +93,7 @@ public sealed partial class GameState
             (lx, ly) = flight.End;
             var aimNote = aimed.Target != null ? $"[命中率 {aimed.Percent}%]" : "";
             if (flight.Victim is not { } victim)
-                AddLine(flight.Accurate ? $"你丟出{name}，沒有丟中任何東西。{aimNote}" : $"你丟出{name}，沒有丟準。{aimNote}", LogTone.Missed);
+                Log.Add(flight.Accurate ? $"你丟出{name}，沒有丟中任何東西。{aimNote}" : $"你丟出{name}，沒有丟準。{aimNote}");
             else
             {
                 // 打中誰誰就變目前目標（擋下來的東西不算）
@@ -163,7 +163,7 @@ public sealed partial class GameState
         thrown.Holder = null;
         var flight = FlyThrown(c, Player.X, Player.Y);
         if (flight.Victim is not { } victim)
-            AddLine($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。", LogTone.FoeFailed);
+            Log.Add($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。");
         else ThrowHits(c, thrown, profile, new HashSet<string> { DamageTags.Thrown }, name, victim, -1);
         Zone.Drop(thrown, flight.End.x, flight.End.y);
         return true;
@@ -192,17 +192,19 @@ public sealed partial class GameState
         for (var i = 0; i < penetrations; i++) damage += rng.Next(profile.MinDamage, profile.MaxDamage + 1);
         var check = aimPercent >= 0 ? $"[命中率 {aimPercent}%，穿透率 {penPercent}%]" : $"[穿透率 {penPercent}%]";
         var blow = victim == thrower ? $"你用{name}砸中自己" : $"{thrower.Name}用{name}丟中{victim.Name}";
+        // 冒險者丟的照穿透次數上色，別人丟的看對誰不利（Qud 的 PerformThrow）
+        var color = thrower == Player ? LogColor.OfPenetrations(penetrations) : ColorFor(null, victim);
         ReachedPlayer(thrower, victim);
         if (victim != thrower)
         {
             Marks.Add(new HitMark(victim.X, victim.Y, penetrations == 0 ? HitKind.NoPenetration : HitKind.Penetrated, penetrations));
             if (penetrations == 0)
             {
-                AddLine($"{blow}，沒有穿透護甲。{check}", BlowTone(thrower, victim, false));
+                AddLine(LogColor.Mark(color, $"{blow}，沒有穿透護甲。{check}"));
                 return;
             }
         }
         Damage.Deal(victim, damage, thrower, tags, thrownObject,
-            dealt => AddLine($"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}", BlowTone(thrower, victim, dealt > 0)));
+            dealt => AddLine(LogColor.Mark(color, $"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}")));
     }
 }

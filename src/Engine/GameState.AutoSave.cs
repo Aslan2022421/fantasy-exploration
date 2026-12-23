@@ -6,18 +6,21 @@ public sealed partial class GameState
     public const int ZonesPerAutoSave = 5;
     private int zonesSinceSave;
 
+    // 存檔失敗、還沒告訴玩家（畫面跳完視窗後清掉）
+    public bool SaveFailed { get; set; }
+
     private void AutoSaveIfDue()
     {
         if (zonesSinceSave < ZonesPerAutoSave || SavePath is not { } path) return;
         zonesSinceSave = 0;
         try
         {
-            SaveGame.AutoSave(this, path);
+            SaveGame.Save(this, path);
         }
         // 磁碟滿了、檔案被別的程式佔住：遊戲接著玩，下一次再存
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Log.Add("自動存檔失敗。");
+            SaveFailed = true;
         }
     }
 }

@@ -20,7 +20,7 @@ public sealed partial class GameObject
         if (!effect.Merge(this)) return true;
         AddPart(effect);
         effect.OnApply();
-        if (effect.StartText != "") Say(Name + effect.StartText, effect.Kind.HasFlag(EffectKind.Negative) && HasTag("Player") ? LogTone.Bad : LogTone.Normal);
+        if (effect.StartText != "") Say(Name + effect.StartText, badFor: effect.Kind.HasFlag(EffectKind.Negative));
         if (effect.Kind.HasFlag(EffectKind.Negative)) FindGame()?.InterruptedBy(this, effect);
         return true;
     }
@@ -58,7 +58,7 @@ public sealed partial class GameObject
         if (!parts.Contains(effect)) return;
         effect.Unshift();
         RemovePart(effect);
-        if (effect.EndText != "") Say(Name + effect.EndText, effect.Kind.HasFlag(EffectKind.Negative) && HasTag("Player") ? LogTone.Good : LogTone.Normal);
+        if (effect.EndText != "") Say(Name + effect.EndText, goodFor: effect.Kind.HasFlag(EffectKind.Negative) || effect is ProneEffect);
         effect.OnRemove();
     }
 
@@ -85,9 +85,10 @@ public sealed partial class GameObject
         }
     }
 
-    // 寫一行訊息；冒險者看不到這裡就不寫
-    public void Say(string message, LogTone tone = LogTone.Normal)
+    // 寫一行訊息；冒險者看不到這裡就不寫。對牠好或壞的照 GameState.ColorFor 上色
+    public void Say(string message, bool goodFor = false, bool badFor = false)
     {
-        if (Zone?.World?.Game is { } game && Zone == game.Zone && (this == game.Player || game.Visible[X, Y])) game.AddLine(message, tone);
+        if (Zone?.World?.Game is { } game && Zone == game.Zone && (this == game.Player || game.Visible[X, Y])) 
+            game.AddLine(LogColor.Mark(game.ColorFor(goodFor ? this : null, badFor ? this : null), message));
     }
 }

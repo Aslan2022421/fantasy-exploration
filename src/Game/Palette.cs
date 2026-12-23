@@ -17,14 +17,18 @@ internal static class Palette
     // 去過但現在看不到的地形用的暗色（DF 沒有記憶地圖，這是自己定的）
     public static readonly Color Remembered = new(70, 70, 70);
 
-    // 訊息照語氣上色（V6）：綠、紅各兩階，數值照 Qud 的 G、g、R、r
-    public static Color Of(LogTone tone) => tone switch
+    // 訊息的顏色：Qud 的色碼（見 LogColor）
+    public static Color OfQud(char code) => code switch
     {
-        LogTone.Good => new(0, 196, 32),
-        LogTone.FoeFailed => new(0, 148, 3),
-        LogTone.Bad => new(215, 66, 0),
-        LogTone.Missed => new(166, 74, 46),
-        _ => Color.White,
+        'g' => new(0, 148, 3),
+        'G' => new(0, 196, 32),
+        'r' => new(166, 74, 46),
+        'R' => new(215, 66, 0),
+        'w' => new(152, 135, 95),
+        'W' => new(207, 192, 65),
+        'C' => new(119, 191, 207),
+        'M' => new(218, 91, 214),
+        _ => new(177, 201, 195),
     };
 
     public static Color Of(DfColor c) => Colors[(int)c];

@@ -37,6 +37,15 @@ public class MiniMapTests
     }
 
     [Fact]
+    public void 桌子不算箱子()
+    {
+        var g = Quiet();
+        var (x, y) = Spot(g, true, true);
+        g.Zone.Add(GameObjectFactory.Create("Table"), x, y);
+        Assert.Equal(MiniMapKind.Ground, MiniMapCell.Of(g, x, y));
+    }
+
+    [Fact]
     public void 看不到的生物不畫_沒看過的格子什麼都不說()
     {
         var g = Quiet();

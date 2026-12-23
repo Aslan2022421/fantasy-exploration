@@ -76,8 +76,8 @@ internal sealed class SidePanel : Console
         UiText.Print(this, 1, logHeader, "訊息紀錄", Palette.Of(DfColor.LightGray));
         var room = Height - logHeader - 1;
         var lines = Enumerable.Range(0, game.Log.Count).TakeLast(room)
-            .SelectMany(i => UiText.Wrap(":: " + game.Log[i], Width - 3, 3).Select(l => (Text: l, Tone: game.ToneOf(i)))).TakeLast(room).ToList();
-        for (var i = 0; i < lines.Count; i++) UiText.Print(this, 1, logHeader + 1 + i, lines[i].Text, Palette.Of(lines[i].Tone));
+            .SelectMany(i => UiText.WrapLog(game.Log[i], game.ColorsOf(i), Width - 3)).TakeLast(room).ToList();
+        for (var i = 0; i < lines.Count; i++) UiText.PrintColored(this, 1, logHeader + 1 + i, lines[i].Text, lines[i].Colors);
     }
 
     // 點附近物品的一列：開那樣東西的動作選單

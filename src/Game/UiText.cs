@@ -1,3 +1,4 @@
+using FantasyExploration.Engine;
 using SadConsole;
 using SadRogue.Primitives;
 
@@ -58,6 +59,28 @@ internal static class UiText
         }
         lines.Add(cur);
         return lines;
+    }
+
+    // 一行訊息換行，每個字帶著自己的顏色（colors 跟 text 一樣長）；開頭加「:: 」，續行縮排對齊
+    public static List<(string Text, string Colors)> WrapLog(string text, string colors, int width)
+    {
+        const string bullet = ":: ";
+        var all = LogColor.Default.ToString().PadLeft(bullet.Length, LogColor.Default) + colors;
+        var (lines, used) = (new List<(string, string)>(), 0);
+        foreach (var line in Wrap(bullet + text, width, bullet.Length))
+        {
+            var indent = lines.Count == 0 ? 0 : bullet.Length;
+            var take = line.Length - indent;
+            lines.Add((line, new string(LogColor.Default, indent) + all.Substring(used, take)));
+            used += take;
+        }
+        return lines;
+    }
+
+    // 每個字各自的顏色
+    public static void PrintColored(ISurface surface, int x, int y, string s, string colors)
+    {
+        for (var i = 0; i < s.Length; i++) x += Print(surface, x, y, s[i].ToString(), Palette.OfQud(colors[i]));
     }
 
     // 一整列鋪底色（標題列、長條用）

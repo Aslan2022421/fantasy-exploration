@@ -44,49 +44,42 @@ public static class VillageBuilder
         if (merchantRng != null) AddMerchant(zone, merchantRng);
     }
 
-    // 商人站在一間不是村長家的屋子門口外面（V2），讓開門的正前方：自動走路把有人的格子當成走不過去，站在正前方會把屋子堵住。
-    // 用門和箱子認房子：有箱子的那一間是村長家。
-    // 舊存檔補商人時也用這個，所以只看已經在區裡的門、地板和箱子
+    // 商人在一間不是村長家的屋子裡，1% 在屋外牆邊（照 Qud 的 Village：PlaceObjectInBuilding，If.OneIn(100) 是 Outside）。
+    // 用門和箱子認房子：有箱子的那一間是村長家。舊存檔補商人時也用這個，所以只看已經在區裡的門、地板和箱子
     public static void AddMerchant(Zone zone, Random rng)
     {
+        bool Floor(int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
         var chest = zone.AllObjects().FirstOrDefault(o => o.Blueprint == "Chest");
-        var doors = zone.AllObjects().Where(o => o.HasPart<Door>()).OrderBy(o => o.X).ThenBy(o => o.Y).ToList();
-        var spots = new List<(int x, int y)>();
-        foreach (var door in doors)
-        {
-            bool Floor(int x, int y) => zone.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
-            // 門在屋子的上邊或下邊：哪邊有地板就是屋內，另一邊是門外
-            (int x, int y) inside, outside;
-            if (zone.ObjectsAt(door.X, door.Y - 1).Any() && Floor(door.X, door.Y - 1)) (inside, outside) = ((door.X, door.Y - 1), (door.X, door.Y + 1));
-            else if (Floor(door.X, door.Y + 1)) (inside, outside) = ((door.X, door.Y + 1), (door.X, door.Y - 1));
-            else continue;
-            if (chest != null && SameRoom(zone, inside, (chest.X, chest.Y))) continue;
-            if (Zone.Inside(outside.x + 1, outside.y)) spots.Add((outside.x + 1, outside.y));
-        }
+        var rooms = zone.AllObjects().Where(o => o.HasPart<Door>() && Floor(o.X, o.Y)).OrderBy(o => o.X).ThenBy(o => o.Y)
+            .Select(d => Room(zone, d.X, d.Y)).Where(r => chest == null || !r.Contains((chest.X, chest.Y))).ToList();
+        if (rooms.Count == 0) return;
+        var room = rooms[rng.Next(rooms.Count)];
+        var around = room.SelectMany(p => GameState.Neighbors(p.x, p.y)).Distinct().Where(p => !room.Contains(p));
+        // 屋裡只剩地板的格子；屋外是貼著牆、什麼都沒有的格子
+        var inside = room.Where(p => zone.ObjectsAt(p.x, p.y).Count == 1).ToList();
+        var outside = around.Where(p => zone.ObjectsAt(p.x, p.y).All(o => o.HasTag("Floor"))).ToList();
+        var spots = (rng.Next(100) == 0 ? outside : inside) is { Count: > 0 } wanted ? wanted : inside.Count > 0 ? inside : outside;
         if (spots.Count == 0) return;
-        var (x, y) = spots[rng.Next(spots.Count)];
+        var (x, y) = spots.OrderBy(p => p).ElementAt(rng.Next(spots.Count));
         Place(zone, "Merchant", x, y, rng);
     }
 
-    // 兩格是不是同一間屋子：只走木地板走得到就是
-    private static bool SameRoom(Zone zone, (int x, int y) from, (int x, int y) to)
+    // 從 (x, y) 只走木地板走得到的格子，就是那一間屋子（牆和門底下也鋪了地板）
+    private static HashSet<(int x, int y)> Room(Zone zone, int x, int y)
     {
-        var seen = new HashSet<(int x, int y)> { from };
-        var queue = new Queue<(int x, int y)>();
-        queue.Enqueue(from);
-        while (queue.Count > 0)
-        {
-            var (x, y) = queue.Dequeue();
+        var seen = new HashSet<(int x, int y)> { (x, y) };
+        var queue = new Queue<(int x, int y)>(seen);
+        while (queue.TryDequeue(out var at))
             foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
             {
-                var next = (x + dx, y + dy);
-                if (!Zone.Inside(next.Item1, next.Item2) || !seen.Add(next)) continue;
-                if (!zone.ObjectsAt(next.Item1, next.Item2).Any(o => o.Blueprint == "WoodFloor")) continue;
-                if (next == to) return true;
-                queue.Enqueue(next);
+                var next = (x: at.x + dx, y: at.y + dy);
+                if (Zone.Inside(next.x, next.y) && !seen.Contains(next) && zone.ObjectsAt(next.x, next.y).Any(o => o.Blueprint == "WoodFloor"))
+                {
+                    seen.Add(next);
+                    queue.Enqueue(next);
+                }
             }
-        }
-        return false;
+        return seen;
     }
 
     private static void House(Zone zone, int x0, int y0, int w, int h, bool doorAtBottom, Random rng)

@@ -117,7 +117,7 @@ public sealed partial class GameState
         var name = arrowObject.GetPart<Render>()?.DisplayName ?? bow.AmmoName;
         var aimNote = aimed.Target != null ? $"[命中率 {aimed.Percent}%]" : "";
         if (shot.Victim is not { } victim)
-            AddLine($"{name}沒有射中任何東西。{aimNote}", LogTone.Missed);
+            Log.Add($"{name}沒有射中任何東西。{aimNote}");
         else
         {
             if (shot.Hit && Target == null && victim.GetPart<Brain>()?.Hostile == true && Visible[victim.X, victim.Y]) Target = victim;
@@ -126,7 +126,7 @@ public sealed partial class GameState
             if (!shot.Hit)
             {
                 Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Miss));
-                AddLine($"{name}從{victim.Name}身邊飛過。{aimNote}", LogTone.Missed);
+                Log.Add($"{name}從{victim.Name}身邊飛過。{aimNote}");
             }
             else ShotHits(bowObject, bow, victim, shot, aimed.Target == victim ? aimed.Percent : -1);
         }
@@ -168,11 +168,11 @@ public sealed partial class GameState
         var shot = MissileCombat.Fly(Zone, c, bow, ammo, MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, angle), rng);
         var name = arrowObject.GetPart<Render>()?.DisplayName ?? bow.AmmoName;
         if (shot.Victim is not { } victim)
-            AddLine($"{c.Name}的{name}沒有射中任何東西。", LogTone.FoeFailed);
+            Log.Add($"{c.Name}的{name}沒有射中任何東西。");
         else if (!shot.Hit)
         {
             Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Miss));
-            AddLine($"{c.Name}的{name}從{victim.Name}身邊飛過。", LogTone.FoeFailed);
+            Log.Add($"{c.Name}的{name}從{victim.Name}身邊飛過。");
         }
         else EnemyShotHits(c, bowObject, bow, victim, shot);
         return true;
@@ -189,13 +189,12 @@ public sealed partial class GameState
         if (shot.Penetrations == 0)
         {
             Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));
-            AddLine($"{blow}，沒有穿透護甲。{check}", BlowTone(shooter, shot.Cover ? Player : victim, false));
+            AddLine(LogColor.Mark(victim == Player ? 'g' : LogColor.Default, $"{blow}，沒有穿透護甲。{check}"));
             return;
         }
         Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
         Damage.Deal(victim, shot.Damage, shooter, null, bowObject,
-            dealt => AddLine($"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}",
-                BlowTone(shooter, shot.Cover ? Player : victim, dealt > 0 && !shot.Cover)));
+            dealt => AddLine(LogColor.Mark(victim == Player ? 'r' : LogColor.Default, $"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}")));
     }
 
     private void ShotHits(GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot, int aimPercent)
@@ -207,12 +206,11 @@ public sealed partial class GameState
         if (shot.Penetrations == 0)
         {
             Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));
-            AddLine($"{blow}，沒有穿透護甲。{check}", BlowTone(Player, victim, false));
+            AddLine(LogColor.Mark('r', $"{blow}，沒有穿透護甲。{check}"));
             return;
         }
         Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
         Damage.Deal(victim, shot.Damage, Player, null, bowObject,
-            dealt => AddLine($"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}",
-                BlowTone(Player, victim, dealt > 0 && !shot.Cover)));
+            dealt => AddLine(LogColor.Mark(LogColor.OfPenetrations(shot.Penetrations), $"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}")));
     }
 }

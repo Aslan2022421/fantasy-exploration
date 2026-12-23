@@ -43,9 +43,9 @@ internal sealed class GameScreen : ScreenObject
     private long alertUntil;
     private bool alertPhase;
     private long marksUntil;
-    // 傷害數字飄多久（自訂），以及什麼時候收掉
-    private const long HurtTime = 400;
-    private long hurtsUntil;
+    private readonly FloatingNumbers floats;
+    // 傷害數字是在哪一區飄的，換區就收掉
+    private string floatZone = "";
     private (int x, int y)? aim;
     private string? aimText;
     private GameObject? aimTarget;
@@ -74,6 +74,8 @@ internal sealed class GameScreen : ScreenObject
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, l), 0, 0);
         map = Add(new MapView(bigMapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
+        floats = new FloatingNumbers(uiFont, l);
+        Children.Add(floats);
         bottom = Add(new BottomBar(uiFont, l, FromButton(() => places.ShowEffects(game.Player))), 0, l.BottomY);
         side = Add(new SidePanel(uiFont, mapFont, l, o => FromButton(() => OpenActions(places.ActionsOf(o)))()), l.PanelX, l.PanelY);
         Add(new ButtonBar(uiFont, l, ("選單", FromButton(OpenMenu)), ("地圖", FromButton(MapButton)),
@@ -119,13 +121,9 @@ internal sealed class GameScreen : ScreenObject
             game.Marks.Clear();
             marksUntil = Environment.TickCount64 + MarkTime;
         }
-        if (game.Hurts.Count > 0)
-        {
-            // 同一格同一個動作挨好幾下，加起來寫一個數字
-            map.Hurts = game.Hurts.GroupBy(h => (h.X, h.Y)).Select(g => g.First() with { Amount = g.Sum(h => h.Amount) }).ToList();
-            game.Hurts.Clear();
-            hurtsUntil = Environment.TickCount64 + HurtTime;
-        }
+        if (floatZone != game.Zone.Id) { floats.Clear(); floatZone = game.Zone.Id; }
+        foreach (var h in game.Hurts) floats.Add(h);
+        game.Hurts.Clear();
         map.Draw(game);
         top.Draw(game);
         side.Draw(game);
@@ -258,7 +256,7 @@ internal sealed class GameScreen : ScreenObject
         map.LookCell = null;
         map.Overlay = false;
         map.Marks = new();
-        map.Hurts = new();
+        floats.Clear();
         game = new GameState(Environment.TickCount) { SavePath = savePath };
         Redraw();
         ChooseAttributes();
@@ -603,14 +601,17 @@ internal sealed class GameScreen : ScreenObject
             });
             Redraw();
         }
+        // 存檔失敗：跳視窗（照 Qud 的 SaveGameError）
+        if (game.SaveFailed && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
+        {
+            game.SaveFailed = false;
+            StopAuto();
+            OpenList(new WindowSpec("存檔失敗", new List<ListRow> { new(null, "我知道了", "空白鍵、Enter", CloseWindows) })
+                { Text = "存檔時出了錯，沒有存成。上一次的存檔還在。", Confirm = CloseWindows });
+        }
         if (map.Marks.Count > 0 && Environment.TickCount64 >= marksUntil)
         {
             map.Marks = new();
-            map.Draw(game);
-        }
-        if (map.Hurts.Count > 0 && Environment.TickCount64 >= hurtsUntil)
-        {
-            map.Hurts = new();
             map.Draw(game);
         }
         var phase = (int)(Environment.TickCount64 % 1000 * MapView.EffectPhases / 1000);

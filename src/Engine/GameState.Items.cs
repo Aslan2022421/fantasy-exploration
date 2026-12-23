@@ -40,30 +40,36 @@ public sealed partial class GameState
         CheckQuestItems();
     }
 
-    // 全部拿走（V10）會拿哪些：腳下的（box 是 null）或箱子裡的；屍體、家具不拿
+    // 全部拿走（V10，照 Qud 的 PickItem.TakeAll、GameObject.ShouldTakeAll）會拿哪些：腳下的（box 是 null）或箱子裡的，
+    // 搬得動的都拿，屍體除外
     public List<GameObject> TakeAllOf(GameObject? box) => (box == null ? TakeableHere : box.GetPart<Inventory>()?.Objects ?? new())
-        .Where(o => o.GetPart<Physics>()?.Takeable == true && !o.HasTag("Corpse") && !o.IsFurniture).ToList();
+        .Where(o => o.GetPart<Physics>()?.Takeable == true && !o.HasTag("Corpse")).ToList();
 
-    // 全部拿走：跟一樣一樣拿花的時間一樣（地上的一樣一個動作，箱子裡的不花時間）；太重照樣拿，最後寫一次。
-    // 撿到一半有新的敵人出現或受傷就停
+    // 本來不會太重、全部拿走就會超過負重上限：畫面先問一次
+    public bool TakeAllOverloads(GameObject? box) => (box == null || !Holds(box)) && !Player.IsOverburdened
+        && Player.CarriedWeight + TakeAllOf(box).Sum(o => o.Weight) > Player.MaxCarriedWeight;
+
+    // 全部拿走：一樣花一個動作，從箱子拿也是。看得到敵人就不讓開始；每拿一樣之前再看一次，看到敵人、受傷就停
     public void TakeAll(GameObject? box)
     {
-        var known = VisibleFoes;
+        walkTowardFoe = null;
+        if (PlayerDead || VisibleFoesBlock("撿東西", resting: false)) return;
         var hp = CurrentHp;
-        var list = TakeAllOf(box);
-        for (var i = 0; i < list.Count && !PlayerDead; i++)
+        foreach (var item in TakeAllOf(box))
         {
-            if (box != null) { TakeFrom(box, list[i]); continue; }
-            if (!CanTake(list[i])) continue;
-            PickOne(list[i]);
+            if (InterruptingFoes(resting: false) is { Count: > 0 } foes)
+            {
+                AddLine(LogColor.Mark('r', $"你停下撿東西，因為看到{string.Join("、", foes.Select(f => f.Name).Distinct())}。"));
+                break;
+            }
+            if (CurrentHp < hp) { Log.Add("你停下撿東西，因為你受傷了。"); break; }
+            if (box != null) TakeFrom(box, item);
+            else if (CanTake(item)) PickOne(item);
+            else continue;
             Spend(ActionManager.ActionCost);
-            if (PlayerDead || i == list.Count - 1) break;
-            var foes = VisibleFoes.Except(known).ToList();
-            if (foes.Count == 0 && CurrentHp >= hp) continue;
-            Log.Add($"你停下撿東西，因為{(foes.Count > 0 ? $"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}" : "你受傷了")}。");
-            break;
+            if (PlayerDead) return;
         }
-        if (!PlayerDead && Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
+        if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
     }
 
     private bool CanTake(GameObject item) => Beside(item) && item.GetPart<Physics>()?.Takeable == true;

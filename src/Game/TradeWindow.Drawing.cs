@@ -55,11 +55,21 @@ internal sealed partial class TradeWindow
         }
     }
 
-    // 小數一位；不到 0.05 的寫兩位，才不會看起來像不用錢
-    private static string Money(double v) => v.ToString(v is > 0 and < 0.05 ? "0.00" : "0.0", CultureInfo.InvariantCulture);
+    // 兩位小數（照 Qud 的 TradeUI.FormatPrice）
+    private static string Money(double v) => v.ToString("0.00", CultureInfo.InvariantCulture);
 
     // 靠右對齊，最後一格在 endX
     private void PrintRight(int endX, int y, string s, Color fg) => UiText.Print(this, endX - UiText.Width(s) + 1, y, s, fg);
+
+    private double BuyTotal() => BuyList().Sum(p => game.BuyPrice(p.Item) * p.Count);
+    private double SellTotal() => SellList().Sum(p => game.SellPrice(p.Item) * p.Count);
+
+    // 成交後的負重：身上的加上要買的、扣掉要賣的（一疊按比例算）
+    private int ProjectedWeight()
+    {
+        static int WeightOf((GameObject Item, int Count) p) => (int)Math.Round((double)p.Item.Weight * p.Count / Math.Max(1, p.Item.Count));
+        return game.Player.CarriedWeight + BuyList().Sum(WeightOf) - SellList().Sum(WeightOf);
+    }
 
     private void DrawFooter()
     {

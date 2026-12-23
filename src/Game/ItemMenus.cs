@@ -56,21 +56,28 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     // 走動作選單的那一條路，別人的東西才會先問
     private void Take(GameObject o) => startAction(o, Game.ActionsFor(o).First(a => a.Command == Physics.Take));
 
-    // 「全部拿走」那一列（V10，撿東西與開箱共用）：不到兩樣就不列；裡面有別人的先問一次
-    public static IEnumerable<ListRow> TakeAllRow(MenuHost host, GameObject? box, Action after, Action back)
+    // 「全部拿走」那一列（V10，撿東西與開箱共用）：裡面有別人的先問；本來不重、拿了會太重也先問（照 Qud 的 PickItem.TakeAll）。
+    // 拿完就關掉
+    public static IEnumerable<ListRow> TakeAllRow(MenuHost host, GameObject? box, Action back)
     {
         var list = host.Game.TakeAllOf(box);
-        if (list.Count < 2) yield break;
-        void Take() { host.Game.TakeAll(box); after(); }
+        if (list.Count == 0) yield break;
+        void Take() { host.Close(); host.Game.TakeAll(box); host.Refresh(); }
+        void Ask(string text, Action yes) => host.Open(new WindowSpec("確定嗎", new List<ListRow> { new(null, "是", "", yes), new(null, "否", "Esc", back) })
+            { Text = text, Back = back });
+        void AskWeight()
+        {
+            if (host.Game.TakeAllOverloads(box)) Ask("全部拿走會超過負重上限。真的要拿嗎？", Take);
+            else Take();
+        }
         yield return new ListRow(null, "全部拿走", $"{list.Sum(o => o.Count)} 件　重 {list.Sum(o => o.Weight)}", () =>
         {
-            if (!list.Any(host.Game.WouldOffend)) { Take(); return; }
-            host.Open(new WindowSpec("確定嗎", new List<ListRow> { new(null, "是", "", Take), new(null, "否", "Esc", back) })
-                { Text = "裡面有別人的東西，被看到會惹上麻煩。真的要全部拿走嗎？", Back = back });
+            if (list.Any(host.Game.WouldOffend)) Ask("裡面有別人的東西，被看到會惹上麻煩。真的要全部拿走嗎？", AskWeight);
+            else AskWeight();
         });
     }
 
-    private void PickUpList() => host.Open(new WindowSpec("撿起什麼？", TakeAllRow(host, null, () => { host.Close(); host.Refresh(); }, PickUpList).Concat(Game.TakeableHere.Select(o => host.Row(o, () =>
+    private void PickUpList() => host.Open(new WindowSpec("撿起什麼？", TakeAllRow(host, null, PickUpList).Concat(Game.TakeableHere.Select(o => host.Row(o, () =>
     {
         if (Game.WouldOffend(o)) { Take(o); return; }
         Game.PickUp(o);

@@ -35,36 +35,38 @@ public sealed partial class GameState
     private static bool SameGroup(GameObject a, GameObject b) =>
         a.GetPart<Brain>() is { Group: { Length: > 0 } g } && b.GetPart<Brain>()?.Group == g;
 
-    // 打一下；訊息寫出武器、格擋、穿透次數、傷害，以及命中率與穿透率
+    // 打一下；訊息寫出武器、格擋、穿透次數、傷害，以及命中率與穿透率。顏色照 Qud 的 Combat：
+    // 冒險者打中暗綠、沒打中或沒造成傷害暗紅；敵人打中他紅、沒打中是灰；穿透次數另外照次數上色
     private void Strike(GameObject attacker, GameObject target, GameObject weaponObject, string hand)
     {
         if (weaponObject.GetPart<MeleeWeapon>() is not { } weapon) return;
         if (weaponObject.IsBroken) return;
         var who = weaponObject == attacker ? attacker.Name : $"{attacker.Name}用{hand}{weaponObject.Name}";
         // 生物打別的東西（混亂），冒險者看得到才寫
-        void Tell(string line, LogTone tone = LogTone.Normal)
+        void Tell(string line)
         {
-            if (attacker == Player || target == Player || (target.Zone == Zone && Visible[target.X, target.Y])) AddLine(line, tone);
+            if (attacker == Player || target == Player || (target.Zone == Zone && Visible[target.X, target.Y])) AddLine(line);
         }
         var hit = MeleeCombat.Resolve(attacker, target, weapon, rng);
         // 跨區攻擊（C23）的目標在隔壁區，座標跟本區的格子對不上，不畫命中圖示
         if (target.Zone == Zone) Marks.Add(HitMark.FromMelee(target.X, target.Y, hit));
         if (!hit.Hit)
         {
-            Tell($"{who}沒{weapon.Verb}中{target.Name}。[命中率 {hit.HitPercent}%]", BlowTone(attacker, target, false));
+            Tell(LogColor.Mark(attacker == Player ? 'r' : LogColor.Default, $"{who}沒{weapon.Verb}中{target.Name}。") + $"[命中率 {hit.HitPercent}%]");
             return;
         }
         ReachedPlayer(attacker, target);
-        if (hit.Blocked > 0) Tell($"{target.Name}用盾擋了一下，護甲值 +{hit.Blocked}。");
+        if (hit.Blocked > 0) Tell(LogColor.Mark(target == Player ? 'g' : LogColor.Default, $"{target.Name}用盾擋了一下，護甲值 +{hit.Blocked}。"));
         var check = $"[命中率 {hit.HitPercent}%，穿透率 {hit.PenetrationPercent}%]";
         var blow = $"{who}{weapon.Verb}中{target.Name}{(hit.Critical ? "要害" : "")}";
         if (hit.Penetrations == 0)
         {
-            Tell($"{blow}，沒有穿透護甲。{check}", BlowTone(attacker, target, false));
+            Tell(LogColor.Mark(attacker == Player ? 'r' : LogColor.Default, $"{blow}，沒有穿透護甲。") + check);
             return;
         }
         Damage.Deal(target, hit.Damage, attacker, null, weaponObject,
-            dealt => Tell($"{blow}，穿透 {hit.Penetrations} 次，造成 {dealt} 點傷害。{check}", BlowTone(attacker, target, dealt > 0)));
+            dealt => Tell(LogColor.Mark(attacker == Player ? dealt > 0 ? 'g' : 'r' : target == Player && dealt > 0 ? 'R' : LogColor.Default,
+                $"{blow}，{LogColor.Mark(LogColor.OfPenetrations(hit.Penetrations), $"穿透 {hit.Penetrations} 次")}，造成 {dealt} 點傷害。{check}")));
     }
 
     // 有東西死了（Damage.Deal 呼叫）：寫訊息；冒險者打倒的生物給經驗、算任務。打壞別人的東西會惹到主人。
@@ -74,18 +76,19 @@ public sealed partial class GameState
     internal void Died(GameObject target, GameObject? killer, Zone? where)
     {
         if (target == Player) return;
-        if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target, killer == Player && target.IsCreature ? LogTone.Good : LogTone.Normal);
+        if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target);
         if (killer != Player) return;
         if (target.IsCreature) CountKill(target);
         else Trespass(target);
     }
 
-    private void SayDied(GameObject target, LogTone tone)
+    private void SayDied(GameObject target)
     {
+        void Say(string line) => AddLine(LogColor.Mark(target.IsCreature ? ColorFor(null, target) : LogColor.Default, line));
         var whole = target.BlueprintTag("DeathMessage") ?? target.Tags.GetValueOrDefault("DeathMessage");
         var verb = target.BlueprintTag("DeathVerb") ?? target.Tags.GetValueOrDefault("DeathVerb");
-        if (!string.IsNullOrEmpty(whole)) AddLine(whole.Replace("{0}", target.Name), tone);
-        else if (!string.IsNullOrEmpty(verb)) AddLine($"{target.Name}{verb}。", tone);
-        else AddLine(target.IsCreature ? $"{target.Name}死了。" : $"{target.Name}被打壞了。", tone);
+        if (!string.IsNullOrEmpty(whole)) Say(whole.Replace("{0}", target.Name));
+        else if (!string.IsNullOrEmpty(verb)) Say($"{target.Name}{verb}。");
+        else Say(target.IsCreature ? $"{target.Name}死了。" : $"{target.Name}被打壞了。");
     }
 }

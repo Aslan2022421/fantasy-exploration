@@ -45,7 +45,7 @@ public class DescribeTests
     }
 
     [Fact]
-    public void 失明或看不到牠_目標只寫名字()
+    public void 失明時目標只寫名字_走到看不見的地方照樣寫()
     {
         var (g, wolf) = WithWolf();
         g.Player.ApplyEffect(new BlindEffect { Duration = 5 });
@@ -56,6 +56,6 @@ public class DescribeTests
             where !g.Visible[hx, hy] && g.Zone.CanEnter(wolf, hx, hy) select (hx, hy)).First();
         g.Zone.Remove(wolf);
         g.Zone.Add(wolf, x, y);
-        Assert.Equal("狼", g.TargetText(wolf));
+        Assert.Equal("狼（敵對，普通，完好）", g.TargetText(wolf));
     }
 }

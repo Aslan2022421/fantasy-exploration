@@ -33,6 +33,12 @@ catch (Exception e) when (e is IOException or System.Text.Json.JsonException or 
     fresh = true;
 }
 start.SavePath = savePath;
+// 接著玩的那一份先留備份；備份不成（磁碟滿了、檔案被佔住）照樣開始玩
+if (!fresh)
+{
+    try { SaveGame.RollBackups(savePath); }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { start.SaveFailed = true; }
+}
 
 var layout = Layout.Pick(Screen.Metric(16) - 2 * Screen.Border, Screen.Metric(17) - 2 * Screen.Border);
 GameScreen? screen = null;

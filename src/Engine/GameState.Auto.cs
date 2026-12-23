@@ -160,7 +160,8 @@ public sealed partial class GameState
     }
 
     // 中斷現在的自動動作，寫「你停下…，因為…」；自動走路、探索、休息記得起來，以後可以接著做
-    public void InterruptAuto(string reason)
+    // threat 是因為有敵人（Qud 用暗紅寫）
+    public void InterruptAuto(string reason, bool threat = false)
     {
         if (autoKind == AutoKind.None) return;
         var name = AutoName;
@@ -172,7 +173,7 @@ public sealed partial class GameState
             pausedUseTarget = walkUseTarget;
         }
         autoKind = AutoKind.None;
-        Log.Add($"你停下{name}，因為{reason}。");
+        AddLine(LogColor.Mark(threat ? 'r' : LogColor.Default, $"你停下{name}，因為{reason}。"));
         if (name == "睡覺") WakePlayer();
     }
 
@@ -266,7 +267,7 @@ public sealed partial class GameState
         {
             var first = foes[0];
             InterruptCell = (first.X, first.Y);
-            InterruptAuto($"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}");
+            InterruptAuto($"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}", threat: true);
             return true;
         }
         if (CurrentHp < autoLastHp)

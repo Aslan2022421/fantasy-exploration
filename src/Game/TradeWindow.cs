@@ -6,7 +6,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 交易畫面（V4）：左右兩欄，左邊對方、右邊自己，各自照分類排，分類一行、東西一行（名稱、單價一位小數、重量、選了幾個）。
+// 交易畫面（V4）：左右兩欄，左邊對方、右邊自己，各自照分類排，分類一行、東西一行（名稱、單價兩位小數、重量、選了幾個）。
 // 操作（自訂）：上下選、左右換欄、+ 加一、- 減一、Enter 整疊選或取消、O 成交、Esc 離開；滑鼠點一列選它，
 // 點 +/-、成交、離開都有反應，滾輪捲動。最下面寫兩邊合計、差額、兩邊的錢幣、成交後負重（超過變紅）。
 // 按成交先問一次，成交後留在畫面、選的歸零
@@ -40,6 +40,8 @@ internal sealed partial class TradeWindow : Console
     private readonly Action close, changed;
     private readonly List<Entry> left = new(), right = new();
     private readonly Dictionary<GameObject, int> buy = new(), sell = new();
+    // 已經問過「很重要」的東西
+    private readonly HashSet<GameObject> warned = new();
     // 現在換到哪一欄：0 左（對方）、1 右（自己）
     private int active;
     private int selLeft = -1, selRight = -1;
@@ -142,9 +144,21 @@ internal sealed partial class TradeWindow : Console
         var entry = Side(active)[Sel(active)];
         if (entry.Item is not { } item || !entry.Selectable) return;
         var chosen = Chosen(active);
-        var next = Math.Clamp(chosen.GetValueOrDefault(item) + delta, 0, item.Count);
-        if (next == 0) chosen.Remove(item);
-        else chosen[item] = next;
+        SetChosen(item, Math.Clamp(chosen.GetValueOrDefault(item) + delta, 0, item.Count));
+    }
+
+    // 改選了幾個；選到自己標記重要的東西先問，這次開著畫面同一樣只問一次（照 Qud 的 TradeScreen.setHowManySelected）
+    private void SetChosen(GameObject item, int count)
+    {
+        var chosen = Chosen(active);
+        if (count == chosen.GetValueOrDefault(item)) return;
+        if (active == 1 && item.IsImportant && !warned.Contains(item))
+        {
+            Ask($"{item.BaseName}很重要。真的要賣掉嗎？", () => { warned.Add(item); CancelConfirm(); SetChosen(item, count); });
+            return;
+        }
+        if (count == 0) chosen.Remove(item);
+        else chosen[item] = count;
         Draw();
     }
 
@@ -154,9 +168,7 @@ internal sealed partial class TradeWindow : Console
         var entry = Side(active)[Sel(active)];
         if (entry.Item is not { } item || !entry.Selectable) return;
         var chosen = Chosen(active);
-        if (chosen.GetValueOrDefault(item) == item.Count) chosen.Remove(item);
-        else chosen[item] = item.Count;
-        Draw();
+        SetChosen(item, chosen.GetValueOrDefault(item) == item.Count ? 0 : item.Count);
     }
 
     private void SwitchSide()
@@ -172,17 +184,8 @@ internal sealed partial class TradeWindow : Console
         sell.Where(kv => kv.Value > 0).Select(kv => (kv.Key, kv.Value)).ToList();
 
     private int Balance() => game.TradeBalance(BuyList(), SellList());
-    private double BuyTotal() => BuyList().Sum(p => game.BuyPrice(p.Item) * p.Count);
-    private double SellTotal() => SellList().Sum(p => game.SellPrice(p.Item) * p.Count);
 
-    // 成交後的負重：身上的加上要買的、扣掉要賣的（一疊按比例算）
-    private int ProjectedWeight()
-    {
-        static int WeightOf((GameObject Item, int Count) p) => (int)Math.Round((double)p.Item.Weight * p.Count / Math.Max(1, p.Item.Count));
-        return game.Player.CarriedWeight + BuyList().Sum(WeightOf) - SellList().Sum(WeightOf);
-    }
-
-    // 按成交：冒險者錢幣不夠就不問，由 Trade 寫訊息；賣的東西裡有標記重要的先問；再問一次付多少，答是才真的搬東西
+    // 按成交：冒險者錢幣不夠就不問，由 Trade 寫訊息；不然問一次付多少，答是才真的搬東西
     private void Offer()
     {
         if (confirm != null) return;
@@ -190,12 +193,6 @@ internal sealed partial class TradeWindow : Console
         var sellList = SellList();
         if (buyList.Count == 0 && sellList.Count == 0) return;
         if (game.CoinsShort(buyList, sellList) > 0) { Settle(false); return; }
-        if (sellList.FirstOrDefault(p => p.Item.IsImportant).Item is { } dear) Ask($"{dear.BaseName}很重要。真的要賣掉嗎？", AskPrice);
-        else AskPrice();
-    }
-
-    private void AskPrice()
-    {
         var diff = Balance();
         if (diff > 0) Ask($"你付 {diff} 枚錢幣，成交嗎？", () => Settle(false));
         else if (diff < 0)

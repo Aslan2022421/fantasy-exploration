@@ -47,6 +47,7 @@
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <tag Name="Place" />
+    <tag Name="Chest" />
     <description>釘著鐵條的木箱。</description>
   </object>
 

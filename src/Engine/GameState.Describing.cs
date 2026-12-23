@@ -11,10 +11,9 @@ public sealed partial class GameState
         return $"{mood}，{Difficulty.Of(Player, o)}，{o.WoundLevel}";
     }
 
-    // 最下面的目標：「狼（敵對，普通，輕傷）」；失明、或牠走到看不見的地方，不知道牠現在怎麼樣，只寫名字
+    // 最下面的目標：「狼（敵對，普通，輕傷）」；走到看不見的地方照樣寫（照 Qud 的 AbilityBar），失明時只寫名字
     public string TargetText(GameObject o)
     {
-        var known = !Player.HasEffect<BlindEffect>() && (o.Zone != Zone || Visible[o.X, o.Y]);
-        return known && ConditionOf(o) is { Length: > 0 } how ? $"{o.Name}（{how}）" : o.Name;
+        return !Player.HasEffect<BlindEffect>() && ConditionOf(o) is { Length: > 0 } how ? $"{o.Name}（{how}）" : o.Name;
     }
 }

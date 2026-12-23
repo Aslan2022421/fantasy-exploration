@@ -1323,7 +1323,7 @@ W3 做完後的現況：
 - 只有追冒險者才會跨區、走樓梯（`Kill` 的 pathGlobal）；別的目標跑到隔壁區就換下一個。
 - 被打時如果正在打別人，打他的人排進等候名單（規格如此；Qud 的 `Brain.Attacked` 有目標時不排）。
 - 射箭、投擲的路線上，牠敵視的生物不算擋路，中立與友好的才算。
-- 跟冒險者無關的打鬥，看得到其中一個才寫訊息，整行灰的；用 `Witnessed` 判斷。
+- 跟冒險者無關的打鬥，看得到其中一個才寫訊息，整行灰的；用 `Witnessed` 判斷。Qud 的訊息與飄數字也都要看得到（`Messaging.EmitMessage`、`CombatJuice.floatingText` 問 `GameObject.IsVisible`），聽覺不算。
 
 ##### W4 偷竊、聲望變動、買賣、聲望頁（D9-3～D9-5、D12-1）
 
@@ -1365,7 +1365,7 @@ W4 做完後的現況：
 W5 做完後的現況：
 - 每一區亮不亮在 `GameState.LightHere`：光源（`Lighting.Compute`）加地表的日光（`Lighting.AddDaylight`，半徑看 `Calendar.DaylightRadius`）。測試不想管光線就設 `UseLight = false`。
 - `Zone.SightRadius` 都是 80，不存檔；存檔第 24 版。
-- 瞄準只對著看得到的目標（自訂：Qud 的 `ShowPicker` 會對著看不到的目前目標，會洩漏牠在哪）。
+- 瞄準只對著看得到的目標。Qud 是看不到就直接取消目標並寫一句（`XRLCore` 的「You have lost sight of」），所以不會洩漏；我們的目標列照樣留著牠，要不要跟 Qud 一樣取消，等使用者決定。
 - 日夜圖在日期左邊：七格白天、三格晚上，`☼` 或 `○` 是現在（`Calendar.ClockPhase`，照 `PlayerStatusBar` 的分法，6:30 到 20:00 算白天）。
 - 屋裡在地表，白天一樣亮（只看這一區是不是地表）。
 

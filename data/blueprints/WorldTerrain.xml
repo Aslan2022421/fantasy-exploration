@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  世界地圖上的地形，和那種地形的一區長什麼樣子（ZoneBuilder.Surface 照這些標籤生）。
+  Segments、LostPercent 與階級照本機 Qud 2.0.213 的 WorldTerrain.xml：草原是 Flowerfields 的速度、峽谷 DesertCanyon、沼澤 Saltmarsh、
+  丘陵 Hills、沙漠 Saltdunes、雨林 Jungle、山地 Mountains。PartyPercent 是十塊裡每一塊有一隊哥布林的機率（Qud 各地形的 PerSector 表；
+  雨林的山羊人改成哥布林）。樹的多寡照各地形的 ZoneGlobals，岩石多少是自訂。
+  標籤：Tier 階級；Floor、Marks 地面（各半）；Cover、CoverPercent 蓋在地面的植物；Groves 幾片樹林、Loose 幾棵零星的、Trees 有哪些樹；
+  Rock、RockPercent 哪種岩石、大約佔幾成；Creatures 生物的生成表；Special、SpecialCount 特產與數量。
+-->
+<objects>
+  <object Name="WorldTerrain" Inherits="Floor">
+    <part Name="TerrainTravel" />
+  </object>
+
+  <object Name="WorldGrassland" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="草原" RenderString="&quot;" Color="Green" />
+    <part Name="TerrainTravel" Segments="1000" LostPercent="12" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Floor" Value="Dirt" />
+    <tag Name="Marks" Value="DirtMarks" />
+    <tag Name="Cover" Value="Grass" />
+    <tag Name="CoverPercent" Value="20" />
+    <tag Name="Groves" Value="9" />
+    <tag Name="Loose" Value="40" />
+    <tag Name="Trees" Value="PineTree,OakTree" />
+    <tag Name="Creatures" Value="Grassland" />
+    <tag Name="PartyPercent" Value="9" />
+    <tag Name="Special" Value="Yarrow" />
+    <tag Name="SpecialCount" Value="2-5" />
+  </object>
+
+  <object Name="WorldCanyon" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="峽谷" RenderString="╦" Color="Red" />
+    <part Name="TerrainTravel" Segments="1250" LostPercent="12" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Floor" Value="Dirt" />
+    <tag Name="Marks" Value="DirtMarks" />
+    <tag Name="Cover" Value="Grass" />
+    <tag Name="CoverPercent" Value="6" />
+    <tag Name="Groves" Value="2" />
+    <tag Name="Loose" Value="30" />
+    <tag Name="Trees" Value="AcaciaTree" />
+    <tag Name="Rock" Value="Sandstone" />
+    <tag Name="RockPercent" Value="34" />
+    <tag Name="Creatures" Value="Canyon" />
+    <tag Name="PartyPercent" Value="15" />
+    <tag Name="Special" Value="CopperOre" />
+    <tag Name="SpecialCount" Value="1-3" />
+  </object>
+
+  <object Name="WorldMarsh" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="沼澤" RenderString="√" Color="Cyan" />
+    <part Name="TerrainTravel" Segments="1250" LostPercent="12" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Floor" Value="Mud" />
+    <tag Name="Marks" Value="MudMarks" />
+    <tag Name="Cover" Value="Reeds" />
+    <tag Name="CoverPercent" Value="30" />
+    <tag Name="Groves" Value="2" />
+    <tag Name="Loose" Value="11" />
+    <tag Name="Trees" Value="BanyanTree" />
+    <tag Name="Creatures" Value="Marsh" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="Mint" />
+    <tag Name="SpecialCount" Value="2-5" />
+  </object>
+
+  <object Name="WorldHills" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="丘陵" RenderString="n" Color="Brown" />
+    <part Name="TerrainTravel" Segments="1500" LostPercent="12" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Floor" Value="Dirt" />
+    <tag Name="Marks" Value="DirtMarks" />
+    <tag Name="Cover" Value="Grass" />
+    <tag Name="CoverPercent" Value="16" />
+    <tag Name="Groves" Value="4" />
+    <tag Name="Loose" Value="30" />
+    <tag Name="Trees" Value="OakTree,PineTree" />
+    <tag Name="Rock" Value="Limestone" />
+    <tag Name="RockPercent" Value="8" />
+    <tag Name="Creatures" Value="Hills" />
+    <tag Name="PartyPercent" Value="9" />
+    <tag Name="Special" Value="Stone" />
+    <tag Name="SpecialCount" Value="2-6" />
+  </object>
+
+  <object Name="WorldDesert" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="沙漠" RenderString="≈" Color="Brown" />
+    <part Name="TerrainTravel" Segments="2500" LostPercent="10" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Floor" Value="Sand" />
+    <tag Name="Marks" Value="SandMarks" />
+    <tag Name="CoverPercent" Value="0" />
+    <tag Name="Groves" Value="0" />
+    <tag Name="Loose" Value="3" />
+    <tag Name="Trees" Value="DatePalm" />
+    <tag Name="Creatures" Value="Desert" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="Aloe" />
+    <tag Name="SpecialCount" Value="1-4" />
+  </object>
+
+  <object Name="WorldJungle" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="雨林" RenderString="♠" Color="Green" />
+    <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Floor" Value="Dirt" />
+    <tag Name="Marks" Value="DirtMarks" />
+    <tag Name="Cover" Value="Grass" />
+    <tag Name="CoverPercent" Value="40" />
+    <tag Name="Groves" Value="14" />
+    <tag Name="Loose" Value="300" />
+    <tag Name="Trees" Value="BanyanTree,MahoganyTree,PalmTree" />
+    <tag Name="Creatures" Value="Jungle" />
+    <tag Name="PartyPercent" Value="3" />
+    <tag Name="Special" Value="Lemongrass" />
+    <tag Name="SpecialCount" Value="2-5" />
+  </object>
+
+  <object Name="WorldMountains" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="山地" RenderString="▲" Color="LightGray" />
+    <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Floor" Value="Gravel" />
+    <tag Name="Marks" Value="GravelMarks" />
+    <tag Name="Cover" Value="Grass" />
+    <tag Name="CoverPercent" Value="6" />
+    <tag Name="Groves" Value="3" />
+    <tag Name="Loose" Value="20" />
+    <tag Name="Trees" Value="PineTree" />
+    <tag Name="Rock" Value="Shale" />
+    <tag Name="RockPercent" Value="42" />
+    <tag Name="Creatures" Value="Mountains" />
+    <tag Name="PartyPercent" Value="9" />
+    <tag Name="Special" Value="SilverOre" />
+    <tag Name="SpecialCount" Value="1-2" />
+  </object>
+
+  <object Name="Mud" Inherits="Floor">
+    <part Name="Render" DisplayName="泥地" RenderString=" " Color="Brown" />
+  </object>
+
+  <object Name="MudMarks" Inherits="Floor">
+    <part Name="Render" DisplayName="泥地" RenderString="~" Color="Brown" />
+    <part Name="RandomGlyph" Glyphs="~.,~" />
+  </object>
+
+  <object Name="Sand" Inherits="Floor">
+    <part Name="Render" DisplayName="沙地" RenderString=" " Color="Yellow" />
+  </object>
+
+  <object Name="SandMarks" Inherits="Floor">
+    <part Name="Render" DisplayName="沙地" RenderString="." Color="Yellow" />
+    <part Name="RandomGlyph" Glyphs=".~." />
+  </object>
+
+  <object Name="Gravel" Inherits="Floor">
+    <part Name="Render" DisplayName="碎石" RenderString=" " Color="LightGray" />
+  </object>
+
+  <object Name="GravelMarks" Inherits="Floor">
+    <part Name="Render" DisplayName="碎石" RenderString="." Color="LightGray" />
+    <part Name="RandomGlyph" Glyphs=".,`'" />
+  </object>
+
+  <object Name="Reeds" Inherits="Floor">
+    <part Name="Render" DisplayName="蘆葦" RenderString="|" Color="Cyan" />
+    <part Name="RandomGlyph" Glyphs="&quot;|" />
+  </object>
+
+  <object Name="BanyanTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="榕樹" RenderString="♣" Color="Green" />
+    <description>氣根一條一條垂到地上。</description>
+  </object>
+
+  <object Name="AcaciaTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="金合歡" RenderString="♣" Color="Brown" />
+    <description>樹冠扁平，枝上有長刺。</description>
+  </object>
+
+  <object Name="MahoganyTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="桃花心木" RenderString="♠" Color="LightGreen" />
+    <description>樹幹筆直，高得看不到頂。</description>
+  </object>
+
+  <object Name="PalmTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="棕櫚樹" RenderString="♠" Color="Green" />
+    <description>葉子在樹頂散開。</description>
+  </object>
+
+  <object Name="DatePalm" Inherits="OakTree">
+    <part Name="Render" DisplayName="棗椰" RenderString="♠" Color="Green" />
+    <description>沙地裡少見的樹，樹皮一圈一圈的。</description>
+  </object>
+</objects>

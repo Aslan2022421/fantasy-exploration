@@ -18,6 +18,11 @@ public sealed class ZoneManager
     private readonly Dictionary<string, Zone> zones = new();
     private readonly Lazy<CaveMaze> caves;
     private readonly HashSet<(int x, int y)> villages;
+    private readonly Lazy<Terrains> terrains;
+
+    // 某一區的地形（藍圖名）
+    public string TerrainAt(int wx, int wy) => terrains.Value.At(wx / ZonesPerCell, wy / ZonesPerCell);
+    public int SurfaceTierAt(int wx, int wy) => Terrains.Number(TerrainAt(wx, wy), "Tier");
 
     public int WorldSeed { get; }
     public IReadOnlyDictionary<string, Zone> Zones => zones;
@@ -35,13 +40,14 @@ public sealed class ZoneManager
     {
         WorldSeed = worldSeed;
         caves = new(() => new CaveMaze(WorldWidth, WorldHeight, MaxZ - Zone.SurfaceZ, ZoneSeed(0, 0, 0, 3)));
+        terrains = new(() => new Terrains(ZoneSeed(0, 0, 0, 10)));
         Villages = PlaceVillages();
         villages = Villages.ToHashSet();
     }
 
     // 第 z 層是第幾階（照 Qud 的 Zone.NewTier）：第 16 層以下是 2＋（層數−16）÷5，最高 8；
-    // 以上照地形，草原是 1
-    public static int TierAt(int z) => z < 16 ? 1 : Math.Min(8, 2 + (z - 16) / 5);
+    // 以上照地表的地形
+    public static int TierAt(int z, int surface = 1) => z < 16 ? surface : Math.Min(8, 2 + (z - 16) / 5);
 
     public static string MakeId(int wx, int wy, int z) => $"{wx}.{wy}.{z}";
 
@@ -65,19 +71,26 @@ public sealed class ZoneManager
         {
             if (zones.TryGetValue(MakeId(-1, -1, Zone.WorldMapZ), out var map)) return map;
             map = new Zone { WX = -1, WY = -1, Z = Zone.WorldMapZ, Name = "世界地圖", SightRadius = WorldMapSight };
-            for (var x = 0; x < MapWidth; x++)
-                for (var y = 0; y < MapHeight; y++)
-                {
-                    map.Add(GameObjectFactory.Create("WorldGrassland"), x, y);
-                    map.Seen[x, y] = true;
-                }
+            DrawTerrain(map);
             Restore(map);
             return map;
         }
     }
 
+    // 鋪上每一格的地形；已經有的先拿掉（舊存檔只有草原）
+    internal void DrawTerrain(Zone map)
+    {
+        foreach (var o in map.AllObjects().Where(o => o.HasPart<TerrainTravel>()).ToList()) map.Remove(o);
+        for (var x = 0; x < MapWidth; x++)
+            for (var y = 0; y < MapHeight; y++)
+            {
+                map.Add(GameObjectFactory.Create(terrains.Value.At(x, y)), x, y);
+                map.Seen[x, y] = true;
+            }
+    }
+
     // 村莊數量照 Qud：地表約 28 個，上下浮動兩成；一塊地形最多一個，在正中央那一區。
-    // 自訂：開局的村莊在世界正中央；現在只有草原，所以其他的平均撒
+    // 自訂：開局的村莊在世界正中央；其他的不管地形平均撒
     private List<(int x, int y)> PlaceVillages()
     {
         var rng = new Random(ZoneSeed(0, 0, 0, 2));
@@ -93,7 +106,7 @@ public sealed class ZoneManager
 
     public bool IsVillage(int wx, int wy) => villages.Contains((wx, wy));
 
-    public string PlaceName(int wx, int wy) => IsVillage(wx, wy) ? "村莊" : "草原";
+    public string PlaceName(int wx, int wy) => IsVillage(wx, wy) ? "村莊" : GameObjectFactory.NameOf(TerrainAt(wx, wy));
 
     // 收進一區（剛生成的，或讀檔放回來的）
     public void Restore(Zone zone)

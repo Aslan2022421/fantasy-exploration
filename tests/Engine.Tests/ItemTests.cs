@@ -187,11 +187,11 @@ public class ItemTests
     }
 
     [Fact]
-    public void 每區地上有兩三樣東西()
+    public void 每區地上有兩三樣東西_特產另外算()
     {
         var zm = new ZoneManager(12);
         foreach (var z in new[] { zm.GetZone(2, 2, 10), zm.GetZone(2, 2, 11), zm.GetZone(5, 1, 10) })
-            Assert.InRange(z.AllObjects().Count(o => o.GetPart<Physics>()?.Takeable == true), 2, 3);
+            Assert.InRange(z.AllObjects().Count(o => o.GetPart<Physics>()?.Takeable == true && !o.IsFurniture && (z.Z > Zone.SurfaceZ || o.Blueprint != Terrains.Tag(zm.TerrainAt(z.WX, z.WY), "Special"))), 2, 3);
     }
 
     [Fact]

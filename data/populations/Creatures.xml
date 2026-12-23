@@ -1,15 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   一區裡放哪些生物。格式見 src/Engine/Populations.cs，放法在 src/Engine/ZoneBuilder.cs。
-  數字照本機 Qud 2.0.213 的 PopulationTables.xml：Grassland 照 HillsZoneGlobals-Reachable 的 Goat、Dog，
+  數字照本機 Qud 2.0.213 的 PopulationTables.xml：各表照哪一張寫在前面。
   Goblin Party 照 SnapjawParty1 的 Snapjaw Scavenger（獵人、戰士那幾種我們還沒有）。
 -->
 <populations>
-  <!-- 整區散著放 -->
+  <!-- 地表各地形：散著放 -->
+  <!-- HillsZoneGlobals-Reachable 的 Goat、Dog -->
   <population Name="Grassland">
     <group Chance="95">
-      <object Blueprint="Goat" Chance="50" Number="2d6" />
+      <object Blueprint="Deer" Chance="50" Number="2d6" />
       <object Blueprint="Wolf" Chance="25" Number="1d4" />
+    </group>
+  </population>
+
+  <!-- DesertCanyonZoneGlobals-Reachable 的 Dog、IrritableTortoise -->
+  <population Name="Canyon">
+    <group Chance="95" Number="1-4">
+      <object Blueprint="Jackal" Chance="10" Number="1d4" />
+      <object Blueprint="Hyena" Chance="10" Number="1d3" />
+    </group>
+  </population>
+
+  <!-- SaltMarshZoneGlobals 的 Croc、HillsZoneGlobals 的 Leech -->
+  <population Name="Marsh">
+    <group Chance="95">
+      <object Blueprint="GiantFrog" Chance="50" Number="1" />
+      <object Blueprint="Leech" Chance="25" Number="2d4" />
+    </group>
+  </population>
+
+  <!-- HillsZoneGlobals-Reachable -->
+  <population Name="Hills">
+    <group Chance="95">
+      <object Blueprint="Goat" Chance="50" Number="2d6" />
+      <object Blueprint="Boar" Chance="25" Number="1d4" />
+    </group>
+  </population>
+
+  <!-- SaltDesertZoneGlobals 的 Scorpiock；駱駝照峽谷的 Equimax 十分之一乘平均 2.5 次 -->
+  <population Name="Desert">
+    <group Chance="95">
+      <object Blueprint="GiantScorpion" Chance="8" Number="1-3" />
+      <object Blueprint="Camel" Chance="25" Number="2d6" />
+    </group>
+  </population>
+
+  <!-- JungleZoneGlobals 的 Chitinous Puma、Quillipede、Leech、Boar -->
+  <population Name="Jungle">
+    <group Chance="95" Number="1-3">
+      <object Blueprint="Tiger" Chance="10" Number="1" />
+      <object Blueprint="Python" Chance="10" Number="1" />
+      <object Blueprint="Leech" Chance="15" Number="1-6" />
+      <object Blueprint="Boar" Chance="5" Number="1-2" />
+    </group>
+  </population>
+
+  <!-- MountainsZoneGlobals-Reachable；棕熊、巨鷹用 Cannibal、Dog 那兩列的機率 -->
+  <population Name="Mountains">
+    <group Chance="95">
+      <object Blueprint="Goat" Chance="50" Number="3d6" />
+      <object Blueprint="BrownBear" Chance="25" Number="1-2" />
+      <object Blueprint="GiantEagle" Chance="25" Number="1d4" />
+    </group>
+  </population>
+
+  <!-- 地下第幾階：一項是一群，放在一起。權重與數量照 Qud 的 Tier2CaveCreatures、Tier3CavePopulation 裡我們有的；
+       第 1 階照地表的豺狼人隊伍，第 4 階以上與一區幾群是自訂 -->
+  <population Name="Cave 1">
+    <group>
+      <table Name="Goblin Party" />
+      <object Blueprint="Bat" Chance="50" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="Cave 2">
+    <group Style="pickone" Number="3">
+      <object Blueprint="GiantCentipede" Weight="10" Number="2-4" />
+      <table Name="Goblin Party" Weight="10" />
+      <object Blueprint="BrownBear" Weight="5" Number="1" />
+      <object Blueprint="Bat" Weight="5" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="Cave 3">
+    <group Style="pickone" Number="4">
+      <object Blueprint="GiantBeetle" Weight="10" Number="2-4" />
+      <table Name="Goblin Party" Weight="10" />
+      <object Blueprint="Slime" Weight="10" Number="1" />
+      <object Blueprint="BrownBear" Weight="5" Number="1" />
+      <object Blueprint="Bat" Weight="5" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="Cave 4">
+    <group Style="pickone" Number="4">
+      <object Blueprint="GiantBeetle" Weight="10" Number="3-5" />
+      <object Blueprint="Slime" Weight="10" Number="1-2" />
+      <object Blueprint="BrownBear" Weight="5" Number="1-2" />
+    </group>
+  </population>
+
+  <population Name="Cave 5">
+    <group Style="pickone" Number="5">
+      <object Blueprint="GiantBeetle" Weight="10" Number="3-5" />
+      <object Blueprint="Slime" Weight="10" Number="2-3" />
+      <object Blueprint="Troll" Weight="3" Number="1" />
+    </group>
+  </population>
+
+  <population Name="Cave 7">
+    <group Style="pickone" Number="5">
+      <object Blueprint="GiantBeetle" Weight="10" Number="4-6" />
+      <object Blueprint="Slime" Weight="10" Number="2-4" />
+      <object Blueprint="Troll" Weight="8" Number="1-2" />
     </group>
   </population>
 

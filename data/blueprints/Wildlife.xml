@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  第 1 批的生物。等級、生命、護甲、閃避、傷害、留下屍體的機率照本機 Qud 2.0.213 的 Creatures.xml 裡最像的那一種（寫在各自前面）；
+  屬性 Qud 是擲的，這裡用平均。字與顏色照 v0.1 的物種資料，撞在一起的換過。
+-->
+<objects>
+  <!-- 自訂：照山羊，護甲少 2 -->
+  <object Name="Deer" Inherits="Animal">
+    <part Name="Render" DisplayName="鹿" RenderString="D" Color="Brown" />
+    <part Name="Brain" Faction="Prey" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="頂" MinDamage="1" MaxDamage="2" />
+    <part Name="Corpse" Weight="40" Chance="10" />
+    <stat Name="Strength" Value="14" />
+    <stat Name="Agility" Value="16" />
+    <stat Name="Toughness" Value="14" />
+    <stat Name="Intelligence" Value="6" />
+    <stat Name="Hitpoints" Value="15" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="1" />
+    <description>耳朵一直在轉，隨時準備跑。</description>
+  </object>
+
+  <!-- Dog -->
+  <object Name="Jackal" Inherits="Animal">
+    <part Name="Render" DisplayName="胡狼" RenderString="j" Color="Brown" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="10" Chance="100" />
+    <part Name="Swarmer" />
+    <stat Name="Strength" Value="18" />
+    <stat Name="Agility" Value="16" />
+    <stat Name="Toughness" Value="18" />
+    <stat Name="Intelligence" Value="8" />
+    <stat Name="Hitpoints" Value="8" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="1" />
+    <description>比狼小一圈，眼睛盯著你的背包。</description>
+  </object>
+
+  <!-- 生命與等級照 Cannibal -->
+  <object Name="Hyena" Inherits="Animal">
+    <part Name="Render" DisplayName="鬣狗" RenderString="h" Color="Brown" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="30" Chance="50" />
+    <stat Name="Strength" Value="18" />
+    <stat Name="Agility" Value="16" />
+    <stat Name="Toughness" Value="18" />
+    <stat Name="Intelligence" Value="8" />
+    <stat Name="Hitpoints" Value="14" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="3" />
+    <description>叫聲像在笑。</description>
+  </object>
+
+  <!-- Boar -->
+  <object Name="Boar" Inherits="Animal">
+    <part Name="Render" DisplayName="野豬" RenderString="p" Color="Brown" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="頂" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="40" Chance="15" />
+    <stat Name="Strength" Value="18" />
+    <stat Name="Agility" Value="16" />
+    <stat Name="Toughness" Value="18" />
+    <stat Name="Intelligence" Value="8" />
+    <stat Name="Hitpoints" Value="13" />
+    <stat Name="AV" Value="4" />
+    <stat Name="Level" Value="1" />
+    <description>獠牙上沾著泥。</description>
+  </object>
+
+  <!-- Bear -->
+  <object Name="BrownBear" Inherits="Animal">
+    <part Name="Render" DisplayName="棕熊" RenderString="B" Color="Brown" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="200" Chance="50" />
+    <stat Name="Strength" Value="20" />
+    <stat Name="Agility" Value="17" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="9" />
+    <stat Name="Hitpoints" Value="27" />
+    <stat Name="AV" Value="4" />
+    <stat Name="Level" Value="6" />
+    <description>站起來比你高出一個頭。</description>
+  </object>
+
+  <!-- Chitinous Puma -->
+  <object Name="Tiger" Inherits="Animal">
+    <part Name="Render" DisplayName="老虎" RenderString="T" Color="Yellow" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="100" Chance="5" />
+    <stat Name="Strength" Value="20" />
+    <stat Name="Agility" Value="23" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="10" />
+    <stat Name="Hitpoints" Value="45" />
+    <stat Name="AV" Value="7" />
+    <stat Name="Level" Value="12" />
+    <description>條紋在樹影裡幾乎看不出來。</description>
+  </object>
+
+  <!-- Croc -->
+  <object Name="GiantFrog" Inherits="Animal">
+    <part Name="Render" DisplayName="巨蛙" RenderString="F" Color="LightGreen" />
+    <part Name="Brain" Faction="Reptiles" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="4" />
+    <part Name="Corpse" Weight="40" Chance="10" />
+    <stat Name="Strength" Value="14" />
+    <stat Name="Agility" Value="18" />
+    <stat Name="Toughness" Value="14" />
+    <stat Name="Intelligence" Value="5" />
+    <stat Name="Hitpoints" Value="13" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="3" />
+    <description>蹲著也有半個人高。</description>
+  </object>
+
+  <!-- Quillipede -->
+  <object Name="Python" Inherits="Animal">
+    <part Name="Render" DisplayName="巨蟒" RenderString="S" Color="Brown" />
+    <part Name="Brain" Faction="Reptiles" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="5" />
+    <part Name="Corpse" Weight="80" Chance="10" />
+    <stat Name="Strength" Value="20" />
+    <stat Name="Agility" Value="20" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="4" />
+    <stat Name="Hitpoints" Value="40" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="13" />
+    <description>身體比樹幹還粗，慢慢收緊。</description>
+  </object>
+
+  <!-- Leech，不含吸生命 -->
+  <object Name="Leech" Inherits="Animal">
+    <part Name="Render" DisplayName="水蛭" RenderString="~" Color="Magenta" />
+    <part Name="Brain" Faction="Insects" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="5" Chance="100" />
+    <stat Name="Strength" Value="20" />
+    <stat Name="Agility" Value="10" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="3" />
+    <stat Name="Hitpoints" Value="10" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="6" />
+    <description>吸飽了血，圓滾滾的。</description>
+  </object>
+
+  <!-- Scorpiock，不含麻痺毒針 -->
+  <object Name="GiantScorpion" Inherits="Animal">
+    <part Name="Render" DisplayName="巨蠍" RenderString="S" Color="Yellow" />
+    <part Name="Brain" Faction="Insects" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="夾" MinDamage="1" MaxDamage="4" />
+    <part Name="Corpse" Weight="30" Chance="10" />
+    <stat Name="Strength" Value="16" />
+    <stat Name="Agility" Value="23" />
+    <stat Name="Toughness" Value="13" />
+    <stat Name="Intelligence" Value="6" />
+    <stat Name="Hitpoints" Value="17" />
+    <stat Name="AV" Value="3" />
+    <stat Name="Level" Value="5" />
+    <description>尾巴高高翹在背上。</description>
+  </object>
+
+  <!-- Giant Centipede -->
+  <object Name="GiantCentipede" Inherits="Animal">
+    <part Name="Render" DisplayName="巨蜈蚣" RenderString="c" Color="Red" />
+    <part Name="Brain" Faction="Insects" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="10" Chance="25" />
+    <stat Name="Strength" Value="20" />
+    <stat Name="Agility" Value="20" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="4" />
+    <stat Name="Hitpoints" Value="8" />
+    <stat Name="AV" Value="2" />
+    <stat Name="DV" Value="2" />
+    <stat Name="Level" Value="5" />
+    <description>一節一節的殼磨在石頭上，喀喀作響。</description>
+  </object>
+
+  <!-- Giant Beetle -->
+  <object Name="GiantBeetle" Inherits="Animal">
+    <part Name="Render" DisplayName="巨甲蟲" RenderString="x" Color="Cyan" />
+    <part Name="Brain" Faction="Insects" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="2" MaxDamage="4" />
+    <part Name="Corpse" Weight="30" Chance="25" />
+    <part Name="Swarmer" />
+    <stat Name="Strength" Value="21" />
+    <stat Name="Agility" Value="21" />
+    <stat Name="Toughness" Value="21" />
+    <stat Name="Intelligence" Value="5" />
+    <stat Name="Hitpoints" Value="15" />
+    <stat Name="AV" Value="4" />
+    <stat Name="DV" Value="2" />
+    <stat Name="Level" Value="10" />
+    <description>背殼黑得發亮。</description>
+  </object>
+
+  <!-- Equimax -->
+  <object Name="Camel" Inherits="Animal">
+    <part Name="Render" DisplayName="駱駝" RenderString="C" Color="Brown" />
+    <part Name="Brain" Faction="Prey" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="踢" MinDamage="2" MaxDamage="4" />
+    <part Name="Corpse" Weight="200" Chance="10" />
+    <stat Name="Strength" Value="20" />
+    <stat Name="Agility" Value="17" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="8" />
+    <stat Name="Hitpoints" Value="40" />
+    <stat Name="AV" Value="5" />
+    <stat Name="Level" Value="14" />
+    <description>嚼著東西，不太想理你。</description>
+  </object>
+
+  <!-- Dawnglider，不含火與飛行 -->
+  <object Name="GiantEagle" Inherits="Animal">
+    <part Name="Render" DisplayName="巨鷹" RenderString="E" Color="Brown" />
+    <part Name="Brain" Faction="Birds" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="4" />
+    <part Name="Corpse" Weight="40" Chance="50" />
+    <stat Name="Strength" Value="18" />
+    <stat Name="Agility" Value="24" />
+    <stat Name="Toughness" Value="16" />
+    <stat Name="Intelligence" Value="6" />
+    <stat Name="Hitpoints" Value="30" />
+    <stat Name="AV" Value="4" />
+    <stat Name="DV" Value="4" />
+    <stat Name="Level" Value="15" />
+    <description>張開翅膀比兩個人還寬。</description>
+  </object>
+
+  <!-- Bat -->
+  <object Name="Bat" Inherits="Animal">
+    <part Name="Render" DisplayName="蝙蝠" RenderString="b" Color="Brown" />
+    <part Name="Brain" Faction="Birds" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="1" />
+    <part Name="Corpse" Weight="5" Chance="20" />
+    <stat Name="Strength" Value="18" />
+    <stat Name="Agility" Value="16" />
+    <stat Name="Toughness" Value="18" />
+    <stat Name="Intelligence" Value="8" />
+    <stat Name="Hitpoints" Value="3" />
+    <stat Name="AV" Value="0" />
+    <stat Name="DV" Value="2" />
+    <stat Name="Level" Value="1" />
+    <description>從頭頂掠過去，只聽得到翅膀聲。</description>
+  </object>
+
+  <!-- Gelatinous Wedge，不含吞下 -->
+  <object Name="Slime" Inherits="Animal">
+    <part Name="Render" DisplayName="史萊姆" RenderString="o" Color="LightGreen" />
+    <part Name="Brain" Faction="Oozes" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="壓" MinDamage="1" MaxDamage="2" />
+    <part Name="Corpse" Weight="0" Chance="0" />
+    <stat Name="Strength" Value="27" />
+    <stat Name="Agility" Value="5" />
+    <stat Name="Toughness" Value="17" />
+    <stat Name="Intelligence" Value="1" />
+    <stat Name="Hitpoints" Value="50" />
+    <stat Name="AV" Value="4" />
+    <stat Name="Level" Value="13" />
+    <description>半透明的一團，裡面浮著小骨頭。</description>
+  </object>
+
+  <!-- Troll King 1 -->
+  <object Name="Troll" Inherits="Animal">
+    <part Name="Render" DisplayName="巨魔" RenderString="T" Color="LightGray" />
+    <part Name="Brain" Faction="Trolls" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="砸" MinDamage="2" MaxDamage="9" />
+    <part Name="Corpse" Weight="200" Chance="90" />
+    <stat Name="Strength" Value="34" />
+    <stat Name="Agility" Value="24" />
+    <stat Name="Toughness" Value="29" />
+    <stat Name="Intelligence" Value="12" />
+    <stat Name="Hitpoints" Value="165" />
+    <stat Name="AV" Value="6" />
+    <stat Name="Level" Value="17" />
+    <tag Name="Humanoid" />
+    <description>彎著腰才進得了這個洞。</description>
+  </object>
+</objects>

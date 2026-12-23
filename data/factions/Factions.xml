@@ -16,5 +16,19 @@
     <feeling Faction="*" Value="-50" />
   </faction>
 
+  <!-- 聲望照 Qud 的 Insects、Unshelled Reptiles、Oozes、Trolls、Birds；蛛蠍、蟲、水蛭併成蟲類，蛙併進爬蟲，蝙蝠併進鳥 -->
+  <faction Name="Insects" DisplayName="蟲類" Reputation="-475">
+    <feeling Faction="Beasts" Value="0" />
+    <feeling Faction="*" Value="-50" />
+  </faction>
+
+  <faction Name="Reptiles" DisplayName="爬蟲與蛙" Reputation="-475" />
+
+  <faction Name="Oozes" DisplayName="黏液" Reputation="-550" />
+
+  <faction Name="Trolls" DisplayName="巨魔" Reputation="-475" />
+
+  <faction Name="Birds" DisplayName="鳥與蝙蝠" Reputation="0" />
+
   <faction Name="Prey" DisplayName="草食動物" Reputation="0" />
 </factions>

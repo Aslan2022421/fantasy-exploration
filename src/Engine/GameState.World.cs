@@ -133,7 +133,7 @@ public sealed partial class GameState
     {
         if (Lost is { } lost) Player.RemoveEffect(lost);
         Log.Add("你弄清楚自己在哪裡了。");
-        return World.IsVillage(Zone.WX, Zone.WY) ? "這裡是我們的村子。你從哪裡走來的？" : "這裡是草原。跟著我指的方向走就對了。";
+        return World.IsVillage(Zone.WX, Zone.WY) ? "這裡是我們的村子。你從哪裡走來的？" : $"這裡是{World.PlaceName(Zone.WX, Zone.WY)}。跟著我指的方向走就對了。";
     }
 
     // 到地表的某一區，落在離中央最近的安全格子：離這一區的敵人超過 MaxSpotRadius（牠們找不到），
@@ -158,7 +158,7 @@ public sealed partial class GameState
         DropUnseenTarget();
     }
 
-    // 照現在知道的事更新世界地圖每一格：任務要去的 !、去過的村莊亮黃 =、聽說的村莊暗黃 =、走過的草原 "、其他 ·
+    // 照現在知道的事更新世界地圖每一格：任務要去的 !、去過的村莊亮黃 =、聽說的村莊暗黃 =；其他畫地形，走過的亮一階
     public void RefreshWorldMap()
     {
         var map = World.WorldMap;
@@ -173,10 +173,12 @@ public sealed partial class GameState
             var at = (o.X, o.Y);
             var r = o.GetPart<Render>()!;
             var village = villages.TryGetValue(at, out var been);
-            r.DisplayName = village ? "村莊" : "草原";
+            var land = GameObjectFactory.Get(o.Blueprint).Parts.First(p => p.Name == "Render").Attrs;
+            var plain = Enum.Parse<DfColor>(land["Color"]);
+            r.DisplayName = village ? "村莊" : land["DisplayName"];
             (r.RenderString, r.Color) = quests.Contains(at) ? ("!", DfColor.LightCyan)
                 : village ? ("=", been ? DfColor.Yellow : DfColor.Brown)
-                : visited.Contains(at) ? ("\"", DfColor.Green) : ("·", DfColor.DarkGray);
+                : (land["RenderString"], visited.Contains(at) ? plain + 8 : plain);
         }
     }
 }

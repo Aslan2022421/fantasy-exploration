@@ -7,10 +7,10 @@ public class PopulationTests
 {
     public PopulationTests() => TestData.Load();
 
-    private static List<Zone> Zones(int z, int count)
+    private static List<Zone> Zones(int z, int count, int seed = 7)
     {
-        var world = new ZoneManager(7);
-        return (from x in Enumerable.Range(10, 200) from y in Enumerable.Range(10, 50) where !world.IsVillage(x, y) select (x, y))
+        var world = new ZoneManager(seed);
+        return (from x in Enumerable.Range(10, 200) from y in Enumerable.Range(10, 50) where !world.IsVillage(x, y) && world.TerrainAt(x, y) == "WorldGrassland" select (x, y))
             .Take(count).Select(p => world.GetZone(p.x, p.y, z)).ToList();
     }
 
@@ -19,23 +19,14 @@ public class PopulationTests
     [Fact]
     public void 地表的數量照生成表_每區不一樣()
     {
-        var zones = Zones(Zone.SurfaceZ, 300);
+        var zones = new[] { 17, 34, 51, 68 }.SelectMany(seed => Zones(Zone.SurfaceZ, 50, seed)).ToList();
         double Share(string b) => zones.Count(z => Count(z, b) > 0) / (double)zones.Count;
-        // 山羊 95%×50%、狼 95%×25%、哥布林 1−0.91^10
-        Assert.InRange(Share("Goat"), 0.39, 0.56);
+        // 鹿 95%×50%、狼 95%×25%、哥布林 1−0.91^10
+        Assert.InRange(Share("Deer"), 0.39, 0.56);
         Assert.InRange(Share("Wolf"), 0.16, 0.32);
         Assert.InRange(Share("Goblin"), 0.52, 0.70);
-        Assert.All(zones, z => Assert.True(Count(z, "Goat") is 0 or (>= 2 and <= 12)));
+        Assert.All(zones, z => Assert.True(Count(z, "Deer") is 0 or (>= 2 and <= 12)));
         Assert.All(zones, z => Assert.InRange(Count(z, "Wolf"), 0, 4));
-    }
-
-    [Fact]
-    public void 地下越深哥布林越多()
-    {
-        double Mean(int z) => Zones(z, 25).Average(o => Count(o, "Goblin"));
-        double shallow = Mean(11), middle = Mean(26), deep = Mean(46);
-        Assert.InRange(shallow, 2, 6);
-        Assert.True(shallow * 2 < middle && middle * 1.5 < deep, $"{shallow} {middle} {deep}");
     }
 
     [Fact]

@@ -35,12 +35,6 @@
     <description>針葉落了一地的松樹。</description>
   </object>
 
-  <!-- 世界地圖上的草原：Qud 的草原 Segments 1000、迷路 12%；字與顏色由 GameState.RefreshWorldMap 照知道的事改 -->
-  <object Name="WorldGrassland" Inherits="Floor">
-    <part Name="Render" DisplayName="草原" RenderString="·" Color="DarkGray" />
-    <part Name="TerrainTravel" Segments="1000" LostPercent="12" />
-  </object>
-
   <object Name="CaveFloor" Inherits="Floor">
     <part Name="Render" DisplayName="洞穴地面" RenderString=" " Color="DarkGray" />
   </object>

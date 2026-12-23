@@ -121,15 +121,16 @@ public class LevelingTests
         var village = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
             where g.World.IsVillage(x, y) && (x, y) != home select (x, y)).First();
         TestData.Travel(g, village.x, village.y);
-        Assert.Equal(250, g.Xp);
+        var found = 250 * g.Zone.Tier;
+        Assert.Equal(found, g.Xp);
         TestData.Travel(g, home.WX, home.WY);
         TestData.Travel(g, village.x, village.y);
-        Assert.Equal(250, g.Xp);
+        Assert.Equal(found, g.Xp);
         var q = g.OfferQuest();
         g.AcceptQuest(q);
         q.Progress = q.Need;
         g.TurnInQuest(q);
-        Assert.Equal(350, g.Xp);
+        Assert.Equal(found + 100, g.Xp);
     }
 
     [Fact]

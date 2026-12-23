@@ -24,7 +24,10 @@ public sealed class Zone
     public ZoneManager? World { get; internal set; }
 
     // 難度的階級 1～8，乘 5 是這一區的等級（照 Qud 的 NewTier、ZoneTier）
-    public int Tier => ZoneManager.TierAt(Z);
+    public int Tier => IsWorldMap ? 1 : ZoneManager.TierAt(Z, SurfaceTier);
+
+    // 地表那種地形的階級，淺層的地下也照它
+    public int SurfaceTier { get; init; } = 1;
     public int Level => Tier * 5;
 
     // 地名；最遠看得到幾格；去過、看過的格子（換區回來還記得）

@@ -147,7 +147,7 @@ public class WorldMapTests
         g.PlayerStep(1, 0);
         Assert.Same(next, g.Zone);
         Assert.Equal((0, mouth.y), (g.Player.X, g.Player.Y));
-        Assert.Equal("草原，地下第2層", next.Location);
+        Assert.Equal($"{g.World.PlaceName(next.WX, next.WY)}，地下第2層", next.Location);
     }
 
     // ---- 世界地圖 ----
@@ -224,9 +224,10 @@ public class WorldMapTests
         Assert.Equal(("=", DfColor.Yellow, "村莊"), (At(40, 12).RenderString, At(40, 12).Color, At(40, 12).DisplayName));
         var h = At(heard[0] / 3, heard[1] / 3);
         Assert.Equal(("=", DfColor.Brown), (h.RenderString, h.Color));
-        // 沒聽過的村莊看起來跟草原一樣
+        // 沒聽過的村莊看起來就是那裡的地形
         var hidden = g.World.Villages.First(v => !g.KnowsVillage(v.x, v.y));
-        Assert.Equal(("·", "草原"), (At(hidden.x / 3, hidden.y / 3).RenderString, At(hidden.x / 3, hidden.y / 3).DisplayName));
+        Assert.NotEqual("=", At(hidden.x / 3, hidden.y / 3).RenderString);
+        Assert.Equal(GameObjectFactory.NameOf(g.World.TerrainAt(hidden.x, hidden.y)), At(hidden.x / 3, hidden.y / 3).DisplayName);
         g.Quests.Add(new Quest { Id = 1, GiverZone = "121.37.10", Kind = QuestKind.Fetch, Target = "121.37.11", Need = 1 });
         g.RefreshWorldMap();
         Assert.Equal("!", At(40, 12).RenderString);
@@ -259,7 +260,7 @@ public class WorldMapTests
         }
         g.AnswerDiscovery(true);
         Assert.Equal((v.x, v.y), (g.Zone.WX, g.Zone.WY));
-        Assert.Equal(GameState.VillageXp, g.Xp);
+        Assert.Equal(GameState.VillageXp * g.Zone.Tier, g.Xp);
         Assert.True(g.KnowsVillage(v.x, v.y));
     }
 

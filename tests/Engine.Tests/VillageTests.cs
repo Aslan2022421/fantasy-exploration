@@ -155,7 +155,9 @@ public class VillageTests
         Assert.False(chest.GetPart<Physics>()!.Solid);
         Assert.True(g.Zone.CanEnter(g.Player, chest.X, chest.Y));
         StandBeside(g, chest);
-        var item = chest.GetPart<Inventory>()!.Objects[0];
+        // 不跟背包裡的東西併成一疊的
+        var item = GameObjectFactory.Create("Pickaxe");
+        chest.GetPart<Inventory>()!.Objects.Add(item);
         var seg = g.Actions.Segments;
         g.TakeFrom(chest, item);
         Assert.Contains(item, g.Bag.Objects);

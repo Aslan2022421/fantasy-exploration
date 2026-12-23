@@ -58,6 +58,7 @@ public static class Damage
         // 受傷的數字只記看得到的生物
         if (game != null && zone == game.Zone && target.IsCreature && (target == game.Player || game.Visible[x, y]))
             game.Hurts.Add(new HurtMark(target, x, y, amount, target.GetStat(Stats.Hitpoints)?.BaseValue ?? 0));
+        if (zone != null && attacker != null) game?.PropertyHit(target, attacker, all.Contains(DamageTags.Accidental), (zone, x, y));
         if (target.IsDead) game?.Died(target, attacker, zone);
         else if (game != null && target == game.Player) game.CheckLowHpWarning();
         return amount;

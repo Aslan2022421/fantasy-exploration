@@ -65,6 +65,9 @@ public sealed partial class GameState
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
         foreach (var o in rewards) Stow(o);
         AwardXp(QuestXp);
+        // 每次交都加那一村的聲望（自訂：Qud 一村只有一兩個任務）
+        var home = q.GiverZone == ZoneManager.MakeId(World.Villages[0].x, World.Villages[0].y, Zone.SurfaceZ);
+        ChangeReputation(Factions.OfVillage(Zone.WX, Zone.WY), home && Quests.Count(o => o.TurnedIn && o.GiverZone == q.GiverZone) == 1 ? FirstQuestReputation : QuestReputation);
         return names;
     }
 

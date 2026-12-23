@@ -8,7 +8,7 @@ namespace FantasyExploration.Game;
 // 整個畫面（版面見 Layout）：視窗疊在地圖上，一次只開一個。
 // 按鍵照 Qud（Commands.xml）：方向鍵走、Ctrl＋方向八方強制攻擊、Ctrl＋Num −／＋ 攻擊樓梯另一頭、
 // \ 再選方向強制攻擊、Ctrl＋\ 選一格強制攻擊、F 瞄準再按 F 射擊、空白鍵使用、C 說話、G 撿、L 查看、
-// Tab 或 X、E、I、J、Q 角色面板、Ctrl＋E 生效中的效果、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
+// Tab 或 X、E、I、J、Q 角色面板、Ctrl＋E 生效中的效果、Ctrl＋F 聲望、Backspace 重要地點、> 下樓、< 或 Num - 上樓（地表上是世界地圖）、按住 Alt 疊加資訊；
 // M 步態照 DF。滑鼠照 Qud 的預設綁定：左鍵是智慧使用（點自己等一回合、點旁邊攻擊或使用、點別處走過去），
 // 右鍵開動作選單，Ctrl＋右鍵先選那一格的哪一樣東西，Shift＋右鍵查看，Ctrl＋左鍵強制攻擊（旁邊直接打，遠的走過去），
 // Shift＋左鍵強制移動。瞄準時左鍵射擊、右鍵取消。T 投擲裝備在投擲武器格的東西（瞄準畫面跟弓箭共用）
@@ -212,6 +212,8 @@ internal sealed class GameScreen : ScreenObject
     private void CloseWindows()
     {
         RemoveWindows();
+        // 開著的箱子關上了：拿了別人的東西這時候算
+        game.SettleTheft();
         if (map.LookCell == null) return;
         map.LookCell = null;
         map.Draw(game);
@@ -243,6 +245,15 @@ internal sealed class GameScreen : ScreenObject
         if (game.AttributePoints > 0) rows.Add(new ListRow(null, "去花屬性點", "", () => sheet.Open(CharacterSheet.StatusPage)));
         rows.Add(new ListRow(null, "繼續", "空白鍵、Enter", CloseWindows));
         OpenList(new WindowSpec("你升級了！", rows) { Text = text, Confirm = CloseWindows });
+    }
+
+    // 聲望變動（照 Qud 的 Reputation.Modify）：寫加減多少、現在幾分，跨級再寫新態度
+    private void ShowReputation()
+    {
+        StopAuto();
+        var lines = game.ReputationNotes.SelectMany(game.Describe).ToList();
+        game.ReputationNotes.Clear();
+        OpenList(new WindowSpec("聲望", new List<ListRow> { new(null, "繼續", "空白鍵、Enter", CloseWindows) }) { Text = string.Join("\n", lines), Confirm = CloseWindows });
     }
 
     private void StartNewWorld()
@@ -585,6 +596,7 @@ internal sealed class GameScreen : ScreenObject
         if (GameHost.Instance.Keyboard.KeysDown.Count == 0) holdStopped = false;
         // 等手上的視窗（例如跟村長的對話）關掉才跳
         if (game.LevelUps.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowLevelUps();
+        if (game.ReputationNotes.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowReputation();
         // 生命掉到門檻以下：跳警告視窗（有選項就跳的現在跳）
         if (game.LowHpWarningPending && !game.PlayerDead && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
         {
@@ -733,7 +745,8 @@ internal sealed class GameScreen : ScreenObject
         var ctrl = k.IsKeyDown(Keys.LeftControl) || k.IsKeyDown(Keys.RightControl);
         var shift = k.IsKeyDown(Keys.LeftShift) || k.IsKeyDown(Keys.RightShift);
         var alt = k.IsKeyDown(Keys.LeftAlt) || k.IsKeyDown(Keys.RightAlt);
-        if (k.IsKeyPressed(Keys.E) && ctrl) places.ShowEffects(game.Player);
+        if (k.IsKeyPressed(Keys.F) && ctrl) sheet.Open(CharacterSheet.ReputationPage);
+        else if (k.IsKeyPressed(Keys.E) && ctrl) places.ShowEffects(game.Player);
         // 等待：Shift＋空白等 1；Num . 等 20；Ctrl＋Num . 等 100；` 休息到回滿；Ctrl＋` 開等待選單
         else if (k.IsKeyPressed(Keys.Space) && shift) { game.Wait(); AfterAction(); }
         else if (NumPadKeys.Pressed(k, Keys.Decimal)) { if (ctrl) StartWait(100); else StartWait(20); }

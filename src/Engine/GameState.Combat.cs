@@ -70,7 +70,7 @@ public sealed partial class GameState
         Attacked(target, attacker);
     }
 
-    // 有東西死了（Damage.Deal 呼叫）：寫訊息；冒險者打倒的生物給經驗、算任務。打壞別人的東西會惹到主人。
+    // 有東西死了（Damage.Deal 呼叫）：寫訊息；冒險者打倒的生物給經驗、算任務。有名的人物扣聲望。
     // 死亡訊息可以自訂（S11、D6-7）：藍圖標籤 DeathMessage 是整句（{0} 換成名字），
     // DeathVerb 換掉「死了」那個動詞（「{Name}{DeathVerb}。」）；都沒有就照舊寫
     // 冒險者看不到、也不是他打倒的（流血、中毒死在別處），不寫訊息
@@ -80,8 +80,9 @@ public sealed partial class GameState
         if (killer != null && where != null) Avenge(target, killer, where);
         if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target, killer);
         if (killer != Player) return;
-        if (target.IsCreature) CountKill(target);
-        else Trespass(target);
+        if (!target.IsCreature) return;
+        CountKill(target);
+        NotableDied(target);
     }
 
     // 生物打死的是灰的，其他的看對誰不利

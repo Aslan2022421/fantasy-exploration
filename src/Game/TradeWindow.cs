@@ -183,7 +183,7 @@ internal sealed partial class TradeWindow : Console
     private List<(GameObject Item, int Count)> SellList() =>
         sell.Where(kv => kv.Value > 0).Select(kv => (kv.Key, kv.Value)).ToList();
 
-    private int Balance() => game.TradeBalance(BuyList(), SellList());
+    private int Balance() => game.TradeBalance(BuyList(), SellList(), trader);
 
     // 按成交：冒險者錢幣不夠就不問，由 Trade 寫訊息；不然問一次付多少，答是才真的搬東西
     private void Offer()
@@ -192,7 +192,7 @@ internal sealed partial class TradeWindow : Console
         var buyList = BuyList();
         var sellList = SellList();
         if (buyList.Count == 0 && sellList.Count == 0) return;
-        if (game.CoinsShort(buyList, sellList) > 0) { Settle(false); return; }
+        if (game.CoinsShort(buyList, sellList, trader) > 0) { Settle(false); return; }
         var diff = Balance();
         if (diff > 0) Ask($"你付 {diff} 枚錢幣，成交嗎？", () => Settle(false));
         else if (diff < 0)

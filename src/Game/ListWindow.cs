@@ -10,7 +10,7 @@ namespace FantasyExploration.Game;
 // Colors 是每個字各自的顏色（訊息用）
 internal sealed record ListRow(Render? Icon, string Text, string Detail, Action? Choose, bool Dim = false, Color? Tint = null, string? Colors = null);
 
-// 一個視窗要畫什麼。Tabs 有值時最上面是分頁而不是標題；Text 是清單上方的一段話；
+// 一個視窗要畫什麼。Tabs 有值時最上面是分頁而不是標題；Text 是清單上方的一段話，可以用「{{G|字}}」標顏色（LogColor）；
 // Back 是按關閉或 Esc 要做的事（null 就關掉）；Away 是要讓開的地圖格子（視窗放到另外半邊）
 internal sealed record WindowSpec(string Title, List<ListRow> Rows)
 {
@@ -42,7 +42,7 @@ internal sealed class ListWindow : Console
     private readonly WindowSpec spec;
     private readonly Action close;
     private readonly Console icons;
-    private readonly List<string> text;
+    private readonly List<(string Text, string Colors)> text;
     private readonly int rowTop, capacity;
     private int scroll, titleX = 2;
 
@@ -67,8 +67,8 @@ internal sealed class ListWindow : Console
         Draw();
     }
 
-    private static List<string> TextLines(WindowSpec s) =>
-        s.Text.Length == 0 ? new() : s.Text.Split('\n').SelectMany(l => UiText.Wrap(l, Cols - 4)).ToList();
+    private static List<(string Text, string Colors)> TextLines(WindowSpec s) =>
+        s.Text.Length == 0 ? new() : s.Text.Split('\n').Select(LogColor.Parse).SelectMany(l => UiText.WrapColored(l.Text, l.Colors, Cols - 4)).ToList();
 
     private static int HeightFor(WindowSpec s)
     {
@@ -92,7 +92,7 @@ internal sealed class ListWindow : Console
         else UiText.Print(this, 2, 2, spec.Title, Color.White, CloseX - 3);
         UiText.Box(this, CloseX, 1, CloseW, 3, Palette.Of(DfColor.LightGreen));
         UiText.Print(this, CloseX + 2, 2, "關閉", Color.White);
-        for (var i = 0; i < text.Count; i++) UiText.Print(this, 2, 4 + i, text[i], Color.White);
+        for (var i = 0; i < text.Count; i++) UiText.PrintColored(this, 2, 4 + i, text[i].Text, text[i].Colors, Color.White);
 
         for (var i = 0; i < capacity && scroll + i < spec.Rows.Count; i++)
         {

@@ -77,10 +77,21 @@ internal static class UiText
         return lines;
     }
 
-    // 每個字各自的顏色
-    public static void PrintColored(ISurface surface, int x, int y, string s, string colors)
+    // 換行，每個字帶著自己的顏色
+    public static IEnumerable<(string Text, string Colors)> WrapColored(string text, string colors, int width)
     {
-        for (var i = 0; i < s.Length; i++) x += Print(surface, x, y, s[i].ToString(), Palette.OfQud(colors[i]));
+        var used = 0;
+        foreach (var line in Wrap(text, width))
+        {
+            yield return (line, colors.Substring(used, line.Length));
+            used += line.Length;
+        }
+    }
+
+    // 每個字各自的顏色；plain 是沒標顏色的字用什麼（不給就是訊息的灰）
+    public static void PrintColored(ISurface surface, int x, int y, string s, string colors, Color? plain = null)
+    {
+        for (var i = 0; i < s.Length; i++) x += Print(surface, x, y, s[i].ToString(), colors[i] == LogColor.Default && plain is { } p ? p : Palette.OfQud(colors[i]));
     }
 
     // 一整列鋪底色（標題列、長條用）

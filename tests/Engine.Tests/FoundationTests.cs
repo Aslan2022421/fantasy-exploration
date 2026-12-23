@@ -423,7 +423,8 @@ public class FoundationTests
         Assert.True(g.WouldOffend(box));
         g.TakeFrom(box, item);
         // 溫和的人不會因為一次就翻臉
-        Assert.True(villager.GetPart<Brain>()!.HasOpinion(g.Player, OpinionKind.Trespass));
+        g.SettleTheft();
+        Assert.True(villager.GetPart<Brain>()!.HasOpinion(g.Player, OpinionKind.Theft));
         Assert.False(g.IsHostile(villager));
         Assert.Equal("", item.Owner);
         Assert.True(g.WouldOffend(box));

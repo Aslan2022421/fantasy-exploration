@@ -194,6 +194,7 @@ public sealed partial class GameState
     // 冒險者花掉能量，時間往前跑到冒險者再能動
     private void Spend(int energy)
     {
+        if (!takingAll) SettleTheft();
         ClearBump();
         InterruptCell = null;
         Player.GetStat(Stats.Energy)!.BaseValue -= Actions.Vary(energy);

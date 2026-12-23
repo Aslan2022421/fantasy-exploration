@@ -46,7 +46,7 @@ public class TradeTests
     {
         var g = Quiet(2);
         g.Player.GetStat(Stats.Ego)!.BaseValue = ego;
-        Assert.Equal(factor, g.TradeFactor, 6);
+        Assert.Equal(factor, g.TradeFactor(), 6);
         var sword = Make("IronLongSword");
         Assert.Equal(25, sword.ValueEach);
         Assert.Equal(price, GameState.RoundTradeBalance(g.BuyPrice(sword)));

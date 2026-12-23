@@ -2,6 +2,7 @@
 <!--
   村莊與房子裡的東西。門、箱子、桌子的字照 Qud（+、■、π），床照 DF（Θ），人照 DF 的人類（U，青色）。
   山羊的生命與護甲照 Qud 的 Goat。村民、村長的數值是自訂；派系是各自的村子，生成村莊時才填（VillageBuilder）。
+  標籤 Notable 是有名的人物：打死他，那一派扣聲望。
 -->
 <objects>
   <object Name="WoodFloor" Inherits="Floor">
@@ -74,6 +75,7 @@
     <part Name="Brain" Wanders="false" />
     <part Name="Talker" QuestGiver="true" Lines="這裡的房子是我祖父那一輩蓋的。|冬天快到了，糧食還得再存一些。" />
     <tag Name="Place" />
+    <tag Name="Notable" />
     <description>頭髮花白，講話很慢，每個人都聽他的。</description>
   </object>
 

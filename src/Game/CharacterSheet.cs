@@ -3,15 +3,15 @@ using SadConsole.Input;
 
 namespace FantasyExploration.Game;
 
-// 角色面板（照 Qud）：角色（X）、裝備（E）、物品欄（I）、日誌（J）、任務（Q）五頁，用 Num 7／Home、Num 9／End 或點分頁切換
+// 角色面板（照 Qud）：角色（X）、裝備（E）、物品欄（I）、日誌（J）、任務（Q）、聲望（Ctrl＋F）六頁，用 Num 7／Home、Num 9／End 或點分頁切換
 internal sealed class CharacterSheet
 {
-    public const int StatusPage = 0, EquipmentPage = 1, InventoryPage = 2, JournalPage = 3, QuestPage = 4;
-    private static readonly string[] Pages = { "角色", "裝備", "物品欄", "日誌", "任務" };
+    public const int StatusPage = 0, EquipmentPage = 1, InventoryPage = 2, JournalPage = 3, QuestPage = 4, ReputationPage = 5;
+    private static readonly string[] Pages = { "角色", "裝備", "物品欄", "日誌", "任務", "聲望" };
 
     private readonly MenuHost host;
     private readonly ItemMenus items;
-    private int inventoryScroll;
+    private int inventoryScroll, reputationScroll;
 
     public CharacterSheet(MenuHost host, Action<GameObject, ObjectAction> startAction)
     {
@@ -29,14 +29,21 @@ internal sealed class CharacterSheet
             EquipmentPage => (items.Weight, items.EquipmentRows()),
             InventoryPage => ($"{items.Weight}　[S]{(items.SortByName ? "名稱" : "分類")}", items.InventoryRows()),
             JournalPage => ("", JournalRows()),
-            _ => ("", QuestRows()),
+            QuestPage => ("", QuestRows()),
+            _ => ($"[S]{SortNames[reputationSort]}", ReputationRows()),
         };
         host.Open(new WindowSpec(title, rows)
         {
             Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == JournalPage, MinRows = 17,
             // 物品欄：S 切換照分類或照名稱排；做完一件事回來停在原本捲到的地方
-            TitleKey = Keys.S, TitleAction = page == InventoryPage ? () => { items.ToggleSort(); inventoryScroll = 0; Open(page); } : null,
-            StartScroll = page == InventoryPage ? inventoryScroll : 0, OnScroll = page == InventoryPage ? at => inventoryScroll = at : null,
+            TitleKey = Keys.S, TitleAction = page switch
+            {
+                InventoryPage => () => { items.ToggleSort(); inventoryScroll = 0; Open(page); },
+                ReputationPage => () => { reputationSort = (reputationSort + 1) % SortNames.Length; reputationScroll = 0; Open(page); },
+                _ => null,
+            },
+            StartScroll = page switch { InventoryPage => inventoryScroll, ReputationPage => reputationScroll, _ => 0 },
+            OnScroll = page switch { InventoryPage => at => inventoryScroll = at, ReputationPage => at => reputationScroll = at, _ => null },
         });
     }
 
@@ -82,6 +89,39 @@ internal sealed class CharacterSheet
     private List<ListRow> JournalRows() =>
         host.Game.Log.SelectMany((m, i) => UiText.WrapLog(m, host.Game.ColorsOf(i), ListWindow.Cols - 4))
             .Select(l => new ListRow(null, l.Text, "", null, Colors: l.Colors)).ToList();
+
+    // 聲望頁（照 Qud 的 FactionsStatusScreen）：一派一列，選了展開或收合態度說明；S 換排法。記到關遊戲為止
+    private static readonly string[] SortNames = { "照名稱", "聲望高的在前", "聲望低的在前" };
+    private static readonly StringComparer ByName = StringComparer.Create(new System.Globalization.CultureInfo("zh-TW"), false);
+    private int reputationSort;
+    private readonly HashSet<string> closedFactions = new();
+
+    private List<ListRow> ReputationRows()
+    {
+        var game = host.Game;
+        var all = game.KnownFactions.OrderBy(game.FactionName, ByName).ToList();
+        if (reputationSort == 1) all = all.OrderByDescending(game.ReputationWith).ToList();
+        if (reputationSort == 2) all = all.OrderBy(game.ReputationWith).ToList();
+        var anyOpen = all.Any(f => !closedFactions.Contains(f));
+        var rows = new List<ListRow> { new(null, anyOpen ? "全部收合" : "全部展開", $"{all.Count} 個派系", () =>
+        {
+            if (anyOpen) closedFactions.UnionWith(all);
+            else closedFactions.Clear();
+            Open(ReputationPage);
+        }) };
+        foreach (var f in all)
+        {
+            var closed = closedFactions.Contains(f);
+            var reputation = game.ReputationWith(f);
+            rows.Add(new ListRow(null, $"{(closed ? "[+]" : "[-]")} {game.FactionName(f)}", reputation.ToString(), () =>
+            {
+                if (!closedFactions.Remove(f)) closedFactions.Add(f);
+                Open(ReputationPage);
+            }, Tint: Palette.OfQud(GameState.ReputationColor(reputation))));
+            if (!closed) rows.AddRange(UiText.Wrap("    " + game.AttitudeDetails(f), ListWindow.Cols - 6, 4).Select(l => new ListRow(null, l, "", null, Dim: true)));
+        }
+        return rows;
+    }
 
     private List<ListRow> QuestRows()
     {

@@ -100,6 +100,7 @@ public sealed partial class GameState
                 // 打中誰誰就變目前目標（擋下來的東西不算）
                 if (victim.IsCreature) Target = victim;
                 Alert(victim);
+                if (Stray(victim, aimedAt, (x, y)) is { } stray) tags.UnionWith(stray);
                 if (ThrowHits(Player, thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1)) HurtFromAfar(victim, Player, aimedAt);
             }
         }
@@ -167,7 +168,7 @@ public sealed partial class GameState
         {
             if (Witnessed(c, target)) Log.Add($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。");
         }
-        else if (ThrowHits(c, thrown, profile, new HashSet<string> { DamageTags.Thrown }, name, victim, -1)) HurtFromAfar(victim, c, target);
+        else if (ThrowHits(c, thrown, profile, (Stray(victim, target, (target.X, target.Y)) ?? new()).Append(DamageTags.Thrown).ToHashSet(), name, victim, -1)) HurtFromAfar(victim, c, target);
         c.Zone!.Drop(thrown, flight.End.x, flight.End.y);
         return true;
     }

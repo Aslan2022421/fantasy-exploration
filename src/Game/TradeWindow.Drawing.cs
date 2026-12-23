@@ -44,7 +44,7 @@ internal sealed partial class TradeWindow
             }
             var item = entry.Item!;
             var n = Chosen(side).GetValueOrDefault(item);
-            var price = side == 0 ? game.BuyPrice(item) : game.SellPrice(item);
+            var price = side == 0 ? game.BuyPrice(item, trader) : game.SellPrice(item, trader);
             var fg = entry.Selectable ? Color.White : Palette.Of(DfColor.DarkGray);
             UiText.Print(this, x0 + NameRel, y, game.DisplayName(item), fg, NameWidth);
             PrintRight(x0 + PriceEndRel, y, Money(price), fg);
@@ -61,8 +61,8 @@ internal sealed partial class TradeWindow
     // 靠右對齊，最後一格在 endX
     private void PrintRight(int endX, int y, string s, Color fg) => UiText.Print(this, endX - UiText.Width(s) + 1, y, s, fg);
 
-    private double BuyTotal() => BuyList().Sum(p => game.BuyPrice(p.Item) * p.Count);
-    private double SellTotal() => SellList().Sum(p => game.SellPrice(p.Item) * p.Count);
+    private double BuyTotal() => BuyList().Sum(p => game.BuyPrice(p.Item, trader) * p.Count);
+    private double SellTotal() => SellList().Sum(p => game.SellPrice(p.Item, trader) * p.Count);
 
     // 成交後的負重：身上的加上要買的、扣掉要賣的（一疊按比例算）
     private int ProjectedWeight()
@@ -78,7 +78,7 @@ internal sealed partial class TradeWindow
         var buyTotal = Money(BuyTotal());
         var sellTotal = Money(SellTotal());
         var end = 2 + UiText.Print(this, 2, TotalsY, $"合計　買 {buyTotal}　賣 {sellTotal}　差額　{summary}", Color.White);
-        if (game.CoinsShort(BuyList(), SellList()) is > 0 and var missing) UiText.Print(this, end, TotalsY, $"　還差 {missing} 枚", Warning);
+        if (game.CoinsShort(BuyList(), SellList(), trader) is > 0 and var missing) UiText.Print(this, end, TotalsY, $"　還差 {missing} 枚", Warning);
         var head = $"錢幣　你 {game.Coins}　{trader.Name} {GameState.CoinsOf(trader)}　成交後負重 ";
         var weight = ProjectedWeight();
         var x = 2 + UiText.Print(this, 2, CoinsY, head, Color.White);

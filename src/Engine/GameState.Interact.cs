@@ -65,12 +65,12 @@ public sealed partial class GameState
         if (PlayerDead || !CanReachContainer(container) || container.GetPart<Inventory>()?.Objects.Remove(item) != true) return;
         item.Holder = Player;
         Log.Add($"你從{container.Name}拿出{item.Name}。");
-        Trespass(item);
+        TookFromContainer(container, item);
         Stow(item);
         CheckQuestItems();
     }
 
-    // 打開容器看裡面：別人的會惹到主人（畫面先問過）；開過的記下來，自動探索不會再開一次
+    // 打開容器看裡面：別人的算闖入（畫面先問過）；開過的記下來，自動探索不會再開一次
     public void OpenedContainer(GameObject container)
     {
         container.Tags["Opened"] = "1";

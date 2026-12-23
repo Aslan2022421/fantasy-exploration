@@ -4,14 +4,19 @@ namespace FantasyExploration.Engine;
 // 交易不花時間；東西移動一律 Split 再 Inventory.Add，清掉主人、Stock、DroppedByPlayer
 public sealed partial class GameState
 {
-    // 價格係數＝0.35＋0.07×自我修正，夾在 0.05～0.95：自我越高，買越便宜、賣越貴
+    // 價格係數＝0.35＋0.07×（自我修正＋對方那一派的聲望修正），夾在 0.05～0.95：越高買越便宜、賣越貴
     public const double TradeBaseFactor = 0.35, TradeEgoStep = 0.07, TradeMinFactor = 0.05, TradeMaxFactor = 0.95;
 
-    public double TradeFactor => Math.Clamp(TradeBaseFactor + TradeEgoStep * Player.StatMod(Stats.Ego), TradeMinFactor, TradeMaxFactor);
+    public double TradeFactor(GameObject? trader = null) =>
+        Math.Clamp(TradeBaseFactor + TradeEgoStep * (Player.StatMod(Stats.Ego) + TradeStanding(trader)), TradeMinFactor, TradeMaxFactor);
+
+    // 聲望修正：痛恨 −3、不喜歡 −1、無所謂 0、喜歡 +1、愛戴 +3（Reputation.GetTradePerformance）
+    private int TradeStanding(GameObject? trader) => trader?.GetPart<Brain>() is { Faction.Length: > 0 } brain
+        ? ReputationLevel(ReputationWith(brain.Faction)) switch { -2 => -3, -1 => -1, 0 => 0, 1 => 1, _ => 3 } : 0;
 
     // 買一件、賣一件的價格；Currency 的東西兩邊都照原價
-    public double BuyPrice(GameObject item) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach / TradeFactor;
-    public double SellPrice(GameObject item) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach * TradeFactor;
+    public double BuyPrice(GameObject item, GameObject? trader = null) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach / TradeFactor(trader);
+    public double SellPrice(GameObject item, GameObject? trader = null) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach * TradeFactor(trader);
 
     // 差額取整：先往遠離 0 的方向加 0.0001，絕對值小於 10 往上取整（Math.Ceiling，負的也是），
     // 10 以上四捨五入（MidpointRounding.AwayFromZero）
@@ -23,8 +28,8 @@ public sealed partial class GameState
     }
 
     // 差額：要買的合計 − 要賣的合計，正的是冒險者付
-    public int TradeBalance(IEnumerable<(GameObject Item, int Count)> buy, IEnumerable<(GameObject Item, int Count)> sell) =>
-        RoundTradeBalance(buy.Sum(p => BuyPrice(p.Item) * p.Count) - sell.Sum(p => SellPrice(p.Item) * p.Count));
+    public int TradeBalance(IEnumerable<(GameObject Item, int Count)> buy, IEnumerable<(GameObject Item, int Count)> sell, GameObject? trader = null) =>
+        RoundTradeBalance(buy.Sum(p => BuyPrice(p.Item, trader) * p.Count) - sell.Sum(p => SellPrice(p.Item, trader) * p.Count));
 
     // 誰身上（背包裡）有幾枚錢幣
     public static int CoinsOf(GameObject holder) =>
@@ -38,8 +43,8 @@ public sealed partial class GameState
     }
 
     // 照這樣買賣，冒險者還差幾枚錢幣；夠付（或不用付）是 0
-    public int CoinsShort(IReadOnlyList<(GameObject Item, int Count)> buy, IReadOnlyList<(GameObject Item, int Count)> sell) =>
-        Math.Max(0, TradeBalance(buy, sell) - Math.Max(0, FundsAfter(Player, sell, buy)));
+    public int CoinsShort(IReadOnlyList<(GameObject Item, int Count)> buy, IReadOnlyList<(GameObject Item, int Count)> sell, GameObject? trader = null) =>
+        Math.Max(0, TradeBalance(buy, sell, trader) - Math.Max(0, FundsAfter(Player, sell, buy)));
 
     // 能交易的人：不是正在打鬥（敵對）、能說話（GameState.CanTalk）、在旁邊、有 Inventory、沒有 NoTrade 標籤。
     // 不能交易的原因寫在 reason；規格沒有寫的幾種情形（不在旁邊、沒有東西、NoTrade）reason 留空，畫面不列選項就好
@@ -75,8 +80,8 @@ public sealed partial class GameState
         if (buy.Count == 0 && sell.Count == 0) return false;
         if (buy.Any(p => !traderBag.Objects.Contains(p.Item) || p.Count <= 0 || p.Count > p.Item.Count)) return false;
         if (sell.Any(p => !CanSell(p.Item) || p.Count <= 0 || p.Count > p.Item.Count)) return false;
-        var diff = TradeBalance(buy, sell);
-        if (CoinsShort(buy, sell) is > 0 and var missing)
+        var diff = TradeBalance(buy, sell, trader);
+        if (CoinsShort(buy, sell, trader) is > 0 and var missing)
         {
             Log.Add($"你的錢幣不夠，還差 {missing} 枚。");
             return false;

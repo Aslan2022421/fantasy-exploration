@@ -27,9 +27,9 @@ public sealed class Zone
     public int Tier => ZoneManager.TierAt(Z);
     public int Level => Tier * 5;
 
-    // 地名；在這層看得多遠；去過、看過的格子（換區回來還記得）
+    // 地名；最遠看得到幾格；去過、看過的格子（換區回來還記得）
     public string Name { get; set; } = "";
-    public int SightRadius { get; set; } = 80;
+    public int SightRadius { get; set; } = Lighting.SightRadius;
     public bool[,] Seen { get; } = new bool[Width, Height];
 
     // 冒險者不在時，時間跑到哪一段為止（GameState.KeepRunning）；-1 是還沒跑過

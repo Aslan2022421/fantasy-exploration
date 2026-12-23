@@ -474,16 +474,17 @@ public class WorldMapTests
         var lamp = new GameObject { Blueprint = "test" };
         lamp.AddPart(new LightSource { Radius = 2 });
         g.Zone.Add(lamp, 60, 12);
-        g.UseLight = true;
+        g.Actions.Segments = 700 * ActionManager.SegmentsPerTurn; // 晚上
         g.Wait();
         Assert.True(g.Visible[40, 12]);
+        Assert.True(g.Visible[41, 13]);
         Assert.False(g.Visible[42, 12]);
         Assert.True(g.Seen[43, 12]);
         Assert.False(g.Seen[44, 12]);
         // 遠處有光的地方看得到
         Assert.True(g.Visible[60, 12]);
         Assert.True(g.Seen[60, 12]);
-        g.AmbientLight = LightLevel.Light;
+        g.Actions.Segments = 0;
         g.Wait();
         Assert.True(g.Visible[44, 12]);
     }

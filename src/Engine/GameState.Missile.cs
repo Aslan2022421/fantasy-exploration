@@ -75,8 +75,8 @@ public sealed partial class GameState
 
     // 瞄準時先對著誰（照 Qud 的 MissileWeapon.ShowPicker）：目前的目標還活著、在這一區就是它；
     // 沒有的話是看得到的敵人裡最近的
-    // 失明時不知道牠在哪，不對著牠
-    public GameObject? DefaultAimTarget => Target is { IsDead: false } t && t.Zone == Zone && !Player.HasEffect<BlindEffect>() ? t : NearestVisibleFoe;
+    // 牠站在暗處看不到、或失明時，不知道牠在哪，不對著牠（自訂：Qud 照樣對著目前的目標，會洩漏牠的位置）
+    public GameObject? DefaultAimTarget => Target is { IsDead: false } t && t.Zone == Zone && Visible[t.X, t.Y] ? t : NearestVisibleFoe;
 
     public GameObject? NearestVisibleFoe => Zone.Creatures
         .Where(o => IsFoe(o) && Visible[o.X, o.Y])

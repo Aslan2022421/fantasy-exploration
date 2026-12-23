@@ -6,7 +6,7 @@ public static class ZoneBuilder
     public static Zone Surface(ZoneManager zm, int wx, int wy, Random rng)
     {
         var village = zm.IsVillage(wx, wy);
-        var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Name = zm.PlaceName(wx, wy), SightRadius = 80 };
+        var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Name = zm.PlaceName(wx, wy) };
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)
             {
@@ -60,7 +60,7 @@ public static class ZoneBuilder
     // 地下：整片岩石，從第一個出入口隨機走幾條路挖出洞穴，再把每一個出入口（樓梯、通到隔壁區的洞口）都挖通
     public static Zone Cave(ZoneManager zm, int wx, int wy, int z, Random rng)
     {
-        var zone = new Zone { WX = wx, WY = wy, Z = z, Name = zm.PlaceName(wx, wy), SightRadius = 10 };
+        var zone = new Zone { WX = wx, WY = wy, Z = z, Name = zm.PlaceName(wx, wy) };
         var openings = zm.CaveOpenings(wx, wy, z);
         var (ux, uy) = openings[0];
         var open = new bool[Zone.Width, Zone.Height];

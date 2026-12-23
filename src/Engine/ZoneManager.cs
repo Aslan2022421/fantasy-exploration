@@ -9,6 +9,9 @@ public sealed class ZoneManager
     public const int WorldWidth = MapWidth * ZonesPerCell, WorldHeight = MapHeight * ZonesPerCell;
     public const int MaxZ = 49;
 
+    // 世界地圖整張都看得到，不管光線
+    public const int WorldMapSight = 200;
+
     // 地表每一區有往下的樓梯的機率（Qud 的 StandardSurfaceGlobals）；村莊一定有（自訂，村長的任務要下去）
     public const int SurfaceStairsPercent = 5;
 
@@ -58,7 +61,7 @@ public sealed class ZoneManager
         get
         {
             if (zones.TryGetValue(MakeId(-1, -1, Zone.WorldMapZ), out var map)) return map;
-            map = new Zone { WX = -1, WY = -1, Z = Zone.WorldMapZ, Name = "世界地圖", SightRadius = 200 };
+            map = new Zone { WX = -1, WY = -1, Z = Zone.WorldMapZ, Name = "世界地圖", SightRadius = WorldMapSight };
             for (var x = 0; x < MapWidth; x++)
                 for (var y = 0; y < MapHeight; y++)
                 {

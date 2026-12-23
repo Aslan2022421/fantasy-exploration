@@ -218,9 +218,16 @@ public sealed partial class GameState
         if (SavePath is { } path) SaveGame.ArchiveDeath(this, path, DateTime.Now);
     }
 
-    // 看不看得清要不要看亮度。還沒有火把、日光（D3-2、D3-3），打開的話晚上和地下什麼都看不到，所以先關著
-    public bool UseLight { get; set; }
-    public LightLevel AmbientLight { get; set; } = LightLevel.None;
+    // 看不看得清要不要看亮度（測試不管光線時關掉）
+    public bool UseLight { get; set; } = true;
+
+    // 這一區每一格多亮：光源，地表再加日光
+    private LightLevel[,] LightHere()
+    {
+        var light = Lighting.Compute(Zone, Player);
+        if (Zone.Z == Zone.SurfaceZ) Lighting.AddDaylight(light, Player, Now.DaylightRadius);
+        return light;
+    }
 
     // 看得到的範圍變了（失明、恢復）
     internal void SightChanged(GameObject who)
@@ -228,18 +235,19 @@ public sealed partial class GameState
         if (who == Player) UpdateFov();
     }
 
-    // 失明時跟完全沒有光一樣：只看得到自己那一格，身邊摸得到的 3 格照樣記成看過
+    // 看得清要視線通、那一格有光；緊鄰的 8 格沒有光也看得到（Zone.AddVisibility）。身邊 3 格沒有光照樣記成看過。
+    // 失明時只看得到自己那一格
     private void UpdateFov()
     {
-        Visible = Fov.Compute(Zone, Player.X, Player.Y, UseLight ? 80 : Zone.SightRadius);
+        Visible = Fov.Compute(Zone, Player.X, Player.Y, Zone.SightRadius);
         var blind = Player.HasEffect<BlindEffect>();
-        var light = UseLight && !Zone.IsWorldMap ? Lighting.Compute(Zone, Player, AmbientLight) : null;
+        var light = UseLight && !Zone.IsWorldMap ? LightHere() : null;
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)
             {
                 if (!Visible[x, y]) continue;
                 int dx = x - Player.X, dy = y - Player.Y;
-                var lit = !blind && (light == null || light[x, y] > LightLevel.None);
+                var lit = !blind && (light == null || light[x, y] > LightLevel.None || (Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1));
                 if (lit || dx * dx + dy * dy <= Lighting.FeelRadius * Lighting.FeelRadius) Seen[x, y] = true;
                 Visible[x, y] = lit || (dx, dy) == (0, 0);
             }

@@ -12,8 +12,9 @@ public static class SaveGame
     // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上；第 11 版起壞掉、裝備組、裝填、筆記、鎖、躲藏是新的零件與資料；
     // 第 18 版起多了狀態效果，第 19 版起多了生物的習性，第 20 版起多了商人與 Restocker（讀更舊的存檔時，開局村沒有商人就補一位）；
     // 第 22 版起多了每一行訊息的顏色（LogColors，沒有就都是灰的）；
-    // 第 23 版起多了派系聲望、恩怨、物件編號（更舊的在 AdoptFactions 轉換）
-    public const int FormatVersion = 23;
+    // 第 23 版起多了派系聲望、恩怨、物件編號（更舊的在 AdoptFactions 轉換）；
+    // 第 24 版起不存每一區看得多遠，看得到哪裡照光線
+    public const int FormatVersion = 24;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -122,7 +123,6 @@ public static class SaveGame
         w.WriteNumber("WY", z.WY);
         w.WriteNumber("Z", z.Z);
         w.WriteString("Name", z.Name);
-        w.WriteNumber("SightRadius", z.SightRadius);
         w.WriteNumber("ActiveUntil", z.ActiveUntil);
         var seen = new char[Zone.Width * Zone.Height];
         for (var i = 0; i < seen.Length; i++) seen[i] = z.Seen[i % Zone.Width, i / Zone.Width] ? '1' : '0';
@@ -201,10 +201,11 @@ public static class SaveGame
             var zone = new Zone
             {
                 WX = ze.GetProperty("WX").GetInt32(), WY = ze.GetProperty("WY").GetInt32(), Z = ze.GetProperty("Z").GetInt32(),
-                Name = ze.GetProperty("Name").GetString()!, SightRadius = ze.GetProperty("SightRadius").GetInt32(),
+                Name = ze.GetProperty("Name").GetString()!,
                 // 沒寫這一項的存檔照樣能讀，當成那一區已經停了
                 ActiveUntil = ze.TryGetProperty("ActiveUntil", out var until) ? until.GetInt64() : -1,
             };
+            if (zone.IsWorldMap) zone.SightRadius = ZoneManager.WorldMapSight;
             var seen = ze.GetProperty("Seen").GetString()!;
             for (var i = 0; i < seen.Length; i++) zone.Seen[i % Zone.Width, i / Zone.Width] = seen[i] == '1';
             foreach (var oe in ze.GetProperty("Objects").EnumerateArray())

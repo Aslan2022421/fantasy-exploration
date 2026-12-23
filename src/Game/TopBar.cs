@@ -15,14 +15,23 @@ internal sealed class TopBar : Console
     private static readonly Color BarEmpty = new(23, 42, 42);
     private static readonly Color BarText = new(176, 199, 194);
     private readonly int barCols;
+    private readonly Console clock;
 
-    public TopBar(IFont font, Layout l) : base(l.ScreenCols, Layout.TopRows)
+    // 日夜圖：十小格，前七格白天、後三格晚上，太陽（月亮）走到第幾格
+    private static readonly Color DaySky = new(35, 70, 100), NightSky = new(22, 22, 45);
+
+    public TopBar(IFont font, IFont mapFont, Layout l) : base(l.ScreenCols, Layout.TopRows)
     {
         Font = font;
         FontSize = l.TextCell;
         barCols = l.MapTextCols;
         UseMouse = false;
+        clock = new Console(ClockPhases, 1) { Font = mapFont, FontSize = new Point(l.TextCell.X, l.TextCell.Y), UseMouse = false };
+        clock.UsePixelPositioning = true;
+        Children.Add(clock);
     }
+
+    private const int ClockPhases = 10, DayPhases = 7;
 
     public void Draw(GameState game)
     {
@@ -44,6 +53,13 @@ internal sealed class TopBar : Console
         }
         var loc = $"{game.Now.DateText} {game.Now.TimeText}　{game.Zone.Location}";
         UiText.Print(this, Width - UiText.Width(loc) - 2, 0, loc, Palette.Of(DfColor.LightGray));
+        clock.Position = new Point((Width - UiText.Width(loc) - 4 - ClockPhases) * FontSize.X, 0);
+        for (var i = 0; i < ClockPhases; i++)
+        {
+            var day = i < DayPhases;
+            // CP437 的 15 是太陽 ☼，9 是圓圈 ○
+            clock.SetGlyph(i, 0, i != game.Now.ClockPhase ? 0 : day ? 15 : 9, day ? Color.Yellow : Color.White, day ? DaySky : NightSky);
+        }
 
         var (cur, max) = Cp437.Hp(me);
         Bar(1, cur, max, HpFill);

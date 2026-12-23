@@ -42,6 +42,25 @@ public readonly record struct Calendar(long Ticks)
     // 5 點到約 18 點 15 分算白天
     public bool IsDay => TurnOfDay is >= 250 and <= 912;
 
+    // 日光照到冒險者周圍幾格（照 Qud 的 Daylight）：第 250 回合（5:00）起每回合大 1 格，第 913 回合（18:15）起從 80 格每回合小 1 格。
+    // 超過 80 格是整區全亮
+    public int DaylightRadius => TurnOfDay switch
+    {
+        < 250 => 0,
+        <= 912 => TurnOfDay - 250,
+        var turn => Math.Max(0, 80 - (turn - 913)),
+    };
+
+    // 日夜圖的第幾段（照 Qud 的 PlayerStatusBar）：0～6 是白天（6:30 到 20:00），7～9 是晚上
+    public int ClockPhase
+    {
+        get
+        {
+            var turn = (TurnOfDay + 875) % TurnsPerDay;
+            return turn < 675 ? turn * 7 / 675 : 7 + (turn - 675) * 3 / 525;
+        }
+    }
+
     // 離下一個白天（5 點）還有幾回合；現在就是白天是 0
     public int TurnsUntilDay => IsDay ? 0 : TurnOfDay < 250 ? 250 - TurnOfDay : TurnsPerDay - TurnOfDay + 250;
 

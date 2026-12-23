@@ -17,10 +17,25 @@ public sealed class LightSource : Part
 // 一區每一格多亮（照 Qud 的 Zone.AddLight、MixLight）
 public static class Lighting
 {
+    // 看得清的最遠幾格（Qud 的 PlayerVisibilityRadius）
+    public const int SightRadius = 80;
+
     // 沒有光時，身邊幾格照樣記成看過（Qud 的 Daylight）
     public const int FeelRadius = 3;
 
-    // ambient 是整區都有的光（白天的日光）；viewer 是冒險者，只有他的夜視算數
+    // 日光：以冒險者為中心 radius 格，超過一區的寬就是整區。牆會不會擋不用算：看不看得到本來就要視線通
+    public static void AddDaylight(LightLevel[,] map, GameObject viewer, int radius)
+    {
+        if (radius <= 0) return;
+        for (var x = 0; x < Zone.Width; x++)
+            for (var y = 0; y < Zone.Height; y++)
+            {
+                int dx = x - viewer.X, dy = y - viewer.Y;
+                if (map[x, y] < LightLevel.Light && (radius > Zone.Width || dx * dx + dy * dy <= radius * radius)) map[x, y] = LightLevel.Light;
+            }
+    }
+
+    // ambient 是整區都有的光；viewer 是冒險者，只有他的夜視算數
     public static LightLevel[,] Compute(Zone zone, GameObject? viewer, LightLevel ambient = LightLevel.None)
     {
         var map = new LightLevel[Zone.Width, Zone.Height];
@@ -39,8 +54,10 @@ public static class Lighting
             if (source.GetPart<LightSource>() is not { Lit: true } light || (light.Darkvision && at != viewer)) return;
             var level = light.Darkvision ? LightLevel.Darkvision : LightLevel.Light;
             var reach = light.Radius == LightSource.WholeZone ? null : Fov.Compute(zone, at.X, at.Y, light.Radius);
-            for (var x = 0; x < Zone.Width; x++)
-                for (var y = 0; y < Zone.Height; y++)
+            var (x0, x1, y0, y1) = reach == null ? (0, Zone.Width - 1, 0, Zone.Height - 1)
+                : (Math.Max(0, at.X - light.Radius), Math.Min(Zone.Width - 1, at.X + light.Radius), Math.Max(0, at.Y - light.Radius), Math.Min(Zone.Height - 1, at.Y + light.Radius));
+            for (var x = x0; x <= x1; x++)
+                for (var y = y0; y <= y1; y++)
                 {
                     int dx = x - at.X, dy = y - at.Y;
                     if (map[x, y] >= level || (reach != null && (!reach[x, y] || dx * dx + dy * dy > light.Radius * light.Radius))) continue;

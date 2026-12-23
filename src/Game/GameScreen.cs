@@ -72,7 +72,7 @@ internal sealed class GameScreen : ScreenObject
         var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade);
         places = new PlaceMenus(host, StartWalk, LookAt, OpenActions);
         sheet = new CharacterSheet(host, places.Start);
-        top = Add(new TopBar(uiFont, l), 0, 0);
+        top = Add(new TopBar(uiFont, mapFont, l), 0, 0);
         map = Add(new MapView(bigMapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
         floats = new FloatingNumbers(uiFont, l);
         Children.Add(floats);

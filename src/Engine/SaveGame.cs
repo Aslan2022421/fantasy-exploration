@@ -10,8 +10,8 @@ public static class SaveGame
 {
     // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局。
     // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上；第 11 版起壞掉、裝備組、裝填、筆記、鎖、躲藏是新的零件與資料；
-    // 第 18 版起多了狀態效果，第 19 版起多了生物的習性
-    public const int FormatVersion = 19;
+    // 第 18 版起多了狀態效果，第 19 版起多了生物的習性，第 20 版起多了商人與 Restocker（讀更舊的存檔時，開局村沒有商人就補一位）
+    public const int FormatVersion = 20;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -190,6 +190,10 @@ public static class SaveGame
             }
             world.Restore(zone);
         }
+        // 第 20 版以前沒有商人：開局村的地表已經生成過、而且沒有商人，就補一位（V2）
+        if (root.GetProperty("FormatVersion").GetInt32() < 20 && world.Zones.TryGetValue(ZoneManager.MakeId(world.Villages[0].x, world.Villages[0].y, Zone.SurfaceZ), out var home)
+            && !home.AllObjects().Any(o => o.Blueprint == "Merchant"))
+            VillageBuilder.AddMerchant(home, new Random(world.ZoneSeed(home.WX, home.WY, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1)));
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;

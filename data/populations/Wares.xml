@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  商人的貨（V2）：每項都給（不寫 Style="pickone"）。
+  Loot 1 與 Ammo 1 各 5～7 次、木盾、青銅匕首、青銅長劍、皮甲各 1、錢幣 4d65-4 枚。
+-->
+<populations>
+  <population Name="Wares 1">
+    <group>
+      <table Name="Loot 1" Number="5-7" />
+      <table Name="Ammo 1" Number="5-7" />
+      <object Blueprint="WoodenShield" />
+      <object Blueprint="BronzeDagger" />
+      <object Blueprint="BronzeLongSword" />
+      <object Blueprint="LeatherArmor" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+</populations>

@@ -7,10 +7,15 @@ public static class VillageBuilder
     private const int Left = 15, Right = 65, Top = 1, Bottom = 23;
     private static readonly int[] Columns = { 17, 33, 49 };
 
+    // 商人（V2）：開局村一定有，其他村 30%（照 Qud）。機率用 ZoneSeed 加沒用過的 salt 7，不動村子生成的亂數
+    public const int MerchantChancePercent = 30;
+    public const int MerchantSalt = 7;
+
     // 村子的範圍，生成草原時這裡不長樹
     public static bool Covers(int x, int y) => x >= Left && x <= Right && y >= Top && y <= Bottom;
 
-    public static void Build(Zone zone, int stairsX, int stairsY, Random rng)
+    // merchantRng 不是 null 時再放一位商人（V2）
+    public static void Build(Zone zone, int stairsX, int stairsY, Random rng, Random? merchantRng = null)
     {
         var houses = new List<(int x, int y, int w, int h)>();
         foreach (var upper in new[] { true, false })
@@ -36,6 +41,51 @@ public static class VillageBuilder
         var (cx, cy, cw, ch) = houses[0];
         Put(zone, "Chest", cx + cw - 2, cy + ch - 2, rng);
         for (var i = 0; i < 3; i++) Place(zone, "Goat", rng.Next(Left, Right), rng.Next(11, 14), rng);
+        if (merchantRng != null) AddMerchant(zone, merchantRng);
+    }
+
+    // 商人站在一間不是村長家的屋子門口外面（V2）。用門和箱子認房子：有箱子的那一間是村長家。
+    // 舊存檔補商人時也用這個，所以只看已經在區裡的門、地板和箱子
+    public static void AddMerchant(Zone zone, Random rng)
+    {
+        var chest = zone.AllObjects().FirstOrDefault(o => o.Blueprint == "Chest");
+        var doors = zone.AllObjects().Where(o => o.HasPart<Door>()).OrderBy(o => o.X).ThenBy(o => o.Y).ToList();
+        var spots = new List<(int x, int y)>();
+        foreach (var door in doors)
+        {
+            bool Floor(int x, int y) => zone.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
+            // 門在屋子的上邊或下邊：哪邊有地板就是屋內，另一邊是門外
+            (int x, int y) inside, outside;
+            if (zone.ObjectsAt(door.X, door.Y - 1).Any() && Floor(door.X, door.Y - 1)) (inside, outside) = ((door.X, door.Y - 1), (door.X, door.Y + 1));
+            else if (Floor(door.X, door.Y + 1)) (inside, outside) = ((door.X, door.Y + 1), (door.X, door.Y - 1));
+            else continue;
+            if (chest != null && SameRoom(zone, inside, (chest.X, chest.Y))) continue;
+            if (Zone.Inside(outside.x, outside.y)) spots.Add(outside);
+        }
+        if (spots.Count == 0) return;
+        var (x, y) = spots[rng.Next(spots.Count)];
+        Place(zone, "Merchant", x, y, rng);
+    }
+
+    // 兩格是不是同一間屋子：只走木地板走得到就是
+    private static bool SameRoom(Zone zone, (int x, int y) from, (int x, int y) to)
+    {
+        var seen = new HashSet<(int x, int y)> { from };
+        var queue = new Queue<(int x, int y)>();
+        queue.Enqueue(from);
+        while (queue.Count > 0)
+        {
+            var (x, y) = queue.Dequeue();
+            foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                var next = (x + dx, y + dy);
+                if (!Zone.Inside(next.Item1, next.Item2) || !seen.Add(next)) continue;
+                if (!zone.ObjectsAt(next.Item1, next.Item2).Any(o => o.Blueprint == "WoodFloor")) continue;
+                if (next == to) return true;
+                queue.Enqueue(next);
+            }
+        }
+        return false;
     }
 
     private static void House(Zone zone, int x0, int y0, int w, int h, bool doorAtBottom, Random rng)

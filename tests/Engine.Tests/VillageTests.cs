@@ -50,6 +50,7 @@ public class VillageTests
     public void 關著的門擋視線_走進去打開_再用一次關上()
     {
         var g = new GameState(3);
+        g.Actions.VaryEnergy = false;
         var door = Find(g, "Door");
         Assert.True(g.Zone.BlocksSight(door.X, door.Y));
         var dy = g.Zone.ObjectsAt(door.X, door.Y + 1).Any(o => o.Blueprint == "WoodFloor") ? 1 : -1;

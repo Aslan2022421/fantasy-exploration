@@ -1,0 +1,43 @@
+namespace FantasyExploration.Engine;
+
+// 補貨（V2）：商人的貨照 Table 生成表生，每 Interval 回合換一批。
+// 冒險者跟商人在同一區而且滿了 Interval 回合時，清掉還帶著 Stock 的舊貨（標記重要的留著），
+// 照表生一批新的並加上 Stock；冒險者賣給他的沒有 Stock，會留著。看得到他時寫一行訊息
+public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTurnEvent>
+{
+    public const string StockTag = "Stock";
+
+    public string Table { get; set; } = "Wares";
+    public int Interval { get; set; } = 6000;
+    public int LastTurn { get; set; }
+
+    // 剛生出來時先上一批貨
+    public bool HandleEvent(ObjectCreatedEvent e)
+    {
+        Stock(e.Rng, e.Tier);
+        return true;
+    }
+
+    // 每回合（10 段）看一次：冒險者在同一區而且滿了 Interval 回合就補貨
+    public bool HandleEvent(EndTurnEvent e)
+    {
+        if (Parent.Zone?.World?.Game is not { } game || game.Zone != Parent.Zone) return true;
+        if (game.Actions.Turns < LastTurn + Interval) return true;
+        LastTurn = (int)game.Actions.Turns;
+        Stock(e.Rng, Parent.Zone.Tier);
+        if (game.Visible[Parent.X, Parent.Y]) game.Log.Add($"{Parent.Name}補了新的貨。");
+        return true;
+    }
+
+    // 清掉舊的 Stock 再照表生一批，新貨都帶 Stock
+    private void Stock(Random rng, int tier)
+    {
+        if (Parent.GetPart<Inventory>() is not { } bag) return;
+        bag.Objects.RemoveAll(o => o.HasTag(StockTag) && !o.IsImportant);
+        foreach (var o in Populations.Create(Table, tier, rng))
+        {
+            o.Tags[StockTag] = "1";
+            bag.Add(o);
+        }
+    }
+}

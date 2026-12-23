@@ -45,7 +45,11 @@ public static class ZoneBuilder
 
         if (village)
         {
-            VillageBuilder.Build(zone, sx, sy, rng);
+            // 商人（V2）：開局村一定有，其他村照 ZoneSeed 的 salt 7 擲 30%；位置用另一個 salt 的亂數，不動村子的
+            Random? merchantRng = null;
+            if ((wx, wy) == zm.Villages[0] || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
+                merchantRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1));
+            VillageBuilder.Build(zone, sx, sy, rng, merchantRng);
             return zone;
         }
         Populate(zone, rng, ("Wolf", 3), ("Goblin", 2), ("Goat", 3));

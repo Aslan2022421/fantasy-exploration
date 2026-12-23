@@ -76,6 +76,16 @@
     <description>頭髮花白，講話很慢，每個人都聽他的。</description>
   </object>
 
+  <!-- 商人（V2）：數值跟村民一樣，站著不閒晃；貨由 Restocker 照 Wares 表生 -->
+  <object Name="Merchant" Inherits="Villager">
+    <part Name="Render" DisplayName="商人" Color="Yellow" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="Talker" Lines="要買什麼，自己看。|東西放久了，我會換新的。" />
+    <part Name="Inventory" />
+    <part Name="Restocker" Table="Wares" />
+    <description>背著大包袱的商人，每樣東西都繫了價牌。</description>
+  </object>
+
   <object Name="Goat" Inherits="Animal">
     <part Name="Render" DisplayName="山羊" RenderString="g" Color="Brown" />
     <part Name="Corpse" Chance="10" />

@@ -34,6 +34,8 @@ internal sealed class TopBar : Console
         x = Value(x, "閃避", me.DodgeValue.ToString(), Color.White);
         x = Split(x);
         x = Value(x, "負重", $"{me.CarriedWeight}/{me.MaxCarriedWeight}", me.IsOverburdened ? Palette.Of(DfColor.LightRed) : Color.White);
+        x = Split(x);
+        x = Value(x, "錢幣", game.Coins.ToString(), Color.White);
         // 平常走路不寫，換了步態才寫
         if (game.Gait != Gait.Walk)
         {

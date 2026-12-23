@@ -15,6 +15,17 @@
     <stat Name="AV" Value="2" />
   </object>
 
+  <!-- 錢幣（V1）：重量 0、會疊；標籤 Currency 讓 GameState.Coins 算得出身上有幾枚（Qud 的 Cash 1 是一塊值 10 的銅塊） -->
+  <object Name="Coin" Inherits="Item">
+    <part Name="Render" DisplayName="錢幣" RenderString="$" Color="Yellow" RenderLayer="4" />
+    <part Name="Physics" Takeable="true" Weight="0" />
+    <part Name="Stacker" />
+    <part Name="Commerce" Value="1" />
+    <tag Name="Currency" />
+    <tag Name="Category" Value="錢幣" />
+    <description>磨得發亮的小銅錢。</description>
+  </object>
+
   <object Name="BronzeDagger" Inherits="Equipment">
     <part Name="Render" DisplayName="青銅匕首" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="1" />

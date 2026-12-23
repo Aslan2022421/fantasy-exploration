@@ -44,7 +44,8 @@ public static class VillageBuilder
         if (merchantRng != null) AddMerchant(zone, merchantRng);
     }
 
-    // 商人站在一間不是村長家的屋子門口外面（V2）。用門和箱子認房子：有箱子的那一間是村長家。
+    // 商人站在一間不是村長家的屋子門口外面（V2），讓開門的正前方：自動走路把有人的格子當成走不過去，站在正前方會把屋子堵住。
+    // 用門和箱子認房子：有箱子的那一間是村長家。
     // 舊存檔補商人時也用這個，所以只看已經在區裡的門、地板和箱子
     public static void AddMerchant(Zone zone, Random rng)
     {
@@ -60,7 +61,7 @@ public static class VillageBuilder
             else if (Floor(door.X, door.Y + 1)) (inside, outside) = ((door.X, door.Y + 1), (door.X, door.Y - 1));
             else continue;
             if (chest != null && SameRoom(zone, inside, (chest.X, chest.Y))) continue;
-            if (Zone.Inside(outside.x, outside.y)) spots.Add(outside);
+            if (Zone.Inside(outside.x + 1, outside.y)) spots.Add((outside.x + 1, outside.y));
         }
         if (spots.Count == 0) return;
         var (x, y) = spots[rng.Next(spots.Count)];

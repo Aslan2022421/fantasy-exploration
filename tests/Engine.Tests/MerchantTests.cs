@@ -57,8 +57,9 @@ public class MerchantTests
             var merchant = g.Zone.AllObjects().Single(o => o.Blueprint == "Merchant");
             var chest = g.Zone.AllObjects().Single(o => o.Blueprint == "Chest");
             Assert.False(g.Zone.ObjectsAt(merchant.X, merchant.Y).Any(o => o.Blueprint == "WoodFloor"));
-            // 貼著一扇門，而且那扇門不是村長家（箱子那一間）的門
-            var door = g.Zone.ObjectsAt(merchant.X, merchant.Y - 1).Concat(g.Zone.ObjectsAt(merchant.X, merchant.Y + 1))
+            // 在一扇門的外面、讓開門的正前方，而且那扇門不是村長家（箱子那一間）的門
+            Assert.DoesNotContain(g.Zone.ObjectsAt(merchant.X, merchant.Y - 1).Concat(g.Zone.ObjectsAt(merchant.X, merchant.Y + 1)), o => o.HasPart<Door>());
+            var door = g.Zone.ObjectsAt(merchant.X - 1, merchant.Y - 1).Concat(g.Zone.ObjectsAt(merchant.X - 1, merchant.Y + 1))
                 .FirstOrDefault(o => o.HasPart<Door>());
             Assert.NotNull(door);
             Assert.True(Math.Abs(door!.X - chest.X) + Math.Abs(door.Y - chest.Y) > 1);
@@ -117,6 +118,22 @@ public class MerchantTests
         Assert.Contains(bag.Objects, o => o != kept && o != sold && o.HasTag("Currency"));
         Assert.Contains("商人補了新的貨。", g.Log);
         Assert.Equal((int)g.Actions.Turns, restocker.LastTurn);
+    }
+
+    [Fact]
+    public void 很晚才第一次見到的商人_從那時候開始算補貨()
+    {
+        var g = Quiet(2);
+        g.Zone.Remove(g.Zone.AllObjects().Single(o => o.Blueprint == "Merchant"));
+        g.Actions.PassAlone(g.Player, 7000, ActionManager.ActionCost);
+        var (dx, dy) = TestData.FreeDir(g);
+        var merchant = GameObjectFactory.Create("Merchant", new Random(1));
+        g.Zone.Add(merchant, g.Player.X + dx, g.Player.Y + dy);
+        var before = merchant.GetPart<Inventory>()!.Objects.ToList();
+        g.Wait();
+        Assert.Equal(before, merchant.GetPart<Inventory>()!.Objects);
+        Assert.DoesNotContain("商人補了新的貨。", g.Log);
+        Assert.Equal((int)g.Actions.Turns, merchant.GetPart<Restocker>()!.LastTurn);
     }
 
     [Fact]

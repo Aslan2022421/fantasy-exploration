@@ -59,10 +59,11 @@ public sealed partial class GameState
     // 放進背包，一樣的併成一疊；拿到手就是自己的了
     internal GameObject Stow(GameObject item) => Bag.Add(Disown(item));
 
-    // 拿到手：主人與「自己丟下」的記號都清掉，才能跟身上一樣的併在一起
+    // 拿到手或換了主人：主人、「自己丟下」、商人的貨（Stock）的記號都清掉，才能跟身上一樣的併在一起
     private static GameObject Disown(GameObject item)
     {
         item.Tags.Remove("DroppedByPlayer");
+        item.Tags.Remove(Restocker.StockTag);
         if (item.GetPart<Physics>() is { } p) p.Owner = "";
         return item;
     }

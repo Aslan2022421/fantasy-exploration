@@ -1,4 +1,3 @@
-using System.Globalization;
 using FantasyExploration.Engine;
 using SadConsole;
 using SadConsole.Input;
@@ -11,21 +10,21 @@ namespace FantasyExploration.Game;
 // 操作（自訂）：上下選、左右換欄、+ 加一、- 減一、Enter 整疊選或取消、O 成交、Esc 離開；滑鼠點一列選它，
 // 點 +/-、成交、離開都有反應，滾輪捲動。最下面寫兩邊合計、差額、兩邊的錢幣、成交後負重（超過變紅）。
 // 按成交先問一次，成交後留在畫面、選的歸零
-internal sealed class TradeWindow : Console
+internal sealed partial class TradeWindow : Console
 {
     public const int Cols = 96, Rows = 24;
     private const int DividerX = 47;
     private const int RowTop = 3, Capacity = 16;
     private const int TotalsY = 19, CoinsY = 20, HelpY = 21, ButtonsY = 22;
     private const int LeftX = 1, RightX = 48, HalfW = 44;
-    // 一列裡的相對位置（相對半欄起點）：名稱 19 格、單價靠右對到 27、重量靠右對到 34，再來是 - 數量 +
-    private const int NameRel = 1, NameWidth = 19, PriceEndRel = 27, WeightEndRel = 34, MinusRel = 35, CountEndRel = 40, PlusRel = 42;
+    // 一列裡的相對位置（相對半欄起點）：東西比分類縮排兩格，名稱 17 格，單價、重量靠右對齊，再來是 - 數量 +
+    private const int HeaderRel = 1, NameRel = 3, NameWidth = 17, PriceEndRel = 26, WeightEndRel = 32, MinusRel = 35, CountEndRel = 39, PlusRel = 41;
     private const int TradeButtonX = 60, LeaveButtonX = 74, ButtonWidth = 10;
 
     private static readonly Color SelectedBg = new(0, 70, 110);
     private static readonly Color ButtonBg = new(30, 80, 60);
     private static readonly Color Separator = new(90, 90, 90);
-    private static readonly Color OverWeight = Palette.Of(DfColor.LightRed);
+    private static readonly Color Warning = Palette.Of(DfColor.LightRed);
 
     private sealed class Entry
     {
@@ -64,21 +63,24 @@ internal sealed class TradeWindow : Console
         Draw();
     }
 
-    // 兩邊的東西重列一次（成交之後也要重列），選的通通歸零
+    // 兩邊的東西重列一次（成交之後也要重列），選的通通歸零，停在原本那一列附近
     private void BuildLists()
     {
         left.Clear();
         right.Clear();
         AddEntries(left, traderBag.Objects, buying: true);
         AddEntries(right, myBag.Objects.Concat(game.Body.Equipped.Values.Distinct()), buying: false);
-        selLeft = left.FindIndex(e => e.Item != null);
-        selRight = right.FindIndex(e => e.Item != null);
-        scrollLeft = scrollRight = 0;
+        selLeft = NearestItem(left, selLeft);
+        selRight = NearestItem(right, selRight);
         buy.Clear();
         sell.Clear();
         EnsureVisible(0);
         EnsureVisible(1);
     }
+
+    // 離 index 最近、有東西的那一列；一樣都沒有是 -1
+    private static int NearestItem(List<Entry> entries, int index) =>
+        Enumerable.Range(0, entries.Count).Where(i => entries[i].Item != null).DefaultIfEmpty(-1).MinBy(i => Math.Abs(i - index));
 
     // 分類一行、東西一行：照分類名稱排，同一類照物品名稱排；沒有分類的放「其他」
     private void AddEntries(List<Entry> entries, IEnumerable<GameObject> items, bool buying)
@@ -121,6 +123,15 @@ internal sealed class TradeWindow : Console
         do { next += delta; } while (next >= 0 && next < entries.Count && entries[next].Item == null);
         if (next < 0 || next >= entries.Count) return;
         SetSel(active, next);
+        EnsureVisible(active);
+        Draw();
+    }
+
+    // 翻一頁，停在有東西的那一列
+    private void MovePage(int delta)
+    {
+        if (Sel(active) < 0) return;
+        SetSel(active, NearestItem(Side(active), Sel(active) + delta * (Capacity - 1)));
         EnsureVisible(active);
         Draw();
     }
@@ -171,22 +182,29 @@ internal sealed class TradeWindow : Console
         return game.Player.CarriedWeight + BuyList().Sum(WeightOf) - SellList().Sum(WeightOf);
     }
 
-    // 按成交：先問一次，答是才真的搬東西；冒險者錢幣不夠由 Trade 寫訊息、不成交
+    // 按成交：冒險者錢幣不夠就不問，由 Trade 寫訊息；賣的東西裡有標記重要的先問；再問一次付多少，答是才真的搬東西
     private void Offer()
     {
         if (confirm != null) return;
         var buyList = BuyList();
         var sellList = SellList();
         if (buyList.Count == 0 && sellList.Count == 0) return;
+        if (game.CoinsShort(buyList, sellList) > 0) { Settle(false); return; }
+        if (sellList.FirstOrDefault(p => p.Item.IsImportant).Item is { } dear) Ask($"{dear.BaseName}很重要。真的要賣掉嗎？", AskPrice);
+        else AskPrice();
+    }
+
+    private void AskPrice()
+    {
         var diff = Balance();
         if (diff > 0) Ask($"你付 {diff} 枚錢幣，成交嗎？", () => Settle(false));
         else if (diff < 0)
         {
-            var coins = GameState.CoinsOf(trader);
+            var coins = Math.Max(0, GameState.FundsAfter(trader, BuyList(), SellList()));
             if (coins < -diff) Ask($"{trader.Name}只有 {coins} 枚錢幣，不夠付。照樣成交嗎？", () => Settle(true));
             else Ask($"對方付 {-diff} 枚錢幣，成交嗎？", () => Settle(false));
         }
-        else Ask("你付 0 枚錢幣，成交嗎？", () => Settle(false));
+        else Ask("兩邊剛好，不用付錢幣。成交嗎？", () => Settle(false));
     }
 
     private void Ask(string question, Action yes)
@@ -228,81 +246,10 @@ internal sealed class TradeWindow : Console
         if (k.IsKeyPressed(Keys.OemMinus) || NumPadKeys.Pressed(k, Keys.Subtract)) { Change(-1); return; }
         if (k.IsKeyPressed(Keys.Up) || NumPadKeys.Pressed(k, Keys.NumPad8)) { Move(-1); return; }
         if (k.IsKeyPressed(Keys.Down) || NumPadKeys.Pressed(k, Keys.NumPad2)) { Move(1); return; }
+        if (k.IsKeyPressed(Keys.PageUp)) { MovePage(-1); return; }
+        if (k.IsKeyPressed(Keys.PageDown)) { MovePage(1); return; }
         if (k.IsKeyPressed(Keys.Left) || NumPadKeys.Pressed(k, Keys.NumPad4)) { if (active != 0) SwitchSide(); return; }
         if (k.IsKeyPressed(Keys.Right) || NumPadKeys.Pressed(k, Keys.NumPad6)) { if (active != 1) SwitchSide(); return; }
-    }
-
-    private void Draw()
-    {
-        this.Clear();
-        UiText.Box(this, 0, 0, Cols, Rows, Palette.Of(DfColor.Yellow));
-        UiText.Print(this, 2, 1, "交易", Color.White);
-        UiText.Print(this, LeftX + 1, 2, trader.Name, Palette.Of(DfColor.Yellow), HalfW);
-        UiText.Print(this, RightX + 1, 2, "你", Palette.Of(DfColor.LightCyan), HalfW);
-        for (var y = 2; y < Rows - 1; y++) UiText.VLine(this, DividerX, y, Separator);
-        DrawSide(left, 0, LeftX, selLeft, scrollLeft);
-        DrawSide(right, 1, RightX, selRight, scrollRight);
-        DrawFooter();
-    }
-
-    private void DrawSide(List<Entry> entries, int side, int x0, int sel, int scroll)
-    {
-        for (var i = 0; i < Capacity && scroll + i < entries.Count; i++)
-        {
-            var index = scroll + i;
-            var entry = entries[index];
-            var y = RowTop + i;
-            if (!entry.Header && side == active && index == sel) UiText.FillRow(this, y, x0, x0 + HalfW, SelectedBg);
-            if (entry.Header)
-            {
-                UiText.Print(this, x0 + NameRel, y, entry.Text, Palette.Of(DfColor.LightGray), HalfW - 2);
-                continue;
-            }
-            var item = entry.Item!;
-            var n = Chosen(side).GetValueOrDefault(item);
-            var price = side == 0 ? game.BuyPrice(item) : game.SellPrice(item);
-            var fg = entry.Selectable ? Color.White : Palette.Of(DfColor.DarkGray);
-            UiText.Print(this, x0 + NameRel, y, game.DisplayName(item), fg, NameWidth);
-            PrintRight(x0 + PriceEndRel, y, price.ToString("0.0", CultureInfo.InvariantCulture), fg);
-            PrintRight(x0 + WeightEndRel, y, $"重{item.Weight}", fg);
-            UiText.Print(this, x0 + MinusRel, y, "-", Palette.Of(entry.Selectable && n > 0 ? DfColor.LightGreen : DfColor.DarkGray));
-            PrintRight(x0 + CountEndRel, y, n.ToString(), n > 0 ? Palette.Of(DfColor.Yellow) : Palette.Of(DfColor.DarkGray));
-            UiText.Print(this, x0 + PlusRel, y, "+", Palette.Of(entry.Selectable && n < item.Count ? DfColor.LightGreen : DfColor.DarkGray));
-        }
-    }
-
-    // 靠右對齊，最後一格在 endX
-    private void PrintRight(int endX, int y, string s, Color fg) => UiText.Print(this, endX - UiText.Width(s) + 1, y, s, fg);
-
-    private void DrawFooter()
-    {
-        var diff = Balance();
-        var summary = diff > 0 ? $"你付 {diff} 枚" : diff < 0 ? $"對方付 {-diff} 枚" : "剛好";
-        var buyTotal = BuyTotal().ToString("0.0", CultureInfo.InvariantCulture);
-        var sellTotal = SellTotal().ToString("0.0", CultureInfo.InvariantCulture);
-        UiText.Print(this, 2, TotalsY, $"合計　買 {buyTotal}　賣 {sellTotal}　差額　{summary}", Color.White);
-        var head = $"錢幣　你 {game.Coins}　{trader.Name} {GameState.CoinsOf(trader)}　成交後負重 ";
-        var weight = ProjectedWeight();
-        var x = 2 + UiText.Print(this, 2, CoinsY, head, Color.White);
-        UiText.Print(this, x, CoinsY, $"{weight}/{game.Player.MaxCarriedWeight}", weight > game.Player.MaxCarriedWeight ? OverWeight : Color.White);
-        if (confirm != null)
-        {
-            UiText.Print(this, 2, HelpY, confirm, Palette.Of(DfColor.Yellow));
-            Button(TradeButtonX, ButtonsY, "是");
-            Button(LeaveButtonX, ButtonsY, "否");
-        }
-        else
-        {
-            UiText.Print(this, 2, HelpY, "[↑↓]選　[←→]換欄　[+][-]加減　[Enter]整疊　[O]成交　[Esc]離開", Palette.Of(DfColor.DarkGray));
-            Button(TradeButtonX, ButtonsY, "成交");
-            Button(LeaveButtonX, ButtonsY, "離開");
-        }
-    }
-
-    private void Button(int x, int y, string text)
-    {
-        UiText.FillRow(this, y, x, x + ButtonWidth, ButtonBg);
-        UiText.Print(this, x + (ButtonWidth - UiText.Width(text)) / 2, y, text, Color.White);
     }
 
     private static bool Hits(int mx, int my, int bx, int by) => my == by && mx >= bx && mx < bx + ButtonWidth;

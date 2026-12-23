@@ -30,6 +30,17 @@ public sealed partial class GameState
     public static int CoinsOf(GameObject holder) =>
         (holder.GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>()).Where(o => o.HasTag("Currency")).Sum(o => o.Count);
 
+    // 能拿來付差額的錢幣：現在有的，扣掉當成東西交出去的，加上當成東西收進來的
+    public static int FundsAfter(GameObject holder, IEnumerable<(GameObject Item, int Count)> gives, IEnumerable<(GameObject Item, int Count)> gets)
+    {
+        static int CoinsIn(IEnumerable<(GameObject Item, int Count)> list) => list.Where(p => p.Item.HasTag("Currency")).Sum(p => p.Count);
+        return CoinsOf(holder) - CoinsIn(gives) + CoinsIn(gets);
+    }
+
+    // 照這樣買賣，冒險者還差幾枚錢幣；夠付（或不用付）是 0
+    public int CoinsShort(IReadOnlyList<(GameObject Item, int Count)> buy, IReadOnlyList<(GameObject Item, int Count)> sell) =>
+        Math.Max(0, TradeBalance(buy, sell) - Math.Max(0, FundsAfter(Player, sell, buy)));
+
     // 能交易的人：不是正在打鬥（敵對）、能說話（GameState.CanTalk）、在旁邊、有 Inventory、沒有 NoTrade 標籤。
     // 不能交易的原因寫在 reason；規格沒有寫的幾種情形（不在旁邊、沒有東西、NoTrade）reason 留空，畫面不列選項就好
     public bool CanTrade(GameObject trader, out string reason)
@@ -65,12 +76,12 @@ public sealed partial class GameState
         if (buy.Any(p => !traderBag.Objects.Contains(p.Item) || p.Count <= 0 || p.Count > p.Item.Count)) return false;
         if (sell.Any(p => !CanSell(p.Item) || p.Count <= 0 || p.Count > p.Item.Count)) return false;
         var diff = TradeBalance(buy, sell);
-        if (diff > 0 && Coins < diff)
+        if (CoinsShort(buy, sell) is > 0 and var missing)
         {
-            Log.Add($"你的錢幣不夠，還差 {diff - Coins} 枚。");
+            Log.Add($"你的錢幣不夠，還差 {missing} 枚。");
             return false;
         }
-        if (diff < 0 && !acceptShortPayer && CoinsOf(trader) < -diff) return false;
+        if (diff < 0 && !acceptShortPayer && FundsAfter(trader, buy, sell) < -diff) return false;
 
         // 先把東西搬過去（賣的進對方背包、買的進冒險者背包），再補差額的錢幣
         foreach (var (item, count) in sell) MoveItems(item, count, traderBag);
@@ -91,15 +102,13 @@ public sealed partial class GameState
         return true;
     }
 
-    // 從原本的背包搬 count 個到 to 的背包；主人、Stock、DroppedByPlayer 清掉
+    // 從原本的背包搬 count 個到 to 的背包；重要是冒險者自己的標記，換了主人就不算了（要在併疊之前拿掉）
     private static void MoveItems(GameObject item, int count, Inventory to)
     {
-        var from = item.Holder?.GetPart<Inventory>();
-        if (from == null || !from.Objects.Contains(item)) return;
         var part = item.Split(count);
-        if (part == item) from.Objects.Remove(item);
-        CleanMoved(part);
-        to.Add(part);
+        if (part == item) item.Holder!.GetPart<Inventory>()!.Objects.Remove(item);
+        part.Tags.Remove("Important");
+        to.Add(Disown(part));
     }
 
     // 從 from 搬 amount 枚錢幣給 to，回傳實際搬了幾枚（不夠就是全部）
@@ -112,19 +121,10 @@ public sealed partial class GameState
             var take = Math.Min(stack.Count, amount - moved);
             var part = stack.Split(take);
             if (part == stack) from.Objects.Remove(stack);
-            CleanMoved(part);
-            to.Add(part);
+            to.Add(Disown(part));
             moved += take;
         }
         return moved;
-    }
-
-    // 換了主人的東西：主人、Stock、DroppedByPlayer 的記號都清掉
-    private static void CleanMoved(GameObject item)
-    {
-        item.Tags.Remove("DroppedByPlayer");
-        item.Tags.Remove(Restocker.StockTag);
-        if (item.GetPart<Physics>() is { } p) p.Owner = "";
     }
 
     private static string ItemList(IEnumerable<(GameObject Item, int Count)> list) =>

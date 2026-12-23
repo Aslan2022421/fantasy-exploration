@@ -9,7 +9,9 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
 
     public string Table { get; set; } = "Wares";
     public int Interval { get; set; } = 6000;
-    public int LastTurn { get; set; }
+    // 上次補貨的回合；商人生出來時還不知道是第幾回合，等冒險者第一次跟他同一區才開始算
+    public int LastTurn { get; set; } = NotYet;
+    public const int NotYet = -1;
 
     // 剛生出來時先上一批貨
     public bool HandleEvent(ObjectCreatedEvent e)
@@ -22,6 +24,7 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
     public bool HandleEvent(EndTurnEvent e)
     {
         if (Parent.Zone?.World?.Game is not { } game || game.Zone != Parent.Zone) return true;
+        if (LastTurn == NotYet) LastTurn = (int)game.Actions.Turns;
         if (game.Actions.Turns < LastTurn + Interval) return true;
         LastTurn = (int)game.Actions.Turns;
         Stock(e.Rng, Parent.Zone.Tier);

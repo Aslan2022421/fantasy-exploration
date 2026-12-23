@@ -168,6 +168,71 @@ public class TradeTests
     }
 
     [Fact]
+    public void 撿起商人掉的貨_跟身上一樣的併成一疊()
+    {
+        var g = Quiet(8);
+        g.Bag.Add(Make("IronLongSword"));
+        var dropped = Make("IronLongSword");
+        dropped.Tags[Restocker.StockTag] = "1";
+        g.Zone.Add(dropped, g.Player.X, g.Player.Y);
+        g.PickUp(dropped);
+        Assert.Equal(2, Assert.Single(g.Bag.Objects, o => o.Blueprint == "IronLongSword").Count);
+    }
+
+    // 錢幣也列在畫面上，可以當成東西選；選了的不能再拿來付差額
+    [Theory]
+    [InlineData(65, 6)]
+    [InlineData(71, 0)]
+    public void 錢幣當東西交出去_不能再算進付得起的錢(int coins, int missing)
+    {
+        var g = Quiet(5);
+        var trader = TraderAt(g);
+        var sword = Make("IronLongSword"); // 買價 71.4
+        trader.GetPart<Inventory>()!.Add(sword);
+        AddCoins(g, g.Player, coins);
+        var mine = g.Bag.Objects.Single(o => o.HasTag("Currency"));
+        var (buy, sell) = (new[] { (sword, 1) }, new[] { (mine, 10) });
+        Assert.Equal(missing, g.CoinsShort(buy, sell));
+        Assert.Equal(missing == 0, g.Trade(trader, buy, sell));
+        Assert.Equal(missing == 0 ? 0 : coins, g.Coins);
+        Assert.Equal(missing == 0 ? 71 : 0, GameState.CoinsOf(trader));
+    }
+
+    [Fact]
+    public void 對方的錢幣被選走了_剩下的才算付得起()
+    {
+        var g = Quiet(6);
+        var trader = TraderAt(g);
+        AddCoins(g, trader, 20);
+        var coins = trader.GetPart<Inventory>()!.Objects.Single();
+        var swords = Make("IronLongSword", 4); // 賣 35
+        g.Bag.Add(swords);
+        var (buy, sell) = (new[] { (coins, 15) }, new[] { (swords, 4) });
+        Assert.Equal(-20, g.TradeBalance(buy, sell));
+        Assert.False(g.Trade(trader, buy, sell));
+        Assert.True(g.Trade(trader, buy, sell, acceptShortPayer: true));
+        Assert.Equal((20, 0), (g.Coins, GameState.CoinsOf(trader)));
+        Assert.Contains("收了 5 枚錢幣", g.Log[^1]);
+    }
+
+    [Fact]
+    public void 賣掉的東西不再標記重要()
+    {
+        var g = Quiet(6);
+        var trader = TraderAt(g);
+        AddCoins(g, trader, 50);
+        var swords = Make("IronLongSword", 2);
+        g.Bag.Add(swords);
+        g.SetImportant(swords, true);
+        Assert.True(g.Trade(trader, Array.Empty<(GameObject, int)>(), new[] { (swords, 1) }));
+        Assert.True(swords.IsImportant); // 留著的那一把照舊
+        Assert.True(g.Trade(trader, Array.Empty<(GameObject, int)>(), new[] { (swords, 1) }));
+        // 賣過去的兩把併成一疊
+        var sold = Assert.Single(trader.GetPart<Inventory>()!.Objects, o => o.Blueprint == "IronLongSword");
+        Assert.Equal((2, false), (sold.Count, sold.IsImportant));
+    }
+
+    [Fact]
     public void 買到太重照樣成交並寫走不動()
     {
         var g = Quiet(9);

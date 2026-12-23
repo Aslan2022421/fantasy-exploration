@@ -2,7 +2,7 @@
 <!--
   肉：切屍體得到生的，拿到營火烤成熟的（兩件事都是自訂：Qud 切肉要屠宰技能，也不能烤）。
   生肉的重量、價格與吃了生病照本機 Qud 2.0.213 的 Raw Meat、Raw Bear Meat；熟的不會生病，其他一樣。
-  名字照 v0.1 的 data/material/animal.json。
+  名字照分支 v0.1-combat 的 data/material/animal.json。
 -->
 <objects>
   <object Name="RawMeat" Inherits="Food">

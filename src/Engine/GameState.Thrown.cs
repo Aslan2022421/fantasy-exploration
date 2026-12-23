@@ -120,6 +120,7 @@ public sealed partial class GameState
     // 丟出去的東西怎麼飛（冒險者與生物共用）：停在哪一格、打到誰（沒有是 null）、丟得準不準
     private (GameObject? Victim, (int x, int y) End, bool Accurate) FlyThrown(GameObject thrower, int x, int y)
     {
+        var zone = thrower.Zone!;
         var (lx, ly) = (thrower.X, thrower.Y);
         var maxRange = ThrowCombat.Range(thrower.StatMod(Stats.Strength), rng.Next(1, ThrowCombat.RangeRollMax + 1));
         var distance = Math.Max(Math.Abs(x - thrower.X), Math.Abs(y - thrower.Y));
@@ -132,50 +133,53 @@ public sealed partial class GameState
         foreach (var c in MissileCombat.Path(thrower.X, thrower.Y, x, y, angle))
         {
             // 撞到擋路的東西（牆、樹、關著的門）停在前一格
-            if (steps >= maxSteps || MissileCombat.Blocks(Zone, c.x, c.y)) break;
+            if (steps >= maxSteps || MissileCombat.Blocks(zone, c.x, c.y)) break;
             (lx, ly) = c;
             steps++;
             // 掩護（S10）：每進一格對那格每樣有 MissileCover 的東西擲一次，擋到就打在它身上（不管準不準）
-            if (MissileCombat.FindCoverHit(Zone, c.x, c.y, rng) is { } cover) return (cover, (lx, ly), accurate);
+            if (MissileCombat.FindCoverHit(zone, c.x, c.y, rng) is { } cover) return (cover, (lx, ly), accurate);
             // 沒丟準的會從所有生物身邊飛過去
-            if (accurate && Zone.CreatureAt(c.x, c.y) is { } found && found != thrower) return (found, (lx, ly), accurate);
+            if (accurate && zone.CreatureAt(c.x, c.y) is { } found && found != thrower) return (found, (lx, ly), accurate);
             // 沒偏到別的地方就落在瞄準的格子
             if (c == (x, y)) break;
         }
         return (null, (lx, ly), accurate);
     }
 
-    // 生物丟背包裡的投擲武器（照 Qud 的 Kill.TryThrownWeapon）：距離估起來丟得到、路線上沒有別的生物
-    // （生物只跟冒險者打，彼此都算不敵對）也沒有擋路的東西才丟，不然回傳 false。丟法、傷害、落地跟冒險者一樣。
+    // 生物丟背包裡的投擲武器（照 Qud 的 Kill.TryThrownWeapon）：距離估起來丟得到、路線上沒有牠不敵對的生物
+    // 也沒有擋路的東西才丟，不然回傳 false。丟法、傷害、落地跟冒險者一樣。
     // 智力每 5 點多估一次射程（最多 5 次），取最短的，愈聰明愈不會白丟
-    private bool TryEnemyThrow(GameObject c)
+    private bool TryEnemyThrow(GameObject c, GameObject target)
     {
         if (c.GetPart<Inventory>() is not { } bag || bag.Objects.FirstOrDefault(o => o.HasPart<ThrownWeapon>() && !o.IsBroken) is not { } item) return false;
         var guesses = Math.Clamp(c.Stat(Stats.Intelligence) / 5, 1, 5);
         var roll = Enumerable.Range(0, guesses).Min(_ => rng.Next(1, ThrowCombat.RangeRollMax + 1));
-        if (Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y)) > ThrowCombat.Range(c.StatMod(Stats.Strength), roll)) return false;
-        if (!ClearLine(c)) return false;
+        if (Steps(c, target) > ThrowCombat.Range(c.StatMod(Stats.Strength), roll)) return false;
+        if (!ClearLine(c, target)) return false;
 
         var name = item.GetPart<Render>()?.DisplayName ?? item.Name;
         var profile = ThrowCombat.Profile(item);
         var thrown = item.Split(1);
         if (thrown == item) bag.Objects.Remove(item);
         thrown.Holder = null;
-        var flight = FlyThrown(c, Player.X, Player.Y);
+        var flight = FlyThrown(c, target.X, target.Y);
         if (flight.Victim is not { } victim)
-            Log.Add($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。");
-        else if (ThrowHits(c, thrown, profile, new HashSet<string> { DamageTags.Thrown }, name, victim, -1)) HurtFromAfar(victim, c, Player);
-        Zone.Drop(thrown, flight.End.x, flight.End.y);
+        {
+            if (Witnessed(c, target)) Log.Add($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。");
+        }
+        else if (ThrowHits(c, thrown, profile, new HashSet<string> { DamageTags.Thrown }, name, victim, -1)) HurtFromAfar(victim, c, target);
+        c.Zone!.Drop(thrown, flight.End.x, flight.End.y);
         return true;
     }
 
-    // 牠到冒險者的直線上沒有別的生物、也沒有牆、樹、關著的門（射箭與投擲共用）
-    private bool ClearLine(GameObject c)
+    // 牠到目標的直線上沒有牠不敵對的生物、也沒有牆、樹、關著的門（射箭與投擲共用，Kill.TryMissileWeapon）
+    private bool ClearLine(GameObject c, GameObject target)
     {
-        foreach (var (x, y) in MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, 0))
+        var zone = c.Zone!;
+        foreach (var (x, y) in MissileCombat.Path(c.X, c.Y, target.X, target.Y, 0))
         {
-            if ((x, y) == (Player.X, Player.Y)) break;
-            if (MissileCombat.Blocks(Zone, x, y) || Zone.CreatureAt(x, y) != null) return false;
+            if ((x, y) == (target.X, target.Y)) break;
+            if (MissileCombat.Blocks(zone, x, y) || (zone.CreatureAt(x, y) is { } between && AttitudeOf(c, between) != Attitude.Hostile)) return false;
         }
         return true;
     }
@@ -193,18 +197,19 @@ public sealed partial class GameState
         var check = aimPercent >= 0 ? $"[命中率 {aimPercent}%，穿透率 {penPercent}%]" : $"[穿透率 {penPercent}%]";
         var blow = victim == thrower ? $"你用{name}砸中自己" : $"{thrower.Name}用{name}丟中{victim.Name}";
         // 冒險者丟的照穿透次數上色，別人丟的看對誰不利（Qud 的 PerformThrow）
-        var color = thrower == Player ? LogColor.OfPenetrations(penetrations) : ColorFor(null, victim);
-        ReachedPlayer(thrower, victim);
+        var color = thrower == Player ? LogColor.OfPenetrations(penetrations) : victim == Player ? ColorFor(null, victim) : LogColor.Default;
+        void Tell(string line) { if (Witnessed(thrower, victim)) AddLine(line); }
+        ReachedTarget(thrower, victim);
         if (victim != thrower)
         {
-            Marks.Add(new HitMark(victim.X, victim.Y, penetrations == 0 ? HitKind.NoPenetration : HitKind.Penetrated, penetrations));
+            if (victim.Zone == Zone) Marks.Add(new HitMark(victim.X, victim.Y, penetrations == 0 ? HitKind.NoPenetration : HitKind.Penetrated, penetrations));
             if (penetrations == 0)
             {
-                AddLine(LogColor.Mark(color, $"{blow}，沒有穿透護甲。{check}"));
+                Tell(LogColor.Mark(color, $"{blow}，沒有穿透護甲。{check}"));
                 return false;
             }
         }
         return Damage.Deal(victim, damage, thrower, tags, thrownObject,
-            dealt => AddLine(LogColor.Mark(color, $"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}"))) > 0;
+            dealt => Tell(LogColor.Mark(color, $"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}"))) > 0;
     }
 }

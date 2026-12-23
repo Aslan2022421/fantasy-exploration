@@ -5,8 +5,8 @@ namespace FantasyExploration.Engine;
 // 大腦（照 Qud 的 Brain）：屬於哪一派、記著誰的恩怨、會不會閒晃。敵不敵對問 GameState 的 IsHostile、FeelingOf。
 // 藍圖標籤 Restless 是每次無聊都去閒晃，Wanderer 是隨便亂走幾步（StrollSteps 是還要走幾步）的那一型，不管 Wanders。
 // Faction 是派系的編號（Factions），空字串是沒有派系，對誰都是 0；Calm 是溫和（好感 −50～−1 當 0），Aggressive 是好戰（好感不到 50 一律最多 −50）。
-// Locked 是鎖定冒險者了（看不到也照樣追）、LostCount 是距離超過 80 累計幾次；
-// ChaseTurns 是鎖定後沒打到冒險者、一直在追的行動次數；PathFails 是連續幾次找不到路；WaitTurns 是還要原地等幾次行動；
+// TargetId 是正在追殺誰（編號，看不到也照樣追；0 是沒有），Waiting 是打完之後接著打的；Locked 是目標就是冒險者；LostCount 是距離超過 80 累計幾次；
+// ChaseTurns 是鎖定後沒打到目標、一直在追的行動次數；PathFails 是連續幾次找不到路；WaitTurns 是還要原地等幾次行動；
 // WanderX／WanderY 是正在閒晃的目標格，HomeX／HomeY 是出生的那一格（不閒晃的會走回去），-1 表示沒有
 public sealed class Brain : Part, IHandle<TookDamageEvent>
 {
@@ -15,7 +15,55 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     public bool Aggressive { get; set; }
     public int SightRadius { get; set; } = 8;
     public bool Wanders { get; set; } = true;
-    public bool Locked { get; set; }
+
+    // 冒險者當目標時記這個數，不用編號
+    public const int PlayerTarget = -1;
+    public int TargetId { get; set; }
+
+    // 第 22 版以前的存檔只存 Locked，讀進來就是在追冒險者
+    public bool Locked
+    {
+        get => TargetId == PlayerTarget;
+        set
+        {
+            if (value) TargetId = PlayerTarget;
+            else if (Locked) TargetId = 0;
+        }
+    }
+
+    // 等候名單，存檔用：編號用 ; 分開
+    private readonly List<int> waiting = new();
+    public string Waiting
+    {
+        get => string.Join(';', waiting);
+        set
+        {
+            waiting.Clear();
+            waiting.AddRange(value.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse));
+        }
+    }
+
+    public void Queue(int id)
+    {
+        if (id != TargetId && !waiting.Contains(id)) waiting.Add(id);
+    }
+
+    // 等候名單的第一個；沒有是 0
+    public int Dequeue()
+    {
+        if (waiting.Count == 0) return 0;
+        var id = waiting[0];
+        waiting.RemoveAt(0);
+        return id;
+    }
+
+    // 忘了在追誰
+    public void ForgetTargets()
+    {
+        waiting.Clear();
+        TargetId = LostCount = ChaseTurns = PathFails = WaitTurns = 0;
+    }
+
     public int LostCount { get; set; }
     public int ChaseTurns { get; set; }
     public int PathFails { get; set; }

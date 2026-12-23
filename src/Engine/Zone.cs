@@ -68,6 +68,8 @@ public sealed class Zone
     public List<GameObject> Creatures => creatures
         .OrderBy(o => o.X).ThenBy(o => o.Y).ThenBy(o => cells[o.X, o.Y].IndexOf(o)).ToList();
 
+    public GameObject? CreatureWithId(int id) => creatures.Find(o => o.Id == id && !o.IsDead);
+
     public void Add(GameObject obj, int x, int y)
     {
         obj.Zone = this;

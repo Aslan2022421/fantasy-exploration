@@ -175,9 +175,10 @@ public class FlockTests
         Assert.InRange(Far(goat, villager), 2, 3);
         Assert.Equal(20, alone.Y);
         var brain = goat.GetPart<Brain>()!;
-        TestData.SetHostile(goat, true);
+        brain.AddOpinion(g.Player, OpinionKind.Attack, g.TurnsSurvived);
         brain.Locked = true;
-        for (var i = 0; i < 6; i++) g.Wait();
+        // 可能正在等，最多多等 10 回合
+        for (var i = 0; i < 16; i++) g.Wait();
         Assert.True(Far(goat, villager) > 6);
     }
 

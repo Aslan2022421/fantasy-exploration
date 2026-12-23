@@ -41,10 +41,11 @@ public sealed partial class GameState
         if (weaponObject.GetPart<MeleeWeapon>() is not { } weapon) return;
         if (weaponObject.IsBroken) return;
         var who = weaponObject == attacker ? attacker.Name : $"{attacker.Name}用{hand}{weaponObject.Name}";
-        // 生物打別的東西（混亂），冒險者看得到才寫
+        // 跟冒險者無關的打鬥，看得到才寫，整行灰的
         void Tell(string line)
         {
-            if (attacker == Player || target == Player || (target.Zone == Zone && Visible[target.X, target.Y])) AddLine(line);
+            if (attacker == Player || target == Player) AddLine(line);
+            else if (Witnessed(target)) Log.Add(LogColor.Parse(line).Text);
         }
         var hit = MeleeCombat.Resolve(attacker, target, weapon, rng);
         // 跨區攻擊（C23）的目標在隔壁區，座標跟本區的格子對不上，不畫命中圖示
@@ -54,7 +55,7 @@ public sealed partial class GameState
             Tell(LogColor.Mark(attacker == Player ? 'r' : LogColor.Default, $"{who}沒{weapon.Verb}中{target.Name}。") + $"[命中率 {hit.HitPercent}%]");
             return;
         }
-        ReachedPlayer(attacker, target);
+        ReachedTarget(attacker, target);
         if (hit.Blocked > 0) Tell(LogColor.Mark(target == Player ? 'g' : LogColor.Default, $"{target.Name}用盾擋了一下，護甲值 +{hit.Blocked}。"));
         var check = $"[命中率 {hit.HitPercent}%，穿透率 {hit.PenetrationPercent}%]";
         var blow = $"{who}{weapon.Verb}中{target.Name}{(hit.Critical ? "要害" : "")}";
@@ -77,15 +78,16 @@ public sealed partial class GameState
     {
         if (target == Player) return;
         if (killer != null && where != null) Avenge(target, killer, where);
-        if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target);
+        if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target, killer);
         if (killer != Player) return;
         if (target.IsCreature) CountKill(target);
         else Trespass(target);
     }
 
-    private void SayDied(GameObject target)
+    // 生物打死的是灰的，其他的看對誰不利
+    private void SayDied(GameObject target, GameObject? killer)
     {
-        void Say(string line) => AddLine(LogColor.Mark(target.IsCreature ? ColorFor(null, target) : LogColor.Default, line));
+        void Say(string line) => AddLine(LogColor.Mark(target.IsCreature && (killer == null || killer == Player) ? ColorFor(null, target) : LogColor.Default, line));
         var whole = target.BlueprintTag("DeathMessage") ?? target.Tags.GetValueOrDefault("DeathMessage");
         var verb = target.BlueprintTag("DeathVerb") ?? target.Tags.GetValueOrDefault("DeathVerb");
         if (!string.IsNullOrEmpty(whole)) Say(whole.Replace("{0}", target.Name));

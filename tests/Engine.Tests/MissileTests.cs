@@ -274,7 +274,8 @@ public class MissileTests
         {
             var g = Field(12);
             var goblin = ArmedGoblin(g, 14, 12);
-            Put(g, blocker, 12, 12);
+            // 跟哥布林同一派的山羊：不敵對的擋在中間就不射
+            if (Put(g, blocker, 12, 12).GetPart<Brain>() is { } between) between.Faction = "Goblins";
             g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
             g.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
             var before = g.Actions.Segments;

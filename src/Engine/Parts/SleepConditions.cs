@@ -32,7 +32,7 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
         Parent.ApplyEffect(new ProneEffect { Voluntary = Voluntary });
         Shift(Stats.DV, -12);
         if (!Voluntary) Parent.ForfeitTurn();
-        if (Parent.GetPart<Brain>() is { } brain) brain.Locked = false;
+        if (Parent.GetPart<Brain>() is { } brain) brain.ForgetTargets();
     }
 
     public override void OnRemove()

@@ -88,7 +88,7 @@ public sealed class ConfusedEffect : Effect
 
     public override void OnRemove()
     {
-        if (Parent.GetPart<Brain>() is { } brain) brain.Locked = false;
+        if (Parent.GetPart<Brain>() is { } brain) brain.ForgetTargets();
     }
 }
 

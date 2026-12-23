@@ -16,31 +16,31 @@ public sealed partial class GameState
             if (!self.Hurt) return false;
             self.RetreatTurns = rng.Next(30, 51);
             self.RetreatX = -1;
-            brain.Locked = false;
+            brain.ForgetTargets();
             brain.WanderX = brain.WanderY = -1;
         }
         self.RetreatTurns--;
         if ((c.X, c.Y) == (self.RetreatX, self.RetreatY))
         {
             // 沒事就休息，一成機率換個地方
-            if (!FoeNear(c, brain) && rng.Next(10) != 0) return true;
+            if (!FoeNear(c) && rng.Next(10) != 0) return true;
             self.RetreatX = -1;
         }
         if (self.RetreatX < 0)
         {
-            if (RetreatPoint(c, brain) is not { } point) { FleeInstead(c, brain); return true; }
+            if (RetreatPoint(c) is not { } point) { FleeInstead(c); return true; }
             (self.RetreatX, self.RetreatY) = point;
         }
         if (Pathfinder.To(c.Zone!, c, self.RetreatX, self.RetreatY) is { } step && CreatureStep(c, c.Zone!, c.X + step.dx, c.Y + step.dy)) return true;
         self.RetreatX = -1;
-        FleeInstead(c, brain);
+        FleeInstead(c);
         return true;
     }
 
-    // 沒有撤退點或走不過去：看得到冒險者就先逃 2 回合，不然原地等
-    private void FleeInstead(GameObject c, Brain brain)
+    // 沒有撤退點或走不過去：看得到敵人就先逃 2 回合，不然原地等
+    private void FleeInstead(GameObject c)
     {
-        if (SeesPlayer(c, brain, RetreatReach)) FleeFrom(c, Player, 2);
+        if (SeenFoe(c) is { } foe) FleeFrom(c, foe, 2);
     }
 
     // 從現在起逃 turns 次行動，這一次就開始
@@ -51,11 +51,11 @@ public sealed partial class GameState
     }
 
     // 走得到、看得到、沒有別的東西站著的格子裡，離看得到的敵人最遠的；一樣遠就隨機挑
-    private (int x, int y)? RetreatPoint(GameObject c, Brain brain)
+    private (int x, int y)? RetreatPoint(GameObject c)
     {
         var zone = c.Zone!;
         var sight = Fov.Compute(zone, c.X, c.Y, RetreatReach);
-        var foe = SeesPlayer(c, brain, RetreatReach);
+        var foe = SeenFoe(c);
         var steps = new Dictionary<(int x, int y), int> { [(c.X, c.Y)] = 0 };
         var queue = new Queue<(int x, int y)>(steps.Keys);
         var best = new List<(int x, int y)>();
@@ -70,7 +70,7 @@ public sealed partial class GameState
                 steps[next] = steps[at] + 1;
                 queue.Enqueue(next);
                 if (!sight[next.x, next.y]) continue;
-                var far = foe ? Math.Max(Math.Abs(next.x - Player.X), Math.Abs(next.y - Player.Y)) : 0;
+                var far = foe != null ? Math.Max(Math.Abs(next.x - foe.X), Math.Abs(next.y - foe.Y)) : 0;
                 if (far > farthest) best.Clear();
                 if (far < farthest) continue;
                 farthest = far;
@@ -80,9 +80,15 @@ public sealed partial class GameState
         return best.Count == 0 ? null : best[rng.Next(best.Count)];
     }
 
-    private bool SeesPlayer(GameObject c, Brain brain, int radius) =>
-        IsHostile(c) && c.Zone == Zone && Fov.Compute(Zone, c.X, c.Y, radius)[Player.X, Player.Y];
+    // 牠看得到的敵人裡最近的
+    private GameObject? SeenFoe(GameObject c)
+    {
+        var foes = c.Zone!.Creatures.Where(o => o != c && !o.IsDead && AttitudeOf(c, o) == Attitude.Hostile).ToList();
+        if (foes.Count == 0) return null;
+        var sight = Fov.Compute(c.Zone!, c.X, c.Y, RetreatReach);
+        return foes.Where(o => sight[o.X, o.Y]).MinBy(o => Steps(c, o));
+    }
 
-    // 冒險者走 7 步以內碰得到牠（跟冒險者看附近有沒有敵人同一種算法）
-    private bool FoeNear(GameObject c, Brain brain) => IsHostile(c) && ReachableWithin(c.Zone!, c.X, c.Y, ThreatSteps, o => o == Player);
+    // 敵人走 7 步以內碰得到牠（跟冒險者看附近有沒有敵人同一種算法）
+    private bool FoeNear(GameObject c) => ReachableWithin(c.Zone!, c.X, c.Y, ThreatSteps, o => o != c && AttitudeOf(c, o) == Attitude.Hostile);
 }

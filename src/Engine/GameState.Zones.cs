@@ -24,10 +24,10 @@ public sealed partial class GameState
         return World.Zones.Values.Where(IsRunning).ToList();
     }
 
-    // 離冒險者幾格，跨區照世界座標算（樓梯上下同一格，所以不同層直接比平面距離）
-    private int DistanceToPlayer(GameObject c) => Math.Max(
-        Math.Abs((c.Zone!.WX - Zone.WX) * Zone.Width + c.X - Player.X),
-        Math.Abs((c.Zone.WY - Zone.WY) * Zone.Height + c.Y - Player.Y));
+    // 兩個生物隔幾格，跨區照世界座標算（樓梯上下同一格，所以不同層直接比平面距離）
+    private static int DistanceBetween(GameObject a, GameObject b) => Math.Max(
+        Math.Abs((a.Zone!.WX - b.Zone!.WX) * Zone.Width + a.X - b.X),
+        Math.Abs((a.Zone.WY - b.Zone.WY) * Zone.Height + a.Y - b.Y));
 
     // 從一格走一步到得了的格子：八個方向（走出邊緣就是隔壁區），站在樓梯上還有上下那一層的同一格。只算已經生成的區
     private IEnumerable<(Zone zone, int x, int y)> StepsFrom(Zone zone, int x, int y)

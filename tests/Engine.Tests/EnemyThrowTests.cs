@@ -63,7 +63,7 @@ public class EnemyThrowTests
         // 射程最多 4＋力量修正 0＋6＝10
         var (g, goblin) = Fight(why switch { "太遠" => 11, "相鄰" => 1, _ => 4 }, why == "沒東西" ? 0 : 1);
         if (why == "有牆") g.Zone.Add(GameObjectFactory.Create("Rock"), g.Player.X + 2, 12);
-        if (why == "有人") ConditionTests.Put(g, "Goat", 2, 0, hostile: false);
+        if (why == "有人") ConditionTests.Put(g, "Goat", 2, 0);
         g.Wait();
         Assert.Equal(why == "沒東西" ? 0 : 1, InBag(goblin));
         Assert.DoesNotContain(g.Log, l => l.Contains("丟"));

@@ -155,32 +155,36 @@ public sealed partial class GameState
         c.GetPart<Inventory>()?.Objects.FirstOrDefault(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind);
 
     // 敵人射一發（照 Qud 的 Kill.TakeAction、TryMissileWeapon）：用 MissileCombat 同一套判定。
-    // 條件：距離 80 以內、箭的直線路線上沒有別的生物（生物只跟冒險者打，彼此都算同伴或中立）、
+    // 條件：距離 80 以內、箭的直線路線上沒有牠不敵對的生物、
     // 沒有牆、樹、關著的門擋住，背包裡要有箭；
     // 不能射就回傳 false，輪到牠時照舊走近。相鄰的近戰不走這個
-    private bool TryEnemyShot(GameObject c)
+    private bool TryEnemyShot(GameObject c, GameObject target)
     {
-        if (Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y)) > 80) return false;
+        if (Steps(c, target) > 80) return false;
         if (EnemyMissileWeapon(c) is not { } bowObject || bowObject.GetPart<MissileWeapon>() is not { } bow) return false;
         if (bowObject.IsBroken) return false;
         var arrowObject = EnemyAmmo(c, bow);
         if (arrowObject?.GetPart<Ammo>() is not { } ammo) return false;
-        if (!ClearLine(c)) return false;
+        if (!ClearLine(c, target)) return false;
+        // 瞄準還沒敵對的（狼射山羊那樣），牠先記一筆意外打到（MissileWeapon.FireEvent）
+        if (AttitudeOf(target, c) != Attitude.Hostile) target.GetPart<Brain>()?.AddOpinion(c, OpinionKind.FriendlyFire, TurnNow);
         UseOne(c.GetPart<Inventory>()!, arrowObject);
         var angle = MissileCombat.RollAngle(c.StatMod(bow.AimStat), bow.WeaponAccuracy, false, rng);
-        var shot = MissileCombat.Fly(Zone, c, bow, ammo, MissileCombat.Path(c.X, c.Y, Player.X, Player.Y, angle), rng);
+        var shot = MissileCombat.Fly(c.Zone!, c, bow, ammo, MissileCombat.Path(c.X, c.Y, target.X, target.Y, angle), rng);
         var name = arrowObject.GetPart<Render>()?.DisplayName ?? bow.AmmoName;
         if (shot.Victim is not { } victim)
-            Log.Add($"{c.Name}的{name}沒有射中任何東西。");
+        {
+            if (Witnessed(c, target)) Log.Add($"{c.Name}的{name}沒有射中任何東西。");
+        }
         else if (!shot.Hit)
         {
-            Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Miss));
-            Log.Add($"{c.Name}的{name}從{victim.Name}身邊飛過。");
+            if (c.Zone == Zone) Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Miss));
+            if (Witnessed(c, victim)) Log.Add($"{c.Name}的{name}從{victim.Name}身邊飛過。");
         }
         else
         {
             EnemyShotHits(c, bowObject, bow, victim, shot);
-            if (shot.Penetrations > 0) HurtFromAfar(victim, c, Player);
+            if (shot.Penetrations > 0) HurtFromAfar(victim, c, target);
         }
         return true;
     }
@@ -188,20 +192,21 @@ public sealed partial class GameState
     // 敵人射中：訊息照冒險者射擊的寫法（「哥布林用短弓射中你……」）；沒有命中率，因為敵人沒有在瞄準
     private void EnemyShotHits(GameObject shooter, GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot)
     {
-        ReachedPlayer(shooter, victim);
+        ReachedTarget(shooter, victim);
+        void Tell(string line) { if (Witnessed(shooter, victim)) AddLine(line); }
         var check = $"[穿透率 {shot.PenetrationPercent}%]";
         var blow = shot.Cover
             ? $"{shooter.Name}用{bowObject.Name}{bow.Verb}在擋路的{victim.Name}上"
             : $"{shooter.Name}用{bowObject.Name}{bow.Verb}中{victim.Name}{(shot.Critical ? "要害" : "")}";
         if (shot.Penetrations == 0)
         {
-            Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));
-            AddLine(LogColor.Mark(victim == Player ? 'g' : LogColor.Default, $"{blow}，沒有穿透護甲。{check}"));
+            if (shooter.Zone == Zone) Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));
+            Tell(LogColor.Mark(victim == Player ? 'g' : LogColor.Default, $"{blow}，沒有穿透護甲。{check}"));
             return;
         }
-        Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
+        if (shooter.Zone == Zone) Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
         Damage.Deal(victim, shot.Damage, shooter, null, bowObject,
-            dealt => AddLine(LogColor.Mark(victim == Player ? 'r' : LogColor.Default, $"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}")));
+            dealt => Tell(LogColor.Mark(victim == Player ? 'r' : LogColor.Default, $"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}")));
     }
 
     private void ShotHits(GameObject bowObject, MissileWeapon bow, GameObject victim, MissileResult shot, int aimPercent)

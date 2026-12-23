@@ -24,8 +24,11 @@ public sealed partial class GameState
             (q.Target, q.TargetName, q.Need) = r.Next(2) == 0 ? ("Wolf", "狼", r.Next(2, 5)) : ("Goblin", "哥布林", r.Next(2, 4));
             q.Kind = QuestKind.Slay;
             q.Title = $"打倒{q.TargetName}";
-            q.Place = "村子外面";
-            q.Text = $"{q.TargetName}最近一直在村子外面徘徊，去放羊的人都不敢走遠。幫我們打倒 {q.Need} 隻。";
+            var around = Neighbors8.Where(d => ZoneManager.Exists(Zone.WX + d.dx, Zone.WY + d.dy, Zone.Z)).ToList();
+            var way = around[r.Next(around.Count)];
+            q.HuntZone = ZoneManager.MakeId(Zone.WX + way.dx, Zone.WY + way.dy, Zone.Z);
+            q.Place = $"村子{Compass(way.dx, way.dy)}邊";
+            q.Text = $"{q.TargetName}最近一直在{q.Place}徘徊，去放羊的人都不敢走遠。幫我們打倒 {q.Need} 隻。";
             return q;
         }
         q.Kind = QuestKind.Fetch;
@@ -37,10 +40,22 @@ public sealed partial class GameState
         return q;
     }
 
+    private static readonly (int dx, int dy)[] Neighbors8 = { (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1) };
+
+    // 說好的那一區不夠數就補上，任務才做得完
+    private void FillHunt(Quest q)
+    {
+        if (q.HuntZone.Length == 0) return;
+        var id = q.HuntZone.Split('.').Select(int.Parse).ToArray();
+        var there = World.GetZone(id[0], id[1], id[2]);
+        ZoneBuilder.AddPack(there, q.Target, q.Need - there.Creatures.Count(o => o.Blueprint == q.Target && !o.IsDead), rng);
+    }
+
     public void AcceptQuest(Quest q)
     {
         Quests.Add(q);
         Log.Add($"你接下了任務「{q.Title}」。");
+        FillHunt(q);
         if (q.Kind != QuestKind.Fetch) return;
         var id = q.Target.Split('.').Select(int.Parse).ToArray();
         var cave = World.GetZone(id[0], id[1], id[2]);
@@ -55,13 +70,29 @@ public sealed partial class GameState
         cave.Add(item, spot.x, spot.y);
     }
 
-    // 回報：交出東西、拿報酬（照這一區階級的 Loot 表擲一次）；回傳報酬的名字
-    public string TurnInQuest(Quest q)
+    // 報酬可以挑幾樣（照 Qud 的 DynamicQuestRewardElement_ChoiceFromPopulation）
+    public const int RewardChoices = 3;
+
+    // 報酬有哪些可以挑：照這一區階級的 Loot 表擲出不重複的三樣。同一個任務每次看都一樣，不能反悔重擲
+    public List<List<GameObject>> RewardsOf(Quest q)
+    {
+        var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 5000 + q.Id));
+        var choices = new List<List<GameObject>>();
+        for (var tries = 0; tries < 200 && choices.Count < RewardChoices; tries++)
+        {
+            var pick = Populations.Create("Loot", Zone.Tier, r);
+            if (pick.Count > 0 && choices.All(c => c[0].Blueprint != pick[0].Blueprint)) choices.Add(pick);
+        }
+        return choices;
+    }
+
+    // 回報：交出東西、拿挑好的那一樣報酬；回傳報酬的名字
+    public string TurnInQuest(Quest q, int choice = 0)
     {
         if (!q.Ready) return "";
         if (q.Kind == QuestKind.Fetch) Bag.Objects.RemoveAll(o => IsQuestItem(o, q));
         q.TurnedIn = true;
-        var rewards = Populations.Create("Loot", Zone.Tier, rng);
+        var rewards = RewardsOf(q)[choice];
         var names = string.Join("、", rewards.Select(o => o.Name));
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
         foreach (var o in rewards) Stow(o);

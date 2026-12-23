@@ -306,12 +306,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
                 var offer = Game.OfferQuest();
                 Say("有什麼要幫忙的嗎？", () => Offer(who, offer));
             }
-            else if (q.Ready) Say($"「{q.Title}」辦好了。", () =>
-            {
-                var reward = Game.TurnInQuest(q);
-                host.Refresh();
-                Talk(who, $"太好了。這個你拿去，{reward}。");
-            });
+            else if (q.Ready) Say($"「{q.Title}」辦好了。", () => ChooseReward(who, q));
             else Say($"「{q.Title}」是怎麼回事？", () => Talk(who, q.Text));
         }
         if (Game.IsLost) Say("我迷路了，這裡是哪裡？", () =>
@@ -327,6 +322,15 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
         Say("再見。", host.Close);
         host.Open(new WindowSpec(who.Name, rows) { Text = says });
     }
+
+    // 三樣報酬挑一樣；按 Esc 先不拿，之後再來還是同樣三樣
+    private void ChooseReward(GameObject who, Quest q) => host.Open(new WindowSpec(who.Name,
+        Game.RewardsOf(q).Select((r, i) => new ListRow(r[0].GetPart<Render>(), string.Join("、", r.Select(o => o.Name)), MenuHost.Describe(r[0]), () =>
+        {
+            var reward = Game.TurnInQuest(q, i);
+            host.Refresh();
+            Talk(who, $"{reward}，拿好。");
+        })).ToList()) { Text = "太好了。這幾樣你挑一樣帶走。", Back = () => Talk(who) });
 
     private void Offer(GameObject who, Quest q) => host.Open(new WindowSpec(who.Name, new List<ListRow>
     {

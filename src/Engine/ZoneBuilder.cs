@@ -54,7 +54,7 @@ public static class ZoneBuilder
             VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
             return zone;
         }
-        Populate(zone, rng, null, ("Wolf", 3), ("Goblin", 2), ("Goat", 3));
+        PopulateSurface(zone, rng);
         ScatterItems(zone, rng);
         return zone;
     }
@@ -81,7 +81,8 @@ public static class ZoneBuilder
             zone.Add(GameObjectFactory.Create("StairsDown", rng), x, y);
         }
         var reach = Reachable(zone, ux, uy);
-        Populate(zone, rng, reach, ("Goblin", 4));
+        // 第幾階就幾隊哥布林，越深越多（自訂：Qud 往下是換成別種生物，我們還沒有）
+        for (var i = 0; i < zone.Tier; i++) AddParty(zone, rng, reach);
         AddChest(zone, ux, uy, reach, rng);
         ScatterItems(zone, rng, reach);
         return zone;
@@ -104,29 +105,52 @@ public static class ZoneBuilder
         return seen;
     }
 
-    // 撒生物：隨機挑走得進去、不在樓梯旁邊的格子；reach 有值時只放在那些格子
-    private static void Populate(Zone zone, Random rng, bool[,]? reach, params (string Blueprint, int Count)[] table)
+    // 地表一區當成幾塊、每一塊幾 % 有一隊哥布林（Qud 的 Hills 樣板一塊最多 200 格、HillsPerSector 的 SnapjawParty1；算 10 塊是推算的）
+    private const int SurfaceBlocks = 10, PartyPercent = 9;
+
+    private static void PopulateSurface(Zone zone, Random rng)
     {
+        foreach (var (blueprint, count) in Populations.Roll("Grassland", rng))
+            for (var i = 0; i < count; i++) Place(zone, blueprint, rng, null, null);
+        for (var i = 0; i < SurfaceBlocks; i++)
+            if (rng.Next(100) < PartyPercent) AddParty(zone, rng, null);
+    }
+
+    private static void AddParty(Zone zone, Random rng, bool[,]? reach) =>
+        AddPack(zone, "Goblin", Populations.Roll("Goblin Party", rng).Sum(p => p.Count), rng, reach);
+
+    // 一群同一種的，放在一起
+    public static void AddPack(Zone zone, string blueprint, int count, Random rng, bool[,]? reach = null)
+    {
+        GameObject? leader = null;
+        for (var i = 0; i < count; i++)
+        {
+            var c = Place(zone, blueprint, rng, reach, leader);
+            leader ??= c;
+        }
+    }
+
+    // 放一隻生物：走得進去、離樓梯 8 格以上；reach 有值時只放在那些格子。
+    // near 有值時放在牠旁邊 3 格內，擠不下才放別處；都放不下（很小的洞穴）就挑離樓梯最遠的，再不行回傳 null
+    private static GameObject? Place(Zone zone, string blueprint, Random rng, bool[,]? reach, GameObject? near)
+    {
+        var c = GameObjectFactory.Create(blueprint, rng, zone.Tier);
         var stairs = zone.AllObjects().Where(o => o.HasTag("Stairs")).Select(o => (o.X, o.Y)).ToList();
-        foreach (var (bp, count) in table)
-            for (var i = 0; i < count; i++)
-            {
-                var c = GameObjectFactory.Create(bp, rng, zone.Tier);
-                var placed = false;
-                for (var tries = 0; tries < 500 && !placed; tries++)
-                {
-                    int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
-                    if (stairs.Any(s => Math.Abs(s.X - x) + Math.Abs(s.Y - y) < 8) || !zone.CanEnter(c, x, y) || reach?[x, y] == false) continue;
-                    zone.Add(c, x, y);
-                    c.GetStat(Stats.Energy)!.BaseValue = rng.Next(1000);
-                    placed = true;
-                }
-                if (placed || reach == null) continue;
-                // 很小的洞穴：放在走得到、離樓梯最遠的那一格
-                var far = (from x in Enumerable.Range(0, Zone.Width) from y in Enumerable.Range(0, Zone.Height) where reach[x, y] && zone.CanEnter(c, x, y) select (x, y))
-                    .OrderByDescending(p => stairs.Count == 0 ? 0 : stairs.Min(s => Math.Abs(s.X - p.x) + Math.Abs(s.Y - p.y))).Take(1).ToList();
-                if (far.Count > 0) zone.Add(c, far[0].x, far[0].y);
-            }
+        int FromStairs(int x, int y) => stairs.Count == 0 ? int.MaxValue : stairs.Min(s => Math.Abs(s.X - x) + Math.Abs(s.Y - y));
+        bool Open(int x, int y) => reach?[x, y] != false && zone.CanEnter(c, x, y);
+        GameObject Put((int x, int y) at)
+        {
+            zone.Add(c, at.x, at.y);
+            c.GetStat(Stats.Energy)!.BaseValue = rng.Next(1000);
+            return c;
+        }
+
+        var cells = (from x in Enumerable.Range(0, Zone.Width) from y in Enumerable.Range(0, Zone.Height) where Open(x, y) select (x, y)).ToList();
+        if (cells.Count == 0) return null;
+        var far = cells.Where(p => FromStairs(p.x, p.y) >= 8).ToList();
+        if (near != null && far.Where(p => Math.Max(Math.Abs(p.x - near.X), Math.Abs(p.y - near.Y)) <= 3).ToList() is { Count: > 0 } beside)
+            return Put(beside[rng.Next(beside.Count)]);
+        return Put(far.Count > 0 ? far[rng.Next(far.Count)] : cells.MaxBy(p => FromStairs(p.x, p.y)));
     }
 
     // 地上隨機放 2～3 樣東西（照這一區階級的 Loot 表），放在走得進去、沒有樓梯的格子

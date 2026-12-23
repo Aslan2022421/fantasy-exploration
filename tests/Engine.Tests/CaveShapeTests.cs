@@ -32,7 +32,7 @@ public class CaveShapeTests
                 for (var y = 0; y < Zone.Height; y++)
                     if (x is 0 or Zone.Width - 1 || y is 0 or Zone.Height - 1) Assert.Equal(!openings.Contains((x, y)), Solid(z, x, y));
             Assert.All(z.AllObjects().Where(o => o.IsCreature || o.HasTag("Chest") || o.GetPart<Physics>()?.Takeable == true), o => Assert.True(reach[o.X, o.Y]));
-            Assert.Equal(4, z.Creatures.Count(o => o.Blueprint == "Goblin"));
+            Assert.InRange(z.Creatures.Count(o => o.Blueprint == "Goblin"), z.Tier, 40);
         }
     }
 

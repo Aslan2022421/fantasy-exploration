@@ -13,6 +13,9 @@ public sealed class Quest
     public string Place { get; set; } = "";
     public string Target { get; set; } = "";
     public string TargetName { get; set; } = "";
+
+    // 打倒幾隻的任務：牠們在哪一區（區的編號）；沒有就是空的
+    public string HuntZone { get; set; } = "";
     public int Need { get; set; } = 1;
     public int Progress { get; set; }
     public bool TurnedIn { get; set; }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  一區裡放哪些生物。格式見 src/Engine/Populations.cs，放法在 src/Engine/ZoneBuilder.cs。
+  數字照本機 Qud 2.0.213 的 PopulationTables.xml：Grassland 照 HillsZoneGlobals-Reachable 的 Goat、Dog，
+  Goblin Party 照 SnapjawParty1 的 Snapjaw Scavenger（獵人、戰士那幾種我們還沒有）。
+-->
+<populations>
+  <!-- 整區散著放 -->
+  <population Name="Grassland">
+    <group Chance="95">
+      <object Blueprint="Goat" Chance="50" Number="2d6" />
+      <object Blueprint="Wolf" Chance="25" Number="1d4" />
+    </group>
+  </population>
+
+  <!-- 一隊，放在一起 -->
+  <population Name="Goblin Party">
+    <group>
+      <object Blueprint="Goblin" Number="1-3" />
+      <object Blueprint="Goblin" Chance="75" Number="1-3" />
+      <table Name="Goblin Party" Chance="10" />
+    </group>
+  </population>
+</populations>

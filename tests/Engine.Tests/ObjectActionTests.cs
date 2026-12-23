@@ -58,10 +58,11 @@ public class ObjectActionTests
     public void 打壞箱子_裡面的東西掉在原地()
     {
         var (g, chest) = Beside("Chest");
-        var item = Assert.Single(chest.GetPart<Inventory>()!.Objects);
+        var items = chest.GetPart<Inventory>()!.Objects.ToList();
+        Assert.NotEmpty(items);
         var (x, y) = (chest.X, chest.Y);
         for (var i = 0; i < 2000 && !chest.IsDead; i++) g.AttackObject(chest);
-        Assert.Contains(item, g.Zone.ObjectsAt(x, y));
+        Assert.All(items, item => Assert.Contains(item, g.Zone.ObjectsAt(x, y)));
     }
 
     [Fact]

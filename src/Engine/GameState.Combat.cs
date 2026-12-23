@@ -19,6 +19,12 @@ public sealed partial class GameState
 
     private void Swing(GameObject attacker, GameObject target)
     {
+        // 打牆時挖掘工具拿在哪隻手都算主手（自訂：Qud 可以自己選主手，我們沒有）
+        if (attacker == Player && IsDiggable(target) && DigTool is { } tool)
+        {
+            Strike(attacker, target, tool, "");
+            return;
+        }
         if (attacker.GetPart<Body>() is not { } body)
         {
             Strike(attacker, target, attacker, "");
@@ -77,6 +83,7 @@ public sealed partial class GameState
     internal void Died(GameObject target, GameObject? killer, Zone? where)
     {
         if (target == Player) return;
+        if (where != null && target.HasTag("Wall")) ExposeFloor(where, target.X, target.Y);
         if (killer != null && where != null) Avenge(target, killer, where);
         if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target, killer);
         if (killer != Player) return;

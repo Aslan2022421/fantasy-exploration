@@ -142,7 +142,8 @@ public class CombatTests
     [Fact]
     public void 實際打一場_訊息寫出百分比()
     {
-        var g = new GameState(6);
+        var g = FactionTests.Quiet(6);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         var (dx, dy) = TestData.FreeDir(g);
         var wolf = GameObjectFactory.Create("Wolf");
         g.Zone.Add(wolf, g.Player.X + dx, g.Player.Y + dy);

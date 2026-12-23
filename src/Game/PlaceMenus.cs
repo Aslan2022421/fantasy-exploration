@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 namespace FantasyExploration.Game;
 
 // 跟身邊的人與物互動（空白鍵）、動作選單（右鍵）、對話、箱子、查看一格、重要地點清單（Backspace）
-internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<int, int> lookAt, Action<ActionSpec> openActions)
+internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<int, int> lookAt, Action<ActionSpec> openActions, Action<string, Action<int, int>> pickCell)
 {
     private GameState Game => host.Game;
 
@@ -117,6 +117,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
             case LiquidVolume.Fill: FillFrom(o.GetPart<LiquidVolume>()!); return;
             case MissileWeapon.ReloadAmmo: host.Close(); Reload(o); return;
             case Bed.SleepOn: AskSleep(o); return;
+            case DiggingTool.DigTo: host.Close(); pickCell("挖到哪一格？", (x, y) => { Game.StartDigTo(x, y); host.Refresh(); }); return;
             case Physics.WriteNote: host.Close(); WriteNote(o); return;
         }
         host.Close();

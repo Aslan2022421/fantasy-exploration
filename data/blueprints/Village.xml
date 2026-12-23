@@ -44,7 +44,7 @@
     <part Name="Physics" Takeable="true" Weight="1" />
     <part Name="Inventory" />
     <part Name="Container" />
-    <part Name="RandomItem" Table="Loot" />
+    <part Name="RandomItem" Table="Chest" />
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <tag Name="Place" />

@@ -67,6 +67,17 @@ public static class VillageBuilder
         Place(zone, "Merchant", x, y, rng);
     }
 
+    // 開局村的商人固定賣一把鎬（Qud 只有 MafeoWares 那一位商人賣；放在開局村是自訂）。now 是現在就擺一把，不然等下次補貨
+    public static void SellPickaxe(Zone zone, bool now)
+    {
+        if (zone.Creatures.FirstOrDefault(o => o.HasPart<Restocker>()) is not { } merchant) return;
+        merchant.GetPart<Restocker>()!.Always = "Pickaxe";
+        if (!now) return;
+        var pick = GameObjectFactory.Create("Pickaxe");
+        pick.Tags[Restocker.StockTag] = "1";
+        merchant.GetPart<Inventory>()!.Add(pick);
+    }
+
     // 火把架：每間屋子門外兩格內 1～2 盞、屋內角落 1～2 盞（Qud 的 PopulationTables：Torchpost，OutsideDoor:2 與 InsideCorner；
     // 每間都放是自訂）。只看已經在區裡的門和地板，舊存檔補燈也用這個
     public static void AddLamps(Zone zone, Random rng)
@@ -124,11 +135,12 @@ public static class VillageBuilder
                 wall.GetPart<Render>()!.RenderString = side && end
                     ? (x == x0 ? (y == y0 ? "╔" : "╚") : y == y0 ? "╗" : "╝")
                     : end ? "═" : "║";
+                wall.GetPart<Physics>()!.Owner = Factions.OfVillage(zone.WX, zone.WY);
                 zone.Add(wall, x, y);
             }
     }
 
-    // 屋裡的東西都是這個村子那一派的，連裡面裝的一起
+    // 屋裡的東西都是這個村子那一派的，連裡面裝的一起；牆也是，挖了算動別人的東西
     private static void Put(Zone zone, string blueprint, int x, int y, Random rng)
     {
         var o = GameObjectFactory.Create(blueprint, rng, zone.Tier);

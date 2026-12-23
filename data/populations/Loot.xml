@@ -32,6 +32,31 @@
     </group>
   </population>
 
+  <!-- 箱子（Qud 的 ChestBuilders）：95% 是 2～4 件，5% 是特別的一箱：同一類的 1d4＋2 件。
+       特別的一箱 Qud 有 12 類，只留我們有的近戰、護甲、弓、箭 -->
+  <population Name="Chest 1">
+    <group Style="pickone">
+      <table Name="Loot 1" Weight="95" Number="2-4" />
+      <table Name="Special Chest 1" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Special Chest 1">
+    <group Style="pickone">
+      <table Name="Melee 1" Number="1d4+2" />
+      <table Name="Armor 1C" Number="1d4+2" />
+      <table Name="Missile 1" Number="1d4+2" />
+      <table Name="Ammo 1" Number="1d4+2" />
+    </group>
+  </population>
+
+  <population Name="Melee 1">
+    <group Style="pickone">
+      <table Name="Melee 1C" Weight="95" />
+      <table Name="Melee 1R" Weight="5" />
+    </group>
+  </population>
+
   <!-- 工具類（Qud 的 Utility 1）：同表的水袋還沒有，先只放火把 -->
   <population Name="Utility 1">
     <group Style="pickone">

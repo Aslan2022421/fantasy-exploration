@@ -64,6 +64,22 @@ public sealed class Stacker : Part
     public int Count { get; set; } = 1;
 }
 
+// 挖掘工具（照 Qud 的 Drill）：對牆的穿透多 PenetrationBonus（加值與上限都加），每次打穿至少扣牆生命的 1/HitsRequired
+public sealed class DiggingTool : Part, IHandle<GetActionsEvent>
+{
+    public const string DigTo = "DigToSquare";
+
+    public int PenetrationBonus { get; set; } = 20;
+    public int HitsRequired { get; set; } = 8;
+
+    // 挖到哪一格由畫面選
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        if (e.Game.DigTool == Parent) e.Add(new ObjectAction(DigTo, 'D', "挖到指定的格子"));
+        return true;
+    }
+}
+
 // 一個值多少（照 Qud 的 Commerce）
 public sealed class Commerce : Part
 {

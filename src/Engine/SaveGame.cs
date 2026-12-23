@@ -14,8 +14,9 @@ public static class SaveGame
     // 第 22 版起多了每一行訊息的顏色（LogColors，沒有就都是灰的）；
     // 第 23 版起多了派系聲望、恩怨、物件編號（更舊的在 AdoptFactions 轉換）；
     // 第 24 版起不存每一區看得多遠，看得到哪裡照光線；
-    // 第 25 版起村莊有火把架（更舊的，已經生成過的村莊補上）
-    public const int FormatVersion = 25;
+    // 第 25 版起村莊有火把架（更舊的，已經生成過的村莊補上）；
+    // 第 26 版起屋子的牆有主人、開局村的商人固定賣鎬（更舊的在 AdoptWalls 補上）
+    public const int FormatVersion = 26;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -225,6 +226,7 @@ public static class SaveGame
         if (root.GetProperty("FormatVersion").GetInt32() < 25)
             foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)))
                 VillageBuilder.AddLamps(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.LampSalt)));
+        if (root.GetProperty("FormatVersion").GetInt32() < 26) AdoptWalls(world);
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
@@ -256,6 +258,16 @@ public static class SaveGame
             if (o.HasPart<Talker>() && o.GetPart<Brain>() is { } brain) brain.Faction = faction;
             if (o.GetPart<Physics>() is { Owner: "村民" } body) body.Owner = faction;
             foreach (var item in o.GetPart<Inventory>()?.Objects ?? new()) Adopt(item, faction);
+        }
+    }
+
+    // 第 25 版以前屋子的牆沒有主人，開局村的商人要等下次補貨才有鎬
+    private static void AdoptWalls(ZoneManager world)
+    {
+        foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)))
+        {
+            foreach (var wall in village.AllObjects().Where(o => o.Blueprint == "HouseWall")) wall.GetPart<Physics>()!.Owner = Factions.OfVillage(village.WX, village.WY);
+            if ((village.WX, village.WY) == world.Villages[0]) VillageBuilder.SellPickaxe(village, now: false);
         }
     }
 

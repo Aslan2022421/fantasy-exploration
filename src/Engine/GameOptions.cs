@@ -16,6 +16,9 @@ public sealed class GameOptions
     // 自動點熄火把：地表白天自動熄，晚上與地下自動點（Qud 的 OptionAutoTorch）
     public bool AutoTorch { get; set; } = true;
 
+    // 手上拿著挖掘工具走向牆就挖（Qud 的 OptionDigOnMove）
+    public bool DigOnMove { get; set; } = true;
+
     // 會自動撿的分類（物品的 Category 標籤）：預設只有任務物品，其他都要用動作選單逐種打開
     public HashSet<string> AutoPickCategories { get; } = new() { "任務物品" };
 

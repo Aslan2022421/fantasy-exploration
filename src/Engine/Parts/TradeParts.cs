@@ -8,6 +8,9 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
     public const string StockTag = "Stock";
 
     public string Table { get; set; } = "Wares";
+
+    // 除了表上的，每次固定再有一個這種東西（藍圖名；開局村的商人是鎬）
+    public string Always { get; set; } = "";
     public int Interval { get; set; } = 6000;
     // 上次補貨的回合；商人生出來時還不知道是第幾回合，等冒險者第一次跟他同一區才開始算
     public int LastTurn { get; set; } = NotYet;
@@ -38,7 +41,7 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
     {
         if (Parent.GetPart<Inventory>() is not { } bag) return;
         bag.Objects.RemoveAll(o => o.HasTag(StockTag) && !o.IsImportant);
-        foreach (var o in Populations.Create(Table, tier, rng))
+        foreach (var o in Populations.Create(Table, tier, rng).Concat(Always.Length > 0 ? new[] { GameObjectFactory.Create(Always, rng) } : Array.Empty<GameObject>()))
         {
             o.Tags[StockTag] = "1";
             bag.Add(o);

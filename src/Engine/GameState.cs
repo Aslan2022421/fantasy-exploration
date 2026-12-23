@@ -114,6 +114,7 @@ public sealed partial class GameState
     // 有關著的門就打開並走進去（照 C21）；走出地圖邊緣就到隔壁區；撞牆不花時間
     public void PlayerStep(int dx, int dy)
     {
+        AskDig = null;
         if (PlayerDead) return;
         if (OnWorldMap) { WorldStep(dx, dy); return; }
         int tx = Player.X + dx, ty = Player.Y + dy;
@@ -141,6 +142,7 @@ public sealed partial class GameState
         else if (Zone.CanEnter(Player, tx, ty) && !PlayerCanLeave()) return;
         if (!Zone.TryMove(Player, tx, ty))
         {
+            if (TryDig(dx, dy)) return;
             var blocker = Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o != Player &&
                 (o.GetPart<Physics>()?.Solid == true || (o.IsCreature && !o.IsDead)));
             BumpInto(blocker);

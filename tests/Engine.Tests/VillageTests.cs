@@ -155,7 +155,7 @@ public class VillageTests
         Assert.False(chest.GetPart<Physics>()!.Solid);
         Assert.True(g.Zone.CanEnter(g.Player, chest.X, chest.Y));
         StandBeside(g, chest);
-        var item = Assert.Single(chest.GetPart<Inventory>()!.Objects);
+        var item = chest.GetPart<Inventory>()!.Objects[0];
         var seg = g.Actions.Segments;
         g.TakeFrom(chest, item);
         Assert.Contains(item, g.Bag.Objects);
@@ -350,7 +350,7 @@ public class VillageTests
             Assert.Equal(g.KnownVillages, back.KnownVillages);
             Assert.True(back.Zone.ObjectsAt(door.X, door.Y).Single(o => o.HasPart<Door>()).GetPart<Door>()!.Open);
             Assert.False(back.Zone.BlocksSight(door.X, door.Y));
-            Assert.Single(Find(back, "Chest").GetPart<Inventory>()!.Objects);
+            Assert.Equal(Find(g, "Chest").GetPart<Inventory>()!.Objects.Select(o => o.Name), Find(back, "Chest").GetPart<Inventory>()!.Objects.Select(o => o.Name));
         }
         finally { File.Delete(path); }
     }

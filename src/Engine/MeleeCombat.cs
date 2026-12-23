@@ -51,12 +51,14 @@ public static class MeleeCombat
     // 判定一次攻擊，只算結果，不扣生命；打中時對方的盾有機會擋，擋過會記在盾上
     public static MeleeResult Resolve(GameObject attacker, GameObject target, MeleeWeapon weapon, Random rng)
     {
+        // 挖掘工具打牆（Drill 的 GetWeaponHitDice、WeaponDealDamage）
+        var drill = target.HasTag("Wall") ? weapon.Parent?.GetPart<DiggingTool>() : null;
         var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus + attacker.ToHitFromEffects, target.DodgeValue);
         var roll = rng.Next(100);
         var critical = roll < CriticalPercent;
         var extra = (critical ? 1 : 0) + target.PenetrationTaken;
-        var bonus = attacker.StatMod(Stats.Strength) + weapon.PenBonus + extra;
-        var maxBonus = weapon.MaxStrengthBonus + weapon.PenBonus + extra;
+        var bonus = attacker.StatMod(Stats.Strength) + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
+        var maxBonus = weapon.MaxStrengthBonus + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
         if (roll >= hitPercent) return new MeleeResult(false, false, 0, 0, 0, hitPercent, 0);
 
         var blocked = 0;
@@ -73,6 +75,7 @@ public static class MeleeCombat
         if (critical && attacker.HasTag("Player")) penetrations = Math.Max(1, penetrations);
         var damage = 0;
         for (var i = 0; i < penetrations; i++) damage += rng.Next(weapon.MinDamage, weapon.MaxDamage + 1);
+        if (drill != null && penetrations > 0) damage = Math.Max(damage, (target.GetStat(Stats.Hitpoints)?.BaseValue ?? 0) / drill.HitsRequired);
         return new MeleeResult(true, critical, blocked, penetrations, damage, hitPercent, penPercent, blockedByShield);
     }
 }

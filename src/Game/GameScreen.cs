@@ -52,8 +52,10 @@ internal sealed class GameScreen : ScreenObject
     // 瞄準的是投擲（T）還是射擊（F）；瞄準畫面共用
     private bool aimThrow;
     private bool forcePending;
-    // Ctrl＋\ 選一格強制攻擊時的選取格
-    private (int x, int y)? forceCell;
+    // 正在地圖上選一格（強制攻擊、挖到哪裡）：選到哪、問什麼、選好了做什麼
+    private (int x, int y)? pickCell;
+    private string pickPrompt = "";
+    private Action<int, int> pickDone = (_, _) => { };
     private bool deathOpen;
     private GameState game;
     // 按住方向鍵會連發：走一步之後有新的敵人出現，就不再理會這次按住的，放開再按才走
@@ -70,7 +72,7 @@ internal sealed class GameScreen : ScreenObject
         this.uiFont = uiFont;
         layout = l;
         var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade);
-        places = new PlaceMenus(host, StartWalk, LookAt, OpenActions);
+        places = new PlaceMenus(host, StartWalk, LookAt, OpenActions, StartPick);
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, mapFont, l), 0, 0);
         map = Add(new MapView(bigMapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
@@ -131,7 +133,7 @@ internal sealed class GameScreen : ScreenObject
         if (gaitWindow.IsVisible) gaitWindow.Draw(game.Gait);
     }
 
-    private void DrawBottom() => bottom.Draw(game, aimText ?? (forceCell != null ? "選一格強制攻擊：方向鍵移動　[Enter]確認 [Esc]取消"
+    private void DrawBottom() => bottom.Draw(game, aimText ?? (pickCell != null ? $"{pickPrompt}　方向鍵移動 [Enter]確認 [Esc]取消"
         : forcePending ? "強制攻擊：選方向　[Esc]取消"
         : edgePending ? "走到哪一側？　[Esc]取消"
         : game.AutoRunning ? game.AutoProgress : map.HoverText(game)), aimTarget);
@@ -224,7 +226,7 @@ internal sealed class GameScreen : ScreenObject
     {
         deathOpen = true;
         forcePending = false;
-        forceCell = null;
+        pickCell = null;
         if (aim != null) EndAim();
         map.LookCell = null;
         map.Marks = new();
@@ -262,7 +264,7 @@ internal sealed class GameScreen : ScreenObject
         deathOpen = false;
         RemoveWindows();
         forcePending = false;
-        forceCell = null;
+        pickCell = null;
         if (aim != null) EndAim();
         map.LookCell = null;
         map.Overlay = false;
@@ -284,7 +286,7 @@ internal sealed class GameScreen : ScreenObject
     // 按鈕跟按鍵做一樣的事：先停下自動走路、關掉開著的視窗。死掉、瞄準、選攻擊方向時按鈕沒有反應
     private Action FromButton(Action act) => () =>
     {
-        if (Building || deathOpen || aim != null || forcePending || edgePending || forceCell != null) return;
+        if (Building || deathOpen || aim != null || forcePending || edgePending || pickCell != null) return;
         StopAuto();
         CloseGait();
         CloseWindows();
@@ -327,6 +329,13 @@ internal sealed class GameScreen : ScreenObject
         new(null, "去看看", "", () => { CloseWindows(); game.AnswerDiscovery(true); AfterAction(); }),
         new(null, "繼續趕路", "", () => { CloseWindows(); game.AnswerDiscovery(false); }),
     }) { Text = "你發現了一座村莊。要去看看嗎？", Back = () => { CloseWindows(); game.AnswerDiscovery(false); } });
+
+    // 走向別人的牆：先問要不要挖
+    private void AskDig() => OpenList(new WindowSpec("挖牆", new List<ListRow>
+    {
+        new(null, "是", "", () => { CloseWindows(); game.AnswerDig(true); AfterAction(); }),
+        new(null, "否", "Esc", () => { CloseWindows(); game.AnswerDig(false); }),
+    }) { Text = "這是別人的牆，被看到會惹上麻煩。真的要挖嗎？", Back = () => { CloseWindows(); game.AnswerDig(false); } });
 
     private void OpenGait()
     {
@@ -385,7 +394,7 @@ internal sealed class GameScreen : ScreenObject
     {
         if (game.PlayerDead || Building) return;
         if (aim != null) { EndAim(); Redraw(); return; }
-        if (forceCell != null) { forceCell = null; map.AimCell = null; Redraw(); return; }
+        if (pickCell != null) { pickCell = null; map.AimCell = null; Redraw(); return; }
         // 動作選單或查看開著時，右鍵點別格就換成那一格的選單；其他視窗開著時不動
         if (map.LookCell != null || menu != null) CloseWindows();
         if (AnyWindow) return;
@@ -405,7 +414,7 @@ internal sealed class GameScreen : ScreenObject
             else FinishThrow((x, y));
             return;
         }
-        if (forceCell != null) { forceCell = null; map.AimCell = null; ForceAttackCellAt(x, y); return; }
+        if (pickCell != null) { FinishPick(x, y); return; }
         if (map.LookCell != null || menu != null) { CloseWindows(); return; }
         if (AnyWindow) return;
         // Ctrl＋左鍵強制攻擊（照 Qud）：旁邊直接打，遠的走過去；查看改用 Shift＋右鍵或 L
@@ -421,35 +430,45 @@ internal sealed class GameScreen : ScreenObject
         AfterAction();
     }
 
-    // Ctrl＋\：選一格強制攻擊（方向鍵移動選取格，Enter、空白鍵或 \ 確認，Esc 取消）
-    private void StartForceCell()
+    // 在地圖上選一格（方向鍵或滑鼠；Enter、空白鍵確認，Esc、右鍵取消）
+    private void StartPick(string prompt, Action<int, int> done)
     {
         var foe = game.DefaultAimTarget;
-        forceCell = (foe?.X ?? game.Player.X, foe?.Y ?? game.Player.Y);
+        StartPickAt(prompt, foe?.X ?? game.Player.X, foe?.Y ?? game.Player.Y, done);
+    }
+
+    private void StartPickAt(string prompt, int x, int y, Action<int, int> done)
+    {
+        (pickPrompt, pickDone, pickCell) = (prompt, done, (x, y));
         map.AimLine = new();
-        map.AimCell = forceCell;
+        map.AimCell = pickCell;
         map.Draw(game);
         DrawBottom();
     }
 
-    private void PressForceCell(Keyboard k, (int x, int y) fc)
+    private void FinishPick(int x, int y)
+    {
+        pickCell = null;
+        map.AimCell = null;
+        pickDone(x, y);
+    }
+
+    private void PressPick(Keyboard k, (int x, int y) fc)
     {
         if (k.IsKeyPressed(Keys.Escape))
         {
-            forceCell = null;
+            pickCell = null;
             map.AimCell = null;
             Redraw();
         }
         else if (k.IsKeyPressed(Keys.Enter) || k.IsKeyPressed(Keys.Space) || k.IsKeyPressed(Keys.OemPipe) || k.IsKeyPressed(Keys.OemBackslash))
         {
-            forceCell = null;
-            map.AimCell = null;
-            ForceAttackCellAt(fc.x, fc.y);
+            FinishPick(fc.x, fc.y);
         }
         else if (Direction(k) is { } d)
         {
             fc = (Math.Clamp(fc.x + d.dx, 0, Zone.Width - 1), Math.Clamp(fc.y + d.dy, 0, Zone.Height - 1));
-            forceCell = fc;
+            pickCell = fc;
             map.AimCell = fc;
             map.AimLine = new();
             map.Draw(game);
@@ -675,6 +694,7 @@ internal sealed class GameScreen : ScreenObject
             map.Marks = new();
         Redraw();
         if (game.Discovery != null && !AnyWindow) AskDiscovery();
+        if (game.AskDig != null && !AnyWindow) AskDig();
     }
 
     // ---- 鍵盤 ----
@@ -711,7 +731,7 @@ internal sealed class GameScreen : ScreenObject
         if (trade is { } shop) { shop.Press(k); return true; }
         if (list is { } open) { open.Press(k); return true; }
         if (aim is { } at) { PressAiming(k, at); return true; }
-        if (forceCell is { } fc) { PressForceCell(k, fc); return true; }
+        if (pickCell is { } fc) { PressPick(k, fc); return true; }
         if (edgePending)
         {
             if (k.IsKeyPressed(Keys.Escape)) edgePending = false;
@@ -761,7 +781,7 @@ internal sealed class GameScreen : ScreenObject
         // 強制攻擊：Ctrl＋Num −／＋ 攻擊樓梯另一頭；Ctrl＋方向八方強制攻擊那一方向；Ctrl＋\ 選一格
         else if (ctrl && NumPadKeys.Pressed(k, Keys.Subtract)) { StopAuto(); game.ForceAttackStairs(-1); AfterAction(); }
         else if (ctrl && NumPadKeys.Pressed(k, Keys.Add)) { StopAuto(); game.ForceAttackStairs(1); AfterAction(); }
-        else if (ctrl && (k.IsKeyPressed(Keys.OemPipe) || k.IsKeyPressed(Keys.OemBackslash))) StartForceCell();
+        else if (ctrl && (k.IsKeyPressed(Keys.OemPipe) || k.IsKeyPressed(Keys.OemBackslash))) StartPick("選一格強制攻擊", ForceAttackCellAt);
         else if (ctrl && Direction(k) is { } fa) { StopAuto(); game.ForceAttack(fa.dx, fa.dy); AfterAction(); }
         else if (Direction(k) is { } d)
         {

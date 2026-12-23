@@ -33,29 +33,28 @@ public class DescribeTests
     }
 
     [Fact]
-    public void 目標寫態度難度傷勢_沒有生命數字()
+    public void 目標先寫傷勢再寫態度難度_沒有生命數字()
     {
         var (g, wolf) = WithWolf();
-        Assert.Equal("狼（敵對，普通，完好）", g.TargetText(wolf));
+        Assert.Equal("狼（完好，敵對，普通）", g.TargetText(wolf));
         wolf.GetStat(Stats.Hitpoints)!.Penalty = 1;
-        Assert.Equal("狼（敵對，普通，輕傷）", g.TargetText(wolf));
+        Assert.Equal("狼（輕傷，敵對，普通）", g.TargetText(wolf));
         wolf.GetStat(Stats.Level)!.BaseValue = 30;
         Assert.Equal("敵對，不可能，輕傷", g.ConditionOf(wolf));
         Assert.Equal("完好", g.ConditionOf(g.Player));
     }
 
     [Fact]
-    public void 失明時目標只寫名字_走到看不見的地方照樣寫()
+    public void 失明與走到看不見的地方_目標照樣寫()
     {
         var (g, wolf) = WithWolf();
         g.Player.ApplyEffect(new BlindEffect { Duration = 5 });
-        Assert.Equal("狼", g.TargetText(wolf));
+        Assert.Equal("狼（完好，敵對，普通）", g.TargetText(wolf));
         g.Player.RemoveEffects(_ => true);
-        Assert.Equal("狼（敵對，普通，完好）", g.TargetText(wolf));
         var (x, y) = (from hx in Enumerable.Range(0, Zone.Width) from hy in Enumerable.Range(0, Zone.Height)
             where !g.Visible[hx, hy] && g.Zone.CanEnter(wolf, hx, hy) select (hx, hy)).First();
         g.Zone.Remove(wolf);
         g.Zone.Add(wolf, x, y);
-        Assert.Equal("狼（敵對，普通，完好）", g.TargetText(wolf));
+        Assert.Equal("狼（完好，敵對，普通）", g.TargetText(wolf));
     }
 }

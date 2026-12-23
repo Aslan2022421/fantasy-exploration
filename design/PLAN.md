@@ -1204,7 +1204,7 @@ V1～V4 做完後的現況（Claude 檢查修正過，2026-12-23；接著做 V5 
 - [x] V7 裝備提示
   - 近戰武器的說明寫「力量加成最多 +N（你有 +M）」。複合弓寫「力量加進穿透」，後面的上限看箭。
   - 物品欄選「裝備在某部位」時，那一行右邊寫跟現在那件的差別：傷害、力量加成上限、護甲值、閃避值、準度，只寫有變的，例如「傷害 1～3 → 1～4」。
-- [x] V8 目標列與查看（D12-6、D12-10）：最下面的目標寫「狼（敵對，普通，輕傷）」，用 `Difficulty.Of` 與 `WoundLevel`，拿掉生命數字；失明時只寫名字。查看生物的態度那一行也加難度。
+- [x] V8 目標列與查看（D12-6、D12-10）：最下面的目標寫「狼（輕傷，敵對，普通）」，用 `Difficulty.Of` 與 `WoundLevel`，拿掉生命數字；順序照 Qud 的 `AbilityBar`，失明時也照樣寫。查看生物的態度那一行也加難度。
 
 第三批：整理與存檔
 
@@ -1217,7 +1217,7 @@ V5～V12 做完後的現況（Claude 做的，2026-12-23）：
 - 滑鼠點遠處用 `GameState.WalkOrStep`，其他自動動作照舊用各自的 `Start…`。
 - 有顏色的訊息用 `AddLine("{{g|字}}")` 寫，其他照舊 `Log.Add`；色碼與穿透次數的顏色在 `LogColor`，對誰好對誰壞用 `ColorFor(好, 壞)`；畫面用 `ColorsOf(第幾行)`。存檔第 22 版起多 `LogColors`。
 - 傷害數字由 `Damage.Deal` 記在 `GameState.Hurts`，畫面（`FloatingNumbers`）拿走就清掉。
-- 換裝差別在 `GearCompare`；生物的一行描述在 `ConditionOf`、`TargetText`（走到看不見的地方照樣寫，失明時只寫名字）。清單裡的一行放短的數字，選了那一樣才寫全（`MenuHost.Describe` 的 `wielder`）。
+- 換裝差別在 `GearCompare`；生物的一行描述在 `ConditionOf`、`TargetText`（失明、走到看不見的地方照樣寫）。清單裡的一行放短的數字，選了那一樣才寫全（`MenuHost.Describe` 的 `wielder`）。
 - 物品的排法在 `ItemSorting`，物品欄與交易畫面共用。`ListRow.Tint` 是左邊字的顏色，`WindowSpec.TitleAction` 是點標題或按 `TitleKey` 做的事。
 - 全部拿走在 `GameState.TakeAll`，會不會太重用 `TakeAllOverloads`，問話在 `ItemMenus.TakeAllRow`。
 - 小地圖一格是什麼在 `MiniMapCell`；只有藍圖標了 `Chest` 的算箱子，桌子不算。世界地圖照原本的地形顏色。

@@ -62,11 +62,13 @@ internal sealed class SidePanel : Console
             glyphs.SetGlyph(0, i, Cp437.Of(r), Palette.Of(r.Color));
             var y = header + 1 + i;
             var here = o.X == p.X && o.Y == p.Y;
-            UiText.Print(this, 4, y, here ? "　" : Arrow(o.X - p.X, o.Y - p.Y), Palette.Of(DfColor.LightGray));
+            if (!here) UiText.Print(this, 4, y, Arrow(o.X - p.X, o.Y - p.Y), Palette.Of(DfColor.LightGray));
             // 拿得動的在右邊寫重量
             var weight = o.GetPart<Physics>()?.Takeable == true ? $"重 {o.Weight}" : "";
             var weightX = Width - 1 - UiText.Width(weight);
-            UiText.Print(this, 7, y, here ? $"{o.Name}（腳下）" : o.Name, Color.White, weightX - 8);
+            // 腳下的沒有箭頭，從箭頭那一欄寫起，後面的字才放得下
+            var nameX = here ? 4 : 7;
+            UiText.Print(this, nameX, y, here ? $"{o.Name}（腳下）" : o.Name, Color.White, weightX - nameX - 1);
             UiText.Print(this, weightX, y, weight, Palette.Of(DfColor.LightGray));
         }
 

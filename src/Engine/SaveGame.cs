@@ -15,8 +15,8 @@ public static class SaveGame
     // 第 23 版起多了派系聲望、恩怨、物件編號（更舊的在 AdoptFactions 轉換）；
     // 第 24 版起不存每一區看得多遠，看得到哪裡照光線；
     // 第 25 版起村莊有火把架（更舊的，已經生成過的村莊補上）；
-    // 第 27 版起世界地圖有好幾種地形（更舊的重鋪地圖，去過的區照舊）。第 26 版起屋子的牆有主人、開局村的商人固定賣鎬（更舊的在 AdoptWalls 補上）
-    public const int FormatVersion = 27;
+    // 第 28 版起世界地圖有 18 種地形（更舊的重鋪地圖，去過的區照舊）。第 26 版起屋子的牆有主人、開局村的商人固定賣鎬（更舊的在 AdoptWalls 補上）
+    public const int FormatVersion = 28;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -223,7 +223,7 @@ public static class SaveGame
             }
             world.Restore(zone);
         }
-        if (root.GetProperty("FormatVersion").GetInt32() < 27 && world.Zones.Values.FirstOrDefault(z => z.IsWorldMap) is { } map) world.DrawTerrain(map);
+        if (root.GetProperty("FormatVersion").GetInt32() < 28 && world.Zones.Values.FirstOrDefault(z => z.IsWorldMap) is { } map) world.DrawTerrain(map);
         if (root.GetProperty("FormatVersion").GetInt32() < 23) AdoptFactions(world);
         // 第 20 版以前沒有商人：開局村的地表已經生成過、而且沒有商人，就補一位（V2）
         if (root.GetProperty("FormatVersion").GetInt32() < 20 && world.Zones.TryGetValue(ZoneManager.MakeId(world.Villages[0].x, world.Villages[0].y, Zone.SurfaceZ), out var home)

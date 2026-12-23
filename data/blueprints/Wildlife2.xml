@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  其餘 11 種地形的生物。等級、生命、護甲、閃避、傷害、留下屍體的機率照本機 Qud 2.0.213 的 Creatures.xml（物件寫在各自前面）；
+  屬性 Qud 是擲的，這裡用平均，再照 Boost 加減。屍體重量是自訂。中毒以外的特殊能力還沒有。
+  標籤：WaterOnly 只待在有水的格子，Swims 水陸都行，Immobile 從不離開那一格（src/Engine/Core/GameObject.Habitat.cs）。
+-->
+<objects>
+  <!-- GiantDragonfly -->
+  <object Name="GiantDragonfly" Inherits="Animal">
+    <part Name="Render" DisplayName="巨蜻蜓" RenderString="i" Color="LightBlue" />
+    <part Name="Brain" Faction="Prey" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="10" Chance="25" />
+    <stat Name="Strength" Value="18" />
+    <stat Name="Agility" Value="27" />
+    <stat Name="Toughness" Value="18" />
+    <stat Name="Intelligence" Value="3" />
+    <stat Name="Hitpoints" Value="6" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="1" />
+    <description>翅膀有手臂那麼長，嗡嗡地貼著水面飛。</description>
+  </object>
+
+  <!-- Glowfish -->
+  <object Name="Glowfish" Inherits="Animal">
+    <part Name="Render" DisplayName="發光魚" RenderString="α" Color="Magenta" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" Wanders="false" Calm="true" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="LightSource" Radius="1" />
+    <part Name="Corpse" Meat="FishMeat" Weight="5" Chance="100" />
+    <stat Name="Strength" Value="9" />
+    <stat Name="Agility" Value="16" />
+    <stat Name="Toughness" Value="11" />
+    <stat Name="Intelligence" Value="4" />
+    <stat Name="Hitpoints" Value="5" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="1" />
+    <tag Name="WaterOnly" />
+    <tag Name="Wanderer" />
+    <description>身上透出一圈淡淡的光。</description>
+  </object>
+
+  <!-- Salamander，不含噴火 -->
+  <object Name="Salamander" Inherits="Animal">
+    <part Name="Render" DisplayName="火蜥蜴" RenderString="r" Color="LightRed" />
+    <part Name="Brain" Faction="Reptiles" SightRadius="10" Calm="true" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="10" Chance="25" />
+    <stat Name="Strength" Value="14" />
+    <stat Name="Agility" Value="18" />
+    <stat Name="Toughness" Value="18" />
+    <stat Name="Intelligence" Value="5" />
+    <stat Name="Hitpoints" Value="9" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="1" />
+    <description>皮膚紅得像燒紅的炭。</description>
+  </object>
+
+  <!-- Cave Spider，不含蛛網；Qud 的洞穴蜘蛛沒有毒，毒是自訂 -->
+  <object Name="CaveSpider" Inherits="Animal">
+    <part Name="Render" DisplayName="巨蜘蛛" RenderString="x" Color="LightGray" />
+    <part Name="Brain" Faction="Insects" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="2" />
+    <part Name="PoisonOnHit" />
+    <part Name="Corpse" Meat="CaveSpiderMeat" Weight="20" Chance="25" />
+    <stat Name="Strength" Value="16" />
+    <stat Name="Agility" Value="23" />
+    <stat Name="Toughness" Value="13" />
+    <stat Name="Intelligence" Value="6" />
+    <stat Name="Hitpoints" Value="12" />
+    <stat Name="AV" Value="3" />
+    <stat Name="DV" Value="2" />
+    <stat Name="Level" Value="5" />
+    <description>八條毛腿撐起半個人高的身子。</description>
+  </object>
+
+  <!-- Croc -->
+  <object Name="Croc" Inherits="Animal">
+    <part Name="Render" DisplayName="鱷魚" RenderString="r" Color="Green" />
+    <part Name="Brain" Faction="Reptiles" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="4" />
+    <part Name="Corpse" Meat="CrocMeat" Weight="150" Chance="20" />
+    <stat Name="Strength" Value="14" />
+    <stat Name="Agility" Value="18" />
+    <stat Name="Toughness" Value="14" />
+    <stat Name="Intelligence" Value="5" />
+    <stat Name="Hitpoints" Value="13" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="3" />
+    <tag Name="Swims" />
+    <description>只露出兩隻眼睛，一動也不動。</description>
+  </object>
+
+  <!-- Prism Perch，挑的：Qud 河裡的魚只有發光魚和大蝌蚪，鱸魚的外形最像一般河魚 -->
+  <object Name="RiverFish" Inherits="Animal">
+    <part Name="Render" DisplayName="河魚" RenderString="α" Color="Yellow" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" Wanders="false" Calm="true" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="2" MaxDamage="4" />
+    <part Name="Corpse" Meat="FishMeat" Weight="5" Chance="100" />
+    <stat Name="Strength" Value="12" />
+    <stat Name="Agility" Value="19" />
+    <stat Name="Toughness" Value="14" />
+    <stat Name="Intelligence" Value="7" />
+    <stat Name="Hitpoints" Value="25" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="14" />
+    <tag Name="WaterOnly" />
+    <tag Name="Wanderer" />
+    <description>比手臂還長的魚，鱗片反著光。</description>
+  </object>
+
+  <!-- Gyre Wight of Agolgot，挑的：Qud 沒有骷髏，屍妖（gyre wight）等級 14 合階級 4 的廢墟；不含它的布袍與隨機突變 -->
+  <object Name="Skeleton" Inherits="Creature">
+    <part Name="Render" DisplayName="骷髏" RenderString="z" Color="White" />
+    <part Name="Brain" Faction="Undead" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="6" />
+    <part Name="Corpse" Weight="20" Chance="90" />
+    <stat Name="Strength" Value="19" />
+    <stat Name="Agility" Value="19" />
+    <stat Name="Toughness" Value="19" />
+    <stat Name="Intelligence" Value="19" />
+    <stat Name="Hitpoints" Value="25" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="14" />
+    <tag Name="Humanoid" />
+    <description>一副空蕩蕩的骨架，關節喀喀作響。</description>
+  </object>
+
+  <!-- Albino ape，不含它拿的技能 -->
+  <object Name="Ape" Inherits="Animal">
+    <part Name="Render" DisplayName="猿" RenderString="a" Color="White" />
+    <part Name="Brain" Faction="Apes" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="捶" MinDamage="2" MaxDamage="4" />
+    <part Name="Corpse" Meat="ApeMeat" Weight="150" Chance="10" />
+    <stat Name="Strength" Value="23" />
+    <stat Name="Agility" Value="19" />
+    <stat Name="Toughness" Value="16" />
+    <stat Name="Intelligence" Value="13" />
+    <stat Name="Hitpoints" Value="29" />
+    <stat Name="AV" Value="5" />
+    <stat Name="Level" Value="12" />
+    <description>手臂比腿長，拳頭有你的頭那麼大。</description>
+  </object>
+
+  <!-- Cyclopean Gibbon，不含丟石頭 -->
+  <object Name="CyclopsApe" Inherits="Animal">
+    <part Name="Render" DisplayName="獨眼猿" RenderString="a" Color="Red" />
+    <part Name="Brain" Faction="Apes" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="3" MaxDamage="6" />
+    <part Name="Corpse" Meat="ApeMeat" Weight="120" Chance="40" />
+    <stat Name="Strength" Value="26" />
+    <stat Name="Agility" Value="22" />
+    <stat Name="Toughness" Value="18" />
+    <stat Name="Intelligence" Value="15" />
+    <stat Name="Hitpoints" Value="45" />
+    <stat Name="AV" Value="3" />
+    <stat Name="Level" Value="22" />
+    <description>額頭正中只有一隻眼睛。</description>
+  </object>
+
+  <!-- FungusPuffer1，不含噴孢子與真菌感染 -->
+  <object Name="PuffMushroom" Inherits="Animal">
+    <part Name="Render" DisplayName="噴孢菇" RenderString="τ" Color="Yellow" />
+    <part Name="Brain" Faction="Fungi" SightRadius="10" Wanders="false" />
+    <part Name="MeleeWeapon" Verb="碰" MinDamage="1" MaxDamage="2" />
+    <part Name="Corpse" Weight="0" Chance="0" />
+    <stat Name="Strength" Value="17" />
+    <stat Name="Agility" Value="17" />
+    <stat Name="Toughness" Value="23" />
+    <stat Name="Intelligence" Value="10" />
+    <stat Name="Hitpoints" Value="150" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="23" />
+    <tag Name="Immobile" />
+    <tag Name="NoProne" />
+    <description>圓鼓鼓的菌傘一脹一縮，像在呼吸。</description>
+  </object>
+
+  <!-- FungusPuffer2，挑的：Qud 沒有會走的人形真菌，取同一張表的另一種噴孢菇的數值；不含噴孢子 -->
+  <object Name="MushroomMan" Inherits="Animal">
+    <part Name="Render" DisplayName="蘑菇人" RenderString="τ" Color="LightBlue" />
+    <part Name="Brain" Faction="Fungi" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="打" MinDamage="1" MaxDamage="2" />
+    <part Name="Corpse" Weight="0" Chance="0" />
+    <stat Name="Strength" Value="17" />
+    <stat Name="Agility" Value="17" />
+    <stat Name="Toughness" Value="23" />
+    <stat Name="Intelligence" Value="10" />
+    <stat Name="Hitpoints" Value="150" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="23" />
+    <description>菌傘底下長著兩條短腿，走得很慢。</description>
+  </object>
+
+  <!-- Astral Tabby，挑的：Qud 階級高的大貓、毛色黑；不含相位與圍攻以外的能力 -->
+  <object Name="BlackPanther" Inherits="Animal">
+    <part Name="Render" DisplayName="黑豹" RenderString="c" Color="DarkGray" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="抓" MinDamage="6" MaxDamage="12" />
+    <part Name="Corpse" Weight="0" Chance="0" />
+    <part Name="Swarmer" />
+    <stat Name="Strength" Value="29" />
+    <stat Name="Agility" Value="44" />
+    <stat Name="Toughness" Value="29" />
+    <stat Name="Intelligence" Value="19" />
+    <stat Name="Hitpoints" Value="30" />
+    <stat Name="AV" Value="3" />
+    <stat Name="Level" Value="36" />
+    <description>黑得看不出輪廓，只看得見兩點黃光。</description>
+  </object>
+
+  <!-- Lagroot，挑的：深雨林表裡伏著不動的植物；不含潛伏、絆倒與採收 -->
+  <object Name="ManEatingFlower" Inherits="Animal">
+    <part Name="Render" DisplayName="食人花" RenderString="¥" Color="LightRed" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" Wanders="false" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="2" />
+    <part Name="Corpse" Weight="0" Chance="0" />
+    <stat Name="Strength" Value="14" />
+    <stat Name="Agility" Value="14" />
+    <stat Name="Toughness" Value="22" />
+    <stat Name="Intelligence" Value="9" />
+    <stat Name="Hitpoints" Value="20" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="23" />
+    <tag Name="Immobile" />
+    <tag Name="NoProne" />
+    <description>花瓣厚得像舌頭，中間是一圈細牙。</description>
+  </object>
+
+  <!-- Sultan Croc，不含衝撞、斷肢與潛水 -->
+  <object Name="SultanCroc" Inherits="Animal">
+    <part Name="Render" DisplayName="巨鱷" RenderString="R" Color="Green" />
+    <part Name="Brain" Faction="Reptiles" SightRadius="10" Wanders="false" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="6" MaxDamage="24" />
+    <part Name="Corpse" Meat="CrocMeat" Weight="600" Chance="20" />
+    <stat Name="Strength" Value="35" />
+    <stat Name="Agility" Value="24" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="14" />
+    <stat Name="Hitpoints" Value="180" />
+    <stat Name="AV" Value="8" />
+    <stat Name="Level" Value="32" />
+    <tag Name="Swims" />
+    <description>背脊像一排礁石浮出水面。</description>
+  </object>
+
+  <!-- Svardym Scrounge，挑的：Qud 水中的人形只有 svardym；牠吐的口水照預設傷害，不含吐射、跳躍 -->
+  <object Name="WaterSprite" Inherits="Creature">
+    <part Name="Render" DisplayName="水妖" RenderString="f" Color="Red" />
+    <part Name="Brain" Faction="Reptiles" SightRadius="10" Calm="true" />
+    <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="2" />
+    <part Name="Corpse" Weight="60" Chance="20" />
+    <stat Name="Strength" Value="23" />
+    <stat Name="Agility" Value="30" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="14" />
+    <stat Name="Hitpoints" Value="100" />
+    <stat Name="AV" Value="4" />
+    <stat Name="Level" Value="30" />
+    <tag Name="Humanoid" />
+    <tag Name="Swims" />
+    <description>濕淋淋的人影蹲在淺水裡，手指之間有蹼。</description>
+  </object>
+
+  <!-- Eyeless King Crab，挑的：Qud 最大的一般螃蟹；不含橫行 -->
+  <object Name="GiantCrab" Inherits="Animal">
+    <part Name="Render" DisplayName="巨蟹" RenderString="C" Color="White" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="夾" MinDamage="1" MaxDamage="6" />
+    <part Name="Corpse" Weight="150" Chance="25" />
+    <stat Name="Strength" Value="44" />
+    <stat Name="Agility" Value="13" />
+    <stat Name="Toughness" Value="24" />
+    <stat Name="Intelligence" Value="10" />
+    <stat Name="Hitpoints" Value="70" />
+    <stat Name="AV" Value="9" />
+    <stat Name="Level" Value="21" />
+    <description>兩隻大螯一開一合，殼上長著藤壺。</description>
+  </object>
+
+  <!-- Plasma Jelly，挑的：珊瑚礁表裡的水母狀生物；Qud 的螫本身 0 傷害（靠電漿），這裡暫用預設 1d2 -->
+  <object Name="Jellyfish" Inherits="Animal">
+    <part Name="Render" DisplayName="水母" RenderString="J" Color="White" />
+    <part Name="Brain" Faction="Oozes" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="螫" MinDamage="1" MaxDamage="2" />
+    <part Name="Corpse" Weight="0" Chance="100" />
+    <stat Name="Strength" Value="34" />
+    <stat Name="Agility" Value="24" />
+    <stat Name="Toughness" Value="23" />
+    <stat Name="Intelligence" Value="1" />
+    <stat Name="Hitpoints" Value="200" />
+    <stat Name="AV" Value="4" />
+    <stat Name="Level" Value="34" />
+    <tag Name="WaterOnly" />
+    <description>半透明的傘蓋底下垂著長長的鬚。</description>
+  </object>
+
+  <!-- Cragmensch，挑的：Qud 的 cragmensch 是石頭身體的人；不含掉落物 -->
+  <object Name="Statue" Inherits="Creature">
+    <part Name="Render" DisplayName="石像" RenderString="t" Color="LightGray" />
+    <part Name="Brain" Faction="Statues" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="砸" MinDamage="1" MaxDamage="2" />
+    <part Name="Corpse" Weight="0" Chance="0" />
+    <stat Name="Strength" Value="32" />
+    <stat Name="Agility" Value="9" />
+    <stat Name="Toughness" Value="32" />
+    <stat Name="Intelligence" Value="21" />
+    <stat Name="Hitpoints" Value="25" />
+    <stat Name="AV" Value="15" />
+    <stat Name="Speed" Value="40" />
+    <stat Name="Level" Value="20" />
+    <tag Name="Humanoid" />
+    <description>原本以為是雕像，直到它轉過頭來。</description>
+  </object>
+
+  <!-- Wraith-Knight Templar，挑的：數值取階級 7 附近的 Wraith-Knight，去掉聖殿騎士的裝備與技能；屍體機率改 0 -->
+  <object Name="Ghost" Inherits="Creature">
+    <part Name="Render" DisplayName="幽靈" RenderString="W" Color="LightCyan" />
+    <part Name="Brain" Faction="Undead" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="砍" MinDamage="3" MaxDamage="13" />
+    <part Name="Corpse" Weight="0" Chance="0" />
+    <stat Name="Strength" Value="32" />
+    <stat Name="Agility" Value="21" />
+    <stat Name="Toughness" Value="27" />
+    <stat Name="Intelligence" Value="21" />
+    <stat Name="Hitpoints" Value="120" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="24" />
+    <tag Name="Humanoid" />
+    <description>看得見它背後的牆，冷風跟著它走。</description>
+  </object>
+
+  <!-- Unimax，不含角撞與衝鋒 -->
+  <object Name="Unicorn" Inherits="Animal">
+    <part Name="Render" DisplayName="獨角獸" RenderString="E" Color="White" />
+    <part Name="Brain" Faction="Prey" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="踢" MinDamage="4" MaxDamage="16" />
+    <part Name="Corpse" Weight="300" Chance="10" />
+    <stat Name="Strength" Value="29" />
+    <stat Name="Agility" Value="23" />
+    <stat Name="Toughness" Value="29" />
+    <stat Name="Intelligence" Value="38" />
+    <stat Name="Hitpoints" Value="250" />
+    <stat Name="AV" Value="5" />
+    <stat Name="Level" Value="36" />
+    <description>額上一支螺旋長角，蹄聲很重。</description>
+  </object>
+
+  <!-- Quartz Baboon，挑的：Qud 身上是石英的野獸；不含反彈傷害與丟石頭 -->
+  <object Name="CrystalBeast" Inherits="Animal">
+    <part Name="Render" DisplayName="水晶獸" RenderString="a" Color="LightCyan" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="3" MaxDamage="6" />
+    <part Name="Corpse" Weight="80" Chance="6" />
+    <stat Name="Strength" Value="39" />
+    <stat Name="Agility" Value="22" />
+    <stat Name="Toughness" Value="27" />
+    <stat Name="Intelligence" Value="15" />
+    <stat Name="Hitpoints" Value="40" />
+    <stat Name="AV" Value="5" />
+    <stat Name="Level" Value="22" />
+    <description>身上長滿尖銳的水晶，一動就叮噹響。</description>
+  </object>
+</objects>

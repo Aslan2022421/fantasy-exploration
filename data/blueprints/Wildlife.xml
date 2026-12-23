@@ -149,11 +149,12 @@
     <description>吸飽了血，圓滾滾的。</description>
   </object>
 
-  <!-- Scorpiock，不含麻痺毒針 -->
+  <!-- Scorpiock，不含麻痺毒針；咬中會中毒是自訂 -->
   <object Name="GiantScorpion" Inherits="Animal">
     <part Name="Render" DisplayName="巨蠍" RenderString="S" Color="Yellow" />
     <part Name="Brain" Faction="Insects" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="夾" MinDamage="1" MaxDamage="4" />
+    <part Name="PoisonOnHit" />
     <part Name="Corpse" Meat="GiantScorpionMeat" Weight="30" Chance="10" />
     <stat Name="Strength" Value="16" />
     <stat Name="Agility" Value="23" />

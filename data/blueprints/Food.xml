@@ -57,6 +57,7 @@
 
   <object Name="GlowMushroom" Inherits="Food">
     <part Name="Render" DisplayName="發光菇" Color="LightCyan" />
+    <part Name="LightSource" Radius="3" />
     <part Name="Commerce" Value="1" />
     <description>傘下透著藍綠色的光。</description>
   </object>

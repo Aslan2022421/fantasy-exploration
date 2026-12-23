@@ -139,4 +139,31 @@
   <object Name="RoastGiantEagleMeat" Inherits="RoastMeat">
     <part Name="Render" DisplayName="烤巨鷹肉" />
   </object>
+
+  <object Name="CrocMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="鱷魚肉" />
+    <part Name="Food" Roasted="RoastCrocMeat" />
+  </object>
+
+  <object Name="RoastCrocMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤鱷魚肉" />
+  </object>
+
+  <object Name="ApeMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="猿肉" />
+    <part Name="Food" Roasted="RoastApeMeat" />
+  </object>
+
+  <object Name="RoastApeMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤猿肉" />
+  </object>
+
+  <object Name="CaveSpiderMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="巨蜘蛛肉" />
+    <part Name="Food" Roasted="RoastCaveSpiderMeat" />
+  </object>
+
+  <object Name="RoastCaveSpiderMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤巨蜘蛛肉" />
+  </object>
 </objects>

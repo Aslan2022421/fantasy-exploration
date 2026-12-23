@@ -157,10 +157,10 @@ public sealed partial class GameState
     }
 
     // 撞到不敵對的生物（照 Qud 的 GameObject.Move、CanBePositionSwapped）：跟牠換位置，花一步的時間；
-    // 牠換不了（CanSwap）或走不進冒險者原本那一格，就寫動不了、不花時間
+    // 牠換不了（CanSwap），或有一邊走不進對方那一格（魚上不了岸、人下不了深水），就寫動不了、不花時間
     private void Bump(GameObject target, int tx, int ty)
     {
-        if (!CanSwap(target) || !Zone.CanEnter(target, Player.X, Player.Y, Player))
+        if (!CanSwap(target) || !Zone.CanEnter(target, Player.X, Player.Y, Player) || !Zone.CanEnter(Player, tx, ty, target))
         {
             Log.Add($"{target.Name}動不了。");
             return;

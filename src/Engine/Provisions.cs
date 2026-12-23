@@ -32,7 +32,7 @@ public static class Provisions
     // 放在 (x, y) 或最近的空格：只有地面，不在門口與樓梯旁邊，擋路的東西才不會塞住路
     private static void PutNear(Zone zone, string blueprint, int x, int y, Random rng)
     {
-        bool Free(int cx, int cy) => zone.ObjectsAt(cx, cy).All(o => o.HasTag("Floor"));
+        bool Free(int cx, int cy) => zone.ObjectsAt(cx, cy).All(o => o.HasTag("Floor") && !o.IsWater);
         var spot = (from cx in Enumerable.Range(1, Zone.Width - 2) from cy in Enumerable.Range(1, Zone.Height - 2)
             where Free(cx, cy) && !zone.ObjectsAt(cx, cy).Any(o => o.Blueprint == "WoodFloor")
                 && GameState.Neighbors(cx, cy).All(n => zone.ObjectsAt(n.x, n.y).All(o => !o.HasPart<Door>() && !o.HasTag("Stairs")))

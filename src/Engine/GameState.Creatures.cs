@@ -42,6 +42,14 @@ public sealed partial class GameState
             if (TryStrike(c)) Attack(c, target);
             return;
         }
+        // 長在地上的不追人：身邊有別的敵人就打，沒有就放下目標
+        if (c.Rooted)
+        {
+            if (TargetOfOpportunity(c, target) is not { } beside) { NextTarget(brain); return; }
+            Retarget(brain, beside);
+            if (TryStrike(c)) Attack(c, beside);
+            return;
+        }
         // 射箭、投擲的先後隨機（Qud 每次打散順序）
         if (c.Zone == target.Zone && (rng.Next(2) == 0 ? TryEnemyShot(c, target) || TryEnemyThrow(c, target) : TryEnemyThrow(c, target) || TryEnemyShot(c, target))) return;
         if (c.Zone == target.Zone && c.GetPart<KeepDistance>() is { Healthy: true }) { FleeFrom(c, target, rng.Next(1, 3)); return; }

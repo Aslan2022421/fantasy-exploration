@@ -53,7 +53,7 @@ public sealed partial class GameState
     // 生物走進 (x, y)（可以是別區），花的能量照移動速度；走不開也算這次行動做完了，花一個動作。回傳 false 是那一格進不去
     private bool CreatureStep(GameObject c, Zone zone, int x, int y)
     {
-        if (!zone.CanEnter(c, x, y)) return false;
+        if (c.Rooted || !zone.CanEnter(c, x, y)) return false;
         if (!TryLeave(c)) return true;
         actCost = MoveCostOf(c);
         if (zone == c.Zone) return zone.TryMove(c, x, y);

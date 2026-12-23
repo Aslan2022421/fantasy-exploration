@@ -140,7 +140,7 @@ public sealed class Zone
     // 換位用：ignore 是正要離開那一格的生物，不算擋路
     public bool CanEnter(GameObject mover, int x, int y, GameObject? ignore)
     {
-        if (!Inside(x, y)) return false;
+        if (!Inside(x, y) || (mover.WaterOnly && !cells[x, y].Any(o => o.IsWater))) return false;
         var e = EnteringCellEvent.FromPool();
         e.Mover = mover;
         var ok = true;

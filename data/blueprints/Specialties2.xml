@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  其餘 11 種地形的特產（古城的遺物還沒有）；能吃的在 Food.xml。價格與重量照本機 Qud 2.0.213 的 Foods.xml、Items.xml（寫在各自前面）。
+-->
+<objects>
+  <!-- 挑的：Qud 沒有鐵塊，價格自訂在 Copper Nugget（10）與 Silver Nugget（50）之間 -->
+  <object Name="IronOre" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵礦" RenderString="*" Color="Red" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="20" />
+    <tag Name="Category" Value="礦石" />
+    <description>帶著鏽色的沉重石塊。</description>
+  </object>
+
+  <!-- Book（Qud 的書沒有固定價錢，藍圖寫 0.01） -->
+  <object Name="OldBook" Inherits="Equipment">
+    <part Name="Render" DisplayName="舊書" RenderString="≡" Color="Brown" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="0.01" />
+    <tag Name="Category" Value="書" />
+    <description>書頁泛黃，封面的字磨掉了。</description>
+  </object>
+
+  <!-- PoisonBreatherGland -->
+  <object Name="VenomGland" Inherits="Equipment">
+    <part Name="Render" DisplayName="毒腺" RenderString="%" Color="Magenta" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="50" />
+    <tag Name="Category" Value="藥材" />
+    <description>鼓鼓的一小囊，拿的時候要小心。</description>
+  </object>
+
+  <!-- 挑的：Qud 沒有一般珍珠，照 Rough Agate -->
+  <object Name="Pearl" Inherits="Equipment">
+    <part Name="Render" DisplayName="珍珠" RenderString="°" Color="White" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="100" />
+    <tag Name="Category" Value="寶石" />
+    <description>圓潤的白珠子，在掌心裡發亮。</description>
+  </object>
+
+  <!-- 自訂：Qud 的珊瑚是拿不起來的地形，價格照 Copper Nugget -->
+  <object Name="CoralPiece" Inherits="Equipment">
+    <part Name="Render" DisplayName="珊瑚" RenderString="Y" Color="LightRed" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="10" />
+    <tag Name="Category" Value="寶石" />
+    <description>折下來的一截紅色珊瑚。</description>
+  </object>
+
+  <!-- 挑的：照 Rough Amethyst -->
+  <object Name="FrostCrystal" Inherits="Equipment">
+    <part Name="Render" DisplayName="冰晶礦" RenderString="*" Color="LightBlue" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="250" />
+    <tag Name="Category" Value="礦石" />
+    <description>摸起來冰手的透明晶體。</description>
+  </object>
+</objects>

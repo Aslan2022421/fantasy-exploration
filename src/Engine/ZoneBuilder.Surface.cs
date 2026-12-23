@@ -1,0 +1,96 @@
+namespace FantasyExploration.Engine;
+
+// 地表的一區：地面、植物、岩石、水照地形的標籤（data/blueprints/WorldTerrain*.xml），形狀在 SurfaceShapes 與 RiverShape，走不走得通在 SurfacePaths
+public static partial class ZoneBuilder
+{
+    public static Zone Surface(ZoneManager zm, int wx, int wy, Random rng)
+    {
+        var village = zm.IsVillage(wx, wy);
+        var land = zm.TerrainAt(wx, wy);
+        var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Name = zm.PlaceName(wx, wy), SurfaceTier = zm.SurfaceTierAt(wx, wy) };
+        // 往下的樓梯在哪一格由區的編號決定
+        var (sx, sy) = zm.StairsDownPosition(wx, wy, zone.Z);
+        var stairs = zm.HasStairsDown(wx, wy, zone.Z);
+        // solid 是擋路的東西；wet 是有水的格子，水深的地方 solid 是深水。村莊那一區沒有岩石也沒有水
+        var solid = new string?[Zone.Width, Zone.Height];
+        var wet = new bool[Zone.Width, Zone.Height];
+        if (!village) SurfaceShapes.Fill(zm, wx, wy, land, solid, wet, rng);
+        PlantTrees(land, solid, wet, village, rng);
+        if (!village && Terrains.Number(land, "Rooms") > 0) SurfaceShapes.Rooms(land, solid, rng);
+        SurfacePaths.OpenUp(solid, stairs ? (sx, sy) : null);
+        LayGround(zone, land, solid, wet, rng);
+        if (stairs) zone.Add(GameObjectFactory.Create("StairsDown", rng), sx, sy);
+
+        if (village)
+        {
+            // 商人（V2）：開局村一定有，其他村照 ZoneSeed 的 salt 7 擲 30%；位置用另一個 salt 的亂數，不動村子的
+            Random? merchantRng = null;
+            if ((wx, wy) == zm.Villages[0] || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
+                merchantRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1));
+            VillageBuilder.Build(zone, sx, sy, rng, merchantRng);
+            if ((wx, wy) == zm.Villages[0]) VillageBuilder.SellPickaxe(zone, now: true);
+            VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
+            return zone;
+        }
+        PopulateSurface(zone, land, rng);
+        foreach (var o in Enumerable.Range(0, Dice.Roll(Terrains.Tag(land, "SpecialCount", "0"), rng)).Select(_ => GameObjectFactory.Create(Terrains.Tag(land, "Special"), rng))) DropSomewhere(zone, o, rng);
+        ScatterItems(zone, rng);
+        return zone;
+    }
+
+    // 每一格鋪上地面、水或蓋在上面的植物，再放擋路的東西；深水自己就是地面
+    private static void LayGround(Zone zone, string land, string?[,] solid, bool[,] wet, Random rng)
+    {
+        var dry = (Floor: Terrains.Tag(land, "Floor"), Marks: Terrains.Tag(land, "Marks"), Cover: Terrains.Tag(land, "Cover"), Percent: Terrains.Number(land, "CoverPercent"));
+        var water = (Floor: SurfaceShapes.Shallow, Marks: SurfaceShapes.Shallow, Cover: Terrains.Tag(land, "WaterCover"), Percent: Terrains.Number(land, "WaterCoverPercent"));
+        for (var x = 0; x < Zone.Width; x++)
+            for (var y = 0; y < Zone.Height; y++)
+            {
+                if (solid[x, y] == SurfaceShapes.Deep)
+                {
+                    zone.Add(GameObjectFactory.Create(SurfaceShapes.Deep, rng), x, y);
+                    continue;
+                }
+                // 留很多空白，地圖才不會滿是符號，生物和樹看得出來
+                var kind = wet[x, y] ? water : dry;
+                zone.Add(GameObjectFactory.Create(rng.Next(100) < kind.Percent ? kind.Cover : rng.Next(8) < 5 ? kind.Floor : kind.Marks, rng), x, y);
+                if (solid[x, y] is not { } thing) continue;
+                var block = GameObjectFactory.Create(thing, rng);
+                if (SurfaceShapes.WallGlyph(land, solid, x, y) is { } glyph) block.GetPart<Render>()!.RenderString = glyph;
+                zone.Add(block, x, y);
+            }
+    }
+
+    // 樹林：撒幾個中心，周圍機率遞減長樹；再加零星的。不長在水裡
+    private static void PlantTrees(string land, string?[,] solid, bool[,] wet, bool village, Random rng)
+    {
+        var trees = Terrains.Tag(land, "Trees").Split(',');
+        void Plant(int x, int y, string tree)
+        {
+            if (Zone.Inside(x, y) && solid[x, y] == null && !wet[x, y] && !(village && VillageBuilder.Covers(x, y))) solid[x, y] = tree;
+        }
+        for (var c = Terrains.Number(land, "Groves"); c > 0; c--)
+        {
+            int cx = rng.Next(Zone.Width), cy = rng.Next(Zone.Height), r = rng.Next(3, 8);
+            var tree = trees[rng.Next(trees.Length)];
+            for (var x = cx - r; x <= cx + r; x++)
+                for (var y = cy - r; y <= cy + r; y++)
+                {
+                    var d = Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy) * 2.0);
+                    if (d <= r && rng.NextDouble() <= 0.65 * (1 - d / (r + 1))) Plant(x, y, tree);
+                }
+        }
+        for (var i = Terrains.Number(land, "Loose"); i > 0; i--) Plant(rng.Next(Zone.Width), rng.Next(Zone.Height), trees[rng.Next(trees.Length)]);
+    }
+
+    // 地表一區當成幾塊，每一塊照地形的 PartyPercent 有沒有一隊哥布林（Qud 的地表樣板一塊最多 200 格；算 10 塊是推算的）
+    private const int SurfaceBlocks = 10;
+
+    private static void PopulateSurface(Zone zone, string land, Random rng)
+    {
+        foreach (var (blueprint, count) in Populations.Roll(Terrains.Tag(land, "Creatures"), rng))
+            for (var i = 0; i < count; i++) Place(zone, blueprint, rng, null, null);
+        for (var i = 0; i < SurfaceBlocks; i++)
+            if (rng.Next(100) < Terrains.Number(land, "PartyPercent")) AddPack(zone, "Goblin", Populations.Roll("Goblin Party", rng).Sum(p => p.Count), rng);
+    }
+}

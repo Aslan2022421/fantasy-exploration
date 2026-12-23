@@ -190,7 +190,8 @@ public sealed partial class GameState
             if (steps == most) continue;
             foreach (var next in StepsFrom(zone, x, y))
             {
-                if (!seen.Add(next) || next.zone.ObjectsAt(next.x, next.y).Any(o => o.GetPart<Physics>()?.Solid == true)) continue;
+                // 深水不算擋住：會游泳的過得來
+                if (!seen.Add(next) || next.zone.ObjectsAt(next.x, next.y).Any(o => o.GetPart<Physics>()?.Solid == true && !o.IsWater)) continue;
                 queue.Enqueue((next, steps + 1));
             }
         }

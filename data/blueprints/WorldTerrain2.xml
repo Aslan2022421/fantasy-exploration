@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  其餘 11 種地形。標籤的意思在 WorldTerrain.xml，這裡多出來的：
+  WaterPercent、DeepPercent 整區幾成有水、幾成是走不過去的深水，WaterCover、WaterCoverPercent 長在淺水裡的；River 是一條流過去的河；
+  RockGrain 岩石碎不碎（越大塊越小）；Craters 幾圈隕坑；Rooms 幾間房間，GapPercent 牆塌掉幾成。形狀在 src/Engine/SurfaceShapes.cs。
+  Floor、Cover 是陸地上的，村莊那一區沒有水與岩石，只有它們。
+  Segments 與階級照本機 Qud 2.0.213 的 WorldTerrain.xml；LostPercent 照現有地形用 12；PartyPercent 照各地形的 PerSector 表。
+  樹與特產數量的出處寫在各自前面；水、岩石、隕坑、房間的多寡是自訂。
+  世界地圖上的顏色只用暗的 8 色：去過的格子會亮一階（GameState.RefreshWorldMap）。
+-->
+<objects>
+  <!-- TerrainWatervine（沿用鹽沼的 ZoneGlobals：零星樹約 7；蘆葦多寡自訂） -->
+  <object Name="WorldReedMarsh" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="蘆葦沼" RenderString="|" Color="Green" />
+    <part Name="TerrainTravel" Segments="1250" LostPercent="12" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Floor" Value="Mud" />
+    <tag Name="Marks" Value="MudMarks" />
+    <tag Name="Cover" Value="Reeds" />
+    <tag Name="CoverPercent" Value="45" />
+    <tag Name="Groves" Value="1" />
+    <tag Name="Loose" Value="7" />
+    <tag Name="Trees" Value="BanyanTree" />
+    <tag Name="WaterPercent" Value="38" />
+    <tag Name="Creatures" Value="ReedMarsh" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="ReedRoot" />
+    <tag Name="SpecialCount" Value="2-6" />
+  </object>
+
+  <!-- TerrainCraters（Qud 沒有這一區的樣板，地面與隕坑全是自訂） -->
+  <object Name="WorldCraters" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="隕坑" RenderString="○" Color="LightGray" />
+    <part Name="TerrainTravel" Segments="1500" LostPercent="12" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Floor" Value="Gravel" />
+    <tag Name="Marks" Value="GravelMarks" />
+    <tag Name="CoverPercent" Value="0" />
+    <tag Name="Groves" Value="0" />
+    <tag Name="Loose" Value="4" />
+    <tag Name="Trees" Value="AcaciaTree" />
+    <tag Name="Rock" Value="Shale" />
+    <tag Name="Craters" Value="5" />
+    <tag Name="Creatures" Value="Craters" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="IronOre" />
+    <tag Name="SpecialCount" Value="1-3" />
+  </object>
+
+  <!-- TerrainWater（RiversZoneGlobals 的樹約 400，水占掉一半，取 200） -->
+  <object Name="WorldRiver" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="河流" RenderString="~" Color="Blue" />
+    <part Name="TerrainTravel" Segments="2500" LostPercent="12" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Floor" Value="Dirt" />
+    <tag Name="Marks" Value="DirtMarks" />
+    <tag Name="Cover" Value="Reeds" />
+    <tag Name="CoverPercent" Value="14" />
+    <tag Name="Groves" Value="8" />
+    <tag Name="Loose" Value="200" />
+    <tag Name="Trees" Value="BanyanTree,PalmTree" />
+    <tag Name="River" Value="1" />
+    <tag Name="Creatures" Value="River" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="FishMeat" />
+    <tag Name="SpecialCount" Value="2-4" />
+  </object>
+
+  <!-- TerrainRuins（樹照 RuinsZoneGlobals-Vegetation 取整） -->
+  <object Name="WorldRuins" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="廢墟" RenderString="∩" Color="LightGray" />
+    <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Floor" Value="Gravel" />
+    <tag Name="Marks" Value="GravelMarks" />
+    <tag Name="Cover" Value="Grass" />
+    <tag Name="CoverPercent" Value="10" />
+    <tag Name="Groves" Value="3" />
+    <tag Name="Loose" Value="150" />
+    <tag Name="Trees" Value="OakTree,PalmTree" />
+    <tag Name="Rock" Value="HouseWall" />
+    <tag Name="Rooms" Value="10" />
+    <tag Name="GapPercent" Value="35" />
+    <tag Name="Creatures" Value="Ruins" />
+    <tag Name="PartyPercent" Value="5" />
+    <tag Name="Special" Value="OldBook" />
+    <tag Name="SpecialCount" Value="1-2" />
+  </object>
+
+  <!-- TerrainBananaGrove（Banana Tree 12d8；香蕉數量照 Yonderbrush 那一列 3-12） -->
+  <object Name="WorldBananaGrove" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="果林" RenderString="♣" Color="Brown" />
+    <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Floor" Value="Dirt" />
+    <tag Name="Marks" Value="DirtMarks" />
+    <tag Name="Cover" Value="Grass" />
+    <tag Name="CoverPercent" Value="30" />
+    <tag Name="Groves" Value="8" />
+    <tag Name="Loose" Value="55" />
+    <tag Name="Trees" Value="BananaTree" />
+    <tag Name="Creatures" Value="BananaGrove" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="Banana" />
+    <tag Name="SpecialCount" Value="3-12" />
+  </object>
+
+  <!-- TerrainFungal（Rainbow Wood；菇的多寡自訂） -->
+  <object Name="WorldFungalForest" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="蘑菇林" RenderString="♠" Color="Magenta" />
+    <part Name="TerrainTravel" Segments="2500" LostPercent="12" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Floor" Value="Dirt" />
+    <tag Name="Marks" Value="DirtMarks" />
+    <tag Name="Cover" Value="Fungus" />
+    <tag Name="CoverPercent" Value="20" />
+    <tag Name="Groves" Value="12" />
+    <tag Name="Loose" Value="150" />
+    <tag Name="Trees" Value="GiantMushroom" />
+    <tag Name="Creatures" Value="FungalForest" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="GlowMushroom" />
+    <tag Name="SpecialCount" Value="2-5" />
+  </object>
+
+  <!-- TerrainDeepJungle（DeepJungleZoneGlobals-Vegetation 約 1000 棵，格子放不下，取 480） -->
+  <object Name="WorldDeepJungle" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="深雨林" RenderString="▒" Color="Green" />
+    <part Name="TerrainTravel" Segments="3000" LostPercent="12" />
+    <tag Name="Tier" Value="6" />
+    <tag Name="Floor" Value="Dirt" />
+    <tag Name="Marks" Value="DirtMarks" />
+    <tag Name="Cover" Value="Grass" />
+    <tag Name="CoverPercent" Value="50" />
+    <tag Name="Groves" Value="16" />
+    <tag Name="Loose" Value="480" />
+    <tag Name="Trees" Value="BanyanTree,MahoganyTree,PalmTree" />
+    <tag Name="Creatures" Value="DeepJungle" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="VenomGland" />
+    <tag Name="SpecialCount" Value="1-3" />
+  </object>
+
+  <!-- TerrainLakeHinnom（水草照 ReefFloraSpawner 320-480） -->
+  <object Name="WorldGreatLake" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="大湖" RenderString="≈" Color="Blue" />
+    <part Name="TerrainTravel" Segments="2500" LostPercent="12" />
+    <tag Name="Tier" Value="6" />
+    <tag Name="Floor" Value="Sand" />
+    <tag Name="Marks" Value="SandMarks" />
+    <tag Name="CoverPercent" Value="0" />
+    <tag Name="Groves" Value="0" />
+    <tag Name="Loose" Value="0" />
+    <tag Name="Trees" Value="BanyanTree" />
+    <tag Name="WaterPercent" Value="95" />
+    <tag Name="DeepPercent" Value="48" />
+    <tag Name="WaterCover" Value="WaterWeed" />
+    <tag Name="WaterCoverPercent" Value="18" />
+    <tag Name="Creatures" Value="GreatLake" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="Pearl" />
+    <tag Name="SpecialCount" Value="1-2" />
+  </object>
+
+  <!-- TerrainPalladiumReef -->
+  <object Name="WorldCoralReef" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="珊瑚礁" RenderString="*" Color="Red" />
+    <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
+    <tag Name="Tier" Value="7" />
+    <tag Name="Floor" Value="Sand" />
+    <tag Name="Marks" Value="SandMarks" />
+    <tag Name="CoverPercent" Value="0" />
+    <tag Name="Groves" Value="0" />
+    <tag Name="Loose" Value="0" />
+    <tag Name="Trees" Value="BanyanTree" />
+    <tag Name="Rock" Value="CoralRock" />
+    <tag Name="RockPercent" Value="15" />
+    <tag Name="WaterPercent" Value="100" />
+    <tag Name="DeepPercent" Value="18" />
+    <tag Name="WaterCover" Value="WaterWeed" />
+    <tag Name="WaterCoverPercent" Value="10" />
+    <tag Name="RockGrain" Value="2" />
+    <tag Name="Creatures" Value="CoralReef" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="CoralPiece" />
+    <tag Name="SpecialCount" Value="2-5" />
+  </object>
+
+  <!-- TerrainBaroqueRuins（樹照 BaroqueRuinsZoneGlobals-Vegetation 取整；特產還沒有） -->
+  <object Name="WorldAncientCity" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="古城" RenderString="Ω" Color="LightGray" />
+    <part Name="TerrainTravel" Segments="3000" LostPercent="12" />
+    <tag Name="Tier" Value="7" />
+    <tag Name="Floor" Value="Gravel" />
+    <tag Name="Marks" Value="GravelMarks" />
+    <tag Name="Cover" Value="Grass" />
+    <tag Name="CoverPercent" Value="10" />
+    <tag Name="Groves" Value="6" />
+    <tag Name="Loose" Value="300" />
+    <tag Name="Trees" Value="MahoganyTree,PalmTree" />
+    <tag Name="Rock" Value="Limestone" />
+    <tag Name="Rooms" Value="14" />
+    <tag Name="GapPercent" Value="10" />
+    <tag Name="Creatures" Value="AncientCity" />
+    <tag Name="PartyPercent" Value="0" />
+  </object>
+
+  <!-- TerrainMoonStair（Moon Stair Tree 200-300、Crystal Flowers） -->
+  <object Name="WorldCrystalLand" Inherits="WorldTerrain">
+    <part Name="Render" DisplayName="水晶地" RenderString="♦" Color="Cyan" />
+    <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
+    <tag Name="Tier" Value="8" />
+    <tag Name="Floor" Value="Gravel" />
+    <tag Name="Marks" Value="GravelMarks" />
+    <tag Name="Cover" Value="CrystalFlower" />
+    <tag Name="CoverPercent" Value="4" />
+    <tag Name="Groves" Value="6" />
+    <tag Name="Loose" Value="250" />
+    <tag Name="Trees" Value="CrystalPillar" />
+    <tag Name="Creatures" Value="CrystalLand" />
+    <tag Name="PartyPercent" Value="0" />
+    <tag Name="Special" Value="FrostCrystal" />
+    <tag Name="SpecialCount" Value="1-2" />
+  </object>
+
+  <!-- 以下是新地面與障礙物。水是地面的一種，跟地上的一灘液體（LiquidVolume）是兩回事；深水擋路，不擋視線與飛行的東西 -->
+  <object Name="ShallowWater" Inherits="Floor">
+    <part Name="Render" DisplayName="淺水" RenderString="~" Color="LightBlue" RenderLayer="1" />
+    <part Name="LiquidVolume" MaxVolume="-1" Volume="1000" Contents="Water:1000" Endless="true" />
+    <part Name="RandomGlyph" Glyphs="~  ." />
+    <tag Name="Water" />
+  </object>
+
+  <object Name="Water" Inherits="Floor">
+    <part Name="Render" DisplayName="水" RenderString="≈" Color="Blue" RenderLayer="1" />
+    <part Name="LiquidVolume" MaxVolume="-1" Volume="1000" Contents="Water:1000" Endless="true" />
+    <part Name="Physics" Solid="true" />
+    <part Name="RandomGlyph" Glyphs="≈≈~" />
+    <tag Name="Water" />
+  </object>
+
+  <object Name="WaterWeed" Inherits="Floor">
+    <part Name="Render" DisplayName="水草" RenderString="&quot;" Color="Cyan" RenderLayer="1" />
+    <part Name="LiquidVolume" MaxVolume="-1" Volume="1000" Contents="Water:1000" Endless="true" />
+    <tag Name="Water" />
+  </object>
+
+  <object Name="Fungus" Inherits="Floor">
+    <part Name="Render" DisplayName="菌毯" RenderString="." Color="LightMagenta" />
+    <part Name="RandomGlyph" Glyphs=".,°" />
+  </object>
+
+  <object Name="CrystalFlower" Inherits="Floor">
+    <part Name="Render" DisplayName="晶花" RenderString="*" Color="LightMagenta" />
+  </object>
+
+  <object Name="BananaTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="香蕉樹" RenderString="♠" Color="Yellow" />
+    <stat Name="Hitpoints" Value="25" />
+    <stat Name="AV" Value="2" />
+    <description>葉子又寬又大，樹上掛著一串串果實。</description>
+  </object>
+
+  <object Name="GiantMushroom" Inherits="OakTree">
+    <part Name="Render" DisplayName="巨菇" RenderString="♠" Color="Magenta" />
+    <stat Name="Hitpoints" Value="25" />
+    <stat Name="AV" Value="2" />
+    <description>菌柄比人的腰還粗。</description>
+  </object>
+
+  <object Name="CrystalPillar" Inherits="OakTree">
+    <part Name="Render" DisplayName="晶柱" RenderString="▲" Color="LightCyan" />
+    <stat Name="Hitpoints" Value="100" />
+    <stat Name="AV" Value="5" />
+    <description>從地裡斜插出來的水晶。</description>
+  </object>
+
+  <!-- 自訂：生命與護甲照 Wall -->
+  <object Name="CoralRock" Inherits="Wall">
+    <part Name="Render" DisplayName="珊瑚岩" RenderString="#" Color="LightRed" />
+    <description>一層疊一層長成的硬塊，邊緣很利。</description>
+  </object>
+</objects>

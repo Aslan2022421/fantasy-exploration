@@ -87,9 +87,9 @@ public static class MissileCombat
         }
     }
 
-    // 擋箭的東西：牆、樹這類實心的，還有關著的門
+    // 擋箭的東西：牆、樹這類實心的（深水不擋），還有關著的門
     public static bool Blocks(Zone zone, int x, int y) =>
-        zone.ObjectsAt(x, y).Any(o => !o.IsCreature && (o.GetPart<Physics>()?.Solid == true || o.GetPart<Door>() is { Open: false }));
+        zone.ObjectsAt(x, y).Any(o => !o.IsCreature && !o.IsWater && (o.GetPart<Physics>()?.Solid == true || o.GetPart<Door>() is { Open: false }));
 
     // 這一格擋下飛行物的機率（S10）：每個有 MissileCover 的東西各擲一次，全部沒擋到才算過去。回傳過去的機率（0～1）
     public static double CoverSurvive(Zone zone, int x, int y)

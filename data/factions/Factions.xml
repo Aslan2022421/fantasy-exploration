@@ -31,4 +31,18 @@
   <faction Name="Birds" DisplayName="鳥與蝙蝠" Reputation="0" />
 
   <faction Name="Prey" DisplayName="草食動物" Reputation="0" />
+
+  <!-- Apes：Qud 沒寫開局聲望 -->
+  <faction Name="Apes" DisplayName="猿" Reputation="0" />
+
+  <!-- Fungi：Qud 沒寫開局聲望 -->
+  <faction Name="Fungi" DisplayName="蘑菇" Reputation="0" />
+
+  <!-- 自訂：骷髏與幽靈一開始就敵視人 -->
+  <faction Name="Undead" DisplayName="骷髏與幽靈" Reputation="-475">
+    <feeling Faction="*" Value="-50" />
+  </faction>
+
+  <!-- Cragmensch -->
+  <faction Name="Statues" DisplayName="石像" Reputation="-500" />
 </factions>

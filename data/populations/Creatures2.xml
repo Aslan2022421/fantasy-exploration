@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 其餘 11 種地形的生成表。數字照本機 Qud 2.0.213 的 PopulationTables.xml，各表的出處寫在前面 -->
+<populations>
+  <!-- SaltMarshZoneGlobals 的 GiantDragonfly、Glowfish -->
+  <population Name="ReedMarsh">
+    <group>
+      <object Blueprint="GiantDragonfly" Chance="50" Number="2d6" />
+      <object Blueprint="Glowfish" Chance="75" Number="2d4" />
+    </group>
+  </population>
+
+  <!-- Qud 的隕坑沒有生成表；火蜥蜴借 HillsZoneGlobals-Reachable、巨蜘蛛借 Redrock1Global -->
+  <population Name="Craters">
+    <group Chance="95">
+      <object Blueprint="Salamander" Chance="25" Number="1d4" />
+      <object Blueprint="CaveSpider" Chance="50" Number="1-2" />
+    </group>
+  </population>
+
+  <!-- RiversZoneGlobals 的 Croc；河魚借 Glowfish 那一列 -->
+  <population Name="River">
+    <group>
+      <object Blueprint="Croc" Chance="50" Number="1" />
+      <object Blueprint="RiverFish" Chance="75" Number="2d4" />
+    </group>
+  </population>
+
+  <!-- RuinsZoneGlobals-Reachable（4-8 次）；骷髏借 RuinsZoneGlobals-Creatures 的 Albino ape 那一列。哥布林在地形的 PartyPercent -->
+  <population Name="Ruins">
+    <group Chance="95" Number="4-8">
+      <object Blueprint="Skeleton" Chance="5" Number="1-3" />
+    </group>
+  </population>
+
+  <!-- BananaGroveZoneGlobals 的 Cyclopean Gibbon；猿借 RuinsZoneGlobals 的 Albino ape（一區約擲 6 次 5%，併成 30） -->
+  <population Name="BananaGrove">
+    <group>
+      <object Blueprint="CyclopsApe" Chance="50" Number="2-6" />
+      <object Blueprint="Ape" Chance="30" Number="1-3" />
+    </group>
+  </population>
+
+  <!-- RainbowWoodZoneGlobals 的 FungusPuffer1、FungusPuffer2 -->
+  <population Name="FungalForest">
+    <group>
+      <object Blueprint="PuffMushroom" Chance="75" Number="2-7" />
+      <object Blueprint="MushroomMan" Chance="75" Number="2-7" />
+    </group>
+  </population>
+
+  <!-- DeepJungleZoneGlobals-Creatures（地表 1 次加 Reachable 2-3 次）的 Lagroot；黑豹借 Bloated Pearlfrog 那一列 -->
+  <population Name="DeepJungle">
+    <group Chance="95" Number="3-4">
+      <object Blueprint="BlackPanther" Chance="10" Number="1-2" />
+      <object Blueprint="ManEatingFlower" Chance="10" Number="6-10" />
+    </group>
+  </population>
+
+  <!-- LakeHinnomZoneGlobals 的 Svardym Scrounge；巨鱷照 LakeHinnomPerSector 的 Sultan Croc（十塊合起來約 5%） -->
+  <population Name="GreatLake">
+    <group>
+      <object Blueprint="WaterSprite" Chance="12" Number="1" />
+      <object Blueprint="SultanCroc" Chance="5" Number="1" />
+    </group>
+  </population>
+
+  <!-- PalladiumReefZoneGlobals 的 Plasma Jelly；巨蟹借同表 Sultan Croc 那一列 -->
+  <population Name="CoralReef">
+    <group Chance="85">
+      <object Blueprint="GiantCrab" Chance="25" Number="1-2" />
+      <object Blueprint="Jellyfish" Chance="25" Number="1-3" />
+    </group>
+  </population>
+
+  <!-- BaroqueRuinsZoneGlobals-Reachable（4-8 次）；石像借 Fulcrete Catapult、幽靈借 Trash Abbot 那一列 -->
+  <population Name="AncientCity">
+    <group Chance="95" Number="4-8">
+      <object Blueprint="Statue" Chance="8" Number="1" />
+      <object Blueprint="Ghost" Chance="8" Number="1" />
+    </group>
+  </population>
+
+  <!-- MoonStairZoneGlobals 的 Unimax；水晶獸借 MoonStairZoneGlobals-Creatures 的 n-Dimensional Starshell 那一列 -->
+  <population Name="CrystalLand">
+    <group Chance="10">
+      <object Blueprint="Unicorn" Number="5-10" />
+    </group>
+    <group Chance="95">
+      <object Blueprint="CrystalBeast" Chance="7" Number="2-4" />
+    </group>
+  </population>
+</populations>

@@ -81,6 +81,15 @@ public sealed class BeginTakeActionEvent : MinEvent<BeginTakeActionEvent>
     public override void Reset() => DryRun = false;
 }
 
+// 近戰打中了一個東西（照 Qud 的 AttackerHit、WeaponHit）：送給攻擊的人與他用的武器
+public sealed class AttackHitEvent : MinEvent<AttackHitEvent>
+{
+    public GameObject Attacker { get; set; } = null!;
+    public GameObject Target { get; set; } = null!;
+    public Random Rng { get; set; } = null!;
+    public override void Reset() => (Attacker, Target, Rng) = (null!, null!, null!);
+}
+
 // 說話之前送給對方（Talker）與冒險者（Speaker）：零件或效果回傳 false 拒絕，Reason 寫一句原因；也可以呼叫 Reject
 public sealed class CanTalkEvent : MinEvent<CanTalkEvent>
 {

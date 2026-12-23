@@ -251,6 +251,25 @@ public class SustenanceTests
         Assert.Equal(9980, s.Water);
     }
 
+    [Theory]
+    [InlineData("ShallowWater", true)]
+    [InlineData("WaterWeed", true)]
+    [InlineData("Water", false)]
+    public void 河湖的水裝得滿_喝得到_用不完(string blueprint, bool wade)
+    {
+        var (g, s) = Quiet();
+        var water = GameObjectFactory.Create(blueprint);
+        g.Zone.Add(water, g.Player.X, g.Player.Y + 1);
+        Assert.Equal(wade, g.Zone.CanEnter(g.Player, water.X, water.Y));
+        g.Options.AutoDrink = false;
+        s.Water = 1000;
+        g.Perform(water, LiquidVolume.Drink);
+        Assert.Equal(10980, s.Water);
+        g.Perform(water, LiquidVolume.Collect);
+        Assert.All(Skins(g), v => Assert.Equal(64, v.Volume));
+        Assert.Same(g.Zone, water.Zone);
+    }
+
     [Fact]
     public void 沼澤一定有水池_放著不會乾()
     {

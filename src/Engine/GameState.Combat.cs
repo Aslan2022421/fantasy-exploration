@@ -67,6 +67,7 @@ public sealed partial class GameState
         if (hit.Penetrations == 0)
         {
             Tell(LogColor.Mark(attacker == Player ? 'r' : LogColor.Default, $"{blow}，沒有穿透護甲。") + check);
+            SendHit(attacker, target, weaponObject);
             return;
         }
         Damage.Deal(target, hit.Damage, attacker, null, weaponObject,
@@ -75,6 +76,18 @@ public sealed partial class GameState
         // 拿藥水打：穿透護甲就讓對方中這瓶藥，沒穿透的留著（前面就回去了）
         if (target.IsCreature) UsePotion(weaponObject, attacker, target);
         Attacked(target, attacker);
+        SendHit(attacker, target, weaponObject);
+    }
+
+    // 近戰打中了（沒穿透也算）：告訴攻擊的人與他用的武器，讓淬毒之類的起作用
+    private void SendHit(GameObject attacker, GameObject target, GameObject weapon)
+    {
+        if (target.IsDead) return;
+        var e = AttackHitEvent.FromPool();
+        (e.Attacker, e.Target, e.Rng) = (attacker, target, rng);
+        attacker.FireEvent(e);
+        if (weapon != attacker) weapon.FireEvent(e);
+        e.Return();
     }
 
     // 有東西死了（Damage.Deal 呼叫）：寫訊息；冒險者打倒的生物給經驗、算任務。有名的人物扣聲望。

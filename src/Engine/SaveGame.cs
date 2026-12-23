@@ -10,8 +10,9 @@ public static class SaveGame
 {
     // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局。
     // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上；第 11 版起壞掉、裝備組、裝填、筆記、鎖、躲藏是新的零件與資料；
-    // 第 18 版起多了狀態效果，第 19 版起多了生物的習性，第 20 版起多了商人與 Restocker（讀更舊的存檔時，開局村沒有商人就補一位）
-    public const int FormatVersion = 20;
+    // 第 18 版起多了狀態效果，第 19 版起多了生物的習性，第 20 版起多了商人與 Restocker（讀更舊的存檔時，開局村沒有商人就補一位）；
+    // 第 21 版起多了每一行訊息的語氣（LogTones，沒有就照原本的顏色）
+    public const int FormatVersion = 21;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -75,6 +76,9 @@ public static class SaveGame
             w.WriteString("MapReturn", g.MapReturn);
             w.WriteStartArray("Log");
             foreach (var m in g.Log.Skip(Math.Max(0, g.Log.Count - LogKept))) w.WriteStringValue(m);
+            w.WriteEndArray();
+            w.WriteStartArray("LogTones");
+            for (var i = Math.Max(0, g.Log.Count - LogKept); i < g.Log.Count; i++) w.WriteNumberValue((int)g.ToneOf(i));
             w.WriteEndArray();
             w.WritePropertyName("Quests");
             JsonSerializer.Serialize(w, g.Quests);
@@ -198,11 +202,13 @@ public static class SaveGame
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
         var log = root.GetProperty("Log").EnumerateArray().Select(e => e.GetString()!);
-        return new GameState(world, current, player, root.GetProperty("Segments").GetInt64(), gait, log,
+        var game = new GameState(world, current, player, root.GetProperty("Segments").GetInt64(), gait, log,
             root.GetProperty("Quests").Deserialize<List<Quest>>()!, root.GetProperty("KnownVillages").Deserialize<List<string>>()!,
             root.GetProperty("AutoPickOverrides").Deserialize<Dictionary<string, bool>>()!,
             root.TryGetProperty("Loadouts", out var loadouts) ? loadouts.Deserialize<List<Loadout>>() : null)
             { MapReturn = root.GetProperty("MapReturn").GetString()! };
+        if (root.TryGetProperty("LogTones", out var tones)) game.RestoreTones(tones.EnumerateArray().Select(t => (LogTone)t.GetInt32()));
+        return game;
     }
 
     private static GameObject ReadObject(JsonElement oe)

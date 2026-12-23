@@ -6,8 +6,8 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 清單的一列：圖示（沒有就是 null）、左邊的字、右邊的灰字、選了做什麼（null 是只看的資訊列）；Dim 畫成灰的
-internal sealed record ListRow(Render? Icon, string Text, string Detail, Action? Choose, bool Dim = false);
+// 清單的一列：圖示（沒有就是 null）、左邊的字、右邊的灰字、選了做什麼（null 是只看的資訊列）；Dim 畫成灰的，Tint 是左邊的字用別的顏色
+internal sealed record ListRow(Render? Icon, string Text, string Detail, Action? Choose, bool Dim = false, Color? Tint = null);
 
 // 一個視窗要畫什麼。Tabs 有值時最上面是分頁而不是標題；Text 是清單上方的一段話；
 // Back 是按關閉或 Esc 要做的事（null 就關掉）；Away 是要讓開的地圖格子（視窗放到另外半邊）
@@ -94,7 +94,7 @@ internal sealed class ListWindow : Console
             if (r.Icon != null) icons.SetGlyph(0, i, Cp437.Of(r.Icon), Palette.Of(r.Icon.Color));
             var textX = r.Icon != null ? 7 : r.Choose != null ? 4 : 2;
             var detailX = Cols - 2 - UiText.Width(r.Detail);
-            UiText.Print(this, textX, y, r.Text, r.Dim ? Palette.Of(DfColor.DarkGray) : Color.White, detailX - textX - 1);
+            UiText.Print(this, textX, y, r.Text, r.Dim ? Palette.Of(DfColor.DarkGray) : r.Tint ?? Color.White, detailX - textX - 1);
             UiText.Print(this, detailX, y, r.Detail, Palette.Of(DfColor.LightGray));
         }
         int above = scroll, below = spec.Rows.Count - scroll - capacity;

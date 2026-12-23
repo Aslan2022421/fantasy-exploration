@@ -167,7 +167,7 @@ public class MerchantTests
         {
             SaveGame.Save(g, path);
             var json = File.ReadAllText(path);
-            File.WriteAllText(path, json.Replace("\"FormatVersion\":20", "\"FormatVersion\":19"));
+            File.WriteAllText(path, json.Replace($"\"FormatVersion\":{SaveGame.FormatVersion}", "\"FormatVersion\":19"));
             var back = SaveGame.Load(path);
             Assert.NotNull(back);
             var added = Assert.Single(back!.Zone.AllObjects(), o => o.Blueprint == "Merchant");

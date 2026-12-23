@@ -43,6 +43,9 @@ internal sealed class GameScreen : ScreenObject
     private long alertUntil;
     private bool alertPhase;
     private long marksUntil;
+    // 傷害數字飄多久（自訂），以及什麼時候收掉
+    private const long HurtTime = 400;
+    private long hurtsUntil;
     private (int x, int y)? aim;
     private string? aimText;
     private GameObject? aimTarget;
@@ -115,6 +118,13 @@ internal sealed class GameScreen : ScreenObject
             map.Marks = game.Marks.ToList();
             game.Marks.Clear();
             marksUntil = Environment.TickCount64 + MarkTime;
+        }
+        if (game.Hurts.Count > 0)
+        {
+            // 同一格同一個動作挨好幾下，加起來寫一個數字
+            map.Hurts = game.Hurts.GroupBy(h => (h.X, h.Y)).Select(g => g.First() with { Amount = g.Sum(h => h.Amount) }).ToList();
+            game.Hurts.Clear();
+            hurtsUntil = Environment.TickCount64 + HurtTime;
         }
         map.Draw(game);
         top.Draw(game);
@@ -248,6 +258,7 @@ internal sealed class GameScreen : ScreenObject
         map.LookCell = null;
         map.Overlay = false;
         map.Marks = new();
+        map.Hurts = new();
         game = new GameState(Environment.TickCount) { SavePath = savePath };
         Redraw();
         ChooseAttributes();
@@ -595,6 +606,11 @@ internal sealed class GameScreen : ScreenObject
         if (map.Marks.Count > 0 && Environment.TickCount64 >= marksUntil)
         {
             map.Marks = new();
+            map.Draw(game);
+        }
+        if (map.Hurts.Count > 0 && Environment.TickCount64 >= hurtsUntil)
+        {
+            map.Hurts = new();
             map.Draw(game);
         }
         var phase = (int)(Environment.TickCount64 % 1000 * MapView.EffectPhases / 1000);

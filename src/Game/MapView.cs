@@ -26,6 +26,9 @@ internal sealed class MapView : Console
     public List<(int x, int y)> AimLine { get; set; } = new();
     public List<HitMark> Marks { get; set; } = new();
 
+    // 飄在受傷的那一個上面的傷害數字，時間到就收掉（V6）
+    public List<HurtMark> Hurts { get; set; } = new();
+
     // 效果記號輪到第幾段：一輪 60 格畫面（1 秒）分六段，第 n 個效果的記號只在第 n＋1 段出現
     public const int EffectPhases = 6;
     public int EffectPhase { get; set; }
@@ -95,6 +98,16 @@ internal sealed class MapView : Console
             };
             this.SetGlyph(m.X, m.Y, glyph, Palette.Of(color), Color.Black);
         }
+        foreach (var h in Hurts) DrawHurt(h);
+    }
+
+    // 傷害數字畫在上面一格，貼著上緣就畫在下面一格；位數多的靠右邊緣往左挪
+    private void DrawHurt(HurtMark h)
+    {
+        var digits = h.Amount.ToString();
+        int x = Math.Min(h.X, Zone.Width - digits.Length), y = h.Y > 0 ? h.Y - 1 : h.Y + 1;
+        var color = h.OnPlayer ? Palette.Of(LogTone.Bad) : Color.White;
+        for (var i = 0; i < digits.Length; i++) this.SetGlyph(x + i, y, digits[i], color, Color.Black);
     }
 
     // 身上有效果的東西照輪到的那一段換成效果的記號（照 Qud 各效果的 Render）

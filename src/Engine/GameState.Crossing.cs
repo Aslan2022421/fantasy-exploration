@@ -93,6 +93,7 @@ public sealed partial class GameState
         LeftZone(Player);
         Zone = next;
         Target = null;
+        Hurts.Clear();
         Log.Add(Zone.Location);
         if (discovered) AwardXp(VillageXp * next.Tier);
         TryRegainBearings(next, visitedBefore);

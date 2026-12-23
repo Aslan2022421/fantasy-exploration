@@ -46,7 +46,7 @@ public sealed partial class GameState
     {
         if (amount <= 0 || Player.GetStat(Stats.XP) is not { } xp) return;
         xp.BaseValue += amount;
-        Log.Add($"你得到 {amount} 點經驗。");
+        AddLine($"你得到 {amount} 點經驗。", LogTone.Good);
         while (Xp >= XpForLevel(Level + 1)) LevelUp();
     }
 
@@ -67,7 +67,7 @@ public sealed partial class GameState
             foreach (var (stat, _) in Attributes) Player.ChangeBase(stat, 1);
             gains.Add("每項屬性 +1");
         }
-        Log.Add($"你升到 {level} 級了！{string.Join("、", gains)}。");
+        AddLine($"你升到 {level} 級了！{string.Join("、", gains)}。", LogTone.Good);
         LevelUps.Add(new LevelUpNote(level, gains));
     }
 

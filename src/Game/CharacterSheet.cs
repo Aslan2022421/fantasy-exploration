@@ -75,7 +75,8 @@ internal sealed class CharacterSheet
     }) { Text = $"要花 1 點屬性點，把{name}從 {host.Game.Player.Stat(stat)} 提高到 {host.Game.Player.Stat(stat) + 1} 嗎？", Back = () => Open(StatusPage) });
 
     private List<ListRow> JournalRows() =>
-        host.Game.Log.SelectMany(m => UiText.Wrap(":: " + m, ListWindow.Cols - 4, 3)).Select(l => new ListRow(null, l, "", null)).ToList();
+        host.Game.Log.SelectMany((m, i) => UiText.Wrap(":: " + m, ListWindow.Cols - 4, 3)
+            .Select(l => new ListRow(null, l, "", null, Tint: Palette.Of(host.Game.ToneOf(i))))).ToList();
 
     private List<ListRow> QuestRows()
     {

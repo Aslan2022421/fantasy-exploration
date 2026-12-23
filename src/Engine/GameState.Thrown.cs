@@ -93,7 +93,7 @@ public sealed partial class GameState
             (lx, ly) = flight.End;
             var aimNote = aimed.Target != null ? $"[命中率 {aimed.Percent}%]" : "";
             if (flight.Victim is not { } victim)
-                Log.Add(flight.Accurate ? $"你丟出{name}，沒有丟中任何東西。{aimNote}" : $"你丟出{name}，沒有丟準。{aimNote}");
+                AddLine(flight.Accurate ? $"你丟出{name}，沒有丟中任何東西。{aimNote}" : $"你丟出{name}，沒有丟準。{aimNote}", LogTone.Missed);
             else
             {
                 // 打中誰誰就變目前目標（擋下來的東西不算）
@@ -163,7 +163,7 @@ public sealed partial class GameState
         thrown.Holder = null;
         var flight = FlyThrown(c, Player.X, Player.Y);
         if (flight.Victim is not { } victim)
-            Log.Add($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。");
+            AddLine($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。", LogTone.FoeFailed);
         else ThrowHits(c, thrown, profile, new HashSet<string> { DamageTags.Thrown }, name, victim, -1);
         Zone.Drop(thrown, flight.End.x, flight.End.y);
         return true;
@@ -198,11 +198,11 @@ public sealed partial class GameState
             Marks.Add(new HitMark(victim.X, victim.Y, penetrations == 0 ? HitKind.NoPenetration : HitKind.Penetrated, penetrations));
             if (penetrations == 0)
             {
-                Log.Add($"{blow}，沒有穿透護甲。{check}");
+                AddLine($"{blow}，沒有穿透護甲。{check}", BlowTone(thrower, victim, false));
                 return;
             }
         }
         Damage.Deal(victim, damage, thrower, tags, thrownObject,
-            dealt => Log.Add($"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}"));
+            dealt => AddLine($"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}", BlowTone(thrower, victim, dealt > 0)));
     }
 }

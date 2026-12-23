@@ -64,8 +64,9 @@ internal sealed class SidePanel : Console
         UiText.FillRow(this, logHeader, 0, Width, HeaderBg);
         UiText.Print(this, 1, logHeader, "訊息紀錄", Palette.Of(DfColor.LightGray));
         var room = Height - logHeader - 1;
-        var lines = game.Log.TakeLast(room).SelectMany(m => UiText.Wrap(":: " + m, Width - 3, 3)).TakeLast(room).ToList();
-        for (var i = 0; i < lines.Count; i++) UiText.Print(this, 1, logHeader + 1 + i, lines[i], Color.White);
+        var lines = Enumerable.Range(0, game.Log.Count).TakeLast(room)
+            .SelectMany(i => UiText.Wrap(":: " + game.Log[i], Width - 3, 3).Select(l => (Text: l, Tone: game.ToneOf(i)))).TakeLast(room).ToList();
+        for (var i = 0; i < lines.Count; i++) UiText.Print(this, 1, logHeader + 1 + i, lines[i].Text, Palette.Of(lines[i].Tone));
     }
 
     // 附近物品列什麼（疊加資訊也標出這些）：生物、樓梯、箱子、屍體、可以撿的東西這類會想走過去的；地面、樹、岩石不列

@@ -47,6 +47,7 @@ public static class Damage
 
         target.SplitForDamage();
         var zone = target.Zone;
+        var (x, y) = (target.X, target.Y);
         target.LastDamageTags = all;
         var e = TakeDamageEvent.FromPool();
         e.Attacker = attacker!;
@@ -54,6 +55,9 @@ public static class Damage
         target.FireEvent(e);
         e.Return();
         var game = zone?.World?.Game;
+        // 受傷的數字只記看得到的生物
+        if (game != null && zone == game.Zone && target.IsCreature && (target == game.Player || game.Visible[x, y]))
+            game.Hurts.Add(new HurtMark(x, y, amount, target == game.Player));
         if (target.IsDead) game?.Died(target, attacker, zone);
         else if (game != null && target == game.Player) game.CheckLowHpWarning();
         return amount;

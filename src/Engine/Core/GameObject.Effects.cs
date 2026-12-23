@@ -20,7 +20,7 @@ public sealed partial class GameObject
         if (!effect.Merge(this)) return true;
         AddPart(effect);
         effect.OnApply();
-        if (effect.StartText != "") Say(Name + effect.StartText);
+        if (effect.StartText != "") Say(Name + effect.StartText, effect.Kind.HasFlag(EffectKind.Negative) && HasTag("Player") ? LogTone.Bad : LogTone.Normal);
         if (effect.Kind.HasFlag(EffectKind.Negative)) FindGame()?.InterruptedBy(this, effect);
         return true;
     }
@@ -58,7 +58,7 @@ public sealed partial class GameObject
         if (!parts.Contains(effect)) return;
         effect.Unshift();
         RemovePart(effect);
-        if (effect.EndText != "") Say(Name + effect.EndText);
+        if (effect.EndText != "") Say(Name + effect.EndText, effect.Kind.HasFlag(EffectKind.Negative) && HasTag("Player") ? LogTone.Good : LogTone.Normal);
         effect.OnRemove();
     }
 
@@ -86,8 +86,8 @@ public sealed partial class GameObject
     }
 
     // 寫一行訊息；冒險者看不到這裡就不寫
-    public void Say(string message)
+    public void Say(string message, LogTone tone = LogTone.Normal)
     {
-        if (Zone?.World?.Game is { } game && Zone == game.Zone && (this == game.Player || game.Visible[X, Y])) game.Log.Add(message);
+        if (Zone?.World?.Game is { } game && Zone == game.Zone && (this == game.Player || game.Visible[X, Y])) game.AddLine(message, tone);
     }
 }

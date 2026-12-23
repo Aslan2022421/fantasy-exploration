@@ -23,14 +23,30 @@ public static class SaveGame
     public static string DeathPath(string savePath, DateTime when) =>
         Path.Combine(Path.GetDirectoryName(Path.GetFullPath(savePath))!, "deaths", when.ToString("yyyy-MM-dd-HHmmss") + ".json");
 
-    // 冒險者死掉：把死掉當下的這一局另存成死亡紀錄（之後查得到發生什麼事），再刪掉存檔，這個角色不能接著玩（照 Qud 經典模式）。
+    // 冒險者死掉：把死掉當下的這一局另存成死亡紀錄（之後查得到發生什麼事），再刪掉存檔與自動存檔的備份，這個角色不能接著玩（照 Qud 經典模式）。
     // 回傳死亡紀錄的路徑
     public static string ArchiveDeath(GameState g, string savePath, DateTime when)
     {
         var record = DeathPath(savePath, when);
         Save(g, record);
         Delete(savePath);
+        for (var n = 1; n <= Backups; n++) Delete(BackupPath(savePath, n));
         return record;
+    }
+
+    // 自動存檔（V12）：先把現在的存檔輪成 save.1.json，更早的往後挪到 save.2.json、save.3.json，最舊的蓋掉，再存這一局。
+    // 用複製的，存到一半出錯時原本的 save.json 還在。讀檔只讀 save.json，備份要自己改名
+    public const int Backups = 3;
+
+    public static string BackupPath(string savePath, int n) =>
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(savePath))!, $"{Path.GetFileNameWithoutExtension(savePath)}.{n}.json");
+
+    public static void AutoSave(GameState g, string savePath)
+    {
+        for (var n = Backups; n > 1; n--)
+            if (File.Exists(BackupPath(savePath, n - 1))) File.Move(BackupPath(savePath, n - 1), BackupPath(savePath, n), overwrite: true);
+        if (File.Exists(savePath)) File.Copy(savePath, BackupPath(savePath, 1), overwrite: true);
+        Save(g, savePath);
     }
 
     // 刪掉存檔；檔案已經不在就什麼都不做

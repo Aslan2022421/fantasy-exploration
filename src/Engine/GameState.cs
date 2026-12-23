@@ -203,6 +203,7 @@ public sealed partial class GameState
         UpdateFov();
         CheckLowHpWarning();
         if (PlayerDead) RecordDeath();
+        else AutoSaveIfDue();
     }
 
     // 放棄這個角色：跟死掉一樣，這一局另存到 deaths 供查閱、刪掉存檔，之後由畫面開新的一局

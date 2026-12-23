@@ -92,6 +92,7 @@ public sealed partial class GameState
         next.Add(Player, x, y);
         LeftZone(Player);
         Zone = next;
+        zonesSinceSave++;
         Target = null;
         Hurts.Clear();
         Log.Add(Zone.Location);

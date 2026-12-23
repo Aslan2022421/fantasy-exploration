@@ -56,4 +56,24 @@
     <stat Name="AV" Value="10" />
     <description>整塊的岩石，很硬。</description>
   </object>
+
+  <!-- 地下的三種岩石（W7）：生命與護甲照 Qud 的 Shale、Limestone、Sandstone；形狀在 src/Engine/CaveShapes.cs。上面的 Rock 是更早生成的洞穴在用 -->
+  <object Name="Shale" Inherits="Rock">
+    <part Name="Render" DisplayName="頁岩" Color="DarkGray" />
+    <description>一層一層疊起來的深色岩石。</description>
+  </object>
+
+  <object Name="Limestone" Inherits="Rock">
+    <part Name="Render" DisplayName="石灰岩" Color="White" />
+    <stat Name="Hitpoints" Value="1000" />
+    <stat Name="AV" Value="15" />
+    <description>灰白色的岩石，裡面看得到貝殼的痕跡。</description>
+  </object>
+
+  <object Name="Sandstone" Inherits="Rock">
+    <part Name="Render" DisplayName="砂岩" Color="Brown" />
+    <stat Name="Hitpoints" Value="150" />
+    <stat Name="AV" Value="8" />
+    <description>沙粒壓成的岩石，摸起來粗粗的。</description>
+  </object>
 </objects>

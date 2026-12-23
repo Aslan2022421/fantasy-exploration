@@ -48,8 +48,9 @@ public sealed partial class GameState
         item.GetPart<Render>()!.DisplayName = q.TargetName;
         item.Tags["Quest"] = q.Id.ToString();
         var (sx, sy) = World.StairsDownPosition(id[0], id[1], id[2] - 1);
-        // 放在離樓梯至少 8 格、走得到的地方（洞穴每一格都和樓梯相連）
-        var spots = Around(sx, sy).Where(p => Math.Max(Math.Abs(p.x - sx), Math.Abs(p.y - sy)) >= 8 && cave.CanEnter(item, p.x, p.y)).Take(120).ToList();
+        // 放在離樓梯至少 8 格、從樓梯走得到的地方
+        var reach = ZoneBuilder.Reachable(cave, sx, sy);
+        var spots = Around(sx, sy).Where(p => Math.Max(Math.Abs(p.x - sx), Math.Abs(p.y - sy)) >= 8 && reach[p.x, p.y] && cave.CanEnter(item, p.x, p.y)).Take(120).ToList();
         var spot = spots.Count > 0 ? spots[rng.Next(spots.Count)] : (x: sx, y: sy);
         cave.Add(item, spot.x, spot.y);
     }

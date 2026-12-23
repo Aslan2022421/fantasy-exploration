@@ -29,7 +29,6 @@
     <part Name="Corpse" Weight="10" Chance="100" />
     <stat Name="Hitpoints" Value="8" />
     <stat Name="AV" Value="2" />
-    <stat Name="MoveSpeed" Value="140" />
     <description>肋骨看得見的灰狼，耳朵朝著你。</description>
   </object>
 

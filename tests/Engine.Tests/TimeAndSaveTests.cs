@@ -36,7 +36,7 @@ public class TimeAndSaveTests
     }
 
     [Fact]
-    public void 狼走得比哥布林快()
+    public void 移動速度快的走得比較多()
     {
         var z = new Zone();
         for (var x = 0; x < Zone.Width; x++)
@@ -45,6 +45,7 @@ public class TimeAndSaveTests
         var me = GameObjectFactory.Create("Adventurer");
         z.Add(me, 0, 0);
         var wolf = GameObjectFactory.Create("Wolf");
+        wolf.GetStat(Stats.MoveSpeed)!.BaseValue = 140;
         var goblin = GameObjectFactory.Create("Goblin");
         z.Add(wolf, 10, 10);
         z.Add(goblin, 10, 20);

@@ -5,7 +5,8 @@ namespace FantasyExploration.Engine;
 public sealed partial class GameObject
 {
     private readonly List<Part> parts = new();
-    private readonly Dictionary<int, Part[]> wantCache = new();
+    // 哪種事件有哪些零件要聽，問過才記；大多數東西（地面）一次都不會被問到，所以用到才建
+    private Dictionary<int, Part[]>? wantCache;
 
     public string Blueprint { get; init; } = "";
     public int X { get; internal set; }
@@ -145,21 +146,24 @@ public sealed partial class GameObject
     public bool IsDead => Statistics.TryGetValue(Stats.Hitpoints, out var hp) && hp.Value <= 0;
 
     // 零件要聽的事件改了（例如門開關）時呼叫，下次送事件重新問 WantEvent
-    public void FlushWantEventCache() => wantCache.Clear();
+    public void FlushWantEventCache() => wantCache?.Clear();
 
     // 送事件給要聽的零件，照掛上的順序；有零件回傳 false 就停止，整件事算被擋下
     public bool FireEvent<T>(T e) where T : MinEvent<T>, new()
     {
-        if (!wantCache.TryGetValue(e.ID, out var wanting))
-        {
-            wanting = parts.Where(p => p.WantEvent(e.ID)).ToArray();
-            wantCache[e.ID] = wanting;
-        }
-        foreach (var p in wanting)
+        foreach (var p in Wanting(e.ID))
             if (p is IHandle<T> h && !h.HandleEvent(e))
                 return false;
         return true;
     }
 
-    public bool WantsEvent(int id) => parts.Any(p => p.WantEvent(id));
+    public bool WantsEvent(int id) => Wanting(id).Length > 0;
+
+    private Part[] Wanting(int id)
+    {
+        if (wantCache != null && wantCache.TryGetValue(id, out var wanting)) return wanting;
+        wanting = parts.Where(p => p.WantEvent(id)).ToArray();
+        (wantCache ??= new())[id] = wanting;
+        return wanting;
+    }
 }

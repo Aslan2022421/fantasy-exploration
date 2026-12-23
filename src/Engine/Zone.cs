@@ -13,6 +13,7 @@ public sealed class Zone
     public bool IsWorldMap => Z == WorldMapZ;
 
     private readonly List<GameObject>[,] cells = new List<GameObject>[Width, Height];
+    private readonly List<GameObject> creatures = new();
 
     public int WX { get; init; }
     public int WY { get; init; }
@@ -56,6 +57,10 @@ public sealed class Zone
                     yield return o;
     }
 
+    // 這一區的生物（連死了還沒移走的），順序跟 AllObjects 一樣；每一段時間都要問，所以另外記，不用掃整區
+    public List<GameObject> Creatures => creatures
+        .OrderBy(o => o.X).ThenBy(o => o.Y).ThenBy(o => cells[o.X, o.Y].IndexOf(o)).ToList();
+
     public void Add(GameObject obj, int x, int y)
     {
         obj.Zone = this;
@@ -63,6 +68,7 @@ public sealed class Zone
         obj.X = x;
         obj.Y = y;
         cells[x, y].Add(obj);
+        if (obj.IsCreature) creatures.Add(obj);
         // 生物第一次放進區裡的那一格就是出生的地方（不閒晃的走回這裡）
         if (obj.GetPart<Brain>() is { HomeX: < 0 } brain) { brain.HomeX = x; brain.HomeY = y; }
     }
@@ -83,6 +89,7 @@ public sealed class Zone
         // 床沒了，睡在上面的醒來
         World?.Game?.BedGone(obj);
         cells[obj.X, obj.Y].Remove(obj);
+        creatures.Remove(obj);
         obj.Zone = null;
     }
 
@@ -115,10 +122,21 @@ public sealed class Zone
         return true;
     }
 
-    public GameObject? CreatureAt(int x, int y) => ObjectsAt(x, y).FirstOrDefault(o => o.IsCreature && !o.IsDead);
+    public GameObject? CreatureAt(int x, int y)
+    {
+        if (!Inside(x, y)) return null;
+        foreach (var o in cells[x, y])
+            if (o.IsCreature && !o.IsDead) return o;
+        return null;
+    }
 
-    public bool BlocksSight(int x, int y) =>
-        !Inside(x, y) || cells[x, y].Any(o => o.GetPart<Render>()?.Occluding == true);
+    public bool BlocksSight(int x, int y)
+    {
+        if (!Inside(x, y)) return true;
+        foreach (var o in cells[x, y])
+            if (o.GetPart<Render>() is { Occluding: true }) return true;
+        return false;
+    }
 
     // 這格最上層的外觀（畫面只畫這一個）；below 是只看比這個低的圖層
     public Render? TopRender(int x, int y, int below = int.MaxValue)

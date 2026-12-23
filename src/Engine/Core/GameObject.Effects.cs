@@ -81,6 +81,7 @@ public sealed partial class GameObject
 
     private void CountDown(int turns, Func<Effect, bool> which)
     {
+        if (!HasPart<Effect>()) return;
         foreach (var e in Effects.ToList())
         {
             if (which(e) && e.Duration is > 0 and not Effect.Indefinite) e.Duration = Math.Max(0, e.Duration - turns);

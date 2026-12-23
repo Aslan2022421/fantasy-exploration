@@ -52,7 +52,7 @@ public sealed class ActionManager
                 continue;
             }
             Segments++;
-            var actors = running().SelectMany(z => z.AllObjects()).Where(o => o.IsCreature && !o.IsDead && o.GetStat(Stats.Energy) != null).ToList();
+            var actors = running().SelectMany(z => z.Creatures).Where(o => !o.IsDead && o.GetStat(Stats.Energy) != null).ToList();
             foreach (var a in actors) a.GetStat(Stats.Energy)!.BaseValue += a.Stat(Stats.Speed, 100);
             foreach (var a in actors)
             {

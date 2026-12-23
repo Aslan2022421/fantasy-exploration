@@ -126,9 +126,13 @@ public static class GameObjectFactory
                     (p.PropertyType == typeof(int) || p.PropertyType == typeof(bool) || p.PropertyType == typeof(double) ||
                      p.PropertyType == typeof(string) || p.PropertyType.IsEnum));
 
+    // 每種零件的哪個屬性，查過就記著：生一區要設好幾千次
+    private static readonly ConcurrentDictionary<(Type, string), PropertyInfo?> Properties = new();
+
     public static void SetProperty(Part part, string key, string value)
     {
-        var p = part.GetType().GetProperty(key) ?? throw new KeyNotFoundException($"零件 {part.GetType().Name} 沒有屬性 {key}");
+        var p = Properties.GetOrAdd((part.GetType(), key), k => k.Item1.GetProperty(k.Item2))
+            ?? throw new KeyNotFoundException($"零件 {part.GetType().Name} 沒有屬性 {key}");
         object v = p.PropertyType == typeof(int) ? int.Parse(value, CultureInfo.InvariantCulture)
             : p.PropertyType == typeof(bool) ? bool.Parse(value)
             : p.PropertyType == typeof(double) ? double.Parse(value, CultureInfo.InvariantCulture)

@@ -99,6 +99,57 @@ public class InterruptTests
         Assert.Contains("看到狼，不能開始走過去。", g.Log);
     }
 
+    // 開一條空的路：冒險者右邊 10 格都清掉，只留地面
+    private static GameState OpenRoad()
+    {
+        var g = Quiet();
+        for (var x = 1; x <= 12; x++)
+            for (var y = -1; y <= 1; y++)
+                foreach (var o in g.Zone.ObjectsAt(g.Player.X + x, g.Player.Y + y).Where(o => !o.HasTag("Floor")).ToList()) g.Zone.Remove(o);
+        g.Actions.VaryEnergy = false;
+        return g;
+    }
+
+    [Fact]
+    public void 點遠處_看得到敵人只走一步_沒有敵人照舊自動走()
+    {
+        var g = OpenRoad();
+        var (x, y) = (g.Player.X, g.Player.Y);
+        Assert.True(g.WalkOrStep(x + 8, y));
+        Assert.True(g.AutoRunning);
+        Assert.Equal((x, y), (g.Player.X, g.Player.Y));
+
+        g = OpenRoad();
+        var wolf = GameObjectFactory.Create("Wolf");
+        g.Zone.Add(wolf, x + 10, y);
+        wolf.ApplyEffect(new ParalyzedEffect { Duration = 50 });
+        g.Log.Clear();
+        Assert.False(g.WalkOrStep(x + 8, y));
+        Assert.False(g.AutoRunning);
+        Assert.Equal((x + 1, y), (g.Player.X, g.Player.Y));
+        Assert.DoesNotContain(g.Log, l => l.Contains("不能開始"));
+        // 每點一次走一步
+        g.WalkOrStep(x + 8, y);
+        Assert.Equal((x + 2, y), (g.Player.X, g.Player.Y));
+    }
+
+    [Fact]
+    public void 有敵人時點走不到的地方_寫原因不花時間()
+    {
+        var g = OpenRoad();
+        var wolf = GameObjectFactory.Create("Wolf");
+        g.Zone.Add(wolf, g.Player.X + 10, g.Player.Y);
+        foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1) })
+        {
+            foreach (var o in g.Zone.ObjectsAt(g.Player.X + dx, g.Player.Y + dy).ToList()) g.Zone.Remove(o);
+            g.Zone.Add(GameObjectFactory.Create("HouseWall"), g.Player.X + dx, g.Player.Y + dy);
+        }
+        var before = g.Actions.Segments;
+        g.WalkOrStep(g.Player.X + 5, g.Player.Y);
+        Assert.Equal("沒有路可以走過去。", g.Log[^1]);
+        Assert.Equal(before, g.Actions.Segments);
+    }
+
     [Fact]
     public void 距離很遠的敵人照選項忽略_休息時不忽略()
     {

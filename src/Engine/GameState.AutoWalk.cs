@@ -51,6 +51,24 @@ public sealed partial class GameState
         return true;
     }
 
+    // 滑鼠點遠處（V5，自訂）：平常就是自動走過去；看得到敵人時改成往那裡走一步就停，不自動走。
+    // 走不到照樣寫原因、不花時間。回傳有沒有開始自動走
+    public bool WalkOrStep(int tx, int ty, GameObject? useTarget = null)
+    {
+        if (PlayerDead || !Zone.Inside(tx, ty) || (tx, ty) == (Player.X, Player.Y)) return false;
+        walkTowardFoe = null;
+        if (OnWorldMap || InterruptingFoes(resting: false).Count == 0 || (useTarget != null && Beside(useTarget)))
+            return StartWalkTo(tx, ty, useTarget);
+        if (BlockedByEnclosure()) return false;
+        if (Pathfinder.FirstStep(Zone, Player, tx, ty, null, unseenPassable: true) is not { } step)
+        {
+            Log.Add("沒有路可以走過去。");
+            return false;
+        }
+        PlayerStep(step.dx, step.dy);
+        return false;
+    }
+
     // 走到那一側邊緣（dx、dy 是指的方向；斜向走到那個角落）；走不到寫走不到那裡
     public bool StartWalkEdge(int dx, int dy)
     {

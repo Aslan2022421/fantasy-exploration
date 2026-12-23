@@ -331,7 +331,7 @@ internal sealed class GameScreen : ScreenObject
         OpenList(places.Look(map.LookCell.Value.x, map.LookCell.Value.y));
     }
 
-    // 智慧使用：點自己等一回合；點旁邊的格子，有敵對生物就攻擊，有門、箱子、會說話的人就用它，其他走過去
+    // 智慧使用：點自己等一回合；點旁邊的格子，有敵對生物就攻擊，有門、箱子、會說話的人就用它，其他走過去（看得到敵人時只走一步）
     private void SmartUse(int x, int y)
     {
         StopAuto();
@@ -357,8 +357,8 @@ internal sealed class GameScreen : ScreenObject
         // 只看知道的：沒看過的格子、看不到的生物不算；要站在上面才能用的（樓梯）走過去就停，不自動上下樓
         var usable = !game.Seen[x, y] ? null : game.Zone.ObjectsAt(x, y)
             .FirstOrDefault(o => o != game.Player && !o.IsDead && (!o.IsCreature || game.Visible[x, y]) && game.UseOf(o) is { Reach: > 0 });
-        game.StartWalkTo(x, y, usable);
-        Redraw();
+        game.WalkOrStep(x, y, usable);
+        AfterAction();
     }
 
     private void RightClickMap(int x, int y, bool ctrl, bool shift)
@@ -437,7 +437,7 @@ internal sealed class GameScreen : ScreenObject
         }
     }
 
-    // Shift＋左鍵強制移動：旁邊就走一步（不會變成使用），遠處走過去
+    // Shift＋左鍵強制移動：旁邊就走一步（不會變成使用），遠處走過去（看得到敵人時只走一步）
     private void ForceMove(int x, int y)
     {
         StopAuto();
@@ -448,8 +448,8 @@ internal sealed class GameScreen : ScreenObject
             AfterAction();
             return;
         }
-        game.StartWalkTo(x, y);
-        Redraw();
+        game.WalkOrStep(x, y);
+        AfterAction();
     }
 
     // ---- 瞄準與射擊：先對著目前的目標（沒有就是最近的敵人），方向鍵移動目標，F、空白鍵或 Enter 射出去 ----

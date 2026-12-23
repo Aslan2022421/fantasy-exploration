@@ -1,4 +1,5 @@
 using FantasyExploration.Engine;
+using SadConsole.Input;
 
 namespace FantasyExploration.Game;
 
@@ -10,6 +11,7 @@ internal sealed class CharacterSheet
 
     private readonly MenuHost host;
     private readonly ItemMenus items;
+    private int inventoryScroll;
 
     public CharacterSheet(MenuHost host, Action<GameObject, ObjectAction> startAction)
     {
@@ -25,13 +27,16 @@ internal sealed class CharacterSheet
         {
             StatusPage => ("", StatusRows()),
             EquipmentPage => (items.Weight, items.EquipmentRows()),
-            InventoryPage => (items.Weight, items.InventoryRows()),
+            InventoryPage => ($"{items.Weight}　[S]{(items.SortByName ? "名稱" : "分類")}", items.InventoryRows()),
             JournalPage => ("", JournalRows()),
             _ => ("", QuestRows()),
         };
         host.Open(new WindowSpec(title, rows)
         {
             Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == JournalPage, MinRows = 17,
+            // 物品欄：S 切換照分類或照名稱排；做完一件事回來停在原本捲到的地方
+            TitleKey = Keys.S, TitleAction = page == InventoryPage ? () => { items.ToggleSort(); inventoryScroll = 0; Open(page); } : null,
+            StartScroll = page == InventoryPage ? inventoryScroll : 0, OnScroll = page == InventoryPage ? at => inventoryScroll = at : null,
         });
     }
 

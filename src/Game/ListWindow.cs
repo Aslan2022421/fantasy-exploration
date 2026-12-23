@@ -21,6 +21,12 @@ internal sealed record WindowSpec(string Title, List<ListRow> Rows)
     // 按空白鍵或 Enter 要做的事（null 就沒反應）
     public Action? Confirm { get; init; }
     public bool StartAtEnd { get; init; }
+    // 一打開捲到第幾列，以及捲動時告訴開視窗的人（重開同一頁時停在原本的地方）
+    public int StartScroll { get; init; }
+    public Action<int>? OnScroll { get; init; }
+    // 標題那一段字點了、或按 TitleKey 要做的事（物品欄切換排序）
+    public Keys TitleKey { get; init; }
+    public Action? TitleAction { get; init; }
     public int MinRows { get; init; } = 1;
     public (int x, int y)? Away { get; init; }
 }
@@ -37,7 +43,7 @@ internal sealed class ListWindow : Console
     private readonly Console icons;
     private readonly List<string> text;
     private readonly int rowTop, capacity;
-    private int scroll;
+    private int scroll, titleX = 2;
 
     public ListWindow(IFont uiFont, IFont mapFont, Point cell, WindowSpec spec, Action close)
         : base(Cols, HeightFor(spec))
@@ -56,7 +62,7 @@ internal sealed class ListWindow : Console
         icons.Position = new Point(4 * cell.X, rowTop * cell.Y);
         icons.UseMouse = false;
         Children.Add(icons);
-        if (spec.StartAtEnd) scroll = Math.Max(0, spec.Rows.Count - capacity);
+        scroll = spec.StartAtEnd ? Math.Max(0, spec.Rows.Count - capacity) : Math.Clamp(spec.StartScroll, 0, Math.Max(0, spec.Rows.Count - capacity));
         Draw();
     }
 
@@ -79,7 +85,8 @@ internal sealed class ListWindow : Console
             var x = 2;
             for (var i = 0; i < tabs.Length; i++)
                 x += UiText.Print(this, x, 2, tabs[i], i == spec.Tab ? Palette.Of(DfColor.Yellow) : Palette.Of(DfColor.DarkGray)) + 3;
-            UiText.Print(this, x + 1, 2, spec.Title, Color.White, CloseX - x - 2);
+            titleX = x + 1;
+            UiText.Print(this, titleX, 2, spec.Title, Color.White, CloseX - titleX - 1);
         }
         else UiText.Print(this, 2, 2, spec.Title, Color.White, CloseX - 3);
         UiText.Box(this, CloseX, 1, CloseW, 3, Palette.Of(DfColor.LightGreen));
@@ -107,6 +114,7 @@ internal sealed class ListWindow : Console
         var next = Math.Clamp(scroll + by, 0, Math.Max(0, spec.Rows.Count - capacity));
         if (next == scroll) return;
         scroll = next;
+        spec.OnScroll?.Invoke(scroll);
         Draw();
     }
 
@@ -122,6 +130,7 @@ internal sealed class ListWindow : Console
             if (k.IsKeyPressed(Keys.Home) || NumPadKeys.Pressed(k, Keys.NumPad7)) { onTab((spec.Tab + tabs.Length - 1) % tabs.Length); return; }
             if (k.IsKeyPressed(Keys.End) || NumPadKeys.Pressed(k, Keys.NumPad9)) { onTab((spec.Tab + 1) % tabs.Length); return; }
         }
+        if (spec.TitleAction is { } titled && k.IsKeyPressed(spec.TitleKey)) { titled(); return; }
         for (var i = 0; i < Math.Min(26, capacity); i++)
             if (k.IsKeyPressed(Keys.A + i)) { Choose(i); return; }
     }
@@ -147,6 +156,7 @@ internal sealed class ListWindow : Console
                 if (x >= left && x < left + w) { spec.OnTab?.Invoke(i); return true; }
                 left += w + 3;
             }
+            if (x >= titleX && x < titleX + UiText.Width(spec.Title)) spec.TitleAction?.Invoke();
         }
         else if (x > 0 && x < Cols - 1) Choose(y - rowTop);
         return true;

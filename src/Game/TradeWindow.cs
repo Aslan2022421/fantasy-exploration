@@ -82,13 +82,13 @@ internal sealed partial class TradeWindow : Console
     private static int NearestItem(List<Entry> entries, int index) =>
         Enumerable.Range(0, entries.Count).Where(i => entries[i].Item != null).DefaultIfEmpty(-1).MinBy(i => Math.Abs(i - index));
 
-    // 分類一行、東西一行：照分類名稱排，同一類照物品名稱排；沒有分類的放「其他」
+    // 分類一行、東西一行（順序見 ItemSorting）
     private void AddEntries(List<Entry> entries, IEnumerable<GameObject> items, bool buying)
     {
-        foreach (var group in items.GroupBy(o => o.Category.Length > 0 ? o.Category : "其他").OrderBy(g => g.Key, StringComparer.Ordinal))
+        foreach (var (category, group) in ItemSorting.ByCategory(items))
         {
-            entries.Add(new Entry { Header = true, Text = group.Key });
-            foreach (var o in group.OrderBy(o => o.BaseName, StringComparer.Ordinal).ThenBy(o => o.Blueprint, StringComparer.Ordinal))
+            entries.Add(new Entry { Header = true, Text = category });
+            foreach (var o in group)
                 entries.Add(new Entry { Item = o, Selectable = buying || game.CanSell(o) });
         }
         if (entries.Count == 0) entries.Add(new Entry { Text = "沒有東西" });

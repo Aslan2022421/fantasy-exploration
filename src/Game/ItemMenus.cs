@@ -66,9 +66,29 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
 
     public string Weight => $"負重 {Game.Player.CarriedWeight}/{Game.Player.MaxCarriedWeight}";
 
+    // 物品欄怎麼排、哪些分類收合起來：記到關遊戲為止
+    public bool SortByName { get; private set; }
+    private readonly HashSet<string> collapsed = new();
+
+    public void ToggleSort() => SortByName = !SortByName;
+
+    // 照分類排時分類自己一行，寫件數與重量，選了收合或展開
     public List<ListRow> InventoryRows()
     {
-        var rows = Game.Bag.Objects.Select(o => host.Row(o, () => OpenItem(o))).ToList();
+        ListRow Item(GameObject o) => host.Row(o, () => OpenItem(o));
+        var rows = new List<ListRow>();
+        if (SortByName) rows.AddRange(ItemSorting.ByName(Game.Bag.Objects).Select(Item));
+        else
+            foreach (var (category, group) in ItemSorting.ByCategory(Game.Bag.Objects))
+            {
+                var closed = collapsed.Contains(category);
+                rows.Add(new ListRow(null, $"{(closed ? "[+]" : "[-]")} {category}", $"{group.Sum(o => o.Count)} 件　重 {group.Sum(o => o.Weight)}", () =>
+                {
+                    if (!collapsed.Remove(category)) collapsed.Add(category);
+                    openSheet(CharacterSheet.InventoryPage);
+                }, Tint: Palette.Of(DfColor.Yellow)));
+                if (!closed) rows.AddRange(group.Select(Item));
+            }
         if (rows.Count == 0) rows.Add(new ListRow(null, "沒有東西", "", null, Dim: true));
         return rows;
     }

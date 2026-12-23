@@ -28,6 +28,7 @@ public sealed partial class GameState
     public bool EnterWorldMap()
     {
         if (PlayerDead || Zone.Z != Zone.SurfaceZ || BlockedByEnclosure()) return false;
+        if (Player.HasEffect<FamishedEffect>()) { Log.Add("你餓得走不了遠路。"); return false; }
         if (Lost != null) { Log.Add("你迷路了，不知道該往哪裡走！"); return false; }
         if (ThreatNear) { Log.Add("附近有敵人！"); return false; }
         if (Player.IsOverburdened) { Log.Add("你帶的東西太重，走不動！"); return false; }
@@ -89,6 +90,7 @@ public sealed partial class GameState
         CheckLowHpWarning();
         MapReturn = "";
         Zone.TryMove(Player, tx, ty);
+        if (Player.GetPart<Stomach>() is { } stomach) stomach.Travelled = true;
         UpdateFov();
         foreach (var v in PlacesIn(tx, ty))
             if (!KnowsVillage(v.x, v.y) && rng.Next(100) < DiscoverPercent) Discovery = v;

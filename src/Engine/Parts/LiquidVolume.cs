@@ -15,6 +15,9 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
     public bool CanSeal { get; set; }
     public bool Sealed { get; set; }
 
+    // 用不完的（井）：不會少、不會乾，也倒不進去，名字不跟著液體改
+    public bool Endless { get; set; }
+
     public bool IsPool => MaxVolume == Open;
     public bool Empty => Volume <= 0;
     public int Room => IsPool ? int.MaxValue : MaxVolume - Volume;
@@ -45,7 +48,8 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
     // 從 source 倒 amount 份進來，照份數混合；裝不下、不夠的部分不倒。回傳倒了幾份
     public int Take(LiquidVolume source, int amount)
     {
-        amount = Math.Min(amount, Math.Min(source.Volume, Room));
+        if (Endless) return 0;
+        amount = Math.Min(amount, source.Endless ? Room : Math.Min(source.Volume, Room));
         if (amount <= 0) return 0;
         var mine = Empty ? new() : Parse();
         var theirs = source.Parse();
@@ -67,6 +71,7 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
     // 用掉幾份；用光就清掉成分，地上的那一灘就消失
     public void Use(int amount)
     {
+        if (Endless) return;
         Volume = Math.Max(0, Volume - amount);
         if (Empty) Contents = "";
         if (Empty && IsPool) Parent.Zone?.Remove(Parent);
@@ -86,7 +91,7 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
     // 地上的一灘照裡面最多的那種液體取名字、顏色
     private void Changed()
     {
-        if (!IsPool || Primary is not { } p || Parent.GetPart<Render>() is not { } r) return;
+        if (!IsPool || Endless || Primary is not { } p || Parent.GetPart<Render>() is not { } r) return;
         r.DisplayName = $"一灘{LiquidName}";
         r.Color = p.Color;
     }
@@ -105,6 +110,7 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
     // 壞掉的容器每回合漏 1 份到地上（在背包裡就漏在腳下，D7-3）
     public bool HandleEvent(EndTurnEvent e)
     {
+        if (Endless) return true;
         if (!IsPool)
         {
             if (Parent.IsBroken && !Empty && Parent.GroundSpot() is { } at)
@@ -150,8 +156,9 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
         if (Sealed) return true;
         if (!Empty)
         {
-            e.Add(new ObjectAction(Drink, 'D', "喝") { TouchesOwned = true, Warning = Dangerous ? $"真的要喝{LiquidName}嗎？" : "" });
-            if (IsPool) e.Add(new ObjectAction(Collect, 'C', "裝起來") { TouchesOwned = true });
+            e.Add(new ObjectAction(Drink, 'D', "喝") { TouchesOwned = true, Warning = Dangerous ? $"真的要喝{LiquidName}嗎？"
+                : e.Game.Player.GetPart<Stomach>()?.NearlyFull == true ? "再喝會喝過頭，可能會吐。還要喝嗎？" : "" });
+            if (IsPool) e.Add(new ObjectAction(Collect, 'C', "裝起來") { TouchesOwned = true, Use = Endless });
             else e.Add(new ObjectAction(Pour, 'P', "倒"));
         }
         if (!IsPool && Room > 0) e.Add(new ObjectAction(Fill, 'F', "裝"));

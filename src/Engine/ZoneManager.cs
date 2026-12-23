@@ -60,6 +60,7 @@ public sealed class ZoneManager
         if (zones.TryGetValue(MakeId(wx, wy, z), out var zone)) return zone;
         var rng = new Random(ZoneSeed(wx, wy, z, 0));
         zone = z == Zone.SurfaceZ ? ZoneBuilder.Surface(this, wx, wy, rng) : ZoneBuilder.Cave(this, wx, wy, z, rng);
+        Provisions.Place(this, zone);
         Restore(zone);
         return zone;
     }

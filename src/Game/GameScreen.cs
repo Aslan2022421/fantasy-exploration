@@ -644,6 +644,13 @@ internal sealed partial class GameScreen : ScreenObject
             });
             Redraw();
         }
+        // 極餓、脫水
+        if (game.Warnings.Count > 0 && !game.PlayerDead && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
+        {
+            var (title, warning) = game.Warnings.Dequeue();
+            StopAuto();
+            OpenList(new WindowSpec(title, new List<ListRow> { new(null, "我知道了", "空白鍵、Enter", CloseWindows) }) { Text = warning, Confirm = CloseWindows });
+        }
         // 存檔失敗：跳視窗（照 Qud 的 SaveGameError）
         if (game.SaveFailed && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
         {

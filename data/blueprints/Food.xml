@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  水袋、食物、營火、水井。數字照本機 Qud 2.0.213：水袋 Waterskin（空的重量沒寫，算 1 是自訂）、香蕉 Banana、魚肉 Raw Fish Meat、
+  寒地漿果照 Starapple、蘆葦根照 Vinewafer、營火 Campfire、水池 FreshWaterPool300 與 500。
+  水袋不能併疊：每個裝多少不一樣。
+-->
+<objects>
+  <object Name="Waterskin" Inherits="Item">
+    <part Name="Render" DisplayName="水袋" RenderString="!" Color="Brown" RenderLayer="4" />
+    <part Name="Physics" Takeable="true" Weight="1" />
+    <part Name="LiquidVolume" MaxVolume="64" Contents="Water:1000" StartVolume="1d65-1" CanSeal="true" />
+    <part Name="Commerce" Value="5" />
+    <stat Name="Hitpoints" Value="30" Min="0" />
+    <stat Name="AV" Value="2" />
+    <tag Name="Category" Value="容器" />
+    <description>獸皮縫的水袋，口上紮著繩子。</description>
+  </object>
+
+  <object Name="EmptyWaterskin" Inherits="Waterskin">
+    <part Name="LiquidVolume" StartVolume="0" />
+  </object>
+
+  <object Name="HalfFullWaterskin" Inherits="Waterskin">
+    <part Name="LiquidVolume" StartVolume="32" />
+  </object>
+
+  <object Name="Food" Inherits="Item">
+    <part Name="Render" DisplayName="食物" RenderString="%" Color="Brown" RenderLayer="4" />
+    <part Name="Physics" Takeable="true" Weight="1" />
+    <part Name="Stacker" />
+    <part Name="Food" Satiation="Snack" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
+    <tag Name="Category" Value="食物" />
+  </object>
+
+  <object Name="Banana" Inherits="Food">
+    <part Name="Render" DisplayName="香蕉" Color="Yellow" />
+    <part Name="Food" Thirst="250" />
+    <part Name="Commerce" Value="8" />
+    <description>熟透的香蕉，皮上有幾個黑點。</description>
+  </object>
+
+  <object Name="ColdBerry" Inherits="Food">
+    <part Name="Render" DisplayName="寒地漿果" Color="LightRed" />
+    <part Name="Food" Thirst="1500" />
+    <part Name="Commerce" Value="0.1" />
+    <description>又酸又多汁的小紅果。</description>
+  </object>
+
+  <object Name="ReedRoot" Inherits="Food">
+    <part Name="Render" DisplayName="蘆葦根" Color="Cyan" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Food" Satiation="None" Thirst="500" />
+    <description>咬開來有水，沒什麼味道。</description>
+  </object>
+
+  <object Name="GlowMushroom" Inherits="Food">
+    <part Name="Render" DisplayName="發光菇" Color="LightCyan" />
+    <part Name="Commerce" Value="1" />
+    <description>傘下透著藍綠色的光。</description>
+  </object>
+
+  <object Name="FishMeat" Inherits="Food">
+    <part Name="Render" DisplayName="魚肉" Color="LightGray" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Food" Satiation="Meal" IllOnEat="true" />
+    <part Name="Commerce" Value="2" />
+    <description>還是生的，聞起來很腥。</description>
+  </object>
+
+  <object Name="Campfire" Inherits="Object">
+    <part Name="Render" DisplayName="營火" RenderString="♠" Color="LightRed" RenderLayer="4" />
+    <part Name="Physics" Weight="30" />
+    <part Name="LightSource" Radius="3" Lit="true" />
+    <part Name="Campfire" />
+    <tag Name="Furniture" />
+    <tag Name="NoDamage" />
+    <description>柴火劈啪作響，旁邊架著一口鍋子。</description>
+  </object>
+
+  <object Name="Well" Inherits="Object">
+    <part Name="Render" DisplayName="井" RenderString="O" Color="LightGray" RenderLayer="4" />
+    <part Name="Physics" Solid="true" />
+    <part Name="LiquidVolume" MaxVolume="-1" Volume="1000" Contents="Water:1000" Endless="true" />
+    <tag Name="Furniture" />
+    <tag Name="NoDamage" />
+    <description>石頭砌的井，繩子上繫著桶子。</description>
+  </object>
+
+  <object Name="WaterPool300" Inherits="Pool">
+    <part Name="Render" RenderString="≈" />
+    <part Name="LiquidVolume" Volume="300" Contents="Water:1000" />
+  </object>
+
+  <object Name="WaterPool500" Inherits="Pool">
+    <part Name="Render" RenderString="≈" />
+    <part Name="LiquidVolume" Volume="500" Contents="Water:1000" />
+  </object>
+</objects>

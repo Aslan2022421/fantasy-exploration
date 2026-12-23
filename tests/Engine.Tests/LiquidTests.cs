@@ -36,6 +36,7 @@ public class LiquidTests
     private static GameState Quiet()
     {
         var g = new GameState(5);
+        TestData.NeverThirsty(g);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && o.IsCreature).ToList()) g.Zone.Remove(o);
         g.Actions.VaryEnergy = false;
         return g;

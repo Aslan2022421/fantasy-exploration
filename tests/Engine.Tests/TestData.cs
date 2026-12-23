@@ -11,11 +11,19 @@ internal static class TestData
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "FantasyExploration.sln"))) dir = dir.Parent;
         GameObjectFactory.LoadDirectory(Path.Combine(dir!.FullName, "data", "blueprints"));
         Factions.LoadDirectory(Path.Combine(dir!.FullName, "data", "factions"));
+        Liquid.LoadDirectory(Path.Combine(dir!.FullName, "data", "liquids"));
         Populations.LoadDirectory(Path.Combine(dir!.FullName, "data", "populations"));
         return true;
     });
 
     public static void Load() => _ = Loaded.Value;
+
+    // 跑很久的測試用：冒險者不會餓不會渴，也不帶水袋
+    public static void NeverThirsty(GameState g)
+    {
+        g.Player.RemovePart(g.Player.GetPart<Stomach>()!);
+        g.Bag.Objects.RemoveAll(o => o.HasPart<LiquidVolume>());
+    }
 
     // 直接到地表的另一區，途中過了 turns 回合（不走世界地圖）
     public static void Travel(GameState g, int wx, int wy, int turns = 100)

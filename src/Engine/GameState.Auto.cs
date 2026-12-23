@@ -122,9 +122,9 @@ public sealed partial class GameState
         return true;
     }
 
-    // 生命還會自然回復（有 NaturalHealing、沒有中毒或生病，而且每次輪到累積的量大於 0）
+    // 生命還會自然回復（有 NaturalHealing、沒有中毒、生病或脫水，而且每次輪到累積的量大於 0）
     private bool CanHealNaturally() => Player.GetPart<NaturalHealing>() is not null
-        && Player.HealsNaturally && 20 + 2 * Player.StatMod(Stats.Toughness) + 2 * Player.StatMod(Stats.Willpower) > 0;
+        && Player.HealsNaturally && Player.GetPart<Stomach>() is not { Dehydrated: true } && 20 + 2 * Player.StatMod(Stats.Toughness) + 2 * Player.StatMod(Stats.Willpower) > 0;
 
     // 休息到回滿：生命滿了就停；本來就滿或不會自然回血，寫一句並不花時間
     public bool StartRest()

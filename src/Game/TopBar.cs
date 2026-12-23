@@ -5,7 +5,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 上方三行：第一行名字｜護甲、閃避｜負重，最右邊是日期、時刻與地點；下面是生命長條、等級長條，跟地圖一樣寬，上下疊（照 Qud 的 PlayerStatusBar）
+// 上方三行：第一行名字｜護甲、閃避｜負重｜錢幣｜飽食、水分，最右邊是日期、時刻與地點；下面是生命長條、等級長條，跟地圖一樣寬，上下疊（照 Qud 的 PlayerStatusBar）
 internal sealed class TopBar : Console
 {
     private static readonly Color Sep = new(90, 90, 90);
@@ -45,6 +45,14 @@ internal sealed class TopBar : Console
         x = Value(x, "負重", $"{me.CarriedWeight}/{me.MaxCarriedWeight}", me.IsOverburdened ? Palette.Of(DfColor.LightRed) : Color.White);
         x = Split(x);
         x = Value(x, "錢幣", game.Coins.ToString(), Color.White);
+        if (me.GetPart<Stomach>() is { } stomach)
+        {
+            x = Split(x);
+            x += UiText.Print(this, x, 0, Stomach.NameOf(stomach.FoodStage), Palette.Of(stomach.FoodStage switch
+                { FoodStage.Famished => DfColor.LightRed, FoodStage.Hungry => DfColor.Yellow, _ => DfColor.Green })) + 2;
+            x += UiText.Print(this, x, 0, Stomach.NameOf(stomach.WaterStage), Palette.Of(stomach.WaterStage switch
+                { WaterStage.Dehydrated => DfColor.LightRed, WaterStage.Parched => DfColor.Red, WaterStage.Thirsty => DfColor.White, WaterStage.Quenched => DfColor.Green, _ => DfColor.LightGreen }));
+        }
         // 平常走路不寫，換了步態才寫
         if (game.Gait != Gait.Walk)
         {

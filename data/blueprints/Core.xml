@@ -74,6 +74,7 @@
     <part Name="Stacker" />
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
+    <part Name="Food" Satiation="Meal" Gross="true" IllOnEat="true" />
     <tag Name="Corpse" />
     <tag Name="Category" Value="屍體" />
     <description>已經不動了。</description>

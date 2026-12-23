@@ -96,7 +96,7 @@ public sealed partial class GameState
     public void PourOnGround(LiquidVolume from, int amount, (int x, int y) at)
     {
         if (PlayerDead || from.Sealed || from.Empty) return;
-        var pool = Zone.ObjectsAt(at.x, at.y).Select(o => o.GetPart<LiquidVolume>()).FirstOrDefault(v => v is { IsPool: true });
+        var pool = Zone.ObjectsAt(at.x, at.y).Select(o => o.GetPart<LiquidVolume>()).FirstOrDefault(v => v is { IsPool: true, Endless: false });
         if (pool == null)
         {
             var made = GameObjectFactory.Create("Pool", rng);
@@ -114,7 +114,7 @@ public sealed partial class GameState
         var total = 0;
         foreach (var v in Bag.Objects.Concat(Body.Equipped.Values).Select(o => o.GetPart<LiquidVolume>())
                      .Where(v => v is { Sealed: false } && (v.Empty || v.Contents == pool.Contents)).OrderBy(v => v!.Empty).ToList())
-            total += v!.Take(pool, pool.Volume);
+            total += v!.Take(pool, v.Room);
         if (total == 0) { Log.Add("你身上沒有裝得下的容器。"); return; }
         Log.Add($"你裝了 {total} 份{what}。");
         Spend(ActionManager.ActionCost);

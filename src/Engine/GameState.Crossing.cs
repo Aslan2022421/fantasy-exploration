@@ -97,5 +97,6 @@ public sealed partial class GameState
         Log.Add(Zone.Location);
         if (discovered) AwardXp(VillageXp * next.Tier);
         TryRegainBearings(next, visitedBefore);
+        if (!next.IsWorldMap) Player.GetPart<Stomach>()?.EndTravel();
     }
 }

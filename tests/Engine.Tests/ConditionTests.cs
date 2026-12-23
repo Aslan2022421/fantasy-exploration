@@ -11,6 +11,7 @@ public class ConditionTests
     internal static GameState Field(int seed = 5)
     {
         var g = new GameState(seed);
+        TestData.NeverThirsty(g);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player).ToList())
             g.Zone.Remove(o);
         g.Zone.TryMove(g.Player, 40, 12);

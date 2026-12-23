@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 液體，格式見 src/Engine/Liquids.cs。水的揮發照本機 Qud 2.0.213 的 Liquids.xml；一份值 1 枚錢幣是自訂（Qud 拿水當錢） -->
+<liquids>
+  <liquid Name="Water" DisplayName="水" Adjective="摻水" Color="Blue" Weight="0.25" Evaporativity="2" Value="1" />
+</liquids>

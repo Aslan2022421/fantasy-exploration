@@ -6,6 +6,7 @@ public static class DamageTags
     public const string Fire = "Fire", Heat = "Heat";
     public const string Cold = "Cold", Ice = "Ice", Freeze = "Freeze";
     public const string Acid = "Acid";
+    public const string Thirst = "Thirst";
     public const string Electric = "Electric", Shock = "Shock", Lightning = "Lightning";
     public const string Poison = "Poison", Bleeding = "Bleeding", Asphyxiation = "Asphyxiation";
     public const string Falling = "Falling", Collision = "Collision", Drain = "Drain", Bite = "Bite";
@@ -107,6 +108,7 @@ public static class Damage
         if (tags.Contains(DamageTags.Drain)) return $"被{by}吸乾生命";
         if (tags.Contains(DamageTags.Collision)) return $"{accident}被{by}撞死";
         if (tags.Contains(DamageTags.Falling)) return "摔死";
+        if (tags.Contains(DamageTags.Thirst)) return "渴死";
         if (tags.Contains(DamageTags.Bite)) return $"被{by}咬死";
         return by == null ? "你死了" : $"{accident}被{by}殺死";
     }

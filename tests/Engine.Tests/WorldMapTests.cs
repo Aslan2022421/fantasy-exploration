@@ -10,6 +10,7 @@ public class WorldMapTests
     private static GameState OnMap(int seed)
     {
         var g = new GameState(seed) { CanGetLost = false };
+        TestData.NeverThirsty(g);
         Assert.True(g.EnterWorldMap());
         return g;
     }

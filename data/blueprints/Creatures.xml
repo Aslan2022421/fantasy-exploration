@@ -12,6 +12,13 @@
     <part Name="MeleeWeapon" Verb="打" MinDamage="0" MaxDamage="1" />
     <part Name="Inventory" />
     <part Name="Body" />
+    <part Name="Stomach" />
+    <!-- 開局的水袋：兩個空的、三個半滿（Qud 多數天職） -->
+    <inventoryobject Blueprint="EmptyWaterskin" />
+    <inventoryobject Blueprint="EmptyWaterskin" />
+    <inventoryobject Blueprint="HalfFullWaterskin" />
+    <inventoryobject Blueprint="HalfFullWaterskin" />
+    <inventoryobject Blueprint="HalfFullWaterskin" />
     <inventoryobject Blueprint="BronzeLongSword" Equip="true" />
     <inventoryobject Blueprint="LeatherArmor" Equip="true" />
     <inventoryobject Blueprint="ShortBow" Equip="true" />

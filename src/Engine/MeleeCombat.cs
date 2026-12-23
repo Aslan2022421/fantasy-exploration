@@ -51,7 +51,7 @@ public static class MeleeCombat
     // 判定一次攻擊，只算結果，不扣生命；打中時對方的盾有機會擋，擋過會記在盾上
     public static MeleeResult Resolve(GameObject attacker, GameObject target, MeleeWeapon weapon, Random rng)
     {
-        var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus, target.DodgeValue);
+        var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus + attacker.ToHitFromEffects, target.DodgeValue);
         var roll = rng.Next(100);
         var critical = roll < CriticalPercent;
         var extra = (critical ? 1 : 0) + target.PenetrationTaken;

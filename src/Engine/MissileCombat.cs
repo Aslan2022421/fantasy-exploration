@@ -109,8 +109,11 @@ public static class MissileCombat
         return null;
     }
 
-    // 射中這個目標的機率（%）：Qud 是 1d20 大於 閃避值−5，擲出 20 必中
-    public static int DodgeCheckPercent(GameObject target) => MeleeCombat.HitPercent(0, target.DodgeValue - DodgePenalty);
+    // 射中這個目標的機率（%）：Qud 是 1d20 大於 閃避值−5，擲出 20 必中；走不動的（睡著、昏迷、麻痺、卡住）閃不掉，當成 −100
+    public static int DodgeCheckPercent(GameObject shooter, GameObject target) =>
+        MeleeCombat.HitPercent(shooter.ToHitFromEffects, target.IsMobile ? target.DodgeValue - DodgePenalty : ImmobileDodge);
+
+    private const int ImmobileDodge = -100;
 
     // 瞄準 target 時射中它的機率（%）：每種偏移角度的路線上，箭先要沒被擋住、前面的生物都閃過，碰到 target 再判定閃避
     public static int AimPercent(Zone zone, GameObject shooter, GameObject target, Dictionary<int, double> odds)
@@ -127,12 +130,12 @@ public static class MissileCombat
                 if (zone.CreatureAt(x, y) is { } c && c != shooter)
                 {
                     if (c == target) { reach += carry; break; }
-                    carry *= 1 - DodgeCheckPercent(c) / 100.0;
+                    carry *= 1 - DodgeCheckPercent(shooter, c) / 100.0;
                 }
                 if (Blocks(zone, x, y)) break;
             }
         }
-        return (int)Math.Round(reach * DodgeCheckPercent(target));
+        return (int)Math.Round(reach * DodgeCheckPercent(shooter, target));
     }
 
     // 讓箭沿路線飛，判定碰到的第一個沒閃過的生物；只算結果，不扣生命
@@ -148,7 +151,7 @@ public static class MissileCombat
             if (zone.CreatureAt(x, y) is { } c && c != shooter)
             {
                 var roll = rng.Next(100);
-                if (roll < DodgeCheckPercent(c)) return Strike(shooter, c, weapon, ammo, roll < MeleeCombat.CriticalPercent, (x, y), rng);
+                if (roll < DodgeCheckPercent(shooter, c)) return Strike(shooter, c, weapon, ammo, roll < MeleeCombat.CriticalPercent, (x, y), rng);
                 dodger ??= c;
             }
             if (Blocks(zone, x, y)) { end = (x, y); break; }

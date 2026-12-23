@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 睡著（出處：本機 Qud 2.0.213 的 Effects.Asleep）：不能行動、不能說話，閃避值 -12，打中牠的穿透 +4。
-// 受傷就醒，暈眩 3～4 回合；旁邊的人可以叫醒牠，不暈眩。Voluntary 是自願睡的（冒險者睡床）；
+// 睡著時躺下（ProneEffect），醒來後還躺著，自己睡的走動時才站起。受傷就醒，暈眩 3～4 回合；旁邊的人可以叫醒牠，不暈眩。Voluntary 是自願睡的（冒險者睡床）；
 // 不是自願的醒來後 3～5 回合不會再睡著
 public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<EndTurnEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
@@ -16,7 +16,7 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
     public int HealTurns { get; set; }
 
     public override string Name => "睡著";
-    public override string Details => "不能行動，閃避值 -12，被打中時穿透 +4。受傷會醒來，還會暈眩一陣子。";
+    public override string Details => "不能行動，閃避值 -12，被打中時穿透 +4，箭一定閃不掉。受傷會醒來，還會暈眩一陣子。";
     public override string StartText => "睡著了。";
     public override string EndText => "醒來了。";
     public override EffectKind Kind => Voluntary ? EffectKind.Mental : EffectKind.Mental | EffectKind.Negative | EffectKind.Removable;
@@ -26,9 +26,10 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
 
     protected override bool Fits(GameObject target) => !target.HasEffect<AsleepEffect>();
 
-    // 睡著就忘了原本在追誰
+    // 先躺下再睡著；睡著就忘了原本在追誰
     public override void OnApply()
     {
+        Parent.ApplyEffect(new ProneEffect { Voluntary = Voluntary });
         Shift(Stats.DV, -12);
         if (!Voluntary) Parent.ForfeitTurn();
         if (Parent.GetPart<Brain>() is { } brain) brain.Locked = false;

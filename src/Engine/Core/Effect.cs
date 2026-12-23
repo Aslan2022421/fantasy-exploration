@@ -59,6 +59,9 @@ public abstract class Effect : Part
     // 打中牠的穿透加值與上限多多少（睡著）
     public virtual int PenetrationTaken => 0;
 
+    // 牠近戰、射箭的命中多多少（可以是負的，照 Qud 的 GetToHitModifierEvent）
+    public virtual int ToHit => 0;
+
     // 不自然回血，其他治療只有一半（中毒、生病）
     public virtual bool StopsHealing => false;
 

@@ -179,11 +179,11 @@ public class ConditionTests
         var start = g.TurnsSurvived;
         Assert.True(g.Player.ApplyEffect(new ProneEffect()));
         Assert.Equal((10, 20), (g.Player.Stat(Stats.Agility), g.Player.Stat(Stats.MoveSpeed)));
-        // 掛上時丟掉這一次（1 回合）、等待（1 回合）、站起（1 回合）
+        // 等待（1 回合）、站起（1 回合）；掛上時攢好的能量不變
         g.Wait();
         Assert.False(g.Player.HasEffect<ProneEffect>());
         Assert.Contains("你站起來了。", g.Log);
-        Assert.Equal(3, g.TurnsSurvived - start);
+        Assert.Equal(2, g.TurnsSurvived - start);
     }
 
     [Fact]
@@ -232,7 +232,10 @@ public class ConditionTests
         var results = Enumerable.Range(0, times).Select(_ => MeleeCombat.Resolve(g.Player, goblin, sword, rng)).ToList();
         Assert.Equal(MeleeCombat.HitPercent(g.Player.StatMod(Stats.Agility) + sword.HitBonus, 0), results[0].HitPercent);
         Assert.InRange(results.Count(r => r.Hit) * 100.0 / times, results[0].HitPercent - 1.5, results[0].HitPercent + 1.5);
-        Assert.Equal(MeleeCombat.HitPercent(0, -MissileCombat.DodgePenalty), MissileCombat.DodgeCheckPercent(goblin));
+        // 走不動的閃不掉箭；醒了就照閃避值
+        Assert.Equal(100, MissileCombat.DodgeCheckPercent(g.Player, goblin));
+        goblin.RemoveEffects(_ => true);
+        Assert.Equal(MeleeCombat.HitPercent(0, 12 - MissileCombat.DodgePenalty), MissileCombat.DodgeCheckPercent(g.Player, goblin));
     }
 
     [Fact]

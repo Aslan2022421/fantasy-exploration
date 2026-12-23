@@ -270,6 +270,13 @@ public class HinderTests
         var g = Field();
         g.Player.ApplyEffect(new ShamedEffect { Duration = 5 });
         Assert.Equal((12, 12, 90, -4), (g.Player.Stat(Stats.Willpower), g.Player.Stat(Stats.Ego), g.Player.Stat(Stats.Speed), g.Player.Stat(Stats.DV)));
+        // 命中也 -4：近戰、射箭都算
+        var goblin = Put(g, "Goblin", 1, 0);
+        var sword = g.Body.In("RightHand")!.GetPart<MeleeWeapon>()!;
+        int Hit() => MeleeCombat.Resolve(g.Player, goblin, sword, new Random(1)).HitPercent;
+        var (melee, arrow) = (Hit(), MissileCombat.DodgeCheckPercent(g.Player, goblin));
+        g.Player.RemoveEffects(e => e is ShamedEffect);
+        Assert.Equal((melee + 20, arrow + 20), (Hit(), MissileCombat.DodgeCheckPercent(g.Player, goblin)));
         g.Player.ApplyEffect(new HobbledEffect { Duration = 5 });
         Assert.Equal(50, g.PlayerMoveSpeed);
     }

@@ -109,15 +109,18 @@ public sealed class DazedEffect : Effect
     }
 }
 
-// 倒地（Prone）：掛上時丟掉這一次行動；不是自願的，下次輪到自己而且能動就自動站起，用掉那一次行動。
-// 自願躺下的走動時才站起，多花一個動作。已經倒地、有 NoProne 標籤（沒有腳、扎根）的不會倒
+// 倒地（Prone）：不是自願的，下次輪到自己而且能動就自動站起，用掉那一次行動；攢好的能量不變（Qud 的 ForfeitTurn EnergyNeutral）。
+// 自願躺下的（睡覺）走動時才站起，多花一個動作。已經倒地、有 NoProne 標籤（沒有腳、扎根）的不會倒
 public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const string StandUp = "BeStoodUp";
 
+    // 站起來才結束，不倒數
+    public ProneEffect() => Duration = Indefinite;
+
     public bool Voluntary { get; set; }
 
-    public override string Name => "倒地";
+    public override string Name => Voluntary ? "躺著" : "倒地";
     public override string Details => "敏捷 -6、閃避值 -5、移動速度 -80。站起來要花一個動作。";
     public override string StartText => Voluntary ? "躺下了。" : "倒地了！";
     public override string EndText => "站起來了。";
@@ -132,7 +135,6 @@ public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>, IHandle
         Shift(Stats.Agility, -6);
         Shift(Stats.DV, -5);
         Shift(Stats.MoveSpeed, -80);
-        Parent.ForfeitTurn();
     }
 
     // 站得起來：能行動，而且沒有走不開

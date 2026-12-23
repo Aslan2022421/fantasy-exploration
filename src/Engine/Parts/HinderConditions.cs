@@ -116,14 +116,15 @@ public sealed class ShakenEffect : Effect
     public override void OnApply() => Shift(Stats.DV, -Level);
 }
 
-// 羞恥（Shamed）：閃避值、意志力、自我減 Penalty，迅捷減 SpeedPercent %。預設值照 Qud；已經有就不再掛
+// 羞恥（Shamed）：閃避值、意志力、自我、命中減 Penalty，迅捷減 SpeedPercent %。預設值照 Qud；已經有就不再掛
 public sealed class ShamedEffect : Effect
 {
     public int Penalty { get; set; } = 4;
     public int SpeedPercent { get; set; } = 10;
 
     public override string Name => "羞恥";
-    public override string Details => $"閃避值、意志力、自我 -{Penalty}，迅捷 -{SpeedPercent}%。";
+    public override string Details => $"閃避值、命中、意志力、自我 -{Penalty}，迅捷 -{SpeedPercent}%。";
+    public override int ToHit => -Penalty;
     public override string StartText => "羞恥得抬不起頭。";
     public override string EndText => "不再羞恥了。";
     public override EffectKind Kind => EffectKind.Mental | EffectKind.Negative | EffectKind.Removable;

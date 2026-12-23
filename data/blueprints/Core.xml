@@ -32,7 +32,7 @@
   <object Name="Creature" Inherits="Object">
     <part Name="Render" DisplayName="生物" RenderString="@" Color="LightGray" RenderLayer="10" />
     <part Name="Physics" Solid="false" Weight="200" />
-    <part Name="Brain" Hostile="false" SightRadius="8" />
+    <part Name="Brain" SightRadius="8" />
     <part Name="MeleeWeapon" Verb="打" MinDamage="1" MaxDamage="2" />
     <part Name="Corpse" CorpseBlueprint="Corpse" Weight="80" />
     <part Name="NaturalHealing" />

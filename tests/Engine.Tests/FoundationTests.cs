@@ -413,15 +413,16 @@ public class FoundationTests
         var (x, y) = (g.Player.X, g.Player.Y);
         var box = GameObjectFactory.Create("Chest", new Random(1));
         var item = box.GetPart<Inventory>()!.Objects[0];
-        box.GetPart<Physics>()!.Owner = item.GetPart<Physics>()!.Owner = "村民";
+        box.GetPart<Physics>()!.Owner = item.GetPart<Physics>()!.Owner = "Village:1.1";
         g.Zone.Add(box, x, y);
         Assert.False(g.WouldOffend(box));
         var villager = GameObjectFactory.Create("Villager");
+        villager.GetPart<Brain>()!.Faction = "Village:1.1";
         var (dx, dy) = TestData.FreeDir(g);
         g.Zone.Add(villager, x + dx, y + dy);
         Assert.True(g.WouldOffend(box));
         g.TakeFrom(box, item);
-        Assert.True(villager.GetPart<Brain>()!.Hostile);
+        Assert.True(g.IsHostile(villager));
         Assert.Equal("", item.Owner);
         Assert.False(g.WouldOffend(box));
     }
@@ -431,8 +432,9 @@ public class FoundationTests
     {
         var g = new GameState(5);
         var chest = g.Zone.AllObjects().First(o => o.Blueprint == "Chest");
-        Assert.Equal("村民", chest.Owner);
-        Assert.All(chest.GetPart<Inventory>()!.Objects, o => Assert.Equal("村民", o.Owner));
+        var home = Factions.OfVillage(g.Zone.WX, g.Zone.WY);
+        Assert.Equal(home, chest.Owner);
+        Assert.All(chest.GetPart<Inventory>()!.Objects, o => Assert.Equal(home, o.Owner));
     }
 
     // ---- 動作 ----

@@ -11,8 +11,9 @@ public static class SaveGame
     // 存檔的形狀改了就加一。OldestReadable 以後的舊版本讀得進來，差別在 ReadObject 補上；更舊的不讀，開新的一局。
     // 第 10 版世界變大（80×25 格、每格 3×3 區），之前的 9×9 區接不上；第 11 版起壞掉、裝備組、裝填、筆記、鎖、躲藏是新的零件與資料；
     // 第 18 版起多了狀態效果，第 19 版起多了生物的習性，第 20 版起多了商人與 Restocker（讀更舊的存檔時，開局村沒有商人就補一位）；
-    // 第 22 版起多了每一行訊息的顏色（LogColors，沒有就都是灰的）
-    public const int FormatVersion = 22;
+    // 第 22 版起多了每一行訊息的顏色（LogColors，沒有就都是灰的）；
+    // 第 23 版起多了派系聲望、恩怨、物件編號（更舊的在 AdoptFactions 轉換）
+    public const int FormatVersion = 23;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -104,6 +105,8 @@ public static class SaveGame
             JsonSerializer.Serialize(w, g.AutoPickOverrides);
             w.WritePropertyName("Loadouts");
             JsonSerializer.Serialize(w, g.Loadouts);
+            w.WritePropertyName("Reputations");
+            JsonSerializer.Serialize(w, g.Reputations);
             w.WriteStartArray("Zones");
             foreach (var z in g.World.Zones.Values) WriteZone(w, z);
             w.WriteEndArray();
@@ -134,6 +137,7 @@ public static class SaveGame
     {
         w.WriteStartObject();
         w.WriteString("Blueprint", o.Blueprint);
+        if (o.Id != 0) w.WriteNumber("Id", o.Id);
         w.WriteNumber("X", o.X);
         w.WriteNumber("Y", o.Y);
         var fresh = GameObjectFactory.Template(o.Blueprint);
@@ -191,6 +195,7 @@ public static class SaveGame
         if (root.GetProperty("FormatVersion").GetInt32() is < OldestReadable or > FormatVersion) return null;
         var world = new ZoneManager(root.GetProperty("WorldSeed").GetInt32());
         GameObject? player = null;
+        var angry = new List<GameObject>();
         foreach (var ze in root.GetProperty("Zones").EnumerateArray())
         {
             var zone = new Zone
@@ -204,12 +209,13 @@ public static class SaveGame
             for (var i = 0; i < seen.Length; i++) zone.Seen[i % Zone.Width, i / Zone.Width] = seen[i] == '1';
             foreach (var oe in ze.GetProperty("Objects").EnumerateArray())
             {
-                var o = ReadObject(oe);
+                var o = ReadObject(oe, angry);
                 zone.Add(o, oe.GetProperty("X").GetInt32(), oe.GetProperty("Y").GetInt32());
                 if (o.HasTag("Player")) player = o;
             }
             world.Restore(zone);
         }
+        if (root.GetProperty("FormatVersion").GetInt32() < 23) AdoptFactions(world);
         // 第 20 版以前沒有商人：開局村的地表已經生成過、而且沒有商人，就補一位（V2）
         if (root.GetProperty("FormatVersion").GetInt32() < 20 && world.Zones.TryGetValue(ZoneManager.MakeId(world.Villages[0].x, world.Villages[0].y, Zone.SurfaceZ), out var home)
             && !home.AllObjects().Any(o => o.Blueprint == "Merchant"))
@@ -224,17 +230,41 @@ public static class SaveGame
             root.TryGetProperty("Loadouts", out var loadouts) ? loadouts.Deserialize<List<Loadout>>() : null)
             { MapReturn = root.GetProperty("MapReturn").GetString()! };
         if (root.TryGetProperty("LogColors", out var colors)) game.RestoreColors(colors.EnumerateArray().Select(c => c.GetString()!));
+        foreach (var (faction, value) in root.TryGetProperty("Reputations", out var reputations) ? reputations.Deserialize<Dictionary<string, int>>()! : new())
+            game.Reputations[faction] = value;
+        game.RestoreGrudges(angry);
         return game;
     }
 
-    private static GameObject ReadObject(JsonElement oe)
+    // 第 22 版以前沒有派系：會說話的人算進最近的那個村子（追人追到隔壁區的也認得回來），「村民」的東西改記那個村子
+    private static void AdoptFactions(ZoneManager world)
+    {
+        foreach (var zone in world.Zones.Values.Where(z => !z.IsWorldMap))
+        {
+            var (vx, vy) = world.Villages.MinBy(v => Math.Max(Math.Abs(v.x - zone.WX), Math.Abs(v.y - zone.WY)));
+            var faction = Factions.OfVillage(vx, vy);
+            foreach (var o in zone.AllObjects()) Adopt(o, faction);
+        }
+
+        static void Adopt(GameObject o, string faction)
+        {
+            if (o.HasPart<Talker>() && o.GetPart<Brain>() is { } brain) brain.Faction = faction;
+            if (o.GetPart<Physics>() is { Owner: "村民" } body) body.Owner = faction;
+            foreach (var item in o.GetPart<Inventory>()?.Objects ?? new()) Adopt(item, faction);
+        }
+    }
+
+    // angry 收第 22 版以前已經翻臉的生物（Brain 存著 Hostile）
+    private static GameObject ReadObject(JsonElement oe, List<GameObject>? angry = null)
     {
         var o = new GameObject { Blueprint = oe.GetProperty("Blueprint").GetString()! };
+        if (oe.TryGetProperty("Id", out var id)) GameObject.SeenId(o.Id = id.GetInt32());
         var fresh = GameObjectFactory.Template(o.Blueprint);
         foreach (var pe in oe.GetProperty("Parts").EnumerateArray())
         {
             var attrs = pe.EnumerateObject().Where(p => p.Name != "Type" && p.Name[0] != '@').ToDictionary(p => p.Name, p => p.Value.GetString()!);
             var type = pe.GetProperty("Type").GetString()!;
+            if (type == nameof(Brain) && attrs.GetValueOrDefault("Hostile") == "True") angry?.Add(o);
             // 已經沒有的屬性略過
             var known = GameObjectFactory.SavedProperties(GameObjectFactory.PartType(type)).Select(p => p.Name).ToHashSet();
             // 沒寫的屬性跟藍圖一樣
@@ -244,7 +274,7 @@ public static class SaveGame
                 if (known.Contains(key)) full[key] = value;
             var part = o.AddPart(GameObjectFactory.CreatePart(type, full));
             if (part is Inventory bag)
-                foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Select(ReadObject))
+                foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Select(e => ReadObject(e)))
                 {
                     item.Holder = o;
                     bag.Objects.Add(item);

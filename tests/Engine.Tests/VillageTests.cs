@@ -38,7 +38,7 @@ public class VillageTests
             Assert.Single(g.Zone.AllObjects(), o => o.Blueprint == "VillageElder");
             Assert.Single(g.Zone.AllObjects(), o => o.Blueprint == "Chest");
             Assert.InRange(g.Zone.AllObjects().Count(o => o.Blueprint == "Villager"), 3, 5);
-            Assert.DoesNotContain(g.Zone.AllObjects(), o => o.GetPart<Brain>()?.Hostile == true);
+            Assert.DoesNotContain(g.Zone.AllObjects(), o => g.IsHostile(o));
             ShowAll(g.Zone);
             foreach (var o in g.Zone.AllObjects().Where(o => o.HasTag("Place") || o.HasTag("Stairs") || o.Blueprint is "Villager" or "Bed").ToList())
                 Assert.True(Math.Max(Math.Abs(o.X - g.Player.X), Math.Abs(o.Y - g.Player.Y)) <= 1 || Pathfinder.FirstStep(g.Zone, g.Player, o.X, o.Y) != null,
@@ -107,7 +107,7 @@ public class VillageTests
     }
 
     [Fact]
-    public void 攻擊不敵對的生物_牠和同群的同伴翻臉_其他人不變()
+    public void 攻擊不敵對的生物_牠和同一派的同伴翻臉_其他人不變()
     {
         var g = new GameState(3);
         foreach (var o in g.Zone.AllObjects().Where(o => o.IsCreature && o != g.Player).ToList()) g.Zone.Remove(o);
@@ -118,16 +118,17 @@ public class VillageTests
         g.Zone.Add(target, g.Player.X + dx, g.Player.Y + dy);
         g.Zone.Add(friend, g.Player.X - dx, g.Player.Y - dy);
         g.Zone.Add(goat, g.Player.X + dx, g.Player.Y - dy);
+        foreach (var o in new[] { target, friend }) o.GetPart<Brain>()!.Faction = "Village:1.1";
         foreach (var o in new[] { target, friend, goat }) o.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         g.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
         g.ForceAttack(dx, dy);
-        Assert.True(target.GetPart<Brain>()!.Hostile);
-        Assert.True(friend.GetPart<Brain>()!.Hostile);
-        Assert.False(goat.GetPart<Brain>()!.Hostile);
+        Assert.True(g.IsHostile(target));
+        Assert.True(g.IsHostile(friend));
+        Assert.False(g.IsHostile(goat));
         Assert.Contains("村民被激怒了。", g.Log);
         Assert.Contains("村民的同伴也把你當成敵人了。", g.Log);
-        Assert.False(GameState.CanTalk(friend));
+        Assert.False(g.CanTalk(friend));
         // 距離超過 20 格或看不到的同群生物不會跟著翻臉
         var far = GameObjectFactory.Create("Villager");
         var g2 = new GameState(3);
@@ -136,13 +137,14 @@ public class VillageTests
         var near = GameObjectFactory.Create("Villager");
         g2.Zone.Add(near, g2.Player.X + dx2, g2.Player.Y + dy2);
         g2.Zone.Add(far, g2.Zone.WX == 4 ? 1 : 70, 12);
+        foreach (var o in new[] { near, far }) o.GetPart<Brain>()!.Faction = "Village:1.1";
         foreach (var o in new[] { near, far }) o.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         g2.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         g2.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
         Assert.True(Math.Max(Math.Abs(far.X - near.X), Math.Abs(far.Y - near.Y)) > 20);
         g2.ForceAttack(dx2, dy2);
-        Assert.True(near.GetPart<Brain>()!.Hostile);
-        Assert.False(far.GetPart<Brain>()!.Hostile);
+        Assert.True(g2.IsHostile(near));
+        Assert.False(g2.IsHostile(far));
     }
 
     [Fact]
@@ -314,7 +316,7 @@ public class VillageTests
                 if (x == g.Zone.WX && y == g.Zone.WY) continue;
                 g.GoTo(x, y);
                 Assert.False(g.ThreatNear, $"{x}.{y}");
-                foreach (var f in g.Zone.AllObjects().Where(o => o.GetPart<Brain>()?.Hostile == true))
+                foreach (var f in g.Zone.AllObjects().Where(o => g.IsHostile(o)))
                     Assert.True(Math.Max(Math.Abs(f.X - g.Player.X), Math.Abs(f.Y - g.Player.Y)) > 15, $"{x}.{y} 離{f.Name}太近");
             }
     }

@@ -87,7 +87,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
     {
         var name = Game.DisplayName(o);
         var ask = new List<string>();
-        if (a.Command == Physics.Attack && o.GetPart<Brain>()?.Hostile != true && o != Game.Target) ask.Add($"真的要攻擊{name}嗎？");
+        if (a.Command == Physics.Attack && !Game.IsHostile(o) && o != Game.Target) ask.Add($"真的要攻擊{name}嗎？");
         if (a.TouchesOwned && Game.WouldOffend(o)) ask.Add($"{name}是別人的東西，被看到會惹上麻煩。真的要{a.Text}嗎？");
         if (a.Consumes && o.IsImportant) ask.Add($"{name}很重要。真的要{a.Text}嗎？");
         if (a.Warning != "") ask.Add(a.Warning);
@@ -268,7 +268,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
         var near = (from dy in Enumerable.Range(-1, 3)
             from dx in Enumerable.Range(-1, 3)
             from o in Game.Zone.ObjectsAt(Game.Player.X + dx, Game.Player.Y + dy)
-            where o != Game.Player && Game.Visible[o.X, o.Y] && GameState.CanTalk(o)
+            where o != Game.Player && Game.Visible[o.X, o.Y] && Game.CanTalk(o)
             select o).ToList();
         if (near.Count == 0)
         {
@@ -372,7 +372,7 @@ internal sealed class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<
         var me = Game.Player;
         int Far(GameObject o) => Math.Max(Math.Abs(o.X - me.X), Math.Abs(o.Y - me.Y));
         var rows = Game.Zone.AllObjects()
-            .Where(o => Game.Seen[o.X, o.Y] && !o.IsDead && o.GetPart<Brain>()?.Hostile != true &&
+            .Where(o => Game.Seen[o.X, o.Y] && !o.IsDead && !Game.IsHostile(o) &&
                         (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true))
             .OrderBy(Far)
             .Select(o => new ListRow(o.GetPart<Render>(), o.Name, Far(o) == 0 ? "腳下" : $"{GameState.Compass(o.X - me.X, o.Y - me.Y)}　{Far(o)} 格", () =>

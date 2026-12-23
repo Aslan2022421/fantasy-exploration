@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  派系。格式見 src/Engine/Factions.cs；好感與開局聲望照本機 Qud 2.0.213 的 Factions.xml：
+  野獸是 Beasts、哥布林是 Snapjaws、草食動物是 Prey（Qud 沒寫開局聲望，就是 0）。
+  Reputation 是冒險者開局的聲望；feeling 是這一派對別派的好感，Faction="*" 是沒列到的其他所有派；自己派一律 100。
+  村莊不寫在這裡：每個村子自成一派，照位置產生（Factions.Get）。
+-->
+<factions>
+  <faction Name="Beasts" DisplayName="野獸" Reputation="-475">
+    <feeling Faction="Goblins" Value="0" />
+    <feeling Faction="*" Value="-50" />
+  </faction>
+
+  <faction Name="Goblins" DisplayName="哥布林" Reputation="-475">
+    <feeling Faction="Beasts" Value="0" />
+    <feeling Faction="*" Value="-50" />
+  </faction>
+
+  <faction Name="Prey" DisplayName="草食動物" Reputation="0" />
+</factions>

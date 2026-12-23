@@ -7,7 +7,7 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     public int Weight { get; set; }
     public bool Takeable { get; set; }
 
-    // 主人是哪一群（對到 Brain.Group）；動了他們的東西，看到的人會翻臉
+    // 主人是哪一派（對到 Brain.Faction）；動了他們的東西，看到的人會翻臉
     public string Owner { get; set; } = "";
 
     public bool HandleEvent(EnteringCellEvent e) => !Solid;

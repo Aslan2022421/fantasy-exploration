@@ -120,7 +120,7 @@ public sealed partial class GameState
         if (!Zone.Inside(tx, ty)) { if (!BlockedByEnclosure()) CrossEdge(dx, dy, tx, ty); return; }
         if (Zone.CreatureAt(tx, ty) is { } target)
         {
-            if (target.GetPart<Brain>() is not { Hostile: true })
+            if (!IsHostile(target))
             {
                 if (!BlockedByEnclosure() && !TooHeavyToMove()) Bump(target, tx, ty);
                 return;

@@ -2,6 +2,7 @@
 <!--
   生物。字與顏色照 DF（狼 C、哥布林 g）。
   Speed（出手快慢）與 MoveSpeed（走路快慢）都以 100 為一般人；MoveSpeed 140 表示走一格只花一般人的 100/140。
+  Faction 是派系（data/factions）：狼用 Qud 的 Beasts，不用開局就友好的 Dogs。
   Level 決定打倒牠得多少經驗（等級 × 25；標籤 Role 是 Minion、Leader、Hero 時倍數不同）。哥布林 2 級是自訂。
 -->
 <objects>
@@ -24,7 +25,7 @@
 
   <object Name="Wolf" Inherits="Animal">
     <part Name="Render" DisplayName="狼" RenderString="C" Color="LightGray" />
-    <part Name="Brain" Hostile="true" SightRadius="10" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
     <part Name="Corpse" Weight="10" Chance="100" />
     <stat Name="Hitpoints" Value="8" />
@@ -34,7 +35,7 @@
 
   <object Name="Goblin" Inherits="Creature">
     <part Name="Render" DisplayName="哥布林" RenderString="g" Color="LightGreen" />
-    <part Name="Brain" Hostile="true" SightRadius="8" />
+    <part Name="Brain" Faction="Goblins" SightRadius="8" />
     <part Name="MeleeWeapon" Verb="刺" MinDamage="2" MaxDamage="4" />
     <part Name="Corpse" Weight="40" Chance="90" />
     <part Name="Inventory" />

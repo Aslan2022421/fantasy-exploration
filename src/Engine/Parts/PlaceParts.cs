@@ -78,7 +78,7 @@ public sealed class Talker : Part, IHandle<GetActionsEvent>
     // 說話由畫面開對話
     public bool HandleEvent(GetActionsEvent e)
     {
-        if (GameState.CanTalk(Parent)) e.Add(new ObjectAction(Chat, 'H', "說話") { Default = 10, Use = true });
+        if (e.Game.CanTalk(Parent)) e.Add(new ObjectAction(Chat, 'H', "說話") { Default = 10, Use = true });
         return true;
     }
 

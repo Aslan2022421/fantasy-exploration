@@ -25,7 +25,7 @@ public class ConditionTests
         // 身上隨機帶的東西拿掉，不然剛好是弓或匕首時會射、會丟
         if (o.IsCreature) o.GetPart<Inventory>()?.Objects.Clear();
         g.Zone.Add(o, g.Player.X + dx, g.Player.Y + dy);
-        if (o.GetPart<Brain>() is { } b) (b.Wanders, b.Hostile, b.Friendly) = (false, hostile, false);
+        if (o.GetPart<Brain>() is { } b) { b.Wanders = false; TestData.SetHostile(o, hostile); }
         if (o.IsCreature) o.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
         return o;
     }

@@ -79,7 +79,7 @@ public class CoreTests
     {
         var wolf = GameObjectFactory.Create("Wolf");
         Assert.Equal("狼", wolf.Name);
-        Assert.True(wolf.GetPart<Brain>()!.Hostile);
+        Assert.Equal("Beasts", wolf.GetPart<Brain>()!.Faction);
         Assert.Equal(100, wolf.Stat(Stats.MoveSpeed)); // 藍圖沒寫，用一般生物的（Qud 的野狗也是）
         Assert.Equal(2, wolf.Stat(Stats.AV));
         Assert.Equal(100, wolf.Stat(Stats.Speed));

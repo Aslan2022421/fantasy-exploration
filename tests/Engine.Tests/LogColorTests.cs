@@ -74,6 +74,9 @@ public class LogColorTests
         brain.Locked = true;
         Assert.Equal(('R', 'G'), (g.ColorFor(wolf, null), g.ColorFor(null, wolf)));
         var villager = GameObjectFactory.Create("Villager");
+        villager.GetPart<Brain>()!.Faction = "Village:1.1";
+        Assert.Equal(('y', 'y'), (g.ColorFor(villager, null), g.ColorFor(null, villager)));
+        g.Reputations["Village:1.1"] = 300;
         Assert.Equal(('g', 'r'), (g.ColorFor(villager, null), g.ColorFor(null, villager)));
         Assert.Equal('y', g.ColorFor(GameObjectFactory.Create("Goat"), null));
     }

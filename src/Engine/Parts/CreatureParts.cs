@@ -1,18 +1,20 @@
+using System.Globalization;
+
 namespace FantasyExploration.Engine;
 
-// 大腦（照 Qud 的 Brain）：敵不敵對、友不友好（都不是就是中立）、會不會閒晃。
+// 大腦（照 Qud 的 Brain）：屬於哪一派、記著誰的恩怨、會不會閒晃。敵不敵對問 GameState 的 IsHostile、FeelingOf。
 // 藍圖標籤 Restless 是每次無聊都去閒晃，Wanderer 是隨便亂走幾步（StrollSteps 是還要走幾步）的那一型，不管 Wanders。
-// Group 是「同一群」的記號（村民和村長同一個村子）：群內的人會跟著翻臉、會擋住同伴的箭線；空字串表示沒有群。
+// Faction 是派系的編號（Factions），空字串是沒有派系，對誰都是 0；Calm 是溫和（好感 −50～−1 當 0），Aggressive 是好戰（好感不到 50 一律最多 −50）。
 // Locked 是鎖定冒險者了（看不到也照樣追）、LostCount 是距離超過 80 累計幾次；
 // ChaseTurns 是鎖定後沒打到冒險者、一直在追的行動次數；PathFails 是連續幾次找不到路；WaitTurns 是還要原地等幾次行動；
 // WanderX／WanderY 是正在閒晃的目標格，HomeX／HomeY 是出生的那一格（不閒晃的會走回去），-1 表示沒有
 public sealed class Brain : Part, IHandle<TookDamageEvent>
 {
-    public bool Hostile { get; set; }
-    public bool Friendly { get; set; }
+    public string Faction { get; set; } = "";
+    public bool Calm { get; set; }
+    public bool Aggressive { get; set; }
     public int SightRadius { get; set; } = 8;
     public bool Wanders { get; set; } = true;
-    public string Group { get; set; } = "";
     public bool Locked { get; set; }
     public int LostCount { get; set; }
     public int ChaseTurns { get; set; }
@@ -23,6 +25,40 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     public int HomeX { get; set; } = -1;
     public int HomeY { get; set; } = -1;
     public int StrollSteps { get; set; }
+
+    private readonly List<Opinion> opinions = new();
+
+    // 恩怨，存檔用：「對誰:種類:幾倍:第幾回合」用 ; 分開
+    public string Opinions
+    {
+        get => string.Join(';', opinions.Select(o => FormattableString.Invariant($"{o.Target}:{o.Kind}:{o.Magnitude}:{o.Turn}")));
+        set
+        {
+            opinions.Clear();
+            foreach (var p in value.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(t => t.Split(':')))
+                opinions.Add(new Opinion(int.Parse(p[0]), Enum.Parse<OpinionKind>(p[1]), double.Parse(p[2], CultureInfo.InvariantCulture), long.Parse(p[3])));
+        }
+    }
+
+    // 對 other 的恩怨合計；過期的不算
+    public int OpinionOf(GameObject other, long now) =>
+        other.Id == 0 ? 0 : opinions.Where(o => o.Target == other.Id && !o.Expired(now)).Sum(o => o.Points);
+
+    // 記一筆恩怨：同一種再發生就累加到上限，時間重新算；還在間隔內的不算（Brain.AddOpinion）
+    public void AddOpinion(GameObject other, OpinionKind kind, long now, double magnitude = 1)
+    {
+        opinions.RemoveAll(o => o.Expired(now));
+        var id = other.EnsureId();
+        var (_, limit, cooldown) = Opinion.Rule(kind);
+        if (opinions.FirstOrDefault(o => o.Target == id && o.Kind == kind) is not { } old)
+        {
+            opinions.Add(new Opinion(id, kind, Math.Min(limit, magnitude), now));
+            return;
+        }
+        if (now - old.Turn < cooldown) return;
+        opinions.Remove(old);
+        opinions.Add(old with { Magnitude = Math.Min(limit, old.Magnitude + magnitude), Turn = now });
+    }
 
     // 被打立刻回神，不再等
     public bool HandleEvent(TookDamageEvent e)

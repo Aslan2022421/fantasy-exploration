@@ -13,16 +13,16 @@ public static class MiniMapCell
         var best = MiniMapKind.Ground;
         foreach (var o in game.Zone.ObjectsAt(x, y))
         {
-            var kind = Kind(o, game.Visible[x, y]);
+            var kind = Kind(game, o, game.Visible[x, y]);
             if (kind > best) best = kind;
         }
         return best;
     }
 
-    private static MiniMapKind Kind(GameObject o, bool visible)
+    private static MiniMapKind Kind(GameState game, GameObject o, bool visible)
     {
         if (o.IsCreature)
-            return !visible || o.IsDead ? MiniMapKind.Ground : o.GetPart<Brain>()?.Hostile == true ? MiniMapKind.Foe : MiniMapKind.Creature;
+            return !visible || o.IsDead ? MiniMapKind.Ground : game.IsHostile(o) ? MiniMapKind.Foe : MiniMapKind.Creature;
         if (o.HasTag("Stairs")) return MiniMapKind.Stairs;
         if (o.BlueprintTag("Chest") != null) return MiniMapKind.Chest;
         if (o.HasPart<Door>()) return MiniMapKind.Door;

@@ -47,8 +47,8 @@ public sealed partial class GameState
     // ---- 別人的東西 ----
 
     // 動了會惹到人：有主人，而且這一區還有沒翻臉的自己人
-    public bool WouldOffend(GameObject o) => o.Owner is { Length: > 0 } group && Zone.AllObjects()
-        .Any(c => c.IsCreature && !c.IsDead && c.GetPart<Brain>() is { Hostile: false } b && b.Group == group);
+    public bool WouldOffend(GameObject o) => o.Owner is { Length: > 0 } group && Zone.Creatures
+        .Any(c => c.IsCreature && !c.IsDead && c.GetPart<Brain>()?.Faction == group && !IsHostile(c));
 
     // 動了別人的東西（拿、打開、喝、打壞）：看得到的人向冒險者翻臉（照 Qud 的 Physics.BroadcastForHelp）
     private void Trespass(GameObject o)
@@ -56,18 +56,13 @@ public sealed partial class GameState
         if (o.Owner.Length > 0 && CallForHelp(Zone, Player.X, Player.Y, o.Owner, null) > 0) Log.Add("看到的人把你當成敵人了。");
     }
 
-    // (x, y) 周圍 20 格內、看得到那一格、同一群而且還沒敵對的，都變成敵對；回傳有幾個
-    private static int CallForHelp(Zone zone, int x, int y, string group, GameObject? caller)
+    // (x, y) 周圍 20 格內、看得到那一格、同一派而且還沒敵對的，都變成敵對；回傳有幾個
+    private int CallForHelp(Zone zone, int x, int y, string faction, GameObject? caller)
     {
-        var helpers = zone.AllObjects().Where(o => o != caller && o.IsCreature && !o.IsDead
-            && o.GetPart<Brain>() is { Hostile: false } b && b.Group == group
+        var helpers = zone.Creatures.Where(o => o != caller && !o.IsDead
+            && o.GetPart<Brain>()?.Faction == faction && !IsHostile(o)
             && Math.Max(Math.Abs(o.X - x), Math.Abs(o.Y - y)) <= 20 && Fov.Compute(zone, o.X, o.Y, 20)[x, y]).ToList();
-        foreach (var o in helpers)
-        {
-            var b = o.GetPart<Brain>()!;
-            b.Hostile = true;
-            b.Friendly = false;
-        }
+        foreach (var o in helpers) o.GetPart<Brain>()!.AddOpinion(Player, OpinionKind.Attack, TurnNow);
         return helpers.Count;
     }
 

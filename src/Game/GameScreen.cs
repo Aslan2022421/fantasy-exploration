@@ -353,7 +353,7 @@ internal sealed class GameScreen : ScreenObject
         int dx = x - game.Player.X, dy = y - game.Player.Y;
         if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == 1)
         {
-            if (game.Zone.CreatureAt(x, y)?.GetPart<Brain>()?.Hostile == true)
+            if (game.IsHostile(game.Zone.CreatureAt(x, y)))
             {
                 game.PlayerStep(dx, dy);
                 AfterAction();

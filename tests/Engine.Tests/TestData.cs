@@ -10,6 +10,7 @@ internal static class TestData
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "FantasyExploration.sln"))) dir = dir.Parent;
         GameObjectFactory.LoadDirectory(Path.Combine(dir!.FullName, "data", "blueprints"));
+        Factions.LoadDirectory(Path.Combine(dir!.FullName, "data", "factions"));
         Populations.LoadDirectory(Path.Combine(dir!.FullName, "data", "populations"));
         return true;
     });
@@ -21,6 +22,13 @@ internal static class TestData
     {
         g.GoTo(wx, wy);
         g.Actions.PassAlone(g.Player, turns, ActionManager.SegmentsPerTurn * g.Player.Stat(Stats.Speed, 100));
+    }
+
+    // 讓一個生物對冒險者敵對（跟哥布林同一派，彼此不打）或中立（沒有派系、沒有恩怨）
+    public static void SetHostile(GameObject o, bool hostile)
+    {
+        var brain = o.GetPart<Brain>()!;
+        (brain.Faction, brain.Calm, brain.Opinions) = (hostile ? "Goblins" : "", false, "");
     }
 
     // 一疊木箭

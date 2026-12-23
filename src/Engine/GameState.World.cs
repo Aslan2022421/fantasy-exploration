@@ -142,8 +142,8 @@ public sealed partial class GameState
         var next = World.GetZone(wx, wy, Zone.SurfaceZ);
         var foes = World.Zones.Values
             .Where(z => z.Z == next.Z && Math.Abs(z.WX - next.WX) <= 1 && Math.Abs(z.WY - next.WY) <= 1)
-            .SelectMany(z => z.AllObjects()
-                .Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true)
+            .SelectMany(z => z.Creatures
+                .Where(IsFoe)
                 .Select(o => (X: (z.WX - next.WX) * Zone.Width + o.X, Y: (z.WY - next.WY) * Zone.Height + o.Y,
                     Keep: z == next ? MaxSpotRadius : ThreatSteps))).ToList();
         int Spare((int x, int y) p) =>

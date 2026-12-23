@@ -135,7 +135,7 @@ internal sealed class MapView : Console
             if (o.GetPart<Render>() is not { } r || (!visible && r.RenderLayer >= 10)) continue;
             if (best != null && r.RenderLayer < best.GetPart<Render>()!.RenderLayer) continue;
             DfColor? c = o == game.Player ? DfColor.LightBlue
-                : o.IsCreature ? o.GetPart<Brain>() switch { { Hostile: true } => DfColor.Red, { Friendly: true } => DfColor.Green, _ => DfColor.Yellow }
+                : o.IsCreature ? game.IsHostile(o) ? DfColor.Red : game.IsFriendly(o) ? DfColor.Green : DfColor.Yellow
                 : o.HasTag("Stairs") ? DfColor.LightMagenta
                 : o.HasPart<Container>() ? DfColor.White
                 : o.GetPart<Physics>()?.Takeable == true ? DfColor.Yellow

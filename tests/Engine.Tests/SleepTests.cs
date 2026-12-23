@@ -272,8 +272,8 @@ public class SleepTests
     public void 睡別人的床_看到的人翻臉_就不能睡()
     {
         var (g, bed) = Bedroom();
-        bed.GetPart<Physics>()!.Owner = "村民";
-        ConditionTests.Put(g, "Villager", 5, 0, hostile: false);
+        bed.GetPart<Physics>()!.Owner = "Village:1.1";
+        ConditionTests.Put(g, "Villager", 5, 0, hostile: false).GetPart<Brain>()!.Faction = "Village:1.1";
         g.Wait();
         Assert.True(g.WouldOffend(bed));
         Assert.True(g.UseOf(bed) is { Command: Bed.SleepOn, TouchesOwned: true });

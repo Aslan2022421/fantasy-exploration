@@ -72,8 +72,8 @@ public sealed partial class GameState
     public void ClearInterruptCell() => InterruptCell = null;
 
     // 看得到的敵對生物
-    public List<GameObject> VisibleFoes => Zone.AllObjects()
-        .Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true && Visible[o.X, o.Y])
+    public List<GameObject> VisibleFoes => Zone.Creatures
+        .Where(o => IsFoe(o) && Visible[o.X, o.Y])
         .OrderBy(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y))).ToList();
 
     // 會打斷自動動作的敵人：照選項忽略弱於某難度或遠於某格的；休息時一律不忽略

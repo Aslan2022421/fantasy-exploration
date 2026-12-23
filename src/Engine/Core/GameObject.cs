@@ -5,10 +5,12 @@ namespace FantasyExploration.Engine;
 public sealed partial class GameObject
 {
     private readonly List<Part> parts = new();
-    // 哪種事件有哪些零件要聽，問過才記；大多數東西（地面）一次都不會被問到，所以用到才建
-    private Dictionary<int, Part[]>? wantCache;
+    // 哪種事件有哪些零件要聽，問過才記。一樣東西問過的事件只有幾種，用小陣列找比字典快，也省記憶體
+    private (int Id, Part[] Parts)[] wantCache = Array.Empty<(int, Part[])>();
 
     public string Blueprint { get; init; } = "";
+    // 編號：有人要記住它（恩怨、追殺的目標）時才給，同一個世界不重複，跟著存檔；0 是還沒給
+    public int Id { get; internal set; }
     public int X { get; internal set; }
     public int Y { get; internal set; }
     public Zone? Zone { get; internal set; }
@@ -42,6 +44,15 @@ public sealed partial class GameObject
         for (var o = this; o != null; o = o.Holder)
             if (o.Zone is { } zone) return (zone, o.X, o.Y);
         return null;
+    }
+
+    // 還沒有編號就給一個。編號只增不減，跟世界無關，讀檔後從存檔裡最大的接著給
+    private static int lastId;
+    internal int EnsureId() => Id != 0 ? Id : Id = Interlocked.Increment(ref lastId);
+    internal static void SeenId(int id)
+    {
+        for (var last = Volatile.Read(ref lastId); id > last; last = Volatile.Read(ref lastId))
+            if (Interlocked.CompareExchange(ref lastId, id, last) == last) return;
     }
 
     // 所在那一局（沿著 Holder 往上找，在區裡就是那一區的遊戲）
@@ -146,7 +157,7 @@ public sealed partial class GameObject
     public bool IsDead => Statistics.TryGetValue(Stats.Hitpoints, out var hp) && hp.Value <= 0;
 
     // 零件要聽的事件改了（例如門開關）時呼叫，下次送事件重新問 WantEvent
-    public void FlushWantEventCache() => wantCache?.Clear();
+    public void FlushWantEventCache() => wantCache = Array.Empty<(int, Part[])>();
 
     // 送事件給要聽的零件，照掛上的順序；有零件回傳 false 就停止，整件事算被擋下
     public bool FireEvent<T>(T e) where T : MinEvent<T>, new()
@@ -161,9 +172,10 @@ public sealed partial class GameObject
 
     private Part[] Wanting(int id)
     {
-        if (wantCache != null && wantCache.TryGetValue(id, out var wanting)) return wanting;
-        wanting = parts.Where(p => p.WantEvent(id)).ToArray();
-        (wantCache ??= new())[id] = wanting;
+        foreach (var (asked, known) in wantCache)
+            if (asked == id) return known;
+        var wanting = parts.Any(p => p.WantEvent(id)) ? parts.Where(p => p.WantEvent(id)).ToArray() : Array.Empty<Part>();
+        wantCache = [.. wantCache, (id, wanting)];
         return wanting;
     }
 }

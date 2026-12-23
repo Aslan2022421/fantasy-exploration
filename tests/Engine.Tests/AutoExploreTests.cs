@@ -68,7 +68,7 @@ public class AutoExploreTests
     {
         var g = Field();
         var chest = GameObjectFactory.Create("Chest");
-        chest.GetPart<Physics>()!.Owner = "村民";
+        chest.GetPart<Physics>()!.Owner = "Village:1.1";
         g.Zone.Add(chest, 12, 12);
         Assert.True(g.StartExplore());
         Assert.False(g.TickAuto());

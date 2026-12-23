@@ -71,15 +71,15 @@ public sealed partial class GameState
     }
 
     // 身邊有兩個以上敵人（照 Qud：這時射擊有一半機率再偏 ±23 度）
-    public bool Engaged => Neighbors(Player.X, Player.Y).Count(p => Zone.CreatureAt(p.x, p.y)?.GetPart<Brain>()?.Hostile == true) >= 2;
+    public bool Engaged => Neighbors(Player.X, Player.Y).Count(p => IsHostile(Zone.CreatureAt(p.x, p.y))) >= 2;
 
     // 瞄準時先對著誰（照 Qud 的 MissileWeapon.ShowPicker）：目前的目標還活著、在這一區就是它；
     // 沒有的話是看得到的敵人裡最近的
     // 失明時不知道牠在哪，不對著牠
     public GameObject? DefaultAimTarget => Target is { IsDead: false } t && t.Zone == Zone && !Player.HasEffect<BlindEffect>() ? t : NearestVisibleFoe;
 
-    public GameObject? NearestVisibleFoe => Zone.AllObjects()
-        .Where(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>()?.Hostile == true && Visible[o.X, o.Y])
+    public GameObject? NearestVisibleFoe => Zone.Creatures
+        .Where(o => IsFoe(o) && Visible[o.X, o.Y])
         .MinBy(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)));
 
     // 瞄準 (x, y)：不偏時箭飛過的格子（到目標或第一個擋住的地方為止），那格看得到的生物，以及射中它的機率（%）
@@ -120,7 +120,7 @@ public sealed partial class GameState
             Log.Add($"{name}沒有射中任何東西。{aimNote}");
         else
         {
-            if (shot.Hit && Target == null && victim.GetPart<Brain>()?.Hostile == true && Visible[victim.X, victim.Y]) Target = victim;
+            if (shot.Hit && Target == null && IsHostile(victim) && Visible[victim.X, victim.Y]) Target = victim;
             Provoke(victim);
             Alert(victim);
             if (!shot.Hit)

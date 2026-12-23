@@ -46,7 +46,7 @@ public sealed partial class GameState
     public bool CanTrade(GameObject trader, out string reason)
     {
         reason = "";
-        if (trader.GetPart<Brain>() is { Hostile: true })
+        if (IsHostile(trader))
         {
             reason = $"{trader.Name}正在打鬥，沒空交易。";
             return false;

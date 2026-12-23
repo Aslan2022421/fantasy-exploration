@@ -90,7 +90,8 @@ public class IdleTests
     public void 等的時候看到冒險者立刻鎖定()
     {
         var (g, wolf, brain) = Bored("Wolf", 4);
-        (brain.Hostile, brain.WaitTurns) = (true, 10);
+        TestData.SetHostile(wolf, true);
+        brain.WaitTurns = 10;
         g.Wait();
         Assert.True(brain.Locked);
         Assert.Equal(0, brain.WaitTurns);
@@ -174,7 +175,8 @@ public class FlockTests
         Assert.InRange(Far(goat, villager), 2, 3);
         Assert.Equal(20, alone.Y);
         var brain = goat.GetPart<Brain>()!;
-        (brain.Hostile, brain.Locked) = (true, true);
+        TestData.SetHostile(goat, true);
+        brain.Locked = true;
         for (var i = 0; i < 6; i++) g.Wait();
         Assert.True(Far(goat, villager) > 6);
     }

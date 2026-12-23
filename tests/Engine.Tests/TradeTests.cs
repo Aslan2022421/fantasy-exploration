@@ -155,7 +155,7 @@ public class TradeTests
         var trader = TraderAt(g);
         var stock = Make("IronLongSword");
         stock.Tags[Restocker.StockTag] = "1";
-        stock.GetPart<Physics>()!.Owner = "村民";
+        stock.GetPart<Physics>()!.Owner = "Village:1.1";
         trader.GetPart<Inventory>()!.Add(stock);
         var mine = Make("IronLongSword");
         g.Bag.Add(mine);
@@ -253,10 +253,10 @@ public class TradeTests
         var trader = TraderAt(g);
         Assert.True(g.CanTrade(trader, out var reason));
         Assert.Equal("", reason);
-        trader.GetPart<Brain>()!.Hostile = true;
+        TestData.SetHostile(trader, true);
         Assert.False(g.CanTrade(trader, out reason));
         Assert.Equal("商人正在打鬥，沒空交易。", reason);
-        trader.GetPart<Brain>()!.Hostile = false;
+        TestData.SetHostile(trader, false);
         trader.Tags["NoTrade"] = "1";
         Assert.False(g.CanTrade(trader, out reason));
         trader.Tags.Remove("NoTrade");

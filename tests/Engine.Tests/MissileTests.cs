@@ -237,8 +237,8 @@ public class MissileTests
     {
         var g = Field(8);
         var villager = Put(g, "Villager", 12, 12);
-        for (var i = 0; i < 30 && villager.GetPart<Brain>()!.Friendly; i++) g.Fire(villager.X, villager.Y);
-        Assert.True(villager.GetPart<Brain>()!.Hostile);
+        for (var i = 0; i < 30 && !g.IsHostile(villager); i++) g.Fire(villager.X, villager.Y);
+        Assert.True(g.IsHostile(villager));
     }
 
     private static GameObject ArmedGoblin(GameState g, int x, int y)
@@ -286,12 +286,11 @@ public class MissileTests
     }
 
     [Fact]
-    public void 直線上有別的敵人擋住_敵人就不射_不同群也一樣()
+    public void 直線上有別的敵人擋住_敵人就不射()
     {
         var g = Field(13);
         var goblin = ArmedGoblin(g, 14, 12);
-        var friend = Put(g, "Goblin", 12, 12);
-        Assert.Equal("", friend.GetPart<Brain>()!.Group);
+        Put(g, "Goblin", 12, 12);
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         g.Player.GetStat(Stats.Hitpoints)!.Penalty = 0;
         g.Wait();

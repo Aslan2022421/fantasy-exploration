@@ -81,11 +81,10 @@ public sealed partial class GameState
         if (badFor != null && Side(badFor) is { } bad) return bad switch { 0 => 'R', 1 => 'r', 2 => 'G', _ => 'g' };
         return LogColor.Default;
 
-        int? Side(GameObject o) => o == Player ? 0 : o.GetPart<Brain>() switch
+        int? Side(GameObject o) => o == Player ? 0 : AttitudeOf(o, Player) switch
         {
-            { Friendly: true } => 1,
-            { Hostile: true, Locked: true } => 2,
-            { Hostile: true } => 3,
+            Attitude.Friendly => 1,
+            Attitude.Hostile => o.GetPart<Brain>()!.Locked ? 2 : 3,
             _ => null,
         };
     }

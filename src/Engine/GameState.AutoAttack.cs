@@ -25,7 +25,7 @@ public sealed partial class GameState
     {
         target = Target;
         if (target is not { IsDead: false } t || t.Zone != Zone) return "你沒有目標。";
-        if (t.GetPart<Brain>() is not { Hostile: true }) return $"你不想攻擊{t.Name}。";
+        if (!IsHostile(t)) return $"你不想攻擊{t.Name}。";
         if (!Visible[t.X, t.Y]) return $"你看不到{t.Name}。";
         if (Math.Max(Math.Abs(t.X - Player.X), Math.Abs(t.Y - Player.Y)) > 1
             && Pathfinder.FirstStep(Zone, Player, t.X, t.Y, walkBlocked, unseenPassable: false) == null)
@@ -41,7 +41,7 @@ public sealed partial class GameState
             InterruptAuto("沒有目標");
             return false;
         }
-        if (t.GetPart<Brain>() is not { Hostile: true })
+        if (!IsHostile(t))
         {
             InterruptAuto("目標不是敵人");
             return false;

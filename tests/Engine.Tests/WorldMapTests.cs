@@ -382,8 +382,8 @@ public class WorldMapTests
         for (var i = 0; i < 20; i++) g.Wait();
         // 改回跟型別預設一樣、但跟藍圖不一樣的值也要存得到
         var villager = g.Zone.AllObjects().First(o => o.Blueprint == "Villager");
-        villager.GetPart<Brain>()!.Friendly = false;
-        villager.GetPart<Brain>()!.Group = "";
+        villager.GetPart<Brain>()!.Calm = false;
+        villager.GetPart<Brain>()!.Faction = "";
         villager.Tags.Remove("Humanoid");
         var path = Path.Combine(Path.GetTempPath(), $"fe-compact-{Guid.NewGuid():N}.json");
         try

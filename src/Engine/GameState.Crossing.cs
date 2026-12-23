@@ -14,7 +14,7 @@ public sealed partial class GameState
         int nx = (tx + Zone.Width) % Zone.Width, ny = (ty + Zone.Height) % Zone.Height;
         if (next.CreatureAt(nx, ny) is { } target)
         {
-            if (target.GetPart<Brain>() is { Hostile: true })
+            if (IsHostile(target))
             {
                 PlayerAttack(target);
                 return;

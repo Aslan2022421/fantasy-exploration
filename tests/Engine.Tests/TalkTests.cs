@@ -50,11 +50,11 @@ public class TalkTests
     {
         var g = Quiet(2);
         var v = VillagerAtPlayer(g);
-        Assert.True(GameState.CanTalk(v));
+        Assert.True(g.CanTalk(v));
         Assert.True(g.CanTalk(v, out var reason));
         Assert.Equal("", reason);
-        v.GetPart<Brain>()!.Hostile = true;
-        Assert.False(GameState.CanTalk(v));
+        TestData.SetHostile(v, true);
+        Assert.False(g.CanTalk(v));
         Assert.False(g.CanTalk(v, out reason));
         Assert.NotEqual("", reason);
     }

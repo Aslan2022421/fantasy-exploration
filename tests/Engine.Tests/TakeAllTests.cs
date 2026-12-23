@@ -83,9 +83,11 @@ public class TakeAllTests
     public void 撿到一半看到敵人就停()
     {
         var g = Quiet();
-        foreach (var b in new[] { "IronLongSword", "Club", "LeatherCap", "LeatherBoots" }) Drop(g, b).GetPart<Physics>()!.Owner = "村民";
+        foreach (var b in new[] { "IronLongSword", "Club", "LeatherCap", "LeatherBoots" }) Drop(g, b).GetPart<Physics>()!.Owner = "Village:1.1";
         var (dx, dy) = TestData.FreeDir(g);
-        g.Zone.Add(GameObjectFactory.Create("Villager"), g.Player.X + dx, g.Player.Y + dy);
+        var villager = GameObjectFactory.Create("Villager");
+        villager.GetPart<Brain>()!.Faction = "Village:1.1";
+        g.Zone.Add(villager, g.Player.X + dx, g.Player.Y + dy);
         g.TakeAll(null);
         // 看到的村民翻臉：拿了第一樣就停
         Assert.Equal(3, g.TakeableHere.Count);

@@ -31,10 +31,6 @@ public sealed partial class GameState
         }
     }
 
-    // 兩個生物是不是同一群（Group 不是空的而且一樣）
-    private static bool SameGroup(GameObject a, GameObject b) =>
-        a.GetPart<Brain>() is { Group: { Length: > 0 } g } && b.GetPart<Brain>()?.Group == g;
-
     // 打一下；訊息寫出武器、格擋、穿透次數、傷害，以及命中率與穿透率。顏色照 Qud 的 Combat：
     // 冒險者打中暗綠、沒打中或沒造成傷害暗紅；敵人打中他紅、沒打中是灰；穿透次數另外照次數上色
     private void Strike(GameObject attacker, GameObject target, GameObject weaponObject, string hand)

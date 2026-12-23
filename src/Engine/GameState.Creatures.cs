@@ -24,7 +24,7 @@ public sealed partial class GameState
         var brain = c.GetPart<Brain>();
         if (brain == null) return;
         if (Stumble(c) || RunAway(c) || Retreat(c, brain)) return;
-        if (!brain.Hostile || !TryTrack(c, brain))
+        if (!IsHostile(c) || !TryTrack(c, brain))
         {
             Idle(c, brain);
             return;
@@ -94,9 +94,9 @@ public sealed partial class GameState
     }
 
     // 冒險者攻擊敵人：牠還沒有目標就立刻鎖定，多遠都一樣（照 Qud 的 Brain.Attacked）
-    private static void Alert(GameObject target)
+    private void Alert(GameObject target)
     {
-        if (target.GetPart<Brain>() is { Hostile: true, Locked: false } brain) Lock(brain);
+        if (target.GetPart<Brain>() is { Locked: false } brain && IsHostile(target)) Lock(brain);
     }
 
     private static bool OpensDoors(GameObject c) => c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;
@@ -129,7 +129,7 @@ public sealed partial class GameState
         foreach (var other in blockers)
         {
             if (Math.Max(Math.Abs(other.X - Player.X), Math.Abs(other.Y - Player.Y)) > Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y))) continue;
-            var percent = other.GetPart<Brain>() is { Hostile: true, Locked: true } ? 2 : 5;
+            var percent = other.GetPart<Brain>()!.Locked && IsHostile(other) ? 2 : 5;
             if (rng.Next(100) >= percent) continue;
             if (!CanSwap(other)) continue;
             if (!Zone.CanEnter(c, other.X, other.Y, other) || !Zone.CanEnter(other, c.X, c.Y, c)) return false;

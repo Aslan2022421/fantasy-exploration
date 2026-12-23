@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   村莊與房子裡的東西。門、箱子、桌子的字照 Qud（+、■、π），床照 DF（Θ），人照 DF 的人類（U，青色）。
-  山羊的生命與護甲照 Qud 的 Goat。村民、村長的數值是自訂。
+  山羊的生命與護甲照 Qud 的 Goat。村民、村長的數值是自訂；派系是各自的村子，生成村莊時才填（VillageBuilder）。
 -->
 <objects>
   <object Name="WoodFloor" Inherits="Floor">
@@ -62,7 +62,7 @@
   <object Name="Villager" Inherits="Creature">
     <part Name="Render" DisplayName="村民" RenderString="U" Color="Cyan" />
     <part Name="Corpse" Chance="90" />
-    <part Name="Brain" Friendly="true" Group="村民" />
+    <part Name="Brain" Calm="true" />
     <part Name="Talker" Lines="羊都趕回來了嗎？|我昨晚聽見狼叫，離村子很近。|洞裡的哥布林身上常帶著偷來的東西。|村長在找人幫忙。" />
     <stat Name="Hitpoints" Value="15" />
     <tag Name="Humanoid" />
@@ -89,6 +89,7 @@
 
   <object Name="Goat" Inherits="Animal">
     <part Name="Render" DisplayName="山羊" RenderString="g" Color="Brown" />
+    <part Name="Brain" Faction="Prey" />
     <part Name="Corpse" Chance="10" />
     <part Name="MeleeWeapon" Verb="頂" MinDamage="1" MaxDamage="2" />
     <stat Name="Hitpoints" Value="15" />

@@ -36,7 +36,7 @@ public sealed partial class GameObject
     // 物品分類（近戰武器、護甲……），寫在藍圖的標籤 Category
     public string Category => BlueprintTag("Category") ?? "";
 
-    // 主人是哪一群（對到 Brain.Group）；空字串是沒有主人
+    // 主人是哪一派（對到 Brain.Faction）；空字串是沒有主人
     public string Owner => GetPart<Physics>()?.Owner ?? "";
 
     // 重要的東西：用掉、切掉前要先問，自動動作會略過（照 Qud 的 IsImportant）

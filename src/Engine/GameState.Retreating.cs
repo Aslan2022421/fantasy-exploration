@@ -81,8 +81,8 @@ public sealed partial class GameState
     }
 
     private bool SeesPlayer(GameObject c, Brain brain, int radius) =>
-        brain.Hostile && c.Zone == Zone && Fov.Compute(Zone, c.X, c.Y, radius)[Player.X, Player.Y];
+        IsHostile(c) && c.Zone == Zone && Fov.Compute(Zone, c.X, c.Y, radius)[Player.X, Player.Y];
 
     // 冒險者走 7 步以內碰得到牠（跟冒險者看附近有沒有敵人同一種算法）
-    private bool FoeNear(GameObject c, Brain brain) => brain.Hostile && ReachableWithin(c.Zone!, c.X, c.Y, ThreatSteps, o => o == Player);
+    private bool FoeNear(GameObject c, Brain brain) => IsHostile(c) && ReachableWithin(c.Zone!, c.X, c.Y, ThreatSteps, o => o == Player);
 }

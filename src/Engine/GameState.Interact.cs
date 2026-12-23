@@ -11,7 +11,7 @@ public sealed partial class GameState
             where o != Player && !o.IsDead && (!o.IsCreature || Visible[o.X, o.Y]) && UseOf(o) is { } a && InReach(o, a)
             select o).ToList();
 
-    public static bool CanTalk(GameObject o) => o.HasPart<Talker>() && o.GetPart<Brain>()?.Hostile != true && !o.IsDead;
+    public bool CanTalk(GameObject o) => o.HasPart<Talker>() && !IsHostile(o) && !o.IsDead;
 
     private bool Beside(GameObject o) =>
         o.Zone == Zone && Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= 1;
@@ -170,15 +170,14 @@ public sealed partial class GameState
     }
 
     // 攻擊了不敵對的生物（照 Qud 的 Brain.Attacked、AIHelpBroadcastEvent）：被打的變成敵對；
-    // 牠向周圍求援：20 格內、看得到牠、跟牠同一群的生物也變成敵對，其他人不變
+    // 牠向周圍求援：20 格內、看得到牠、跟牠同一派的生物也變成敵對，其他人不變
     private void Provoke(GameObject target)
     {
-        if (target.GetPart<Brain>() is not { Hostile: false } brain) return;
-        brain.Hostile = true;
-        brain.Friendly = false;
+        if (target.GetPart<Brain>() is not { } brain || IsHostile(target)) return;
+        brain.AddOpinion(Player, OpinionKind.Attack, TurnNow);
         Log.Add($"{target.Name}被激怒了。");
-        if (brain.Group.Length == 0 || target.Zone is not { } zone) return;
-        if (CallForHelp(zone, target.X, target.Y, brain.Group, target) == 0) return;
+        if (brain.Faction.Length == 0 || target.Zone is not { } zone) return;
+        if (CallForHelp(zone, target.X, target.Y, brain.Faction, target) == 0) return;
         Log.Add($"{target.Name}的同伴也把你當成敵人了。");
     }
 
@@ -187,7 +186,7 @@ public sealed partial class GameState
 
     // 附近有敵人（照 Qud 的 GameObject.AreHostilesNearby）：從冒險者那一格往外，只經過不擋路的格子，
     // 走 7 步以內碰得到敵對的生物就算有，不管看不看得到，隔壁區和樓梯那一頭也算。關著的門打得開，不算擋路
-    public bool ThreatNear => ReachableWithin(Zone, Player.X, Player.Y, ThreatSteps, c => c != Player && c.GetPart<Brain>()?.Hostile == true);
+    public bool ThreatNear => ReachableWithin(Zone, Player.X, Player.Y, ThreatSteps, IsHostile);
 
     // 從那一格走 most 步以內，碰不碰得到符合條件的生物
     private bool ReachableWithin(Zone from, int fx, int fy, int most, Func<GameObject, bool> wanted)
@@ -211,7 +210,7 @@ public sealed partial class GameState
     }
 
     // 看得到的敵人進到牠的 SightRadius 以內：自動走路要停（跟能不能前往世界地圖的 ThreatNear 分開）
-    public bool FoeInSight => Zone.AllObjects().Any(o => o.IsCreature && !o.IsDead && o.GetPart<Brain>() is { Hostile: true } b
+    public bool FoeInSight => Zone.Creatures.Any(o => IsFoe(o) && o.GetPart<Brain>() is { } b
         && Visible[o.X, o.Y] && Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= b.SightRadius);
 
     // 往目的地走一步；回傳還有沒有路要走（到了、走不到、沒動成都是 false）

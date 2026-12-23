@@ -117,7 +117,6 @@ public class LockTests
         BuildCorridor(g);
         var goblin = GameObjectFactory.Create("Goblin");
         goblin.GetPart<Inventory>()!.Objects.Clear();
-        goblin.GetPart<Brain>()!.Hostile = true;
         goblin.GetPart<Brain>()!.Locked = true;
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         g.Zone.Add(goblin, 14, 12);

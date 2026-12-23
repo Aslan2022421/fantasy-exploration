@@ -68,7 +68,7 @@ public class AutoPickTests
     {
         var g = Field();
         var club = GameObjectFactory.Create("Club");
-        club.GetPart<Physics>()!.Owner = "村民";
+        club.GetPart<Physics>()!.Owner = "Village:1.1";
         g.Options.AutoPickCategories.Add("近戰武器");
         g.Zone.Add(club, g.Player.X + 1, g.Player.Y);
         g.PlayerStep(1, 0);

@@ -18,7 +18,7 @@ public sealed partial class GameState
             reason = $"{other.Name}不能說話。";
             return false;
         }
-        if (other.GetPart<Brain>()?.Hostile == true)
+        if (IsHostile(other))
         {
             reason = $"{other.Name}不想跟你說話。";
             return false;

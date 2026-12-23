@@ -101,11 +101,11 @@ public static class VillageBuilder
             }
     }
 
-    // 屋裡的東西都是村民的，連裡面裝的一起
+    // 屋裡的東西都是這個村子那一派的，連裡面裝的一起
     private static void Put(Zone zone, string blueprint, int x, int y, Random rng)
     {
         var o = GameObjectFactory.Create(blueprint, rng, zone.Tier);
-        foreach (var owned in (o.GetPart<Inventory>()?.Objects ?? new()).Append(o)) owned.GetPart<Physics>()!.Owner = "村民";
+        foreach (var owned in (o.GetPart<Inventory>()?.Objects ?? new()).Append(o)) owned.GetPart<Physics>()!.Owner = Factions.OfVillage(zone.WX, zone.WY);
         zone.Add(o, x, y);
     }
 
@@ -113,6 +113,8 @@ public static class VillageBuilder
     private static void Place(Zone zone, string blueprint, int x, int y, Random rng)
     {
         var c = GameObjectFactory.Create(blueprint, rng);
+        // 村民、村長、商人是這個村子的人
+        if (c.HasPart<Talker>()) c.GetPart<Brain>()!.Faction = Factions.OfVillage(zone.WX, zone.WY);
         for (var r = 0; r < 5; r++)
             for (var dx = -r; dx <= r; dx++)
                 for (var dy = -r; dy <= r; dy++)

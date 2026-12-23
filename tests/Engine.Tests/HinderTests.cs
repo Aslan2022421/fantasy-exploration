@@ -131,7 +131,7 @@ public class HinderTests
         Assert.Equal((zone, x, y), (g.Zone, g.Player.X, g.Player.Y));
         Assert.False(g.AutoRunning);
         Assert.Equal(1, g.TurnsSurvived - start);
-        if (foe != null) Assert.Equal((0, how is "自動攻擊" or "撞上去打"), (foe.GetStat(Stats.Hitpoints)!.Penalty, foe.GetPart<Brain>()!.Hostile));
+        if (foe != null) Assert.Equal((0, how is "自動攻擊" or "撞上去打"), (foe.GetStat(Stats.Hitpoints)!.Penalty, g.IsHostile(foe)));
     }
 
     [Fact]

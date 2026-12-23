@@ -49,7 +49,7 @@ public class ForceAttackTests
         var g = Field();
         var goat = Put(g, "Goat", 10 + dx, 12 + dy);
         g.ForceAttack(dx, dy);
-        Assert.True(goat.GetPart<Brain>()!.Hostile);
+        Assert.True(g.IsHostile(goat));
         Assert.Contains("山羊被激怒了。", g.Log);
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
     }
@@ -60,7 +60,7 @@ public class ForceAttackTests
         var g = Field();
         var goat = Put(g, "Goat", 11, 12);
         g.ForceAttackCell(11, 12);
-        Assert.True(goat.GetPart<Brain>()!.Hostile);
+        Assert.True(g.IsHostile(goat));
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
         // 旁邊的樹（非生物）也能強制打
         var tree = Put(g, "OakTree", 11, 11);
@@ -142,7 +142,7 @@ public class ForceAttackTests
         surface.Add(goat, stairs.X, stairs.Y);
         var before = g.Actions.Segments;
         g.ForceAttackStairs(-1);
-        Assert.True(goat.GetPart<Brain>()!.Hostile);
+        Assert.True(g.IsHostile(goat));
         Assert.Contains("山羊被激怒了。", g.Log);
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments - before);
         // 往下那一頭沒有樓梯，不給打

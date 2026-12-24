@@ -9,6 +9,7 @@ while (root != null && !File.Exists(Path.Combine(root.FullName, "FantasyExplorat
 var data = Path.Combine(root!.FullName, "data");
 GameObjectFactory.LoadDirectory(Path.Combine(data, "blueprints"));
 Factions.LoadDirectory(Path.Combine(data, "factions"));
+Races.LoadDirectory(Path.Combine(data, "races"));
 Liquid.LoadDirectory(Path.Combine(data, "liquids"));
 Populations.LoadDirectory(Path.Combine(data, "populations"));
 var seed = args.Length > 0 ? int.Parse(args[0]) : 1;

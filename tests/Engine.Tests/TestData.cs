@@ -11,6 +11,7 @@ internal static class TestData
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "FantasyExploration.sln"))) dir = dir.Parent;
         GameObjectFactory.LoadDirectory(Path.Combine(dir!.FullName, "data", "blueprints"));
         Factions.LoadDirectory(Path.Combine(dir!.FullName, "data", "factions"));
+        Races.LoadDirectory(Path.Combine(dir!.FullName, "data", "races"));
         Liquid.LoadDirectory(Path.Combine(dir!.FullName, "data", "liquids"));
         Populations.LoadDirectory(Path.Combine(dir!.FullName, "data", "populations"));
         return true;

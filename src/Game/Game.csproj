@@ -10,6 +10,7 @@
     <None Include="..\..\assets\glyphs\cp437\cp437.txt" LinkBase="assets\glyphs\cp437" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\populations\*.xml" LinkBase="data\populations" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\factions\*.xml" LinkBase="data\factions" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\data\races\*.xml" LinkBase="data\races" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\liquids\*.xml" LinkBase="data\liquids" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\blueprints\*.xml" LinkBase="data\blueprints" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

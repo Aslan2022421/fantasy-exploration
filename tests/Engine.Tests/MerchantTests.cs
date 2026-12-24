@@ -124,7 +124,7 @@ public class MerchantTests
         Assert.Contains(sold, bag.Objects);
         Assert.All(bag.Objects.Where(o => o != kept && o != sold), o => Assert.True(o.HasTag(Restocker.StockTag)));
         Assert.Contains(bag.Objects, o => o != kept && o != sold && o.HasTag("Currency"));
-        Assert.Contains("商人補了新的貨。", g.Log);
+        Assert.Contains($"{merchant.Name}補了新的貨。", g.Log);
         Assert.Equal((int)g.Actions.Turns, restocker.LastTurn);
     }
 
@@ -140,7 +140,7 @@ public class MerchantTests
         var before = merchant.GetPart<Inventory>()!.Objects.ToList();
         g.Wait();
         Assert.Equal(before, merchant.GetPart<Inventory>()!.Objects);
-        Assert.DoesNotContain("商人補了新的貨。", g.Log);
+        Assert.DoesNotContain($"{merchant.Name}補了新的貨。", g.Log);
         Assert.Equal((int)g.Actions.Turns, merchant.GetPart<Restocker>()!.LastTurn);
     }
 
@@ -161,7 +161,7 @@ public class MerchantTests
         Assert.True(g.Actions.Segments > seg);
         // 商人在別區，冒險者等了好幾回合還是沒補貨、沒寫訊息
         Assert.Equal(before, bag.Objects.Select(o => o.GetHashCode()).ToList());
-        Assert.DoesNotContain("商人補了新的貨。", g.Log);
+        Assert.DoesNotContain($"{merchant.Name}補了新的貨。", g.Log);
     }
 
     [Fact]

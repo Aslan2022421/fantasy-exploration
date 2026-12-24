@@ -69,8 +69,8 @@ public sealed partial class GameObject
         return null;
     }
 
-    // 查看時的一句描述，寫在藍圖裡；還不認得的寫代稱的那一句
-    public string Description => GetPart<LairMouth>()?.Text ?? GetPart<Relic>()?.Story ?? GetPart<Monument>()?.Text ?? GetPart<Examiner>()?.AliasDescription ?? (GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "");
+    // 查看時的一句描述，寫在藍圖裡；還不認得的寫代稱的那一句。有種族的後面接那一族的外觀
+    public string Description => GetPart<LairMouth>()?.Text ?? GetPart<Relic>()?.Story ?? GetPart<Monument>()?.Text ?? GetPart<Examiner>()?.AliasDescription ?? (GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "") + GetPart<Species>()?.Look;
 
     // 傷勢文字（照 Qud 的 WoundLevel）：看剩下的生命比例，不分數字；滿的完好，低於 100% 輕傷、66% 受傷、33% 重傷、15% 瀕死
     public string WoundLevel

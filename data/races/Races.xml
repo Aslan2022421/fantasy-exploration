@@ -5,9 +5,11 @@
   home 是哪種地形多半住哪一族：矮人要塞各文明的 BIOME_SUPPORT（entity_default.txt）。丘陵當草原、果林當森林、峽谷當荒地，是 Claude 對的；
   它沒有對應的地形（蘑菇林、水晶地、隕坑、廢墟、古城、珊瑚礁）不列，一律是人類（Claude 建議）。
   半身人查不到住哪裡，沒有 home，只當別族的村民出現；屬性跟人類一樣（使用者定）。
+  look 是查看時接在描述後面的一句外觀（文字自訂）。
 -->
 <races>
   <race Name="Human" DisplayName="人類" Glyph="U">
+    <look>中等身材。</look>
     <home Terrains="WorldGrassland,WorldHills" Weight="3" />
     <home Terrains="WorldJungle,WorldDeepJungle,WorldBananaGrove" Weight="2" />
     <home Terrains="WorldRiver" Weight="4" />
@@ -15,6 +17,7 @@
     <home Terrains="WorldMarsh,WorldReedMarsh,WorldDesert,WorldCanyon" Weight="1" />
   </race>
   <race Name="Dwarf" DisplayName="矮人" Glyph="☺">
+    <look>身材矮壯。</look>
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="14" />
     <stat Name="Toughness" Value="20" />
@@ -24,10 +27,13 @@
     <home Terrains="WorldRiver" Weight="1" />
   </race>
   <race Name="Elf" DisplayName="精靈" Glyph="e">
+    <look>身形修長。</look>
     <stat Name="Agility" Value="20" />
     <home Terrains="WorldJungle,WorldDeepJungle,WorldBananaGrove" Weight="3" />
     <home Terrains="WorldRiver" Weight="1" />
     <home Terrains="WorldGreatLake" Weight="1" />
   </race>
-  <race Name="Halfling" DisplayName="半身人" Glyph="u" />
+  <race Name="Halfling" DisplayName="半身人" Glyph="u">
+    <look>個頭矮小。</look>
+  </race>
 </races>

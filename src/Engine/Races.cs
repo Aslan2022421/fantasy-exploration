@@ -3,7 +3,11 @@ using System.Xml.Linq;
 namespace FantasyExploration.Engine;
 
 // 一個種族：地圖上的字、跟一般生物不同的屬性、住在哪種地形的比重
-public sealed record Race(string Id, string Name, string Glyph, IReadOnlyDictionary<string, int> Stats, IReadOnlyDictionary<string, int> Homes);
+public sealed record Race(string Id, string Name, string Glyph, IReadOnlyDictionary<string, int> Stats, IReadOnlyDictionary<string, int> Homes)
+{
+    // 查看時看得出是哪一族的一句
+    public string Look { get; init; } = "";
+}
 
 // 村民的種族：data/races/*.xml。每個村子有一個主要種族，照所在的地形抽；村裡的人多半是那一族
 public static class Races
@@ -33,7 +37,7 @@ public static class Races
                 var homes = r.Elements("home").SelectMany(e => ((string)e.Attribute("Terrains")!).Split(',').Select(t => (t, (int)e.Attribute("Weight")!)))
                     .ToDictionary(h => h.t, h => h.Item2);
                 Known.RemoveAll(k => k.Id == id);
-                Known.Add(new Race(id, (string)r.Attribute("DisplayName")!, (string)r.Attribute("Glyph")!, stats, homes));
+                Known.Add(new Race(id, (string)r.Attribute("DisplayName")!, (string)r.Attribute("Glyph")!, stats, homes) { Look = ((string?)r.Element("look") ?? "").Trim() });
             }
     }
 

@@ -12,8 +12,11 @@ public sealed class ZoneManager
     // 世界地圖整張都看得到，不管光線
     public const int WorldMapSight = 200;
 
-    // 地表每一區有往下的樓梯的機率（Qud 的 StandardSurfaceGlobals）；村莊一定有（自訂，村長的任務要下去）
+    // 地表每一區有往下的樓梯的機率（Qud 的 StandardSurfaceGlobals）。村莊沒有，洞口在村外的另一區（VillageCave）
     public const int SurfaceStairsPercent = 5;
+
+    // 挑村莊洞口用的亂數（跟其他用途分開）
+    private const int VillageCaveSalt = 30;
 
     private readonly Dictionary<string, Zone> zones = new();
     private readonly Lazy<CaveMaze> caves;
@@ -48,6 +51,17 @@ public sealed class ZoneManager
         LostRuins.Add(ruin.Id);
         Ruins.Remove(ruin);
     }
+
+    // 舊存檔裡樓梯還在村子底下的村莊（區的編號「wx.wy」），跟著存檔走。其他村莊的洞口都在村外
+    public HashSet<string> OldVillages { get; } = new();
+
+    // 每個村莊的洞口在哪一區（照 Villages 的順序算，同一個種子每次一樣；問到才開始算，算過就留著）
+    private readonly Dictionary<(int x, int y), (int x, int y)> villageCaves = new();
+    private int villageCavesDone;
+    private bool pickingCaves;
+
+    // 正在試算洞口那一區的樓梯時，把那一區當成有樓梯（生成地表時開路要用）
+    private (int x, int y)? forcedStairs;
 
     // 遺跡在這一層的階級（照 Qud 的 ZoneTierOverride）：整座都是那一階，不管多深。不是遺跡是 null
     public Ruin? RuinLevel(int wx, int wy, int z) => z >= Zone.SurfaceZ && z <= Zone.SurfaceZ + Ruins.MostBelow && Ruins.At(wx, wy) is { } ruin && z <= ruin.Bottom ? ruin : null;
@@ -156,10 +170,79 @@ public sealed class ZoneManager
 
     // ---- 上下與隔壁怎麼通 ----
 
-    // 據點與遺跡一路通到最底層
+    // 據點與遺跡一路通到最底層。地表的樓梯：舊存檔的村莊維持在村子底下，其他村莊的洞口在自己那一區，其他區照機率
     public bool HasStairsDown(int wx, int wy, int z) => Exists(wx, wy, z) && z < MaxZ && (z < Zone.SurfaceZ + Lairs.MostBelow && z < Lairs.At(wx, wy)?.Bottom || z < RuinLevel(wx, wy, z)?.Bottom || (z == Zone.SurfaceZ
-        ? IsVillage(wx, wy) || new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent
+        ? forcedStairs == (wx, wy) || IsOldVillage(wx, wy) || IsVillageCave(wx, wy)
+          || (!IsVillage(wx, wy) && new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent)
         : CaveExits(wx, wy, z).HasFlag(CaveMaze.Exits.Down)));
+
+    public bool IsOldVillage(int wx, int wy) => OldVillages.Contains($"{wx}.{wy}");
+
+    // 村莊的洞口在哪一區：相鄰 8 區裡由世界種子挑一區。不是村莊、舊存檔維持原樣的村莊、或世界外是 null
+    public (int x, int y)? VillageCave(int wx, int wy)
+    {
+        EnsureVillageCaves();
+        return villageCaves.TryGetValue((wx, wy), out var cave) ? cave : null;
+    }
+
+    // 這一區是不是某個村莊的洞口
+    public bool IsVillageCave(int wx, int wy)
+    {
+        EnsureVillageCaves();
+        return villageCaves.ContainsValue((wx, wy));
+    }
+
+    private void EnsureVillageCaves()
+    {
+        if (pickingCaves) return;
+        pickingCaves = true;
+        try
+        {
+            while (villageCavesDone < Villages.Count)
+            {
+                var v = Villages[villageCavesDone];
+                if (!IsOldVillage(v.x, v.y)) villageCaves[v] = PickVillageCave(v);
+                villageCavesDone++;
+            }
+        }
+        finally { pickingCaves = false; }
+    }
+
+    // 避開據點、遺跡、別的村莊、世界外面；河湖珊瑚礁、洞口走不到邊緣、別的村莊挑過的排後面。
+    // 8 區都不行時往外再找（整圈都是據點、遺跡或村莊幾乎不會發生，還是要永遠找得到）
+    private (int x, int y) PickVillageCave((int x, int y) v)
+    {
+        var rng = new Random(ZoneSeed(v.x, v.y, Zone.SurfaceZ, VillageCaveSalt));
+        var taken = villageCaves.Values.ToHashSet();
+        for (var r = 1; ; r++)
+        {
+            var ring = (from dx in Enumerable.Range(-r, 2 * r + 1) from dy in Enumerable.Range(-r, 2 * r + 1)
+                where Math.Max(Math.Abs(dx), Math.Abs(dy)) == r select (x: v.x + dx, y: v.y + dy))
+                .Where(p => !IsVillage(p.x, p.y)).OrderBy(_ => rng.Next()).ToList();
+            var valid = ring.Where(p => Exists(p.x, p.y, Zone.SurfaceZ) && Lairs.At(p.x, p.y) == null && Ruins.At(p.x, p.y) == null).ToList();
+            foreach (var p in valid.OrderBy(p => (WetLand(p.x, p.y) ? 1 : 0) + (taken.Contains(p) ? 1 : 0)))
+                if (StairsReachEdge(p.x, p.y)) return p;
+            if (valid.Count > 0) return valid[0];
+        }
+    }
+
+    // 河、湖、珊瑚礁的地形
+    private bool WetLand(int wx, int wy) => TerrainAt(wx, wy) is TerrainFeatures.River or TerrainFeatures.Lake or TerrainFeatures.Reef;
+
+    // 洞口那一區的樓梯走得到區的邊緣：先當成那一區有樓梯生成一次（生成時會開路通到四邊）
+    private bool StairsReachEdge(int wx, int wy)
+    {
+        var (sx, sy) = StairsDownPosition(wx, wy, Zone.SurfaceZ);
+        forcedStairs = (wx, wy);
+        try
+        {
+            var zone = ZoneBuilder.Surface(this, wx, wy, new Random(ZoneSeed(wx, wy, Zone.SurfaceZ, 0)));
+            var reach = ZoneBuilder.Reachable(zone, sx, sy);
+            return Enumerable.Range(0, Zone.Width).Any(x => reach[x, 0] || reach[x, Zone.Height - 1])
+                || Enumerable.Range(0, Zone.Height).Any(y => reach[0, y] || reach[Zone.Width - 1, y]);
+        }
+        finally { forcedStairs = null; }
+    }
 
     public CaveMaze.Exits CaveExits(int wx, int wy, int z) => caves.Value.At(wx, wy, z - Zone.SurfaceZ - 1);
 

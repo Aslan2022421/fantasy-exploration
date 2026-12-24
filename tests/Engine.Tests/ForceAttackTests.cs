@@ -133,7 +133,8 @@ public class ForceAttackTests
     {
         var g = new GameState(4);
         g.Actions.VaryEnergy = false;
-        var surface = g.Zone;
+        var (cx, cy) = g.World.VillageCave(g.World.Villages[0].x, g.World.Villages[0].y)!.Value;
+        var surface = g.World.GetZone(cx, cy, Zone.SurfaceZ);
         var stairs = surface.AllObjects().Single(o => o.HasPart<StairsDown>());
         Teleport(g, surface, stairs.X, stairs.Y);
         Assert.True(g.Climb(down: true));
@@ -155,9 +156,11 @@ public class ForceAttackTests
     {
         var g = new GameState(4);
         g.Actions.VaryEnergy = false;
-        var stairs = g.Zone.AllObjects().Single(o => o.HasPart<StairsDown>());
-        foreach (var c in g.Zone.AllObjects().Where(o => o.IsCreature && o != g.Player).ToList()) g.Zone.Remove(c);
-        Teleport(g, g.Zone, stairs.X, stairs.Y);
+        var (cx, cy) = g.World.VillageCave(g.World.Villages[0].x, g.World.Villages[0].y)!.Value;
+        var surface = g.World.GetZone(cx, cy, Zone.SurfaceZ);
+        var stairs = surface.AllObjects().Single(o => o.HasPart<StairsDown>());
+        foreach (var c in surface.AllObjects().Where(o => o.IsCreature && o != g.Player).ToList()) surface.Remove(c);
+        Teleport(g, surface, stairs.X, stairs.Y);
         Assert.True(g.Climb(down: true));
         var cave = g.Zone;
         foreach (var c in cave.AllObjects().Where(o => o.IsCreature && o != g.Player).ToList()) cave.Remove(c);

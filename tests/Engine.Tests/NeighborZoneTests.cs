@@ -69,7 +69,15 @@ public class NeighborZoneTests
     [Fact]
     public void 鎖定的敵人會走樓梯追下來()
     {
-        var (g, here, _) = Field(7, 10);
+        var g = new GameState(7);
+        var (wx, wy) = g.World.VillageCave(g.World.Villages[0].x, g.World.Villages[0].y)!.Value;
+        var here = g.World.GetZone(wx, wy, Zone.SurfaceZ);
+        Clear(g, here);
+        Clear(g, g.World.GetZone(wx + 1, wy, Zone.SurfaceZ));
+        g.Zone.Remove(g.Player);
+        here.Add(g.Player, 10, 12);
+        typeof(GameState).GetProperty("Zone")!.SetValue(g, here);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
         var stairs = here.AllObjects().Single(o => o.HasPart<StairsDown>());
         var cave = g.World.GetZone(here.WX, here.WY, here.Z + 1);
         foreach (var o in cave.AllObjects().Where(o => o.IsCreature).ToList()) cave.Remove(o);

@@ -33,8 +33,19 @@ public sealed partial class GameState
         }
         q.Kind = QuestKind.Fetch;
         q.TargetName = LostThings[r.Next(LostThings.Length)];
-        q.Target = ZoneManager.MakeId(Zone.WX, Zone.WY, Zone.Z + 1);
-        q.Place = "村子的地下第1層";
+        if (World.IsOldVillage(Zone.WX, Zone.WY))
+        {
+            // 舊存檔的村莊：任務照舊去村子底下
+            q.Target = ZoneManager.MakeId(Zone.WX, Zone.WY, Zone.Z + 1);
+            q.Place = "村子的地下第1層";
+        }
+        else
+        {
+            // 洞口在村外的一區，任務去那一區的地下第 1 層
+            var cave = World.VillageCave(Zone.WX, Zone.WY) ?? (Zone.WX, Zone.WY);
+            q.Target = ZoneManager.MakeId(cave.x, cave.y, Zone.Z + 1);
+            q.Place = $"村子{Compass(cave.x - Zone.WX, cave.y - Zone.WY)}邊的洞裡";
+        }
         q.Title = $"找回{q.TargetName}";
         q.Text = $"哥布林摸進村子，偷走了{q.TargetName}，躲進{q.Place}。把它拿回來。";
         return q;

@@ -207,6 +207,10 @@ public class VillageTests
             if (q.Kind != QuestKind.Fetch) continue;
             tested++;
             g.AcceptQuest(q);
+            var (cx, cy) = g.World.VillageCave(village.WX, village.WY)!.Value;
+            Assert.Equal(ZoneManager.MakeId(cx, cy, Zone.SurfaceZ + 1), q.Target);
+            Assert.Equal($"村子{GameState.Compass(cx - village.WX, cy - village.WY)}邊的洞裡", q.Place);
+            Assert.Contains(q.Place, q.Text);
             var cave = g.World.Zones[q.Target];
             var item = cave.AllObjects().Single(o => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString());
             Assert.Equal(q.TargetName, item.Name);
@@ -237,9 +241,8 @@ public class VillageTests
         var elder = Find(g, "VillageElder");
         for (var i = 0; i < 300 && g.WalkToward(elder.X, elder.Y); i++) { }
         Assert.True(Math.Max(Math.Abs(elder.X - g.Player.X), Math.Abs(elder.Y - g.Player.Y)) <= 1);
-        var stairs = Find(g, "StairsDown");
-        for (var i = 0; i < 400 && g.WalkToward(stairs.X, stairs.Y); i++) { }
-        Assert.Equal((stairs.X, stairs.Y), (g.Player.X, g.Player.Y));
+        // 村莊底下沒有樓梯，洞口在村外的另一區
+        Assert.DoesNotContain(g.Zone.AllObjects(), o => o.HasPart<StairsDown>());
     }
 
     [Fact]

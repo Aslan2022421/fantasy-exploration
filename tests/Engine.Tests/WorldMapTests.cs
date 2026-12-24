@@ -49,12 +49,13 @@ public class WorldMapTests
     }
 
     [Fact]
-    public void 地表約百分之五的區有樓梯_村莊一定有()
+    public void 地表約百分之五的區有樓梯_村莊的洞口在村外()
     {
         var zm = new ZoneManager(4);
         var all = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight) select (x, y)).ToList();
         Assert.InRange(all.Count(p => zm.HasStairsDown(p.x, p.y, Zone.SurfaceZ)) / (double)all.Count, 0.04, 0.06);
-        Assert.All(zm.Villages, v => Assert.True(zm.HasStairsDown(v.x, v.y, Zone.SurfaceZ)));
+        Assert.All(zm.Villages, v => Assert.False(zm.HasStairsDown(v.x, v.y, Zone.SurfaceZ)));
+        Assert.All(zm.Villages, v => Assert.True(zm.HasStairsDown(zm.VillageCave(v.x, v.y)!.Value.x, zm.VillageCave(v.x, v.y)!.Value.y, Zone.SurfaceZ)));
         var without = all.First(p => !zm.HasStairsDown(p.x, p.y, Zone.SurfaceZ));
         Assert.DoesNotContain(zm.GetZone(without.x, without.y, Zone.SurfaceZ).AllObjects(), o => o.HasTag("Stairs"));
     }

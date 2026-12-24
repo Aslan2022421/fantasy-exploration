@@ -19,6 +19,9 @@ public class SpaceUseTests
     public void 站在樓梯上空白鍵可以下樓_旁邊的樓梯不算()
     {
         var g = Quiet(4);
+        var (cx, cy) = g.World.VillageCave(g.World.Villages[0].x, g.World.Villages[0].y)!.Value;
+        g.GoTo(cx, cy);
+        foreach (var o in g.Zone.AllObjects().Where(o => o.IsCreature && o != g.Player).ToList()) g.Zone.Remove(o);
         var stairs = g.Zone.AllObjects().Single(o => o.HasPart<StairsDown>());
         g.Zone.Remove(g.Player);
         g.Zone.Add(g.Player, stairs.X, stairs.Y);

@@ -102,6 +102,15 @@ public static partial class SaveGame
         }
     }
 
+    // 第 33 版以前村莊底下一定有樓梯：地表或地下第 1 層已經去過的村莊維持原樣（樓梯還在、任務照舊去村子底下），
+    // 其他村莊的洞口改到村外（VillageCave），已經接下的任務照存下來的 Target 走
+    private static void AdoptVillages(ZoneManager world)
+    {
+        foreach (var v in world.Villages)
+            if (world.Zones.ContainsKey(ZoneManager.MakeId(v.x, v.y, Zone.SurfaceZ)) || world.Zones.ContainsKey(ZoneManager.MakeId(v.x, v.y, Zone.SurfaceZ + 1)))
+                world.OldVillages.Add($"{v.x}.{v.y}");
+    }
+
     // 第 25 版以前屋子的牆沒有主人，開局村的商人要等下次補貨才有鎬
     private static void AdoptWalls(ZoneManager world)
     {

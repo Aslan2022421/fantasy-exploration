@@ -21,7 +21,8 @@ public static partial class SaveGame
     // 第 31 版起有據點（更舊的，已經去過的地方不放，見 AdoptLairs）。路不用存，沒去過的區生成時才有
     // 第 32 版起有遺跡與史事（更舊的，已經去過的地方不放，見 AdoptRuins）
     // 第 33 版起遺跡裡面蓋好了，樓梯換了位置（第 32 版去過的那幾座保持原樣，也當成沒有遺跡）
-    public const int FormatVersion = 33;
+    // 第 34 版起村莊的洞口移到村外的另一區（地表或地下第 1 層已經去過的村莊維持原樣，見 AdoptVillages）
+    public const int FormatVersion = 34;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -60,6 +61,8 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.KnownRuins);
             w.WritePropertyName("LostRuins");
             JsonSerializer.Serialize(w, g.World.LostRuins);
+            w.WritePropertyName("OldVillages");
+            JsonSerializer.Serialize(w, g.World.OldVillages);
             w.WritePropertyName("KnownFacts");
             JsonSerializer.Serialize(w, g.KnownFacts);
             w.WritePropertyName("AutoPickOverrides");
@@ -192,6 +195,8 @@ public static partial class SaveGame
         if (version < 26) AdoptWalls(world);
         AdoptLairs(world, root.TryGetProperty("LostLairs", out var lost) ? lost.Deserialize<List<string>>()! : null);
         AdoptRuins(world, version >= 33 && root.TryGetProperty("LostRuins", out var gone) ? gone.Deserialize<List<string>>()! : null);
+        if (version < 34) AdoptVillages(world);
+        else if (root.TryGetProperty("OldVillages", out var oldVillages)) world.OldVillages.UnionWith(oldVillages.Deserialize<List<string>>()!);
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;

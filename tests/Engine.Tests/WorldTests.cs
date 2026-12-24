@@ -35,7 +35,7 @@ public class WorldTests
     public void 地表往下的樓梯與地下往上的樓梯在同一格()
     {
         var zm = new ZoneManager(4);
-        var (wx, wy) = zm.Villages[1];
+        var (wx, wy) = zm.VillageCave(zm.Villages[1].x, zm.Villages[1].y)!.Value;
         var down = zm.GetZone(wx, wy, 10).AllObjects().Single(o => o.HasPart<StairsDown>());
         var up = zm.GetZone(wx, wy, 11).AllObjects().Single(o => o.HasPart<StairsUp>());
         Assert.Equal((down.X, down.Y), (up.X, up.Y));
@@ -60,12 +60,14 @@ public class WorldTests
     public void 下樓再上樓回到同一格()
     {
         var g = new GameState(4);
+        var (cx, cy) = g.World.VillageCave(g.World.Villages[0].x, g.World.Villages[0].y)!.Value;
+        g.GoTo(cx, cy);
         var stairs = g.Zone.AllObjects().Single(o => o.HasPart<StairsDown>());
         Teleport(g, stairs.X, stairs.Y);
         Assert.False(g.Climb(down: false));
         Assert.True(g.Climb(down: true));
         Assert.Equal(11, g.Zone.Z);
-        Assert.Equal("村莊，地下第1層", g.Log[^1]);
+        Assert.EndsWith("，地下第1層", g.Log[^1]);
         Assert.True(g.Climb(down: false));
         Assert.Equal(10, g.Zone.Z);
         Assert.Equal((stairs.X, stairs.Y), (g.Player.X, g.Player.Y));
@@ -212,7 +214,8 @@ public class WorldTests
     public void 洞穴從樓梯走得到很多格()
     {
         var world = new ZoneManager(9);
-        var cave = world.GetZone(world.Villages[0].x, world.Villages[0].y, 11);
+        var (cx, cy) = world.VillageCave(world.Villages[0].x, world.Villages[0].y)!.Value;
+        var cave = world.GetZone(cx, cy, 11);
         var up = cave.AllObjects().Single(o => o.HasPart<StairsUp>());
         var seen = new HashSet<(int, int)> { (up.X, up.Y) };
         var queue = new Queue<(int x, int y)>(seen);

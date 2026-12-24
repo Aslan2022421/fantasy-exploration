@@ -33,6 +33,7 @@ if (!args.Contains("遺跡"))
     LairReport.Print(world);
 }
 RuinReport.Print(world, args.Contains("史事"));
+VillageReport.Print(world);
 if (args.Contains("分布")) RuinReport.PrintMany(100);
 if (args.Contains("走訪")) RuinReport.PrintWalks(30);
 if (args.Contains("隻數")) LairReport.PrintTotals();

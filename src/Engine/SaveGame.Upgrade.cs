@@ -52,7 +52,7 @@ public static partial class SaveGame
             if (LaterParts.Contains(name) && o.Parts.All(p => p.GetType().Name != name)) o.AddPart(GameObjectFactory.CreatePart(name, attrs));
     }
 
-    private static readonly HashSet<string> LaterParts = new() { nameof(ReflectDamage) };
+    private static readonly HashSet<string> LaterParts = new() { nameof(ReflectDamage), nameof(Stinger) };
 
     // 自動撿的開關：兩種併成一種時，任何一種開著就算開
     private static Dictionary<string, bool> AdoptAutoPicks(Dictionary<string, bool> picks, int version) =>

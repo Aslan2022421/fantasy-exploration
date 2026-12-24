@@ -86,8 +86,10 @@ public sealed class AttackHitEvent : MinEvent<AttackHitEvent>
 {
     public GameObject Attacker { get; set; } = null!;
     public GameObject Target { get; set; } = null!;
+    // 穿透幾次；0 是打中了但沒穿透護甲
+    public int Penetrations { get; set; }
     public Random Rng { get; set; } = null!;
-    public override void Reset() => (Attacker, Target, Rng) = (null!, null!, null!);
+    public override void Reset() => (Attacker, Target, Penetrations, Rng) = (null!, null!, 0, null!);
 }
 
 // 說話之前送給對方（Talker）與冒險者（Speaker）：零件或效果回傳 false 拒絕，Reason 寫一句原因；也可以呼叫 Reject

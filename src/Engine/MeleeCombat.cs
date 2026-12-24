@@ -79,6 +79,7 @@ public static class MeleeCombat
         var penPercent = PenetrationPercent(bonus, maxBonus, armor);
         var penetrations = RollPenetrations(bonus, maxBonus, armor, rng);
         if (critical && attacker.HasTag("Player")) penetrations = Math.Max(1, penetrations);
+        if (weapon.MaxPenetrations > 0) penetrations = Math.Min(penetrations, weapon.MaxPenetrations);
         var damage = 0;
         for (var i = 0; i < penetrations; i++) damage += weapon.RollDamage(rng);
         if (drill != null && penetrations > 0) damage = Math.Max(damage, (target.GetStat(Stats.Hitpoints)?.BaseValue ?? 0) / drill.HitsRequired);

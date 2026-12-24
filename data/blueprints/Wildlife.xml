@@ -149,12 +149,20 @@
     <description>吸飽了血，圓滾滾的。</description>
   </object>
 
-  <!-- Scorpiock，不含麻痺毒針；咬中會中毒是自訂 -->
+  <!-- Qud 的 Stinger（等級 2）：1d6，穿透加值 4、不加力量，一下最多穿透 1 次 -->
+  <object Name="ScorpionStinger" Inherits="Object">
+    <part Name="Render" DisplayName="尾針" RenderString="*" Color="Yellow" />
+    <part Name="MeleeWeapon" Verb="螫" MinDamage="1" MaxDamage="6" PenBonus="4" MaxStrengthBonus="0" MaxPenetrations="1" />
+    <part Name="ParalyzeOnSting" Level="2" />
+  </object>
+
+  <!-- Scorpiock，不含主動螫那一招；咬中會中毒是自訂 -->
   <object Name="GiantScorpion" Inherits="Animal">
     <part Name="Render" DisplayName="巨蠍" RenderString="S" Color="Yellow" />
     <part Name="Brain" Faction="Insects" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="夾" MinDamage="1" MaxDamage="4" />
     <part Name="PoisonOnHit" />
+    <part Name="Stinger" Weapon="ScorpionStinger" Chance="20" />
     <part Name="Corpse" Meat="GiantScorpionMeat" Weight="30" Chance="10" />
     <stat Name="Strength" Value="16" />
     <stat Name="Agility" Value="23" />

@@ -150,6 +150,8 @@ public sealed class MeleeWeapon : Part
     // 暴擊率多幾個 5%
     public int CritBonus { get; set; }
     public int MaxStrengthBonus { get; set; } = 1000;
+    // 一下最多穿透幾次（Qud 的 MaxPenetration）；0 是不限
+    public int MaxPenetrations { get; set; }
     // 要兩隻手拿（照 Qud 的 UsesTwoSlots，長矛）
     public bool UsesTwoSlots { get; set; }
     public int MinDamage { get; set; } = 1;

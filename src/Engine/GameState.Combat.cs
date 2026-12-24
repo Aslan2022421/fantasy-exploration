@@ -12,6 +12,8 @@ public sealed partial class GameState
         if ((attacker == Player ? target : target == Player ? attacker : null) is { } other && other.Zone == Zone && Visible[other.X, other.Y]) Target = other;
         if (attacker == Player && target.Zone is { } there) KeepRunning(there);
         Swing(attacker, target);
+        // 有尾針的再螫一下
+        if (attacker.GetPart<Stinger>() is { } tail && !attacker.IsDead && !target.IsDead && rng.Next(100) < tail.Chance) Strike(attacker, target, tail.WeaponObject, "");
         // 不管打沒打中都是被攻擊了（Combat.PerformMeleeAttack）
         Attacked(target, attacker);
     }
@@ -68,7 +70,7 @@ public sealed partial class GameState
         if (hit.Penetrations == 0)
         {
             Tell(LogColor.Mark(attacker == Player ? 'r' : LogColor.Default, $"{blow}，沒有穿透護甲。") + check);
-            SendHit(attacker, target, weaponObject);
+            SendHit(attacker, target, weaponObject, 0);
             return;
         }
         Damage.Deal(target, hit.Damage, attacker, null, weaponObject,
@@ -77,15 +79,15 @@ public sealed partial class GameState
         // 拿藥水打：穿透護甲就讓對方中這瓶藥，沒穿透的留著（前面就回去了）
         if (target.IsCreature) UsePotion(weaponObject, attacker, target);
         Attacked(target, attacker);
-        SendHit(attacker, target, weaponObject);
+        SendHit(attacker, target, weaponObject, hit.Penetrations);
     }
 
     // 近戰打中了（沒穿透也算）：告訴攻擊的人與他用的武器，讓淬毒之類的起作用
-    private void SendHit(GameObject attacker, GameObject target, GameObject weapon)
+    private void SendHit(GameObject attacker, GameObject target, GameObject weapon, int penetrations)
     {
         if (target.IsDead || attacker.IsDead) return;
         var e = AttackHitEvent.FromPool();
-        (e.Attacker, e.Target, e.Rng) = (attacker, target, rng);
+        (e.Attacker, e.Target, e.Penetrations, e.Rng) = (attacker, target, penetrations, rng);
         attacker.FireEvent(e);
         if (weapon != attacker) weapon.FireEvent(e);
         e.Return();

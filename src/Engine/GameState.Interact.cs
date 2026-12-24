@@ -23,7 +23,7 @@ public sealed partial class GameState
         var keys = door.Key.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return (holder.GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>())
             .Concat(holder.GetPart<Body>()?.Equipped.Values ?? Enumerable.Empty<GameObject>())
-            .FirstOrDefault(o => keys.Contains(o.Blueprint));
+            .FirstOrDefault(o => keys.Contains(o.Blueprint) || (o.Tags.GetValueOrDefault("Key") is { } fits && keys.Contains(fits)));
     }
 
     // 上鎖的門：身上有鑰匙就解鎖（鑰匙不會消失）並寫訊息；沒有就寫門鎖著、不花時間。回傳門現在開得了嗎

@@ -51,7 +51,10 @@ public static class GameObjectFactory
         }
     }
 
-    public static IEnumerable<string> Names => Raw.Keys;
+    public static IReadOnlyList<string> Names
+    {
+        get { lock (Raw) return Raw.Keys.ToList(); }
+    }
 
     // 照藍圖生一個物件；rng 給隨機外觀之類用（生成一區時傳那一區的亂數，結果才固定），tier 是那一區的階級；
     // mods 是擲不擲附加特性（遺物不擲）

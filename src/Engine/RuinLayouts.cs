@@ -24,6 +24,7 @@ public static class RuinLayouts
             default: Mine(plan, rng); break;
         }
         plan.OpenDoors();
+        plan.Before = plan.Rooms();
         plan.Join();
         return plan;
     }

@@ -23,6 +23,19 @@ public sealed partial class GameState
         return true;
     }
 
+    // 看墓碑、壁畫、雕像：那一段記進日誌，看過的顏色變暗。不花時間（照 Qud 的 Look）
+    public void Read(GameObject o)
+    {
+        if (!IsUnread(o)) return;
+        var fact = World.Ruins.Facts.First(f => f.Id == o.GetPart<Monument>()!.FactId);
+        Log.Add($"{fact.Text}");
+        Learn(fact);
+        o.Tags["Read"] = "1";
+        o.GetPart<Render>()!.Color = DfColor.DarkGray;
+    }
+
+    public bool IsUnread(GameObject o) => o.GetPart<Monument>() is { Text: not null } && !o.HasTag("Read");
+
     // 村民講得到幾格世界地圖以內的遺跡：Qud 的第一座最遠離開局村 8 格，開局村的人一定知道
     public const int RuinGossipCells = Ruins.Farthest;
 

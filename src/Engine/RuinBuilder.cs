@@ -57,13 +57,14 @@ public static class RuinBuilder
     private static string FloorOf(RuinPlan plan, int x, int y, Random rng) =>
         plan[x, y] == RuinCell.Rubble ? Rubble : plan.Overgrown[x, y] && rng.Next(4) > 0 ? Moss : rng.Next(6) == 0 ? Marks : Floor;
 
-    // 地上的一群，在建築附近；獨居的怪獸待在最底層
-    public static void AddOutside(Zone zone, Ruin ruin, (int x, int y) mouth, Random rng)
+    // 地上的雕像與一群怪，在建築附近；獨居的怪獸待在最底層
+    public static void AddOutside(ZoneManager zm, Zone zone, Ruin ruin, (int x, int y) mouth, Random rng)
     {
-        if (ruin.Solitary) return;
         var (x0, y0, x1, y1) = Footprint(ruin.Kind);
         var reach = ZoneBuilder.Reachable(zone, mouth.x, mouth.y);
         foreach (var (x, y) in RuinPlan.All) reach[x, y] &= x >= x0 - 3 && x <= x1 + 3 && y >= y0 - 2 && y <= y1 + 2;
+        RuinFurnisher.AddMonuments(zone, ruin, RuinFurnisher.FactsOn(zm, ruin, Zone.SurfaceZ), reach, rng);
+        if (ruin.Solitary) return;
         AddGroup(zone, ruin, Math.Max(1, Lairs.Group(rng)), rng, reach);
         if (ruin.Fate == RuinFate.Risen) OpenGraves(zone, reach, rng);
     }
@@ -86,9 +87,14 @@ public static class RuinBuilder
         var bottom = z == ruin.Bottom;
         var deepest = bottom ? plan.Rooms()[0] : null;
         RuinDamage.Apply(plan, ruin.Fate, up, deepest != null ? deepest[deepest.Count / 2] : zm.StairsDownPosition(ruin.WX, ruin.WY, z), surface: false);
-        foreach (var at in openings) plan.Reach(at);
+        // 這一層的坑洞，與上面那一層的坑洞掉下來的地方
+        var (pit, landing) = (RuinFurnisher.PitOn(zm, ruin, z), RuinFurnisher.PitOn(zm, ruin, z - 1));
+        if (pit is { } hole) plan.ClearAround(hole);
+        var ways = openings.Concat(new[] { pit, landing }.OfType<(int x, int y)>()).ToList();
+        foreach (var at in ways) plan.Reach(at);
         plan.Join();
-        if (bottom) plan.ChooseVault(up, openings);
+        plan.TidyDoors();
+        if (bottom) plan.ChooseVault(up, ways);
         Lay(zone, plan, ruin, rng);
         zone.Add(GameObjectFactory.Create("StairsUp", rng), up.x, up.y);
         if (zm.HasStairsDown(ruin.WX, ruin.WY, z))
@@ -96,7 +102,8 @@ public static class RuinBuilder
             var (x, y) = zm.StairsDownPosition(ruin.WX, ruin.WY, z);
             zone.Add(GameObjectFactory.Create("StairsDown", rng), x, y);
         }
-        Fill(zone, plan, ruin, up, rng);
+        if (pit is { } deep) zone.Add(GameObjectFactory.Create(RuinFurnisher.Pit, rng), deep.x, deep.y);
+        Fill(zm, zone, plan, ruin, up, ways, rng);
         return zone;
     }
 
@@ -126,14 +133,25 @@ public static class RuinBuilder
         zone.Add(wall, x, y);
     }
 
-    private static void Fill(Zone zone, RuinPlan plan, Ruin ruin, (int x, int y) up, Random rng)
+    // 先放遺物與鎖起來的房間，裡面不再放別的；再放怪、鑰匙、擺設
+    private static void Fill(ZoneManager zm, Zone zone, RuinPlan plan, Ruin ruin, (int x, int y) up, List<(int x, int y)> ways, Random rng)
     {
         var reach = ZoneBuilder.Reachable(zone, up.x, up.y);
         if (plan.Vault.Count > 0) AddTreasure(zone, plan, ruin, rng);
-        foreach (var (x, y) in plan.Vault.Append(plan.VaultDoor)) reach[x, y] = false;
+        var locked = RuinFurnisher.AddLocked(zone, plan, ruin, ways, rng);
+        foreach (var (x, y) in locked) reach[x, y] = false;
+        foreach (var hole in zone.AllObjects().Where(o => o.HasPart<Pit>())) reach[hole.X, hole.Y] = false;
         foreach (var count in ruin.Below[zone.Depth - 1]) AddGroup(zone, ruin, count, rng, reach);
         AddWild(zone, plan, ruin, reach, rng);
-        if (ruin.Fate == RuinFate.Risen) OpenGraves(zone, reach, rng);
+        RuinFurnisher.AddKey(zone, locked, rng);
+        RuinFurnisher.AddMonuments(zone, ruin, RuinFurnisher.FactsOn(zm, ruin, zone.Z), reach, rng);
+        RuinFurnisher.AddTrap(zone, ruin, reach, rng);
+        if (ruin.Kind == RuinKind.Tomb) RuinFurnisher.AddCoffins(zone, plan, ruin, reach, rng);
+        else
+        {
+            RuinFurnisher.AddFurniture(zone, plan, ruin, reach, rng);
+            if (ruin.Fate == RuinFate.Risen) OpenGraves(zone, reach, rng);
+        }
         if (ruin.Kind == RuinKind.Mine) AddOre(zone, plan, ruin, reach, rng);
         ZoneBuilder.ScatterItems(zone, rng, reach);
     }

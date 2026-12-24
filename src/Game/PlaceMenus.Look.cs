@@ -21,6 +21,8 @@ internal sealed partial class PlaceMenus
     public WindowSpec Look(int x, int y, ref int index)
     {
         var things = LookThings(x, y);
+        // 查看墓碑、壁畫、雕像就等於讀了
+        if (Game.Visible[x, y]) foreach (var o in things) Game.Read(o);
         index = Math.Clamp(index, 0, Math.Max(0, things.Count - 1));
         var title = $"查看{(things.Count > 1 ? $"（{index + 1}／{things.Count}）" : "")}{(Game.Visible[x, y] || !Game.Seen[x, y] ? "" : "　記得的樣子")}";
         var rows = things.Count == 0 ? new List<ListRow> { new(null, "還沒看過這裡", "", null, Dim: true) } : LookRows(things[index]);

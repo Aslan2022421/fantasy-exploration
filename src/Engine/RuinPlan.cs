@@ -14,6 +14,9 @@ public sealed class RuinPlan((int X0, int Y0, int X1, int Y1) bounds, Random rng
     // 門之後還能多開幾個的機率（%）：相鄰的兩間已經走得通時
     public int ExtraDoorPercent { get; init; } = 15;
 
+    // 毀掉以前的房間，不含後來挖的坑道：家具與棺材照這個放，牆倒了也看得出以前是哪一間
+    public List<List<(int x, int y)>> Before { get; set; } = new();
+
     // 長了植物的地板
     public bool[,] Overgrown { get; } = new bool[Zone.Width, Zone.Height];
 
@@ -117,6 +120,12 @@ public sealed class RuinPlan((int X0, int Y0, int X1, int Y1) bounds, Random rng
         var alone = !IsOpen(at.x, at.y);
         Cells[at.x, at.y] = RuinCell.Floor;
         if (alone && !GameState.Neighbors(at.x, at.y).Any(n => IsOpen(n.x, n.y))) Dig(new[] { at }, p => p != at && IsOpen(p.x, p.y));
+    }
+
+    // 坑洞周圍一圈清出來，才繞得過去
+    public void ClearAround((int x, int y) at)
+    {
+        foreach (var (x, y) in GameState.Neighbors(at.x, at.y).Append(at)) if (!IsOpen(x, y) || this[x, y] == RuinCell.Door) Cells[x, y] = RuinCell.Rubble;
     }
 
     // 最省力的一條路，只走上下左右：岩石比牆好挖，第一次穿過牆的地方開門。不挖進 Vault。回傳有沒有挖到

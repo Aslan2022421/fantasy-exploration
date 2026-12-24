@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 自動探索（S4，Num 0）：先走去拿看得到、會自動撿的東西，再開看得到、沒主人、沒開過、裡面有東西的箱子，
+// 自動探索（S4，Num 0）：先走去拿看得到、會自動撿的東西，再開看得到、沒主人、沒開過、裡面有東西的箱子，再去看沒看過的墓碑與壁畫（SultanMural 的 AutoexploreObjectEvent），
 // 再走去最近的沒看過的地方；都沒有就寫「這裡沒有可以探索的地方了。」。
 // 一次只走一格（跟自動走路共用 MoveToward 與中斷規則），走過的格子沿路重找
 public sealed partial class GameState
@@ -44,6 +44,7 @@ public sealed partial class GameState
             if (Options.ExploreOpensChests) exploreObject ??= Zone.AllObjects()
                 .Where(o => o != Player && Visible[o.X, o.Y] && !exploreFailed.Contains(o) && IsExploreChest(o))
                 .MinBy(Distance);
+            exploreObject ??= Zone.AllObjects().Where(o => Visible[o.X, o.Y] && !exploreFailed.Contains(o) && IsUnread(o)).MinBy(Distance);
             // 3. 最近的沒看過格子
             if (exploreObject == null) exploreCell = NearestUnseenCell();
             if (exploreObject == null && exploreCell == null)
@@ -55,6 +56,15 @@ public sealed partial class GameState
 
         if (exploreObject is { } target)
         {
+            if (IsUnread(target))
+            {
+                var near = Beside(target) ? AutoMove.Arrived : MoveToward(target.X, target.Y);
+                if (near == AutoMove.Moved) return true;
+                if (near == AutoMove.Arrived) Read(target);
+                exploreFailed.Add(target);
+                exploreObject = null;
+                return true;
+            }
             if (IsExploreChest(target))
             {
                 if (Beside(target)) { AutoOpenChest(target); exploreObject = null; return true; }
@@ -119,7 +129,7 @@ public sealed partial class GameState
                         bestSteps = steps + 1;
                         continue;
                     }
-                    bool door = Zone.CreatureAt(n.x, n.y) == null && Zone.ObjectsAt(n.x, n.y).Any(o => o.GetPart<Door>() is { Locked: false });
+                    bool door = Zone.CreatureAt(n.x, n.y) == null && Zone.ObjectsAt(n.x, n.y).Any(o => o.GetPart<Door>() is { } d && (!d.Locked || KeyFor(Player, d) != null));
                     if (Zone.PitAt(n.x, n.y) != null || (!Zone.CanEnter(Player, n.x, n.y) && !door)) continue;
                     queue.Enqueue((n, steps + 1));
                 }

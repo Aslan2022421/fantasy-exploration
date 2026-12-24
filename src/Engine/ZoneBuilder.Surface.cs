@@ -40,7 +40,7 @@ public static partial class ZoneBuilder
         }
         PopulateSurface(zone, land, rng);
         if (lair != null) LairBuilder.AddOutside(zone, lair, (sx, sy), rng);
-        if (ruin != null) RuinBuilder.AddOutside(zone, ruin, (sx, sy), rng);
+        if (ruin != null) RuinBuilder.AddOutside(zm, zone, ruin, (sx, sy), rng);
         foreach (var o in Enumerable.Range(0, Dice.Roll(Terrains.Tag(land, "SpecialCount", "0"), rng)).Select(_ => GameObjectFactory.Create(Terrains.Tag(land, "Special"), rng))) DropSomewhere(zone, o, rng);
         ScatterItems(zone, rng);
         return zone;

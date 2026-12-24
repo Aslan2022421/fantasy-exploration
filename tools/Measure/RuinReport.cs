@@ -59,6 +59,42 @@ internal static class RuinReport
         return (shut, stuck, noRelic, wide, noGuard, crowded, levels, occupants, creatures);
     }
 
+    // 房間裡的東西：不開鎖、不掉坑也走得到下樓的樓梯與鑰匙；坑洞掉得到走得出來的地方；七段史事都看得到
+    public static (int Blocked, int NoKey, int BadPit, int Missing, int Locks, int Pits, int Traps, int Coffins, int Chests) Things(ZoneManager zm)
+    {
+        int blocked = 0, noKey = 0, badPit = 0, missing = 0, locks = 0, pits = 0, traps = 0, coffins = 0, chests = 0;
+        foreach (var r in zm.Ruins.All)
+        {
+            var facts = new HashSet<string>();
+            for (var z = Zone.SurfaceZ; z <= r.Bottom; z++)
+            {
+                var level = zm.GetZone(r.WX, r.WY, z);
+                bool Walk(int x, int y) => level.ObjectsAt(x, y).All(o => o.GetPart<Physics>()?.Solid != true && o.GetPart<Door>() is not { Locked: true } && !o.HasPart<Pit>());
+                var from = zm.StairsDownPosition(r.WX, r.WY, Math.Max(Zone.SurfaceZ, z - 1));
+                var free = RoadReport.Flood(from, p => Around(p).Where(n => Walk(n.x, n.y)));
+                foreach (var o in level.AllObjects())
+                {
+                    if (o.GetPart<Monument>() is { } m && Around((o.X, o.Y)).Any(free.Contains)) facts.Add(m.FactId);
+                    if (o.HasPart<WallTrap>()) traps++;
+                    if (o.Blueprint is RuinFurnisher.Coffin or "OpenCoffin") coffins++;
+                    if (o.Blueprint == "Chest") chests++;
+                    if (!o.HasPart<Pit>()) continue;
+                    pits++;
+                    var below = zm.GetZone(r.WX, r.WY, z + 1);
+                    var stairs = zm.StairsDownPosition(r.WX, r.WY, z);
+                    if (!RoadReport.Flood(stairs, p => Around(p).Where(n => below.ObjectsAt(n.x, n.y).All(b => b.GetPart<Physics>()?.Solid != true && b.GetPart<Door>() is not { Locked: true }))).Contains((o.X, o.Y))) badPit++;
+                }
+                if (z == Zone.SurfaceZ) continue;
+                if (z < r.Bottom && !free.Contains(zm.StairsDownPosition(r.WX, r.WY, z))) { blocked++; Console.WriteLine($"　　往下的路鎖住了：{level.Id} {r.Name}"); }
+                if (!level.AllObjects().Any(o => o.GetPart<Door>() is { Locked: true })) continue;
+                locks++;
+                if (!level.AllObjects().Any(o => free.Contains((o.X, o.Y)) && (o.HasTag("Key") || o.GetPart<Inventory>()?.Objects.Any(i => i.Tags.GetValueOrDefault("Key") == level.Id) == true))) { noKey++; Console.WriteLine($"　　拿不到鑰匙：{level.Id} {r.Name}"); }
+            }
+            missing += r.AllFacts.Count(f => !facts.Contains(f.Id));
+        }
+        return (blocked, noKey, badPit, missing, locks, pits, traps, coffins, chests);
+    }
+
     // 從箱子走得到的房間（不過門）外面有幾扇門
     private static int Exits(Zone zone, GameObject chest)
     {
@@ -67,17 +103,20 @@ internal static class RuinReport
         var room = RoadReport.Flood((chest.X, chest.Y), p => Around(p).Where(n => !Solid(n.x, n.y) && !Door(n.x, n.y)));
         return room.Count > 400 ? 99 : room.SelectMany(Around).Distinct().Count(n => Door(n.x, n.y));
 
-        static IEnumerable<(int x, int y)> Around((int x, int y) p) => from dx in new[] { -1, 0, 1 } from dy in new[] { -1, 0, 1 }
-            where (dx, dy) != (0, 0) && Zone.Inside(p.x + dx, p.y + dy) select (p.x + dx, p.y + dy);
     }
+
+    private static IEnumerable<(int x, int y)> Around((int x, int y) p) => from dx in new[] { -1, 0, 1 } from dy in new[] { -1, 0, 1 }
+        where (dx, dy) != (0, 0) && Zone.Inside(p.x + dx, p.y + dy) select (p.x + dx, p.y + dy);
 
     public static void PrintWalks(int worlds)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        var all = Enumerable.Range(0, worlds).AsParallel().Select(s => Walk(new ZoneManager(s))).ToList();
+        var both = Enumerable.Range(0, worlds).AsParallel().Select(s => new ZoneManager(s)).Select(zm => (Walk: Walk(zm), Things: Things(zm))).ToList();
+        var (all, things) = (both.Select(b => b.Walk).ToList(), both.Select(b => b.Things).ToList());
         string Spread(IEnumerable<int> n) => n.Order().ToList() is var l ? $"最少 {l[0]}、一半 {l[l.Count / 2]}、平均 {l.Average():0.0}、最多 {l[^1]}" : "";
         Console.WriteLine($"{worlds} 個世界 {worlds * 8} 座 {all.Sum(w => w.Levels)} 層：入口走不到四邊 {all.Sum(w => w.Shut)}、走不下去 {all.Sum(w => w.Stuck)}、拿不到遺物 {all.Sum(w => w.NoRelic)}、放遺物的房間不只一個出口 {all.Sum(w => w.Wide)}、沒有守衛 {all.Sum(w => w.NoGuard)}、太擠 {all.Sum(w => w.Crowded)}");
         Console.WriteLine($"　　一層的主人：{Spread(all.SelectMany(w => w.Occupants))}；一層全部的怪：{Spread(all.SelectMany(w => w.Creatures))}（{watch.Elapsed.TotalSeconds:0} 秒）");
+        Console.WriteLine($"　　往下的路鎖住了 {things.Sum(t => t.Blocked)}、拿不到鑰匙 {things.Sum(t => t.NoKey)}、坑洞底下走不出來 {things.Sum(t => t.BadPit)}、看不到的史事 {things.Sum(t => t.Missing)}；上鎖的層 {things.Sum(t => t.Locks)}、坑洞 {things.Sum(t => t.Pits)}、機關 {things.Sum(t => t.Traps)}、棺材 {things.Sum(t => t.Coffins)}、一般箱子 {things.Sum(t => t.Chests)}");
     }
 
     // 很多個世界合起來的分布，以及上面那幾項有沒有哪個世界出錯

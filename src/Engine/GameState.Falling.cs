@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 坑洞（照 Qud 的 StairsDown 的 PullDown）：走進去、丟進去就掉到下面第 Levels 層的同一格；落點又是坑洞就接著掉。
-// 遊戲裡還沒有放（Qud 的一般洞穴沒有，要等有對應的地形）
+// 只有遺跡裡有（RuinFurnisher；Qud 的一般洞穴沒有）
 public sealed class Pit : Part
 {
     public int Levels { get; set; } = 1;

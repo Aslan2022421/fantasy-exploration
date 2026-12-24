@@ -139,6 +139,6 @@ public class PitTests
     }
 
     [Fact]
-    public void 遊戲裡還沒有坑洞() =>
-        Assert.DoesNotContain(GameObjectFactory.Names.Where(n => n != "TestPit"), n => GameObjectFactory.Create(n).HasPart<Pit>());
+    public void 坑洞只有遺跡用的那一種() =>
+        Assert.Equal(new[] { RuinFurnisher.Pit }, GameObjectFactory.Names.Where(n => n != "TestPit" && GameObjectFactory.Create(n).HasPart<Pit>()));
 }

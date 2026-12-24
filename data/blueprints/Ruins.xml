@@ -42,6 +42,76 @@
     <description>蓋子從裡面推開，掉在一旁，棺底只剩一層土。</description>
   </object>
 
+  <object Name="Coffin" Inherits="Object">
+    <part Name="Render" DisplayName="棺材" RenderString="┬" Color="LightGray" RenderLayer="3" />
+    <part Name="Inventory" />
+    <part Name="Container" />
+    <stat Name="Hitpoints" Value="500" Min="0" />
+    <stat Name="AV" Value="6" />
+    <tag Name="Furniture" />
+    <description>石頭鑿的，蓋子沒有釘死，用力推得開。</description>
+  </object>
+
+  <!-- 上鎖的門：生命照 Qud 的門，打得壞 -->
+  <object Name="RuinLockedDoor" Inherits="Door">
+    <part Name="Render" DisplayName="鐵門" Color="LightCyan" />
+    <part Name="Door" Locked="true" />
+    <description>包著鐵皮的門，鎖還管用。鑰匙多半帶在這一層哪隻怪物身上，把門打壞也進得去。</description>
+  </object>
+
+  <object Name="RuinKey" Inherits="Equipment">
+    <part Name="Render" DisplayName="生鏽的鑰匙" RenderString="⌐" Color="LightCyan" />
+    <part Name="Physics" Weight="0" />
+    <tag Name="Category" Value="鑰匙" />
+    <description>打得開同一層那扇鎖著的門。</description>
+  </object>
+
+  <!-- 坑洞：照 Qud 的 OpenShaft，掉到下一層 -->
+  <object Name="RuinPit" Inherits="Floor">
+    <part Name="Render" DisplayName="坑洞" RenderString="◙" Color="Brown" RenderLayer="1" />
+    <part Name="Pit" />
+    <description>地板塌出來的大洞，看得到下面那一層。</description>
+  </object>
+
+  <!-- 牆上的機關：字照 Qud 的 Walltrap（≡），生命 500、護甲 50 -->
+  <object Name="TrapWall" Inherits="Wall">
+    <part Name="Render" DisplayName="刮花的柵口" RenderString="≡" Color="DarkGray" />
+    <part Name="WallTrap" />
+    <stat Name="Hitpoints" Value="500" />
+    <stat Name="AV" Value="50" />
+    <description>牆上一排橫的開口，邊緣滿是細細的刮痕，裡面有東西在動。</description>
+  </object>
+
+  <!-- 查看時寫的是那一段史事（Monument） -->
+  <object Name="RuinStatue" Inherits="Object">
+    <part Name="Render" DisplayName="雕像" RenderString="Å" Color="White" RenderLayer="4" />
+    <part Name="Physics" Solid="true" />
+    <part Name="Monument" />
+    <stat Name="Hitpoints" Value="100" Min="0" />
+    <stat Name="AV" Value="5" />
+    <tag Name="Furniture" />
+    <description>臉的部分磨平了。</description>
+  </object>
+
+  <object Name="Gravestone" Inherits="RuinStatue">
+    <part Name="Render" DisplayName="墓碑" RenderString="∩" />
+    <description>碑上的字看不清楚。</description>
+  </object>
+
+  <object Name="Mural" Inherits="Wall">
+    <part Name="Render" DisplayName="壁畫" RenderString="▒" Color="White" />
+    <part Name="Monument" />
+    <description>顏料剝落了一大半。</description>
+  </object>
+
+  <object Name="Altar" Inherits="Object">
+    <part Name="Render" DisplayName="祭壇" RenderString="╥" Color="Yellow" RenderLayer="4" />
+    <stat Name="Hitpoints" Value="300" Min="0" />
+    <stat Name="AV" Value="5" />
+    <tag Name="Furniture" />
+    <description>石桌的四角刻著花紋，桌面積了厚厚的灰。</description>
+  </object>
+
   <object Name="RelicChest" Inherits="Chest">
     <part Name="Render" DisplayName="鑲金的箱子" Color="LightMagenta" />
     <part Name="Physics" Takeable="false" Weight="100" />

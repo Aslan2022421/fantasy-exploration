@@ -161,10 +161,10 @@ public class SettingsTests
         g.Options.TakeAllCorpses = true;
         Assert.Single(g.TakeAllOf(null));
         // 武器名
-        var sword = GameObjectFactory.Create("IronLongSword");
-        Assert.Equal("鐵長劍", g.DisplayName(sword));
+        var sword = GameObjectFactory.Create("BronzeBattleAxe");
+        Assert.Equal("青銅戰斧", g.DisplayName(sword));
         g.Options.DetailedWeaponNames = true;
-        Assert.Matches(@"^鐵長劍（穿透 [+-]\d，上限 \+2，傷害 1～4）$", g.DisplayName(sword));
+        Assert.Matches(@"^青銅戰斧（穿透 [+-]\d，上限 \+3，傷害 2～4）$", g.DisplayName(sword));
         // 分隔線：看得到敵人才有
         g.Options.TurnSeparator = true;
         g.Wait();

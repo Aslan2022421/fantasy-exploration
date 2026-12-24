@@ -16,21 +16,21 @@ public class EnemyThrowTests
         var bag = goblin.GetPart<Inventory>()!;
         bag.Objects.Clear();
         if (daggers == 0) return (g, goblin);
-        var dagger = GameObjectFactory.Create("BronzeDagger");
+        var dagger = GameObjectFactory.Create("CopperDagger");
         dagger.GetPart<Stacker>()!.Count = daggers;
         bag.Add(dagger);
         return (g, goblin);
     }
 
-    private static int OnGround(GameState g) => g.Zone.AllObjects().Where(o => o.Blueprint == "BronzeDagger").Sum(o => o.Count);
-    private static int InBag(GameObject o) => o.GetPart<Inventory>()!.Objects.Where(i => i.Blueprint == "BronzeDagger").Sum(i => i.Count);
+    private static int OnGround(GameState g) => g.Zone.AllObjects().Where(o => o.Blueprint == "CopperDagger").Sum(o => o.Count);
+    private static int InBag(GameObject o) => o.GetPart<Inventory>()!.Objects.Where(i => i.Blueprint == "CopperDagger").Sum(i => i.Count);
 
     [Fact]
     public void 射程內路線沒擋住就丟_一次丟一個_掉在地上()
     {
         var (g, goblin) = Fight(4, daggers: 3);
         g.Wait();
-        Assert.Contains(g.Log, l => l.StartsWith("哥布林") && l.Contains("丟") && l.Contains("青銅匕首"));
+        Assert.Contains(g.Log, l => l.StartsWith("哥布林") && l.Contains("丟") && l.Contains("銅匕首"));
         Assert.Equal((2, 1), (InBag(goblin), OnGround(g)));
         Assert.Equal(g.Player.X + 4, goblin.X);
     }
@@ -45,11 +45,11 @@ public class EnemyThrowTests
             g.Zone.TryMove(goblin, g.Player.X + 4, 12);
             g.Wait();
         }
-        Assert.Contains(g.Log, l => l.Contains("哥布林用青銅匕首丟中你") && l.Contains("點傷害"));
+        Assert.Contains(g.Log, l => l.Contains("哥布林用銅匕首丟中你") && l.Contains("點傷害"));
         Assert.True(g.Player.GetStat(Stats.Hitpoints)!.Penalty > 0);
         Assert.Same(goblin, g.Player.LastDamageAttacker);
         Assert.Equal(400, InBag(goblin) + OnGround(g));
-        Assert.DoesNotContain(g.Log, l => l.Contains("你丟出") || l.Contains("你用青銅匕首"));
+        Assert.DoesNotContain(g.Log, l => l.Contains("你丟出") || l.Contains("你用銅匕首"));
     }
 
     [Theory]
@@ -75,12 +75,12 @@ public class EnemyThrowTests
     {
         var (g, goblin) = Fight(3, daggers: 0);
         goblin.ApplyEffect(new ParalyzedEffect { Duration = 9000 });
-        var dagger = GameObjectFactory.Create("BronzeDagger");
+        var dagger = GameObjectFactory.Create("CopperDagger");
         dagger.GetPart<Stacker>()!.Count = 60;
         g.Bag.Add(dagger);
         g.Equip(dagger, Body.Slots.Single(s => s.Id == Body.ThrownSlot));
         for (var i = 0; i < 40; i++) g.Throw(goblin.X, goblin.Y);
-        Assert.Contains(g.Log, l => l.StartsWith("你用青銅匕首丟中哥布林"));
+        Assert.Contains(g.Log, l => l.StartsWith("你用銅匕首丟中哥布林"));
         Assert.Same(goblin, g.Target);
     }
 }

@@ -149,7 +149,7 @@ public class CombatTests
         g.Zone.Add(wolf, g.Player.X + dx, g.Player.Y + dy);
         for (var i = 0; i < 60 && !wolf.IsDead && !g.PlayerDead; i++) g.PlayerStep(wolf.X - g.Player.X, wolf.Y - g.Player.Y);
         Assert.True(wolf.IsDead);
-        Assert.Contains(g.Log, l => l.StartsWith("你用青銅長劍砍中狼") && l.Contains("點傷害。[命中率 75%，穿透率 9"));
+        Assert.Contains(g.Log, l => l.StartsWith("你用銅長劍砍中狼") && l.Contains("點傷害。[命中率 75%，穿透率 9"));
         Assert.Contains("狼死了。", g.Log);
         Assert.DoesNotContain(g.Log, l => l.Contains("擲出"));
     }

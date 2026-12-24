@@ -375,7 +375,7 @@ public class WorldMapTests
             string.Join(";", o.Tags.OrderBy(t => t.Key).Select(t => t.Key + "=" + t.Value)) + "|" +
             string.Join(";", o.Parts.Select(p => p.GetType().Name + ":" + string.Join(",", GameObjectFactory.SavedProperties(p.GetType()).Select(q => q.GetValue(p))))) + "|" +
             string.Join("/", (o.GetPart<Inventory>()?.Objects ?? new()).Select(Dump)) + "|" +
-            string.Join("/", (o.GetPart<Body>()?.Equipped ?? new()).Select(kv => kv.Key + Dump(kv.Value)));
+            string.Join("/", (o.GetPart<Body>()?.Equipped.AsEnumerable() ?? []).Select(kv => kv.Key + Dump(kv.Value)));
 
         var g = new GameState(12);
         var v = g.World.Villages[0];

@@ -78,7 +78,7 @@ public class AutoPickTests
     public void 沒有重量的也照樣不撿別人的_自己丟下的_有敵人時的()
     {
         var g = Field();
-        var arrow = GameObjectFactory.Create("IronArrow");
+        var arrow = GameObjectFactory.Create("BronzeArrow");
         g.Zone.Add(arrow, g.Player.X, g.Player.Y);
         arrow.GetPart<Physics>()!.Owner = "Village:1.1";
         Assert.False(g.WouldAutoPick(arrow));
@@ -171,7 +171,7 @@ public class AutoPickTests
         g.Perform(club, Physics.AutoPickOn);
         Assert.True(g.AutoPicks(club));
         // 只管這一種，同一類的別種不受影響
-        Assert.False(g.AutoPicks(GameObjectFactory.Create("BronzeDagger")));
+        Assert.False(g.AutoPicks(GameObjectFactory.Create("CopperDagger")));
         Assert.DoesNotContain(g.ActionsFor(club), a => a.Command == Physics.AutoPickOn);
         Assert.Contains(g.ActionsFor(club), a => a.Command == Physics.AutoPickOff && a.Text == "不要自動撿這一種");
         // 任務物品預設要撿，切換成不要就不撿

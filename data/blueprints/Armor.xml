@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  第 2～5 階的護甲與盾（第 1 階的皮甲、木盾、銅圓盾在 Items.xml）。
+  數值照本機 Qud 2.0.213：青銅＝Ring Mail、Chain Mail，鐵＝Steel Plate Mail 那一組與 Chain Gauntlets、Chain Boots，
+  鋼＝Carbide Plate Armor 那一組與 Steel Shield，精金＝Fullerite 那一組。階級照材質。
+  標籤 Mods 是哪幾類附加特性套得上（src/Engine/Parts/ItemMods.cs）。
+-->
+<objects>
+  <object Name="BronzeScaleArmor" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅鱗甲" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="15" />
+    <part Name="Armor" WornOn="Body" AV="3" DV="-2" />
+    <part Name="Commerce" Value="20" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Body,Common" />
+    <description>青銅片像魚鱗一樣疊在皮襯上。</description>
+  </object>
+
+  <object Name="BronzeChainMail" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅鎖子甲" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="35" />
+    <part Name="Armor" WornOn="Body" AV="3" DV="-1" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Body,Common" />
+    <description>青銅環一環扣一環的甲衣。</description>
+  </object>
+
+  <object Name="LeatherCloak" Inherits="Equipment">
+    <part Name="Render" DisplayName="皮披風" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Armor" WornOn="Back" AV="0" DV="1" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Cloak,Common" />
+    <description>擋風也讓人看不準身形。</description>
+  </object>
+
+  <object Name="IronBreastplate" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵胸甲" RenderString="]" Color="DarkGray" />
+    <part Name="Physics" Weight="60" />
+    <part Name="Armor" WornOn="Body" AV="4" DV="-4" />
+    <part Name="Commerce" Value="75" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Body,Common" />
+    <description>整片鐵板打成的胸甲。</description>
+  </object>
+
+  <object Name="IronHelmet" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵盔" RenderString="]" Color="DarkGray" />
+    <part Name="Physics" Weight="12" />
+    <part Name="Armor" WornOn="Head" AV="2" DV="-3" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Helmet,Head,Common" />
+    <description>護到臉頰的鐵盔。</description>
+  </object>
+
+  <object Name="IronGauntlets" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵護手" RenderString="]" Color="DarkGray" />
+    <part Name="Physics" Weight="12" />
+    <part Name="Armor" WornOn="Hands" AV="2" DV="-3" />
+    <part Name="Commerce" Value="20" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Glove,Common" />
+    <description>指節包著鐵片。</description>
+  </object>
+
+  <object Name="IronBoots" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵靴" RenderString="]" Color="DarkGray" />
+    <part Name="Physics" Weight="15" />
+    <part Name="Armor" WornOn="Feet" AV="2" DV="-3" />
+    <part Name="Commerce" Value="29" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <description>鐵片包覆的重靴。</description>
+  </object>
+
+  <object Name="IronChainGauntlets" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵鎖子手套" RenderString="]" Color="DarkGray" />
+    <part Name="Physics" Weight="10" />
+    <part Name="Armor" WornOn="Hands" AV="2" DV="-3" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Glove,Common" />
+    <description>鐵環編的手套。</description>
+  </object>
+
+  <object Name="IronChainBoots" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵鎖子靴" RenderString="]" Color="DarkGray" />
+    <part Name="Physics" Weight="10" />
+    <part Name="Armor" WornOn="Feet" AV="2" DV="-3" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <description>外面罩著鐵環的靴子。</description>
+  </object>
+
+  <object Name="IronBuckler" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵圓盾" RenderString="}" Color="DarkGray" />
+    <part Name="Physics" Weight="8" />
+    <part Name="Shield" WornOn="Arm" AV="2" DV="-1" />
+    <part Name="Commerce" Value="50" />
+    <tag Name="Category" Value="盾" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Shield,Common" />
+    <description>綁在手臂上的鐵盾。</description>
+  </object>
+
+  <object Name="SteelBreastplate" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼胸甲" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="45" />
+    <part Name="Armor" WornOn="Body" AV="5" DV="-5" />
+    <part Name="Commerce" Value="190" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Body,Common" />
+    <description>泛著冷光的鋼胸甲。</description>
+  </object>
+
+  <object Name="SteelGauntlets" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼護手" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="18" />
+    <part Name="Armor" WornOn="Hands" AV="3" DV="-5" />
+    <part Name="Commerce" Value="150" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Glove,Common" />
+    <description>泛著冷光的鋼護手。</description>
+  </object>
+
+  <object Name="SteelBoots" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼靴" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="15" />
+    <part Name="Armor" WornOn="Feet" AV="3" DV="-5" />
+    <part Name="Commerce" Value="150" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <description>泛著冷光的鋼戰靴。</description>
+  </object>
+
+  <object Name="SteelShield" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼盾" RenderString="}" Color="White" />
+    <part Name="Physics" Weight="12" />
+    <part Name="Shield" WornOn="Arm" AV="3" DV="-2" />
+    <part Name="Commerce" Value="50" />
+    <tag Name="Category" Value="盾" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Shield,Common" />
+    <description>綁在手臂上的鋼盾。</description>
+  </object>
+
+  <object Name="AdamantBreastplate" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金胸甲" RenderString="]" Color="LightCyan" />
+    <part Name="Physics" Weight="160" />
+    <part Name="Armor" WornOn="Body" AV="6" DV="-6" />
+    <part Name="Commerce" Value="345" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Body,Common" />
+    <description>重得像一扇門。</description>
+  </object>
+
+  <object Name="AdamantScaleArmor" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金鱗甲" RenderString="]" Color="LightCyan" />
+    <part Name="Physics" Weight="90" />
+    <part Name="Armor" WornOn="Body" AV="4" DV="-3" HeatResist="12" ColdResist="12" ElectricResist="3" AcidResist="3" />
+    <part Name="Commerce" Value="320" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Body,Common" />
+    <description>精金薄片綴成的鱗甲。</description>
+  </object>
+
+  <object Name="AdamantHelmet" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金盔" RenderString="]" Color="LightCyan" />
+    <part Name="Physics" Weight="25" />
+    <part Name="Armor" WornOn="Head" AV="3" DV="-4" />
+    <part Name="Commerce" Value="95" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Helmet,Head,Common" />
+    <description>厚實的精金盔。</description>
+  </object>
+
+  <object Name="AdamantGauntlets" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金護手" RenderString="]" Color="LightCyan" />
+    <part Name="Physics" Weight="25" />
+    <part Name="Armor" WornOn="Hands" AV="3" DV="-3" />
+    <part Name="Commerce" Value="195" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Glove,Common" />
+    <description>精金打的護手。</description>
+  </object>
+
+  <object Name="AdamantBoots" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金靴" RenderString="]" Color="LightCyan" />
+    <part Name="Physics" Weight="35" />
+    <part Name="Armor" WornOn="Feet" AV="3" DV="-4" />
+    <part Name="Commerce" Value="195" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <description>精金打的戰靴。</description>
+  </object>
+
+  <object Name="AdamantShield" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金盾" RenderString="}" Color="LightCyan" />
+    <part Name="Physics" Weight="20" />
+    <part Name="Shield" WornOn="Arm" AV="5" DV="-4" />
+    <part Name="Commerce" Value="200" />
+    <tag Name="Category" Value="盾" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Shield,Common" />
+    <description>綁在手臂上的精金盾。</description>
+  </object>
+</objects>

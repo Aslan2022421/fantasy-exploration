@@ -23,7 +23,7 @@ public class ObjectActionTests
     [InlineData("OakTree", 25, 2)]
     [InlineData("Table", 25, 2)]
     [InlineData("Chest", 25, 2)]
-    [InlineData("BronzeDagger", 25, 2)]
+    [InlineData("CopperDagger", 25, 2)]
     [InlineData("Corpse", 25, 2)]
     [InlineData("Door", 300, 2)]
     [InlineData("Bed", 300, 3)]
@@ -119,7 +119,7 @@ public class ObjectActionTests
         g.EquipFromGround(cap);
         Assert.Same(cap, g.Body.In("Head"));
         Assert.Equal(10, g.Actions.Segments);
-        var dagger = GameObjectFactory.Create("BronzeDagger");
+        var dagger = GameObjectFactory.Create("CopperDagger");
         g.Zone.Add(dagger, g.Player.X, g.Player.Y);
         g.EquipFromGround(dagger);
         Assert.Same(dagger, g.Body.In("LeftHand"));

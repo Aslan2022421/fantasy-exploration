@@ -29,7 +29,7 @@ public class MovableFurnitureTests
     {
         var g = Quiet(2);
         var chest = ChestHere(g);
-        var sword = GameObjectFactory.Create("IronLongSword");
+        var sword = GameObjectFactory.Create("BronzeBattleAxe");
         chest.GetPart<Inventory>()!.Add(sword);
         Assert.Equal(1 + 5, chest.Weight);
         var before = g.Player.CarriedWeight;
@@ -55,7 +55,7 @@ public class MovableFurnitureTests
     {
         var g = Quiet(3);
         var chest = ChestHere(g);
-        var sword = GameObjectFactory.Create("IronLongSword");
+        var sword = GameObjectFactory.Create("BronzeBattleAxe");
         chest.GetPart<Inventory>()!.Add(sword);
         g.PickUp(chest);
         Assert.Null(chest.Zone);
@@ -90,7 +90,7 @@ public class MovableFurnitureTests
     {
         var g = Quiet(5);
         var chest = ChestHere(g);
-        chest.GetPart<Inventory>()!.Add(GameObjectFactory.Create("IronLongSword"));
+        chest.GetPart<Inventory>()!.Add(GameObjectFactory.Create("BronzeBattleAxe"));
         g.PickUp(chest);
         var weight = g.Player.CarriedWeight;
         var path = Path.Combine(Path.GetTempPath(), $"fe-chest-{Guid.NewGuid():N}.json");
@@ -99,7 +99,7 @@ public class MovableFurnitureTests
             SaveGame.Save(g, path);
             var back = SaveGame.Load(path)!;
             var backChest = Assert.Single(back.Bag.Objects, o => o.Blueprint == "Chest");
-            Assert.Equal("IronLongSword", Assert.Single(backChest.GetPart<Inventory>()!.Objects).Blueprint);
+            Assert.Equal("BronzeBattleAxe", Assert.Single(backChest.GetPart<Inventory>()!.Objects).Blueprint);
             Assert.Equal(weight, back.Player.CarriedWeight);
         }
         finally { File.Delete(path); }

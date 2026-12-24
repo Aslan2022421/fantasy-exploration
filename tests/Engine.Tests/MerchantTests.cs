@@ -106,7 +106,7 @@ public class MerchantTests
         var stock = bag.Objects.Where(o => o.HasTag(Restocker.StockTag)).ToList();
         Assert.NotEmpty(stock);
         // 玩家賣給他的（沒有 Stock）和標記重要的舊貨
-        var sold = GameObjectFactory.Create("IronLongSword");
+        var sold = GameObjectFactory.Create("BronzeBattleAxe");
         bag.Add(sold);
         var kept = stock[0];
         kept.Tags["Important"] = "1";

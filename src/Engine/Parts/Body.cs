@@ -3,6 +3,33 @@ namespace FantasyExploration.Engine;
 // 裝備欄的一格：Id 存檔用，Name 顯示用，Type 是物品寫的部位（兩隻手臂都是 Arm、兩隻手都是 Hand）
 public sealed record BodySlot(string Id, string Name, string Type);
 
+// 部位 → 裝備中的東西；裝上、拿下時身體跟著重算裝備給的數值，改的地方不用各自記得
+public sealed class WornItems(Body body) : Dictionary<string, GameObject>
+{
+    public new GameObject this[string slot]
+    {
+        get => base[slot];
+        set
+        {
+            base[slot] = value;
+            body.RefreshGear();
+        }
+    }
+
+    public new bool Remove(string slot)
+    {
+        if (!base.Remove(slot)) return false;
+        body.RefreshGear();
+        return true;
+    }
+
+    public new void Clear()
+    {
+        base.Clear();
+        body.RefreshGear();
+    }
+}
+
 // 身體（部位照 Qud 的 Humanoid）：哪個部位裝備了什麼。裝備中的東西不在背包裡
 public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEvent>
 {
@@ -22,7 +49,15 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     // 投擲武器格（S9）：任何東西都能裝在這一格；舊存檔沒有這一格，讀進來是空的
     public const string ThrownSlot = "Thrown";
 
-    public Dictionary<string, GameObject> Equipped { get; } = new();
+    public WornItems Equipped { get; }
+    public Body() => Equipped = new WornItems(this);
+
+    // 把穿戴著、沒壞的護甲給的敏捷與抗性加起來，寫進數值表。Equipped 一變就自己算；讀檔、壞掉時另外叫一次
+    internal void RefreshGear()
+    {
+        foreach (var (stat, _, of) in Armor.StatBonuses)
+            if (Parent.GetStat(stat) is { } s) s.Gear = Worn.Where(o => !o.IsBroken).Sum(o => o.GetPart<Armor>() is { } a ? of(a) : 0);
+    }
 
     public GameObject? In(string slotId)
     {

@@ -10,7 +10,7 @@ public class ItemSortingTests
     [Fact]
     public void 照分類分組_沒有分類的放其他_照名稱排不分組()
     {
-        var items = new[] { "IronLongSword", "WoodenArrow", "Club", "Corpse", "LeatherCap", "Coin", "BronzeDagger" }
+        var items = new[] { "BronzeBattleAxe", "WoodenArrow", "Club", "Corpse", "LeatherCap", "Coin", "CopperDagger" }
             .Select(b => GameObjectFactory.Create(b)).ToList();
         items.Add(new GameObject { Blueprint = "NoSuchThing" });
         var groups = ItemSorting.ByCategory(items);

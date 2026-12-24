@@ -61,7 +61,8 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
         if (Parent.GetStat(Stats.Hitpoints) is not { } hp) return;
         var max = hp.BaseValue + hp.Bonus;
         if (max <= 0 || before * 4 <= max || hp.Value * 4 > max || hp.Value <= 0) return;
-        Parent.ApplyEffect(new BrokenEffect { Duration = Effect.Indefinite });
+        if (!Parent.ApplyEffect(new BrokenEffect { Duration = Effect.Indefinite })) return;
+        Parent.Holder?.GetPart<Body>()?.RefreshGear();
         Parent.FindGame()?.ItemBroke(Parent);
     }
 

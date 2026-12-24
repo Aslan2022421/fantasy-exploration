@@ -74,7 +74,7 @@ public class LockTests
         var g = Quiet(4);
         var doorObject = GameObjectFactory.Create("Door");
         var door = doorObject.GetPart<Door>()!;
-        (door.Locked, door.Key) = (true, "BronzeLongSword");
+        (door.Locked, door.Key) = (true, "CopperLongSword");
         g.Zone.Add(doorObject, g.Player.X, g.Player.Y);
         foreach (var o in g.Zone.ObjectsAt(g.Player.X, g.Player.Y).ToList())
             if (o != g.Player && o != doorObject) g.Zone.Remove(o);
@@ -82,7 +82,7 @@ public class LockTests
         Assert.False(door.Locked);
         Assert.True(door.Open);
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
-        Assert.Contains(g.Log, l => l.Contains("你用青銅長劍打開了鎖。"));
+        Assert.Contains(g.Log, l => l.Contains("你用銅長劍打開了鎖。"));
         Assert.Same(g.Body.In("RightHand"), g.Body.In("RightHand"));
     }
 

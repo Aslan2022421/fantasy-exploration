@@ -94,9 +94,9 @@ public class CoverTests
         wolf.RemovePart(wolf.GetPart<Brain>()!);
         wolf.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         wolf.GetStat(Stats.Hitpoints)!.Penalty = 0;
-        var dagger = GameObjectFactory.Create("BronzeDagger");
+        var dagger = GameObjectFactory.Create("CopperDagger");
         g.Bag.Add(dagger);
-        Assert.True(g.Equip(g.Bag.Objects.First(o => o.Blueprint == "BronzeDagger"), Body.Slots.Single(s => s.Id == Body.ThrownSlot)));
+        Assert.True(g.Equip(g.Bag.Objects.First(o => o.Blueprint == "CopperDagger"), Body.Slots.Single(s => s.Id == Body.ThrownSlot)));
         Assert.True(g.AimThrow(14, 12).Percent > 0);
         var chest = CoverAt(g, 12, 12, 100);
         Assert.Equal(0, g.AimThrow(14, 12).Percent);
@@ -104,9 +104,9 @@ public class CoverTests
         Assert.Equal(0, wolf.GetStat(Stats.Hitpoints)!.Penalty);
         Assert.True(chest.Zone == null || chest.GetStat(Stats.Hitpoints)!.Penalty > 0);
         // 傷害只算一次
-        Assert.Single(g.Log, l => l.Contains("青銅匕首") && l.Contains("箱子"));
+        Assert.Single(g.Log, l => l.Contains("銅匕首") && l.Contains("箱子"));
         // 投擲物停在掩護那一格
-        Assert.Contains(g.Zone.ObjectsAt(12, 12), o => o.Blueprint == "BronzeDagger");
+        Assert.Contains(g.Zone.ObjectsAt(12, 12), o => o.Blueprint == "CopperDagger");
     }
 
     [Fact]

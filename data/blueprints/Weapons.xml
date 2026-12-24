@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  第 2～5 階的武器與箭：青銅、鐵、鋼、精金，一階一種金屬（第 1 階的銅在 Items.xml）。
+  數值照本機 Qud 2.0.213：青銅＝Steel、鐵＝Dagger3 那一組（carbide）、鋼＝Dagger4（folded carbide）、精金＝Dagger5（fullerite），
+  箭照它們射出的 Projectile。1d3＋1 這種一顆骰的寫成 MinDamage～MaxDamage；戰鎚是兩顆骰，寫在 Damage。
+  Tier 是階級，Mods 是哪幾類附加特性套得上（src/Engine/Parts/ItemMods.cs）。
+-->
+<objects>
+  <object Name="BronzeDagger" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅匕首" RenderString="\" Color="Brown" />
+    <part Name="Physics" Weight="1" />
+    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="4" MaxStrengthBonus="3" />
+    <part Name="ThrownWeapon" MinDamage="1" MaxDamage="4" Penetration="3" />
+    <part Name="Commerce" Value="20" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>青銅打的短刃。</description>
+  </object>
+
+  <object Name="BronzeLongSword" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅長劍" RenderString="\" Color="Brown" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="6" MaxStrengthBonus="3" />
+    <part Name="Commerce" Value="30" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>青銅打的長劍。</description>
+  </object>
+
+  <object Name="BronzeBattleAxe" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅戰斧" RenderString="\" Color="Brown" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Verb="劈" MinDamage="2" MaxDamage="4" MaxStrengthBonus="3" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>青銅打的戰斧。</description>
+  </object>
+
+  <object Name="BronzeWarHammer" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅戰鎚" RenderString="\" Color="Brown" />
+    <part Name="Physics" Weight="4" />
+    <part Name="MeleeWeapon" Verb="敲" Damage="2d2" MaxStrengthBonus="3" />
+    <part Name="Commerce" Value="20" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Blunt" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Weapon,Common" />
+    <description>青銅打的戰鎚。</description>
+  </object>
+
+  <object Name="BronzeArrow" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅箭" RenderString="/" Color="Brown" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="3" MinDamage="2" MaxDamage="4" />
+    <part Name="Commerce" Value="0.02" />
+    <tag Name="Category" Value="彈藥" />
+    <tag Name="Tier" Value="2" />
+    <description>羽毛做尾羽的細箭，箭頭是青銅打的。</description>
+  </object>
+
+  <object Name="IronDagger" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵匕首" RenderString="\" Color="DarkGray" />
+    <part Name="Physics" Weight="1" />
+    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="6" MaxStrengthBonus="4" />
+    <part Name="ThrownWeapon" MinDamage="1" MaxDamage="6" Penetration="4" />
+    <part Name="Commerce" Value="40" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>鐵打的短刃。</description>
+  </object>
+
+  <object Name="IronLongSword" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵長劍" RenderString="\" Color="DarkGray" />
+    <part Name="Physics" Weight="6" />
+    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="8" MaxStrengthBonus="4" />
+    <part Name="Commerce" Value="55" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>鐵打的長劍。</description>
+  </object>
+
+  <object Name="IronBattleAxe" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵戰斧" RenderString="\" Color="DarkGray" />
+    <part Name="Physics" Weight="6" />
+    <part Name="MeleeWeapon" Verb="劈" MinDamage="2" MaxDamage="5" MaxStrengthBonus="4" />
+    <part Name="Commerce" Value="55" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>鐵打的戰斧。</description>
+  </object>
+
+  <object Name="IronWarHammer" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵戰鎚" RenderString="\" Color="DarkGray" />
+    <part Name="Physics" Weight="6" />
+    <part Name="MeleeWeapon" Verb="敲" Damage="2d3" MaxStrengthBonus="4" />
+    <part Name="Commerce" Value="40" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Blunt" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Weapon,Common" />
+    <description>鐵打的戰鎚。</description>
+  </object>
+
+  <object Name="IronArrow" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵箭" RenderString="/" Color="DarkGray" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="4" MinDamage="2" MaxDamage="5" />
+    <part Name="Commerce" Value="0.1" />
+    <tag Name="Category" Value="彈藥" />
+    <tag Name="Tier" Value="3" />
+    <description>羽毛做尾羽的細箭，箭頭是鐵打的。</description>
+  </object>
+
+  <object Name="SteelDagger" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼匕首" RenderString="\" Color="White" />
+    <part Name="Physics" Weight="1" />
+    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="8" MaxStrengthBonus="5" />
+    <part Name="ThrownWeapon" MinDamage="1" MaxDamage="8" Penetration="5" />
+    <part Name="Commerce" Value="75" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>鋼打的短刃。</description>
+  </object>
+
+  <object Name="SteelLongSword" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼長劍" RenderString="\" Color="White" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="10" MaxStrengthBonus="5" />
+    <part Name="Commerce" Value="95" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>鋼打的長劍。</description>
+  </object>
+
+  <object Name="SteelBattleAxe" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼戰斧" RenderString="\" Color="White" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Verb="劈" MinDamage="2" MaxDamage="7" MaxStrengthBonus="5" />
+    <part Name="Commerce" Value="95" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>鋼打的戰斧。</description>
+  </object>
+
+  <object Name="SteelWarHammer" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼戰鎚" RenderString="\" Color="White" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Verb="敲" Damage="2d4" MaxStrengthBonus="5" />
+    <part Name="Commerce" Value="80" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Blunt" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Weapon,Common" />
+    <description>鋼打的戰鎚。</description>
+  </object>
+
+  <object Name="SteelArrow" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼箭" RenderString="/" Color="White" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="5" MinDamage="3" MaxDamage="6" />
+    <part Name="Commerce" Value="0.2" />
+    <tag Name="Category" Value="彈藥" />
+    <tag Name="Tier" Value="4" />
+    <description>羽毛做尾羽的細箭，箭頭是鋼打的。</description>
+  </object>
+
+  <object Name="AdamantDagger" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金匕首" RenderString="\" Color="LightCyan" />
+    <part Name="Physics" Weight="2" />
+    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="10" MaxStrengthBonus="6" />
+    <part Name="ThrownWeapon" MinDamage="1" MaxDamage="10" Penetration="6" />
+    <part Name="Commerce" Value="150" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>精金打的短刃。</description>
+  </object>
+
+  <object Name="AdamantLongSword" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金長劍" RenderString="\" Color="LightCyan" />
+    <part Name="Physics" Weight="9" />
+    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="12" MaxStrengthBonus="6" />
+    <part Name="Commerce" Value="195" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>精金打的長劍。</description>
+  </object>
+
+  <object Name="AdamantBattleAxe" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金戰斧" RenderString="\" Color="LightCyan" />
+    <part Name="Physics" Weight="9" />
+    <part Name="MeleeWeapon" Verb="劈" MinDamage="2" MaxDamage="9" MaxStrengthBonus="6" />
+    <part Name="Commerce" Value="185" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>精金打的戰斧。</description>
+  </object>
+
+  <object Name="AdamantWarHammer" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金戰鎚" RenderString="\" Color="LightCyan" />
+    <part Name="Physics" Weight="9" />
+    <part Name="MeleeWeapon" Verb="敲" Damage="2d4+1" MaxStrengthBonus="6" />
+    <part Name="Commerce" Value="160" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Blunt" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Weapon,Common" />
+    <description>精金打的戰鎚。</description>
+  </object>
+
+  <object Name="AdamantArrow" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金箭" RenderString="/" Color="LightCyan" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="6" MinDamage="4" MaxDamage="7" />
+    <part Name="Commerce" Value="0.4" />
+    <tag Name="Category" Value="彈藥" />
+    <tag Name="Tier" Value="5" />
+    <description>羽毛做尾羽的細箭，箭頭是精金打的。</description>
+  </object>
+</objects>

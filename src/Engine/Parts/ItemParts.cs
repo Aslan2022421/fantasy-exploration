@@ -1,11 +1,26 @@
 namespace FantasyExploration.Engine;
 
-// 護甲（照 Qud 的 Armor）：穿在 WornOn 那個部位時，加上護甲值與閃避值（可以是負的）
+// 護甲（照 Qud 的 Armor）：穿在 WornOn 那個部位時，加上護甲值與閃避值（可以是負的），以及敏捷與四種抗性（Body.RefreshGear）
 public sealed class Armor : Part
 {
     public string WornOn { get; set; } = "Body";
     public int AV { get; set; }
     public int DV { get; set; }
+    public int Agility { get; set; }
+    public int HeatResist { get; set; }
+    public int ColdResist { get; set; }
+    public int AcidResist { get; set; }
+    public int ElectricResist { get; set; }
+
+    // 改哪些數值、各多少
+    internal static readonly (string Stat, string Name, Func<Armor, int> Of)[] StatBonuses =
+    {
+        (Stats.Agility, "敏捷", a => a.Agility), (Stats.HeatResistance, "抗熱", a => a.HeatResist), (Stats.ColdResistance, "抗寒", a => a.ColdResist),
+        (Stats.AcidResistance, "抗酸", a => a.AcidResist), (Stats.ElectricResistance, "抗電", a => a.ElectricResist),
+    };
+
+    // 有加的才寫：「抗熱 +12」
+    public IEnumerable<string> BonusTexts => StatBonuses.Where(b => b.Of(this) != 0).Select(b => $"{b.Name} {b.Of(this):+0;-0}");
 }
 
 // 盾（照 Qud 的 Shield）：戴著時只影響閃避值；護甲值在格擋成功的那次攻擊才加上去。

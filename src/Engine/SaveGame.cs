@@ -15,8 +15,9 @@ public static partial class SaveGame
     // 第 23 版起多了派系聲望、恩怨、物件編號（更舊的在 AdoptFactions 轉換）；
     // 第 24 版起不存每一區看得多遠，看得到哪裡照光線；
     // 第 25 版起村莊有火把架（更舊的，已經生成過的村莊補上）；
-    // 第 28 版起世界地圖有 18 種地形（更舊的重鋪地圖，去過的區照舊）。第 26 版起屋子的牆有主人、開局村的商人固定賣鎬（更舊的在 AdoptWalls 補上）
-    public const int FormatVersion = 28;
+    // 第 28 版起世界地圖有 18 種地形（更舊的重鋪地圖，去過的區照舊）；
+    // 第 29 版起裝備一階一種金屬，藍圖換了名字（更舊的照 OldBlueprints 換）。第 26 版起屋子的牆有主人、開局村的商人固定賣鎬（更舊的在 AdoptWalls 補上）
+    public const int FormatVersion = 29;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -139,7 +140,8 @@ public static partial class SaveGame
         if (!File.Exists(path)) return null;
         using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
         var root = doc.RootElement;
-        if (root.GetProperty("FormatVersion").GetInt32() is < OldestReadable or > FormatVersion) return null;
+        var version = root.GetProperty("FormatVersion").GetInt32();
+        if (version is < OldestReadable or > FormatVersion) return null;
         var world = new ZoneManager(root.GetProperty("WorldSeed").GetInt32());
         GameObject? player = null;
         var angry = new List<GameObject>();
@@ -158,30 +160,30 @@ public static partial class SaveGame
             for (var i = 0; i < seen.Length; i++) zone.Seen[i % Zone.Width, i / Zone.Width] = seen[i] == '1';
             foreach (var oe in ze.GetProperty("Objects").EnumerateArray())
             {
-                var o = ReadObject(oe, angry);
+                var o = ReadObject(oe, version, angry);
                 zone.Add(o, oe.GetProperty("X").GetInt32(), oe.GetProperty("Y").GetInt32());
                 if (o.HasTag("Player")) player = o;
             }
             world.Restore(zone);
         }
-        if (root.GetProperty("FormatVersion").GetInt32() < 28 && world.Zones.Values.FirstOrDefault(z => z.IsWorldMap) is { } map) world.DrawTerrain(map);
-        if (root.GetProperty("FormatVersion").GetInt32() < 23) AdoptFactions(world);
+        if (version < 28 && world.Zones.Values.FirstOrDefault(z => z.IsWorldMap) is { } map) world.DrawTerrain(map);
+        if (version < 23) AdoptFactions(world);
         // 第 20 版以前沒有商人：開局村的地表已經生成過、而且沒有商人，就補一位（V2）
-        if (root.GetProperty("FormatVersion").GetInt32() < 20 && world.Zones.TryGetValue(ZoneManager.MakeId(world.Villages[0].x, world.Villages[0].y, Zone.SurfaceZ), out var home)
+        if (version < 20 && world.Zones.TryGetValue(ZoneManager.MakeId(world.Villages[0].x, world.Villages[0].y, Zone.SurfaceZ), out var home)
             && !home.AllObjects().Any(o => o.Blueprint == "Merchant"))
             VillageBuilder.AddMerchant(home, new Random(world.ZoneSeed(home.WX, home.WY, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1)));
-        if (root.GetProperty("FormatVersion").GetInt32() < 25)
+        if (version < 25)
             foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)))
                 VillageBuilder.AddLamps(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.LampSalt)));
-        if (root.GetProperty("FormatVersion").GetInt32() < 26) AdoptWalls(world);
+        if (version < 26) AdoptWalls(world);
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
         var log = root.GetProperty("Log").EnumerateArray().Select(e => e.GetString()!);
         var game = new GameState(world, current, player, root.GetProperty("Segments").GetInt64(), gait, log,
             root.GetProperty("Quests").Deserialize<List<Quest>>()!, root.GetProperty("KnownVillages").Deserialize<List<string>>()!,
-            root.GetProperty("AutoPickOverrides").Deserialize<Dictionary<string, bool>>()!,
-            root.TryGetProperty("Loadouts", out var loadouts) ? loadouts.Deserialize<List<Loadout>>() : null)
+            AdoptAutoPicks(root.GetProperty("AutoPickOverrides").Deserialize<Dictionary<string, bool>>()!, version),
+            root.TryGetProperty("Loadouts", out var loadouts) ? AdoptLoadouts(loadouts.Deserialize<List<Loadout>>()!, version) : null)
             { MapReturn = root.GetProperty("MapReturn").GetString()! };
         if (root.TryGetProperty("LogColors", out var colors)) game.RestoreColors(colors.EnumerateArray().Select(c => c.GetString()!));
         foreach (var (faction, value) in root.TryGetProperty("Reputations", out var reputations) ? reputations.Deserialize<Dictionary<string, int>>()! : new())
@@ -194,9 +196,9 @@ public static partial class SaveGame
     }
 
     // angry 收第 22 版以前已經翻臉的生物（Brain 存著 Hostile）
-    private static GameObject ReadObject(JsonElement oe, List<GameObject>? angry = null)
+    private static GameObject ReadObject(JsonElement oe, int version, List<GameObject>? angry = null)
     {
-        var o = new GameObject { Blueprint = oe.GetProperty("Blueprint").GetString()! };
+        var o = new GameObject { Blueprint = NewName(oe.GetProperty("Blueprint").GetString()!, version) };
         if (oe.TryGetProperty("Id", out var id)) GameObject.SeenId(o.Id = id.GetInt32());
         var fresh = GameObjectFactory.Template(o.Blueprint);
         foreach (var pe in oe.GetProperty("Parts").EnumerateArray())
@@ -210,10 +212,10 @@ public static partial class SaveGame
             var full = GameObjectFactory.Has(o.Blueprint)
                 ? new Dictionary<string, string>(GameObjectFactory.Get(o.Blueprint).Parts.FirstOrDefault(p => p.Name == type).Attrs ?? new()) : new();
             foreach (var (key, value) in attrs)
-                if (known.Contains(key)) full[key] = value;
+                if (known.Contains(key)) full[key] = key is nameof(MissileWeapon.LoadedAmmo) or nameof(Door.Key) ? NewName(value, version) : value;
             var part = o.AddPart(GameObjectFactory.CreatePart(type, full));
             if (part is Inventory bag)
-                foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Select(e => ReadObject(e)))
+                foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Select(e => ReadObject(e, version)))
                 {
                     item.Holder = o;
                     bag.Objects.Add(item);
@@ -221,7 +223,7 @@ public static partial class SaveGame
             if (part is Body body)
                 foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject())
                 {
-                    var item = ReadObject(slot.Value);
+                    var item = ReadObject(slot.Value, version);
                     item.Holder = o;
                     body.Equipped[slot.Name] = item;
                 }
@@ -238,6 +240,11 @@ public static partial class SaveGame
             foreach (var te in tags.EnumerateObject()) o.Tags[te.Name] = te.Value.GetString()!;
         else
             foreach (var kv in fresh?.Tags ?? new()) o.Tags[kv.Key] = kv.Value;
+        // 第 28 版以前沒有這兩個標籤；補上才能跟新的併成一疊
+        if (version < 29)
+            foreach (var tag in new[] { "Tier", "Mods" })
+                if (fresh?.Tags.GetValueOrDefault(tag) is { } value) o.Tags[tag] = value;
+        o.GetPart<Body>()?.RefreshGear();
         return o;
     }
 }

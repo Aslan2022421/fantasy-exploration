@@ -128,10 +128,10 @@ public class WorldTests
         g.PlayerStep(1, 0);
         Assert.Same(next, g.Zone);
         Assert.Equal(seg2 + ActionManager.SegmentsPerTurn, g.Actions.Segments);
-        Assert.Contains(g.Log, l => l.StartsWith("你用青銅長劍"));
+        Assert.Contains(g.Log, l => l.StartsWith("你用銅長劍"));
         // 跨區攻擊的目標在隔壁區，命中圖示不能畫到本區的格子
-        for (var i = 0; i < 100 && !g.Log.Any(l => l.Contains("你用青銅長劍") && l.Contains("中狼")); i++) g.PlayerStep(1, 0);
-        Assert.Contains(g.Log, l => l.Contains("你用青銅長劍") && l.Contains("中狼"));
+        for (var i = 0; i < 100 && !g.Log.Any(l => l.Contains("你用銅長劍") && l.Contains("中狼")); i++) g.PlayerStep(1, 0);
+        Assert.Contains(g.Log, l => l.Contains("你用銅長劍") && l.Contains("中狼"));
         Assert.DoesNotContain(g.Marks, m => m.X == 0);
         // 世界盡頭：寫不能往那裡走，不花時間
         var edge = g.World.GetZone(0, 0, Zone.SurfaceZ);

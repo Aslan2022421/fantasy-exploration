@@ -140,7 +140,8 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
 }
 
 // 近戰武器（生物天生的爪牙也用這個，照 Qud 的 MeleeWeapon）：命中加值、穿透加值、力量修正最多算到多少、
-// 每穿透一次的傷害範圍。天生武器的力量上限是 1000，等於不限。判定見 MeleeCombat
+// 每穿透一次的傷害範圍；兩顆骰以上的（戰鎚的 2d3）寫在 Damage，MinDamage、MaxDamage 跟著它走。
+// 天生武器的力量上限是 1000，等於不限。判定見 MeleeCombat
 public sealed class MeleeWeapon : Part
 {
     public string Verb { get; set; } = "打";
@@ -149,6 +150,20 @@ public sealed class MeleeWeapon : Part
     public int MaxStrengthBonus { get; set; } = 1000;
     public int MinDamage { get; set; } = 1;
     public int MaxDamage { get; set; } = 2;
+
+    private string damage = "";
+    public string Damage
+    {
+        get => damage;
+        set
+        {
+            damage = value;
+            if (value != "") (MinDamage, MaxDamage) = Dice.Range(value);
+        }
+    }
+
+    // 穿透一次的傷害
+    public int RollDamage(Random rng) => damage != "" ? Dice.Roll(damage, rng) : rng.Next(MinDamage, MaxDamage + 1);
 }
 
 // 死了在原地留下屍體（照 Qud 的 Corpse）：屍體照 CorpseBlueprint 生，名稱是「某某的屍體」，顏色跟著死者

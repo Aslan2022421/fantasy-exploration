@@ -106,11 +106,11 @@ public class PitTests
         Dig(g.Zone, 45, 12);
         var below = g.World.GetZone(g.Zone.WX, g.Zone.WY, Zone.SurfaceZ + 1);
         var club = g.Bag.Add(GameObjectFactory.Create("Club"));
-        g.Zone.Drop(GameObjectFactory.Create("IronLongSword"), 45, 12);
+        g.Zone.Drop(GameObjectFactory.Create("BronzeBattleAxe"), 45, 12);
         var goat = ConditionTests.Put(g, "Goat", 5, 0, hostile: false);
         g.Wait();
         Assert.Same(below, goat.Zone);
-        Assert.Contains(below.AllObjects(), o => o.Blueprint == "IronLongSword" && Math.Abs(o.X - 45) <= 2 && Math.Abs(o.Y - 12) <= 2);
+        Assert.Contains(below.AllObjects(), o => o.Blueprint == "BronzeBattleAxe" && Math.Abs(o.X - 45) <= 2 && Math.Abs(o.Y - 12) <= 2);
         Assert.Contains("山羊掉進坑洞。", g.Log);
         Assert.Contains(club, g.Bag.Objects);
         Assert.NotNull(g.Zone.PitAt(45, 12));

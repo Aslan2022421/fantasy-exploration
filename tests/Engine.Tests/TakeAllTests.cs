@@ -27,11 +27,11 @@ public class TakeAllTests
     public void 腳下全部拿走_只有屍體留著_一樣花一個動作()
     {
         var g = Quiet();
-        foreach (var b in new[] { "IronLongSword", "Club", "LeatherCap", "Corpse", "Chest" }) Drop(g, b);
+        foreach (var b in new[] { "BronzeBattleAxe", "Club", "LeatherCap", "Corpse", "Chest" }) Drop(g, b);
         var before = g.Actions.Segments;
         g.TakeAll(null);
         Assert.Equal("Corpse", Assert.Single(g.TakeableHere).Blueprint);
-        Assert.Equal(4, g.Bag.Objects.Count(o => o.Blueprint is "IronLongSword" or "Club" or "LeatherCap" or "Chest"));
+        Assert.Equal(4, g.Bag.Objects.Count(o => o.Blueprint is "BronzeBattleAxe" or "Club" or "LeatherCap" or "Chest"));
         Assert.Equal(before + 4 * ActionManager.SegmentsPerTurn, g.Actions.Segments);
     }
 
@@ -59,7 +59,7 @@ public class TakeAllTests
         var chest = GameObjectFactory.Create("Chest", new Random(1));
         var box = chest.GetPart<Inventory>()!;
         box.Objects.Clear();
-        foreach (var b in new[] { "IronLongSword", "Club", "Corpse" }) box.Add(GameObjectFactory.Create(b));
+        foreach (var b in new[] { "BronzeBattleAxe", "Club", "Corpse" }) box.Add(GameObjectFactory.Create(b));
         g.Zone.Add(chest, g.Player.X + dx, g.Player.Y + dy);
         g.TakeAll(chest);
         Assert.Equal("Corpse", Assert.Single(box.Objects).Blueprint);
@@ -70,7 +70,7 @@ public class TakeAllTests
     public void 看得到敵人就不讓開始()
     {
         var g = Quiet();
-        foreach (var b in new[] { "IronLongSword", "Club" }) Drop(g, b);
+        foreach (var b in new[] { "BronzeBattleAxe", "Club" }) Drop(g, b);
         var (dx, dy) = TestData.FreeDir(g);
         g.Zone.Add(GameObjectFactory.Create("Wolf"), g.Player.X + dx, g.Player.Y + dy);
         g.TakeAll(null);
@@ -83,7 +83,7 @@ public class TakeAllTests
     public void 撿到一半看到敵人就停()
     {
         var g = Quiet();
-        foreach (var b in new[] { "IronLongSword", "Club", "LeatherCap", "LeatherBoots" }) Drop(g, b).GetPart<Physics>()!.Owner = "Village:1.1";
+        foreach (var b in new[] { "BronzeBattleAxe", "Club", "LeatherCap", "LeatherBoots" }) Drop(g, b).GetPart<Physics>()!.Owner = "Village:1.1";
         var (dx, dy) = TestData.FreeDir(g);
         var villager = GameObjectFactory.Create("Villager");
         // 不是溫和的，闖入一次就會翻臉

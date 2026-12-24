@@ -21,29 +21,29 @@ public class LoadoutTests
     public void 存成一組照號碼命名_換上從背包找同一種_不花時間()
     {
         var g = Quiet(2);
-        // 開局：青銅長劍、皮甲；存成第 1 組
+        // 開局：銅長劍、皮甲；存成第 1 組
         var first = g.SaveLoadout();
         Assert.Equal("第 1 組", first.Name);
-        Assert.Equal("BronzeLongSword", first.Slots["RightHand"]);
+        Assert.Equal("CopperLongSword", first.Slots["RightHand"]);
         Assert.Equal("LeatherArmor", first.Slots["Body"]);
-        // 換上鐵長劍與皮帽，再存第 2 組
-        g.PickUp(PutAndGet(g, "IronLongSword"));
+        // 換上青銅戰斧與皮帽，再存第 2 組
+        g.PickUp(PutAndGet(g, "BronzeBattleAxe"));
         g.PickUp(PutAndGet(g, "LeatherCap"));
-        Assert.True(g.Equip(g.Bag.Objects.Single(o => o.Blueprint == "IronLongSword"), Slot("RightHand")));
+        Assert.True(g.Equip(g.Bag.Objects.Single(o => o.Blueprint == "BronzeBattleAxe"), Slot("RightHand")));
         Assert.True(g.Equip(g.Bag.Objects.Single(o => o.Blueprint == "LeatherCap"), Slot("Head")));
         var second = g.SaveLoadout();
         Assert.Equal("第 2 組", second.Name);
         var segments = g.Actions.Segments;
-        // 換回第 1 組：青銅長劍與皮甲都在背包，頭部沒記所以維持皮帽
+        // 換回第 1 組：銅長劍與皮甲都在背包，頭部沒記所以維持皮帽
         g.EquipLoadout(first);
         Assert.Equal(segments, g.Actions.Segments);
-        Assert.Equal("BronzeLongSword", g.Body.In("RightHand")?.Blueprint);
+        Assert.Equal("CopperLongSword", g.Body.In("RightHand")?.Blueprint);
         Assert.Equal("LeatherArmor", g.Body.In("Body")?.Blueprint);
         Assert.Equal("LeatherCap", g.Body.In("Head")?.Blueprint);
-        Assert.Contains(g.Bag.Objects, o => o.Blueprint == "IronLongSword");
+        Assert.Contains(g.Bag.Objects, o => o.Blueprint == "BronzeBattleAxe");
         // 換回第 2 組
         g.EquipLoadout(second);
-        Assert.Equal("IronLongSword", g.Body.In("RightHand")?.Blueprint);
+        Assert.Equal("BronzeBattleAxe", g.Body.In("RightHand")?.Blueprint);
         Assert.Equal("LeatherCap", g.Body.In("Head")?.Blueprint);
     }
 
@@ -59,12 +59,12 @@ public class LoadoutTests
     {
         var g = Quiet(3);
         var loadout = g.SaveLoadout();
-        // 把身上的青銅長劍丟掉，換上皮甲以外的身體裝備
+        // 把身上的銅長劍丟掉，換上皮甲以外的身體裝備
         g.Drop(g.Body.In("RightHand")!);
         g.EquipLoadout(loadout);
         Assert.Null(g.Body.In("RightHand"));
         Assert.Equal("LeatherArmor", g.Body.In("Body")?.Blueprint);
-        Assert.Contains(g.Log, l => l.Contains("青銅長劍") && l.Contains("右手") && l.Contains("維持原樣"));
+        Assert.Contains(g.Log, l => l.Contains("銅長劍") && l.Contains("右手") && l.Contains("維持原樣"));
     }
 
     [Fact]
@@ -72,18 +72,18 @@ public class LoadoutTests
     {
         var g = Quiet(5);
         g.Unequip(Slot("RightHand"));
-        g.Bag.Add(GameObjectFactory.Create("BronzeDagger"));
+        g.Bag.Add(GameObjectFactory.Create("CopperDagger"));
         void Wear(string blueprint, string slot) => Assert.True(g.Equip(g.Bag.Objects.First(o => o.Blueprint == blueprint), Slot(slot)));
-        Wear("BronzeLongSword", "RightHand");
-        Wear("BronzeDagger", "LeftHand");
+        Wear("CopperLongSword", "RightHand");
+        Wear("CopperDagger", "LeftHand");
         var first = g.SaveLoadout();
         g.Unequip(Slot("RightHand"));
         g.Unequip(Slot("LeftHand"));
-        Wear("BronzeDagger", "RightHand");
-        Wear("BronzeLongSword", "LeftHand");
+        Wear("CopperDagger", "RightHand");
+        Wear("CopperLongSword", "LeftHand");
         g.EquipLoadout(first);
-        Assert.Equal("BronzeLongSword", g.Body.In("RightHand")?.Blueprint);
-        Assert.Equal("BronzeDagger", g.Body.In("LeftHand")?.Blueprint);
+        Assert.Equal("CopperLongSword", g.Body.In("RightHand")?.Blueprint);
+        Assert.Equal("CopperDagger", g.Body.In("LeftHand")?.Blueprint);
         Assert.DoesNotContain(g.Log, l => l.Contains("維持原樣"));
     }
 

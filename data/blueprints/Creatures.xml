@@ -19,7 +19,7 @@
     <inventoryobject Blueprint="HalfFullWaterskin" />
     <inventoryobject Blueprint="HalfFullWaterskin" />
     <inventoryobject Blueprint="HalfFullWaterskin" />
-    <inventoryobject Blueprint="BronzeLongSword" Equip="true" />
+    <inventoryobject Blueprint="CopperLongSword" Equip="true" />
     <inventoryobject Blueprint="LeatherArmor" Equip="true" />
     <inventoryobject Blueprint="ShortBow" Equip="true" />
     <inventoryobject Blueprint="WoodenArrow" Count="20" />

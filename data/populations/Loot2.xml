@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  第 2～5 階的掉落與箱子，數字是階級；第 1 階在 Loot.xml。第 6 階起沒有表，會自動用第 5 階的。
+  權重與數量照本機 Qud 2.0.213 的 PopulationTables.xml，只留我們有的東西；C 是普通、R 是稀有。
+  自訂：每一階只出該階以上的裝備，Qud 同一張表裡更低階的（往回一階的 Junk、Ammo 3～5 的低階箭、
+  Armor 3C 的 Chain Mail、Armor 5C 的 Carbide Plate Armor）都不放。
+-->
+<populations>
+  <!-- 近戰武器（Melee Weapons 2C～5C、2R～4R）：N 階 95% 是 NC、5% 是 NR，NC 有一點機會往上一階 -->
+  <population Name="Melee 2C">
+    <group Style="pickone">
+      <object Blueprint="BronzeDagger" Weight="10" />
+      <object Blueprint="BronzeLongSword" Weight="20" />
+      <object Blueprint="BronzeBattleAxe" Weight="20" />
+      <object Blueprint="BronzeWarHammer" Weight="20" />
+      <table Name="Melee 3C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Melee 3C">
+    <group Style="pickone">
+      <object Blueprint="IronDagger" Weight="20" />
+      <object Blueprint="IronLongSword" Weight="20" />
+      <object Blueprint="IronBattleAxe" Weight="20" />
+      <object Blueprint="IronWarHammer" Weight="20" />
+      <table Name="Melee 4C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Melee 4C">
+    <group Style="pickone">
+      <object Blueprint="SteelDagger" Weight="20" />
+      <object Blueprint="SteelLongSword" Weight="20" />
+      <object Blueprint="SteelBattleAxe" Weight="20" />
+      <object Blueprint="SteelWarHammer" Weight="20" />
+      <table Name="Melee 5C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Melee 5C">
+    <group Style="pickone">
+      <object Blueprint="AdamantDagger" Weight="20" />
+      <object Blueprint="AdamantLongSword" Weight="20" />
+      <object Blueprint="AdamantBattleAxe" Weight="20" />
+      <object Blueprint="AdamantWarHammer" Weight="20" />
+    </group>
+  </population>
+
+  <population Name="Melee 2R">
+    <group Style="pickone">
+      <object Blueprint="IronDagger" Weight="20" />
+      <object Blueprint="IronLongSword" Weight="20" />
+      <object Blueprint="IronBattleAxe" Weight="20" />
+      <object Blueprint="IronWarHammer" Weight="20" />
+      <table Name="Melee 3R" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Melee 3R">
+    <group Style="pickone">
+      <object Blueprint="SteelDagger" Weight="20" />
+      <object Blueprint="SteelLongSword" Weight="20" />
+      <object Blueprint="SteelBattleAxe" Weight="20" />
+      <object Blueprint="SteelWarHammer" Weight="20" />
+      <table Name="Melee 4R" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Melee 4R">
+    <group Style="pickone">
+      <object Blueprint="AdamantDagger" Weight="20" />
+      <object Blueprint="AdamantLongSword" Weight="20" />
+      <object Blueprint="AdamantBattleAxe" Weight="20" />
+      <object Blueprint="AdamantWarHammer" Weight="20" />
+    </group>
+  </population>
+
+  <population Name="Melee 2">
+    <group Style="pickone">
+      <table Name="Melee 2C" Weight="95" />
+      <table Name="Melee 2R" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Melee 3">
+    <group Style="pickone">
+      <table Name="Melee 3C" Weight="95" />
+      <table Name="Melee 3R" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Melee 4">
+    <group Style="pickone">
+      <table Name="Melee 4C" Weight="95" />
+      <table Name="Melee 4R" Weight="5" />
+    </group>
+  </population>
+
+  <!-- 5R 在 Qud 是第 6 階與雙手武器，我們都沒有 -->
+  <population Name="Melee 5">
+    <group Style="pickone">
+      <table Name="Melee 5C" />
+    </group>
+  </population>
+
+  <!-- 護甲與盾（Armor 2C～5C、4R、5R） -->
+  <population Name="Armor 2C">
+    <group Style="pickone">
+      <object Blueprint="BronzeScaleArmor" Weight="20" />
+      <object Blueprint="BronzeChainMail" Weight="20" />
+      <object Blueprint="LeatherBoots" Weight="20" />
+      <object Blueprint="LeatherCloak" Weight="10" />
+      <table Name="Armor 3C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Armor 3C">
+    <group Style="pickone">
+      <object Blueprint="IronChainGauntlets" Weight="25" />
+      <object Blueprint="IronChainBoots" Weight="25" />
+      <object Blueprint="IronGauntlets" Weight="25" />
+      <object Blueprint="IronBoots" Weight="25" />
+      <object Blueprint="IronHelmet" Weight="25" />
+      <object Blueprint="IronBreastplate" Weight="25" />
+      <object Blueprint="IronBuckler" Weight="25" />
+      <table Name="Armor 4C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Armor 4C">
+    <group Style="pickone">
+      <object Blueprint="SteelBreastplate" Weight="20" />
+      <object Blueprint="SteelGauntlets" Weight="20" />
+      <object Blueprint="SteelBoots" Weight="20" />
+      <object Blueprint="SteelShield" Weight="20" />
+      <table Name="Armor 5C" Weight="1" />
+    </group>
+  </population>
+
+  <!-- Qud 的 4R 裡我們只有往 5R 的那一項 -->
+  <population Name="Armor 4R">
+    <group Style="pickone">
+      <table Name="Armor 5R" />
+    </group>
+  </population>
+
+  <population Name="Armor 4">
+    <group Style="pickone">
+      <table Name="Armor 4C" Weight="95" />
+      <table Name="Armor 4R" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Armor 5C">
+    <group Style="pickone">
+      <object Blueprint="AdamantHelmet" Weight="20" />
+      <object Blueprint="AdamantBreastplate" Weight="20" />
+      <object Blueprint="AdamantScaleArmor" Weight="20" />
+      <object Blueprint="AdamantShield" Weight="20" />
+      <object Blueprint="AdamantGauntlets" Weight="20" />
+      <object Blueprint="AdamantBoots" Weight="20" />
+    </group>
+  </population>
+
+  <population Name="Armor 5R">
+    <group Style="pickone">
+      <object Blueprint="AdamantHelmet" Weight="10" />
+      <object Blueprint="AdamantScaleArmor" Weight="10" />
+    </group>
+  </population>
+
+  <population Name="Armor 5">
+    <group Style="pickone">
+      <table Name="Armor 5C" Weight="95" />
+      <table Name="Armor 5R" Weight="5" />
+    </group>
+  </population>
+
+  <!-- 箭 -->
+  <population Name="Ammo 2">
+    <group Style="pickone">
+      <object Blueprint="BronzeArrow" Weight="50" Number="4d6" />
+      <object Blueprint="IronArrow" Weight="10" Number="2d6" />
+      <table Name="Ammo 3" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Ammo 3">
+    <group Style="pickone">
+      <object Blueprint="IronArrow" Weight="35" Number="2d6" />
+      <object Blueprint="SteelArrow" Weight="10" Number="2d6" />
+      <table Name="Ammo 4" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Ammo 4">
+    <group Style="pickone">
+      <object Blueprint="SteelArrow" Weight="20" Number="4d6" />
+      <table Name="Ammo 5" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Ammo 5">
+    <group Style="pickone">
+      <object Blueprint="AdamantArrow" Weight="22" Number="4d6" />
+    </group>
+  </population>
+
+  <!-- 弓：去掉火器只剩複合弓，第 4 階起沒有弓（Missile 2 在 Loot.xml） -->
+  <population Name="Missile 3">
+    <group Style="pickone">
+      <object Blueprint="CompoundBow" Weight="10" />
+    </group>
+  </population>
+
+  <!-- 錢幣（Cash 2～6）：銅、銀、金塊各值 10、50、200，一次幾塊直接寫成總數與機率 -->
+  <population Name="Coins 2">
+    <group Style="pickone">
+      <object Blueprint="Coin" Weight="50" Number="10" />
+      <object Blueprint="Coin" Weight="5" Number="50" />
+    </group>
+  </population>
+
+  <population Name="Coins 3">
+    <group Style="pickone">
+      <object Blueprint="Coin" Weight="75" Number="10" />
+      <object Blueprint="Coin" Weight="10" Number="50" />
+    </group>
+  </population>
+
+  <population Name="Coins 4">
+    <group Style="pickone">
+      <object Blueprint="Coin" Weight="50" Number="10" />
+      <object Blueprint="Coin" Weight="50" Number="20" />
+      <object Blueprint="Coin" Weight="13" Number="50" />
+      <object Blueprint="Coin" Weight="4" Number="200" />
+      <table Name="Coins 5" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Coins 5">
+    <group Style="pickone">
+      <object Blueprint="Coin" Weight="50" Number="10" />
+      <object Blueprint="Coin" Weight="50" Number="20" />
+      <object Blueprint="Coin" Weight="50" Number="30" />
+      <object Blueprint="Coin" Weight="50" Number="40" />
+      <object Blueprint="Coin" Weight="33" Number="50" />
+      <object Blueprint="Coin" Weight="33" Number="100" />
+      <object Blueprint="Coin" Weight="12" Number="200" />
+      <table Name="Coins 6" Weight="2" />
+    </group>
+  </population>
+
+  <population Name="Coins 6">
+    <group Style="pickone">
+      <object Blueprint="Coin" Weight="25" Number="20" />
+      <object Blueprint="Coin" Weight="50" Number="30" />
+      <object Blueprint="Coin" Weight="75" Number="40" />
+      <object Blueprint="Coin" Weight="100" Number="50" />
+      <object Blueprint="Coin" Weight="75" Number="60" />
+      <object Blueprint="Coin" Weight="50" Number="70" />
+      <object Blueprint="Coin" Weight="25" Number="80" />
+      <object Blueprint="Coin" Weight="60" Number="50" />
+      <object Blueprint="Coin" Weight="60" Number="100" />
+      <object Blueprint="Coin" Weight="60" Number="150" />
+      <object Blueprint="Coin" Weight="60" Number="200" />
+      <object Blueprint="Coin" Weight="60" Number="200" />
+    </group>
+  </population>
+
+  <!-- 第 4 階起的藥水偶爾有古神漿（Meds 4、MegaMeds） -->
+  <population Name="Potions 4">
+    <group Style="pickone">
+      <table Name="Potions 1" Weight="561" />
+      <table Name="MegaPotions" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="MegaPotions">
+    <group Style="pickone">
+      <object Blueprint="NectarPotion" Weight="10" />
+      <table Name="Potions 1" Weight="1" />
+    </group>
+  </population>
+
+  <!-- 整張雜貨表（Junk 2～5） -->
+  <population Name="Loot 2C">
+    <group Style="pickone">
+      <table Name="Ammo 2" Weight="40" />
+      <table Name="Melee 2C" Weight="40" />
+      <table Name="Armor 2C" Weight="40" />
+      <table Name="Missile 2" Weight="20" />
+      <table Name="Utility 1" Weight="40" />
+      <table Name="Food 1" Weight="40" />
+      <table Name="Potions 1" Weight="9" />
+      <table Name="Coins 2" Weight="40" />
+      <table Name="Loot 3C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Loot 2R">
+    <group Style="pickone">
+      <table Name="Melee 2R" Weight="40" />
+      <table Name="Missile 2" Weight="20" />
+      <table Name="Coins 3" Weight="40" />
+      <table Name="Loot 3R" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Loot 2">
+    <group Style="pickone">
+      <table Name="Loot 2C" Weight="95" />
+      <table Name="Loot 2R" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Loot 3C">
+    <group Style="pickone">
+      <table Name="Ammo 3" Weight="50" />
+      <table Name="Melee 3C" Weight="50" />
+      <table Name="Armor 3C" Weight="50" />
+      <table Name="Missile 3" Weight="20" />
+      <table Name="Utility 1" Weight="40" />
+      <table Name="Food 1" Weight="50" />
+      <table Name="Potions 1" Weight="9" />
+      <table Name="Coins 3" Weight="40" />
+      <table Name="Loot 4C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Loot 3R">
+    <group Style="pickone">
+      <table Name="Melee 3R" Weight="50" />
+      <table Name="Missile 3" Weight="20" />
+      <table Name="Coins 4" Weight="40" />
+      <table Name="Loot 4R" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Loot 3">
+    <group Style="pickone">
+      <table Name="Loot 3C" Weight="95" />
+      <table Name="Loot 3R" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Loot 4C">
+    <group Style="pickone">
+      <table Name="Ammo 4" Weight="50" />
+      <table Name="Melee 4C" Weight="50" />
+      <table Name="Armor 4C" Weight="50" />
+      <table Name="Utility 1" Weight="40" />
+      <table Name="Food 1" Weight="50" />
+      <table Name="Potions 4" Weight="9" />
+      <table Name="Coins 4" Weight="40" />
+      <table Name="Loot 5C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Loot 4R">
+    <group Style="pickone">
+      <table Name="Melee 4R" Weight="50" />
+      <table Name="Armor 4R" Weight="50" />
+      <table Name="Utility 1" Weight="40" />
+      <table Name="Coins 5" Weight="40" />
+      <table Name="Loot 5R" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Loot 4">
+    <group Style="pickone">
+      <table Name="Loot 4C" Weight="95" />
+      <table Name="Loot 4R" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Loot 5C">
+    <group Style="pickone">
+      <table Name="Ammo 5" Weight="50" />
+      <table Name="Melee 5C" Weight="50" />
+      <table Name="Armor 5C" Weight="50" />
+      <table Name="Utility 1" Weight="40" />
+      <table Name="Food 1" Weight="50" />
+      <table Name="Potions 4" Weight="9" />
+      <table Name="Coins 5" Weight="40" />
+    </group>
+  </population>
+
+  <population Name="Loot 5R">
+    <group Style="pickone">
+      <table Name="Armor 5R" Weight="50" />
+      <table Name="Coins 6" Weight="40" />
+    </group>
+  </population>
+
+  <population Name="Loot 5">
+    <group Style="pickone">
+      <table Name="Loot 5C" Weight="95" />
+      <table Name="Loot 5R" Weight="5" />
+    </group>
+  </population>
+
+  <!-- 箱子（ChestBuilders），格式同 Loot.xml 的 Chest 1 -->
+  <population Name="Chest 2">
+    <group Style="pickone">
+      <table Name="Loot 2" Weight="95" Number="2-4" />
+      <table Name="Special Chest 2" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Special Chest 2">
+    <group Style="pickone">
+      <table Name="Melee 2" Number="1d4+2" />
+      <table Name="Armor 2C" Number="1d4+2" />
+      <table Name="Missile 2" Number="1d4+2" />
+      <table Name="Ammo 2" Number="1d4+2" />
+    </group>
+  </population>
+
+  <population Name="Chest 3">
+    <group Style="pickone">
+      <table Name="Loot 3" Weight="95" Number="2-4" />
+      <table Name="Special Chest 3" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Special Chest 3">
+    <group Style="pickone">
+      <table Name="Melee 3" Number="1d4+2" />
+      <table Name="Armor 3C" Number="1d4+2" />
+      <table Name="Missile 3" Number="1d4+2" />
+      <table Name="Ammo 3" Number="1d4+2" />
+    </group>
+  </population>
+
+  <population Name="Chest 4">
+    <group Style="pickone">
+      <table Name="Loot 4" Weight="95" Number="2-4" />
+      <table Name="Special Chest 4" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Special Chest 4">
+    <group Style="pickone">
+      <table Name="Melee 4" Number="1d4+2" />
+      <table Name="Armor 4" Number="1d4+2" />
+      <table Name="Ammo 4" Number="1d4+2" />
+    </group>
+  </population>
+
+  <population Name="Chest 5">
+    <group Style="pickone">
+      <table Name="Loot 5" Weight="95" Number="2-4" />
+      <table Name="Special Chest 5" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Special Chest 5">
+    <group Style="pickone">
+      <table Name="Melee 5" Number="1d4+2" />
+      <table Name="Armor 5" Number="1d4+2" />
+      <table Name="Ammo 5" Number="1d4+2" />
+    </group>
+  </population>
+</populations>

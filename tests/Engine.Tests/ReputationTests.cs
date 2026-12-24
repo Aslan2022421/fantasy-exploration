@@ -178,7 +178,7 @@ public class ReputationTests
         var trader = FactionTests.Put(g, "Merchant", 5, 5);
         trader.GetPart<Brain>()!.Faction = Home;
         g.Reputations[Home] = reputation;
-        var sword = GameObjectFactory.Create("IronLongSword");
+        var sword = GameObjectFactory.Create("BronzeBattleAxe");
         Assert.Equal(factor, g.TradeFactor(trader), 6);
         Assert.Equal(25 / factor, g.BuyPrice(sword, trader), 6);
         Assert.Equal(25 * factor, g.SellPrice(sword, trader), 6);

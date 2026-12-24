@@ -92,8 +92,8 @@ public class MissileTests
         Assert.Equal("短弓［木箭］", g.DisplayName(bow));
         g.Bag.Objects.RemoveAll(o => o.HasPart<Ammo>());
         Assert.Equal("短弓［空］", g.DisplayName(bow));
-        g.Bag.Objects.Add(GameObjectFactory.Create("IronArrow"));
-        Assert.Equal("短弓［鐵箭］", g.DisplayName(bow));
+        g.Bag.Objects.Add(GameObjectFactory.Create("BronzeArrow"));
+        Assert.Equal("短弓［青銅箭］", g.DisplayName(bow));
         Assert.Equal("皮甲", g.DisplayName(g.Body.In("Body")!));
     }
 

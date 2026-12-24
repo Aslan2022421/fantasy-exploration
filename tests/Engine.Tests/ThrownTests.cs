@@ -79,22 +79,22 @@ public class ThrownTests
         // 舊存檔沒有這一格，讀進來是空的；新存檔裝好的東西讀得回來
         var g2 = Field();
         Assert.Null(g2.Body.In(Body.ThrownSlot));
-        var dagger = EquipThrown(g2, "BronzeDagger");
+        var dagger = EquipThrown(g2, "CopperDagger");
         var path = Path.Combine(Path.GetTempPath(), $"fe-thrown-{Guid.NewGuid():N}.json");
         try
         {
             SaveGame.Save(g2, path);
             var back = SaveGame.Load(path)!;
-            Assert.Equal("青銅匕首", back.Body.In(Body.ThrownSlot)?.Name);
+            Assert.Equal("銅匕首", back.Body.In(Body.ThrownSlot)?.Name);
             Assert.Same(back.Body.Equipped[Body.ThrownSlot], dagger.Zone == null ? back.Body.In(Body.ThrownSlot) : back.Body.In(Body.ThrownSlot));
         }
         finally { File.Delete(path); }
     }
 
     [Fact]
-    public void 青銅匕首照零件_其他東西鈍擊一d二穿透上限二()
+    public void 銅匕首照零件_其他東西鈍擊一d二穿透上限二()
     {
-        var dagger = GameObjectFactory.Create("BronzeDagger");
+        var dagger = GameObjectFactory.Create("CopperDagger");
         Assert.Equal(new ThrowProfile(1, 2, 1, false), ThrowCombat.Profile(dagger));
         var club = GameObjectFactory.Create("Club");
         Assert.Equal(new ThrowProfile(1, 2, 2, true), ThrowCombat.Profile(club));
@@ -132,11 +132,11 @@ public class ThrownTests
     {
         var g = Field();
         SureHands(g);
-        EquipThrown(g, "BronzeDagger");
+        EquipThrown(g, "CopperDagger");
         var before = g.Actions.Segments;
         g.Throw(15, 12);
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments - before);
-        var landed = g.Zone.ObjectsAt(15, 12).Single(o => o.Blueprint == "BronzeDagger");
+        var landed = g.Zone.ObjectsAt(15, 12).Single(o => o.Blueprint == "CopperDagger");
         Assert.Same(g.Zone, landed.Zone);
         Assert.Equal((15, 12), (landed.X, landed.Y));
     }
@@ -147,10 +147,10 @@ public class ThrownTests
         var g = Field();
         SureHands(g);
         Put(g, "OakTree", 13, 12);
-        EquipThrown(g, "BronzeDagger");
+        EquipThrown(g, "CopperDagger");
         g.Throw(15, 12);
-        Assert.Empty(g.Zone.ObjectsAt(13, 12).Where(o => o.Blueprint == "BronzeDagger"));
-        var landed = g.Zone.ObjectsAt(12, 12).Single(o => o.Blueprint == "BronzeDagger");
+        Assert.Empty(g.Zone.ObjectsAt(13, 12).Where(o => o.Blueprint == "CopperDagger"));
+        var landed = g.Zone.ObjectsAt(12, 12).Single(o => o.Blueprint == "CopperDagger");
         Assert.Equal((12, 12), (landed.X, landed.Y));
     }
 
@@ -164,14 +164,14 @@ public class ThrownTests
         wolf.RemovePart(wolf.GetPart<Brain>()!);
         wolf.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
         wolf.GetStat(Stats.Hitpoints)!.Penalty = 0;
-        EquipThrown(g, "BronzeDagger");
+        EquipThrown(g, "CopperDagger");
         g.Throw(12, 12);
         Assert.Contains("丟中狼", g.Log.Last(l => l.Contains("丟中狼")));
         Assert.Same(wolf, g.Target);
         Assert.Contains(DamageTags.Thrown, LastTags(wolf));
         Assert.Same(g.Zone, wolf.Zone);
         // 投擲物停在被打的那一格
-        Assert.Contains(g.Zone.ObjectsAt(12, 12), o => o.Blueprint == "BronzeDagger");
+        Assert.Contains(g.Zone.ObjectsAt(12, 12), o => o.Blueprint == "CopperDagger");
         // 俱樂部當投擲物加鈍擊
         var g2 = Field();
         SureHands(g2);
@@ -193,7 +193,7 @@ public class ThrownTests
         goat.RemovePart(goat.GetPart<Brain>()!);
         goat.GetStat(Stats.Hitpoints)!.BaseValue = 100000;
         goat.GetStat(Stats.Hitpoints)!.Penalty = 0;
-        EquipThrown(g, "BronzeDagger", 100);
+        EquipThrown(g, "CopperDagger", 100);
         var missed = false;
         for (var i = 0; i < 100 && !missed; i++)
         {
@@ -206,7 +206,7 @@ public class ThrownTests
                 Assert.Equal(before, goat.GetStat(Stats.Hitpoints)!.Penalty);
             }
             // 每次丟完都自動補了同類，可以繼續丟
-            Assert.Equal("BronzeDagger", g.Body.In(Body.ThrownSlot)?.Blueprint);
+            Assert.Equal("CopperDagger", g.Body.In(Body.ThrownSlot)?.Blueprint);
         }
         Assert.True(missed);
     }
@@ -216,11 +216,11 @@ public class ThrownTests
     {
         var g = Field();
         SureHands(g);
-        EquipThrown(g, "BronzeDagger", 2);
+        EquipThrown(g, "CopperDagger", 2);
         g.Bag.Add(GameObjectFactory.Create("Club"));
         g.Throw(12, 12);
-        Assert.Equal("BronzeDagger", g.Body.In(Body.ThrownSlot)?.Blueprint);
-        Assert.DoesNotContain(g.Bag.Objects, o => o.Blueprint == "BronzeDagger");
+        Assert.Equal("CopperDagger", g.Body.In(Body.ThrownSlot)?.Blueprint);
+        Assert.DoesNotContain(g.Bag.Objects, o => o.Blueprint == "CopperDagger");
         Assert.Contains(g.Bag.Objects, o => o.Blueprint == "Club");
     }
 
@@ -229,11 +229,11 @@ public class ThrownTests
     {
         var g = Field();
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100;
-        EquipThrown(g, "BronzeDagger");
+        EquipThrown(g, "CopperDagger");
         var before = g.Actions.Segments;
         g.Throw(g.Player.X, g.Player.Y);
         Assert.Contains("丟向自己", g.Log.Last(l => l.Contains("丟向自己")));
-        Assert.Contains(g.Zone.ObjectsAt(g.Player.X, g.Player.Y), o => o.Blueprint == "BronzeDagger");
+        Assert.Contains(g.Zone.ObjectsAt(g.Player.X, g.Player.Y), o => o.Blueprint == "CopperDagger");
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments - before);
     }
 
@@ -259,19 +259,19 @@ public class ThrownTests
         }
         var target = Dummy(x, y);
         if (other) Dummy(14, 13);
-        var dagger = GameObjectFactory.Create("BronzeDagger");
+        var dagger = GameObjectFactory.Create("CopperDagger");
         const int n = 1000;
         var percent = 0;
         var hits = 0;
         for (var i = 0; i < n; i++)
         {
-            foreach (var o in g.Zone.AllObjects().Where(o => o.Blueprint == "BronzeDagger").ToList()) g.Zone.Remove(o);
-            dagger = GameObjectFactory.Create("BronzeDagger");
+            foreach (var o in g.Zone.AllObjects().Where(o => o.Blueprint == "CopperDagger").ToList()) g.Zone.Remove(o);
+            dagger = GameObjectFactory.Create("CopperDagger");
             g.Body.Equipped[Body.ThrownSlot] = dagger;
             if (i == 0) percent = g.AimThrow(x, y).Percent;
             g.Log.Clear();
             g.Throw(x, y);
-            if (g.Log.Any(l => l.StartsWith("你用青銅匕首丟中")) && g.Target == target) hits++;
+            if (g.Log.Any(l => l.StartsWith("你用銅匕首丟中")) && g.Target == target) hits++;
             g.SetTarget(null);
         }
         Assert.InRange(hits * 100.0 / n, percent - 5, percent + 5);

@@ -24,10 +24,10 @@ public class ItemTests
     }
 
     [Fact]
-    public void 開局穿著青銅長劍與皮甲()
+    public void 開局穿著銅長劍與皮甲()
     {
         var g = new GameState(1);
-        Assert.Equal("青銅長劍", g.Body.In("RightHand")!.Name);
+        Assert.Equal("銅長劍", g.Body.In("RightHand")!.Name);
         Assert.Equal("皮甲", g.Body.In("Body")!.Name);
         Assert.Equal((2, 6, 54, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
     }
@@ -35,7 +35,7 @@ public class ItemTests
     [Fact]
     public void 地圖字照Qud_武器反斜線_護甲右中括號_盾右大括號()
     {
-        foreach (var bp in new[] { "BronzeDagger", "Club", "BronzeLongSword", "IronLongSword" })
+        foreach (var bp in new[] { "CopperDagger", "Club", "CopperLongSword", "BronzeBattleAxe" })
             Assert.Equal("\\", GameObjectFactory.Create(bp).GetPart<Render>()!.RenderString);
         foreach (var bp in new[] { "LeatherArmor", "LeatherCap", "LeatherGloves", "LeatherBoots" })
             Assert.Equal("]", GameObjectFactory.Create(bp).GetPart<Render>()!.RenderString);
@@ -68,7 +68,7 @@ public class ItemTests
     public void 部位不合不能裝備_同部位會換下原本的()
     {
         var g = Quiet(2);
-        var sword = PutHere(g, "IronLongSword");
+        var sword = PutHere(g, "BronzeBattleAxe");
         g.PickUp(sword);
         Assert.False(g.Equip(sword, Slot("Head")));
         var old = g.Body.In("RightHand")!;
@@ -126,7 +126,7 @@ public class ItemTests
     public void 兩手都有武器_大約一成五會用左手追加()
     {
         var g = Quiet(3);
-        g.Body.Equipped["LeftHand"] = GameObjectFactory.Create("BronzeDagger");
+        g.Body.Equipped["LeftHand"] = GameObjectFactory.Create("CopperDagger");
         var (dx, dy) = TestData.FreeDir(g);
         var dummy = GameObjectFactory.Create("Goblin");
         dummy.RemovePart(dummy.GetPart<MeleeWeapon>()!);
@@ -134,8 +134,8 @@ public class ItemTests
         g.Zone.Add(dummy, g.Player.X + dx, g.Player.Y + dy);
         const int n = 1200;
         for (var i = 0; i < n; i++) g.PlayerStep(dx, dy);
-        Assert.InRange(g.Log.Count(l => l.StartsWith("你用左手的青銅匕首")) / (double)n, 0.11, 0.19);
-        Assert.Equal(n, g.Log.Count(l => l.StartsWith("你用青銅長劍")));
+        Assert.InRange(g.Log.Count(l => l.StartsWith("你用左手的銅匕首")) / (double)n, 0.11, 0.19);
+        Assert.Equal(n, g.Log.Count(l => l.StartsWith("你用銅長劍")));
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public class ItemTests
         const int n = 1200;
         for (var i = 0; i < n; i++) g.PlayerStep(dx, dy);
         Assert.InRange(g.Log.Count(l => l.StartsWith("你打") || l.StartsWith("你沒打")) / (double)n, 0.11, 0.19);
-        Assert.Equal(n, g.Log.Count(l => l.StartsWith("你用青銅長劍")));
+        Assert.Equal(n, g.Log.Count(l => l.StartsWith("你用銅長劍")));
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public class ItemTests
     public void 背包與裝備存檔讀檔原樣回來()
     {
         var g = Quiet(6);
-        g.PickUp(PutHere(g, "IronLongSword"));
+        g.PickUp(PutHere(g, "BronzeBattleAxe"));
         var shield = PutHere(g, "WoodenShield");
         g.PickUp(shield);
         g.Equip(shield, Slot("LeftArm"));
@@ -207,7 +207,7 @@ public class ItemTests
         {
             SaveGame.Save(g, path);
             var back = SaveGame.Load(path)!;
-            Assert.Equal("鐵長劍", Assert.Single(back.Bag.Objects, o => !o.HasPart<Ammo>() && !o.HasPart<LiquidVolume>()).Name);
+            Assert.Equal("青銅戰斧", Assert.Single(back.Bag.Objects, o => !o.HasPart<Ammo>() && !o.HasPart<LiquidVolume>()).Name);
             Assert.Equal(20, Assert.Single(back.Bag.Objects, o => o.HasPart<Ammo>()).Count);
             Assert.Equal(g.Body.Equipped.Select(kv => (kv.Key, kv.Value.Name)).Order(), back.Body.Equipped.Select(kv => (kv.Key, kv.Value.Name)).Order());
             Assert.Equal((g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight), (back.Player.ArmorValue, back.Player.DodgeValue, back.Player.CarriedWeight));

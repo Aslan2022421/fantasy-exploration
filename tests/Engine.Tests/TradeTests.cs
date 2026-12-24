@@ -42,12 +42,12 @@ public class TradeTests
     [InlineData(13, 0.21, 119)]
     [InlineData(16, 0.35, 71)]
     [InlineData(20, 0.49, 51)]
-    public void 自我的交易係數與鐵長劍買價(int ego, double factor, int price)
+    public void 自我的交易係數與青銅戰斧買價(int ego, double factor, int price)
     {
         var g = Quiet(2);
         g.Player.GetStat(Stats.Ego)!.BaseValue = ego;
         Assert.Equal(factor, g.TradeFactor(), 6);
-        var sword = Make("IronLongSword");
+        var sword = Make("BronzeBattleAxe");
         Assert.Equal(25, sword.ValueEach);
         Assert.Equal(price, GameState.RoundTradeBalance(g.BuyPrice(sword)));
     }
@@ -56,7 +56,7 @@ public class TradeTests
     public void 賣價照係數_錢幣兩邊都照原價()
     {
         var g = Quiet(3);
-        var sword = Make("IronLongSword");
+        var sword = Make("BronzeBattleAxe");
         Assert.Equal(25 * 0.35, g.SellPrice(sword), 6);
         var coin = Make("Coin");
         Assert.Equal((1.0, 1.0), (g.BuyPrice(coin), g.SellPrice(coin)));
@@ -98,7 +98,7 @@ public class TradeTests
     {
         var g = Quiet(5);
         var trader = TraderAt(g);
-        var sword = Make("IronLongSword");
+        var sword = Make("BronzeBattleAxe");
         trader.GetPart<Inventory>()!.Add(sword);
         AddCoins(g, g.Player, 10);
         Assert.False(g.Trade(trader, new[] { (sword, 1) }, Array.Empty<(GameObject, int)>()));
@@ -113,7 +113,7 @@ public class TradeTests
     {
         var g = Quiet(6);
         var trader = TraderAt(g);
-        var sword = Make("IronLongSword");
+        var sword = Make("BronzeBattleAxe");
         g.Bag.Add(sword); // 賣 8.75 → 差額 -8（對方要付 8 枚）
         Assert.False(g.Trade(trader, Array.Empty<(GameObject, int)>(), new[] { (sword, 1) }));
         Assert.Contains(sword, g.Bag.Objects);
@@ -130,7 +130,7 @@ public class TradeTests
         var g = Quiet(7);
         var trader = TraderAt(g);
         var traderBag = trader.GetPart<Inventory>()!;
-        var sword = Make("IronLongSword");
+        var sword = Make("BronzeBattleAxe");
         traderBag.Add(sword);
         AddCoins(g, trader, 50);
         AddCoins(g, g.Player, 100);
@@ -153,15 +153,15 @@ public class TradeTests
     {
         var g = Quiet(8);
         var trader = TraderAt(g);
-        var stock = Make("IronLongSword");
+        var stock = Make("BronzeBattleAxe");
         stock.Tags[Restocker.StockTag] = "1";
         stock.GetPart<Physics>()!.Owner = "Village:1.1";
         trader.GetPart<Inventory>()!.Add(stock);
-        var mine = Make("IronLongSword");
+        var mine = Make("BronzeBattleAxe");
         g.Bag.Add(mine);
         AddCoins(g, g.Player, 200);
         Assert.True(g.Trade(trader, new[] { (stock, 1) }, Array.Empty<(GameObject, int)>()));
-        var pile = Assert.Single(g.Bag.Objects, o => o.Blueprint == "IronLongSword");
+        var pile = Assert.Single(g.Bag.Objects, o => o.Blueprint == "BronzeBattleAxe");
         Assert.Equal(2, pile.Count);
         Assert.False(pile.HasTag(Restocker.StockTag));
         Assert.Equal("", pile.Owner);
@@ -171,12 +171,12 @@ public class TradeTests
     public void 撿起商人掉的貨_跟身上一樣的併成一疊()
     {
         var g = Quiet(8);
-        g.Bag.Add(Make("IronLongSword"));
-        var dropped = Make("IronLongSword");
+        g.Bag.Add(Make("BronzeBattleAxe"));
+        var dropped = Make("BronzeBattleAxe");
         dropped.Tags[Restocker.StockTag] = "1";
         g.Zone.Add(dropped, g.Player.X, g.Player.Y);
         g.PickUp(dropped);
-        Assert.Equal(2, Assert.Single(g.Bag.Objects, o => o.Blueprint == "IronLongSword").Count);
+        Assert.Equal(2, Assert.Single(g.Bag.Objects, o => o.Blueprint == "BronzeBattleAxe").Count);
     }
 
     // 錢幣也列在畫面上，可以當成東西選；選了的不能再拿來付差額
@@ -187,7 +187,7 @@ public class TradeTests
     {
         var g = Quiet(5);
         var trader = TraderAt(g);
-        var sword = Make("IronLongSword"); // 買價 71.4
+        var sword = Make("BronzeBattleAxe"); // 買價 71.4
         trader.GetPart<Inventory>()!.Add(sword);
         AddCoins(g, g.Player, coins);
         var mine = g.Bag.Objects.Single(o => o.HasTag("Currency"));
@@ -205,7 +205,7 @@ public class TradeTests
         var trader = TraderAt(g);
         AddCoins(g, trader, 20);
         var coins = trader.GetPart<Inventory>()!.Objects.Single();
-        var swords = Make("IronLongSword", 4); // 賣 35
+        var swords = Make("BronzeBattleAxe", 4); // 賣 35
         g.Bag.Add(swords);
         var (buy, sell) = (new[] { (coins, 15) }, new[] { (swords, 4) });
         Assert.Equal(-20, g.TradeBalance(buy, sell));
@@ -221,14 +221,14 @@ public class TradeTests
         var g = Quiet(6);
         var trader = TraderAt(g);
         AddCoins(g, trader, 50);
-        var swords = Make("IronLongSword", 2);
+        var swords = Make("BronzeBattleAxe", 2);
         g.Bag.Add(swords);
         g.SetImportant(swords, true);
         Assert.True(g.Trade(trader, Array.Empty<(GameObject, int)>(), new[] { (swords, 1) }));
         Assert.True(swords.IsImportant); // 留著的那一把照舊
         Assert.True(g.Trade(trader, Array.Empty<(GameObject, int)>(), new[] { (swords, 1) }));
         // 賣過去的兩把併成一疊
-        var sold = Assert.Single(trader.GetPart<Inventory>()!.Objects, o => o.Blueprint == "IronLongSword");
+        var sold = Assert.Single(trader.GetPart<Inventory>()!.Objects, o => o.Blueprint == "BronzeBattleAxe");
         Assert.Equal((2, false), (sold.Count, sold.IsImportant));
     }
 
@@ -294,7 +294,7 @@ public class TradeTests
     {
         var g = Quiet(12);
         var trader = TraderAt(g);
-        var sword = Make("IronLongSword");
+        var sword = Make("BronzeBattleAxe");
         sword.Tags[Restocker.StockTag] = "1";
         trader.GetPart<Inventory>()!.Add(sword);
         AddCoins(g, trader, 30);
@@ -306,10 +306,10 @@ public class TradeTests
             SaveGame.Save(g, path);
             var back = SaveGame.Load(path)!;
             Assert.Equal(29, back.Coins);
-            Assert.Contains(back.Bag.Objects, o => o.Blueprint == "IronLongSword");
+            Assert.Contains(back.Bag.Objects, o => o.Blueprint == "BronzeBattleAxe");
             var t2 = back.Zone.AllObjects().Single(o => o.Blueprint == "Merchant");
             Assert.Equal(101, GameState.CoinsOf(t2));
-            Assert.DoesNotContain(t2.GetPart<Inventory>()!.Objects, o => o.Blueprint == "IronLongSword");
+            Assert.DoesNotContain(t2.GetPart<Inventory>()!.Objects, o => o.Blueprint == "BronzeBattleAxe");
         }
         finally { File.Delete(path); }
     }

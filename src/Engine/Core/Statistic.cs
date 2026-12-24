@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 數值（照 Qud 的 Statistic）：基礎值加上加成、減去減損，夾在上下限之間。
+// 數值（照 Qud 的 Statistic）：基礎值加上加成與裝備、減去減損，夾在上下限之間。
 // 生命（Hitpoints）受傷時加 Penalty，所以 BaseValue 就是生命上限
 public sealed class Statistic
 {
@@ -8,17 +8,19 @@ public sealed class Statistic
     public int BaseValue { get; set; }
     public int Bonus { get; set; }
     public int Penalty { get; set; }
+    // 身上裝備給的（Body.RefreshGear 算的），不存檔，讀檔後重算
+    public int Gear { get; internal set; }
     public int Min { get; set; } = int.MinValue;
     public int Max { get; set; } = int.MaxValue;
 
-    public int Value => Math.Clamp(BaseValue + Bonus - Penalty, Min, Max);
+    public int Value => Math.Clamp(BaseValue + Bonus + Gear - Penalty, Min, Max);
 
     // 屬性修正（Qud 的 Stat.GetScoreModifier）：（屬性−16）÷2，往下取整
     public int Modifier => (int)Math.Floor((Value - 16) * 0.5);
 
     public Statistic Clone() => new()
     {
-        Name = Name, BaseValue = BaseValue, Bonus = Bonus, Penalty = Penalty, Min = Min, Max = Max,
+        Name = Name, BaseValue = BaseValue, Bonus = Bonus, Gear = Gear, Penalty = Penalty, Min = Min, Max = Max,
     };
 }
 

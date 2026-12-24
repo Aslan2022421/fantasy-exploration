@@ -168,7 +168,7 @@ public class PotionTests
         Assert.Equal((100, 50, armor - 1), (g.Player.Stat(Stats.ElectricResistance), g.Player.Stat(Stats.ColdResistance), g.Player.ArmorValue));
         Assert.Equal(10, Damage.Deal(g.Player, 40, null, new[] { DamageTags.Falling }));
         Assert.Equal(10, Damage.Deal(g.Player, 40, null, null, GameObjectFactory.Create("Club")));
-        Assert.Equal(40, Damage.Deal(g.Player, 40, null, null, GameObjectFactory.Create("BronzeLongSword")));
+        Assert.Equal(40, Damage.Deal(g.Player, 40, null, null, GameObjectFactory.Create("CopperLongSword")));
         // 固定擲 19
         var rng = new Fixed19();
         var roll = 19 + g.Player.StatMod(Stats.Strength);

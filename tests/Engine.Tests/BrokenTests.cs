@@ -76,7 +76,7 @@ public class BrokenTests
         g.Zone.Add(dummy, g.Player.X + dx, g.Player.Y + dy);
         g.Log.Clear();
         g.PlayerStep(dx, dy);
-        Assert.DoesNotContain(g.Log, l => l.StartsWith("你用青銅長劍"));
+        Assert.DoesNotContain(g.Log, l => l.StartsWith("你用銅長劍"));
         Assert.Equal(0, dummy.GetStat(Stats.Hitpoints)!.Penalty);
     }
 

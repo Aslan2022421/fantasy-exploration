@@ -316,7 +316,7 @@ public class FoundationTests
         Populations.LoadXml("""
             <populations>
               <population Name="T pick"><group Style="pickone">
-                <object Blueprint="Club" Weight="30" /><object Blueprint="BronzeDagger" Weight="10" Number="2-4" />
+                <object Blueprint="Club" Weight="30" /><object Blueprint="CopperDagger" Weight="10" Number="2-4" />
               </group></population>
               <population Name="T each"><object Blueprint="Club" Chance="25" /><table Name="T pick" Number="2" /></population>
             </populations>
@@ -324,7 +324,7 @@ public class FoundationTests
         var rng = new Random(4);
         var picks = Enumerable.Range(0, 8000).Select(_ => Assert.Single(Populations.Roll("T pick", rng))).ToList();
         Assert.InRange(picks.Count(p => p.Blueprint == "Club") / 8000.0, 0.73, 0.77);
-        Assert.Equal(new[] { 2, 3, 4 }, picks.Where(p => p.Blueprint == "BronzeDagger").Select(p => p.Count).Distinct().Order());
+        Assert.Equal(new[] { 2, 3, 4 }, picks.Where(p => p.Blueprint == "CopperDagger").Select(p => p.Count).Distinct().Order());
         var each = Enumerable.Range(0, 8000).Select(_ => Populations.Roll("T each", rng).Count).ToList();
         Assert.InRange(each.Average(), 2.23, 2.27);
     }
@@ -370,7 +370,7 @@ public class FoundationTests
         dented.GetStat(Stats.Hitpoints)!.Penalty = 3;
         bag.Add(dented);
         Assert.Equal(2, bag.Objects.Count);
-        bag.Add(GameObjectFactory.Create("BronzeDagger"));
+        bag.Add(GameObjectFactory.Create("CopperDagger"));
         Assert.Equal(3, bag.Objects.Count);
     }
 

@@ -66,8 +66,8 @@ public class DiggingTests
     public void 拿在左手也挖得動_挖開之後有地面()
     {
         var g = Digger("LeftHand");
-        g.Bag.Add(GameObjectFactory.Create("IronLongSword"));
-        g.Equip(g.Bag.Objects.First(o => o.Blueprint == "IronLongSword"), Body.Slots.Single(s => s.Id == "RightHand"));
+        g.Bag.Add(GameObjectFactory.Create("BronzeBattleAxe"));
+        g.Equip(g.Bag.Objects.First(o => o.Blueprint == "BronzeBattleAxe"), Body.Slots.Single(s => s.Id == "RightHand"));
         foreach (var o in g.Zone.ObjectsAt(41, 12).ToList()) g.Zone.Remove(o);
         var wall = Wall(g, "Shale", 1);
         for (var n = 0; n < 60 && !wall.IsDead; n++) g.PlayerStep(1, 0);

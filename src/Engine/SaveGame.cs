@@ -25,7 +25,8 @@ public static partial class SaveGame
     // 第 35 版起生物多了一溫度零件 Thermal、著火由體溫決定（舊存檔沒有 Thermal 就用平常的 25；熾血藥水舊的 Heat 屬性不讀，忽略）
     // 第 36 版起多了流血（BleedingOnHit，更舊的照藍圖補）、椅子（更舊的，已經生成過的村莊補上）、涉水與游泳；老虎不再撲倒（ProneOnHit 略過）
     // 第 37 版起村民有種族（Species；更舊的，已經生成過的村莊維持原樣）
-    public const int FormatVersion = 37;
+    // 第 38 版起村民有混血（Species 的 Race2；更舊的當成不是混血）
+    public const int FormatVersion = 38;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 

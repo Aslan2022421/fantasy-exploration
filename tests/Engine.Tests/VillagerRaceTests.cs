@@ -46,9 +46,10 @@ public class VillagerRaceTests
                 var race = Races.Get(RaceOf(o));
                 var plain = GameObjectFactory.Create(o.Blueprint, new Random(1));
                 var (look, was) = (o.GetPart<Render>()!, plain.GetPart<Render>()!);
-                Assert.Equal((race.Glyph, race.Name + was.DisplayName, was.Color), (look.RenderString, o.Name, look.Color));
+                var mixed = o.GetPart<Species>()!.Race2.Length > 0;
+                Assert.Equal((race.Glyph, (mixed ? "混血" : race.Name) + was.DisplayName, was.Color), (look.RenderString, o.Name, look.Color));
                 Assert.NotEqual("", race.Look);
-                Assert.Equal(plain.Description + race.Look, o.Description);
+                Assert.Equal(plain.Description + (mixed ? $"{race.Name}與{Races.Get(o.GetPart<Species>()!.Race2).Name}的混血。" : race.Look), o.Description);
                 foreach (var s in o.Statistics.Values.Where(s => s.Name != Stats.Energy))
                     Assert.Equal((s.Name, plain.GetStat(s.Name)!.BaseValue), (s.Name, s.BaseValue));
                 Assert.Equal(15, o.Stat(Stats.Hitpoints));
@@ -96,6 +97,18 @@ public class VillagerRaceTests
     }
 
     [Fact]
+    public void 混血的字用第一個家長_查看寫是哪兩族_同族不算混血()
+    {
+        var mixed = GameObjectFactory.Create("Villager", new Random(1));
+        Species.Apply(mixed, Races.Get("Elf"), Races.Get("Human"));
+        Assert.Equal(("混血村民", "e"), (mixed.Name, mixed.GetPart<Render>()!.RenderString));
+        Assert.EndsWith("精靈與人類的混血。", mixed.Description);
+        var same = GameObjectFactory.Create("Villager", new Random(1));
+        Species.Apply(same, Races.Get("Elf"), Races.Get("Elf"));
+        Assert.Equal(("精靈村民", ""), (same.Name, same.GetPart<Species>()!.Race2));
+    }
+
+    [Fact]
     public void 村裡的獸人是村子的人_同村的不會打他()
     {
         var g = new GameState(4);
@@ -133,6 +146,10 @@ public class VillagerRaceTests
             o.GetPart<Render>()!.DisplayName = GameObjectFactory.NameOf(o.Blueprint);
             Species.Apply(o, race);
         }
+        var last = Folk(g.Zone)[^1];
+        last.RemovePart(last.GetPart<Species>()!);
+        last.GetPart<Render>()!.DisplayName = GameObjectFactory.NameOf(last.Blueprint);
+        Species.Apply(last, Races.Get("Orc"), Races.Get("Human"));
         var back = WithFile(path => { SaveGame.Save(g, path); return SaveGame.Load(path)!; });
         Assert.Equal(Folk(g.Zone).Select(Sheet), Folk(back.Zone).Select(Sheet));
     }

@@ -25,6 +25,9 @@ internal static class RaceReport
         Console.WriteLine($"有這一族的世界：{string.Join("、", Races.All.Select(r => $"{r.Name} {100 * all.Count(w => w.Nations.All.Any(a => a.Land.ContainsKey(r.Id))) / worlds}%"))}");
         Console.WriteLine($"開局村所在的國家：{Shares(Sum(starts), starts.Sum(a => a.Size))}");
         Console.WriteLine($"一國有幾族：{string.Join("、", nations.GroupBy(a => a.Land.Count).OrderBy(g => g.Key).Select(g => $"{g.Key} 族 {100.0 * g.Count() / nations.Count:0}%"))}");
+        // 有村莊的國家才算：兩邊都另外抽而且不同族的機率
+        var mixed = all.SelectMany(w => w.Villages.Select(v => w.NationAt(v.x, v.y))).Select(a => Nation.OtherParentPercent * (1 - a.Land.Values.Sum(c => (double)c * c) / ((double)a.Size * a.Size))).Order().ToList();
+        Console.WriteLine($"混血的村民：平均 {mixed.Average():0.0}%，最雜的村莊 {mixed[^1]:0}%，沒有混血的村莊 {100.0 * mixed.Count(m => m == 0) / mixed.Count:0}%");
         Console.WriteLine($"沒有村莊的國家：平均每個世界 {all.Average(w => Nations.Count - w.Villages.Select(v => w.NationAt(v.x, v.y).Id).Distinct().Count()):0.0} 個");
     }
 

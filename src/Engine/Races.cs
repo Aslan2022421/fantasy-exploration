@@ -9,7 +9,7 @@ public sealed record Race(string Id, string Name, string Glyph, IReadOnlyList<do
     public string Look { get; init; } = "";
 }
 
-// 村民的種族：data/races/*.xml。村裡的人各是哪一族，照村子所在國家的比例抽（Nation.PickVillager）
+// 村民的種族：data/races/*.xml。村裡的人各是哪一族，照村子所在國家的比例抽（Nation.PickParents）
 public static class Races
 {
     // 挑每個人的種族用的 salt，不動村子生成的亂數

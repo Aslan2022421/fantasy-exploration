@@ -77,12 +77,22 @@ public class RaceTests
     }
 
     [Fact]
-    public void 村民照國家的比例抽()
+    public void 父母照國家的比例抽_少數是混血()
     {
         var nation = new Nation(0, (0, 0), 100, new Dictionary<string, int> { ["Human"] = 70, ["Dwarf"] = 30 });
         var rng = new Random(1);
-        var picked = Enumerable.Range(0, 20000).Select(_ => nation.PickVillager(rng).Id).ToList();
-        Assert.InRange(picked.Count(r => r == "Human") / 20000.0, 0.68, 0.72);
-        Assert.InRange(picked.Count(r => r == "Dwarf") / 20000.0, 0.28, 0.32);
+        var picked = Enumerable.Range(0, 20000).Select(_ => nation.PickParents(rng)).ToList();
+        Assert.InRange(picked.Count(p => p.Item1.Id == "Human") / 20000.0, 0.68, 0.72);
+        Assert.InRange(picked.Count(p => p.Item2.Id == "Human") / 20000.0, 0.68, 0.72);
+        // 另外抽的 30% 裡，兩邊不同族的機率是 2 × 0.7 × 0.3
+        Assert.InRange(picked.Count(p => p.Item1.Id != p.Item2.Id) / 20000.0, 0.11, 0.142);
+    }
+
+    [Fact]
+    public void 只有一族的國家沒有混血()
+    {
+        var nation = new Nation(0, (0, 0), 10, new Dictionary<string, int> { ["Elf"] = 10 });
+        var rng = new Random(1);
+        Assert.All(Enumerable.Range(0, 500), _ => Assert.Equal(("Elf", "Elf"), nation.PickParents(rng) is var (a, b) ? (a.Id, b.Id) : default));
     }
 }

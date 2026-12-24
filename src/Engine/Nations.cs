@@ -3,8 +3,17 @@ namespace FantasyExploration.Engine;
 // 一個國家：首都在世界地圖的哪一格、國土幾格、各族占的地（種族 Id 對格數，生成後就固定）
 public sealed record Nation(int Id, (int x, int y) Capital, int Size, IReadOnlyDictionary<string, int> Land)
 {
-    // 照各族占的地抽一個人是哪一族
-    public Race PickVillager(Random rng)
+    // 第二個家長另外抽的機率（%），其他時候跟第一個同族。使用者要混血稀有一點，30 是 Claude 定的：全世界約一成村民是混血
+    public const int OtherParentPercent = 30;
+
+    // 一個村民的父母各是哪一族，照各族占的地抽（使用者定）；兩個不一樣就是混血
+    public (Race, Race) PickParents(Random rng)
+    {
+        var first = PickRace(rng);
+        return (first, rng.Next(100) < OtherParentPercent ? PickRace(rng) : first);
+    }
+
+    private Race PickRace(Random rng)
     {
         var left = rng.Next(Land.Values.Sum());
         foreach (var (race, cells) in Land)

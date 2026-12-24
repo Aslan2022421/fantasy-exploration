@@ -39,13 +39,13 @@ public class LevelingTests
     {
         var wolf = GameObjectFactory.Create("Wolf");
         Assert.Equal(25, GameState.XpValue(wolf));
-        Assert.Equal(50, GameState.XpValue(GameObjectFactory.Create("Goblin")));
+        Assert.Equal(10, GameState.XpValue(GameObjectFactory.Create("Goblin")));
         wolf.Tags["Role"] = "Minion";
         Assert.Equal(10, GameState.XpValue(wolf));
         wolf.Tags["Role"] = "Hero";
         Assert.Equal(100, GameState.XpValue(wolf));
         Assert.Equal(25, Kill(new GameState(3), "Wolf"));
-        Assert.Equal(50, Kill(new GameState(3), "Goblin"));
+        Assert.Equal(10, Kill(new GameState(3), "Goblin"));
     }
 
     [Theory]

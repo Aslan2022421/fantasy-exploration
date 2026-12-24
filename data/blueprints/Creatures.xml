@@ -3,7 +3,7 @@
   生物。字與顏色照 DF（狼 C、哥布林 g）。
   Speed（出手快慢）與 MoveSpeed（走路快慢）都以 100 為一般人；MoveSpeed 140 表示走一格只花一般人的 100/140。
   Faction 是派系（data/factions）：狼用 Qud 的 Beasts，不用開局就友好的 Dogs。
-  Level 決定打倒牠得多少經驗（等級 × 25；標籤 Role 是 Minion、Leader、Hero 時倍數不同）。哥布林 2 級是自訂。
+  Level 決定打倒牠得多少經驗（等級 × 25；標籤 Role 是 Minion、Leader、Hero 時倍數不同）。哥布林的生命、傷害、等級、Role 照 Qud 的 Snapjaw Scavenger。
   Swarmer（圍攻）照 Qud 的 Dog 與 Snapjaw Scavenger。
 -->
 <objects>
@@ -45,13 +45,14 @@
   <object Name="Goblin" Inherits="Creature">
     <part Name="Render" DisplayName="哥布林" RenderString="g" Color="LightGreen" />
     <part Name="Brain" Faction="Goblins" SightRadius="8" />
-    <part Name="MeleeWeapon" Verb="刺" MinDamage="2" MaxDamage="4" />
+    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="4" />
     <part Name="Corpse" Weight="40" Chance="90" />
     <part Name="Swarmer" />
     <part Name="Inventory" />
     <part Name="RandomItem" Table="Loot" />
-    <stat Name="Hitpoints" Value="12" />
-    <stat Name="Level" Value="2" />
+    <stat Name="Hitpoints" Value="3" />
+    <stat Name="Level" Value="1" />
+    <tag Name="Role" Value="Minion" />
     <tag Name="Humanoid" />
     <description>矮小、皮膚發綠，眼睛一直在看你身上的東西。</description>
   </object>

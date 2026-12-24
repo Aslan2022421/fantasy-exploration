@@ -92,7 +92,7 @@ public class AttributeTests
         z.Add(me, 1, 1);
         z.Add(goblin, 40, 10);
         Hit(me, 10);
-        Hit(goblin, 5);
+        Hit(goblin, 2);
         var am = new ActionManager();
         for (var i = 0; i < 30; i++)
         {
@@ -100,6 +100,6 @@ public class AttributeTests
             am.RunUntilReady(z, me, _ => ActionManager.ActionCost);
         }
         Assert.True(me.Stat(Stats.Hitpoints) > 6);
-        Assert.True(goblin.Stat(Stats.Hitpoints) > 7);
+        Assert.True(goblin.Stat(Stats.Hitpoints) > 1);
     }
 }

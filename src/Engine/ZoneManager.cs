@@ -166,6 +166,7 @@ public sealed class ZoneManager
     {
         zone.World = this;
         zones[zone.Id] = zone;
+        foreach (var c in zone.Creatures) WaterEffect.Sync(c);
     }
 
     // ---- 上下與隔壁怎麼通 ----

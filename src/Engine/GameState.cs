@@ -128,6 +128,7 @@ public sealed partial class GameState
     public void PlayerStep(int dx, int dy)
     {
         AskDig = AskJump = null;
+        if (swimConfirm != (dx, dy)) swimConfirm = null;
         if (PlayerDead) return;
         if (OnWorldMap) { WorldStep(dx, dy); return; }
         int tx = Player.X + dx, ty = Player.Y + dy;
@@ -137,13 +138,13 @@ public sealed partial class GameState
         {
             if (!IsHostile(target))
             {
-                if (!BlockedByEnclosure() && !TooHeavyToMove()) Bump(target, tx, ty);
+                if (!BlockedByEnclosure() && !TooHeavyToMove() && !AsksBeforeSwim(Zone, tx, ty, dx, dy)) Bump(target, tx, ty);
                 return;
             }
             PlayerAttack(target);
             return;
         }
-        if (BlockedByEnclosure() || TooHeavyToMove()) return;
+        if (BlockedByEnclosure() || TooHeavyToMove() || AsksBeforeSwim(Zone, tx, ty, dx, dy)) return;
         // 走進關著的門（照 Qud 的 Door）：打開並走進去，只花走一步的時間；鎖著的要有鑰匙才開得了（T7）
         if (Zone.ObjectsAt(tx, ty).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } doorObject)
         {
@@ -170,7 +171,7 @@ public sealed partial class GameState
     }
 
     // 撞到不敵對的生物（照 Qud 的 GameObject.Move、CanBePositionSwapped）：跟牠換位置，花一步的時間；
-    // 牠換不了（CanSwap），或有一邊走不進對方那一格（魚上不了岸、人下不了深水），就寫動不了、不花時間
+    // 牠換不了（CanSwap），或有一邊走不進對方那一格（魚上不了岸），就寫動不了、不花時間
     private void Bump(GameObject target, int tx, int ty)
     {
         if (!CanSwap(target) || !Zone.CanEnter(target, Player.X, Player.Y, Player) || !Zone.CanEnter(Player, tx, ty, target))
@@ -213,6 +214,7 @@ public sealed partial class GameState
         if (!takingAll) SettleTheft();
         SettleFalls();
         ClearBump();
+        swimConfirm = null;
         InterruptCell = null;
         Player.GetStat(Stats.Energy)!.BaseValue -= Actions.Vary(energy);
         UpdateFov();

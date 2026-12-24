@@ -35,6 +35,7 @@ public static partial class ZoneBuilder
             VillageBuilder.Build(zone, sx, sy, rng, merchantRng);
             if ((wx, wy) == zm.Villages[0]) VillageBuilder.SellPickaxe(zone, now: true);
             VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
+            VillageBuilder.AddChairs(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.ChairSalt)));
             RoadShape.IntoVillage(zm, zone);
             return zone;
         }

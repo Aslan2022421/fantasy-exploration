@@ -31,6 +31,8 @@ public class InterruptTests
         Assert.True(g.StartWait(20));
         var wolf = Beside(g, "Wolf");
         wolf.GetPart<Brain>()!.Locked = false;
+        // 被咬到流血也會停下，原因就不一樣了
+        wolf.RemovePart(wolf.GetPart<BleedingOnHit>()!);
         Assert.False(g.TickAuto());
         Assert.False(g.AutoRunning);
         Assert.Equal((wolf.X, wolf.Y), g.InterruptCell);

@@ -299,7 +299,7 @@
       <table Name="Missile 2" Weight="20" />
       <table Name="Utility 1" Weight="40" />
       <table Name="Food 1" Weight="40" />
-      <table Name="Potions 1" Weight="9" />
+      <table Name="Meds 2" Weight="20" />
       <table Name="Coins 2" Weight="40" />
       <table Name="Loot 3C" Weight="1" />
     </group>
@@ -329,7 +329,7 @@
       <table Name="Missile 3" Weight="20" />
       <table Name="Utility 1" Weight="40" />
       <table Name="Food 1" Weight="50" />
-      <table Name="Potions 1" Weight="9" />
+      <table Name="Meds 3" Weight="20" />
       <table Name="Coins 3" Weight="40" />
       <table Name="Loot 4C" Weight="1" />
     </group>
@@ -358,7 +358,7 @@
       <table Name="Armor 4C" Weight="50" />
       <table Name="Utility 1" Weight="40" />
       <table Name="Food 1" Weight="50" />
-      <table Name="Potions 4" Weight="9" />
+      <table Name="Meds 4" Weight="20" />
       <table Name="Coins 4" Weight="40" />
       <table Name="Loot 5C" Weight="1" />
     </group>
@@ -388,7 +388,7 @@
       <table Name="Armor 5C" Weight="50" />
       <table Name="Utility 1" Weight="40" />
       <table Name="Food 1" Weight="50" />
-      <table Name="Potions 4" Weight="9" />
+      <table Name="Meds 4" Weight="20" />
       <table Name="Coins 5" Weight="40" />
     </group>
   </population>

@@ -20,6 +20,8 @@
       <!-- 藥水照 Qud 2 階村子的藥師 -->
       <table Name="Potion Wares 1" Chance="20" />
       <object Blueprint="SalvePotion" Number="1-2" Chance="20" />
+      <!-- 繃帶 9～11 條照 Qud 的 Village Apothecary；20% 跟上面的藥水一樣（使用者定：比照藥水） -->
+      <object Blueprint="Bandage" Number="9-11" Chance="20" />
       <object Blueprint="Coin" Number="4d65-4" />
     </group>
   </population>

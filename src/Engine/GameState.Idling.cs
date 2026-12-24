@@ -67,14 +67,14 @@ public sealed partial class GameState
         brain.WanderX = brain.WanderY = -1;
     }
 
-    // 挑這一區隨機一個走得到的格子，走出第一步；試了 30 個都走不到就算了
+    // 挑這一區隨機一個走得到的格子，走出第一步；試了 30 個都走不到就算了。深水太難走，不挑（Qud 的 Wander 只挑難走程度不到 3 的）
     private bool StartWandering(GameObject c, Brain brain)
     {
         var zone = c.Zone!;
         for (var tries = 0; tries < 30; tries++)
         {
             int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
-            if (!zone.CanEnter(c, x, y) || Pathfinder.To(zone, c, x, y) is not { } first) continue;
+            if (!zone.CanEnter(c, x, y) || zone.WaterWeight(c, x, y) >= 3 || Pathfinder.To(zone, c, x, y) is not { } first) continue;
             brain.WanderX = x;
             brain.WanderY = y;
             CreatureStep(c, zone, c.X + first.dx, c.Y + first.dy);
@@ -83,11 +83,12 @@ public sealed partial class GameState
         return false;
     }
 
-    // 亂走一步：旁邊走得進去的格子隨機挑
+    // 亂走一步：旁邊走得進去的格子隨機挑，每一格的份量是 10 減水的難走程度（Qud 的 WanderRandomly）
     private void Stroll(GameObject c, Brain brain)
     {
         brain.StrollSteps--;
-        var open = Neighbors(c.X, c.Y).Where(p => c.Zone!.CanEnter(c, p.x, p.y)).ToList();
+        var open = Neighbors(c.X, c.Y).Where(p => c.Zone!.CanEnter(c, p.x, p.y))
+            .SelectMany(p => Enumerable.Repeat(p, 10 - c.Zone!.WaterWeight(c, p.x, p.y))).ToList();
         if (open.Count == 0) { brain.StrollSteps = 0; return; }
         var (x, y) = open[rng.Next(open.Count)];
         CreatureStep(c, c.Zone!, x, y);

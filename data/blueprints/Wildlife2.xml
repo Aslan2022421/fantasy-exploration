@@ -62,6 +62,7 @@
     <part Name="Render" DisplayName="巨蜘蛛" RenderString="x" Color="LightGray" />
     <part Name="Brain" Faction="Insects" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="2" />
+    <part Name="BleedingOnHit" Chance="25" />
     <part Name="PoisonOnHit" />
     <part Name="Corpse" Meat="CaveSpiderMeat" Weight="20" Chance="25" />
     <stat Name="Strength" Value="16" />
@@ -124,6 +125,7 @@
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="14" />
     <tag Name="Humanoid" />
+    <tag Name="Bloodless" />
     <description>一副空蕩蕩的骨架，關節喀喀作響。</description>
   </object>
 
@@ -313,6 +315,7 @@
     <stat Name="Speed" Value="40" />
     <stat Name="Level" Value="20" />
     <tag Name="Humanoid" />
+    <tag Name="Bloodless" />
     <description>原本以為是雕像，直到它轉過頭來。</description>
   </object>
 
@@ -330,6 +333,7 @@
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="24" />
     <tag Name="Humanoid" />
+    <tag Name="Bloodless" />
     <description>看得見它背後的牆，冷風跟著它走。</description>
   </object>
 
@@ -364,6 +368,7 @@
     <stat Name="AV" Value="5" />
     <stat Name="Level" Value="22" />
     <tag Name="Humanoid" />
+    <tag Name="Bloodless" />
     <description>整個人是一塊紫水晶，光從胸口透過去。</description>
   </object>
 </objects>

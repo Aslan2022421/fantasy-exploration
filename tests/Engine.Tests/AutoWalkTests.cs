@@ -91,6 +91,8 @@ public class AutoWalkTests
         Assert.True(g.StartWalkTo(30, 12));
         Assert.True(g.TickAuto());
         var wolf = GameObjectFactory.Create("Wolf");
+        // 被咬到流血也會停下，原因就不一樣了
+        wolf.RemovePart(wolf.GetPart<BleedingOnHit>()!);
         g.Zone.Add(wolf, g.Player.X + 2, g.Player.Y);
         Assert.False(g.TickAuto());
         Assert.Equal((wolf.X, wolf.Y), g.InterruptCell);

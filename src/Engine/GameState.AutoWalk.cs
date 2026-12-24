@@ -137,8 +137,8 @@ public sealed partial class GameState
             var before = Actions.Segments;
             var beforeZone = Zone;
             int nx = Player.X + d.dx, ny = Player.Y + d.dy;
-            // 沒看過的格子其實是坑洞：避開
-            if (Zone.PitAt(nx, ny) != null) { walkBlocked.Add((nx, ny)); continue; }
+            // 沒看過的格子其實是坑洞、深水：避開
+            if (Zone.PitAt(nx, ny) != null || !AutoMayEnter(nx, ny)) { walkBlocked.Add((nx, ny)); continue; }
             PlayerStep(d.dx, d.dy);
             if (Zone != beforeZone) return AutoMove.LeftZone;
             if (Player.X != beforeX || Player.Y != beforeY) return AutoMove.Moved;

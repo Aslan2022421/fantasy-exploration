@@ -132,6 +132,8 @@ public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>, IHandle
 
     public override void OnApply()
     {
+        // 倒地就不算坐著
+        Parent.GetEffect<SittingEffect>()?.StandUp();
         Shift(Stats.Agility, -6);
         Shift(Stats.DV, -5);
         Shift(Stats.MoveSpeed, -80);

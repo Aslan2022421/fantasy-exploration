@@ -102,6 +102,24 @@ public static class VillageBuilder
         }
     }
 
+    // 椅子用的 salt，跟商人一樣不動村子生成的亂數
+    public const int ChairSalt = 10;
+
+    // 椅子：每間屋子裡 0～1 張（Qud 的 PopulationTables：Villages_BuildingContents_Dwelling_House 的 *Seating，Hint 是 Inside）。
+    // 只看已經在區裡的門和地板，舊存檔補椅子也用這個
+    public static void AddChairs(Zone zone, Random rng)
+    {
+        bool Floor(int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
+        foreach (var door in zone.AllObjects().Where(o => o.HasPart<Door>() && Floor(o.X, o.Y)).ToList())
+        {
+            if (rng.Next(2) == 0) continue;
+            var spots = Room(zone, door.X, door.Y).Where(p => zone.ObjectsAt(p.x, p.y).All(o => o.HasTag("Floor") || o.IsCreature)).OrderBy(p => p).ToList();
+            if (spots.Count == 0) continue;
+            var (x, y) = spots[rng.Next(spots.Count)];
+            Put(zone, "Chair", x, y, rng);
+        }
+    }
+
     // 從 (x, y) 只走木地板走得到的格子，就是那一間屋子（牆和門底下也鋪了地板）
     private static HashSet<(int x, int y)> Room(Zone zone, int x, int y)
     {

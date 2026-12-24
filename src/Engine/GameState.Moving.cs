@@ -11,8 +11,10 @@ public sealed partial class GameState
         e.Rng = rng;
         var ok = o.FireEvent(e);
         e.Return();
-        if (ok) o.GetEffect<ProneEffect>()?.StandUpToWalk();
-        return ok;
+        if (!ok) return false;
+        o.GetEffect<ProneEffect>()?.StandUpToWalk();
+        o.GetEffect<SittingEffect>()?.StandUp();
+        return true;
     }
 
     // 送 StartingAttackEvent 給牠自己；回傳打不打得出手（近戰）

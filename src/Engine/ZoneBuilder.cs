@@ -74,7 +74,7 @@ public static partial class ZoneBuilder
         var c = GameObjectFactory.Create(blueprint, rng, zone.Tier);
         var stairs = zone.AllObjects().Where(o => o.HasTag("Stairs")).Select(o => (o.X, o.Y)).ToList();
         int FromStairs(int x, int y) => stairs.Count == 0 ? int.MaxValue : stairs.Min(s => Math.Abs(s.X - x) + Math.Abs(s.Y - y));
-        bool Open(int x, int y) => reach?[x, y] != false && !IsRoad(zone, x, y) && zone.CanEnter(c, x, y);
+        bool Open(int x, int y) => reach?[x, y] != false && !IsRoad(zone, x, y) && zone.CanEnter(c, x, y) && (c.Swims || !zone.IsDeep(x, y));
         GameObject Put((int x, int y) at)
         {
             zone.Add(c, at.x, at.y);

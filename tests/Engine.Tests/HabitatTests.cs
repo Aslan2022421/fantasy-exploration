@@ -33,13 +33,13 @@ public class HabitatTests
     [InlineData("Croc", true, true, true)]
     [InlineData("Hydra", true, true, true)]
     [InlineData("LizardMan", true, true, true)]
-    [InlineData("Wolf", true, true, false)]
+    [InlineData("Wolf", true, true, true)]
     public void 誰進得了哪裡(string blueprint, bool land, bool shallow, bool deep)
     {
         var g = Shore();
         var o = GameObjectFactory.Create(blueprint);
         Assert.Equal((land, shallow, deep), (g.Zone.CanEnter(o, 20, 5), g.Zone.CanEnter(o, 40, 5), g.Zone.CanEnter(o, 60, 5)));
-        Assert.Equal((true, true, false), (g.Zone.CanEnter(g.Player, 20, 5), g.Zone.CanEnter(g.Player, 40, 5), g.Zone.CanEnter(g.Player, 60, 5)));
+        Assert.Equal((true, true, true), (g.Zone.CanEnter(g.Player, 20, 5), g.Zone.CanEnter(g.Player, 40, 5), g.Zone.CanEnter(g.Player, 60, 5)));
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class HabitatTests
     }
 
     [Fact]
-    public void 跟深水裡的魚換不了位置()
+    public void 跟深水裡的魚換位置_先問要不要下水()
     {
         var g = Shore();
         g.Zone.TryMove(g.Player, 49, 12);
@@ -70,7 +70,10 @@ public class HabitatTests
         Assert.False(g.IsHostile(fish));
         g.PlayerStep(1, 0);
         Assert.Equal((49, 50), (g.Player.X, fish.X));
-        Assert.Equal("發光魚動不了。", g.Log[^1]);
+        Assert.Contains("下水游泳", g.Log[^1]);
+        g.PlayerStep(1, 0);
+        Assert.Equal(50, g.Player.X);
+        Assert.NotEqual(50, fish.X);
     }
 
     [Theory]

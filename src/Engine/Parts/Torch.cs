@@ -17,6 +17,9 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
     private GameObject? HeldBy => Parent.Holder is { } o && o.GetPart<Body>() is { } body
         && (body.In("RightHand") == Parent || body.In("LeftHand") == Parent) ? o : null;
 
+    // 在地上、那一格的水到了要涉水的深度（Qud 的 IsUnlightableBecauseOfSubmersion）；拿在手上走進水裡不算
+    private bool Submerged => Parent.Zone?.WaterDepth(Parent.X, Parent.Y) >= LiquidVolume.WadingDepth;
+
     public void Set(bool lit)
     {
         if (Parent.GetPart<LightSource>() is { } light) light.Lit = lit && Fuel > 0;
@@ -51,6 +54,8 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
             if (game.Zone.Z == Zone.SurfaceZ) Set(!game.Now.IsDay);
             else Set(true);
         }
+        // 泡在水裡的熄掉
+        if (Lit && Submerged) Set(false);
         // 點著放在地上的火把會加熱同一格的生物（拿在手上、放背包裡的不會）
         if (HeldBy == null && Lit && Parent.Zone is { } here)
             foreach (var c in here.ObjectsAt(Parent.X, Parent.Y).Where(o => o.IsCreature && !o.IsDead).ToList())

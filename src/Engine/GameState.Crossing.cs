@@ -19,7 +19,7 @@ public sealed partial class GameState
                 PlayerAttack(target);
                 return;
             }
-            if (TooHeavyToMove()) return;
+            if (TooHeavyToMove() || AsksBeforeSwim(next, nx, ny, dx, dy)) return;
             if (!CanSwap(target) || !Zone.CanEnter(target, Player.X, Player.Y, Player) || !next.CanEnter(Player, nx, ny, target))
             {
                 Log.Add($"{target.Name}動不了。");
@@ -39,7 +39,7 @@ public sealed partial class GameState
             Spend(ActionManager.MoveCost(PlayerMoveSpeed));
             return;
         }
-        if (TooHeavyToMove()) return;
+        if (TooHeavyToMove() || AsksBeforeSwim(next, nx, ny, dx, dy)) return;
         // 關著的門打得開，再走過去（照 C21）；鎖著的要有鑰匙才開得了（T7）
         if (next.ObjectsAt(nx, ny).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is { } doorObject)
         {

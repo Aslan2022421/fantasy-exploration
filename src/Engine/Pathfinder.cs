@@ -20,18 +20,21 @@ public static class Pathfinder
         if (blocked != null && blocked.Contains((tx, ty))) return null;
         var far = Math.Max(Math.Abs(tx - mover.X), Math.Abs(ty - mover.Y));
         if (far == 0 || (far == 1 && !Passable(tx, ty))) return null;
-        return Step(mover, tx, ty, (x, y) =>
-            (unseenPassable && !zone.Seen[x, y] ? blocked == null || !blocked.Contains((x, y)) : zone.Seen[x, y] && Passable(x, y)));
+        return Step(zone, mover, tx, ty, (x, y) =>
+            (unseenPassable && !zone.Seen[x, y] ? blocked == null || !blocked.Contains((x, y)) : zone.Seen[x, y] && Passable(x, y)), knownOnly: true);
 
-        bool Passable(int x, int y) => zone.PitAt(x, y) == null &&
+        bool Passable(int x, int y) => zone.PitAt(x, y) == null && StaysAshore(zone, mover, x, y) &&
             (zone.CanEnter(mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { } d && (!d.Locked || zone.World?.Game?.KeyFor(mover, d) != null))));
     }
+
+    // 不是深水，或已經在游泳：自動動作不會自己從岸上走進深水
+    public static bool StaysAshore(Zone zone, GameObject mover, int x, int y) => mover.Swims || !zone.IsDeep(x, y) || mover.HasEffect<SwimmingEffect>();
 
     // 生物追人：繞過牆、樹和其他生物走到目標旁邊；opensDoors 時沒鎖的關著的門（那格沒有別的生物）算走得過去；
     // canUnlock 對鎖著的門回傳 true（身上有鑰匙）才算走得過去；沒給就一律把鎖著的門當成走不過去（T7）
     public static (int dx, int dy)? Chase(Zone zone, GameObject mover, GameObject target, bool opensDoors = false,
         Func<Door, bool>? canUnlock = null) =>
-        Step(mover, target.X, target.Y, (x, y) => zone.PitAt(x, y) == null && (zone.CanEnter(mover, x, y) ||
+        Step(zone, mover, target.X, target.Y, (x, y) => zone.PitAt(x, y) == null && (zone.CanEnter(mover, x, y) ||
             (opensDoors && OpenableDoorAt(zone, x, y, canUnlock))));
 
     // 那一格有開得了的關著的門：沒鎖，或鎖著但 canUnlock 說有鑰匙
@@ -40,13 +43,15 @@ public static class Pathfinder
 
     // 生物自己走（閒晃、走回出生的地方）：只走 CanEnter 的格子，不開門，不看有沒有看過
     public static (int dx, int dy)? To(Zone zone, GameObject mover, int tx, int ty) =>
-        Step(mover, tx, ty, (x, y) => zone.PitAt(x, y) == null && zone.CanEnter(mover, x, y));
+        Step(zone, mover, tx, ty, (x, y) => zone.PitAt(x, y) == null && zone.CanEnter(mover, x, y));
 
-    // 起點和終點不管走不走得進去都當成可以，所以終點是人或箱子時，路會停在它面前
-    private static (int dx, int dy)? Step(GameObject mover, int tx, int ty, Func<int, int, bool> passable)
+    // 起點和終點不管走不走得進去都當成可以，所以終點是人或箱子時，路會停在它面前。
+    // 走一格的代價是 1 加水的難走程度（Qud 的 GridNode.Cost），能繞就不下水；knownOnly 是沒看過的格子不洩漏有水
+    private static (int dx, int dy)? Step(Zone zone, GameObject mover, int tx, int ty, Func<int, int, bool> passable, bool knownOnly = false)
     {
         var view = new LambdaGridView<bool>(Zone.Width, Zone.Height, p => passable(p.X, p.Y));
-        var path = new AStar(view, Distance.Chebyshev).ShortestPath(mover.X, mover.Y, tx, ty);
+        var cost = new LambdaGridView<double>(Zone.Width, Zone.Height, p => p == (tx, ty) || (knownOnly && !zone.Seen[p.X, p.Y]) ? 1 : 1 + zone.WaterWeight(mover, p.X, p.Y));
+        var path = new AStar(view, Distance.Chebyshev, cost, 1).ShortestPath(mover.X, mover.Y, tx, ty);
         if (path == null || path.Length == 0) return null;
         var first = path.GetStep(0);
         return (first.X - mover.X, first.Y - mover.Y);

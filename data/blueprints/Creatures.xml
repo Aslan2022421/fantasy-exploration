@@ -5,6 +5,9 @@
   Faction 是派系（data/factions）：狼用 Qud 的 Beasts，不用開局就友好的 Dogs。
   Level 決定打倒牠得多少經驗（等級 × 25；標籤 Role 是 Minion、Leader、Hero 時倍數不同）。哥布林的生命、傷害、等級、Role 照 Qud 的 Snapjaw Scavenger。
   Swarmer（圍攻）照 Qud 的 Dog 與 Snapjaw Scavenger。
+  BleedingOnHit 的 Chance（打中讓對方流血的機率）照紫色晶石（Stoneshard）怪物表的 Bleeding_Chance：狼 Wolf 35、胡狼與鬣狗 Wild Dog 10、
+  棕熊 Bear 100、蝙蝠 Bat Flock 25、巨蜘蛛 Spiderling 25、食屍鬼 Medium Ghoul 25、巨魔 Young Troll 33；表裡沒有對應的不加。
+  標籤 Bloodless 是沒有血、不會流血：骷髏、幽靈照紫色晶石的 Bleeding_Immunity，紫晶人、石像照 DF 的 amethyst man、gabbro man（沒有 BLOOD）。
 -->
 <objects>
   <object Name="Adventurer" Inherits="Creature">
@@ -35,6 +38,7 @@
     <part Name="Render" DisplayName="狼" RenderString="C" Color="LightGray" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="BleedingOnHit" Chance="35" />
     <part Name="Corpse" Meat="WolfMeat" Weight="10" Chance="100" />
     <part Name="Swarmer" />
     <stat Name="Hitpoints" Value="8" />

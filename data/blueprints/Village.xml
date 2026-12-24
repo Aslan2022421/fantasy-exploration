@@ -39,6 +39,18 @@
     <description>桌面被刀劃過很多次。</description>
   </object>
 
+  <!-- 椅子：字、重量、生命、護甲、掩護照 Qud 的 BaseChair -->
+  <object Name="Chair" Inherits="Object">
+    <part Name="Render" DisplayName="椅子" RenderString="╛" Color="Brown" RenderLayer="3" />
+    <part Name="Physics" Weight="20" />
+    <part Name="Chair" />
+    <part Name="MissileCover" Percent="10" />
+    <stat Name="Hitpoints" Value="60" Min="0" />
+    <stat Name="AV" Value="3" />
+    <tag Name="Furniture" />
+    <description>幾塊木板釘成的椅子。</description>
+  </object>
+
   <object Name="Chest" Inherits="Object">
     <part Name="Render" DisplayName="箱子" RenderString="■" Color="Brown" RenderLayer="4" />
     <part Name="Physics" Takeable="true" Weight="1" />

@@ -40,6 +40,8 @@ public class LogColorTests
         var g = Quiet();
         var wolf = Beside(g, "Wolf");
         wolf.GetStat(Stats.Hitpoints)!.BaseValue = 5000;
+        // 這裡只看打鬥那幾行，不要流血的訊息
+        wolf.RemovePart(wolf.GetPart<BleedingOnHit>()!);
         for (var i = 0; i < 100; i++) g.AttackObject(wolf);
         var seen = new HashSet<string>();
         foreach (var (line, colors) in Lines(g))

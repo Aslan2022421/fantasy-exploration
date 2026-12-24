@@ -95,6 +95,7 @@
     <part Name="Render" DisplayName="食屍鬼" RenderString="G" Color="LightRed" />
     <part Name="Brain" Faction="Undead" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="6" MaxStrengthBonus="5" />
+    <part Name="BleedingOnHit" Chance="25" />
     <part Name="Corpse" Weight="80" Chance="90" />
     <stat Name="Strength" Value="21" />
     <stat Name="Agility" Value="21" />

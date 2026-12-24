@@ -44,6 +44,9 @@ public sealed class GameOptions
     public bool AskBeforeStairs { get; set; } = true;
     public bool AskBeforeWorldMap { get; set; }
 
+    // 從岸上走進深水前先問（Qud 的 OptionConfirmSwimming）
+    public bool AskBeforeSwimming { get; set; } = true;
+
     // 全部拿走時連屍體一起
     public bool TakeAllCorpses { get; set; }
 

@@ -25,15 +25,17 @@ public abstract class WoundEffect : Effect
 }
 
 // 流血（Bleeding）：每回合結束先擲堅韌，過了就停；沒過難度少 1，再受這次的傷害。沒有回合上限。
-// 能合併的傷口碰到能合併的，只留較高的難度與傷害；不能合併的各自存在。沒有血的不會中
+// 能合併的傷口碰到能合併的，只留較高的難度與傷害；不能合併的各自存在。沒有血的不會中。
+// 一個傷口只能包紮一次（Bandaged），疊上更重的傷口又能再包
 public sealed class BleedingEffect : WoundEffect, IHandle<EndTurnEvent>
 {
     public string DamageDice { get; set; } = "1";
     public int SaveTarget { get; set; } = 20;
     public bool Stacks { get; set; } = true;
+    public bool Bandaged { get; set; }
 
     public override string Name => "流血";
-    public override string Details => $"每回合受 {DamageDice} 點傷害，直到止住。";
+    public override string Details => $"每回合受 {DamageDice} 點傷害，直到止住。{(Bandaged ? "已經包紮過。" : "")}";
     public override string StartText => "流血了！";
     public override string EndText => "止住血了。";
     public override EffectKind Kind => EffectKind.Circulatory | EffectKind.Negative | EffectKind.Removable;
@@ -43,12 +45,21 @@ public sealed class BleedingEffect : WoundEffect, IHandle<EndTurnEvent>
     public override bool Merge(GameObject target)
     {
         if (!Stacks || target.Effects.OfType<BleedingEffect>().FirstOrDefault(b => b.Stacks) is not { } old) return true;
-        old.SaveTarget = Math.Max(old.SaveTarget, SaveTarget);
-        if (Average(DamageDice) > Average(old.DamageDice)) old.DamageDice = DamageDice;
+        if (SaveTarget > old.SaveTarget) (old.SaveTarget, old.Bandaged) = (SaveTarget, false);
+        if (Severity > old.Severity) (old.DamageDice, old.Bandaged) = (DamageDice, false);
         return false;
     }
 
-    private static int Average(string dice) => Dice.Range(dice).Min + Dice.Range(dice).Max;
+    // 平均傷害的兩倍，比誰比較重用
+    internal int Severity => Dice.Range(DamageDice).Min + Dice.Range(DamageDice).Max;
+
+    // 包紮：難度先降 easier，當場再擲一次，過了就止住
+    internal void Staunch(int easier, Random rng)
+    {
+        Bandaged = true;
+        SaveTarget -= easier;
+        if (SavingThrow.Make(Parent, Stats.Toughness, SaveTarget, rng, vs: "Bleeding")) Parent.RemoveEffect(this);
+    }
 
     public bool HandleEvent(EndTurnEvent e)
     {

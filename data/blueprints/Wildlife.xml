@@ -25,6 +25,7 @@
     <part Name="Render" DisplayName="胡狼" RenderString="j" Color="Brown" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="BleedingOnHit" Chance="10" />
     <part Name="Corpse" Meat="JackalMeat" Weight="10" Chance="100" />
     <part Name="Swarmer" />
     <stat Name="Strength" Value="18" />
@@ -42,6 +43,7 @@
     <part Name="Render" DisplayName="鬣狗" RenderString="h" Color="Brown" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="BleedingOnHit" Chance="10" />
     <part Name="Corpse" Meat="HyenaMeat" Weight="30" Chance="50" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="16" />
@@ -74,6 +76,7 @@
     <part Name="Render" DisplayName="棕熊" RenderString="B" Color="Brown" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="BleedingOnHit" Chance="100" />
     <part Name="Corpse" Meat="BrownBearMeat" Weight="200" Chance="50" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="17" />
@@ -85,12 +88,11 @@
     <description>站起來比你高出一個頭。</description>
   </object>
 
-  <!-- Chitinous Puma；打中可能撲倒，機率是使用者定的 -->
+  <!-- Chitinous Puma -->
   <object Name="Tiger" Inherits="Animal">
     <part Name="Render" DisplayName="老虎" RenderString="T" Color="Yellow" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="3" />
-    <part Name="ProneOnHit" Chance="20" SaveTarget="10" />
     <part Name="Corpse" Meat="TigerMeat" Weight="100" Chance="5" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="23" />
@@ -248,6 +250,7 @@
     <part Name="Render" DisplayName="蝙蝠" RenderString="b" Color="Brown" />
     <part Name="Brain" Faction="Birds" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="1" />
+    <part Name="BleedingOnHit" Chance="25" />
     <part Name="Corpse" Weight="5" Chance="20" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="16" />
@@ -281,6 +284,7 @@
     <part Name="Render" DisplayName="巨魔" RenderString="T" Color="LightGray" />
     <part Name="Brain" Faction="Trolls" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="砸" MinDamage="2" MaxDamage="9" />
+    <part Name="BleedingOnHit" Chance="33" />
     <part Name="Corpse" Weight="200" Chance="90" />
     <stat Name="Strength" Value="34" />
     <stat Name="Agility" Value="24" />

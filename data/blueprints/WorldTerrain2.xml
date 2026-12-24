@@ -223,7 +223,8 @@
     <tag Name="SpecialCount" Value="1-2" />
   </object>
 
-  <!-- 以下是新地面與障礙物。水是地面的一種，跟地上的一灘液體（LiquidVolume）是兩回事；深水擋路，不擋視線與飛行的東西 -->
+  <!-- 以下是新地面與障礙物。水是地面的一種，跟地上的一灘液體（LiquidVolume）是兩回事；不擋視線與飛行的東西。
+       深水要游泳（份數 2000 照 Qud 的 DeepFreshWaterPool），Solid 只是讓生成與放東西時避開 -->
   <object Name="ShallowWater" Inherits="Floor">
     <part Name="Render" DisplayName="淺水" RenderString="~" Color="LightBlue" RenderLayer="1" />
     <part Name="LiquidVolume" MaxVolume="-1" Volume="1000" Contents="Water:1000" Endless="true" />
@@ -233,7 +234,7 @@
 
   <object Name="Water" Inherits="Floor">
     <part Name="Render" DisplayName="水" RenderString="≈" Color="Blue" RenderLayer="1" />
-    <part Name="LiquidVolume" MaxVolume="-1" Volume="1000" Contents="Water:1000" Endless="true" />
+    <part Name="LiquidVolume" MaxVolume="-1" Volume="2000" Contents="Water:1000" Endless="true" />
     <part Name="Physics" Solid="true" />
     <part Name="RandomGlyph" Glyphs="≈≈~" />
     <tag Name="Water" />

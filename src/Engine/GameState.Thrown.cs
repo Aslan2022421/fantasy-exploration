@@ -105,8 +105,8 @@ public sealed partial class GameState
                 if (ThrowHits(Player, thrown, profile, tags, name, victim, aimed.Target == victim ? aimed.Percent : -1, out left)) HurtFromAfar(victim, Player, aimedAt);
             }
         }
-        // 丟出去的火把會點著（TorchProperties 的 AfterThrownEvent）
-        thrown.GetPart<Torch>()?.Set(true);
+        // 丟出去的火把會點著，掉進水裡的會熄（TorchProperties 的 AfterThrownEvent）
+        thrown.GetPart<Torch>()?.Set(Zone.WaterDepth(lx, ly) < LiquidVolume.WadingDepth);
         // 沒壞的、沒用掉的掉在停下的那一格，可以撿回
         if (left) Zone.Drop(thrown, lx, ly);
 

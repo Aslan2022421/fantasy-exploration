@@ -63,4 +63,15 @@
     <part Name="Commerce" Value="100" />
     <description>喝了永久多 1 點屬性點。</description>
   </object>
+
+  <!-- 繃帶：重量、價值、效果照 Qud 的 Bandage（BandageMedication 的 1d4+4）。跟藥水同一類（Qud 都是 Meds） -->
+  <object Name="Bandage" Inherits="Item">
+    <part Name="Render" DisplayName="繃帶" RenderString="♀" Color="LightGray" RenderLayer="5" />
+    <part Name="Physics" Takeable="true" Weight="0" />
+    <part Name="Stacker" />
+    <part Name="Bandage" />
+    <part Name="Commerce" Value="1" />
+    <tag Name="Category" Value="藥水" />
+    <description>一捲乾淨的紗布，用來止血。</description>
+  </object>
 </objects>

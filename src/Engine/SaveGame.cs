@@ -23,7 +23,8 @@ public static partial class SaveGame
     // 第 33 版起遺跡裡面蓋好了，樓梯換了位置（第 32 版去過的那幾座保持原樣，也當成沒有遺跡）
     // 第 34 版起村莊的洞口移到村外的另一區（地表或地下第 1 層已經去過的村莊維持原樣，見 AdoptVillages）
     // 第 35 版起生物多了一溫度零件 Thermal、著火由體溫決定（舊存檔沒有 Thermal 就用平常的 25；熾血藥水舊的 Heat 屬性不讀，忽略）
-    public const int FormatVersion = 35;
+    // 第 36 版起多了流血（BleedingOnHit，更舊的照藍圖補）、椅子（更舊的，已經生成過的村莊補上）、涉水與游泳；老虎不再撲倒（ProneOnHit 略過）
+    public const int FormatVersion = 36;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -194,6 +195,9 @@ public static partial class SaveGame
             foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)))
                 VillageBuilder.AddLamps(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.LampSalt)));
         if (version < 26) AdoptWalls(world);
+        if (version < 36)
+            foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)))
+                VillageBuilder.AddChairs(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.ChairSalt)));
         AdoptLairs(world, root.TryGetProperty("LostLairs", out var lost) ? lost.Deserialize<List<string>>()! : null);
         AdoptRuins(world, version >= 33 && root.TryGetProperty("LostRuins", out var gone) ? gone.Deserialize<List<string>>()! : null);
         if (version < 34) AdoptVillages(world);
@@ -232,6 +236,7 @@ public static partial class SaveGame
         {
             var attrs = pe.EnumerateObject().Where(p => p.Name != "Type" && p.Name[0] != '@').ToDictionary(p => p.Name, p => p.Value.GetString()!);
             var type = pe.GetProperty("Type").GetString()!;
+            if (GoneParts.Contains(type)) continue;
             if (type == nameof(Brain) && attrs.GetValueOrDefault("Hostile") == "True") angry?.Add(o);
             // 已經沒有的屬性略過
             var known = GameObjectFactory.SavedProperties(GameObjectFactory.PartType(type)).Select(p => p.Name).ToHashSet();

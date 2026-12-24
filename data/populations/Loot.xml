@@ -22,8 +22,7 @@
       <table Name="Missile 1" Weight="20" />
       <table Name="Utility 1" Weight="40" />
       <table Name="Food 1" Weight="40" />
-      <!-- Qud 的 Meds 1 權重 20，扣掉還沒有的繃帶那一份 -->
-      <table Name="Potions 1" Weight="9" />
+      <table Name="Meds 1" Weight="20" />
       <!-- 錢幣 10 枚（V1；照 Qud 的 Cash 1，權重 40） -->
       <object Blueprint="Coin" Weight="40" Number="10" />
       <table Name="Loot 2C" Weight="1" />

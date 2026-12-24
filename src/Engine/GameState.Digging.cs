@@ -69,6 +69,7 @@ public sealed partial class GameState
         if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != 1) { InterruptAuto("你不在那條線上"); return false; }
         if (TryDig(dx, dy)) return AutoRunning;
         if (Zone.PitAt(x, y) != null) { InterruptAuto("前面是坑洞"); return false; }
+        if (!AutoMayEnter(x, y)) { InterruptAuto("前面是深水"); return false; }
         // 牆以外的東西不挖，門也不開
         if (!Zone.CanEnter(Player, x, y))
         {

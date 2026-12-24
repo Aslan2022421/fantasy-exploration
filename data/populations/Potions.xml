@@ -1,10 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   藥水從哪裡來。權重照本機 Qud 2.0.213 的 PopulationTables.xml，只留我們有的：
-  Potions 1 是 Meds 1 裡的藥（掉落），Potion Wares 1 是 Injectors（商人）。
+  Meds 1～4 是掉落的藥（Qud 的同名表）：繃帶的權重與數量照各階，Potions 那一列的權重是 Qud 那一階裡我們有的藥加起來；第 5 階跟第 4 階一樣。
+  Potions 1 是 Meds 1 裡的藥，Potion Wares 1 是 Injectors（商人）。
   古神漿在這兩張表裡都沒有（Qud 只放在高階的 MegaMeds）。
 -->
 <populations>
+  <population Name="Meds 1">
+    <group Style="pickone">
+      <object Blueprint="Bandage" Weight="45" Number="1d3" />
+      <table Name="Potions 1" Weight="36" />
+    </group>
+  </population>
+
+  <population Name="Meds 2">
+    <group Style="pickone">
+      <object Blueprint="Bandage" Weight="35" Number="1d3" />
+      <table Name="Potions 1" Weight="31" />
+    </group>
+  </population>
+
+  <population Name="Meds 3">
+    <group Style="pickone">
+      <object Blueprint="Bandage" Weight="25" Number="1d3" />
+      <table Name="Potions 1" Weight="31" />
+    </group>
+  </population>
+
+  <population Name="Meds 4">
+    <group Style="pickone">
+      <object Blueprint="Bandage" Weight="100" Number="1d4" />
+      <table Name="Potions 4" Weight="311" />
+    </group>
+  </population>
+
   <population Name="Potions 1">
     <group Style="pickone">
       <object Blueprint="SalvePotion" Weight="15" />

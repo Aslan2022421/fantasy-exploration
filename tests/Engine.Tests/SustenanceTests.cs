@@ -252,15 +252,15 @@ public class SustenanceTests
     }
 
     [Theory]
-    [InlineData("ShallowWater", true)]
-    [InlineData("WaterWeed", true)]
-    [InlineData("Water", false)]
-    public void 河湖的水裝得滿_喝得到_用不完(string blueprint, bool wade)
+    [InlineData("ShallowWater")]
+    [InlineData("WaterWeed")]
+    [InlineData("Water")]
+    public void 河湖的水裝得滿_喝得到_用不完(string blueprint)
     {
         var (g, s) = Quiet();
         var water = GameObjectFactory.Create(blueprint);
         g.Zone.Add(water, g.Player.X, g.Player.Y + 1);
-        Assert.Equal(wade, g.Zone.CanEnter(g.Player, water.X, water.Y));
+        Assert.True(g.Zone.CanEnter(g.Player, water.X, water.Y));
         g.Options.AutoDrink = false;
         s.Water = 1000;
         g.Perform(water, LiquidVolume.Drink);

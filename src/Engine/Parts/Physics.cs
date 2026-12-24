@@ -10,8 +10,8 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     // 主人是哪一派（對到 Brain.Faction）；動了他們的東西，看到的人會翻臉
     public string Owner { get; set; } = "";
 
-    // 深水擋路，會游泳的進得去
-    public bool HandleEvent(EnteringCellEvent e) => !Solid || (Parent.IsWater && e.Mover.Swims);
+    // 深水的 Solid 只管放東西、生成時避開；生物都游得過去
+    public bool HandleEvent(EnteringCellEvent e) => !Solid || (Parent.IsWater && e.Mover.IsCreature);
 
     public bool HandleEvent(TakeDamageEvent e)
     {

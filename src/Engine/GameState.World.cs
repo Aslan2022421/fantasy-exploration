@@ -151,7 +151,8 @@ public sealed partial class GameState
                     Keep: z == next ? MaxSpotRadius : ThreatSteps))).ToList();
         int Spare((int x, int y) p) =>
             foes.Count == 0 ? int.MaxValue : foes.Min(f => Math.Max(Math.Abs(f.X - p.x), Math.Abs(f.Y - p.y)) - f.Keep);
-        var open = Around(Zone.Width / 2, Zone.Height / 2).Where(p => next.CanEnter(Player, p.x, p.y)).ToList();
+        // 不落在深水裡（Qud 的 Zone 挑落點時也避開 HasSwimmingDepthLiquid）
+        var open = Around(Zone.Width / 2, Zone.Height / 2).Where(p => next.CanEnter(Player, p.x, p.y) && !next.IsDeep(p.x, p.y)).ToList();
         var safe = open.FindIndex(p => Spare(p) > 0);
         var spot = safe >= 0 ? open[safe] : open.MaxBy(Spare);
         MoveTo(next, spot.x, spot.y);

@@ -39,3 +39,15 @@ Azgaar `name-bases/gnome.ts`：艾貝克（Abbek）、巴波（Babbo）、貝可
 ## 龍裔（54 個）
 
 Azgaar `name-bases/dovahzul.ts`：阿克林沃（Ahkrinvul）、阿齊多爾（Ahziidol）、巴科納（Bahkonaar）、巴尼沃（Bahnirvul）、布羅迪茲昆（Brodiizkun）、丹克里洛（Daankrilot）、戴因維圖（Deinvithur）、迪凱斯納（Dilkestnah）、丁沃奇茲（Dinvokiiz）、杜克拉洛（Durkrahlok）、佛魯克萊恩（Folookrein）、佛沃金（Fovulziin）、芙林約拉（Frinyolah）、加夫沃昆（Gaafvokun）、戈克里納（Golkriinah）、格蘭洛金（Gramlokzin）、哈努凱斯特（Hahnukest）、赫夫諾科（Hevnokol）、吉德昆拉（Jiidkunrah）、卡維圖（Kaalvithur）、凱因沃隆（Keinvulom）、金宗沃（Kinzonvur）、克羅斯沃加（Krosvulgaar）、昆拉金（Kunrahzin）、倫沃克里德（Lunvokriid）、馬科尼爾（Maarkolnir）、尼沃卡（Nilvokah）、奧德文加（Odvingah）、卡納沃（Qahnarvul）、科洛金（Qolokzin）、瑞沃卡（Relvokah）、舒沃克林（Shulvokriin）、托沃拉（Toorvulah）、沃昆濟爾（Vokunziil）、沃納濟爾（Vulnahziil）、宗克拉尼（Zunkrahnir）、阿布莉瓦（Ahbrivah）、碧洛克麗（Biilokrii）、布莉庫娜（Briikunah）、德諾絲布莉（Denosbrii）、鄧瓦姬（Dunvahzii）、伊雯布莉（Evenbrii）、哈努薇（Hahnuviin）、伊茲昆拉（Iizkunlah）、庫拉絲薇（Kulaasviin）、蘿瓦絲麗（Lovaasrii）、露恩瓦麗（Lunvahrii）、奧德昆拉（Odkunlah）、帕茲昆麗（Paazkunrii）、蘿絲布莉娜（Rosbriinah）、蘇沃蘭麗（Suvulaanrii）、瓦汀麗（Vahdinrii）、沃昆布莉（Vokunbrii）、尤馮布莉（Yuvonbrii）
+
+# 國名
+
+首都是哪一族，就從那一族的名單抽，同一個世界不重複；那一族用完了改抽人類的。取自 Azgaar 各族的地名（`name-bases`，MIT），中文是音譯。
+
+- 人類（15 個，`human-generic`）：阿維諾（Avenor）、貝爾馬奇（Belmarch）、卡多爾（Caddor）、科爾文（Corvin）、德蘭諾（Drannor）、費蘭（Ferran）、加爾穆（Galmoor）、伊斯托（Istor）、凱登（Kaedon）、蘭諾爾（Lannor）、馬爾頓（Mardon）、納瓦爾（Navar）、斯坦諾（Stannor）、瓦勒蒙（Valemont）、瓦德爾（Vardel）
+- 精靈（11 個，`sindarin`）：艾利諾斯（Aelinost）、巴拉諾斯特（Balanost）、卡倫吉爾（Calengil）、凱洛奈爾（Celonel）、多羅納斯（Doronath）、艾蓮納斯（Elenath）、伊希洛斯（Ithilost）、洛斯拉德（Lothlad）、梅里隆德（Merilond）、瑟雷隆德（Serelond）、陶洛斯特（Taurost）
+- 矮人（9 個，`dwarven`）：巴拉吉爾（Barazir）、比札杜姆（Bizaddum）、加比濟爾（Gabizir）、卡札納爾（Khazanar）、基比札（Kibizar）、納岡杜姆（Nargundum）、沙拉克札（Sharakzar）、圖蒙札（Tumunzar）、札拉克札（Zarakzar）
+- 獸人（12 個，`orc`）：阿格拉特（Argrat）、巴莫德（Bamord）、布魯莫德（Brumord）、達博格（Dabbolg）、德拉克魯（Drakrud）、戈斯努爾（Gorthnur）、戈斯卡恩（Gothkarn）、格魯姆戈（Grumgoi）、卡爾敦（Kardun）、克拉克敦（Krakhdun）、莫克魯德（Morkrud）、沙克敦（Shakhdun）
+- 半身人（9 個，`halfling`）：巴姆利（Balmley）、布林德（Brindle）、巴特利（Butterley）、丁伯利（Dimbley）、芬奇利（Finchley）、哈克比（Huckleby）、韓伯頓（Humbleton）、梅里戴爾（Merridale）、尼伯利（Nibley）
+- 地精（8 個，`gnome`）：巴佐克（Bazzok）、布里齊克（Brizzik）、費諾克（Fennok）、格魯波（Grubbo）、克林尼克（Klinnik）、科祖姆（Kozzum）、洛梅林（Lommellin）、諾庫姆（Nokkum）
+- 龍裔（10 個，`dovahzul`）：巴克萊恩（Bahkrein）、達克萊恩（Dahkrein）、戈克拉（Golkrah）、卡戈爾特（Kaalgolt）、凱斯科（Kestkol）、克里拉羅（Krilahrol）、洛克海姆（Lokheim）、馬爾米爾（Malmiir）、拉斯沃（Rathvul）、隆拉斯（Ronrath）

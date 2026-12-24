@@ -17,10 +17,12 @@ public static partial class ZoneBuilder
         if (!village) SurfaceShapes.Fill(zm, wx, wy, land, solid, wet, rng);
         PlantTrees(land, solid, wet, village, rng);
         if (!village && Terrains.Number(land, "Rooms") > 0) SurfaceShapes.Rooms(land, solid, rng);
+        var lair = zm.Lairs.At(wx, wy);
+        if (lair != null) LairBuilder.DryGround(solid, wet, (sx, sy));
         var road = village ? null : RoadShape.Carve(zm, wx, wy, land, solid, wet, stairs ? (sx, sy) : null);
         SurfacePaths.OpenUp(solid, stairs ? (sx, sy) : null, road);
         LayGround(zone, land, solid, wet, road, rng);
-        if (stairs) zone.Add(GameObjectFactory.Create("StairsDown", rng), sx, sy);
+        if (stairs) zone.Add(GameObjectFactory.Create(lair != null ? LairBuilder.Mouth : "StairsDown", rng), sx, sy);
 
         if (village)
         {
@@ -35,6 +37,7 @@ public static partial class ZoneBuilder
             return zone;
         }
         PopulateSurface(zone, land, rng);
+        if (lair != null) LairBuilder.AddOutside(zone, lair, (sx, sy), rng);
         foreach (var o in Enumerable.Range(0, Dice.Roll(Terrains.Tag(land, "SpecialCount", "0"), rng)).Select(_ => GameObjectFactory.Create(Terrains.Tag(land, "Special"), rng))) DropSomewhere(zone, o, rng);
         ScatterItems(zone, rng);
         return zone;

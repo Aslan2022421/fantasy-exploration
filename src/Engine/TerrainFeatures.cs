@@ -12,6 +12,9 @@ public sealed class TerrainFeatures(string[,] cells, int[,] tiers, Random rng, N
 
     private static readonly (int dx, int dy)[] Sides = { (0, -1), (1, 0), (0, 1), (-1, 0) };
 
+    // 每條河的源頭
+    public List<(int x, int y)> Springs { get; } = new();
+
     public void Place()
     {
         var lake = PlaceLake();
@@ -79,7 +82,8 @@ public sealed class TerrainFeatures(string[,] cells, int[,] tiers, Random rng, N
         }
         var springs = length.Where(p => p.Value is >= ShortestRiver and <= LongestRiver && tiers[p.Key.x, p.Key.y] == 4).Select(p => p.Key).Order().ToList();
         if (springs.Count == 0) springs = length.OrderByDescending(p => p.Value).ThenBy(p => p.Key).Take(1).Select(p => p.Key).ToList();
-        for (var at = springs[rng.Next(springs.Count)]; ; at = from[at])
+        Springs.Add(springs[rng.Next(springs.Count)]);
+        for (var at = Springs[^1]; ; at = from[at])
         {
             cells[at.x, at.y] = River;
             if (at == mouth) return;

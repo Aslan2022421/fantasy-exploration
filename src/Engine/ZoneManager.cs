@@ -24,6 +24,20 @@ public sealed class ZoneManager
     // 世界的路網
     public Roads Roads => roads.Value;
 
+    // 世界上的據點，與河流源頭的那一區
+    private readonly Lazy<Lairs> lairs;
+    public Lairs Lairs => lairs.Value;
+
+    // 舊存檔裡沒有的據點（那裡早就去過了），跟著存檔走
+    public HashSet<string> LostLairs { get; } = new();
+    internal void LoseLair(Lair lair)
+    {
+        LostLairs.Add(lair.Id);
+        Lairs.Remove(lair);
+    }
+
+    public IEnumerable<(int x, int y)> RiverSources => terrains.Value.RiverSources.Select(c => (c.x * ZonesPerCell + 1, c.y * ZonesPerCell + 1));
+
     // 某一區的地形（藍圖名）
     public string TerrainAt(int wx, int wy) => terrains.Value.At(wx / ZonesPerCell, wy / ZonesPerCell);
     public int SurfaceTierAt(int wx, int wy) => Terrains.Number(TerrainAt(wx, wy), "Tier");
@@ -48,6 +62,7 @@ public sealed class ZoneManager
         Villages = PlaceVillages();
         villages = Villages.ToHashSet();
         roads = new(() => new Roads(ZoneSeed(0, 0, 0, 20), TerrainAt, Villages));
+        lairs = new(() => new Lairs(this, ZoneSeed(0, 0, 0, 24)));
     }
 
     // 第 z 層是第幾階（照 Qud 的 Zone.NewTier）：第 16 層以下是 2＋（層數−16）÷5，最高 8；
@@ -123,9 +138,10 @@ public sealed class ZoneManager
 
     // ---- 上下與隔壁怎麼通 ----
 
-    public bool HasStairsDown(int wx, int wy, int z) => Exists(wx, wy, z) && z < MaxZ && (z == Zone.SurfaceZ
+    // 據點一路通到最底層
+    public bool HasStairsDown(int wx, int wy, int z) => Exists(wx, wy, z) && z < MaxZ && (z < Zone.SurfaceZ + Lairs.MostBelow && z < Lairs.At(wx, wy)?.Bottom || (z == Zone.SurfaceZ
         ? IsVillage(wx, wy) || new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent
-        : CaveExits(wx, wy, z).HasFlag(CaveMaze.Exits.Down));
+        : CaveExits(wx, wy, z).HasFlag(CaveMaze.Exits.Down)));
 
     public CaveMaze.Exits CaveExits(int wx, int wy, int z) => caves.Value.At(wx, wy, z - Zone.SurfaceZ - 1);
 

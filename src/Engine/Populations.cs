@@ -48,6 +48,13 @@ public static class Populations
         return result;
     }
 
+    // 這張表擲得出哪些藍圖
+    public static List<string> BlueprintsIn(string name)
+    {
+        IEnumerable<string> Inside(Node n) => n.Children.SelectMany(c => c.Kind == "object" ? new[] { c.Name } : Inside(c.Kind == "table" ? Find(c.Name) : c));
+        lock (Tables) return Inside(Find(name)).Distinct().ToList();
+    }
+
     // 擲某一階的表（「Loot」加階級），直接生出物件；能堆的一種一疊，不能堆的一個一個
     public static List<GameObject> Create(string name, int tier, Random rng)
     {

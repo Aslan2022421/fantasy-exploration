@@ -3,6 +3,7 @@ using FantasyExploration.Engine;
 using FantasyExploration.Tools;
 
 // 量世界生成：一個行程只看一個世界。用法：dotnet run --project tools/Measure -c Release -- <種子>
+// 後面加「地圖」印出路網，加「隻數」量據點總隻數的分布
 var root = new DirectoryInfo(AppContext.BaseDirectory);
 while (root != null && !File.Exists(Path.Combine(root.FullName, "FantasyExploration.sln"))) root = root.Parent;
 var data = Path.Combine(root!.FullName, "data");
@@ -27,6 +28,8 @@ Console.WriteLine($"種子 {seed}　建新世界：第一次 {first:0} 毫秒，
 var watch = Stopwatch.StartNew();
 var world = new ZoneManager(seed);
 RoadReport.Print(world);
+LairReport.Print(world);
+if (args.Contains("隻數")) LairReport.PrintTotals();
 if (args.Contains("地圖"))
     for (var y = 0; y < ZoneManager.MapHeight; y++)
         Console.WriteLine(string.Concat(Enumerable.Range(0, ZoneManager.MapWidth).Select(x => world.Villages.Any(v => (v.x / 3, v.y / 3) == (x, y)) ? "O" : Roads.Glyph(world.Roads.OnMap(x, y)))));

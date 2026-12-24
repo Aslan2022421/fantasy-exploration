@@ -82,6 +82,15 @@ public static partial class SaveGame
         }
     }
 
+    // 第 30 版以前沒有據點：地表或底下任何一層已經去過的，那一處就沒有，去過的區才不會跟洞口打架。
+    // lost 是存檔記著哪幾處沒有；null 是更舊的存檔，照現在去過的區算
+    private static void AdoptLairs(ZoneManager world, List<string>? lost)
+    {
+        foreach (var lair in world.Lairs.All.ToList())
+            if (lost?.Contains(lair.Id) ?? Enumerable.Range(Zone.SurfaceZ, lair.Below.Count + 1).Any(z => world.Zones.ContainsKey(ZoneManager.MakeId(lair.WX, lair.WY, z))))
+                world.LoseLair(lair);
+    }
+
     // 第 25 版以前屋子的牆沒有主人，開局村的商人要等下次補貨才有鎬
     private static void AdoptWalls(ZoneManager world)
     {

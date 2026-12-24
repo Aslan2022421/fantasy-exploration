@@ -221,7 +221,7 @@ internal sealed partial class GameScreen
     {
         new(null, "去看看", "", () => { CloseWindows(); game.AnswerDiscovery(true); AfterAction(); }),
         new(null, "繼續趕路", "", () => { CloseWindows(); game.AnswerDiscovery(false); }),
-    }) { Text = "你發現了一座村莊。要去看看嗎？", Back = () => { CloseWindows(); game.AnswerDiscovery(false); } });
+    }) { Text = $"你發現了一{(game.Discovery is { } d && game.World.IsVillage(d.wx, d.wy) ? "座村莊" : "處據點")}。要去看看嗎？", Back = () => { CloseWindows(); game.AnswerDiscovery(false); } });
 
     // 走向別人的牆：先問要不要挖
     private void AskDig() => OpenList(new WindowSpec("挖牆", new List<ListRow>

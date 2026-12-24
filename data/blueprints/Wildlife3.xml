@@ -173,6 +173,7 @@
     <stat Name="AV" Value="5" />
     <stat Name="Level" Value="21" />
     <tag Name="Humanoid" />
+    <tag Name="Solitary" />
     <description>比樹還高，一隻手就抓得起一塊大石。</description>
   </object>
 

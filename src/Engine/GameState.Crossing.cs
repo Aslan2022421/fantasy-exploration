@@ -64,11 +64,10 @@ public sealed partial class GameState
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
     }
 
-    // 站在樓梯上才能上下樓：到下一層（或上一層）的同一格。回傳有沒有換層
+    // 站在樓梯上才能上下樓：到下一層（或上一層）的同一格。上下樓梯偶爾在同一格，兩個方向都走得了。回傳有沒有換層
     public bool Climb(bool down)
     {
-        if (PlayerDead || StairsHere is not { } s) return false;
-        if (down ? !s.HasPart<StairsDown>() : !s.HasPart<StairsUp>()) return false;
+        if (PlayerDead || !Zone.ObjectsAt(Player.X, Player.Y).Any(o => down ? o.HasPart<StairsDown>() : o.HasPart<StairsUp>())) return false;
         var z = Zone.Z + (down ? 1 : -1);
         if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || BlockedByEnclosure() || TooHeavyToMove() || !PlayerCanLeave()) return false;
         MoveTo(World.GetZone(Zone.WX, Zone.WY, z), Player.X, Player.Y);

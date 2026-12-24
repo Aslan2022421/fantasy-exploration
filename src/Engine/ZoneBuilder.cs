@@ -25,11 +25,17 @@ public static partial class ZoneBuilder
             zone.Add(GameObjectFactory.Create("StairsDown", rng), x, y);
         }
         var reach = Reachable(zone, ux, uy);
+        if (zm.Lairs.At(wx, wy) is { } lair && z <= lair.Bottom)
+        {
+            LairBuilder.Fill(zone, lair, reach, (ux, uy), rng);
+            ScatterItems(zone, rng, reach);
+            return zone;
+        }
         // 越深換越強的生物；沒有那一階的表就用淺一點的
         var tier = zone.Tier;
         while (!Populations.Has($"Cave {tier}")) tier--;
         foreach (var (blueprint, count) in Populations.Roll($"Cave {tier}", rng)) AddPack(zone, blueprint, count, rng, reach);
-        AddChest(zone, ux, uy, reach, rng);
+        AddChest(zone, ux, uy, reach, rng, zone.Tier);
         ScatterItems(zone, rng, reach);
         return zone;
     }
@@ -51,15 +57,13 @@ public static partial class ZoneBuilder
         return seen;
     }
 
-    // 一群同一種的，放在一起
-    public static void AddPack(Zone zone, string blueprint, int count, Random rng, bool[,]? reach = null)
+    // 一群同一種的，放在一起；回傳放下去的那幾隻
+    public static List<GameObject> AddPack(Zone zone, string blueprint, int count, Random rng, bool[,]? reach = null)
     {
-        GameObject? leader = null;
+        var pack = new List<GameObject>();
         for (var i = 0; i < count; i++)
-        {
-            var c = Place(zone, blueprint, rng, reach, leader);
-            leader ??= c;
-        }
+            if (Place(zone, blueprint, rng, reach, pack.FirstOrDefault()) is { } c) pack.Add(c);
+        return pack;
     }
 
     // 放一隻生物：走得進去、離樓梯 8 格以上；reach 有值時只放在那些格子。
@@ -110,17 +114,21 @@ public static partial class ZoneBuilder
         }
     }
 
-    // 洞穴裡放一個箱子：離樓梯至少 8 格，而且三面以上是岩石的角落，才不會擋住路
-    private static void AddChest(Zone zone, int ux, int uy, bool[,] reach, Random rng)
+    // 洞穴裡放一個箱子：離樓梯至少 8 格，而且三面以上是岩石的角落，才不會擋住路。
+    // anywhere 是一定要放：沒有那種角落就挑走得到的空地，離樓梯遠的
+    public static void AddChest(Zone zone, int ux, int uy, bool[,] reach, Random rng, int tier, bool anywhere = false)
     {
         var corners = (from x in Enumerable.Range(1, Zone.Width - 2)
             from y in Enumerable.Range(1, Zone.Height - 2)
             where reach[x, y] && zone.ObjectsAt(x, y).Count == 1 && Math.Max(Math.Abs(x - ux), Math.Abs(y - uy)) >= 8
                   && new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Count(d => IsSolid(zone, x + d.Item1, y + d.Item2)) >= 3
             select (x, y)).ToList();
+        if (corners.Count == 0 && anywhere)
+            corners = zone.AllObjects().Where(o => o.HasTag("Floor") && reach[o.X, o.Y] && zone.ObjectsAt(o.X, o.Y).Count == 1).Select(o => (o.X, o.Y))
+                .OrderByDescending(p => Math.Max(Math.Abs(p.X - ux), Math.Abs(p.Y - uy))).Take(20).ToList();
         if (corners.Count == 0) return;
         var (cx, cy) = corners[rng.Next(corners.Count)];
-        zone.Add(GameObjectFactory.Create("Chest", rng, zone.Tier), cx, cy);
+        zone.Add(GameObjectFactory.Create("Chest", rng, tier), cx, cy);
     }
 
     // 路與橋上不生東西（照 Qud 的 SpawnBlocker）

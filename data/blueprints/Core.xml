@@ -96,6 +96,12 @@
     <description>石階往下，底下很暗。</description>
   </object>
 
+  <!-- 據點的洞口：查看的那一句照是誰的據點（LairMouth） -->
+  <object Name="LairMouth" Inherits="StairsDown">
+    <part Name="Render" DisplayName="洞口" />
+    <part Name="LairMouth" />
+  </object>
+
   <object Name="StairsUp" Inherits="Item">
     <part Name="Render" DisplayName="向上的樓梯" RenderString="&lt;" Color="White" RenderLayer="4" />
     <part Name="StairsUp" />

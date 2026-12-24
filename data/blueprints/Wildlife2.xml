@@ -3,7 +3,7 @@
   其餘 11 種地形的生物。等級、生命、護甲、閃避、傷害、留下屍體的機率照本機 Qud 2.0.213 的 Creatures.xml（物件寫在各自前面）；
   屬性 Qud 是擲的，這裡用平均，再照 Boost 加減。屍體重量是自訂。中毒、反彈以外的特殊能力還沒有。
   食人魔、蜥蜴人、九頭蛇、紫晶人照矮人要塞與 Dungeon World 挑，字與顏色照矮人要塞。
-  標籤：WaterOnly 只待在有水的格子，Swims 水陸都行，Immobile 從不離開那一格（src/Engine/Core/GameObject.Habitat.cs）。
+  標籤：WaterOnly 只待在有水的格子，Swims 水陸都行，Solitary 是據點只有自己、沒有手下（矮人要塞的 LAIR:SIMPLE_BURROW），Immobile 從不離開那一格（src/Engine/Core/GameObject.Habitat.cs）。
 -->
 <objects>
   <!-- GiantDragonfly -->
@@ -243,6 +243,7 @@
     <stat Name="AV" Value="8" />
     <stat Name="Level" Value="32" />
     <tag Name="Swims" />
+    <tag Name="Solitary" />
     <description>好幾個頭從水裡抬起來，一起轉向你。</description>
   </object>
 

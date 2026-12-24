@@ -8,6 +8,12 @@ public sealed class TerrainTravel : Part
     public int LostPercent { get; set; } = 12;
 }
 
+// 據點的洞口：查看時寫是誰的、勢力怎麼樣
+public sealed class LairMouth : Part
+{
+    public string? Text => Parent.Zone is { World: { Game: { } game } world } zone && world.Lairs.At(zone.WX, zone.WY) is { } lair ? game.LairText(lair) : null;
+}
+
 // 迷路（照 Qud 的 Effects.Lost）：不能用世界地圖，直到認出去過的地方、弄清楚方向，或跟人問到路。
 // Visited 是迷路以來走過的區，用 | 分開
 public sealed class LostEffect : Effect

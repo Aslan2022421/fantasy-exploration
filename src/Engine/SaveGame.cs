@@ -18,7 +18,8 @@ public static partial class SaveGame
     // 第 28 版起世界地圖有 18 種地形（更舊的重鋪地圖，去過的區照舊）；
     // 第 29 版起裝備一階一種金屬，藍圖換了名字（更舊的照 OldBlueprints 換）。第 26 版起屋子的牆有主人、開局村的商人固定賣鎬（更舊的在 AdoptWalls 補上）
     // 第 30 版起換掉 4 種生物（更舊的照 OldCreatures 換，屍體在 AdoptCorpse）
-    public const int FormatVersion = 30;
+    // 第 31 版起有據點（更舊的，已經去過的地方不放，見 AdoptLairs）。路不用存，沒去過的區生成時才有
+    public const int FormatVersion = 31;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -49,6 +50,10 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.Quests);
             w.WritePropertyName("KnownVillages");
             JsonSerializer.Serialize(w, g.KnownVillages);
+            w.WritePropertyName("KnownLairs");
+            JsonSerializer.Serialize(w, g.KnownLairs);
+            w.WritePropertyName("LostLairs");
+            JsonSerializer.Serialize(w, g.World.LostLairs);
             w.WritePropertyName("AutoPickOverrides");
             JsonSerializer.Serialize(w, g.AutoPickOverrides);
             w.WritePropertyName("Loadouts");
@@ -177,6 +182,7 @@ public static partial class SaveGame
             foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)))
                 VillageBuilder.AddLamps(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.LampSalt)));
         if (version < 26) AdoptWalls(world);
+        AdoptLairs(world, root.TryGetProperty("LostLairs", out var lost) ? lost.Deserialize<List<string>>()! : null);
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
@@ -193,6 +199,7 @@ public static partial class SaveGame
         foreach (var (blueprint, level) in root.TryGetProperty("Understanding", out var understanding) ? understanding.Deserialize<Dictionary<string, int>>()! : new())
             game.Understanding[blueprint] = level;
         game.RestoreGrudges(angry);
+        if (root.TryGetProperty("KnownLairs", out var heard)) game.KnownLairs.UnionWith(heard.Deserialize<List<string>>()!);
         // 站在世界地圖上存的檔：後來才有的路這時候就畫出來
         if (game.OnWorldMap) game.RefreshWorldMap();
         return game;

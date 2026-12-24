@@ -20,6 +20,9 @@ public sealed class Terrains
         new(8, 16, ("WorldCrystalLand", 100)),
     };
 
+    // 每條河從世界地圖的哪一格流出來
+    public IReadOnlyList<(int x, int y)> RiverSources { get; }
+
     private readonly string[,] cells = new string[ZoneManager.MapWidth, ZoneManager.MapHeight];
 
     public Terrains(int seed)
@@ -36,7 +39,9 @@ public sealed class Terrains
         }
         // 開局村那一格與周圍一圈以上
         foreach (var (x, y) in outward.Where(p => FromStart(p.x, p.y) < 0.1)) (cells[x, y], tiers[x, y]) = (Start, 1);
-        new TerrainFeatures(cells, tiers, new Random(unchecked(seed * 17 + 3)), rough).Place();
+        var features = new TerrainFeatures(cells, tiers, new Random(unchecked(seed * 17 + 3)), rough);
+        features.Place();
+        RiverSources = features.Springs;
     }
 
     // 離世界正中央多遠：到上下左右的邊都是 1

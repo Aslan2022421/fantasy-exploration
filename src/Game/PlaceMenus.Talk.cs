@@ -34,7 +34,7 @@ internal sealed partial class PlaceMenus
             host.Refresh();
             return;
         }
-        Talk(who, who.GetPart<Talker>()!.NextLine());
+        Talk(who, who.GetPart<Talker>()!.NextLine() + Game.LairGossip());
     }
 
     private void Talk(GameObject who, string says)

@@ -60,4 +60,14 @@
     <tag Name="Category" Value="投擲武器" />
     <description>剛好握得住的石頭。</description>
   </object>
+
+  <!-- 山丘巨人丟的，照 Large Stone；不是特產，地上不會自己長出來 -->
+  <object Name="LargeStone" Inherits="Equipment">
+    <part Name="Render" DisplayName="大石" RenderString="*" Color="LightGray" />
+    <part Name="Physics" Weight="15" />
+    <part Name="ThrownWeapon" MinDamage="1" MaxDamage="2" Penetration="6" />
+    <part Name="Commerce" Value="0.01" />
+    <tag Name="Category" Value="投擲武器" />
+    <description>要兩隻手才抱得動的石頭。</description>
+  </object>
 </objects>

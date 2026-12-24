@@ -13,7 +13,46 @@ public static partial class SaveGame
         ["BronzeDagger"] = "CopperDagger", ["BronzeLongSword"] = "CopperLongSword", ["IronLongSword"] = "CopperLongSword", ["IronArrow"] = "BronzeArrow",
     };
 
-    private static string NewName(string blueprint, int version) => version < 29 ? OldBlueprints.GetValueOrDefault(blueprint, blueprint) : blueprint;
+    // 第 29 版以前的生物 → 換掉牠的那一種
+    private static readonly Dictionary<string, string> OldCreatures = new()
+    {
+        ["CyclopsApe"] = "Ogre", ["WaterSprite"] = "LizardMan", ["SultanCroc"] = "Hydra", ["CrystalBeast"] = "AmethystMan",
+    };
+
+    // 同一批生物的屍體：屍體上寫著死的是誰
+    private static readonly Dictionary<string, string> OldCorpses = new()
+    {
+        ["獨眼猿的屍體"] = "Ogre", ["水妖的屍體"] = "LizardMan", ["巨鱷的屍體"] = "Hydra", ["水晶獸的屍體"] = "AmethystMan",
+    };
+
+    private static string NewName(string blueprint, int version)
+    {
+        if (version < 29) blueprint = OldBlueprints.GetValueOrDefault(blueprint, blueprint);
+        return version < 30 ? OldCreatures.GetValueOrDefault(blueprint, blueprint) : blueprint;
+    }
+
+    // 第 29 版以前的屍體：名字、顏色、重量、切得到的肉都換成新的那一種
+    private static void AdoptCorpse(GameObject o)
+    {
+        if (!o.HasTag("Corpse") || o.GetPart<Render>() is not { } look || !OldCorpses.TryGetValue(look.DisplayName, out var kind)) return;
+        var dead = GameObjectFactory.Template(kind)!;
+        (look.DisplayName, look.Color) = (dead.Name + "的屍體", dead.GetPart<Render>()!.Color);
+        var corpse = dead.GetPart<Corpse>()!;
+        o.GetPart<Physics>()!.Weight = corpse.Weight;
+        if (o.GetPart<Butcherable>() is not { } cut) return;
+        if (corpse.Meat == "") o.RemovePart(cut);
+        else cut.Meat = corpse.Meat;
+    }
+
+    // 存檔的時候這種生物還沒有的零件，照藍圖補上
+    private static void AddNewParts(GameObject o)
+    {
+        if (!GameObjectFactory.Has(o.Blueprint)) return;
+        foreach (var (name, attrs) in GameObjectFactory.Get(o.Blueprint).Parts)
+            if (LaterParts.Contains(name) && o.Parts.All(p => p.GetType().Name != name)) o.AddPart(GameObjectFactory.CreatePart(name, attrs));
+    }
+
+    private static readonly HashSet<string> LaterParts = new() { nameof(ReflectDamage) };
 
     // 自動撿的開關：兩種併成一種時，任何一種開著就算開
     private static Dictionary<string, bool> AdoptAutoPicks(Dictionary<string, bool> picks, int version) =>

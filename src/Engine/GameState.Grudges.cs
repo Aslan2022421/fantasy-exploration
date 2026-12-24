@@ -13,7 +13,8 @@ public sealed partial class GameState
     // 近戰不管打沒打中都算，射箭與投擲要真的受傷
     private void Attacked(GameObject target, GameObject attacker)
     {
-        if (target == attacker || !attacker.IsCreature || target.IsDead) return;
+        // 打人的可能已經被彈回來的傷害弄死了
+        if (target == attacker || !attacker.IsCreature || target.IsDead || attacker.IsDead) return;
         if (target == Player)
         {
             CallForHelp(Player, attacker, HelpCause.Assault);
@@ -133,7 +134,7 @@ public sealed partial class GameState
     // 箭或投擲物讓 victim 受了傷：瞄準牠的就是被打；意外的照 Mishap 看會不會翻臉
     private void HurtFromAfar(GameObject victim, GameObject attacker, GameObject? aimed)
     {
-        if (victim.IsDead || victim == attacker) return;
+        if (victim.IsDead || attacker.IsDead || victim == attacker) return;
         if (victim == aimed || victim == Player || Mishap(victim, attacker, hurt: true)) Attacked(victim, attacker);
     }
 }

@@ -167,13 +167,15 @@ public sealed partial class GameState
         if (thrown == item) bag.Objects.Remove(item);
         thrown.Holder = null;
         var left = true;
+        // 牠可能被彈回來的傷害弄死、離開地圖，東西照樣掉在這一區
+        var zone = c.Zone!;
         var flight = FlyThrown(c, target.X, target.Y);
         if (flight.Victim is not { } victim)
         {
             if (Witnessed(c, target)) Log.Add($"{c.Name}丟出{name}，{(flight.Accurate ? "沒有丟中任何東西" : "沒有丟準")}。");
         }
         else if (ThrowHits(c, thrown, profile, (Stray(victim, target, (target.X, target.Y)) ?? new()).Append(DamageTags.Thrown).ToHashSet(), name, victim, -1, out left)) HurtFromAfar(victim, c, target);
-        if (left) c.Zone!.Drop(thrown, flight.End.x, flight.End.y);
+        if (left) zone.Drop(thrown, flight.End.x, flight.End.y);
         return true;
     }
 

@@ -34,7 +34,7 @@ public sealed partial class GameState
         foreach (var (slot, label) in Hands)
         {
             // 兩隻手拿同一件（長矛）只打一次
-            if (slot == mainSlot || target.IsDead || (body.In(slot) is { } same && same == body.In(mainSlot))) continue;
+            if (slot == mainSlot || target.IsDead || attacker.IsDead || (body.In(slot) is { } same && same == body.In(mainSlot))) continue;
             if (rng.Next(100) < MeleeCombat.OffhandPercent)
                 Strike(attacker, target, body.In(slot) ?? attacker, label);
         }
@@ -83,7 +83,7 @@ public sealed partial class GameState
     // 近戰打中了（沒穿透也算）：告訴攻擊的人與他用的武器，讓淬毒之類的起作用
     private void SendHit(GameObject attacker, GameObject target, GameObject weapon)
     {
-        if (target.IsDead) return;
+        if (target.IsDead || attacker.IsDead) return;
         var e = AttackHitEvent.FromPool();
         (e.Attacker, e.Target, e.Rng) = (attacker, target, rng);
         attacker.FireEvent(e);

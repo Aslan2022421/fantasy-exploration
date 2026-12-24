@@ -89,7 +89,11 @@ public static partial class ZoneBuilder
     private static void PopulateSurface(Zone zone, string land, Random rng)
     {
         foreach (var (blueprint, count) in Populations.Roll(Terrains.Tag(land, "Creatures"), rng))
-            for (var i = 0; i < count; i++) Place(zone, blueprint, rng, null, null);
+        {
+            // 標籤 Pack 的一群放在一起，其他的散著放
+            if (GameObjectFactory.Get(blueprint).Tags.ContainsKey("Pack")) AddPack(zone, blueprint, count, rng);
+            else for (var i = 0; i < count; i++) Place(zone, blueprint, rng, null, null);
+        }
         for (var i = 0; i < SurfaceBlocks; i++)
             if (rng.Next(100) < Terrains.Number(land, "PartyPercent")) AddPack(zone, "Goblin", Populations.Roll("Goblin Party", rng).Sum(p => p.Count), rng);
     }

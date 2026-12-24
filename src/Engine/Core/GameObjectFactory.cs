@@ -65,7 +65,7 @@ public static class GameObjectFactory
         foreach (var (itemName, equip, count) in bp.Items)
         {
             var item = Create(itemName, rng, tier);
-            if (item.GetPart<Stacker>() is { } pile) pile.Count = count;
+            if (item.GetPart<Stacker>() is { } pile) pile.Count = Dice.Roll(count, rng ?? Random.Shared);
             var slot = equip ? Body.SlotsFor(item).FirstOrDefault(s => obj.GetPart<Body>()?.In(s.Id) == null) : null;
             if (slot != null && obj.GetPart<Body>() is { } body)
             {

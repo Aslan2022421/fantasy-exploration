@@ -149,6 +149,15 @@
     <part Name="Render" DisplayName="烤鱷魚肉" />
   </object>
 
+  <object Name="HydraMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="九頭蛇肉" />
+    <part Name="Food" Roasted="RoastHydraMeat" />
+  </object>
+
+  <object Name="RoastHydraMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤九頭蛇肉" />
+  </object>
+
   <object Name="ApeMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="猿肉" />
     <part Name="Food" Roasted="RoastApeMeat" />

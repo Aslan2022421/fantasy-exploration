@@ -16,6 +16,9 @@ public static class DamageTags
     // 護甲、閃避、抗性以外的減傷都擋不了；IgnoreResist 是不算抗性
     public const string Unavoidable = "Unavoidable", IgnoreResist = "IgnoreResist";
 
+    // 被彈回來的（ReflectDamage），不會再彈一次
+    public const string Reflected = "Reflected";
+
     // 不是故意的（死因寫「意外」）
     public const string Accidental = "Accidental";
 }

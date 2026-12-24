@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  照矮人要塞與 Dungeon World 挑的 9 種生物。等級、生命、護甲、傷害、留下屍體的機率照本機 Qud 2.0.213 的 Creatures.xml
+  （借哪一種寫在各自前面），只借數值，技能與突變不搬；屬性 Qud 是擲的，這裡用平均（.5 進位），再照 Boost 加成。屍體重量是自訂。
+  字與顏色照矮人要塞的 CREATURE_TILE、COLOR；它沒有的（獸人、殭屍、木乃伊、食屍鬼、樹人）自己挑。
+  標籤 Pack 是地表上一群放在一起（ZoneBuilder.PopulateSurface），沒有的散著放。
+-->
+<objects>
+  <!-- Cannibal：棍棒打，15% 再咬一口 -->
+  <object Name="Kobold" Inherits="Creature">
+    <part Name="Render" DisplayName="狗頭人" RenderString="k" Color="Brown" />
+    <part Name="Brain" Faction="Kobolds" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="2" />
+    <part Name="Inventory" />
+    <part Name="Body" />
+    <inventoryobject Blueprint="Club" Equip="true" />
+    <part Name="Corpse" Weight="40" Chance="90" />
+    <stat Name="Strength" Value="17" />
+    <stat Name="Agility" Value="17" />
+    <stat Name="Toughness" Value="17" />
+    <stat Name="Intelligence" Value="17" />
+    <stat Name="Willpower" Value="17" />
+    <stat Name="Ego" Value="17" />
+    <stat Name="Hitpoints" Value="14" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="3" />
+    <tag Name="Humanoid" />
+    <description>只到你的腰那麼高，兩隻黃眼睛在暗處發亮。</description>
+  </object>
+
+  <!-- Issachari Raider：兩把匕首（Qud 的 Dagger 就是我們的銅匕首） -->
+  <object Name="Troglodyte" Inherits="Creature">
+    <part Name="Render" DisplayName="穴居人" RenderString="t" Color="Brown" />
+    <part Name="Brain" Faction="Troglodytes" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="打" MinDamage="0" MaxDamage="1" />
+    <part Name="Inventory" />
+    <part Name="Body" />
+    <inventoryobject Blueprint="CopperDagger" Equip="true" />
+    <inventoryobject Blueprint="CopperDagger" Equip="true" />
+    <part Name="Corpse" Weight="80" Chance="0" />
+    <stat Name="Strength" Value="18" />
+    <stat Name="Agility" Value="18" />
+    <stat Name="Toughness" Value="18" />
+    <stat Name="Intelligence" Value="18" />
+    <stat Name="Willpower" Value="18" />
+    <stat Name="Ego" Value="18" />
+    <stat Name="Hitpoints" Value="16" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="8" />
+    <tag Name="Humanoid" />
+    <description>眉骨很高，身上抹著洞裡的泥。</description>
+  </object>
+
+  <!-- Gyre Wight of Bethsaida，不含布袍與隨機突變 -->
+  <object Name="Zombie" Inherits="Creature">
+    <part Name="Render" DisplayName="殭屍" RenderString="Z" Color="Green" />
+    <part Name="Brain" Faction="Undead" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="6" MaxStrengthBonus="5" />
+    <part Name="Corpse" Weight="80" Chance="90" />
+    <stat Name="Strength" Value="20" />
+    <stat Name="Agility" Value="20" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="20" />
+    <stat Name="Willpower" Value="20" />
+    <stat Name="Ego" Value="20" />
+    <stat Name="Hitpoints" Value="45" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="18" />
+    <tag Name="Humanoid" />
+    <tag Name="Pack" />
+    <description>頭歪在一邊，聽到聲音就轉過來。</description>
+  </object>
+
+  <!-- Gyre Wight of Rermadon，不含布袍、隨機突變與獠牙附的電擊 -->
+  <object Name="Mummy" Inherits="Creature">
+    <part Name="Render" DisplayName="木乃伊" RenderString="m" Color="White" />
+    <part Name="Brain" Faction="Undead" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="砸" MinDamage="1" MaxDamage="6" MaxStrengthBonus="5" />
+    <part Name="Corpse" Weight="60" Chance="90" />
+    <stat Name="Strength" Value="21" />
+    <stat Name="Agility" Value="21" />
+    <stat Name="Toughness" Value="21" />
+    <stat Name="Intelligence" Value="21" />
+    <stat Name="Willpower" Value="21" />
+    <stat Name="Ego" Value="21" />
+    <stat Name="Hitpoints" Value="100" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="22" />
+    <tag Name="Humanoid" />
+    <description>裹屍布鬆了一截，拖在地上沙沙響。</description>
+  </object>
+
+  <!-- Gyre Wight of Qas，不含布袍與隨機突變 -->
+  <object Name="Ghoul" Inherits="Creature">
+    <part Name="Render" DisplayName="食屍鬼" RenderString="G" Color="LightGreen" />
+    <part Name="Brain" Faction="Undead" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="6" MaxStrengthBonus="5" />
+    <part Name="Corpse" Weight="80" Chance="90" />
+    <stat Name="Strength" Value="21" />
+    <stat Name="Agility" Value="21" />
+    <stat Name="Toughness" Value="21" />
+    <stat Name="Intelligence" Value="21" />
+    <stat Name="Willpower" Value="21" />
+    <stat Name="Ego" Value="21" />
+    <stat Name="Hitpoints" Value="110" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="23" />
+    <tag Name="Humanoid" />
+    <tag Name="Pack" />
+    <description>指甲又長又黑，嘴邊沾著舊血。</description>
+  </object>
+
+  <!-- HindrenScout，不含護臂、皮靴與斗篷 -->
+  <object Name="Centaur" Inherits="Creature">
+    <part Name="Render" DisplayName="半人馬" RenderString="C" Color="Brown" />
+    <part Name="Brain" Faction="Centaurs" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="踢" MinDamage="0" MaxDamage="1" />
+    <part Name="SelfPreservation" Threshold="40" />
+    <part Name="Inventory" />
+    <part Name="Body" />
+    <inventoryobject Blueprint="ShortBow" Equip="true" />
+    <inventoryobject Blueprint="WoodenArrow" Count="10-20" />
+    <inventoryobject Blueprint="CopperDagger" Equip="true" />
+    <part Name="Corpse" Weight="300" Chance="10" />
+    <stat Name="Strength" Value="23" />
+    <stat Name="Agility" Value="23" />
+    <stat Name="Toughness" Value="23" />
+    <stat Name="Intelligence" Value="18" />
+    <stat Name="Willpower" Value="18" />
+    <stat Name="Ego" Value="18" />
+    <stat Name="Hitpoints" Value="40" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="9" />
+    <tag Name="Humanoid" />
+    <description>腰以下是馬身，弓一直拿在手上。</description>
+  </object>
+
+  <!-- Goatfolk Bully，不含頭上的角擋下攻擊 -->
+  <object Name="Orc" Inherits="Creature">
+    <part Name="Render" DisplayName="獸人" RenderString="o" Color="Green" />
+    <part Name="Brain" Faction="Orcs" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="打" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Weight="90" Chance="5" />
+    <stat Name="Strength" Value="29" />
+    <stat Name="Agility" Value="19" />
+    <stat Name="Toughness" Value="23" />
+    <stat Name="Intelligence" Value="17" />
+    <stat Name="Willpower" Value="20" />
+    <stat Name="Ego" Value="17" />
+    <stat Name="Hitpoints" Value="60" />
+    <stat Name="AV" Value="5" />
+    <stat Name="Level" Value="15" />
+    <tag Name="Humanoid" />
+    <tag Name="Pack" />
+    <description>肩膀寬得擋住半條路，下排牙齒露在外面。</description>
+  </object>
+
+  <!-- Slumberling，不含冬眠；5 顆石頭照 Cyclopean Gibbon -->
+  <object Name="HillGiant" Inherits="Creature">
+    <part Name="Render" DisplayName="山丘巨人" RenderString="G" Color="Cyan" />
+    <part Name="Brain" Faction="Giants" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="砸" MinDamage="1" MaxDamage="6" />
+    <part Name="Inventory" />
+    <inventoryobject Blueprint="LargeStone" Count="5" />
+    <part Name="Corpse" Weight="800" Chance="0" />
+    <stat Name="Strength" Value="36" />
+    <stat Name="Agility" Value="20" />
+    <stat Name="Toughness" Value="30" />
+    <stat Name="Intelligence" Value="14" />
+    <stat Name="Willpower" Value="14" />
+    <stat Name="Ego" Value="14" />
+    <stat Name="Hitpoints" Value="85" />
+    <stat Name="AV" Value="5" />
+    <stat Name="Level" Value="21" />
+    <tag Name="Humanoid" />
+    <description>比樹還高，一隻手就抓得起一塊大石。</description>
+  </object>
+
+  <!-- Irritable Palm，不含撞飛；Qud 的長在地上不動，樹人會走 -->
+  <object Name="Treant" Inherits="Creature">
+    <part Name="Render" DisplayName="樹人" RenderString="T" Color="Green" />
+    <part Name="Brain" Faction="Treants" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="抽" Damage="3d3" HitBonus="5" />
+    <part Name="Corpse" Weight="0" Chance="0" />
+    <stat Name="Strength" Value="47" />
+    <stat Name="Agility" Value="15" />
+    <stat Name="Toughness" Value="35" />
+    <stat Name="Intelligence" Value="10" />
+    <stat Name="Willpower" Value="23" />
+    <stat Name="Ego" Value="10" />
+    <stat Name="Hitpoints" Value="120" />
+    <stat Name="AV" Value="8" />
+    <stat Name="Level" Value="23" />
+    <stat Name="HeatResistance" Value="15" />
+    <stat Name="ColdResistance" Value="15" />
+    <stat Name="AcidResistance" Value="15" />
+    <stat Name="ElectricResistance" Value="15" />
+    <tag Name="Humanoid" />
+    <description>樹皮上有一張臉，根從土裡一條一條拔出來。</description>
+  </object>
+</objects>

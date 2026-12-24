@@ -26,6 +26,13 @@
 - 核對：這段聲明讀自轉載 SRD 法律段的網頁（<https://rules.omnisgm.com/en/dnd/srd-5.2/legal/>），還沒對照官方 PDF 原文，上架前要核對一次
 - 修改：只取名字當參考；數值不用 SRD 的
 
+## Dungeon World 的怪物
+
+- 檔案：`data/blueprints/Wildlife2.xml` 的食人魔、蜥蜴人、九頭蛇，`Wildlife3.xml` 的 9 種
+- 來源：Dungeon World，Sage LaTorra、Adam Koebel，<https://github.com/Sagelt/Dungeon-World>，`text/monster_settings/`（作者名照出版的書，儲存庫的 README 與 LICENSE 沒有寫）
+- 授權：CC BY 3.0，<https://creativecommons.org/licenses/by/3.0/legalcode>
+- 修改：只用怪物的種類與概念，中文名與描述是自己寫的，數值不用它的
+
 ## 程式套件
 
 執行時用到的 NuGet 套件（授權照各套件 `.nuspec` 的 license 欄位），授權全文在 `~/.nuget/packages/<套件>/<版本>/`，上架時一起附上：

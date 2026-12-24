@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   其餘 11 種地形的生物。等級、生命、護甲、閃避、傷害、留下屍體的機率照本機 Qud 2.0.213 的 Creatures.xml（物件寫在各自前面）；
-  屬性 Qud 是擲的，這裡用平均，再照 Boost 加減。屍體重量是自訂。中毒以外的特殊能力還沒有。
+  屬性 Qud 是擲的，這裡用平均，再照 Boost 加減。屍體重量是自訂。中毒、反彈以外的特殊能力還沒有。
+  食人魔、蜥蜴人、九頭蛇、紫晶人照矮人要塞與 Dungeon World 挑，字與顏色照矮人要塞。
   標籤：WaterOnly 只待在有水的格子，Swims 水陸都行，Immobile 從不離開那一格（src/Engine/Core/GameObject.Habitat.cs）。
 -->
 <objects>
@@ -143,11 +144,11 @@
   </object>
 
   <!-- Cyclopean Gibbon，不含丟石頭 -->
-  <object Name="CyclopsApe" Inherits="Animal">
-    <part Name="Render" DisplayName="獨眼猿" RenderString="a" Color="Red" />
-    <part Name="Brain" Faction="Apes" SightRadius="10" />
-    <part Name="MeleeWeapon" Verb="咬" MinDamage="3" MaxDamage="6" />
-    <part Name="Corpse" Meat="ApeMeat" Weight="120" Chance="40" />
+  <object Name="Ogre" Inherits="Animal">
+    <part Name="Render" DisplayName="食人魔" RenderString="O" Color="LightGray" />
+    <part Name="Brain" Faction="Ogres" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="砸" MinDamage="3" MaxDamage="6" />
+    <part Name="Corpse" Weight="250" Chance="40" />
     <stat Name="Strength" Value="26" />
     <stat Name="Agility" Value="22" />
     <stat Name="Toughness" Value="18" />
@@ -155,7 +156,8 @@
     <stat Name="Hitpoints" Value="45" />
     <stat Name="AV" Value="3" />
     <stat Name="Level" Value="22" />
-    <description>額頭正中只有一隻眼睛。</description>
+    <tag Name="Humanoid" />
+    <description>肚子很大，低沉的叫聲老遠就聽得到。</description>
   </object>
 
   <!-- FungusPuffer1，不含噴孢子與真菌感染 -->
@@ -228,11 +230,11 @@
   </object>
 
   <!-- Sultan Croc，不含衝撞、斷肢與潛水 -->
-  <object Name="SultanCroc" Inherits="Animal">
-    <part Name="Render" DisplayName="巨鱷" RenderString="R" Color="Green" />
+  <object Name="Hydra" Inherits="Animal">
+    <part Name="Render" DisplayName="九頭蛇" RenderString="H" Color="LightRed" />
     <part Name="Brain" Faction="Reptiles" SightRadius="10" Wanders="false" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="6" MaxDamage="24" />
-    <part Name="Corpse" Meat="CrocMeat" Weight="600" Chance="20" />
+    <part Name="Corpse" Meat="HydraMeat" Weight="600" Chance="20" />
     <stat Name="Strength" Value="35" />
     <stat Name="Agility" Value="24" />
     <stat Name="Toughness" Value="20" />
@@ -241,12 +243,12 @@
     <stat Name="AV" Value="8" />
     <stat Name="Level" Value="32" />
     <tag Name="Swims" />
-    <description>背脊像一排礁石浮出水面。</description>
+    <description>好幾個頭從水裡抬起來，一起轉向你。</description>
   </object>
 
-  <!-- Svardym Scrounge，挑的：Qud 水中的人形只有 svardym；牠吐的口水照預設傷害，不含吐射、跳躍 -->
-  <object Name="WaterSprite" Inherits="Creature">
-    <part Name="Render" DisplayName="水妖" RenderString="f" Color="Red" />
+  <!-- Svardym Scrounge，挑的：Qud 水中的人形只有 svardym；不含吐口水、跳躍 -->
+  <object Name="LizardMan" Inherits="Creature">
+    <part Name="Render" DisplayName="蜥蜴人" RenderString="l" Color="Brown" />
     <part Name="Brain" Faction="Reptiles" SightRadius="10" Calm="true" />
     <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="2" />
     <part Name="Corpse" Weight="60" Chance="20" />
@@ -259,7 +261,7 @@
     <stat Name="Level" Value="30" />
     <tag Name="Humanoid" />
     <tag Name="Swims" />
-    <description>濕淋淋的人影蹲在淺水裡，手指之間有蹼。</description>
+    <description>長著蜥蜴的頭和尾巴，蹲在淺水裡看你。</description>
   </object>
 
   <!-- Eyeless King Crab，挑的：Qud 最大的一般螃蟹；不含橫行 -->
@@ -346,11 +348,12 @@
     <description>額上一支螺旋長角，蹄聲很重。</description>
   </object>
 
-  <!-- Quartz Baboon，挑的：Qud 身上是石英的野獸；不含反彈傷害與丟石頭 -->
-  <object Name="CrystalBeast" Inherits="Animal">
-    <part Name="Render" DisplayName="水晶獸" RenderString="a" Color="LightCyan" />
-    <part Name="Brain" Faction="Beasts" SightRadius="10" />
-    <part Name="MeleeWeapon" Verb="咬" MinDamage="3" MaxDamage="6" />
+  <!-- Quartz Baboon，挑的：Qud 身上是石英的野獸；不含丟石頭 -->
+  <object Name="AmethystMan" Inherits="Animal">
+    <part Name="Render" DisplayName="紫晶人" RenderString="M" Color="LightMagenta" />
+    <part Name="Brain" Faction="Statues" SightRadius="10" />
+    <part Name="ReflectDamage" Percent="5" />
+    <part Name="MeleeWeapon" Verb="砸" MinDamage="3" MaxDamage="6" />
     <part Name="Corpse" Weight="80" Chance="6" />
     <stat Name="Strength" Value="39" />
     <stat Name="Agility" Value="22" />
@@ -359,6 +362,7 @@
     <stat Name="Hitpoints" Value="40" />
     <stat Name="AV" Value="5" />
     <stat Name="Level" Value="22" />
-    <description>身上長滿尖銳的水晶，一動就叮噹響。</description>
+    <tag Name="Humanoid" />
+    <description>整個人是一塊紫水晶，光從胸口透過去。</description>
   </object>
 </objects>

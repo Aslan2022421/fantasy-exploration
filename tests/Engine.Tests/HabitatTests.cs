@@ -31,7 +31,8 @@ public class HabitatTests
     [InlineData("RiverFish", false, true, true)]
     [InlineData("Jellyfish", false, true, true)]
     [InlineData("Croc", true, true, true)]
-    [InlineData("SultanCroc", true, true, true)]
+    [InlineData("Hydra", true, true, true)]
+    [InlineData("LizardMan", true, true, true)]
     [InlineData("Wolf", true, true, false)]
     public void 誰進得了哪裡(string blueprint, bool land, bool shallow, bool deep)
     {

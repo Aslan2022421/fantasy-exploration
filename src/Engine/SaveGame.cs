@@ -17,7 +17,8 @@ public static partial class SaveGame
     // 第 25 版起村莊有火把架（更舊的，已經生成過的村莊補上）；
     // 第 28 版起世界地圖有 18 種地形（更舊的重鋪地圖，去過的區照舊）；
     // 第 29 版起裝備一階一種金屬，藍圖換了名字（更舊的照 OldBlueprints 換）。第 26 版起屋子的牆有主人、開局村的商人固定賣鎬（更舊的在 AdoptWalls 補上）
-    public const int FormatVersion = 29;
+    // 第 30 版起換掉 4 種生物（更舊的照 OldCreatures 換，屍體在 AdoptCorpse）
+    public const int FormatVersion = 30;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -212,7 +213,7 @@ public static partial class SaveGame
             var full = GameObjectFactory.Has(o.Blueprint)
                 ? new Dictionary<string, string>(GameObjectFactory.Get(o.Blueprint).Parts.FirstOrDefault(p => p.Name == type).Attrs ?? new()) : new();
             foreach (var (key, value) in attrs)
-                if (known.Contains(key)) full[key] = key is nameof(MissileWeapon.LoadedAmmo) or nameof(Door.Key) ? NewName(value, version) : value;
+                if (known.Contains(key)) full[key] = key is nameof(MissileWeapon.LoadedAmmo) or nameof(Door.Key) or nameof(FleeEffect.SourceBlueprint) ? NewName(value, version) : value;
             var part = o.AddPart(GameObjectFactory.CreatePart(type, full));
             if (part is Inventory bag)
                 foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Select(e => ReadObject(e, version)))
@@ -244,6 +245,14 @@ public static partial class SaveGame
         if (version < 29)
             foreach (var tag in new[] { "Tier", "Mods" })
                 if (fresh?.Tags.GetValueOrDefault(tag) is { } value) o.Tags[tag] = value;
+        if (version < 30)
+        {
+            // 有自己一份標籤的（例如已經改過的），補上新的那一種的
+            if (OldCreatures.ContainsKey(oe.GetProperty("Blueprint").GetString()!))
+                foreach (var kv in fresh!.Tags) o.Tags.TryAdd(kv.Key, kv.Value);
+            AddNewParts(o);
+            AdoptCorpse(o);
+        }
         o.GetPart<Body>()?.RefreshGear();
         return o;
     }

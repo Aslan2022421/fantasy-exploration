@@ -44,11 +44,11 @@ internal sealed partial class GameScreen
         RemoveWindows();
         menu = new ActionMenu(uiFont, mapFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
         int w = menu.Width * layout.TextCell.X, h = menu.Height * layout.Row;
-        int cx = layout.MapX + spec.At.x * layout.MapCell.X, cy = layout.MapY + spec.At.y * layout.MapCell.Y;
+        int cx = layout.MapX + (spec.At.x - map.OffsetX) * layout.MapCell.X, cy = layout.MapY + spec.At.y * layout.MapCell.Y;
         int left = Math.Clamp(cx - w, 0, layout.MapW - w), right = Math.Clamp(cx + layout.MapCell.X, 0, layout.MapW - w);
         var y = Math.Clamp(spec.At.y < Zone.Height / 2 ? cy : cy + layout.MapCell.Y - h, layout.PanelY, layout.BottomY - h);
         // 會蓋到冒險者就換到另一邊；兩邊都會蓋到就照原本的
-        int px = layout.MapX + game.Player.X * layout.MapCell.X, py = layout.MapY + game.Player.Y * layout.MapCell.Y;
+        int px = layout.MapX + (game.Player.X - map.OffsetX) * layout.MapCell.X, py = layout.MapY + game.Player.Y * layout.MapCell.Y;
         bool Covers(int x) => px + layout.MapCell.X > x && px < x + w && py + layout.MapCell.Y > y && py < y + h;
         var (first, other) = spec.At.x < Zone.Width / 2 ? (right, left) : (left, right);
         Add(menu, Covers(first) && !Covers(other) ? other : first, y);

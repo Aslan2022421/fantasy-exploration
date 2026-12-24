@@ -16,13 +16,15 @@ internal sealed class FloatingNumbers : ScreenObject
 
     private readonly IFont font;
     private readonly Layout layout;
+    private readonly Func<int> offset;
     private readonly List<Number> numbers = new();
     private readonly Dictionary<GameObject, long> last = new();
 
-    public FloatingNumbers(IFont font, Layout layout)
+    public FloatingNumbers(IFont font, Layout layout, Func<int> offset)
     {
         this.font = font;
         this.layout = layout;
+        this.offset = offset;
     }
 
     public void Add(HurtMark h)
@@ -67,8 +69,8 @@ internal sealed class FloatingNumbers : ScreenObject
                 numbers.Remove(n);
                 continue;
             }
-            n.Text.IsVisible = true;
-            n.Text.Position = n.Start - new Point(0, (int)(layout.MapCell.Y * t));
+            n.Text.Position = n.Start - new Point(offset() * layout.MapCell.X, (int)(layout.MapCell.Y * t));
+            n.Text.IsVisible = n.Text.Position.X >= layout.MapX && n.Text.Position.X + n.Size.X * n.Text.Width <= layout.MapX + layout.MapW;
         }
         if (numbers.Count == 0) last.Clear();
     }

@@ -12,10 +12,12 @@
 
 ## 介面字型
 
-- 檔案：`assets/fonts/fusion-pixel-12px-proportional-zh_tw.ttf`
-- 來源：Fusion Pixel Font 2026.11.10 版，(c) 2022 TakWolf，<https://github.com/TakWolf/fusion-pixel-font>
-- 授權：SIL Open Font License 1.1；全文見 `assets/fonts/OFL-fusion-pixel.txt`
-- 修改：遊戲實際用的是轉出來的點陣圖與字表 `assets/fonts/sadconsole/ui_zh_6x12.*`、`ui_zh_wide.txt`（`tools/fonts/make_fonts.py` 產生），同樣以 OFL 1.1 釋出；原字型檔沒有修改。字型內含其他字型的字形，各自的授權見 `assets/fonts/licenses/`：Ark Pixel Font（TakWolf，OFL 1.1）、俐方體11號 Cubic 11（含 M+ FONTS 等來源，OFL 1.1）、Galmuri（Lee Minseo，OFL 1.1）。
+- 檔案：`assets/fonts/sadconsole/ui_zh_9x22.*`、`ui_zh_wide.txt`
+- 來源：Noto Sans TC 可變字型 2.04 版（Windows 11 內附的 `NotoSansTC-VF.ttf`），(c) 2014-2021 Adobe，保留字型名稱 Source，<https://github.com/notofonts/noto-cjk>
+- 授權：SIL Open Font License 1.1（寫在字型檔的授權欄）；全文見 `assets/fonts/OFL-noto-sans-tc.txt`
+- 修改：`tools/fonts/make_fonts.py` 轉成 9×22 的點陣圖，英數縮窄成等寬，只收 Big5 與遊戲用到的字；轉出來的檔案同樣以 OFL 1.1 釋出。原字型檔不放進專案。
+
+右上按鈕的圖示（`buttons_36x44.*`）是同一支程式自己畫的。
 
 ## 物種名單與體型
 

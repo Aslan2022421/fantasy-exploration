@@ -6,11 +6,11 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 右欄（照 Qud）：小地圖、附近物品（圖示＋方位箭頭＋名稱＋重量，點了開動作選單；腳下的在前，再來生物、其他東西，各自近的在前）、
+// 右欄（照 Qud）：地點與小地圖、附近物品（圖示＋方位箭頭＋名稱＋重量，點了開動作選單；腳下的在前，再來生物、其他東西，各自近的在前）、
 // 訊息紀錄（新的在下面，放不下時舊的往上捲掉，全部的在日誌頁）
 internal sealed class SidePanel : Console
 {
-    private static readonly Color HeaderBg = new(30, 40, 40);
+    private static readonly Color HeaderBg = new(20, 38, 38), HeaderText = new(119, 150, 160), Rule = new(45, 70, 70);
     private static readonly string[] Arrows = { "→", "↗", "↑", "↖", "←", "↙", "↓", "↘" };
 
     private readonly MiniMap mini;
@@ -28,13 +28,15 @@ internal sealed class SidePanel : Console
         this.onThing = onThing;
         Font = uiFont;
         FontSize = l.TextCell;
+        // 底要實心：透明的底合成時會再乘一次透明度，字會變細
+        Surface.DefaultBackground = Color.Black;
         // 小地圖一格幾點：盡量佔滿右欄的寬，高度最多佔右欄的三分之一
         var dot = Math.Max(1, Math.Min(l.PanelW / Zone.Width, l.PanelRows * l.Row / 3 / Zone.Height));
         mini = new MiniMap(mapFont, dot);
         mini.UsePixelPositioning = true;
-        mini.Position = new Point((l.PanelW - mini.WidthPixels) / 2, l.Row / 2);
+        mini.Position = new Point((l.PanelW - mini.WidthPixels) / 2, l.Row + l.Row / 4);
         Children.Add(mini);
-        miniRows = (mini.HeightPixels + l.Row - 1) / l.Row + 1;
+        miniRows = (mini.HeightPixels + l.Row / 2 + l.Row - 1) / l.Row + 1;
         (rowHeight, glyphX) = (l.Row, l.TextCell.X);
         // 附近物品的圖示用地圖字型，一個圖示佔兩個半格寬、一行高
         glyphs = new Console(1, NearbyMax) { Font = mapFont, FontSize = new Point(l.TextCell.X * 2, l.Row), UseMouse = false };
@@ -47,7 +49,11 @@ internal sealed class SidePanel : Console
         this.Clear();
         glyphs.Clear();
         mini.IsVisible = game.Options.ShowMiniMap;
-        if (mini.IsVisible) mini.Draw(game);
+        if (mini.IsVisible)
+        {
+            mini.Draw(game);
+            Header(0, game.Zone.Location);
+        }
         glyphs.IsVisible = game.Options.ShowNearby;
         header = mini.IsVisible ? miniRows : 0;
         logHeader = header + (glyphs.IsVisible ? 1 + NearbyMax : 0);
@@ -55,12 +61,19 @@ internal sealed class SidePanel : Console
         things = new();
         if (glyphs.IsVisible) DrawNearby(game);
         DrawLog(game);
+        // 跟地圖隔開的直線
+        for (var y = 0; y < Height; y++) UiText.VLine(this, 0, y, Rule);
+    }
+
+    private void Header(int y, string title)
+    {
+        UiText.FillRow(this, y, 0, Width, HeaderBg);
+        UiText.Print(this, 2, y, title, HeaderText);
     }
 
     private void DrawNearby(GameState game)
     {
-        UiText.FillRow(this, header, 0, Width, HeaderBg);
-        UiText.Print(this, 1, header, "附近物品", Palette.Of(DfColor.LightGray));
+        Header(header, "附近物品");
         var p = game.Player;
         things = game.Zone.AllObjects()
             .Where(o => o != p && game.Visible[o.X, o.Y] && Notable(o))
@@ -88,8 +101,7 @@ internal sealed class SidePanel : Console
 
     private void DrawLog(GameState game)
     {
-        UiText.FillRow(this, logHeader, 0, Width, HeaderBg);
-        UiText.Print(this, 1, logHeader, "訊息紀錄", Palette.Of(DfColor.LightGray));
+        Header(logHeader, "訊息紀錄");
         var room = Height - logHeader - 1;
         var lines = Enumerable.Range(0, game.Log.Count).TakeLast(room)
             .SelectMany(i => UiText.WrapLog(game.Log[i], game.ColorsOf(i), Width - 3)).TakeLast(room).ToList();

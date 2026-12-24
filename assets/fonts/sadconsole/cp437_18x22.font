@@ -1,0 +1,10 @@
+{
+  "$type": "SadConsole.SadFont, SadConsole",
+  "Name": "cp437_18x22",
+  "FilePath": "cp437_18x22.png",
+  "GlyphHeight": 22,
+  "GlyphWidth": 18,
+  "GlyphPadding": 0,
+  "SolidGlyphIndex": 219,
+  "Columns": 16
+}

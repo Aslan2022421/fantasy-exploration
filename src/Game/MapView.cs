@@ -8,7 +8,8 @@ namespace FantasyExploration.Game;
 
 // 地圖：看得到的格子照原色，去過但現在看不到的畫成暗灰（只畫地形與東西，不畫生物），沒去過的留黑。
 // Overlay（按住 Alt）：只畫生物、可以撿的東西、箱子、樓梯，各自的字用疊加資訊的顏色，其他整格黑。LookCell 是查看中的格子。
-// 瞄準時箭會飛過的格子加暗黃底，目標那格跟查看一樣亮黃底。Marks 是剛才的命中結果，暫時蓋掉被打的那個角色的字，時間到再變回來
+// 瞄準時箭會飛過的格子加暗黃底，目標那格跟查看一樣亮黃底。Marks 是剛才的命中結果，暫時蓋掉被打的那個角色的字，時間到再變回來。
+// 右欄蓋住最右邊幾格時只畫看得到的寬度，靠近邊緣畫面才跟著移
 internal sealed class MapView : Console
 {
     private static readonly Color CursorBg = new(140, 110, 0);
@@ -31,7 +32,13 @@ internal sealed class MapView : Console
     public const int EffectPhases = 6;
     public int EffectPhase { get; set; }
 
-    public MapView(IFont font, Point fontSize, Action onHover, Action<int, int, bool, bool> onLeft, Action<int, int, bool, bool> onRight) : base(Zone.Width, Zone.Height)
+    // 離畫面左右邊緣剩幾格時開始移
+    private const int FollowMargin = 12;
+
+    // 畫面最左邊是地圖的第幾格
+    public int OffsetX => Surface.ViewPosition.X;
+
+    public MapView(IFont font, Point fontSize, int viewCols, Action onHover, Action<int, int, bool, bool> onLeft, Action<int, int, bool, bool> onRight) : base(viewCols, Zone.Height, Zone.Width, Zone.Height)
     {
         Font = font;
         FontSize = fontSize;
@@ -40,9 +47,18 @@ internal sealed class MapView : Console
         this.onRight = onRight;
     }
 
+    // 跟著瞄準、查看、打斷自動動作的那一格，都沒有就跟著冒險者
+    private void Follow(GameState game)
+    {
+        var x = (AimCell ?? LookCell ?? AlertCell)?.x ?? game.Player.X;
+        var left = Math.Clamp(x - (Surface.ViewWidth - 1 - FollowMargin), 0, Zone.Width - Surface.ViewWidth);
+        if (left != OffsetX) Surface.ViewPosition = new Point(left, 0);
+    }
+
     public void Draw(GameState game)
     {
         this.Clear();
+        Follow(game);
         if (Overlay)
         {
             for (var x = 0; x < Zone.Width; x++)

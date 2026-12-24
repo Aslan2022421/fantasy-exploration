@@ -1,9 +1,9 @@
 {
   "$type": "SadConsole.SadFont, SadConsole",
-  "Name": "ui_zh_6x12",
-  "FilePath": "ui_zh_6x12.png",
-  "GlyphHeight": 12,
-  "GlyphWidth": 6,
+  "Name": "ui_zh_9x22",
+  "FilePath": "ui_zh_9x22.png",
+  "GlyphHeight": 22,
+  "GlyphWidth": 9,
   "GlyphPadding": 0,
   "SolidGlyphIndex": 1,
   "Columns": 256

@@ -1,0 +1,10 @@
+{
+  "$type": "SadConsole.SadFont, SadConsole",
+  "Name": "buttons_36x44",
+  "FilePath": "buttons_36x44.png",
+  "GlyphHeight": 44,
+  "GlyphWidth": 36,
+  "GlyphPadding": 0,
+  "SolidGlyphIndex": 15,
+  "Columns": 16
+}

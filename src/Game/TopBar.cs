@@ -5,10 +5,11 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 上方三行：第一行名字｜護甲、閃避｜負重｜錢幣｜飽食、水分，最右邊是日期、時刻與地點；下面是生命長條、等級長條，跟地圖一樣寬，上下疊（照 Qud 的 PlayerStatusBar）
+// 上方三行：第一行照 Qud 分三組，中間用橫線隔開：名字、體溫、飽食、水分、負重、錢幣｜迅捷、移動速度、護甲、閃避｜日期、時刻、日夜圖、地點；下面是生命長條、等級長條，跟地圖一樣寬，上下疊（照 Qud 的 PlayerStatusBar）
 internal sealed class TopBar : Console
 {
-    private static readonly Color Sep = new(90, 90, 90);
+    private static readonly Color Sep = new(60, 80, 80);
+    private static readonly Color Label = new(119, 150, 160);
     // 長條與字的顏色照 Qud 場景檔的 HP Bar、XP Bar
     private static readonly Color HpFill = new(26, 100, 38);
     private static readonly Color XpFill = new(54, 90, 97);
@@ -24,9 +25,11 @@ internal sealed class TopBar : Console
     {
         Font = font;
         FontSize = l.TextCell;
+        // 底要實心：透明的底合成時會再乘一次透明度，字會變細
+        Surface.DefaultBackground = Color.Black;
         barCols = l.MapTextCols;
         UseMouse = false;
-        clock = new Console(ClockPhases, 1) { Font = mapFont, FontSize = new Point(l.TextCell.X, l.TextCell.Y), UseMouse = false };
+        clock = new Console(ClockPhases, 1) { Font = mapFont, FontSize = new Point(l.TextCell.X * 2, l.TextCell.Y), UseMouse = false };
         clock.UsePixelPositioning = true;
         Children.Add(clock);
     }
@@ -37,36 +40,49 @@ internal sealed class TopBar : Console
     {
         this.Clear();
         var me = game.Player;
-        var x = 1 + UiText.Print(this, 1, 0, "冒險者", Color.White);
-        x = Split(x);
-        x = Value(x, "護甲", me.ArmorValue.ToString(), Color.White) + 2;
-        x = Value(x, "閃避", me.DodgeValue.ToString(), Color.White);
-        x = Split(x);
-        x = Value(x, "負重", $"{me.CarriedWeight}/{me.MaxCarriedWeight}", me.IsOverburdened ? Palette.Of(DfColor.LightRed) : Color.White);
-        x = Split(x);
-        x = Value(x, "錢幣", game.Coins.ToString(), Color.White);
+        // 左邊一組
+        var x = 1 + UiText.Print(this, 1, 0, "冒險者", Color.White) + 2;
+        var temperature = Thermal.Of(me);
+        var burning = temperature >= Thermal.BurningAt;
+        x += UiText.Print(this, x, 0, $"體溫 {temperature}{(burning ? " 著火" : "")}", burning ? Palette.Of(DfColor.LightRed) : Label);
         if (me.GetPart<Stomach>() is { } stomach)
         {
-            x = Split(x);
+            x = Dots(x);
             x += UiText.Print(this, x, 0, Stomach.NameOf(stomach.FoodStage), Palette.Of(stomach.FoodStage switch
-                { FoodStage.Famished => DfColor.LightRed, FoodStage.Hungry => DfColor.Yellow, _ => DfColor.Green })) + 2;
+                { FoodStage.Famished => DfColor.LightRed, FoodStage.Hungry => DfColor.Yellow, _ => DfColor.Green })) + 1;
             x += UiText.Print(this, x, 0, Stomach.NameOf(stomach.WaterStage), Palette.Of(stomach.WaterStage switch
                 { WaterStage.Dehydrated => DfColor.LightRed, WaterStage.Parched => DfColor.Red, WaterStage.Thirsty => DfColor.White, WaterStage.Quenched => DfColor.Green, _ => DfColor.LightGreen }));
         }
-        // 體溫：350 以上淺紅並加「著火」，其他的灰白
-        x = Split(x);
-        var temperature = Thermal.Of(me);
-        var burning = temperature >= Thermal.BurningAt;
-        x += UiText.Print(this, x, 0, $"體溫 {temperature}{(burning ? " 著火" : "")}", Palette.Of(burning ? DfColor.LightRed : DfColor.LightGray));
-        // 平常走路不寫，換了步態才寫
-        if (game.Gait != Gait.Walk)
+        x = Dots(x);
+        x = Value(x, "負重", $"{me.CarriedWeight}/{me.MaxCarriedWeight}", me.IsOverburdened ? Palette.Of(DfColor.LightRed) : Color.White) + 2;
+        x = Value(x, "錢幣", game.Coins.ToString(), Color.White);
+
+        // 右邊一組，從右往左排
+        string date = $"{game.Now.DateText} {game.Now.TimeText}", place = game.Zone.Location;
+        var placeX = Width - 2 - UiText.Width(place);
+        UiText.Print(this, placeX, 0, place, Palette.Of(DfColor.LightGray));
+        var clockX = placeX - 2 - ClockPhases * 2;
+        clock.Position = new Point(clockX * FontSize.X, 0);
+        var dateX = clockX - 2 - UiText.Width(date);
+        UiText.Print(this, dateX, 0, date, Palette.Of(DfColor.LightGray));
+
+        // 中間一組，放在兩邊之間；平常走路不寫步態，換了才寫
+        var stats = new List<(string Name, string Value)>
         {
-            x = Split(x);
-            Value(x, "步態", game.Gait.Name, Color.White);
+            ("迅捷", me.Stat(Stats.Speed, 100).ToString()), ("移動速度", game.PlayerMoveSpeed.ToString()),
+            ("護甲", me.ArmorValue.ToString()), ("閃避", me.DodgeValue.ToString()),
+        };
+        if (game.Gait != Gait.Walk) stats.Add(("步態", game.Gait.Name));
+        var wide = stats.Sum(t => UiText.Width(t.Name) + 1 + UiText.Width(t.Value)) + 4 * (stats.Count - 1);
+        var statsX = x + Math.Max(2, (dateX - x - wide) / 2);
+        Rule(x, statsX);
+        x = statsX;
+        for (var i = 0; i < stats.Count; i++)
+        {
+            if (i > 0) x = Dots(x);
+            x = Value(x, stats[i].Name, stats[i].Value, Color.White);
         }
-        var loc = $"{game.Now.DateText} {game.Now.TimeText}　{game.Zone.Location}";
-        UiText.Print(this, Width - UiText.Width(loc) - 2, 0, loc, Palette.Of(DfColor.LightGray));
-        clock.Position = new Point((Width - UiText.Width(loc) - 4 - ClockPhases) * FontSize.X, 0);
+        Rule(x, dateX);
         for (var i = 0; i < ClockPhases; i++)
         {
             var day = i < DayPhases;
@@ -96,15 +112,22 @@ internal sealed class TopBar : Console
         _ => new Color(166, 74, 46),
     };
 
-    private int Split(int x)
+    // 同一組裡兩樣之間的點
+    private int Dots(int x)
     {
-        UiText.VLine(this, x + 1, 0, Sep);
-        return x + 3;
+        UiText.Print(this, x + 1, 0, "::", Sep);
+        return x + 4;
+    }
+
+    // 兩組之間的橫線
+    private void Rule(int from, int to)
+    {
+        for (var i = from + 2; i < to - 2; i++) UiText.HLine(this, i, 0, Sep);
     }
 
     private int Value(int x, string label, string value, Color color)
     {
-        x += UiText.Print(this, x, 0, label + " ", Palette.Of(DfColor.LightCyan));
+        x += UiText.Print(this, x, 0, label + " ", Label);
         return x + UiText.Print(this, x, 0, value, color);
     }
 
@@ -116,49 +139,57 @@ internal sealed class TopBar : Console
     }
 }
 
-// 長條右邊的一排按鈕（位置照 Qud 的 PlayerStatusBar），一行高；寬度照字數分
+// 右上一顆按鈕：名稱、現在綁的鍵、按下去做什麼；On 是開關類的現在開著沒有
+internal sealed record IconButton(string Name, Func<string>? Key, Action Press, Func<bool>? On = null);
+
+// 長條右邊的一排圖示按鈕（照 Qud 的 PlayerStatusBar），兩行高；滑鼠移上去在下面寫名稱與按鍵，開著的開關底色亮一點
 internal sealed class ButtonBar : Console
 {
-    private static readonly Color Face = new(30, 40, 40);
-    private static readonly Color Hot = new(60, 80, 80);
-    private readonly (string Name, Action Press)[] buttons;
-    private readonly (int x, int w)[] slots;
+    private static readonly Color Face = new(18, 30, 30), Lit = new(30, 66, 66), Hot = new(60, 90, 90);
+    private readonly IconButton[] buttons;
+    private readonly IFont uiFont;
+    private readonly Layout layout;
+    private Console? tip;
     private int hot = -1;
 
-    public ButtonBar(IFont font, Layout l, params (string Name, Action Press)[] buttons) : base(l.PanelCols, 1)
+    public ButtonBar(IFont iconFont, IFont uiFont, Layout l, params IconButton[] buttons) : base(buttons.Length, 1)
     {
         this.buttons = buttons;
-        Font = font;
-        FontSize = l.TextCell;
-        // 字的寬度加上平均分到的空白，按鈕之間空一格；剛好放不下時就不空
-        int cols = l.PanelW / l.TextCell.X, words = buttons.Sum(b => UiText.Width(b.Name)), spare = Math.Max(0, cols - words - (buttons.Length - 1));
-        var gap = cols - words >= buttons.Length - 1 ? 1 : 0;
-        slots = new (int, int)[buttons.Length];
-        for (int i = 0, x = 0; i < buttons.Length; i++)
-        {
-            var w = UiText.Width(buttons[i].Name) + spare / buttons.Length + (i < spare % buttons.Length ? 1 : 0);
-            slots[i] = (x, w);
-            x += w + gap;
-        }
+        this.uiFont = uiFont;
+        layout = l;
+        Font = iconFont;
+        FontSize = new Point(Layout.ButtonW * l.K, Layout.ButtonH * l.K);
         Draw();
     }
 
-    private void Draw()
+    public void Draw()
     {
-        this.Clear();
         for (var i = 0; i < buttons.Length; i++)
         {
-            var (x, w) = slots[i];
-            UiText.FillRow(this, 0, x, x + w, i == hot ? Hot : Face);
-            UiText.Print(this, x + (w - UiText.Width(buttons[i].Name)) / 2, 0, buttons[i].Name, Color.White);
+            var on = buttons[i].On?.Invoke();
+            this.SetGlyph(i, 0, i + 1, on == false ? new Color(100, 115, 115) : new Color(200, 215, 210), i == hot ? Hot : on == true ? Lit : Face);
         }
+    }
+
+    private void ShowTip()
+    {
+        if (tip != null) Children.Remove(tip);
+        tip = null;
+        if (hot < 0) return;
+        var key = buttons[hot].Key?.Invoke() ?? "";
+        var text = key == "" ? buttons[hot].Name : $"{buttons[hot].Name}　{key}";
+        tip = new Console(UiText.Width(text) + 2, 1) { Font = uiFont, FontSize = layout.TextCell, UseMouse = false, UsePixelPositioning = true };
+        UiText.FillRow(tip, 0, 0, tip.Width, Hot);
+        UiText.Print(tip, 1, 0, text, Color.White);
+        int w = tip.Width * layout.TextCell.X, all = buttons.Length * FontSize.X;
+        tip.Position = new Point(Math.Clamp(hot * FontSize.X + (FontSize.X - w) / 2, 0, all - w), FontSize.Y);
+        Children.Add(tip);
     }
 
     public override bool ProcessMouse(SadConsole.Input.MouseScreenObjectState state)
     {
-        var x = state.CellPosition.X;
-        var next = state.IsOnScreenObject ? Array.FindIndex(slots, s => x >= s.x && x < s.x + s.w) : -1;
-        if (next != hot) { hot = next; Draw(); }
+        var next = state.IsOnScreenObject && state.CellPosition.X >= 0 && state.CellPosition.X < buttons.Length ? state.CellPosition.X : -1;
+        if (next != hot) { hot = next; Draw(); ShowTip(); }
         if (next >= 0 && state.Mouse.LeftClicked) buttons[next].Press();
         return base.ProcessMouse(state);
     }

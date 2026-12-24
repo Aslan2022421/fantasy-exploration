@@ -48,7 +48,8 @@ Builder config = new Builder()
     .ConfigureFonts((f, _) =>
     {
         f.UseCustomFont(Path.Combine(fontDir, "cp437_8x8.font"));
-        f.AddExtraFonts(Path.Combine(fontDir, "ui_zh_6x12.font"), Path.Combine(fontDir, "cp437_20x30.font"));
+        f.AddExtraFonts(Path.Combine(fontDir, "ui_zh_9x22.font"), Path.Combine(fontDir, "cp437_18x22.font"),
+            Path.Combine(fontDir, "cp437_20x30.font"), Path.Combine(fontDir, "buttons_36x44.font"));
     })
     .SetWindowSizeInPixels(layout.Window.X, layout.Window.Y)
     .SetStartingScreen(host =>
@@ -56,7 +57,7 @@ Builder config = new Builder()
         // 左右置中、標題列貼著桌面上緣，下緣才不會被工作列蓋住
         SadConsole.Game.Instance.MonoGameInstance.Window.Position =
             new Microsoft.Xna.Framework.Point((Screen.Metric(0) - layout.Window.X) / 2, Screen.Metric(4) + Screen.Border);
-        return screen = new GameScreen(host.Fonts["cp437_8x8"], host.Fonts[layout.MapFont], host.Fonts["ui_zh_6x12"], layout, start, fresh, settings);
+        return screen = new GameScreen(host.Fonts["cp437_18x22"], host.Fonts[layout.MapFont], host.Fonts["ui_zh_9x22"], host.Fonts["buttons_36x44"], layout, start, fresh, settings);
     })
     .IsStartingScreenFocused(true);
 

@@ -21,6 +21,7 @@ internal sealed partial class GameScreen : ScreenObject
     private readonly TopBar top;
     private readonly BottomBar bottom;
     private readonly SidePanel side;
+    private readonly ButtonBar buttons;
     private readonly GaitWindow gaitWindow;
     private readonly CharacterSheet sheet;
     private readonly PlaceMenus places;
@@ -62,8 +63,8 @@ internal sealed partial class GameScreen : ScreenObject
     // 關遊戲時存這一局
     public GameState Game => game;
 
-    // mapFont 給圖示、小地圖與世界地圖，bigMapFont 給主地圖
-    public GameScreen(IFont mapFont, IFont bigMapFont, IFont uiFont, Layout l, GameState start, bool fresh, Settings settings)
+    // mapFont 給圖示與小地圖，bigMapFont 給主地圖，buttonFont 是按鈕的圖示
+    public GameScreen(IFont mapFont, IFont bigMapFont, IFont uiFont, IFont buttonFont, Layout l, GameState start, bool fresh, Settings settings)
     {
         game = start;
         this.settings = settings;
@@ -75,18 +76,24 @@ internal sealed partial class GameScreen : ScreenObject
         places = new PlaceMenus(host, StartWalk, LookAt, OpenActions, StartPick);
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, mapFont, l), 0, 0);
-        map = Add(new MapView(bigMapFont, l.MapCell, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
-        floats = new FloatingNumbers(uiFont, l);
+        map = Add(new MapView(bigMapFont, l.MapCell, l.ViewCols, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
+        floats = new FloatingNumbers(uiFont, l, () => map.OffsetX);
         Children.Add(floats);
-        bottom = Add(new BottomBar(uiFont, l, FromButton(() => places.ShowEffects(game.Player)), FromButton(() => Run("Target"))), 0, l.BottomY);
+        bottom = Add(new BottomBar(uiFont, l, FromButton(() => places.ShowEffects(game.Player)), FromButton(() => Run("Target")), id => KeyOf(id)()), 0, l.BottomY);
         side = Add(new SidePanel(uiFont, mapFont, l, o => FromButton(() => OpenActions(places.ActionsOf(o)))()), l.PanelX, l.PanelY);
-        // 按鈕兩排（照 Qud 的 PlayerStatusBar.ClickButton）
-        Add(new ButtonBar(uiFont, l, ("選單", FromButton(OpenMenu)), ("地圖", FromButton(MapButton)),
-            ("查看", FromButton(() => Run("Look"))), ("角色", FromButton(() => Run("Character"))),
-            ("地點", FromButton(() => Run("Points")))), l.PanelX, l.Row);
-        Add(new ButtonBar(uiFont, l, ("探索", FromButton(() => Run("Explore"))), ("上", FromButton(() => Run("GoUp"))), ("下", FromButton(() => Run("GoDown"))),
-            ("休息", FromButton(() => Run("WaitMenu"))), ("附近", FromButton(() => Toggle(o => o.ShowNearby = !o.ShowNearby))),
-            ("小圖", FromButton(() => Toggle(o => o.ShowMiniMap = !o.ShowMiniMap)))), l.PanelX, 2 * l.Row);
+        // 按鈕一排圖示（照 Qud 的 PlayerStatusBar.ClickButton），順序跟 buttons_36x44 一樣
+        buttons = Add(new ButtonBar(buttonFont, uiFont, l,
+            new("選單", KeyOf("Menu"), FromButton(OpenMenu)),
+            new("小地圖", null, FromButton(() => Toggle(o => o.ShowMiniMap = !o.ShowMiniMap)), () => game.Options.ShowMiniMap),
+            new("附近物品", null, FromButton(() => Toggle(o => o.ShowNearby = !o.ShowNearby)), () => game.Options.ShowNearby),
+            new("查看", KeyOf("Look"), FromButton(() => Run("Look"))),
+            new("等待、休息", KeyOf("WaitMenu"), FromButton(() => Run("WaitMenu"))),
+            new("角色", KeyOf("Character"), FromButton(() => Run("Character"))),
+            new("重要地點", KeyOf("Points"), FromButton(() => Run("Points"))),
+            new("世界地圖", null, FromButton(MapButton)),
+            new("自動探索", KeyOf("Explore"), FromButton(() => Run("Explore"))),
+            new("下樓", KeyOf("GoDown"), FromButton(() => Run("GoDown"))),
+            new("上樓", KeyOf("GoUp"), FromButton(() => Run("GoUp")))), l.PanelX + (l.PanelW - Layout.Buttons * Layout.ButtonW * l.K) / 2, l.Row);
         AddEdgeArrows(l);
         gaitWindow = Add(new GaitWindow(uiFont, l.TextCell, SelectGait, CloseGait),
             (l.MapW - GaitWindow.Cols * l.TextCell.X) / 2, l.MapY + (l.MapH - GaitWindow.Rows * l.Row) / 2);
@@ -129,6 +136,9 @@ internal sealed partial class GameScreen : ScreenObject
         Arrow("→", 1, 0, l.MapX + l.MapW - w, cy);
     }
 
+    // 這個指令現在綁在哪個鍵（改過按鍵也跟著變）
+    private Func<string> KeyOf(string id) => () => settings.Keys.Of(id) is { Count: > 0 } keys ? keys[0].Label : "";
+
     private T Add<T>(T c, int px, int py) where T : ScreenSurface
     {
         c.UsePixelPositioning = true;
@@ -154,6 +164,7 @@ internal sealed partial class GameScreen : ScreenObject
         map.Draw(game);
         top.Draw(game);
         side.Draw(game);
+        buttons.Draw();
         DrawBottom();
         if (gaitWindow.IsVisible) gaitWindow.Draw(game.Gait);
     }

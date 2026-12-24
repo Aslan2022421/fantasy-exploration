@@ -27,7 +27,7 @@ public sealed class Stomach : Part, IHandle<EndTurnEvent>, IHandle<DrankLiquidEv
     public static string NameOf(FoodStage s) => s switch { FoodStage.Famished => "極餓", FoodStage.Hungry => "餓", _ => "飽足" };
     public static string NameOf(WaterStage s) => s switch
     {
-        WaterStage.Dehydrated => "脫水", WaterStage.Parched => "很渴", WaterStage.Thirsty => "渴", WaterStage.Quenched => "解渴", _ => "飽脹",
+        WaterStage.Dehydrated => "脫水", WaterStage.Parched => "很渴", WaterStage.Thirsty => "渴", WaterStage.Quenched => "已解渴", _ => "水分過量",
     };
 
     public bool Dehydrated => WaterStage == WaterStage.Dehydrated;

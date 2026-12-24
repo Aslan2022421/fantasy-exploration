@@ -4,7 +4,7 @@ using SadRogue.Primitives;
 
 namespace FantasyExploration.Game;
 
-// 介面文字：用 ui_zh_6x12 字型，英數一格、全形字（中文、全形標點）兩格
+// 介面文字：用 ui_zh_9x22 字型，英數一格、全形字（中文、全形標點）兩格
 internal static class UiText
 {
     public const int Solid = 1;
@@ -38,6 +38,9 @@ internal static class UiText
 
     public static int Width(string s) => s.Sum(c => wide.ContainsKey(c) ? 2 : 1);
 
+    // 不能放在一行開頭的標點：會跑到行首時，連前一個字一起換到下一行
+    private const string NotFirst = "。，、；：！？）」』】%])";
+
     // 照格數換行（中文兩格、英數一格）；續行前面空 indent 格
     public static List<string> Wrap(string s, int width, int indent = 0)
     {
@@ -49,9 +52,12 @@ internal static class UiText
             var w = wide.ContainsKey(c) ? 2 : 1;
             if (used + w > width)
             {
-                lines.Add(cur);
-                cur = new string(' ', indent);
-                used = indent;
+                var keep = cur.Length;
+                while (NotFirst.Contains(keep < cur.Length ? cur[keep] : c) && keep > indent + 2 && cur.Length - keep < 4) keep--;
+                var carried = cur[keep..];
+                lines.Add(cur[..keep]);
+                cur = new string(' ', indent) + carried;
+                used = indent + Width(carried);
             }
             cur += c;
             used += w;
@@ -121,6 +127,9 @@ internal static class UiText
         }
         return used;
     }
+
+    // 一格橫線（分隔用）
+    public static void HLine(ISurface s, int x, int y, Color c) => Put(s, x, y, 3, c);
 
     // 一格直線（分隔用）
     public static void VLine(ISurface s, int x, int y, Color c) => Put(s, x, y, 4, c);

@@ -15,6 +15,9 @@ internal sealed partial class TradeWindow
         this.Clear();
         UiText.Box(this, 0, 0, Cols, Rows, Palette.Of(DfColor.Yellow));
         UiText.Print(this, 2, 1, "交易", Color.White);
+        // 選到有附加特性的：名稱那一欄放不下，全名與效果寫在這裡
+        if (Sel(active) >= 0 && Side(active)[Sel(active)].Item is { } chosen && chosen.HasPart<ItemMods>())
+            UiText.Print(this, 8, 1, string.Join("　", MenuHost.ModLines(chosen).Prepend(chosen.FullName)), Palette.OfQud('C'), Cols - 10);
         UiText.Print(this, LeftX + 1, 2, trader.Name, Palette.Of(DfColor.Yellow), HalfW);
         UiText.Print(this, RightX + 1, 2, "你", Palette.Of(DfColor.LightCyan), HalfW);
         foreach (var x0 in new[] { LeftX, RightX })
@@ -46,7 +49,7 @@ internal sealed partial class TradeWindow
             var n = Chosen(side).GetValueOrDefault(item);
             var price = side == 0 ? game.BuyPrice(item, trader) : game.SellPrice(item, trader);
             var fg = entry.Selectable ? Color.White : Palette.Of(DfColor.DarkGray);
-            UiText.Print(this, x0 + NameRel, y, game.DisplayName(item), fg, NameWidth);
+            UiText.Print(this, x0 + NameRel, y, MenuHost.Fit(game.DisplayName(item), item, NameWidth), fg, NameWidth);
             PrintRight(x0 + PriceEndRel, y, Money(price), fg);
             PrintRight(x0 + WeightEndRel, y, item.Weight.ToString(), fg);
             UiText.Print(this, x0 + MinusRel, y, "-", Palette.Of(entry.Selectable && n > 0 ? DfColor.LightGreen : DfColor.DarkGray));

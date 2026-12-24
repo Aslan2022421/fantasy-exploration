@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 丟出去的東西的傷害與穿透（S9、D6-1）：專門的投擲物照零件 ThrownWeapon；
 // 其他東西 1d2、穿透上限 2、算鈍擊
-public readonly record struct ThrowProfile(int MinDamage, int MaxDamage, int MaxPenetration, bool IsBlunt);
+public readonly record struct ThrowProfile(int MinDamage, int MaxDamage, int MaxPenetration, bool IsBlunt, int PenetrationBonus = 0);
 
 // 投擲的數字（照 Qud 2-4-b 與 PLAN D6-1）；只算結果，不扣生命
 public static class ThrowCombat
@@ -25,7 +25,7 @@ public static class ThrowCombat
     // 丟這個東西的傷害與穿透上限
     public static ThrowProfile Profile(GameObject item)
     {
-        if (item.GetPart<ThrownWeapon>() is { } w) return new(w.MinDamage, w.MaxDamage, w.Penetration, false);
+        if (item.GetPart<ThrownWeapon>() is { } w) return new(w.MinDamage, w.MaxDamage, w.Penetration + w.PenetrationBonus, false, w.PenetrationBonus);
         return new(1, 2, 2, true);
     }
 

@@ -147,6 +147,8 @@ public sealed class MeleeWeapon : Part
     public string Verb { get; set; } = "打";
     public int HitBonus { get; set; }
     public int PenBonus { get; set; }
+    // 暴擊率多幾個 5%
+    public int CritBonus { get; set; }
     public int MaxStrengthBonus { get; set; } = 1000;
     public int MinDamage { get; set; } = 1;
     public int MaxDamage { get; set; } = 2;

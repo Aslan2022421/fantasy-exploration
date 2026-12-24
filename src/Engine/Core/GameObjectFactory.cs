@@ -61,6 +61,7 @@ public static class GameObjectFactory
         foreach (var (n, a) in bp.Parts) obj.AddPart(CreatePart(n, a));
         AddMissingStats(obj);
         foreach (var kv in bp.Tags) obj.Tags[kv.Key] = kv.Value;
+        ItemMods.Roll(obj, rng ?? Random.Shared);
         foreach (var (itemName, equip, count) in bp.Items)
         {
             var item = Create(itemName, rng, tier);

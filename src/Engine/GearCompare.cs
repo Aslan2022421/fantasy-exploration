@@ -16,6 +16,9 @@ public static class GearCompare
         else
         {
             Compare("傷害", Melee(old), Melee(now));
+            Compare("穿透", Signed(old.GetPart<MeleeWeapon>()?.PenBonus ?? 0), Signed(now.GetPart<MeleeWeapon>()?.PenBonus ?? 0));
+            Compare("命中率", Signed(5 * (old.GetPart<MeleeWeapon>()?.HitBonus ?? 0)), Signed(5 * (now.GetPart<MeleeWeapon>()?.HitBonus ?? 0)), "%");
+            Compare("暴擊率", Crit(old), Crit(now), "%");
             Compare("力量加成", Signed(old.GetPart<MeleeWeapon>()?.MaxStrengthBonus ?? 0), Signed(now.GetPart<MeleeWeapon>()?.MaxStrengthBonus ?? 0));
             // 準度：每發最多偏幾度，越小越準
             Compare("每發多偏", (old.GetPart<MissileWeapon>()?.WeaponAccuracy ?? 0).ToString(), (now.GetPart<MissileWeapon>()?.WeaponAccuracy ?? 0).ToString(), " 度");
@@ -23,11 +26,19 @@ public static class GearCompare
             Compare("格擋時護甲值", Signed(old.GetPart<Shield>()?.AV ?? 0), Signed(now.GetPart<Shield>()?.AV ?? 0));
             Compare("閃避值", Signed(Dodge(old)), Signed(Dodge(now)));
             foreach (var (_, name, of) in Armor.StatBonuses) Compare(name, Signed(Bonus(old, of)), Signed(Bonus(now, of)));
+            Compare("照亮", (old.GetPart<LightSource>()?.Radius ?? 0).ToString(), (now.GetPart<LightSource>()?.Radius ?? 0).ToString(), " 格");
         }
+        Compare("重量", One(old), One(now));
         return changes;
     }
 
     private static string Melee(GameObject o) => o.GetPart<MeleeWeapon>() is { } w ? $"{w.MinDamage}～{w.MaxDamage}" : "無";
+
+    private static string Crit(GameObject o) =>
+        MeleeCombat.CriticalPercentOf(o.GetPart<MissileWeapon>()?.CritBonus ?? o.GetPart<MeleeWeapon>()?.CritBonus ?? 0).ToString();
+
+    // 換上的只有一個，所以比一個的重量
+    private static string One(GameObject o) => (o.Weight / Math.Max(1, o.Count)).ToString();
 
     private static string Thrown(GameObject o)
     {

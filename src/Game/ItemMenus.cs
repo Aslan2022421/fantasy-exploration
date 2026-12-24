@@ -30,12 +30,19 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
             parts.Add($"每發多偏 {m.WeaponAccuracy} 度" + (wielder == null ? "" : $"（正負）{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透（上限看箭）" : "")}"));
         if (o.GetPart<Ammo>() is { } am)
             parts.Add($"傷害 {am.MinDamage}～{am.MaxDamage}　穿透上限 {am.BasePenetration + am.StrengthPenetration}");
-        if (o.GetPart<ThrownWeapon>() is { } tw && (wielder != null || !o.HasPart<MeleeWeapon>())) parts.Add($"投擲傷害 {tw.MinDamage}～{tw.MaxDamage}　穿透上限 {tw.Penetration}");
+        if (o.GetPart<ThrownWeapon>() is { } tw && (wielder != null || !o.HasPart<MeleeWeapon>())) parts.Add($"投擲傷害 {tw.MinDamage}～{tw.MaxDamage}　穿透上限 {tw.Penetration + tw.PenetrationBonus}");
         if (o.GetPart<Armor>() is { } a) parts.Add($"護甲值 {o.WornArmorValue:+0;-0;0}{(a.DV == 0 ? "" : $"　閃避值 {a.DV:+0;-0}")}{(wielder == null ? "" : string.Concat(a.BonusTexts.Select(t => "　" + t)))}");
         if (o.GetPart<Shield>() is { } s) parts.Add($"格擋時護甲值 {s.AV:+0;-0;0}　閃避值 {s.DV:+0;-0;0}");
         parts.Add($"重 {o.Weight}");
         return string.Join("　", parts);
     }
+
+    // 名字放不下時省略附加特性，只留本名：「…鋼長劍」
+    public static string Fit(string name, GameObject o, int room) =>
+        UiText.Width(name) > room && o.GetPart<ItemMods>()?.Prefix is { Length: > 0 } prefix && name.StartsWith(prefix) ? "…" + name[prefix.Length..] : name;
+
+    // 附加特性，一個一行；沒有就是空的
+    public static IEnumerable<string> ModLines(GameObject o) => o.GetPart<ItemMods>()?.Lines ?? Enumerable.Empty<string>();
 }
 
 // 物品的選單：撿（G）、物品欄與裝備兩頁的內容、對一樣東西做什麼
@@ -118,14 +125,37 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     // 背包裡的一樣東西：裝備到能放的部位，或丟下（重要的先問）
     private void OpenItem(GameObject o)
     {
-        var rows = Body.EquipSlotsFor(o).Select(s => new ListRow(null, $"裝備在{s.Name}", Replaces(s, o), () =>
-        {
-            Game.Equip(o, s);
-            Done(CharacterSheet.InventoryPage);
-        })).ToList();
+        var rows = Body.EquipSlotsFor(o).SelectMany(s => EquipRows(s, o)).ToList();
         rows.AddRange(PartActions(o));
         rows.Add(new ListRow(null, "丟下", "", () => DropItem(o, CharacterSheet.InventoryPage, () => OpenItem(o))));
         host.Open(new WindowSpec(Game.DisplayName(o), rows) { Text = About(o), Back = () => openSheet(CharacterSheet.InventoryPage) });
+    }
+
+    // 「裝備在哪裡」一列，右邊寫換下誰、差在哪；一行放不下就寫在下面幾行
+    private IEnumerable<ListRow> EquipRows(BodySlot s, GameObject o)
+    {
+        var text = $"裝備在{s.Name}";
+        var changes = Replaces(s, o);
+        var detail = string.Join("　", changes);
+        var fits = UiText.Width(text) + UiText.Width(detail) + 8 <= ListWindow.Cols;
+        yield return new ListRow(null, text, fits ? detail : "", () =>
+        {
+            Game.Equip(o, s);
+            Done(CharacterSheet.InventoryPage);
+        });
+        if (fits) yield break;
+        // 換行只斷在兩項之間
+        var line = "";
+        foreach (var change in changes)
+        {
+            if (line != "" && UiText.Width(line) + UiText.Width(change) + 2 > ListWindow.Cols - 8)
+            {
+                yield return new ListRow(null, "    " + line, "", null, Dim: true);
+                line = "";
+            }
+            line += (line == "" ? "" : "　") + change;
+        }
+        yield return new ListRow(null, "    " + line, "", null, Dim: true);
     }
 
     // 丟下：重要的東西先問一次；一疊的再問幾個
@@ -149,11 +179,11 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
             .Select(a => new ListRow(null, a.Text, "", () => startAction(o, a)));
 
     private string About(GameObject o) =>
-        $"{o.Description}\n{MenuHost.Describe(o, Game.Player)}{(Game.NoteOf(o) is { } note ? $"\n筆記：{note}" : "")}".Trim();
+        $"{o.Description}\n{MenuHost.Describe(o, Game.Player)}{string.Concat(MenuHost.ModLines(o).Select(l => "\n" + l))}{(Game.NoteOf(o) is { } note ? $"\n筆記：{note}" : "")}".Trim();
 
     // 換下哪一件，以及差在哪；一樣好就只寫換下誰
-    private string Replaces(BodySlot s, GameObject now) =>
-        Game.Body.In(s.Id) is not { } old ? "" : string.Join("　", GearCompare.Changes(old, now, s).Prepend($"換下{old.Name}"));
+    private List<string> Replaces(BodySlot s, GameObject now) =>
+        Game.Body.In(s.Id) is not { } old ? new() : GearCompare.Changes(old, now, s).Prepend($"換下{old.Name}").ToList();
 
     public List<ListRow> EquipmentRows()
     {
@@ -174,7 +204,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     private string LoadoutSummary(Loadout loadout)
     {
         var worn = Body.Slots.Where(s => loadout.Slots.ContainsKey(s.Id))
-            .Select(s => $"{s.Name}：{Game.NameOf(loadout.Slots[s.Id])}");
+            .Select(s => $"{s.Name}：{ItemMods.PrefixOf(loadout.Mods.GetValueOrDefault(s.Id, ""))}{Game.NameOf(loadout.Slots[s.Id])}");
         return string.Join("　", worn);
     }
 

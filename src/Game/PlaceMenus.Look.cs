@@ -38,6 +38,7 @@ internal sealed partial class PlaceMenus
         if (Game.SwarmTextOf(o) is { Length: > 0 } swarm) rows.Add(new ListRow(null, "     " + swarm, "", null, Tint: Palette.OfQud('C')));
         if (!o.IsCreature)
         {
+            foreach (var line in MenuHost.ModLines(o)) rows.Add(new ListRow(null, "     " + line, "", null, Tint: Palette.OfQud('C')));
             if (Game.NoteOf(o) is { } note) Dim("筆記：" + note, 5);
             return rows;
         }

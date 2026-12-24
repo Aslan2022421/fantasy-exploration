@@ -15,6 +15,9 @@ public static class MissileCombat
     // 閃避判定：1d20＋命中加值 大於 閃避值−5（Qud 對沒有 Acrobatics_SwiftReflexes 的目標減 5）
     public const int DodgePenalty = 5;
 
+    // 暴擊時穿透加值與上限多多少（Qud 的 Rifle.GetWeaponCriticalModifier，弓也算這一類）
+    public const int CriticalPenetration = 2;
+
     private const int Reach = 200;
 
     // 2d20 擲出 roll 時的偏移角度（度）：|roll−21|−瞄準屬性修正，最小 0；roll 小於 25 往一邊偏，其餘往另一邊
@@ -151,7 +154,7 @@ public static class MissileCombat
             if (zone.CreatureAt(x, y) is { } c && c != shooter)
             {
                 var roll = rng.Next(100);
-                if (roll < DodgeCheckPercent(shooter, c)) return Strike(shooter, c, weapon, ammo, roll < MeleeCombat.CriticalPercent, (x, y), rng);
+                if (roll < DodgeCheckPercent(shooter, c)) return Strike(shooter, c, weapon, ammo, roll < MeleeCombat.CriticalPercentOf(weapon.CritBonus), (x, y), rng);
                 dodger ??= c;
             }
             if (Blocks(zone, x, y)) { end = (x, y); break; }
@@ -162,8 +165,9 @@ public static class MissileCombat
     // 射中之後的穿透與傷害：加值＝箭的 BasePenetration（加上 PenetrationStat 的修正），最多到 BasePenetration＋StrengthPenetration
     private static MissileResult Strike(GameObject shooter, GameObject target, MissileWeapon weapon, Ammo ammo, bool critical, (int, int) at, Random rng)
     {
-        var bonus = ammo.BasePenetration + target.PenetrationTaken + (weapon.PenetrationStat == "" ? 0 : shooter.StatMod(weapon.PenetrationStat));
-        var maxBonus = ammo.BasePenetration + target.PenetrationTaken + ammo.StrengthPenetration;
+        var extra = target.PenetrationTaken + (critical ? CriticalPenetration : 0);
+        var bonus = ammo.BasePenetration + extra + (weapon.PenetrationStat == "" ? 0 : shooter.StatMod(weapon.PenetrationStat));
+        var maxBonus = ammo.BasePenetration + extra + ammo.StrengthPenetration;
         var armor = target.ArmorValue;
         var penPercent = MeleeCombat.PenetrationPercent(bonus, maxBonus, armor);
         var penetrations = MeleeCombat.RollPenetrations(bonus, maxBonus, armor, rng);

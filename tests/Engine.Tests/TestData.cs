@@ -18,6 +18,10 @@ internal static class TestData
 
     public static void Load() => _ = Loaded.Value;
 
+    // 附加特性會讓名字與數值隨機改變，測試一律不擲；要測的（ItemModTests）自己開
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void NoRandomMods() => ItemMods.Chance = 0;
+
     // 跑很久的測試用：冒險者不會餓不會渴，也不帶水袋
     public static void NeverThirsty(GameState g)
     {

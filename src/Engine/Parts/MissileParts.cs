@@ -10,6 +10,8 @@ public sealed class MissileWeapon : Part, IHandle<GetActionsEvent>, IHandle<Perf
     public string Verb { get; set; } = "射";
     public bool UsesTwoSlots { get; set; }
     public int WeaponAccuracy { get; set; }
+    // 暴擊率多幾個 5%
+    public int CritBonus { get; set; }
     public string AimStat { get; set; } = Stats.Agility;
     public string PenetrationStat { get; set; } = "";
     public string AmmoKind { get; set; } = "Arrow";
@@ -33,13 +35,14 @@ public sealed class MissileWeapon : Part, IHandle<GetActionsEvent>, IHandle<Perf
     }
 }
 
-// 專門的投擲物（照 Qud 的 ThrownWeapon）：傷害 Min～Max，穿透上限 Penetration。
+// 專門的投擲物（照 Qud 的 ThrownWeapon）：傷害 Min～Max，穿透上限 Penetration；PenetrationBonus 加值與上限都加。
 // 沒有這個零件的東西一樣可以丟，照 ThrowCombat.Profile：1d2、穿透上限 2、算鈍擊
 public sealed class ThrownWeapon : Part
 {
     public int MinDamage { get; set; } = 1;
     public int MaxDamage { get; set; } = 2;
     public int Penetration { get; set; } = 1;
+    public int PenetrationBonus { get; set; }
 }
 
 // 彈藥（照 Qud 的 AmmoArrow 加上它射出去的 Projectile）：射一發少一支（一疊幾支記在 Stacker），射出去就沒了。

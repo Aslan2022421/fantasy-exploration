@@ -8,6 +8,9 @@ public sealed class BrokenEffect : Effect
     public override string Details => "不能裝備，功能停掉了。";
     public override bool CountsDown => false;
 
+    // 堅固的不會壞（ModSturdy）
+    protected override bool Fits(GameObject target) => !ItemMods.Has(target, ItemMods.Sturdy);
+
     // 掛上時不需要改數值；功能的停用由各零件看有沒有這個效果決定
     public override void OnApply() { }
 }

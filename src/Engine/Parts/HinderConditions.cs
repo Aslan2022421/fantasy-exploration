@@ -214,7 +214,7 @@ public sealed class ShatteredArmorEffect : Effect
     public override string Name => "破甲";
     public override string Details => $"這件護甲的護甲值 -{Amount}。";
 
-    protected override bool Fits(GameObject target) => target.WornArmorValue > 0;
+    protected override bool Fits(GameObject target) => target.WornArmorValue > 0 && !ItemMods.Has(target, ItemMods.Sturdy);
 
     public override bool Merge(GameObject target)
     {
@@ -229,6 +229,6 @@ public sealed class ShatteredArmorEffect : Effect
     public override void OnApply()
     {
         if (Parent.FindGame() is { } game && Parent.Holder == game.Player)
-            game.Log.Add($"你的{Parent.PlainName}破了，護甲值 -{Amount}。");
+            game.Log.Add($"你的{Parent.FullName}破了，護甲值 -{Amount}。");
     }
 }

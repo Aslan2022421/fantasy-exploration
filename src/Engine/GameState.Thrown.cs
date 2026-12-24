@@ -66,7 +66,7 @@ public sealed partial class GameState
     {
         if (CannotThrow() is { } why) { Log.Add(why); return; }
         var item = ThrownWeaponObject!;
-        var name = item.PlainName;
+        var name = item.FullName;
         var profile = ThrowCombat.Profile(item);
         var tags = new HashSet<string> { DamageTags.Thrown };
         if (profile.IsBlunt) tags.Add(DamageTags.Blunt);
@@ -161,7 +161,7 @@ public sealed partial class GameState
         if (Steps(c, target) > ThrowCombat.Range(c.StatMod(Stats.Strength), roll)) return false;
         if (!ClearLine(c, target)) return false;
 
-        var name = item.PlainName;
+        var name = item.FullName;
         var profile = ThrowCombat.Profile(item);
         var thrown = item.Split(1);
         if (thrown == item) bag.Objects.Remove(item);
@@ -193,7 +193,7 @@ public sealed partial class GameState
     // left 是丟出去的東西還在不在（藥水生效就用掉了，沒穿透就碎了）
     private bool ThrowHits(GameObject thrower, GameObject thrownObject, ThrowProfile profile, HashSet<string> tags, string name, GameObject victim, int aimPercent, out bool left)
     {
-        var bonus = Math.Max(1, thrower.StatMod(Stats.Strength)) + victim.PenetrationTaken;
+        var bonus = Math.Max(1, thrower.StatMod(Stats.Strength)) + profile.PenetrationBonus + victim.PenetrationTaken;
         var maxBonus = profile.MaxPenetration + victim.PenetrationTaken;
         var armor = victim.ArmorValue;
         var penPercent = MeleeCombat.PenetrationPercent(bonus, maxBonus, armor);

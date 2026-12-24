@@ -8,12 +8,12 @@ public sealed partial class GameObject
     // 這一疊有幾個；不能堆的東西是 1
     public int Count => GetPart<Stacker>()?.Count ?? 1;
 
-    // 整疊的重量，容器連裡面的東西（一層一層加）與液體一起算（T5）
+    // 整疊的重量，容器連裡面的東西（一層一層加）與液體一起算（T5）。附加特性讓一個變輕，整疊加總後才捨去小數
     public int Weight
     {
         get
         {
-            var own = (GetPart<Physics>()?.Weight ?? 0) * Count + (GetPart<LiquidVolume>()?.Weight ?? 0);
+            var own = (GetPart<Physics>()?.Weight ?? 0) * (GetPart<ItemMods>()?.WeightFactor ?? 1) * Count + (GetPart<LiquidVolume>()?.Weight ?? 0);
             var contents = GetPart<Inventory>()?.Objects.Sum(o => o.Weight) ?? 0;
             return (int)(own + contents);
         }
@@ -22,12 +22,12 @@ public sealed partial class GameObject
     // 家具（T5）：有容器或門的那些（箱子、桌子、門），自動撿一律略過；藍圖標 Furniture 的也算
     public bool IsFurniture => BlueprintTag("Furniture") != null || HasPart<Container>() || HasPart<Door>();
 
-    // 一個值多少（照 Qud 的 ValueEach：沒寫是 0.01），容器加上裡面液體的價；壞掉剩 1%（D7-3）
+    // 一個值多少（照 Qud 的 ValueEach：沒寫是 0.01），乘上附加特性的倍率，容器加上裡面液體的價；壞掉剩 1%（D7-3）
     public double ValueEach
     {
         get
         {
-            var v = (GetPart<Commerce>()?.Value ?? 0.01) + (GetPart<LiquidVolume>()?.Value ?? 0);
+            var v = (GetPart<Commerce>()?.Value ?? 0.01) * (GetPart<ItemMods>()?.ValueFactor ?? 1) + (GetPart<LiquidVolume>()?.Value ?? 0);
             return IsBroken ? v * 0.01 : v;
         }
     }

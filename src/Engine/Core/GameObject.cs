@@ -27,12 +27,15 @@ public sealed partial class GameObject
     // 放在背包或身上時，直接裝著它的那個物件（不在容器裡、不在身上就是 null）；找主人、找所在位置用
     internal GameObject? Holder { get; set; }
 
-    // 光是名字，不加任何後綴；還不認得的東西是代稱（Examiner）。要寫給玩家看的名字都從這裡來，不直接讀 Render.DisplayName
+    // 光是這一種東西的名字，不加附加特性與任何後綴；還不認得的東西是代稱（Examiner）。要寫給玩家看的名字都從這裡來，不直接讀 Render.DisplayName
     public string PlainName => GetPart<Examiner>()?.Alias ?? GetPart<Render>()?.DisplayName ?? Blueprint;
+
+    // 名字前面加上附加特性：「銳利、配重的鋼長劍」
+    public string FullName => GetPart<ItemMods>()?.Prefix + PlainName;
 
     // 壞掉時名字後面加「（壞了）」（D7-3）
     public bool IsBroken => HasEffect<BrokenEffect>();
-    public string BaseName => PlainName + (IsBroken ? "（壞了）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
+    public string BaseName => FullName + (IsBroken ? "（壞了）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
 
     // 這件護甲現在的護甲值：破甲扣掉幾點，最少 0
     public int WornArmorValue => GetPart<Armor>() is { } a ? a.AV - (GetEffect<ShatteredArmorEffect>()?.Amount ?? 0) : 0;

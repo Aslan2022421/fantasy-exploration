@@ -33,6 +33,13 @@
 - 授權：CC BY 3.0，<https://creativecommons.org/licenses/by/3.0/legalcode>
 - 修改：只用怪物的種類與概念，中文名與描述是自己寫的，數值不用它的
 
+## Dungeon World 的人名
+
+- 檔案：`src/Engine/RuinHistory.cs` 的 40 個人名（史事裡的人）
+- 來源：Dungeon World，Sage LaTorra、Adam Koebel，<https://github.com/Sagelt/Dungeon-World>，各職業建議的人類名字
+- 授權：CC BY 3.0，<https://creativecommons.org/licenses/by/3.0/legalcode>
+- 修改：從人類的名單挑 40 個音譯成中文；古國名、遺跡名與史事的句子是自己寫的
+
 ## 程式套件
 
 執行時用到的 NuGet 套件（授權照各套件 `.nuspec` 的 license 欄位），授權全文在 `~/.nuget/packages/<套件>/<版本>/`，上架時一起附上：

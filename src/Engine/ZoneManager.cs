@@ -32,9 +32,25 @@ public sealed class ZoneManager
     public HashSet<string> LostLairs { get; } = new();
     internal void LoseLair(Lair lair)
     {
+        _ = Ruins;
         LostLairs.Add(lair.Id);
         Lairs.Remove(lair);
     }
+
+    // 世界上的遺跡。避開據點，所以要在據點因為舊存檔拿掉之前排好（LoseLair）
+    private readonly Lazy<Ruins> ruins;
+    public Ruins Ruins => ruins.Value;
+
+    // 舊存檔裡沒有的遺跡，跟著存檔走
+    public HashSet<string> LostRuins { get; } = new();
+    internal void LoseRuin(Ruin ruin)
+    {
+        LostRuins.Add(ruin.Id);
+        Ruins.Remove(ruin);
+    }
+
+    // 遺跡在這一層的階級（照 Qud 的 ZoneTierOverride）：整座都是那一階，不管多深。不是遺跡是 null
+    public Ruin? RuinLevel(int wx, int wy, int z) => z >= Zone.SurfaceZ && z <= Zone.SurfaceZ + Ruins.MostBelow && Ruins.At(wx, wy) is { } ruin && z <= ruin.Bottom ? ruin : null;
 
     public IEnumerable<(int x, int y)> RiverSources => terrains.Value.RiverSources.Select(c => (c.x * ZonesPerCell + 1, c.y * ZonesPerCell + 1));
 
@@ -63,6 +79,7 @@ public sealed class ZoneManager
         villages = Villages.ToHashSet();
         roads = new(() => new Roads(ZoneSeed(0, 0, 0, 20), TerrainAt, Villages));
         lairs = new(() => new Lairs(this, ZoneSeed(0, 0, 0, 24)));
+        ruins = new(() => new Ruins(this, ZoneSeed(0, 0, 0, 25)));
     }
 
     // 第 z 層是第幾階（照 Qud 的 Zone.NewTier）：第 16 層以下是 2＋（層數−16）÷5，最高 8；
@@ -80,6 +97,7 @@ public sealed class ZoneManager
         if (zones.TryGetValue(MakeId(wx, wy, z), out var zone)) return zone;
         var rng = new Random(ZoneSeed(wx, wy, z, 0));
         zone = z == Zone.SurfaceZ ? ZoneBuilder.Surface(this, wx, wy, rng) : ZoneBuilder.Cave(this, wx, wy, z, rng);
+        zone.TierOverride = RuinLevel(wx, wy, z)?.Tier;
         Provisions.Place(this, zone);
         Restore(zone);
         return zone;
@@ -127,7 +145,7 @@ public sealed class ZoneManager
 
     public bool IsVillage(int wx, int wy) => villages.Contains((wx, wy));
 
-    public string PlaceName(int wx, int wy) => IsVillage(wx, wy) ? "村莊" : GameObjectFactory.NameOf(TerrainAt(wx, wy));
+    public string PlaceName(int wx, int wy) => IsVillage(wx, wy) ? "村莊" : Ruins.At(wx, wy)?.Name ?? GameObjectFactory.NameOf(TerrainAt(wx, wy));
 
     // 收進一區（剛生成的，或讀檔放回來的）
     public void Restore(Zone zone)
@@ -138,8 +156,8 @@ public sealed class ZoneManager
 
     // ---- 上下與隔壁怎麼通 ----
 
-    // 據點一路通到最底層
-    public bool HasStairsDown(int wx, int wy, int z) => Exists(wx, wy, z) && z < MaxZ && (z < Zone.SurfaceZ + Lairs.MostBelow && z < Lairs.At(wx, wy)?.Bottom || (z == Zone.SurfaceZ
+    // 據點與遺跡一路通到最底層
+    public bool HasStairsDown(int wx, int wy, int z) => Exists(wx, wy, z) && z < MaxZ && (z < Zone.SurfaceZ + Lairs.MostBelow && z < Lairs.At(wx, wy)?.Bottom || z < RuinLevel(wx, wy, z)?.Bottom || (z == Zone.SurfaceZ
         ? IsVillage(wx, wy) || new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent
         : CaveExits(wx, wy, z).HasFlag(CaveMaze.Exits.Down)));
 

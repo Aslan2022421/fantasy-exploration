@@ -24,7 +24,10 @@ public sealed class Zone
     public ZoneManager? World { get; internal set; }
 
     // 難度的階級 1～8，乘 5 是這一區的等級（照 Qud 的 NewTier、ZoneTier）
-    public int Tier => IsWorldMap ? 1 : ZoneManager.TierAt(Z, SurfaceTier);
+    public int Tier => IsWorldMap ? 1 : TierOverride ?? ZoneManager.TierAt(Z, SurfaceTier);
+
+    // 遺跡的每一層都照遺跡的階級，不照深度
+    public int? TierOverride { get; internal set; }
 
     // 地表那種地形的階級，淺層的地下也照它
     public int SurfaceTier { get; init; } = 1;

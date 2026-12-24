@@ -19,7 +19,8 @@ public static partial class SaveGame
     // 第 29 版起裝備一階一種金屬，藍圖換了名字（更舊的照 OldBlueprints 換）。第 26 版起屋子的牆有主人、開局村的商人固定賣鎬（更舊的在 AdoptWalls 補上）
     // 第 30 版起換掉 4 種生物（更舊的照 OldCreatures 換，屍體在 AdoptCorpse）
     // 第 31 版起有據點（更舊的，已經去過的地方不放，見 AdoptLairs）。路不用存，沒去過的區生成時才有
-    public const int FormatVersion = 31;
+    // 第 32 版起有遺跡與史事（更舊的，已經去過的地方不放，見 AdoptRuins）
+    public const int FormatVersion = 32;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -54,6 +55,12 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.KnownLairs);
             w.WritePropertyName("LostLairs");
             JsonSerializer.Serialize(w, g.World.LostLairs);
+            w.WritePropertyName("KnownRuins");
+            JsonSerializer.Serialize(w, g.KnownRuins);
+            w.WritePropertyName("LostRuins");
+            JsonSerializer.Serialize(w, g.World.LostRuins);
+            w.WritePropertyName("KnownFacts");
+            JsonSerializer.Serialize(w, g.KnownFacts);
             w.WritePropertyName("AutoPickOverrides");
             JsonSerializer.Serialize(w, g.AutoPickOverrides);
             w.WritePropertyName("Loadouts");
@@ -183,6 +190,7 @@ public static partial class SaveGame
                 VillageBuilder.AddLamps(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.LampSalt)));
         if (version < 26) AdoptWalls(world);
         AdoptLairs(world, root.TryGetProperty("LostLairs", out var lost) ? lost.Deserialize<List<string>>()! : null);
+        AdoptRuins(world, root.TryGetProperty("LostRuins", out var gone) ? gone.Deserialize<List<string>>()! : null);
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
@@ -200,6 +208,8 @@ public static partial class SaveGame
             game.Understanding[blueprint] = level;
         game.RestoreGrudges(angry);
         if (root.TryGetProperty("KnownLairs", out var heard)) game.KnownLairs.UnionWith(heard.Deserialize<List<string>>()!);
+        if (root.TryGetProperty("KnownRuins", out var known)) game.KnownRuins.UnionWith(known.Deserialize<List<string>>()!);
+        if (root.TryGetProperty("KnownFacts", out var facts)) game.KnownFacts.UnionWith(facts.Deserialize<List<string>>()!);
         // 站在世界地圖上存的檔：後來才有的路這時候就畫出來
         if (game.OnWorldMap) game.RefreshWorldMap();
         return game;

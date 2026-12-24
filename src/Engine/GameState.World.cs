@@ -1,10 +1,10 @@
 namespace FantasyExploration.Engine;
 
 // 世界地圖（照 Qud 的 TerrainTravel、ExploreTerrainSystem、Effects.Lost）：冒險者真的站在上面，一格一格走；
-// 每走一格照地形過時間，可能迷路，也可能發現還不知道的村莊與據點
+// 每走一格照地形過時間，可能迷路，也可能發現還不知道的村莊、據點與遺跡
 public sealed partial class GameState
 {
-    // 走進有村莊、據點的格子，每處有多少機率發現
+    // 走進有村莊、據點、遺跡的格子，每處有多少機率發現
     public const int DiscoverPercent = 10;
 
     // 沒迷路技能時每離開一格迷路的機率寫在地形上（TerrainTravel.LostPercent）；測試可以關掉
@@ -93,11 +93,11 @@ public sealed partial class GameState
         if (Player.GetPart<Stomach>() is { } stomach) stomach.Travelled = true;
         UpdateFov();
         foreach (var v in PlacesIn(tx, ty))
-            if (!KnowsVillage(v.x, v.y) && !KnowsLair(v.x, v.y) && rng.Next(100) < DiscoverPercent) Discovery = v;
+            if (!KnowsVillage(v.x, v.y) && !KnowsLair(v.x, v.y) && !KnowsRuin(v.x, v.y) && rng.Next(100) < DiscoverPercent) Discovery = v;
     }
 
     private IEnumerable<(int x, int y)> PlacesIn(int mx, int my) =>
-        World.Villages.Concat(World.Lairs.All.Select(l => (x: l.WX, y: l.WY))).Where(v => v.x / ZoneManager.ZonesPerCell == mx && v.y / ZoneManager.ZonesPerCell == my);
+        World.Villages.Concat(World.Lairs.All.Select(l => (x: l.WX, y: l.WY))).Concat(World.Ruins.All.Select(r => (x: r.WX, y: r.WY))).Where(v => v.x / ZoneManager.ZonesPerCell == mx && v.y / ZoneManager.ZonesPerCell == my);
 
     // 迷路：掉到這一格 9 區裡隨機的一區。那一區已經去過就認得路，不算迷路
     private bool GetLost()
@@ -160,7 +160,7 @@ public sealed partial class GameState
         DropUnseenTarget();
     }
 
-    // 照現在知道的事更新世界地圖每一格：任務要去的 !、去過的村莊亮黃 =、聽說的村莊暗黃 =、知道的據點紅色 •（去過的亮紅）；有路的畫路、其他畫地形，走過的亮一階
+    // 照現在知道的事更新世界地圖每一格：任務要去的 !、去過的村莊亮黃 =、聽說的村莊暗黃 =、知道的遺跡亮洋紅 ☼（去過的白）、知道的據點紅色 •（去過的亮紅）；有路的畫路、其他畫地形，走過的亮一階
     public void RefreshWorldMap()
     {
         var map = World.WorldMap;
@@ -172,6 +172,7 @@ public sealed partial class GameState
         var villages = World.Villages.Where(v => KnowsVillage(v.x, v.y)).ToDictionary(v => Cell(v.x, v.y), v => VisitedZone(v.x, v.y));
         // 同一格有好幾處時寫去過的那一處
         var lairs = World.Lairs.All.Where(l => KnowsLair(l.WX, l.WY)).OrderBy(l => VisitedZone(l.WX, l.WY)).GroupBy(l => Cell(l.WX, l.WY)).ToDictionary(g => g.Key, g => g.Last());
+        var ruins = World.Ruins.All.Where(r => KnowsRuin(r.WX, r.WY)).ToDictionary(r => Cell(r.WX, r.WY));
         foreach (var o in map.AllObjects().Where(o => o.HasPart<TerrainTravel>()))
         {
             var at = (o.X, o.Y);
@@ -181,9 +182,11 @@ public sealed partial class GameState
             var road = World.Roads.OnMap(o.X, o.Y);
             var plain = road != Roads.Sides.None ? DfColor.Brown : Enum.Parse<DfColor>(land["Color"]);
             var lair = lairs.GetValueOrDefault(at);
-            r.DisplayName = village ? "村莊" : lair != null ? LairName(lair) : land["DisplayName"] + (road != Roads.Sides.None ? "，有路" : "");
+            var ruin = ruins.GetValueOrDefault(at);
+            r.DisplayName = village ? "村莊" : ruin != null ? ruin.Name : lair != null ? LairName(lair) : land["DisplayName"] + (road != Roads.Sides.None ? "，有路" : "");
             (r.RenderString, r.Color) = quests.Contains(at) ? ("!", DfColor.LightCyan)
                 : village ? ("=", been ? DfColor.Yellow : DfColor.Brown)
+                : ruin != null ? ("☼", VisitedZone(ruin.WX, ruin.WY) ? DfColor.White : DfColor.LightMagenta)
                 : lair != null ? ("•", VisitedZone(lair.WX, lair.WY) ? DfColor.LightRed : DfColor.Red)
                 : (road != Roads.Sides.None ? Roads.Glyph(road) : land["RenderString"], visited.Contains(at) ? plain + 8 : plain);
         }

@@ -11,7 +11,7 @@ internal sealed class CharacterSheet
 
     private readonly MenuHost host;
     private readonly ItemMenus items;
-    private int inventoryScroll, reputationScroll;
+    private int inventoryScroll, reputationScroll, historyScroll;
 
     public CharacterSheet(MenuHost host, Action<GameObject, ObjectAction> startAction)
     {
@@ -28,22 +28,23 @@ internal sealed class CharacterSheet
             StatusPage => ("", StatusRows()),
             EquipmentPage => (items.Weight, items.EquipmentRows()),
             InventoryPage => ($"{items.Weight} [S]{(items.SortByName ? "名稱" : "分類")}", items.InventoryRows()),
-            JournalPage => ("", JournalRows()),
+            JournalPage => historyOpen ? ("[S]看訊息", HistoryRows()) : ("[S]看史事", JournalRows()),
             QuestPage => ("", QuestRows()),
             _ => ($"[S]{SortNames[reputationSort]}", ReputationRows()),
         };
         host.Open(new WindowSpec(title, rows)
         {
-            Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == JournalPage, MinRows = 17,
+            Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == JournalPage && !historyOpen, MinRows = 17,
             // 物品欄：S 切換照分類或照名稱排；做完一件事回來停在原本捲到的地方
             TitleKey = Keys.S, TitleAction = page switch
             {
                 InventoryPage => () => { items.ToggleSort(); inventoryScroll = 0; Open(page); },
+                JournalPage => () => { historyOpen = !historyOpen; historyScroll = 0; Open(page); },
                 ReputationPage => () => { reputationSort = (reputationSort + 1) % SortNames.Length; reputationScroll = 0; Open(page); },
                 _ => null,
             },
-            StartScroll = page switch { InventoryPage => inventoryScroll, ReputationPage => reputationScroll, _ => 0 },
-            OnScroll = page switch { InventoryPage => at => inventoryScroll = at, ReputationPage => at => reputationScroll = at, _ => null },
+            StartScroll = page switch { InventoryPage => inventoryScroll, JournalPage => historyScroll, ReputationPage => reputationScroll, _ => 0 },
+            OnScroll = page switch { InventoryPage => at => inventoryScroll = at, JournalPage => at => historyScroll = at, ReputationPage => at => reputationScroll = at, _ => null },
         });
     }
 
@@ -89,6 +90,28 @@ internal sealed class CharacterSheet
     private List<ListRow> JournalRows() =>
         host.Game.Log.SelectMany((m, i) => UiText.WrapLog(m, host.Game.ColorsOf(i), ListWindow.Cols - 4))
             .Select(l => new ListRow(null, l.Text, "", null, Colors: l.Colors)).ToList();
+
+    // 日誌的史事（照 Qud 的 JournalStatusScreen 古代統治者那一頁）：一座遺跡、一個古國一組，選了展開或收合，知道幾段列幾段。
+    // 自訂：Qud 那一頁一開始是收合的，我們的組少，一開始就展開。記到關遊戲為止
+    private bool historyOpen;
+    private readonly HashSet<string> closedHistory = new();
+
+    private List<ListRow> HistoryRows()
+    {
+        var rows = new List<ListRow>();
+        foreach (var (group, facts) in host.Game.KnownHistory)
+        {
+            var closed = closedHistory.Contains(group);
+            rows.Add(new ListRow(null, $"{(closed ? "[+]" : "[-]")} {group}的歷史", $"{facts.Count} 段", () =>
+            {
+                if (!closedHistory.Remove(group)) closedHistory.Add(group);
+                Open(JournalPage);
+            }, Tint: Palette.Of(DfColor.Yellow)));
+            if (!closed) rows.AddRange(facts.SelectMany(f => UiText.Wrap("    " + f.Text, ListWindow.Cols - 6, 4)).Select(l => new ListRow(null, l, "", null)));
+        }
+        if (rows.Count == 0) rows.Add(new ListRow(null, "還不知道任何史事", "", null, Dim: true));
+        return rows;
+    }
 
     // 聲望頁（照 Qud 的 FactionsStatusScreen）：一派一列，選了展開或收合態度說明；S 換排法。記到關遊戲為止
     private static readonly string[] SortNames = { "照名稱", "聲望高的在前", "聲望低的在前" };

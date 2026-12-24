@@ -69,7 +69,7 @@ public sealed class Lairs
     internal void Remove(Lair lair) => all.Remove((lair.WX, lair.WY));
 
     // 一群幾隻（PopulationTables 的 Lairs_Encounters_*Default，六種挑一種）；隊長、打手這些職務我們沒有，都是同一種生物
-    private static int Group(Random rng) => rng.Next(6) switch
+    internal static int Group(Random rng) => rng.Next(6) switch
     {
         0 => rng.Next(1, 4),
         1 => rng.Next(2, 5) + 1,

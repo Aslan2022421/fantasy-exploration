@@ -91,6 +91,17 @@ public static partial class SaveGame
                 world.LoseLair(lair);
     }
 
+    // 第 31 版以前沒有遺跡：做法同上。留下來的遺跡，已經生成的每一層照遺跡的階級
+    private static void AdoptRuins(ZoneManager world, List<string>? lost)
+    {
+        foreach (var ruin in world.Ruins.All.ToList())
+        {
+            var levels = Enumerable.Range(Zone.SurfaceZ, ruin.Below.Count + 1).Select(z => world.Zones.GetValueOrDefault(ZoneManager.MakeId(ruin.WX, ruin.WY, z))).Where(z => z != null).ToList();
+            if (lost?.Contains(ruin.Id) ?? levels.Count > 0) world.LoseRuin(ruin);
+            else foreach (var level in levels) level!.TierOverride = ruin.Tier;
+        }
+    }
+
     // 第 25 版以前屋子的牆沒有主人，開局村的商人要等下次補貨才有鎬
     private static void AdoptWalls(ZoneManager world)
     {

@@ -7,7 +7,7 @@
 - 檔案：`assets/glyphs/cp437/cp437.txt`
 - 來源：PxPlus IBM BIOS，出自 The Ultimate Oldschool PC Font Pack，(c) 2016-2020 VileR，<https://int10h.org/oldschool-pc-fonts/>
 - 授權：CC BY-SA 4.0，<https://creativecommons.org/licenses/by-sa/4.0/>；全文見 `assets/glyphs/cp437/LICENSE-oldschool-pc-font-pack.txt`
-- 修改：把字型的 CP437 字轉成 8×8 點陣的字元檔（分支 `v0.1-combat` 的 `tools/cp437/make.mjs`）。這個字元檔，以及再轉出的 `assets/fonts/sadconsole/cp437_8x8.*`，同樣以 CC BY-SA 4.0 釋出。
+- 修改：把字型的 CP437 字轉成 8×8 點陣的字元檔（標籤 `v0.1.7` 的 `tools/cp437/make.mjs`）。這個字元檔，以及再轉出的 `assets/fonts/sadconsole/cp437_8x8.*`，同樣以 CC BY-SA 4.0 釋出。
 - 原字型 `tools/cp437/PxPlus_IBM_BIOS.ttf` 只用來產生字元檔，不隨遊戲散布。
 
 ## 介面字型
@@ -21,7 +21,7 @@
 
 ## 物種名單與體型
 
-- 檔案：`data/blueprints/Creatures.xml`、`Wildlife*.xml` 的一部分生物名（中文名是自取的）；原始資料在分支 `v0.1-combat` 的 `data/species/`
+- 檔案：`data/blueprints/Creatures.xml`、`Wildlife*.xml` 的一部分生物名（中文名是自取的）；原始資料在標籤 `v0.1.7` 的 `data/species/`
 - 來源：System Reference Document 5.2.1，(c) Wizards of the Coast LLC。名單只取 SRD 5.2.1 收錄的生物，不取只在 OGL 名單上的怪物
 - 授權：CC BY 4.0，<https://creativecommons.org/licenses/by/4.0/legalcode>
 - 出處聲明：This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at <https://www.dndbeyond.com/srd>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <https://creativecommons.org/licenses/by/4.0/legalcode>.

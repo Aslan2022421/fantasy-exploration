@@ -4,7 +4,7 @@
 
 ## 開工前
 
-- 讀 `design/PLAN.md`：目前在哪個階段、這階段做什麼。規則以 `design/` 為準。v0.2 起是新引擎（C# 加 SadConsole，照 Caves of Qud 的框架），舊的 JavaScript 版在分支 `v0.1-combat`。
+- 讀 `design/PLAN.md`：目前在哪個階段、這階段做什麼。規則以 `design/` 為準。v0.2 起是新引擎（C# 加 SadConsole，照 Caves of Qud 的框架），舊的 JavaScript 版在標籤 `v0.1.7`。
 - 使用者交代的規格照做。做不到或互相衝突時，用最接近的做法完成其他部分，在回報裡逐條列出，由使用者決定。
 
 ## 指令
@@ -34,7 +34,7 @@ dotnet 在 `C:\Program Files\dotnet\dotnet.exe`（.NET 10 SDK）。
 ## git
 
 - 每個階段一支短分支，名稱先問使用者；合併由使用者決定。
-- 不要直接推到 `main`；推送前先問使用者。
+- `main` 是現在的主分支（v0.2 起的新引擎）；在工作分支上做，使用者同意才快轉合進 `main` 並推送。舊版都在標籤裡，見 `design/PLAN.md` 開頭。
 - `bin/`、`obj/`、根目錄的 `Fantasy Exploration.exe` 不進 git。
 
 ## 文件與文字

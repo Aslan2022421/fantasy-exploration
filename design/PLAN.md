@@ -2,7 +2,17 @@
 
 資料重建後的建構順序。每個階段是一個小切片：短分支、做完能玩，使用者試玩同意後合回 main。
 
-**目前執行：v0.1.6（地圖字元自己畫、介面補到舊版並改照 Caves of Qud 的版面）已合回 `rebuild`；之後在 `v0.1-combat` 做，現在進行的是「v0.1.7：DF 冒險模式當最低標準」。階段 0～4 是 v0.1.0，階段 5 是 v0.1.1（戰鬥）、v0.1.2（建角），階段 6、7 是 v0.1.3，階段 8、9 是 v0.1.4、v0.1.5。**
+**目前執行：v0.2.1（人物與社會、對話、採集互動），規格在本檔「v0.2.1」一節。主分支是 `main`。** v0.1 的各節是舊的 JavaScript 版，留著查規則與出處，不是現況。
+
+舊版的內容用標籤找（`git show <標籤>:<檔案>`），舊分支已經清掉：
+
+| 標籤 | 內容 |
+|---|---|
+| `old-v37.1` | 重建前的舊專案，第一～三十七版 |
+| `old-v35-equipment` | 第三十五版的裝備討論稿與 SRD 5.2.1 裝備原始資料（法文，CC BY 4.0），沒有合併過 |
+| `v0.1.0`～`v0.1.6` | 重建版各版 |
+| `v0.1.7` | 重建版的最後狀態：生態、採集、聚落、傳聞、技能、種族的程式與資料都在這裡 |
+| `v0.2.0` | 新引擎，到村民種族為止 |
 
 ## 階段
 
@@ -681,7 +691,7 @@ Qud 自己的程式在 `XRL.*`（世界、物件、介面）、`Qud.*`（新介�
 
 ## v0.2：新引擎（C# 加 SadConsole，照 Caves of Qud 的框架）
 
-使用者定（2026-12-15）：引擎兩層都重做，用 C# 加 SadConsole，照 Qud 的框架搭（見 v0.1.7「Caves of Qud 基礎框架解析」）；DF 冒險模式是內容與玩法的最低標準；版面照 Qud。分支 `v0.2-engine`，整個專案直接改成新引擎，舊的 JavaScript 在 `v0.1-combat` 查得到。
+使用者定（2026-12-15）：引擎兩層都重做，用 C# 加 SadConsole，照 Qud 的框架搭（見 v0.1.7「Caves of Qud 基礎框架解析」）；DF 冒險模式是內容與玩法的最低標準；版面照 Qud。分支 `v0.2-engine`，整個專案直接改成新引擎，舊的 JavaScript 在標籤 `v0.1.7` 查得到。
 
 資料夾：
 
@@ -714,7 +724,7 @@ Qud 自己的程式在 `XRL.*`（世界、物件、介面）、`Qud.*`（新介�
 Freebuff 是外部的 coding agent，當子代理用；Claude 寫規格、檢查交回的改動。
 
 - 只讀寫這個專案資料夾（`G:\Fantasy Exploration`）。使用者電腦上的其他遊戲資料夾（例如 `G:\SteamLibrary`、`G:\LDE3`、`G:\Tools`）一律不讀；需要參考 Qud、DF 的部分由 Claude 讀、寫成規格。
-- 只在分支 `v0.2-freebuff` 上做（從 `v0.2-engine` 開出來）。不切分支、不 merge、rebase、reset、push、`--force`，不刪或改標籤。
+- 只在分支 `v0.2-freebuff` 上做（從 `main` 開出來）。不切分支、不 merge、rebase、reset、push、`--force`，不刪或改標籤。
 - 只做寫明交給 Freebuff 的項目；使用者另外交代的可以做，提交訊息寫「使用者另外交代」並附原話。自己想到的不做，寫進回報。
 - 不改 `CLAUDE.md`、`*.csproj`、`FantasyExploration.sln`、`src/Game/app.manifest`、`assets/`、`tools/`；不裝新套件。底層的公開成員（`src/Engine/Core/` 的 GameObject、Part、MinEvent、Statistic、Blueprint、GameObjectFactory，與 `src/Engine/` 的 Zone、ZoneManager、ActionManager、SaveGame）不改名、不刪、不改用法；可以加新的成員、零件、事件、藍圖、生成器，可以改內部實作。`design/PLAN.md` 只准打勾。
 - 每個項目一個提交以上；提交前先 `dotnet build FantasyExploration.sln`（整個方案，含遊戲本體）結束代碼要是 0，再 `dotnet test FantasyExploration.sln` 必須通過（看它自己的結束代碼）；只編引擎測試不算。改了存檔的形狀加 `SaveGame.FormatVersion`。
@@ -2114,7 +2124,7 @@ D13-1～D13-4 與 D3-1 做完後的現況（跟下面各項不同或補充的，
 
 #### 第 2 批：採集與挖礦
 
-舊版的做法在分支 `v0.1-freebuff` 的 `src/world/gather.js` 與 `data/object/objects.json`：不用工具、不會失敗，第一次採時照環境決定組成，每種東西有全世界的上限，越接近越少出現（係數是（1－現存÷上限）的平方），採光不長回來。舊版的刻怎麼換成新引擎的能量，查不到出處，不自己訂；開工前先查 Qud、DF、紫色晶石的採集花多少時間。
+舊版的做法在標籤 `v0.1.7` 的 `src/world/gather.js` 與 `data/object/objects.json`：不用工具、不會失敗，第一次採時照環境決定組成，每種東西有全世界的上限，越接近越少出現（係數是（1－現存÷上限）的平方），採光不長回來。舊版的刻怎麼換成新引擎的能量，查不到出處，不自己訂；開工前先查 Qud、DF、紫色晶石的採集花多少時間。
 
 - [ ] G1 共用的骨架：剩幾次、組成、採過之後的樣子、全世界的現存數量與上限。
 - [ ] G2 採集：草藥與矮叢長在地上，一次 1～2 株，8 刻。

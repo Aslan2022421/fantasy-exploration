@@ -277,7 +277,7 @@ public sealed partial class GameState
     }
 
     // (x, y) 本身，再由近而遠往外一圈一圈
-    private static IEnumerable<(int x, int y)> Around(int x, int y)
+    internal static IEnumerable<(int x, int y)> Around(int x, int y)
     {
         for (var r = 0; r < Zone.Width; r++)
             for (var dx = -r; dx <= r; dx++)

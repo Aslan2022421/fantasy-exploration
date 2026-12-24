@@ -17,6 +17,17 @@
     <part Name="Render" DisplayName="草" RenderString="&quot;" Color="Green" />
   </object>
 
+  <!-- 路與橋照 Qud 的 DirtRoad（字 250、棕色）與 Bridge（#、暗紅）；標籤 Road 的格子上不生東西 -->
+  <object Name="DirtRoad" Inherits="Floor">
+    <part Name="Render" DisplayName="泥土路" RenderString="·" Color="Brown" />
+    <tag Name="Road" />
+  </object>
+
+  <object Name="Bridge" Inherits="Floor">
+    <part Name="Render" DisplayName="橋" RenderString="#" Color="Red" />
+    <tag Name="Road" />
+  </object>
+
   <object Name="OakTree" Inherits="Object">
     <part Name="Render" DisplayName="橡樹" RenderString="♣" Color="LightGreen" RenderLayer="4" />
     <part Name="Physics" Solid="true" />

@@ -69,7 +69,7 @@ public static partial class ZoneBuilder
         var c = GameObjectFactory.Create(blueprint, rng, zone.Tier);
         var stairs = zone.AllObjects().Where(o => o.HasTag("Stairs")).Select(o => (o.X, o.Y)).ToList();
         int FromStairs(int x, int y) => stairs.Count == 0 ? int.MaxValue : stairs.Min(s => Math.Abs(s.X - x) + Math.Abs(s.Y - y));
-        bool Open(int x, int y) => reach?[x, y] != false && zone.CanEnter(c, x, y);
+        bool Open(int x, int y) => reach?[x, y] != false && !IsRoad(zone, x, y) && zone.CanEnter(c, x, y);
         GameObject Put((int x, int y) at)
         {
             zone.Add(c, at.x, at.y);
@@ -104,7 +104,7 @@ public static partial class ZoneBuilder
         for (var tries = 0; tries < 2000; tries++)
         {
             int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
-            if (IsSolid(zone, x, y) || reach?[x, y] == false || zone.ObjectsAt(x, y).Any(o => o.HasTag("Stairs") || o.IsCreature || o.GetPart<Physics>()?.Takeable == true)) continue;
+            if (IsSolid(zone, x, y) || IsRoad(zone, x, y) || reach?[x, y] == false || zone.ObjectsAt(x, y).Any(o => o.HasTag("Stairs") || o.IsCreature || o.GetPart<Physics>()?.Takeable == true)) continue;
             zone.Add(thing, x, y);
             return;
         }
@@ -122,6 +122,9 @@ public static partial class ZoneBuilder
         var (cx, cy) = corners[rng.Next(corners.Count)];
         zone.Add(GameObjectFactory.Create("Chest", rng, zone.Tier), cx, cy);
     }
+
+    // 路與橋上不生東西（照 Qud 的 SpawnBlocker）
+    public static bool IsRoad(Zone zone, int x, int y) => zone.ObjectsAt(x, y).Any(o => o.HasTag("Road"));
 
     private static bool IsSolid(Zone zone, int x, int y) => zone.ObjectsAt(x, y).Any(o => o.GetPart<Physics>()?.Solid == true);
 }

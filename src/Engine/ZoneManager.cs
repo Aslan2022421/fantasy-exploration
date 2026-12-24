@@ -19,6 +19,10 @@ public sealed class ZoneManager
     private readonly Lazy<CaveMaze> caves;
     private readonly HashSet<(int x, int y)> villages;
     private readonly Lazy<Terrains> terrains;
+    private readonly Lazy<Roads> roads;
+
+    // 世界的路網
+    public Roads Roads => roads.Value;
 
     // 某一區的地形（藍圖名）
     public string TerrainAt(int wx, int wy) => terrains.Value.At(wx / ZonesPerCell, wy / ZonesPerCell);
@@ -43,6 +47,7 @@ public sealed class ZoneManager
         terrains = new(() => new Terrains(ZoneSeed(0, 0, 0, 10)));
         Villages = PlaceVillages();
         villages = Villages.ToHashSet();
+        roads = new(() => new Roads(ZoneSeed(0, 0, 0, 20), TerrainAt, Villages));
     }
 
     // 第 z 層是第幾階（照 Qud 的 Zone.NewTier）：第 16 層以下是 2＋（層數−16）÷5，最高 8；

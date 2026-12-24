@@ -17,8 +17,9 @@ public static partial class ZoneBuilder
         if (!village) SurfaceShapes.Fill(zm, wx, wy, land, solid, wet, rng);
         PlantTrees(land, solid, wet, village, rng);
         if (!village && Terrains.Number(land, "Rooms") > 0) SurfaceShapes.Rooms(land, solid, rng);
-        SurfacePaths.OpenUp(solid, stairs ? (sx, sy) : null);
-        LayGround(zone, land, solid, wet, rng);
+        var road = village ? null : RoadShape.Carve(zm, wx, wy, land, solid, wet, stairs ? (sx, sy) : null);
+        SurfacePaths.OpenUp(solid, stairs ? (sx, sy) : null, road);
+        LayGround(zone, land, solid, wet, road, rng);
         if (stairs) zone.Add(GameObjectFactory.Create("StairsDown", rng), sx, sy);
 
         if (village)
@@ -30,6 +31,7 @@ public static partial class ZoneBuilder
             VillageBuilder.Build(zone, sx, sy, rng, merchantRng);
             if ((wx, wy) == zm.Villages[0]) VillageBuilder.SellPickaxe(zone, now: true);
             VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
+            RoadShape.IntoVillage(zm, zone);
             return zone;
         }
         PopulateSurface(zone, land, rng);
@@ -38,8 +40,8 @@ public static partial class ZoneBuilder
         return zone;
     }
 
-    // 每一格鋪上地面、水或蓋在上面的植物，再放擋路的東西；深水自己就是地面
-    private static void LayGround(Zone zone, string land, string?[,] solid, bool[,] wet, Random rng)
+    // 每一格鋪上路、橋、地面、水或蓋在上面的植物，再放擋路的東西；深水自己就是地面
+    private static void LayGround(Zone zone, string land, string?[,] solid, bool[,] wet, bool[,]? road, Random rng)
     {
         var dry = (Floor: Terrains.Tag(land, "Floor"), Marks: Terrains.Tag(land, "Marks"), Cover: Terrains.Tag(land, "Cover"), Percent: Terrains.Number(land, "CoverPercent"));
         var water = (Floor: SurfaceShapes.Shallow, Marks: SurfaceShapes.Shallow, Cover: Terrains.Tag(land, "WaterCover"), Percent: Terrains.Number(land, "WaterCoverPercent"));
@@ -49,6 +51,11 @@ public static partial class ZoneBuilder
                 if (solid[x, y] == SurfaceShapes.Deep)
                 {
                     zone.Add(GameObjectFactory.Create(SurfaceShapes.Deep, rng), x, y);
+                    continue;
+                }
+                if (road?[x, y] == true)
+                {
+                    zone.Add(GameObjectFactory.Create(wet[x, y] ? RoadShape.Bridge : RoadShape.Road, rng), x, y);
                     continue;
                 }
                 // 留很多空白，地圖才不會滿是符號，生物和樹看得出來

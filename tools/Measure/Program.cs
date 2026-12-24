@@ -1,0 +1,33 @@
+using System.Diagnostics;
+using FantasyExploration.Engine;
+using FantasyExploration.Tools;
+
+// 量世界生成：一個行程只看一個世界。用法：dotnet run --project tools/Measure -c Release -- <種子>
+var root = new DirectoryInfo(AppContext.BaseDirectory);
+while (root != null && !File.Exists(Path.Combine(root.FullName, "FantasyExploration.sln"))) root = root.Parent;
+var data = Path.Combine(root!.FullName, "data");
+GameObjectFactory.LoadDirectory(Path.Combine(data, "blueprints"));
+Factions.LoadDirectory(Path.Combine(data, "factions"));
+Liquid.LoadDirectory(Path.Combine(data, "liquids"));
+Populations.LoadDirectory(Path.Combine(data, "populations"));
+var seed = args.Length > 0 ? int.Parse(args[0]) : 1;
+
+// 建新世界要多久：開新的一局再打開世界地圖。第一次含程式暖身，後面取中位數
+double NewWorld(int s)
+{
+    var watch = Stopwatch.StartNew();
+    var g = new GameState(s);
+    g.RefreshWorldMap();
+    return watch.Elapsed.TotalMilliseconds;
+}
+var first = NewWorld(seed);
+var later = Enumerable.Range(1, 7).Select(i => NewWorld(seed + i * 1000)).Order().ToList();
+Console.WriteLine($"種子 {seed}　建新世界：第一次 {first:0} 毫秒，暖身後中位數 {later[3]:0} 毫秒");
+
+var watch = Stopwatch.StartNew();
+var world = new ZoneManager(seed);
+RoadReport.Print(world);
+if (args.Contains("地圖"))
+    for (var y = 0; y < ZoneManager.MapHeight; y++)
+        Console.WriteLine(string.Concat(Enumerable.Range(0, ZoneManager.MapWidth).Select(x => world.Villages.Any(v => (v.x / 3, v.y / 3) == (x, y)) ? "O" : Roads.Glyph(world.Roads.OnMap(x, y)))));
+Console.WriteLine($"量測花了 {watch.Elapsed.TotalSeconds:0} 秒");

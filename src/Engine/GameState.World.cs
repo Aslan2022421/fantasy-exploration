@@ -160,7 +160,7 @@ public sealed partial class GameState
         DropUnseenTarget();
     }
 
-    // 照現在知道的事更新世界地圖每一格：任務要去的 !、去過的村莊亮黃 =、聽說的村莊暗黃 =；其他畫地形，走過的亮一階
+    // 照現在知道的事更新世界地圖每一格：任務要去的 !、去過的村莊亮黃 =、聽說的村莊暗黃 =；有路的畫路、其他畫地形，走過的亮一階
     public void RefreshWorldMap()
     {
         var map = World.WorldMap;
@@ -176,11 +176,12 @@ public sealed partial class GameState
             var r = o.GetPart<Render>()!;
             var village = villages.TryGetValue(at, out var been);
             var land = GameObjectFactory.Get(o.Blueprint).Parts.First(p => p.Name == "Render").Attrs;
-            var plain = Enum.Parse<DfColor>(land["Color"]);
-            r.DisplayName = village ? "村莊" : land["DisplayName"];
+            var road = World.Roads.OnMap(o.X, o.Y);
+            var plain = road != Roads.Sides.None ? DfColor.Brown : Enum.Parse<DfColor>(land["Color"]);
+            r.DisplayName = village ? "村莊" : land["DisplayName"] + (road != Roads.Sides.None ? "，有路" : "");
             (r.RenderString, r.Color) = quests.Contains(at) ? ("!", DfColor.LightCyan)
                 : village ? ("=", been ? DfColor.Yellow : DfColor.Brown)
-                : (land["RenderString"], visited.Contains(at) ? plain + 8 : plain);
+                : (road != Roads.Sides.None ? Roads.Glyph(road) : land["RenderString"], visited.Contains(at) ? plain + 8 : plain);
         }
     }
 }

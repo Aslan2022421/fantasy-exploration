@@ -228,7 +228,7 @@ public class WorldMapTests
         // 沒聽過的村莊看起來就是那裡的地形
         var hidden = g.World.Villages.First(v => !g.KnowsVillage(v.x, v.y));
         Assert.NotEqual("=", At(hidden.x / 3, hidden.y / 3).RenderString);
-        Assert.Equal(GameObjectFactory.NameOf(g.World.TerrainAt(hidden.x, hidden.y)), At(hidden.x / 3, hidden.y / 3).DisplayName);
+        Assert.StartsWith(GameObjectFactory.NameOf(g.World.TerrainAt(hidden.x, hidden.y)), At(hidden.x / 3, hidden.y / 3).DisplayName);
         g.Quests.Add(new Quest { Id = 1, GiverZone = "121.37.10", Kind = QuestKind.Fetch, Target = "121.37.11", Need = 1 });
         g.RefreshWorldMap();
         Assert.Equal("!", At(40, 12).RenderString);

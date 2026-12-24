@@ -193,6 +193,8 @@ public static partial class SaveGame
         foreach (var (blueprint, level) in root.TryGetProperty("Understanding", out var understanding) ? understanding.Deserialize<Dictionary<string, int>>()! : new())
             game.Understanding[blueprint] = level;
         game.RestoreGrudges(angry);
+        // 站在世界地圖上存的檔：後來才有的路這時候就畫出來
+        if (game.OnWorldMap) game.RefreshWorldMap();
         return game;
     }
 

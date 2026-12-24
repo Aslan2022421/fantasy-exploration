@@ -3,6 +3,7 @@
   第 2～5 階的武器與箭：青銅、鐵、鋼、精金，一階一種金屬（第 1 階的銅在 Items.xml）。
   數值照本機 Qud 2.0.213：青銅＝Steel、鐵＝Dagger3 那一組（carbide）、鋼＝Dagger4（folded carbide）、精金＝Dagger5（fullerite），
   箭照它們射出的 Projectile。1d3＋1 這種一顆骰的寫成 MinDamage～MaxDamage；戰鎚是兩顆骰，寫在 Damage。
+  長矛照 Qud 的 DLC（Diaspora 的 Items.xml）：Steel、Carbide、Folded Carbide、Fullerite Spear，都要兩隻手拿、穿透 +1。
   Tier 是階級，Mods 是哪幾類附加特性套得上（src/Engine/Parts/ItemMods.cs）。
 -->
 <objects>
@@ -50,6 +51,17 @@
     <tag Name="Tier" Value="2" />
     <tag Name="Mods" Value="Weapon,Common" />
     <description>青銅打的戰鎚。</description>
+  </object>
+
+  <object Name="BronzeSpear" Inherits="Equipment">
+    <part Name="Render" DisplayName="青銅長矛" RenderString="/" Color="Brown" />
+    <part Name="Physics" Weight="7" />
+    <part Name="MeleeWeapon" Verb="刺" Damage="3d2" PenBonus="1" MaxStrengthBonus="3" UsesTwoSlots="true" />
+    <part Name="Commerce" Value="30" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>長木桿上裝著青銅打的矛頭，要用兩隻手拿。</description>
   </object>
 
   <object Name="BronzeArrow" Inherits="Equipment">
@@ -108,6 +120,17 @@
     <description>鐵打的戰鎚。</description>
   </object>
 
+  <object Name="IronSpear" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵長矛" RenderString="/" Color="DarkGray" />
+    <part Name="Physics" Weight="8" />
+    <part Name="MeleeWeapon" Verb="刺" Damage="3d2+1" PenBonus="1" MaxStrengthBonus="4" UsesTwoSlots="true" />
+    <part Name="Commerce" Value="55" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>長木桿上裝著鐵打的矛頭，要用兩隻手拿。</description>
+  </object>
+
   <object Name="IronArrow" Inherits="Equipment">
     <part Name="Render" DisplayName="鐵箭" RenderString="/" Color="DarkGray" />
     <part Name="Physics" Weight="0" />
@@ -164,6 +187,17 @@
     <description>鋼打的戰鎚。</description>
   </object>
 
+  <object Name="SteelSpear" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼長矛" RenderString="/" Color="White" />
+    <part Name="Physics" Weight="8" />
+    <part Name="MeleeWeapon" Verb="刺" Damage="3d2+2" PenBonus="1" MaxStrengthBonus="5" UsesTwoSlots="true" />
+    <part Name="Commerce" Value="95" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>長木桿上裝著鋼打的矛頭，要用兩隻手拿。</description>
+  </object>
+
   <object Name="SteelArrow" Inherits="Equipment">
     <part Name="Render" DisplayName="鋼箭" RenderString="/" Color="White" />
     <part Name="Physics" Weight="0" />
@@ -218,6 +252,17 @@
     <tag Name="Tier" Value="5" />
     <tag Name="Mods" Value="Weapon,Common" />
     <description>精金打的戰鎚。</description>
+  </object>
+
+  <object Name="AdamantSpear" Inherits="Equipment">
+    <part Name="Render" DisplayName="精金長矛" RenderString="/" Color="LightCyan" />
+    <part Name="Physics" Weight="9" />
+    <part Name="MeleeWeapon" Verb="刺" Damage="5d2" PenBonus="1" MaxStrengthBonus="6" UsesTwoSlots="true" />
+    <part Name="Commerce" Value="195" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>長木桿上裝著精金打的矛頭，要用兩隻手拿。</description>
   </object>
 
   <object Name="AdamantArrow" Inherits="Equipment">

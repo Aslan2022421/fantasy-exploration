@@ -97,6 +97,7 @@
       <object Blueprint="CopperDagger" Weight="20" />
       <object Blueprint="CopperLongSword" Weight="20" />
       <object Blueprint="CopperBattleAxe" Weight="20" />
+      <object Blueprint="CopperSpear" Weight="20" />
       <table Name="Melee 2C" Weight="1" />
     </group>
   </population>
@@ -107,6 +108,7 @@
       <object Blueprint="BronzeLongSword" Weight="20" />
       <object Blueprint="BronzeBattleAxe" Weight="20" />
       <object Blueprint="BronzeWarHammer" Weight="20" />
+      <object Blueprint="BronzeSpear" Weight="20" />
       <table Name="Melee 2R" Weight="1" />
     </group>
   </population>

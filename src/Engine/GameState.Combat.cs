@@ -33,7 +33,8 @@ public sealed partial class GameState
         Strike(attacker, target, body.In(mainSlot) ?? attacker, "");
         foreach (var (slot, label) in Hands)
         {
-            if (slot == mainSlot || target.IsDead) continue;
+            // 兩隻手拿同一件（長矛）只打一次
+            if (slot == mainSlot || target.IsDead || (body.In(slot) is { } same && same == body.In(mainSlot))) continue;
             if (rng.Next(100) < MeleeCombat.OffhandPercent)
                 Strike(attacker, target, body.In(slot) ?? attacker, label);
         }

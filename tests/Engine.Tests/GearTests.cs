@@ -39,7 +39,75 @@ public class GearTests
                 foreach (var (_, other, _, _) in metals)
                     if (o.Description.Replace("青銅", "") is var text && other != metal && other != "青銅") Assert.DoesNotContain(other, text);
             }
-        Assert.Equal(4 + 7 + 12 + 9 + 11, seen);
+        Assert.Equal(5 + 8 + 13 + 10 + 12, seen);
+    }
+
+    [Theory]
+    [InlineData("CopperSpear", "銅長矛", 1, 2, 4, 1)]
+    [InlineData("BronzeSpear", "青銅長矛", 2, 3, 6, 3)]
+    [InlineData("IronSpear", "鐵長矛", 3, 4, 7, 4)]
+    [InlineData("SteelSpear", "鋼長矛", 4, 5, 8, 5)]
+    [InlineData("AdamantSpear", "精金長矛", 5, 5, 10, 6)]
+    public void 長矛照階級變強_穿透加一_要兩隻手(string blueprint, string name, int tier, int min, int max, int cap)
+    {
+        武器照階級變強(blueprint, name, tier, min, max, cap);
+        var w = GameObjectFactory.Create(blueprint).GetPart<MeleeWeapon>()!;
+        Assert.Equal((1, true), (w.PenBonus, w.UsesTwoSlots));
+        // 普通掉落（NC）與稀有掉落（低一階的 NR）都抽得到
+        var rng = new Random(tier);
+        Assert.Contains(Enumerable.Range(0, 500).SelectMany(_ => Populations.Roll($"Melee {tier}C", rng)), p => p.Blueprint == blueprint);
+        if (tier > 1) Assert.Contains(Enumerable.Range(0, 500).SelectMany(_ => Populations.Roll($"Melee {tier - 1}R", rng)), p => p.Blueprint == blueprint);
+    }
+
+    [Theory]
+    [InlineData("RightHand", "LeftHand")]
+    [InlineData("LeftHand", "RightHand")]
+    public void 長矛佔兩隻手_兩手原本的都換下_卸下一起空(string hand, string other)
+    {
+        var g = new GameState(5);
+        g.Equip(g.Bag.Add(GameObjectFactory.Create("Torch")), Slot("LeftHand"));
+        var shield = g.Bag.Add(GameObjectFactory.Create("WoodenShield"));
+        g.Equip(shield, Slot("LeftArm"));
+        Assert.True(g.Equip(g.Bag.Add(GameObjectFactory.Create("IronSpear")), Slot(hand)));
+        Assert.Equal("IronSpear", g.Body.In(hand)!.Blueprint);
+        Assert.Same(g.Body.In(hand), g.Body.In(other));
+        // 劍與火把回到背包，手臂上的盾不受影響
+        Assert.Contains(g.Bag.Objects, o => o.Blueprint == "CopperLongSword");
+        Assert.Contains(g.Bag.Objects, o => o.Blueprint == "Torch");
+        Assert.Same(shield, g.Body.In("LeftArm"));
+
+        var back = Reload(g);
+        Assert.Same(back.Body.In(hand), back.Body.In(other));
+        // 另一隻手換上單手武器，整支長矛卸下
+        g.Equip(g.Bag.Objects.First(o => o.Blueprint == "CopperLongSword"), Slot(other));
+        Assert.Null(g.Body.In(hand));
+        Assert.Contains(g.Bag.Objects, o => o.Blueprint == "IronSpear");
+        // 從沒記的那一格卸下也行
+        back.Unequip(Slot(other));
+        Assert.Null(back.Body.In(hand));
+    }
+
+    [Fact]
+    public void 裝備組在長矛與劍加火把之間來回換()
+    {
+        var g = new GameState(5);
+        g.Equip(g.Bag.Add(GameObjectFactory.Create("Torch")), Slot("LeftHand"));
+        var sword = g.SaveLoadout();
+        g.Equip(g.Bag.Add(GameObjectFactory.Create("BronzeSpear")), Slot("RightHand"));
+        var spear = g.SaveLoadout();
+        g.EquipLoadout(sword);
+        Assert.Equal(("CopperLongSword", "Torch"), (g.Body.In("RightHand")!.Blueprint, g.Body.In("LeftHand")!.Blueprint));
+        g.EquipLoadout(spear);
+        Assert.Equal(("BronzeSpear", "BronzeSpear"), (g.Body.In("RightHand")!.Blueprint, g.Body.In("LeftHand")!.Blueprint));
+    }
+
+    [Fact]
+    public void 投擲武器格的長矛只佔那一格()
+    {
+        var g = new GameState(5);
+        g.Equip(g.Bag.Add(GameObjectFactory.Create("CopperSpear")), Slot(Body.ThrownSlot));
+        Assert.Equal("CopperLongSword", g.Body.In("RightHand")!.Blueprint);
+        Assert.Null(g.Body.In("LeftHand"));
     }
 
     [Fact]

@@ -112,7 +112,7 @@ public sealed partial class GameState
         return item;
     }
 
-    // 把背包裡的東西裝備到指定部位；那個部位原本有東西就換下來放回背包。佔兩格的東西（弓）兩格原本的東西都卸下。
+    // 把背包裡的東西裝備到指定部位；那個部位原本有東西就換下來放回背包。佔兩格的東西（弓、長矛）兩格原本的東西都卸下。
     // 一疊只裝備一個，其他的留在背包
     public bool Equip(GameObject item, BodySlot slot)
     {
@@ -128,17 +128,15 @@ public sealed partial class GameState
         return true;
     }
 
-    // 從背包把一樣東西裝到指定部位（不花時間、不寫訊息）；換上的東西放回背包。佔兩格的弓兩格原本的東西都卸下
+    // 從背包把一樣東西裝到指定部位（不花時間、不寫訊息）；換上的東西放回背包。佔兩格的東西兩格原本的都卸下
     private bool EquipFromBag(GameObject item, BodySlot slot)
     {
         if (!Bag.Objects.Contains(item) || !Body.EquipSlotsFor(item).Contains(slot)) return false;
         var one = item.Split(1);
         if (one == item) Bag.Objects.Remove(item);
         item = one;
-        var freed = slot.Type == "Missile" && item.GetPart<MissileWeapon>() is { UsesTwoSlots: true }
-            ? new[] { Body.RightMissileSlot, Body.LeftMissileSlot }
-            : new[] { slot.Id };
-        // 用 In 找：原本佔兩格的弓可能記在另一格
+        var freed = Body.TakesBoth(item, slot.Id) ? new[] { slot.Id, Body.OtherSlot(slot.Id)! } : new[] { slot.Id };
+        // 用 In 找：原本佔兩格的東西可能記在另一格
         foreach (var id in freed)
         {
             if (Body.In(id) is not { } old) continue;

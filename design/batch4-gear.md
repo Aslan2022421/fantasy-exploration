@@ -57,7 +57,9 @@
 匕首丟出去的傷害跟近戰一樣，穿透上限跟力量上限一樣（IT 的 ThrownWeapon）。
 
 弓：Qud 非科幻的只有短弓、複合弓（IT）。去掉火器後，`Missile 1` 是短弓 15、往下一階 5，`Missile 2`、`Missile 3` 只剩複合弓，第 4 階起沒有弓。（PT）
-不做：雙手武器（Hand 格不支援佔兩格）、長槍（Qud 沒有長柄類）、重弩。
+長矛：Qud 的 DLC（`StreamingAssets/DLC/Diaspora/Objects/Items.xml`、`PopulationTables.xml`）有，五階都做了：2d2、3d2、3d2+1、3d2+2、5d2，穿透 +1，要兩隻手拿（`MeleeWeapon.UsesTwoSlots`）。隔一格刺到是技能，不做。
+
+不做：其他雙手武器、重弩。
 
 藍圖在 `data/blueprints/Items.xml`（第 1 階）、`Weapons.xml`、`Armor.xml`；掉落表在 `data/populations/Loot.xml`（第 1 階）、`Loot2.xml`。跟 Qud 不一樣的地方：
 

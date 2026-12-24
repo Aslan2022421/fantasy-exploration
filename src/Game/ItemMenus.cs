@@ -24,7 +24,8 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
     {
         var parts = new List<string>();
         if (o.GetPart<MeleeWeapon>() is { } w) parts.Add($"傷害 {w.MinDamage}～{w.MaxDamage}　"
-            + (wielder == null ? $"力量上限 {w.MaxStrengthBonus}" : $"力量加成最多 +{w.MaxStrengthBonus}（你有 {wielder.StatMod(Stats.Strength):+0;-0;+0}）"));
+            + (wielder == null ? $"力量上限 {w.MaxStrengthBonus}" : $"力量加成最多 +{w.MaxStrengthBonus}（你有 {wielder.StatMod(Stats.Strength):+0;-0;+0}）")
+            + (w.PenBonus == 0 ? "" : $"　穿透 {w.PenBonus:+0;-0}") + (w.UsesTwoSlots ? "　要兩隻手拿" : ""));
         if (wielder != null && o.GetPart<DiggingTool>() is { } dig) parts.Add($"對牆的穿透 +{dig.PenetrationBonus}　打穿 {dig.HitsRequired} 下打壞牆");
         if (o.GetPart<MissileWeapon>() is { } m)
             parts.Add($"每發多偏 {m.WeaponAccuracy} 度" + (wielder == null ? "" : $"（正負）{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透（上限看箭）" : "")}"));
@@ -183,7 +184,13 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
 
     // 換下哪一件，以及差在哪；一樣好就只寫換下誰
     private List<string> Replaces(BodySlot s, GameObject now) =>
-        Game.Body.In(s.Id) is not { } old ? new() : GearCompare.Changes(old, now, s).Prepend($"換下{old.Name}").ToList();
+        Game.Body.In(s.Id) is not { } old ? AlsoFreed(s, now).ToList() : GearCompare.Changes(old, now, s).Prepend($"換下{old.Name}").Concat(AlsoFreed(s, now)).ToList();
+
+    // 要兩隻手拿的東西，成對那一格原本的也會換下
+    private IEnumerable<string> AlsoFreed(BodySlot s, GameObject now)
+    {
+        if (Body.TakesBoth(now, s.Id) && Game.Body.In(Body.OtherSlot(s.Id)!) is { } other && other != Game.Body.In(s.Id)) yield return $"也換下{other.Name}";
+    }
 
     public List<ListRow> EquipmentRows()
     {

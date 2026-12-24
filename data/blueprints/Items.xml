@@ -85,6 +85,18 @@
     <description>顏色發紅的銅劍，用布條纏了握把。</description>
   </object>
 
+  <!-- Qud 的 DLC（Diaspora）Bronze Spear -->
+  <object Name="CopperSpear" Inherits="Equipment">
+    <part Name="Render" DisplayName="銅長矛" RenderString="/" Color="LightRed" />
+    <part Name="Physics" Weight="7" />
+    <part Name="MeleeWeapon" Verb="刺" Damage="2d2" PenBonus="1" MaxStrengthBonus="1" UsesTwoSlots="true" />
+    <part Name="Commerce" Value="20" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <description>長木桿上裝著一片銅矛頭，要用兩隻手拿。</description>
+  </object>
+
   <object Name="CopperBattleAxe" Inherits="Equipment">
     <part Name="Render" DisplayName="銅戰斧" RenderString="\" Color="LightRed" />
     <part Name="Physics" Weight="5" />

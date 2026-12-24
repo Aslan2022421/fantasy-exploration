@@ -154,6 +154,21 @@ public class ItemTests
     }
 
     [Fact]
+    public void 兩隻手拿長矛_一次只刺一下()
+    {
+        var g = Quiet(3);
+        g.Equip(g.Bag.Add(GameObjectFactory.Create("CopperSpear")), Body.Slots.Single(s => s.Id == "RightHand"));
+        var (dx, dy) = TestData.FreeDir(g);
+        var dummy = GameObjectFactory.Create("Goblin");
+        dummy.RemovePart(dummy.GetPart<MeleeWeapon>()!);
+        dummy.GetStat(Stats.Hitpoints)!.BaseValue = 1_000_000;
+        g.Zone.Add(dummy, g.Player.X + dx, g.Player.Y + dy);
+        for (var i = 0; i < 300; i++) g.PlayerStep(dx, dy);
+        Assert.Equal(300, g.Log.Count(l => l.StartsWith("你用") && l.Contains("銅長矛")));
+        Assert.DoesNotContain(g.Log, l => l.StartsWith("你用左手的") || l.StartsWith("你打") || l.StartsWith("你沒打"));
+    }
+
+    [Fact]
     public void 沒有身體部位的生物一次只打一下()
     {
         var g = Quiet(4);

@@ -13,6 +13,7 @@
       <object Blueprint="BronzeLongSword" Weight="20" />
       <object Blueprint="BronzeBattleAxe" Weight="20" />
       <object Blueprint="BronzeWarHammer" Weight="20" />
+      <object Blueprint="BronzeSpear" Weight="20" />
       <table Name="Melee 3C" Weight="1" />
     </group>
   </population>
@@ -23,6 +24,7 @@
       <object Blueprint="IronLongSword" Weight="20" />
       <object Blueprint="IronBattleAxe" Weight="20" />
       <object Blueprint="IronWarHammer" Weight="20" />
+      <object Blueprint="IronSpear" Weight="20" />
       <table Name="Melee 4C" Weight="1" />
     </group>
   </population>
@@ -33,6 +35,7 @@
       <object Blueprint="SteelLongSword" Weight="20" />
       <object Blueprint="SteelBattleAxe" Weight="20" />
       <object Blueprint="SteelWarHammer" Weight="20" />
+      <object Blueprint="SteelSpear" Weight="20" />
       <table Name="Melee 5C" Weight="1" />
     </group>
   </population>
@@ -43,6 +46,7 @@
       <object Blueprint="AdamantLongSword" Weight="20" />
       <object Blueprint="AdamantBattleAxe" Weight="20" />
       <object Blueprint="AdamantWarHammer" Weight="20" />
+      <object Blueprint="AdamantSpear" Weight="20" />
     </group>
   </population>
 
@@ -52,6 +56,7 @@
       <object Blueprint="IronLongSword" Weight="20" />
       <object Blueprint="IronBattleAxe" Weight="20" />
       <object Blueprint="IronWarHammer" Weight="20" />
+      <object Blueprint="IronSpear" Weight="20" />
       <table Name="Melee 3R" Weight="1" />
     </group>
   </population>
@@ -62,6 +67,7 @@
       <object Blueprint="SteelLongSword" Weight="20" />
       <object Blueprint="SteelBattleAxe" Weight="20" />
       <object Blueprint="SteelWarHammer" Weight="20" />
+      <object Blueprint="SteelSpear" Weight="20" />
       <table Name="Melee 4R" Weight="1" />
     </group>
   </population>
@@ -72,6 +78,7 @@
       <object Blueprint="AdamantLongSword" Weight="20" />
       <object Blueprint="AdamantBattleAxe" Weight="20" />
       <object Blueprint="AdamantWarHammer" Weight="20" />
+      <object Blueprint="AdamantSpear" Weight="20" />
     </group>
   </population>
 

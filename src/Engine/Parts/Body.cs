@@ -62,10 +62,26 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     public GameObject? In(string slotId)
     {
         if (Equipped.TryGetValue(slotId, out var item)) return item;
-        if (slotId != RightMissileSlot && slotId != LeftMissileSlot) return null;
-        var other = slotId == RightMissileSlot ? LeftMissileSlot : RightMissileSlot;
-        return Equipped.TryGetValue(other, out var otherItem) && otherItem.GetPart<MissileWeapon>() is { UsesTwoSlots: true } ? otherItem : null;
+        return OtherSlot(slotId) is { } other && Equipped.TryGetValue(other, out var otherItem) && TakesBoth(otherItem, other) ? otherItem : null;
     }
+
+    // 成對的另一格：左右手、左右手的遠程；其他部位沒有
+    public static string? OtherSlot(string slotId) => slotId switch
+    {
+        "RightHand" => "LeftHand",
+        "LeftHand" => "RightHand",
+        RightMissileSlot => LeftMissileSlot,
+        LeftMissileSlot => RightMissileSlot,
+        _ => null,
+    };
+
+    // 裝在這一格時，成對的另一格也一起佔掉：弓佔兩格遠程，長矛佔兩隻手
+    public static bool TakesBoth(GameObject item, string slotId) => slotId switch
+    {
+        "RightHand" or "LeftHand" => item.GetPart<MeleeWeapon>() is { UsesTwoSlots: true },
+        RightMissileSlot or LeftMissileSlot => item.GetPart<MissileWeapon>() is { UsesTwoSlots: true },
+        _ => false,
+    };
 
     // 這樣東西能裝備在哪些部位；不能裝備的東西沒有
     public static IEnumerable<BodySlot> SlotsFor(GameObject item)

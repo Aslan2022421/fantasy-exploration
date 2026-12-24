@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   商人的貨（V2）：每項都給（不寫 Style="pickone"）。
-  Loot 1 與 Ammo 1 各 5～7 次、木盾、銅匕首、銅長劍、皮甲各 1、火把 4 支（Qud 的 Village Merchant 固定 4 支）、有水與空的水袋各 4（General Merchant 的水壺與空水袋）、食物 5～7 次、錢幣 4d65-4 枚。
+  Loot 1 與 Ammo 1 各 5～7 次、木盾、銅匕首、銅長劍、銅長矛（DLC 的 Tier1Wares）、皮甲各 1、火把 4 支（Qud 的 Village Merchant 固定 4 支）、有水與空的水袋各 4（General Merchant 的水壺與空水袋）、食物 5～7 次、錢幣 4d65-4 枚。
 -->
 <populations>
   <population Name="Wares 1">
@@ -11,6 +11,7 @@
       <object Blueprint="WoodenShield" />
       <object Blueprint="CopperDagger" />
       <object Blueprint="CopperLongSword" />
+      <object Blueprint="CopperSpear" />
       <object Blueprint="LeatherArmor" />
       <object Blueprint="Torch" Number="4" />
       <object Blueprint="Waterskin" Number="4" />

@@ -250,9 +250,10 @@ public static partial class SaveGame
             // 有自己一份標籤的（例如已經改過的），補上新的那一種的
             if (OldCreatures.ContainsKey(oe.GetProperty("Blueprint").GetString()!))
                 foreach (var kv in fresh!.Tags) o.Tags.TryAdd(kv.Key, kv.Value);
-            AddNewParts(o);
             AdoptCorpse(o);
         }
+        // 缺了才補，新的存檔不會有變化
+        AddNewParts(o);
         o.GetPart<Body>()?.RefreshGear();
         return o;
     }

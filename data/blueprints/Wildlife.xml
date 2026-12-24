@@ -85,11 +85,12 @@
     <description>站起來比你高出一個頭。</description>
   </object>
 
-  <!-- Chitinous Puma -->
+  <!-- Chitinous Puma；打中可能撲倒，機率是使用者定的 -->
   <object Name="Tiger" Inherits="Animal">
     <part Name="Render" DisplayName="老虎" RenderString="T" Color="Yellow" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="3" />
+    <part Name="ProneOnHit" Chance="20" SaveTarget="10" />
     <part Name="Corpse" Meat="TigerMeat" Weight="100" Chance="5" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="23" />

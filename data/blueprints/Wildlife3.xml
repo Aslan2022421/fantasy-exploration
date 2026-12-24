@@ -2,7 +2,7 @@
 <!--
   照矮人要塞與 Dungeon World 挑的 9 種生物。等級、生命、護甲、傷害、留下屍體的機率照本機 Qud 2.0.213 的 Creatures.xml
   （借哪一種寫在各自前面），只借數值，技能與突變不搬；屬性 Qud 是擲的，這裡用平均（.5 進位），再照 Boost 加成。屍體重量是自訂。
-  字與顏色照矮人要塞的 CREATURE_TILE、COLOR；它沒有的（獸人、殭屍、木乃伊、食屍鬼、樹人）自己挑。
+  字與顏色照矮人要塞的 CREATURE_TILE、COLOR；它沒有的（獸人、殭屍、木乃伊、食屍鬼、樹人）自己挑，避開同一地形的植物與別種生物的顏色。
   標籤 Pack 是地表上一群放在一起（ZoneBuilder.PopulateSurface），沒有的散著放。
 -->
 <objects>
@@ -53,7 +53,7 @@
 
   <!-- Gyre Wight of Bethsaida，不含布袍與隨機突變 -->
   <object Name="Zombie" Inherits="Creature">
-    <part Name="Render" DisplayName="殭屍" RenderString="Z" Color="Green" />
+    <part Name="Render" DisplayName="殭屍" RenderString="Z" Color="Cyan" />
     <part Name="Brain" Faction="Undead" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="6" MaxStrengthBonus="5" />
     <part Name="Corpse" Weight="80" Chance="90" />
@@ -92,7 +92,7 @@
 
   <!-- Gyre Wight of Qas，不含布袍與隨機突變 -->
   <object Name="Ghoul" Inherits="Creature">
-    <part Name="Render" DisplayName="食屍鬼" RenderString="G" Color="LightGreen" />
+    <part Name="Render" DisplayName="食屍鬼" RenderString="G" Color="LightRed" />
     <part Name="Brain" Faction="Undead" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="6" MaxStrengthBonus="5" />
     <part Name="Corpse" Weight="80" Chance="90" />
@@ -178,7 +178,7 @@
 
   <!-- Irritable Palm，不含撞飛；Qud 的長在地上不動，樹人會走 -->
   <object Name="Treant" Inherits="Creature">
-    <part Name="Render" DisplayName="樹人" RenderString="T" Color="Green" />
+    <part Name="Render" DisplayName="樹人" RenderString="T" Color="Brown" />
     <part Name="Brain" Faction="Treants" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="抽" Damage="3d3" HitBonus="5" />
     <part Name="Corpse" Weight="0" Chance="0" />

@@ -66,13 +66,11 @@ public sealed class Container : Part, IHandle<GetActionsEvent>
     }
 }
 
-// 會說話的人：Lines 用 | 分開，每聊一次換一句；QuestGiver 是會給任務的人
+// 會說話的人（說什麼在 Conversation）；QuestGiver 是會給任務的人
 public sealed class Talker : Part, IHandle<GetActionsEvent>
 {
     public const string Chat = "Chat";
 
-    public string Lines { get; set; } = "";
-    public int Next { get; set; }
     public bool QuestGiver { get; set; }
 
     // 說話由畫面開對話
@@ -80,11 +78,5 @@ public sealed class Talker : Part, IHandle<GetActionsEvent>
     {
         if (e.Game.CanTalk(Parent)) e.Add(new ObjectAction(Chat, 'H', "說話") { Default = 10, Use = true });
         return true;
-    }
-
-    public string NextLine()
-    {
-        var lines = Lines.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return lines.Length == 0 ? "……" : lines[Next++ % lines.Length];
     }
 }

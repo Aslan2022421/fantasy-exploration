@@ -18,16 +18,15 @@ public sealed partial class GameState
     // 查看洞口的一句：「獸人的據點，壯大」；獨居的沒有勢力
     public string LairText(Lair lair) => LairName(lair) + (IsCleared(lair) ? "，已經沒有怪物了" : lair.Strength == "" ? "" : "，" + lair.Strength);
 
-    // 村民說最近的據點，最遠到隔壁那一格世界地圖（舊版是離村子約一區）；說了就知道在哪
+    // 村民講得到的最近一處據點，最遠到隔壁那一格世界地圖（舊版是離村子約一區）；附近沒有就是 null
     private const int GossipZones = ZoneManager.ZonesPerCell + 1;
 
-    public string LairGossip()
+    public Lair? NearbyLair()
     {
         int Away(Lair l) => Math.Max(Math.Abs(l.WX - Zone.WX), Math.Abs(l.WY - Zone.WY));
-        if (World.Lairs.All.Where(l => Away(l) <= GossipZones).OrderBy(Away).ThenBy(l => (l.WX, l.WY)).FirstOrDefault() is not { } lair) return "附近還算太平。";
-        KnownLairs.Add(lair.Id);
-        var where = $"{Compass(lair.WX - Zone.WX, lair.WY - Zone.WY)}邊";
-        return IsCleared(lair) ? $"{where}那處{LairName(lair)}已經沒有怪物了。"
-            : $"{where}有一處{LairName(lair)}{(lair.Strength == "" ? "" : $"，勢力{lair.Strength}")}。";
+        return World.Lairs.All.Where(l => Away(l) <= GossipZones).OrderBy(Away).ThenBy(l => (l.WX, l.WY)).FirstOrDefault();
     }
+
+    // 問到在哪裡了，世界地圖上標出來
+    public void HearOf(Lair lair) => KnownLairs.Add(lair.Id);
 }

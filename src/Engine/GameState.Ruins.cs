@@ -42,14 +42,12 @@ public sealed partial class GameState
     // 一個村子只知道一段，多半是毀滅，其他的是建立；同一個村子問誰都一樣（自訂）
     private const int DestroyedPercent = 75;
 
-    // 說最近的遺跡在哪、知道的那一段；說了就記在世界地圖與日誌
-    public string RuinGossip()
+    // 最近的遺跡，和這個村子知道的那一段；記在世界地圖上，那一段等問了才寫進日誌（Learn）。太遠的沒聽說過，是 null
+    public (Ruin Ruin, Fact Fact)? HearOfRuin()
     {
         int Away(Ruin r) => Math.Max(Math.Abs(r.WX / ZoneManager.ZonesPerCell - Zone.WX / ZoneManager.ZonesPerCell), Math.Abs(r.WY / ZoneManager.ZonesPerCell - Zone.WY / ZoneManager.ZonesPerCell));
-        if (World.Ruins.All.Where(r => Away(r) <= RuinGossipCells).OrderBy(Away).ThenBy(r => (r.WX, r.WY)).FirstOrDefault() is not { } ruin) return "這附近沒聽說過什麼古老的地方。";
+        if (World.Ruins.All.Where(r => Away(r) <= RuinGossipCells).OrderBy(Away).ThenBy(r => (r.WX, r.WY)).FirstOrDefault() is not { } ruin) return null;
         KnownRuins.Add(ruin.Id);
-        var fact = ruin.Facts[new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 26)).Next(100) < DestroyedPercent ? Ruin.DestroyedFact : Ruin.FoundedFact];
-        Learn(fact);
-        return $"往{Compass(ruin.WX - Zone.WX, ruin.WY - Zone.WY)}走，在世界地圖上過 {Away(ruin)} 格是{ruin.Name}的遺跡。老人家說，{fact.Text}";
+        return (ruin, ruin.Facts[new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 26)).Next(100) < DestroyedPercent ? Ruin.DestroyedFact : Ruin.FoundedFact]);
     }
 }

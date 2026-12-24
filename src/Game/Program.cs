@@ -14,6 +14,8 @@ Cp437.Load(Path.Combine(baseDir, "assets", "glyphs", "cp437", "cp437.txt"));
 GameObjectFactory.LoadDirectory(Path.Combine(baseDir, "data", "blueprints"));
 Factions.LoadDirectory(Path.Combine(baseDir, "data", "factions"));
 Races.LoadDirectory(Path.Combine(baseDir, "data", "races"));
+Names.LoadDirectory(Path.Combine(baseDir, "data", "names"));
+Speech.LoadDirectory(Path.Combine(baseDir, "data", "dialogue"));
 Populations.LoadDirectory(Path.Combine(baseDir, "data", "populations"));
 Liquid.LoadDirectory(Path.Combine(baseDir, "data", "liquids"));
 

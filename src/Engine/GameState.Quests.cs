@@ -109,6 +109,7 @@ public sealed partial class GameState
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
         foreach (var o in rewards) Stow(o);
         AwardXp(QuestXp);
+        AddDeed(q.Kind == QuestKind.Slay ? DeedKind.Slay : DeedKind.Fetch, Zone.WX, Zone.WY, q.Kind == QuestKind.Slay ? q.TargetName : "", thing: q.Kind == QuestKind.Fetch ? q.TargetName : "");
         // 每次交都加那一村的聲望（自訂：Qud 一村只有一兩個任務）
         var home = q.GiverZone == ZoneManager.MakeId(World.Villages[0].x, World.Villages[0].y, Zone.SurfaceZ);
         ChangeReputation(Factions.OfVillage(Zone.WX, Zone.WY), home && Quests.Count(o => o.TurnedIn && o.GiverZone == q.GiverZone) == 1 ? FirstQuestReputation : QuestReputation);
@@ -121,6 +122,7 @@ public sealed partial class GameState
     private void CountKill(GameObject dead)
     {
         AwardKillXp(dead);
+        KillDeeds(dead);
         foreach (var q in Quests.Where(q => q is { Kind: QuestKind.Slay, TurnedIn: false } && q.Target == dead.Blueprint && q.Progress < q.Need))
         {
             q.Progress++;
@@ -135,14 +137,26 @@ public sealed partial class GameState
             q.Progress = Bag.Objects.Any(o => IsQuestItem(o, q)) ? 1 : 0;
     }
 
-    // 打聽附近：說出最近、還不知道的村莊在哪，並記到世界地圖上
-    public string AskAround()
+    // 打聽附近：最近、還不知道的村莊，記到世界地圖上；都知道了是 null
+    public (int x, int y)? HearOfVillage()
     {
         var near = World.Villages.Where(p => (p.x != Zone.WX || p.y != Zone.WY) && !KnownVillages.Contains($"{p.x}.{p.y}"))
             .OrderBy(p => Math.Max(Math.Abs(p.x - Zone.WX), Math.Abs(p.y - Zone.WY))).Cast<(int x, int y)?>().FirstOrDefault();
-        if (near is not { } v) return "別的村子你都知道了。";
-        KnownVillages.Add($"{v.x}.{v.y}");
-        return $"往{Compass(v.x - Zone.WX, v.y - Zone.WY)}走，在世界地圖上過 {Math.Max(Math.Abs(v.x - Zone.WX), Math.Abs(v.y - Zone.WY)) / ZoneManager.ZonesPerCell} 格有另一個村莊。";
+        if (near is { } v) KnownVillages.Add($"{v.x}.{v.y}");
+        return near;
+    }
+
+    // 在世界地圖上直直走到那一區大約幾回合：經過的每一格照地形算，迅捷 100（同 WorldStep）
+    public int TravelTurns(int wx, int wy)
+    {
+        const int size = ZoneManager.ZonesPerCell;
+        var (x0, y0, dx, dy) = (Zone.WX / size, Zone.WY / size, wx / size - Zone.WX / size, wy / size - Zone.WY / size);
+        var steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
+        return Enumerable.Range(1, steps).Sum(i =>
+        {
+            var (x, y) = (x0 + (int)Math.Round(dx * i / (double)steps), y0 + (int)Math.Round(dy * i / (double)steps));
+            return 300 * GameObjectFactory.Template(World.TerrainAt(x * size, y * size))!.GetPart<TerrainTravel>()!.Segments / 1000;
+        });
     }
 
     public static string Compass(int dx, int dy)

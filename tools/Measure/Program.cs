@@ -10,6 +10,8 @@ var data = Path.Combine(root!.FullName, "data");
 GameObjectFactory.LoadDirectory(Path.Combine(data, "blueprints"));
 Factions.LoadDirectory(Path.Combine(data, "factions"));
 Races.LoadDirectory(Path.Combine(data, "races"));
+Names.LoadDirectory(Path.Combine(data, "names"));
+Speech.LoadDirectory(Path.Combine(data, "dialogue"));
 Liquid.LoadDirectory(Path.Combine(data, "liquids"));
 Populations.LoadDirectory(Path.Combine(data, "populations"));
 var seed = args.Length > 0 ? int.Parse(args[0]) : 1;

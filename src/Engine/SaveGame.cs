@@ -26,7 +26,8 @@ public static partial class SaveGame
     // 第 36 版起多了流血（BleedingOnHit，更舊的照藍圖補）、椅子（更舊的，已經生成過的村莊補上）、涉水與游泳；老虎不再撲倒（ProneOnHit 略過）
     // 第 37 版起村民有種族（Species；更舊的，已經生成過的村莊維持原樣）
     // 第 38 版起村民有混血（Species 的 Race2；更舊的當成不是混血）
-    public const int FormatVersion = 38;
+    // 第 39 版起村民有名字與脾氣（Person；更舊的說話時當場取）、冒險者做過的事（Deeds）
+    public const int FormatVersion = 39;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -67,6 +68,8 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.World.LostRuins);
             w.WritePropertyName("OldVillages");
             JsonSerializer.Serialize(w, g.World.OldVillages);
+            w.WritePropertyName("Deeds");
+            JsonSerializer.Serialize(w, g.Deeds);
             w.WritePropertyName("KnownFacts");
             JsonSerializer.Serialize(w, g.KnownFacts);
             w.WritePropertyName("AutoPickOverrides");
@@ -222,6 +225,7 @@ public static partial class SaveGame
         game.RestoreGrudges(angry);
         if (root.TryGetProperty("KnownLairs", out var heard)) game.KnownLairs.UnionWith(heard.Deserialize<List<string>>()!);
         if (root.TryGetProperty("KnownRuins", out var known)) game.KnownRuins.UnionWith(known.Deserialize<List<string>>()!);
+        if (root.TryGetProperty("Deeds", out var deeds)) game.Deeds.AddRange(deeds.Deserialize<List<Deed>>()!);
         if (root.TryGetProperty("KnownFacts", out var facts)) game.KnownFacts.UnionWith(facts.Deserialize<List<string>>()!);
         // 站在世界地圖上存的檔：後來才有的路這時候就畫出來
         if (game.OnWorldMap) game.RefreshWorldMap();

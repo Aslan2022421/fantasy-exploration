@@ -3,6 +3,9 @@ namespace FantasyExploration.Engine;
 // 一個國家：首都在世界地圖的哪一格、國土幾格、各族占的地（種族 Id 對格數，生成後就固定）
 public sealed record Nation(int Id, (int x, int y) Capital, int Size, IReadOnlyDictionary<string, int> Land)
 {
+    // 國名：從首都那一族的名單抽，同一個世界不重複；用完了抽人類的
+    public string Name { get; init; } = "";
+
     // 第二個家長另外抽的機率（%），其他時候跟第一個同族。使用者要混血稀有一點，30 是 Claude 定的：全世界約一成村民是混血
     public const int OtherParentPercent = 30;
 
@@ -77,6 +80,14 @@ public sealed class Nations
             var mine = dry.Where(p => owner[p.x, p.y] == i).ToList();
             var share = Races.All.Select(r => (r.Id, Cells: mine.Count(p => branches[branch[p.x, p.y]] == r.Id))).Where(s => s.Cells > 0).ToDictionary(s => s.Id, s => s.Cells);
             return new Nation(i, c, mine.Count, share);
+        }).ToList();
+        var used = new HashSet<string>();
+        All = All.Select(n =>
+        {
+            var own = Names.Nations(RaceAt(n.Capital.x, n.Capital.y).Id);
+            var name = Names.Pick(own.Any(o => !used.Contains(o)) ? own : Names.Nations(Races.All[0].Id), used, rng);
+            used.Add(name);
+            return n with { Name = name };
         }).ToList();
     }
 

@@ -131,11 +131,10 @@ public sealed partial class GameState
 
     // 迷路時跟人問路：馬上就知道自己在哪
     public bool IsLost => Lost != null;
-    public string AskWhereIAm()
+    public void AskWhereIAm()
     {
         if (Lost is { } lost) Player.RemoveEffect(lost);
         Log.Add("你弄清楚自己在哪裡了。");
-        return World.IsVillage(Zone.WX, Zone.WY) ? "這裡是我們的村子。你從哪裡走來的？" : $"這裡是{World.PlaceName(Zone.WX, Zone.WY)}。跟著我指的方向走就對了。";
     }
 
     // 到地表的某一區，落在離中央最近的安全格子：離這一區的敵人超過 MaxSpotRadius（牠們找不到），

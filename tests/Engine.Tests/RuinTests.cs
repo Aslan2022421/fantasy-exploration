@@ -89,13 +89,12 @@ public class RuinTests
         for (var seed = 0; seed < 20; seed++)
         {
             var g = new GameState(seed);
-            var says = g.RuinGossip();
-            var ruin = g.World.Ruins.All.Single(r => g.KnownRuins.Contains(r.Id));
-            Assert.Contains(ruin.Name, says);
-            var fact = Assert.Single(ruin.Facts, f => g.KnownFacts.Contains(f.Id));
-            Assert.Contains(fact.Text, says);
+            var (ruin, fact) = g.HearOfRuin()!.Value;
+            Assert.Same(ruin, g.World.Ruins.All.Single(r => g.KnownRuins.Contains(r.Id)));
+            Assert.Empty(g.KnownFacts);
+            g.Learn(fact);
             Assert.Contains($"你在日誌的「史事」記下{ruin.Name}的一段往事。", g.Log);
-            Assert.Equal(says, g.RuinGossip());
+            Assert.Equal((ruin, fact), g.HearOfRuin());
             Assert.Single(g.KnownFacts);
             if (fact == ruin.Facts[Ruin.DestroyedFact]) destroyed++;
             else Assert.Same(ruin.Facts[Ruin.FoundedFact], fact);
@@ -109,7 +108,7 @@ public class RuinTests
         var g = new GameState(1);
         var far = g.World.Villages.First(v => g.World.Ruins.All.All(r => Cells(r, v.x, v.y) > GameState.RuinGossipCells));
         g.GoTo(far.x, far.y);
-        Assert.Equal("這附近沒聽說過什麼古老的地方。", g.RuinGossip());
+        Assert.Null(g.HearOfRuin());
         Assert.Empty(g.KnownRuins);
     }
 
@@ -164,7 +163,7 @@ public class RuinTests
         Directory.CreateDirectory(Dir);
         var path = Path.Combine(Dir, "facts.json");
         var g = new GameState(2);
-        g.RuinGossip();
+        g.Learn(g.HearOfRuin()!.Value.Fact);
         var ruin = g.World.Ruins.All.Last();
         g.Learn(ruin.Facts[1]);
         g.World.GetZone(ruin.WX, ruin.WY, ruin.Bottom);

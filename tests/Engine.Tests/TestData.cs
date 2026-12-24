@@ -12,6 +12,8 @@ internal static class TestData
         GameObjectFactory.LoadDirectory(Path.Combine(dir!.FullName, "data", "blueprints"));
         Factions.LoadDirectory(Path.Combine(dir!.FullName, "data", "factions"));
         Races.LoadDirectory(Path.Combine(dir!.FullName, "data", "races"));
+        Names.LoadDirectory(Path.Combine(dir!.FullName, "data", "names"));
+        Speech.LoadDirectory(Path.Combine(dir!.FullName, "data", "dialogue"));
         Liquid.LoadDirectory(Path.Combine(dir!.FullName, "data", "liquids"));
         Populations.LoadDirectory(Path.Combine(dir!.FullName, "data", "populations"));
         return true;

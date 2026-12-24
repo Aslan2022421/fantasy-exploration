@@ -185,7 +185,7 @@ public class LairTests
     // ---- 村民 ----
 
     [Fact]
-    public void 村民講附近最近的據點在哪個方向_哪一種_勢力_講過就標在地圖上_沒有就說太平()
+    public void 村民知道附近最近的據點_講過就標在地圖上_沒有就沒有()
     {
         int told = 0, calm = 0;
         for (var seed = 0; seed < 6; seed++)
@@ -195,20 +195,19 @@ public class LairTests
             {
                 g.GoTo(v.x, v.y);
                 var near = g.World.Lairs.All.Where(l => Math.Max(Math.Abs(l.WX - v.x), Math.Abs(l.WY - v.y)) <= 4).ToList();
-                var says = g.LairGossip();
+                var lair = g.NearbyLair();
                 if (near.Count == 0)
                 {
                     calm++;
-                    Assert.Equal("附近還算太平。", says);
+                    Assert.Null(lair);
                     continue;
                 }
                 told++;
-                var lair = near.Single(l => g.KnownLairs.Contains(l.Id));
-                Assert.Equal(near.Min(l => Math.Max(Math.Abs(l.WX - v.x), Math.Abs(l.WY - v.y))), Math.Max(Math.Abs(lair.WX - v.x), Math.Abs(lair.WY - v.y)));
-                Assert.StartsWith(GameState.Compass(lair.WX - v.x, lair.WY - v.y) + "邊有一處" + GameState.LairName(lair), says);
-                Assert.EndsWith(lair.Solitary ? "據點。" : $"，勢力{lair.Strength}。", says);
+                Assert.Equal(near.Min(l => Math.Max(Math.Abs(l.WX - v.x), Math.Abs(l.WY - v.y))), Math.Max(Math.Abs(lair!.WX - v.x), Math.Abs(lair.WY - v.y)));
+                g.HearOf(lair);
+                Assert.Contains(lair.Id, g.KnownLairs);
                 KillAll(g.World, lair);
-                Assert.EndsWith("已經沒有怪物了。", g.LairGossip());
+                Assert.True(g.IsCleared(lair));
             }
         }
         Assert.True(told > 0 && calm > 0);

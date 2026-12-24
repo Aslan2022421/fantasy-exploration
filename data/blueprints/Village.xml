@@ -90,7 +90,7 @@
     <part Name="Corpse" Chance="90" />
     <part Name="Brain" />
     <part Name="SelfPreservation" Threshold="30" />
-    <part Name="Talker" Lines="羊都趕回來了嗎？|我昨晚聽見狼叫，離村子很近。|洞裡的哥布林身上常帶著偷來的東西。|村長在找人幫忙。" />
+    <part Name="Talker" />
     <stat Name="Hitpoints" Value="15" />
     <tag Name="Humanoid" />
     <description>穿著粗布衣服的村民，手上有繭。</description>
@@ -100,7 +100,7 @@
     <part Name="Render" DisplayName="村長" Color="LightCyan" />
     <part Name="Brain" Wanders="false" />
     <part Name="SelfPreservation" Threshold="40" />
-    <part Name="Talker" QuestGiver="true" Lines="這裡的房子是我祖父那一輩蓋的。|冬天快到了，糧食還得再存一些。" />
+    <part Name="Talker" QuestGiver="true" />
     <tag Name="Place" />
     <tag Name="Notable" />
     <description>頭髮花白，講話很慢，每個人都聽他的。</description>
@@ -111,7 +111,6 @@
     <part Name="Render" DisplayName="商人" Color="Yellow" />
     <part Name="Brain" Wanders="false" />
     <part Name="SelfPreservation" Threshold="40" />
-    <part Name="Talker" Lines="要買什麼，自己看。|東西放久了，我會換新的。" />
     <part Name="Inventory" />
     <part Name="Restocker" Table="Wares" />
     <description>背著大包袱的商人，每樣東西都繫了價牌。</description>

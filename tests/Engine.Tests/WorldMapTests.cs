@@ -219,7 +219,7 @@ public class WorldMapTests
     public void 地圖上看得出去過的村莊_聽說的村莊_任務()
     {
         var g = new GameState(5) { CanGetLost = false };
-        g.AskAround();
+        g.HearOfVillage();
         var heard = g.KnownVillages.Single().Split('.').Select(int.Parse).ToArray();
         Assert.True(g.EnterWorldMap());
         Render At(int x, int y) => g.Zone.ObjectsAt(x, y).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!;

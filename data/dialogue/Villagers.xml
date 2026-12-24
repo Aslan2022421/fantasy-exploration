@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  村民的對話（使用者核可的草稿在 design/dialogue.md）。Id 是哪一種話，同一個 Id 好幾句時同一村的人輪流分到不同的。
+  Temper 是照脾氣分的：Warm 熱心、Timid 怕事、Cool 不在乎。{ } 由 Conversation 代入：
+  name 自己的名字、elder 村長、nation 這裡的國家、way 方向（東邊、附近）、foe 怪物、place 地方、thing 東西、count 數量、text 史事、a b 混血的兩族、time 路程。
+  you. 開頭的是冒險者說的話。
+-->
+<dialogue>
+  <!-- 打招呼 -->
+  <say Id="greet.first">你好。我叫{name}，沒見過你，路過的？</say>
+  <say Id="greet.first">喔，有客人。我是{name}。</say>
+  <say Id="greet.first">嚇我一跳。……沒事，我叫{name}。你走路都沒聲音的。</say>
+  <say Id="greet.first">你找誰？這裡我都熟。我叫{name}。</say>
+  <say Id="greet.first">外地來的吧？看你的鞋就知道。我是{name}。</say>
+  <say Id="greet.first.elder">歡迎。我是{name}，村裡的事都是我在管。</say>
+  <say Id="greet.first.merchant">我是{name}。慢慢看，不買也沒關係。</say>
+  <say Id="greet.again">回來啦。</say>
+  <say Id="greet.again">喔，是你。怎麼了？</say>
+  <say Id="greet.again">又見面了。今天還好嗎？</say>
+  <say Id="greet.hurt">你流了好多血，先坐下來吧。</say>
+  <say Id="greet.night">這麼晚了，還在外面走？</say>
+  <say Id="greet.liked">是你啊！快過來坐。</say>
+  <say Id="greet.disliked">……你想做什麼？</say>
+  <say Id="greet.name">我叫{name}。</say>
+
+  <!-- 最近有什麼麻煩嗎？ -->
+  <say Id="you.trouble">最近有什麼麻煩嗎？</say>
+  <say Id="trouble.殘存">{way}那個洞有{foe}，不過剩沒幾隻了。</say>
+  <say Id="trouble.衰退">{way}那個洞還有{foe}，比較少看到了。</say>
+  <say Id="trouble.穩定">{way}那個洞住著{foe}，一直趕不走。</say>
+  <say Id="trouble.壯大">{way}那個洞全是{foe}。</say>
+  <say Id="trouble.氾濫">{way}那個洞的{foe}多到數不清。</say>
+  <say Id="trouble.alone">{way}那個洞裡有一隻{foe}。</say>
+  <say Id="trouble.tail" Temper="Warm">你要往那邊走的話，多帶點繃帶。</say>
+  <say Id="trouble.tail" Temper="Timid">我晚上都把門閂上，閂兩次。</say>
+  <say Id="trouble.tail" Temper="Cool">各過各的，別去惹就沒事。</say>
+  <say Id="trouble.cleared">以前最頭痛的是{way}那個洞，現在空了。</say>
+  <say Id="trouble.none">麻煩？沒有吧。平平安安的，我還嫌無聊呢。</say>
+  <say Id="you.where">洞在哪裡？</say>
+  <say Id="where.near">出村子往{dir}走，走一下就到。我幫你在地圖上點出來。</say>
+  <say Id="where.far">出村子往{dir}走，有點路。我幫你在地圖上點出來。</say>
+  <say Id="you.handled">有人在處理嗎？</say>
+  <say Id="handled" Temper="Warm">我說過大家一起去，沒有人要跟。</say>
+  <say Id="handled" Temper="Timid">誰敢去啊。你可別說是我叫你去的。</say>
+  <say Id="handled" Temper="Cool">沒有吧。又不是第一年了。</say>
+  <say Id="handled.elder">不過{elder}在找人幫忙別的事，你可以去問問。</say>
+  <say Id="you.cleared">是我清的。</say>
+  <say Id="cleared.thanks" Temper="Warm">是你？謝謝，真的謝謝。我去跟大家說！</say>
+  <say Id="cleared.thanks" Temper="Timid">是你？……那今晚我可以只閂一次門了。</say>
+  <say Id="cleared.thanks" Temper="Cool">是喔。那條路總算可以走了。</say>
+
+  <!-- 最近怎麼樣？ -->
+  <say Id="you.howareyou">最近怎麼樣？</say>
+  <say Id="how.goat">老樣子。羊又跑到別人家門口去了。</say>
+  <say Id="how.walk">還過得去。你呢，走了很遠吧？</say>
+  <say Id="you.far">很遠。</say>
+  <say Id="how.far">那先喝口水吧，井就在街上，不用跟誰說。</say>
+  <say Id="you.fine">還好。</say>
+  <say Id="how.fine">年輕真好。我走到村口就喘了。</say>
+  <say Id="how.lair">一直在想{way}那個洞，睡不太好。</say>
+  <say Id="how.dust">剛把屋裡掃了一遍，又全是灰。</say>
+  <say Id="how.merchant">普普通通。會走到這裡來的人不多。</say>
+  <say Id="how.elder">每天都有人來找我講事情。你算是最客氣的一個。</say>
+
+  <!-- 你是哪裡人？ -->
+  <say Id="you.from">你是哪裡人？</say>
+  <say Id="from">就這裡啊。我們這邊是{nation}，你一路走過來沒看到嗎？</say>
+  <say Id="from.mixed">就這裡啊，{nation}。我家一邊是{a}，一邊是{b}，過年的時候特別熱鬧。</say>
+  <say Id="from.merchant">四處跑，現在算是住在{nation}吧。</say>
+  <say Id="you.elder">村長在哪裡？</say>
+  <say Id="elder">{elder}？往{dir}邊找，不遠。</say>
+
+  <!-- 附近還有別的村子嗎？ -->
+  <say Id="you.village">附近還有別的村子嗎？</say>
+  <say Id="village">有，往{dir}走，{time}。</say>
+  <say Id="village.none">我知道的都跟你說過了。再遠我也沒去過。</say>
+  <say Id="time.half">半天就到</say>
+  <say Id="time.day">要走一整天</say>
+  <say Id="time.days">要走好幾天</say>
+  <say Id="you.nation">那裡也是{nation}嗎？</say>
+  <say Id="nation.same">是啊，都是{nation}的人。</say>
+  <say Id="nation.other">不是，那邊是{other}了。</say>
+  <say Id="you.lost">我迷路了，這裡是哪裡？</say>
+  <say Id="lost">這裡是{nation}的村子。來，我畫給你看。……這樣清楚了嗎？</say>
+  <say Id="lost.wild">這裡是{nation}，前後都沒有村子。來，我畫給你看。……這樣清楚了嗎？</say>
+
+  <!-- 附近有什麼古老的地方嗎？ -->
+  <say Id="you.ruin">附近有什麼古老的地方嗎？</say>
+  <say Id="ruin">往{dir}走，有個叫{place}的地方，早就沒有人住了。</say>
+  <say Id="ruin.none">古老的地方？我家的屋頂算不算？</say>
+  <say Id="you.past">那裡發生過什麼事？</say>
+  <say Id="past">我也是聽老人家說的。{text}</say>
+  <say Id="past.elder">我小時候聽祖父講的。{text}</say>
+  <say Id="you.inside">現在裡面有什麼？</say>
+  <say Id="inside">不知道，我沒那個膽子去看。</say>
+
+  <!-- 村長託你做事 -->
+  <say Id="you.help">有什麼要幫忙的嗎？</say>
+  <say Id="quest.again">上次{thing}的事多虧你了。這次又要麻煩你。</say>
+  <say Id="quest.slay">有。{place}最近有{foe}，放羊的人都不敢過去。你打得過的話，幫我們除掉 {count} 隻就好。</say>
+  <say Id="quest.fetch">有件事不太好意思開口。哥布林半夜溜進來，把我家的{thing}拿走了，躲進{place}。你能不能幫我找回來？</say>
+  <say Id="you.harm">牠們傷到人了嗎？</say>
+  <say Id="harm">還沒。我就是不想等到那時候。</say>
+  <say Id="you.matter">那東西很重要嗎？</say>
+  <say Id="matter.銀戒指">是我結婚那天戴的。</say>
+  <say Id="matter.舊族譜">我們家幾代人的名字都在上面，沒有第二本。</say>
+  <say Id="matter.銅鈴">以前村裡有急事，就搖那個鈴把大家叫出來。</say>
+  <say Id="matter.家傳的酒杯">不值錢。只是過節的時候桌上少了它，看了難過。</say>
+  <say Id="you.accept">我去。</say>
+  <say Id="accept.able">有你這句話就行了。</say>
+  <say Id="accept.weak">真的？……好吧。打不過就回來，沒有人會笑你。</say>
+  <say Id="you.refuse">現在不行。</say>
+  <say Id="refuse">沒關係，你先忙。</say>
+  <say Id="refuse.again">喔……我再問問別人好了。</say>
+  <say Id="you.progress">你託我的事……</say>
+  <say Id="progress.slay.none">{foe}還在那邊。不急，你小心一點。</say>
+  <say Id="progress.slay.some">聽說少了 {count} 隻？我就知道找對人了。</say>
+  <say Id="progress.fetch">{thing}有消息嗎？……沒關係，慢慢找。</say>
+  <say Id="you.done.slay">那些{foe}都解決了。</say>
+  <say Id="done.slay">真的？太好了，明天可以放羊了。來，這幾樣你挑一樣，別跟我客氣。</say>
+  <say Id="you.done.fetch">你看，是不是這個？</say>
+  <say Id="done.fetch">就是它！……謝謝你。來，這幾樣你挑一樣帶走。</say>
+  <say Id="rewarded">好好用。</say>
+  <say Id="you.promised">我答應幫{elder}一件事。</say>
+  <say Id="promised" Temper="Warm">你就是答應{elder}的那個人？加油啊！</say>
+  <say Id="promised" Temper="Timid">聽說你答應{elder}了？……你膽子真大。</say>
+  <say Id="promised" Temper="Cool">{elder}又找到人了啊。</say>
+
+  <!-- 商人 -->
+  <say Id="you.trade">我想看看你的東西。</say>
+  <say Id="you.goods">這些東西是哪裡來的？</say>
+  <say Id="goods">到處收的。有的是跟人換，有的是人家不要的。</say>
+
+  <!-- 傳聞：seen 像親眼看到、heard 聽來的、wrong 聽錯的 -->
+  <say Id="you.news">有聽到什麼消息嗎？</say>
+  <say Id="news.none">沒有。這裡一年到頭都沒什麼事。</say>
+  <say Id="news.Lair.seen">{way}那個洞的{foe}，讓一個外地人全收拾了。我看著那個人走出來的。</say>
+  <say Id="news.Lair.heard">聽說{way}有個洞的{foe}全沒了。是誰做的，沒有人說得清楚。</say>
+  <say Id="news.Lair.wrong">聽說{way}那群{foe}自己打起來，打到一隻不剩。真的假的？</say>
+  <say Id="news.Big.seen">{foe}死了！就在{way}，那麼大一隻。</say>
+  <say Id="news.Big.heard">聽說有人把{way}的{foe}打死了。</say>
+  <say Id="news.Big.wrong">聽說有人空手打死一隻{foe}。我是不信啦。</say>
+  <say Id="news.Relic.seen">聽說有人從{place}帶了東西出來，叫什麼{thing}。</say>
+  <say Id="news.Relic.heard">聽說有人從{place}帶了東西出來，叫什麼{thing}。</say>
+  <say Id="news.Relic.wrong">聽說{place}底下全是金子，讓人搬光了。</say>
+  <say Id="news.Slay.seen">{elder}最近心情很好，逢人就說你的事。</say>
+  <say Id="news.Slay.heard">你就是幫{way}那個村子除掉{foe}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Fetch.seen">{elder}最近心情很好，逢人就說你的事。</say>
+  <say Id="news.Fetch.heard">你就是幫{way}那個村子找回{thing}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.tail" Temper="Warm">哪天見到，我一定要請那個人喝一杯。</say>
+  <say Id="news.tail" Temper="Timid">會做這種事的人，也挺可怕的吧。</say>
+  <say Id="news.tail" Temper="Cool">跟我沒什麼關係就是了。</say>
+  <say Id="you.me">那個人就是我。</say>
+  <say Id="me" Temper="Warm">真的是你？快坐快坐，從頭講給我聽！</say>
+  <say Id="me" Temper="Timid">……是你啊。我剛剛沒說什麼不好聽的吧？</say>
+  <say Id="me" Temper="Cool">喔。看起來不像。</say>
+
+  <!-- 換話題、道別 -->
+  <say Id="you.change">我想問別的。</say>
+  <say Id="change">你說。</say>
+  <say Id="you.leave">我該走了。</say>
+  <say Id="leave">慢走。</say>
+  <say Id="leave">路上小心。</say>
+  <say Id="leave">有空再來。</say>
+  <say Id="leave.night">天黑了，別一個人走太遠。</say>
+  <say Id="leave.lair">別往{dir}邊去啊。</say>
+</dialogue>

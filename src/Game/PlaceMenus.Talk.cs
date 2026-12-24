@@ -34,55 +34,47 @@ internal sealed partial class PlaceMenus
             host.Refresh();
             return;
         }
-        Talk(who, who.GetPart<Talker>()!.NextLine() + Game.LairGossip());
+        Show(new Conversation(Game, who), who);
     }
 
-    private void Talk(GameObject who, string says)
+    // 說什麼、能問什麼都在引擎的 Conversation；這裡只畫，並接交易、挑報酬與道別
+    private void Show(Conversation talk, GameObject who) => host.Open(new WindowSpec(talk.Title,
+        talk.Options.Select(o => new ListRow(null, o.Label, "", () => Choose(talk, who, o))).ToList()) { Text = talk.Text });
+
+    private void Choose(Conversation talk, GameObject who, TalkOption option)
     {
-        var rows = new List<ListRow>();
-        void Say(string line, Action then) => rows.Add(new ListRow(null, line, "", then));
-        if (who.GetPart<Talker>()!.QuestGiver)
+        option.Do();
+        host.Refresh();
+        switch (option.Act)
         {
-            if (Game.CurrentQuest is not { } q)
-            {
-                var offer = Game.OfferQuest();
-                Say("有什麼要幫忙的嗎？", () => Offer(who, offer));
-            }
-            else if (q.Ready) Say($"「{q.Title}」辦好了。", () => ChooseReward(who, q));
-            else Say($"「{q.Title}」是怎麼回事？", () => Talk(who, q.Text));
+            case TalkAct.Trade:
+                host.Close();
+                host.OpenTrade(who);
+                break;
+            case TalkAct.Reward:
+                ChooseReward(talk, who);
+                break;
+            case TalkAct.Leave:
+                Game.Log.Add($"{Person.Of(who).Name}：「{talk.Text}」");
+                host.Close();
+                host.Refresh();
+                break;
+            default:
+                Show(talk, who);
+                break;
         }
-        if (Game.IsLost) Say("我迷路了，這裡是哪裡？", () =>
-        {
-            var answer = Game.AskWhereIAm();
-            host.Refresh();
-            Talk(who, answer);
-        });
-        // 交易（V4）：對方不能交易就不列（CanTrade 看說話、在旁邊、有 Inventory、NoTrade 與打鬥）
-        if (Game.CanTrade(who, out _)) Say("交易。", () => { host.Close(); host.OpenTrade(who); });
-        Say("這附近還有別的村子嗎？", () => Talk(who, Game.AskAround()));
-        Say("這附近有什麼古老的地方嗎？", () =>
-        {
-            var answer = Game.RuinGossip();
-            host.Refresh();
-            Talk(who, answer);
-        });
-        Say("最近怎麼樣？", () => Talk(who));
-        Say("再見。", host.Close);
-        host.Open(new WindowSpec(who.Name, rows) { Text = says });
     }
 
     // 三樣報酬挑一樣；按 Esc 先不拿，之後再來還是同樣三樣
-    private void ChooseReward(GameObject who, Quest q) => host.Open(new WindowSpec(who.Name,
-        Game.RewardsOf(q).Select((r, i) => new ListRow(r[0].GetPart<Render>(), string.Join("、", r.Select(o => o.Name)), MenuHost.Describe(r[0]), () =>
-        {
-            var reward = Game.TurnInQuest(q, i);
-            host.Refresh();
-            Talk(who, $"{reward}，拿好。");
-        })).ToList()) { Text = "太好了。這幾樣你挑一樣帶走。", Back = () => Talk(who) });
-
-    private void Offer(GameObject who, Quest q) => host.Open(new WindowSpec(who.Name, new List<ListRow>
+    private void ChooseReward(Conversation talk, GameObject who)
     {
-        new(null, "我去。", "", () => { Game.AcceptQuest(q); host.Refresh(); Talk(who, "麻煩你了，小心一點。"); }),
-        new(null, "現在不行。", "", () => Talk(who, "沒關係，想到再來找我。")),
-    }) { Text = q.Text, Back = () => Talk(who) });
+        var q = talk.Finishing!;
+        host.Open(new WindowSpec(talk.Title, Game.RewardsOf(q).Select((r, i) => new ListRow(r[0].GetPart<Render>(), string.Join("、", r.Select(o => o.Name)), MenuHost.Describe(r[0]), () =>
+        {
+            Game.TurnInQuest(q, i);
+            talk.Rewarded();
+            host.Refresh();
+            Show(talk, who);
+        })).ToList()) { Text = talk.Text, Back = () => Talk(who) });
+    }
 }

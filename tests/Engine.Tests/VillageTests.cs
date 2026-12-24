@@ -331,8 +331,8 @@ public class VillageTests
     {
         var g = new GameState(3);
         var total = g.World.Villages.Count;
-        for (var i = 0; i < total - 1; i++) Assert.Contains("有另一個村莊", g.AskAround());
-        Assert.Equal("別的村子你都知道了。", g.AskAround());
+        for (var i = 0; i < total - 1; i++) Assert.NotNull(g.HearOfVillage());
+        Assert.Null(g.HearOfVillage());
         Assert.Equal(total - 1, g.KnownVillages.Count);
         Assert.Equal(("東", "北", "西南"), (GameState.Compass(3, 0), GameState.Compass(0, -2), GameState.Compass(-1, 1)));
     }
@@ -343,7 +343,7 @@ public class VillageTests
         var g = new GameState(3);
         var q = g.OfferQuest();
         g.AcceptQuest(q);
-        g.AskAround();
+        g.HearOfVillage();
         var door = Find(g, "Door");
         door.GetPart<Door>()!.Set(true);
         var path = Path.Combine(Path.GetTempPath(), $"fe-village-{Guid.NewGuid():N}.json");

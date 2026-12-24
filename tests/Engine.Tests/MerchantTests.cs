@@ -26,7 +26,7 @@ public class MerchantTests
         Assert.False(m.GetPart<Brain>()!.Wanders);
         Assert.False(m.GetPart<Brain>()!.Calm);
         Assert.NotNull(m.GetPart<Inventory>());
-        Assert.Equal("要買什麼，自己看。|東西放久了，我會換新的。", m.GetPart<Talker>()!.Lines);
+        Assert.False(m.GetPart<Talker>()!.QuestGiver);
         Assert.Equal("背著大包袱的商人，每樣東西都繫了價牌。", m.Description);
         Assert.Equal(15, m.GetStat(Stats.Hitpoints)!.BaseValue);
         var restocker = m.GetPart<Restocker>()!;

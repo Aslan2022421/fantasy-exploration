@@ -1,35 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  村民的種族。人類、精靈的字照矮人要塞的 CREATURE_TILE；矮人用 d（使用者不要它的笑臉字）；半身人它沒有，字沿用 v0.1 的 u。
+  村民的種族。人類、精靈、地精的字照矮人要塞的 CREATURE_TILE；矮人用 d（使用者不要它的笑臉字）；半身人它沒有，字沿用 v0.1 的 u；獸人跟山地那群獸人（Wildlife3.xml）同一個字；龍裔它沒有，字是 Claude 挑的。
   屬性不分種族：矮人要塞的屬性範圍怎麼換算成我們的尺度，查不到依據。
-  home 是哪種地形多半住哪一族：矮人要塞各文明的 BIOME_SUPPORT（entity_default.txt）。峽谷照 Qud 的 DesertCanyon 算沙漠。
-  丘陵、果林、蘑菇林、水晶地、隕坑、廢墟、古城、珊瑚礁查不到哪一族住那裡，不列；那裡的村民沒有種族。
-  半身人查不到住哪裡，沒有 home，只當別族的村民出現。
+  Branches 一個數字是一支，數字是抽到時留下來的機率（Nations 用）：Azgaar 的 cultures-generator.ts 奇幻文化集（highFantasy）裡各文化的 odd，
+  人類 Anor、Dail、Rohand、Dulandir、Valyr，精靈 Quenian、Eldar，矮人 Dunirr、Khazadur，半身人 Cottan，獸人 Uruk、Ugluk，
+  地精 Gnomkin，龍裔 Rake（Drakonic）。
   look 是查看時接在描述後面的一句外觀（文字自訂）。
 -->
 <races>
-  <race Name="Human" DisplayName="人類" Glyph="U">
+  <race Name="Human" DisplayName="人類" Glyph="U" Branches="1,1,1,1,1">
     <look>中等身材。</look>
-    <home Terrains="WorldGrassland" Weight="3" />
-    <home Terrains="WorldJungle,WorldDeepJungle" Weight="2" />
-    <home Terrains="WorldRiver" Weight="4" />
-    <home Terrains="WorldGreatLake" Weight="3" />
-    <home Terrains="WorldMarsh,WorldReedMarsh,WorldDesert,WorldCanyon" Weight="1" />
   </race>
-  <race Name="Dwarf" DisplayName="矮人" Glyph="d">
+  <race Name="Dwarf" DisplayName="矮人" Glyph="d" Branches="1,1">
     <look>身材矮壯。</look>
-    <home Terrains="WorldGrassland" Weight="1" />
-    <home Terrains="WorldMountains" Weight="3" />
-    <home Terrains="WorldJungle,WorldDeepJungle" Weight="1" />
-    <home Terrains="WorldRiver" Weight="1" />
   </race>
-  <race Name="Elf" DisplayName="精靈" Glyph="e">
+  <race Name="Elf" DisplayName="精靈" Glyph="e" Branches="1,1">
     <look>身形修長。</look>
-    <home Terrains="WorldJungle,WorldDeepJungle" Weight="3" />
-    <home Terrains="WorldRiver" Weight="1" />
-    <home Terrains="WorldGreatLake" Weight="1" />
   </race>
-  <race Name="Halfling" DisplayName="半身人" Glyph="u">
+  <race Name="Halfling" DisplayName="半身人" Glyph="u" Branches="0.9">
     <look>個頭矮小。</look>
+  </race>
+  <race Name="Orc" DisplayName="獸人" Glyph="o" Branches="1,0.5">
+    <look>體格魁梧。</look>
+  </race>
+  <race Name="Gnome" DisplayName="地精" Glyph="g" Branches="0.7">
+    <look>個頭極小。</look>
+  </race>
+  <race Name="Dragonborn" DisplayName="龍裔" Glyph="s" Branches="0.7">
+    <look>身上長著鱗片。</look>
   </race>
 </races>

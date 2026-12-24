@@ -27,6 +27,11 @@ public sealed class ZoneManager
     // 世界的路網
     public Roads Roads => roads.Value;
 
+    // 世界上的種族與國家
+    private readonly Lazy<Nations> nations;
+    public Nations Nations => nations.Value;
+    public Nation NationAt(int wx, int wy) => Nations.At(wx / ZonesPerCell, wy / ZonesPerCell);
+
     // 世界上的據點，與河流源頭的那一區
     private readonly Lazy<Lairs> lairs;
     public Lairs Lairs => lairs.Value;
@@ -92,6 +97,7 @@ public sealed class ZoneManager
         Villages = PlaceVillages();
         villages = Villages.ToHashSet();
         roads = new(() => new Roads(ZoneSeed(0, 0, 0, 20), TerrainAt, Villages));
+        nations = new(() => new Nations(ZoneSeed(0, 0, 0, 32), terrains.Value.At));
         lairs = new(() => new Lairs(this, ZoneSeed(0, 0, 0, 24)));
         ruins = new(() => new Ruins(this, ZoneSeed(0, 0, 0, 25)));
     }

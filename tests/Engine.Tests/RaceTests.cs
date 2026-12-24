@@ -2,93 +2,87 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 村民種族的資料與挑選規則；抽籤一律用固定種子的 Random，比例只驗寬鬆範圍
+// 種族的資料、種族在世界上的分布、國家與各國的種族比例（Races、Nations）
 public class RaceTests
 {
-    private const int Draws = 20000;
-
     public RaceTests() => TestData.Load();
 
-    // 同一種地形抽很多次，數各族幾次
-    private static Dictionary<string, int> Count(string terrain)
-    {
-        var rng = new Random(1);
-        var counts = Races.All.ToDictionary(r => r.Id, _ => 0);
-        for (var i = 0; i < Draws; i++) counts[Races.Pick(terrain, rng)!.Id]++;
-        return counts;
-    }
+    private static Nations World(int seed) => new ZoneManager(seed).Nations;
+
+    private static IEnumerable<(int x, int y)> Cells() =>
+        from x in Enumerable.Range(0, ZoneManager.MapWidth) from y in Enumerable.Range(0, ZoneManager.MapHeight) select (x, y);
 
     [Theory]
-    [InlineData("Human", "U")]
-    [InlineData("Dwarf", "d")]
-    [InlineData("Elf", "e")]
-    [InlineData("Halfling", "u")]
-    public void 四族都有載入且字正確(string id, string glyph) => Assert.Equal(glyph, Races.Get(id).Glyph);
+    [InlineData("Human", "U", 5)]
+    [InlineData("Dwarf", "d", 2)]
+    [InlineData("Elf", "e", 2)]
+    [InlineData("Halfling", "u", 1)]
+    [InlineData("Orc", "o", 2)]
+    [InlineData("Gnome", "g", 1)]
+    [InlineData("Dragonborn", "s", 1)]
+    public void 七族都有載入(string id, string glyph, int branches) => Assert.Equal((glyph, branches), (Races.Get(id).Glyph, Races.Get(id).Branches.Count));
 
     [Fact]
-    public void 山地一定是矮人() => Assert.Equal(Draws, Count("WorldMountains")["Dwarf"]);
-
-    [Fact]
-    public void 草原只有人類與矮人且約三比一()
+    public void 十二個國家_每一格都有國家與種族_國土與比例對得上()
     {
-        var c = Count("WorldGrassland");
-        Assert.Equal(Draws, c["Human"] + c["Dwarf"]);
-        Assert.InRange((double)c["Human"] / Draws, 0.72, 0.78);
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            var zm = new ZoneManager(seed);
+            var n = zm.Nations;
+            Assert.Equal(Nations.Count, n.All.Count);
+            var land = Cells().Where(p => zm.TerrainAt(p.x * ZoneManager.ZonesPerCell, p.y * ZoneManager.ZonesPerCell) != TerrainFeatures.Lake).ToList();
+            foreach (var nation in n.All)
+            {
+                var mine = land.Where(p => n.At(p.x, p.y) == nation).ToList();
+                Assert.Equal((mine.Count, mine.Count), (nation.Size, nation.Land.Values.Sum()));
+                Assert.Same(nation, n.At(nation.Capital.x, nation.Capital.y));
+                foreach (var (race, cells) in nation.Land) Assert.Equal(mine.Count(p => n.RaceAt(p.x, p.y).Id == race), cells);
+            }
+        }
     }
 
     [Fact]
-    public void 雨林三族約二比一比三()
+    public void 地精與龍裔有些世界有有些沒有_人類每個世界都有()
     {
-        var c = Count("WorldJungle");
-        Assert.InRange((double)c["Human"] / Draws, 0.30, 0.37);
-        Assert.InRange((double)c["Dwarf"] / Draws, 0.14, 0.20);
-        Assert.InRange((double)c["Elf"] / Draws, 0.46, 0.54);
-        Assert.Equal(0, c["Halfling"]);
-    }
-
-    [Theory]
-    [InlineData("WorldHills")]
-    [InlineData("WorldBananaGrove")]
-    [InlineData("WorldFungalForest")]
-    [InlineData("WorldCrystalLand")]
-    [InlineData("WorldCraters")]
-    [InlineData("WorldRuins")]
-    [InlineData("WorldAncientCity")]
-    [InlineData("WorldCoralReef")]
-    public void 查不到哪一族住的地形沒有種族(string terrain) => Assert.Null(Races.Pick(terrain, new Random(1)));
-
-    [Fact]
-    public void 半身人不會是村莊的主要種族()
-    {
-        var terrains = Races.All.SelectMany(r => r.Homes.Keys).Distinct();
-        foreach (var terrain in terrains) Assert.Equal(0, Count(terrain)["Halfling"]);
+        var worlds = Enumerable.Range(1, 60).Select(s => World(s).All.SelectMany(a => a.Land.Keys).ToHashSet()).ToList();
+        foreach (var race in new[] { "Gnome", "Dragonborn" }) Assert.InRange(worlds.Count(w => w.Contains(race)), 30, 59);
+        Assert.All(worlds, w => Assert.Contains("Human", w));
     }
 
     [Fact]
-    public void 村民約百分之五是別族且抽得到半身人()
+    public void 國土連成一片_湖除外()
     {
-        var main = Races.Get(Races.Human);
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            var n = World(seed);
+            foreach (var nation in n.All)
+            {
+                var all = Cells().Where(p => n.At(p.x, p.y) == nation).ToHashSet();
+                var seen = new HashSet<(int x, int y)> { nation.Capital };
+                var queue = new Queue<(int x, int y)>(seen);
+                while (queue.TryDequeue(out var at))
+                    foreach (var p in new[] { (at.x + 1, at.y), (at.x - 1, at.y), (at.x, at.y + 1), (at.x, at.y - 1) })
+                        if (all.Contains(p) && seen.Add(p)) queue.Enqueue(p);
+                Assert.Equal(all.Count, seen.Count);
+            }
+        }
+    }
+
+    [Fact]
+    public void 同一個種子每次一樣()
+    {
+        string Text(Nations n) => string.Join(";", n.All.Select(a => $"{a.Capital} {a.Size} {string.Join(",", a.Land)}"));
+        Assert.Equal(Text(World(7)), Text(World(7)));
+        Assert.NotEqual(Text(World(7)), Text(World(8)));
+    }
+
+    [Fact]
+    public void 村民照國家的比例抽()
+    {
+        var nation = new Nation(0, (0, 0), 100, new Dictionary<string, int> { ["Human"] = 70, ["Dwarf"] = 30 });
         var rng = new Random(1);
-        var others = Enumerable.Range(0, Draws).Select(_ => Races.PickVillager(main, rng)).Where(r => r.Id != main.Id).ToList();
-        Assert.InRange((double)others.Count / Draws, 0.04, 0.06);
-        Assert.Contains(others, r => r.Id == "Halfling");
-    }
-
-    [Fact]
-    public void 同一個世界種子的村莊種族相同()
-    {
-        var a = new ZoneManager(7);
-        var b = new ZoneManager(7);
-        Assert.NotEmpty(a.Villages);
-        foreach (var (x, y) in a.Villages)
-            Assert.Equal(Races.OfVillage(a, x, y)?.Id, Races.OfVillage(b, x, y)?.Id);
-    }
-
-    [Fact]
-    public void 資料檔列的地形都是藍圖()
-    {
-        foreach (var race in Races.All)
-            foreach (var terrain in race.Homes.Keys)
-                Assert.True(GameObjectFactory.Has(terrain), $"{race.Id} 的地形 {terrain} 沒有藍圖");
+        var picked = Enumerable.Range(0, 20000).Select(_ => nation.PickVillager(rng).Id).ToList();
+        Assert.InRange(picked.Count(r => r == "Human") / 20000.0, 0.68, 0.72);
+        Assert.InRange(picked.Count(r => r == "Dwarf") / 20000.0, 0.28, 0.32);
     }
 }

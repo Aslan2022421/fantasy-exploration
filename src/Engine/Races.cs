@@ -2,23 +2,18 @@ using System.Xml.Linq;
 
 namespace FantasyExploration.Engine;
 
-// 一個種族：地圖上的字、住在哪種地形的比重
-public sealed record Race(string Id, string Name, string Glyph, IReadOnlyDictionary<string, int> Homes)
+// 一個種族：地圖上的字、世界上有哪幾支、每一支抽到時留下來的機率（Nations 照它分布）
+public sealed record Race(string Id, string Name, string Glyph, IReadOnlyList<double> Branches)
 {
     // 查看時看得出是哪一族的一句
     public string Look { get; init; } = "";
 }
 
-// 村民的種族：data/races/*.xml。每個村子有一個主要種族，照所在的地形抽；村裡的人多半是那一族
+// 村民的種族：data/races/*.xml。村裡的人各是哪一族，照村子所在國家的比例抽（Nation.PickVillager）
 public static class Races
 {
-    public const string Human = "Human";
-
-    // 村民是別族的機率：Qud 的 VillageBase.getBaseVillager，10% 的例外裡有一半不看村子的派系
-    public const int OutsiderPercent = 5;
-
-    // 挑主要種族、挑每個人的種族用的 salt，不動村子生成的亂數
-    public const int VillageSalt = 32, FolkSalt = 31;
+    // 挑每個人的種族用的 salt，不動村子生成的亂數
+    public const int FolkSalt = 31;
 
     private static readonly List<Race> Known = new();
 
@@ -33,10 +28,8 @@ public static class Races
             foreach (var r in XDocument.Parse(xml).Root!.Elements("race"))
             {
                 var id = (string)r.Attribute("Name")!;
-                var homes = r.Elements("home").SelectMany(e => ((string)e.Attribute("Terrains")!).Split(',').Select(t => (t, (int)e.Attribute("Weight")!)))
-                    .ToDictionary(h => h.t, h => h.Item2);
                 Known.RemoveAll(k => k.Id == id);
-                Known.Add(new Race(id, (string)r.Attribute("DisplayName")!, (string)r.Attribute("Glyph")!, homes) { Look = ((string?)r.Element("look") ?? "").Trim() });
+                Known.Add(new Race(id, (string)r.Attribute("DisplayName")!, (string)r.Attribute("Glyph")!, ((string)r.Attribute("Branches")!).Split(',').Select(b => double.Parse(b, System.Globalization.CultureInfo.InvariantCulture)).ToList()) { Look = ((string?)r.Element("look") ?? "").Trim() });
             }
     }
 
@@ -47,27 +40,4 @@ public static class Races
     }
 
     public static Race Get(string id) => All.First(r => r.Id == id);
-
-    // 這種地形的村子是哪一族：照各族的比重抽；沒有一族列到的地形是 null，那裡的人沒有種族
-    public static Race? Pick(string terrain, Random rng)
-    {
-        var races = All.Where(r => r.Homes.ContainsKey(terrain)).ToList();
-        if (races.Count == 0) return null;
-        var left = rng.Next(races.Sum(r => r.Homes[terrain]));
-        foreach (var race in races)
-            if ((left -= race.Homes[terrain]) < 0) return race;
-        return races[^1];
-    }
-
-    // 某個村莊的主要種族，由世界種子決定；沒有就是 null
-    public static Race? OfVillage(ZoneManager zm, int wx, int wy) =>
-        Pick(zm.TerrainAt(wx, wy), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageSalt)));
-
-    // 村裡的一個人是哪一族；別族的平均挑（Claude 建議）
-    public static Race PickVillager(Race main, Random rng)
-    {
-        if (rng.Next(100) >= OutsiderPercent) return main;
-        var others = All.Where(r => r.Id != main.Id).ToList();
-        return others.Count == 0 ? main : others[rng.Next(others.Count)];
-    }
 }

@@ -42,6 +42,13 @@
 - 授權：CC BY 3.0，<https://creativecommons.org/licenses/by/3.0/legalcode>
 - 修改：從人類的名單挑 40 個音譯成中文；古國名、遺跡名與史事的句子是自己寫的
 
+## Azgaar 的種族分布
+
+- 檔案：`src/Engine/Nations.cs`（種族怎麼分布、國家怎麼佔地）、`data/races/Races.xml` 的 `Branches`
+- 來源：Fantasy Map Generator，Max Haniyeu（Azgaar），<https://github.com/Azgaar/Fantasy-Map-Generator>，`src/model/society/cultures-generator.ts`
+- 授權：MIT，Copyright 2017-2024 Max Haniyeu (Azgaar)，<https://github.com/Azgaar/Fantasy-Map-Generator/blob/master/LICENSE>
+- 修改：用 C# 重寫，只取擴張的規則與數字；沒有用到氣溫、高度、河流的部分
+
 ## 程式套件
 
 執行時用到的 NuGet 套件（授權照各套件 `.nuspec` 的 license 欄位），授權全文在 `~/.nuget/packages/<套件>/<版本>/`，上架時一起附上：

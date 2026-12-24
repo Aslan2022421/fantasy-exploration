@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 using FantasyExploration.Tools;
 
 // 量世界生成：一個行程只看一個世界。用法：dotnet run --project tools/Measure -c Release -- <種子>
-// 後面加「地圖」印出路網，加「隻數」量據點總隻數的分布，加「遺跡」只量遺跡，加「史事」印出每一段，加「分布」看 100 個世界的遺跡，加「走訪」把 30 個世界的遺跡都走到最底層，加「種族」只看 100 個世界村莊的主要種族
+// 後面加「地圖」印出路網，加「隻數」量據點總隻數的分布，加「遺跡」只量遺跡，加「史事」印出每一段，加「分布」看 100 個世界的遺跡，加「走訪」把 30 個世界的遺跡都走到最底層，加「種族」只看種族與國家的分布
 var root = new DirectoryInfo(AppContext.BaseDirectory);
 while (root != null && !File.Exists(Path.Combine(root.FullName, "FantasyExploration.sln"))) root = root.Parent;
 var data = Path.Combine(root!.FullName, "data");
@@ -15,6 +15,7 @@ Populations.LoadDirectory(Path.Combine(data, "populations"));
 var seed = args.Length > 0 ? int.Parse(args[0]) : 1;
 if (args.Contains("種族"))
 {
+    RaceReport.Print(seed);
     RaceReport.PrintMany(100);
     return;
 }

@@ -62,6 +62,9 @@ public class VillagerRaceTests
     [InlineData("Elf", "Merchant", "精靈商人", "e", DfColor.Yellow)]
     [InlineData("Human", "VillageElder", "人類村長", "U", DfColor.LightCyan)]
     [InlineData("Halfling", "Villager", "半身人村民", "u", DfColor.Cyan)]
+    [InlineData("Orc", "Villager", "獸人村民", "o", DfColor.Cyan)]
+    [InlineData("Gnome", "Merchant", "地精商人", "g", DfColor.Yellow)]
+    [InlineData("Dragonborn", "Villager", "龍裔村民", "s", DfColor.Cyan)]
     public void 套上種族(string race, string blueprint, string name, string glyph, DfColor color)
     {
         var o = GameObjectFactory.Create(blueprint, new Random(1));
@@ -71,34 +74,39 @@ public class VillagerRaceTests
     }
 
     [Fact]
-    public void 一村多半是主要種族_也有別族()
+    public void 村裡的人都是所在國家有的種族_合起來接近各國的比例()
     {
-        int main = 0, all = 0;
-        for (var seed = 1; seed <= 4; seed++)
+        var (seen, expected) = (new Dictionary<string, double>(), new Dictionary<string, double>());
+        for (var seed = 1; seed <= 6; seed++)
         {
             var world = new ZoneManager(seed);
-            foreach (var (x, y) in world.Villages.Where(v => Races.OfVillage(world, v.x, v.y) != null).Take(15))
+            foreach (var (x, y) in world.Villages.Take(15))
             {
-                var races = Folk(world.GetZone(x, y, Zone.SurfaceZ)).Select(RaceOf).ToList();
-                main += races.Count(r => r == Races.OfVillage(world, x, y)!.Id);
-                all += races.Count;
+                var nation = world.NationAt(x, y);
+                foreach (var race in Folk(world.GetZone(x, y, Zone.SurfaceZ)).Select(RaceOf))
+                {
+                    Assert.Contains(race, nation.Land.Keys);
+                    seen[race] = seen.GetValueOrDefault(race) + 1;
+                    foreach (var (r, cells) in nation.Land) expected[r] = expected.GetValueOrDefault(r) + cells / (double)nation.Size;
+                }
             }
         }
-        Assert.InRange(main / (double)all, 0.88, 0.99);
+        var all = seen.Values.Sum();
+        foreach (var (race, count) in expected) Assert.InRange(seen.GetValueOrDefault(race) / all, count / all - 0.07, count / all + 0.07);
     }
 
     [Fact]
-    public void 查不到哪一族住的地形_村民沒有種族_字與名稱照藍圖()
+    public void 村裡的獸人是村子的人_同村的不會打他()
     {
-        var world = new ZoneManager(1);
-        var (x, y) = world.Villages.First(v => Races.OfVillage(world, v.x, v.y) == null);
-        var folk = Folk(world.GetZone(x, y, Zone.SurfaceZ));
-        Assert.NotEmpty(folk);
-        Assert.All(folk, o =>
-        {
-            Assert.False(o.HasPart<Species>());
-            Assert.Equal((GameObjectFactory.NameOf(o.Blueprint), "U"), (o.Name, o.GetPart<Render>()!.RenderString));
-        });
+        var g = new GameState(4);
+        var (a, b) = (Folk(g.Zone)[0], Folk(g.Zone)[1]);
+        a.RemovePart(a.GetPart<Species>()!);
+        Species.Apply(a, Races.Get("Orc"));
+        Assert.Equal(Factions.OfVillage(g.Zone.WX, g.Zone.WY), a.GetPart<Brain>()!.Faction);
+        Assert.False(g.IsHostile(a));
+        for (var i = 0; i < 30; i++) g.Wait();
+        Assert.Equal(a.GetStat(Stats.Hitpoints)!.BaseValue, a.Stat(Stats.Hitpoints));
+        Assert.False(b.IsDead);
     }
 
     [Fact]
@@ -109,7 +117,7 @@ public class VillagerRaceTests
         var zone = new Zone { WX = x, WY = y, Z = Zone.SurfaceZ };
         VillageBuilder.Build(zone, 5, 5, new Random(11), new Random(12));
         var before = Layout(zone);
-        VillageBuilder.AssignRaces(zone, Races.Get("Dwarf"), new Random(13));
+        VillageBuilder.AssignRaces(zone, world.NationAt(x, y), new Random(13));
         Assert.All(Folk(zone), o => Assert.True(o.HasPart<Species>()));
         Assert.Equal(before, Layout(zone));
     }
@@ -118,7 +126,7 @@ public class VillagerRaceTests
     public void 存檔讀檔原樣回來()
     {
         var g = new GameState(6);
-        // 四族都放一個，不靠種子剛好抽到
+        // 各族都放一個，不靠種子剛好抽到
         foreach (var (o, race) in Folk(g.Zone).Zip(Races.All))
         {
             o.RemovePart(o.GetPart<Species>()!);
@@ -164,7 +172,7 @@ public class VillagerRaceTests
             Assert.False(o.HasPart<Species>());
             Assert.Equal((GameObjectFactory.NameOf(o.Blueprint), "U", 16), (o.Name, o.GetPart<Render>()!.RenderString, o.Stat(Stats.Strength)));
         });
-        var (x, y) = back.World.Villages.First(v => Races.OfVillage(back.World, v.x, v.y) != null && !back.World.Zones.ContainsKey(ZoneManager.MakeId(v.x, v.y, Zone.SurfaceZ)));
+        var (x, y) = back.World.Villages.First(v => !back.World.Zones.ContainsKey(ZoneManager.MakeId(v.x, v.y, Zone.SurfaceZ)));
         var fresh = Folk(back.World.GetZone(x, y, Zone.SurfaceZ));
         Assert.NotEmpty(fresh);
         Assert.All(fresh, o => Assert.True(o.HasPart<Species>()));

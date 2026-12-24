@@ -1772,6 +1772,47 @@ W10 做完後的現況：
 - [x] 最下面右邊沒指著東西時，寫腳下能做的事、弓與箭、投擲格的東西。
 - [x] 水分五階的名字照使用者的 Qud 中文化：解渴改「已解渴」、飽脹改「水分過量」。
 
+##### 流血、坐下、涉水，與村民遇敵（2026-12-24 談定，還沒動工）
+
+規矩（使用者定）：每個數值都要有出處。Qud 沒有的接著查 DF、紫色晶石（Stoneshard）；都沒有就不做，不自己訂，也不拿別種效果或別隻生物的數字來套。只用本機資料，不連網站；測試視窗不開到使用者的螢幕上。
+
+出處檔：紫色晶石的怪物表在 `G:\Tools\UndertaleModTool\out\Stoneshard\exe_strings.txt`（欄位名是開頭 `name;Tier;ID;type;faction` 的那一行，流血是 `Bleeding_Chance`）；Qud 用 ilspycmd 還原 `Assembly-CSharp.dll`。
+
+**S1 流血與繃帶**（使用者核可）
+
+- [ ] 新零件 `BleedingOnHit`（`Chance`、`SaveTarget=20`、`DamageDice="1"`），聽 `AttackHitEvent`，打中就擲，不管有沒有穿透（照 Qud 的 `BleedingOnHit`）。掛上現成的 `BleedingEffect`（每回合 1 點、難度 20、每回合少 1，照 Qud 的 `Bleeding`），`Owner` 是攻擊的那一隻。
+- [ ] 機率照紫色晶石：狼 35（Wolf）、胡狼與鬣狗 10（Wild Dog）、棕熊 100（Bear）、蝙蝠 25（Bat Flock）、巨蜘蛛 25（Spiderling）、食屍鬼 25（Medium Ghoul）、巨魔 33（Young Troll）。其他生物表裡沒有對應的，不加。
+- [ ] 加 `Bloodless` 標籤（`Effect.KindFits` 已經會看，但現在沒有一種生物有）：骷髏、幽靈（紫色晶石），紫晶人、石像（DF 的 amethyst man、gabbro man 沒有 `BLOOD`）。
+- [ ] 繃帶（照 Qud 的 `Bandage`、`BandageMedication`）：重量 0、價值 1、可堆疊、不會壞。給自己或旁邊的人包，花一個動作、用掉一條；敵對而且能動的不讓包。挑一個還沒包過的傷口，難度降 1d4＋4，當場再擲一次堅韌。`BleedingEffect` 加 `Bandaged`：包過不能再包；疊上難度或傷害更高的傷口時清掉。沒在流血、已經包過各寫一句，不花時間。選別人的介面比照 `Tonic.ApplyTo`。
+- [ ] 掉落：Qud 的 `Meds 1` 權重 20，裡面繃帶權重 45、一次 1d3 條；`Loot.xml` 的 `Potions 1` 現在是 9，就是扣掉繃帶那一份，補回來。
+- [ ] 商人：Qud 只有藥師賣（`Village Apothecary 0` 是 9～11 條，`ApothecaryInventory` 是 5～8 條）。我們沒有藥師，商人的藥水是 20% 機率有一組藥師的貨；繃帶要不要比照，動工前先問使用者。
+- [ ] 拿掉老虎的撲倒（`ProneOnHit`、`ProneOnHitTests`、藍圖與註解、`SaveGame.Upgrade.cs` 的 `LaterParts`）。20% 是 Claude 從巨蠍套來的，註解寫「使用者定」是錯的；Qud、DF、紫色晶石都沒有這種一般攻擊。舊存檔的老虎帶著這個零件，`ReadObject` 用 `GameObjectFactory.PartType` 查零件名稱，查不到會出錯，要先略過。
+
+**S2 坐下**（使用者核可；照 Qud 的 `Chair`、`Sitting`）
+
+- [ ] 椅子：重量 20、撿不起來、生命 60、護甲 3、擋箭 10%（`BaseChair`），字是 CP437 的 190（`╛`）、棕色，不擋路。
+- [ ] 坐下、站起來各花一個動作；在旁邊就先走過去。要走開時先站起來，多花一個動作（接在 `GameState.TryLeave`，跟躺著的 `StandUpToWalk` 一樣）。已經坐著、有別人在上面、躲在東西裡、椅子壞了時寫原因。
+- [ ] 坐著閃避 −6；每 10 回合（10 減椅子等級，一般椅子是 0）多回 1 點生命。
+- [ ] 椅子被搬走或打壞，坐的人倒地。倒地時就不算坐著。
+- [ ] 放哪裡：Qud 的一般住屋每間 0～1 張（`PopulationTables.xml` 的 `Villages_BuildingContents_Dwelling_*`，`*Seating,*Furniture`）。遺跡裡放不放沒查。
+- [ ] 沒查的，不做：坐著檢查物品的加成怎麼換算成我們的判定；村民閒著時去坐。
+
+**S3 涉水與游泳**（使用者核可；照 Qud 的 `Wading`、`Swimming`）
+
+- [ ] 站在淺水裡移動速度 −20，深水 −50；`WaterOnly`、`Swims` 的生物不受影響。畫面上寫得出自己在涉水或游泳。
+- [ ] 深水不再擋冒險者：從岸上走進去之前先問（Qud 的 `OptionConfirmSwimming` 預設開），已經在深水裡就不問。自動走路、探索不從岸上走進深水。
+- [ ] Qud 的生物也會游泳；我們的敵人追不追進深水，動工時照 Qud 的尋路（`LiquidVolume` 的深水格難走程度 60）對過再做。
+- [ ] 丟進水裡、放在水裡的火把會熄。拿在手上走進水裡會不會熄，從 Qud 的程式看不出來，不做。
+
+**S4 敵對生物進村，村民要有反應**（使用者提的，還沒查）
+
+- [ ] 先查現在的村民看到敵人會不會動，再查 DF 與 Qud 的村民怎麼反應（逃跑、呼救、有武器的上前打）。把做法和每個數字的出處列給使用者，他點頭才動工。
+
+**之後**
+
+- 村民的種族：使用者問過什麼時候做，建議跟「人物與社會參考 DF」一起，他還沒決定。舊版有人類、矮人、精靈、半身人、獸人（分支 `v0.1-freebuff` 的 `data/race/races.json`）。
+- 把程式與資料裡寫「自訂」的地方（約 60 行註解，沒標到的可能還有）整理成清單，給使用者逐項看。
+
 #### D1 共用的底層
 
 - [x] D1-1 每回合結束通知：滿 10 段時，載入中、沒停住的區裡每樣東西收到一次「回合結束」；飢餓、體溫、著火、睡覺回血都掛在這裡（2-1-a）。

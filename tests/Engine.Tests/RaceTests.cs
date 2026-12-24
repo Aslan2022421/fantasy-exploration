@@ -20,7 +20,7 @@ public class RaceTests
 
     [Theory]
     [InlineData("Human", "U")]
-    [InlineData("Dwarf", "☺")]
+    [InlineData("Dwarf", "d")]
     [InlineData("Elf", "e")]
     [InlineData("Halfling", "u")]
     public void 四族都有載入且字正確(string id, string glyph) => Assert.Equal(glyph, Races.Get(id).Glyph);

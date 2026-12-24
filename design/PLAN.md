@@ -1820,7 +1820,7 @@ W10 做完後的現況：
 
 **S5 村民的種族**（使用者核可）
 
-- [x] 四族與地圖字：人類 `U`、矮人 `☺`、精靈 `e`（照 DF 的 `CREATURE_TILE`）、半身人 `u`（DF 沒有半身人，字沿用 v0.1）。資料在 `data/races/Races.xml`。
+- [x] 四族與地圖字：人類 `U`、精靈 `e`（照 DF 的 `CREATURE_TILE`）、矮人 `d`（使用者不要 DF 的 `☺`，換字是 Claude 挑的）、半身人 `u`（DF 沒有半身人，字沿用 v0.1）。資料在 `data/races/Races.xml`。
 - [x] 每個村子有一個主要種族，照所在地形依比重抽，由世界種子決定。比重照 DF 各文明的 `BIOME_SUPPORT`（`entity_default.txt`）；丘陵當草原、果林當森林、峽谷當荒地（Claude 建議）。DF 沒有對應的地形（蘑菇林、水晶地、隕坑、廢墟、古城、珊瑚礁）一律是人類（Claude 建議）。
 - [x] 村裡的人有 5% 是別族，從主要種族以外的三族平均挑（平均挑是 Claude 建議）。5% 照 Qud 的 `VillageBase.getBaseVillager`：10% 的例外裡有一半不看村子的派系。
 - [x] 屬性：DF 的屬性中位數 ÷ 1000 × 16（換算方式是 Claude 建議），沒寫的照 `Creature` 的 16。矮人力量 20、敏捷 14、堅韌 20；精靈敏捷 20；人類不變。

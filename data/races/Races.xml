@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  村民的種族。字照矮人要塞的 CREATURE_TILE（半身人它沒有，字沿用 v0.1 的 u）。
+  村民的種族。人類、精靈的字照矮人要塞的 CREATURE_TILE；矮人用 d（使用者不要它的笑臉字）；半身人它沒有，字沿用 v0.1 的 u。
   屬性：矮人要塞的屬性中位數 ÷ 1000 × 16（換算方式是 Claude 建議），沒寫的照 Creature 的 16。
   home 是哪種地形多半住哪一族：矮人要塞各文明的 BIOME_SUPPORT（entity_default.txt）。丘陵當草原、果林當森林、峽谷當荒地，是 Claude 對的；
   它沒有對應的地形（蘑菇林、水晶地、隕坑、廢墟、古城、珊瑚礁）不列，一律是人類（Claude 建議）。
@@ -16,7 +16,7 @@
     <home Terrains="WorldGreatLake" Weight="3" />
     <home Terrains="WorldMarsh,WorldReedMarsh,WorldDesert,WorldCanyon" Weight="1" />
   </race>
-  <race Name="Dwarf" DisplayName="矮人" Glyph="☺">
+  <race Name="Dwarf" DisplayName="矮人" Glyph="d">
     <look>身材矮壯。</look>
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="14" />

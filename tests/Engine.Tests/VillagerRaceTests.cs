@@ -58,7 +58,7 @@ public class VillagerRaceTests
     }
 
     [Theory]
-    [InlineData("Dwarf", "Villager", "矮人村民", "☺", DfColor.Cyan)]
+    [InlineData("Dwarf", "Villager", "矮人村民", "d", DfColor.Cyan)]
     [InlineData("Elf", "Merchant", "精靈商人", "e", DfColor.Yellow)]
     [InlineData("Human", "VillageElder", "人類村長", "U", DfColor.LightCyan)]
     [InlineData("Halfling", "Villager", "半身人村民", "u", DfColor.Cyan)]

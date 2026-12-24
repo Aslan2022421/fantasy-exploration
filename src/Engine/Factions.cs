@@ -10,12 +10,12 @@ public sealed record Faction(string Id, string Name, int StartReputation, IReadO
 }
 
 // 所有派系：data/factions/*.xml 加上村莊。每個村子自成一派（照 Qud 的 VillageBase.CreateVillageFaction）：
-// 對別派都是 0，開局聲望 0，編號是「Village:世界座標」
+// 開局聲望 0，編號是「Village:世界座標」；好惡照 Qud 的 Joppa 村：野獸 −50、羊人（我們的獸人）−50，其他是 0
 public static class Factions
 {
     private const string VillagePrefix = "Village:";
     private static readonly Dictionary<string, Faction> Known = new();
-    private static readonly Dictionary<string, int> NoFeelings = new();
+    private static readonly Dictionary<string, int> VillageFeelings = new() { ["Beasts"] = -50, ["Orcs"] = -50 };
 
     public static void LoadDirectory(string dir)
     {
@@ -55,6 +55,6 @@ public static class Factions
     {
         if (id.Length == 0) return null;
         lock (Known) if (Known.TryGetValue(id, out var found)) return found;
-        return VillageOf(id) == null ? null : new Faction(id, "村莊", 0, NoFeelings, 0);
+        return VillageOf(id) == null ? null : new Faction(id, "村莊", 0, VillageFeelings, 0);
     }
 }

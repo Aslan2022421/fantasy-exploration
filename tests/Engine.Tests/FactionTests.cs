@@ -62,7 +62,9 @@ public class FactionTests
         Assert.Equal((100, 0, -50, -50, -50), (g.FeelingOf(wolf, other), g.FeelingOf(wolf, goblin), g.FeelingOf(wolf, goat), g.FeelingOf(wolf, villager), g.FeelingOf(wolf, g.Player)));
         Assert.Equal((0, -50, -50, -50), (g.FeelingOf(goblin, wolf), g.FeelingOf(goblin, goat), g.FeelingOf(goblin, villager), g.FeelingOf(goblin, g.Player)));
         Assert.All(new[] { wolf, goblin, villager, g.Player }, o => Assert.Equal(0, g.FeelingOf(goat, o)));
-        Assert.All(new[] { wolf, goblin, goat, g.Player }, o => Assert.Equal(0, g.FeelingOf(villager, o)));
+        Assert.Equal(-50, g.FeelingOf(villager, wolf));
+        Assert.Equal(-50, g.FeelingOf(villager, Put(g, "Orc", 10, 5)));
+        Assert.All(new[] { goblin, goat, g.Player }, o => Assert.Equal(0, g.FeelingOf(villager, o)));
         Assert.Equal(0, g.FeelingOf(wolf, g.Zone.ObjectsAt(5, 5)[0]));
     }
 

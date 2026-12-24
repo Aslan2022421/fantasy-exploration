@@ -48,9 +48,9 @@ public class DescribeTests
     public void 溫和的生物查看時多一行性情()
     {
         var g = new GameState(3);
-        foreach (var id in new[] { "Villager", "VillageElder", "Merchant" })
-            Assert.Equal("性情：溫順", GameState.DemeanorOf(g.Zone.Creatures.First(o => o.Blueprint == id)));
-        foreach (var id in new[] { "Wolf", "Goblin", "Goat", "OakTree" })
+        foreach (var id in new[] { "Glowfish", "RiverFish", "LizardMan" })
+            Assert.Equal("性情：溫順", GameState.DemeanorOf(GameObjectFactory.Create(id)));
+        foreach (var id in new[] { "Wolf", "Goblin", "Goat", "OakTree", "Villager", "Merchant" })
             Assert.Equal("", GameState.DemeanorOf(GameObjectFactory.Create(id)));
         Assert.Equal("", GameState.DemeanorOf(g.Player));
     }

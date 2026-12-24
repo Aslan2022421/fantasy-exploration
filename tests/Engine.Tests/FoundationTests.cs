@@ -422,12 +422,12 @@ public class FoundationTests
         g.Zone.Add(villager, x + dx, y + dy);
         Assert.True(g.WouldOffend(box));
         g.TakeFrom(box, item);
-        // 溫和的人不會因為一次就翻臉
+        // 村民不是溫和的（照 Joppa），看到偷一次就翻臉
         g.SettleTheft();
         Assert.True(villager.GetPart<Brain>()!.HasOpinion(g.Player, OpinionKind.Theft));
-        Assert.False(g.IsHostile(villager));
+        Assert.True(g.IsHostile(villager));
         Assert.Equal("", item.Owner);
-        Assert.True(g.WouldOffend(box));
+        Assert.False(g.WouldOffend(box));
     }
 
     [Fact]

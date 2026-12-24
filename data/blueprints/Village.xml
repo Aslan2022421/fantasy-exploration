@@ -83,10 +83,13 @@
     <description>村長託你找的東西。</description>
   </object>
 
+  <!-- 看到野獸與獸人會去打（Factions.VillageFeelings），跟 Joppa 的人一樣不是溫和的；生命剩幾 % 撤退照 Qud：
+       農夫（BaseFarmer）30、Joppa 村長（ElderBob）40、商人（DromadMerchant）40 -->
   <object Name="Villager" Inherits="Creature">
     <part Name="Render" DisplayName="村民" RenderString="U" Color="Cyan" />
     <part Name="Corpse" Chance="90" />
-    <part Name="Brain" Calm="true" />
+    <part Name="Brain" />
+    <part Name="SelfPreservation" Threshold="30" />
     <part Name="Talker" Lines="羊都趕回來了嗎？|我昨晚聽見狼叫，離村子很近。|洞裡的哥布林身上常帶著偷來的東西。|村長在找人幫忙。" />
     <stat Name="Hitpoints" Value="15" />
     <tag Name="Humanoid" />
@@ -96,6 +99,7 @@
   <object Name="VillageElder" Inherits="Villager">
     <part Name="Render" DisplayName="村長" Color="LightCyan" />
     <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="40" />
     <part Name="Talker" QuestGiver="true" Lines="這裡的房子是我祖父那一輩蓋的。|冬天快到了，糧食還得再存一些。" />
     <tag Name="Place" />
     <tag Name="Notable" />
@@ -106,6 +110,7 @@
   <object Name="Merchant" Inherits="Villager">
     <part Name="Render" DisplayName="商人" Color="Yellow" />
     <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="40" />
     <part Name="Talker" Lines="要買什麼，自己看。|東西放久了，我會換新的。" />
     <part Name="Inventory" />
     <part Name="Restocker" Table="Wares" />

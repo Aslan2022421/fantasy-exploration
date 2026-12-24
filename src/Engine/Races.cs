@@ -14,7 +14,7 @@ public static class Races
     public const int OutsiderPercent = 5;
 
     // 挑主要種族、挑每個人的種族用的 salt，不動村子生成的亂數
-    public const int VillageSalt = 30, FolkSalt = 31;
+    public const int VillageSalt = 32, FolkSalt = 31;
 
     private static readonly List<Race> Known = new();
 

@@ -14,7 +14,7 @@ public class RaceTests
     {
         var rng = new Random(1);
         var counts = Races.All.ToDictionary(r => r.Id, _ => 0);
-        for (var i = 0; i < Draws; i++) counts[Races.Pick(terrain, rng).Id]++;
+        for (var i = 0; i < Draws; i++) counts[Races.Pick(terrain, rng)!.Id]++;
         return counts;
     }
 
@@ -46,13 +46,21 @@ public class RaceTests
         Assert.Equal(0, c["Halfling"]);
     }
 
-    [Fact]
-    public void 沒列的地形是人類() => Assert.Equal(Draws, Count("WorldFungalForest")["Human"]);
+    [Theory]
+    [InlineData("WorldHills")]
+    [InlineData("WorldBananaGrove")]
+    [InlineData("WorldFungalForest")]
+    [InlineData("WorldCrystalLand")]
+    [InlineData("WorldCraters")]
+    [InlineData("WorldRuins")]
+    [InlineData("WorldAncientCity")]
+    [InlineData("WorldCoralReef")]
+    public void 查不到哪一族住的地形沒有種族(string terrain) => Assert.Null(Races.Pick(terrain, new Random(1)));
 
     [Fact]
     public void 半身人不會是村莊的主要種族()
     {
-        var terrains = Races.All.SelectMany(r => r.Homes.Keys).Distinct().Append("WorldFungalForest");
+        var terrains = Races.All.SelectMany(r => r.Homes.Keys).Distinct();
         foreach (var terrain in terrains) Assert.Equal(0, Count(terrain)["Halfling"]);
     }
 
@@ -73,7 +81,7 @@ public class RaceTests
         var b = new ZoneManager(7);
         Assert.NotEmpty(a.Villages);
         foreach (var (x, y) in a.Villages)
-            Assert.Equal(Races.OfVillage(a, x, y).Id, Races.OfVillage(b, x, y).Id);
+            Assert.Equal(Races.OfVillage(a, x, y)?.Id, Races.OfVillage(b, x, y)?.Id);
     }
 
     [Fact]

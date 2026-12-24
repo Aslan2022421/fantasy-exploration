@@ -102,9 +102,10 @@ public static class VillageBuilder
         }
     }
 
-    // 村民、村長、商人各是哪一族。整個村子都放好了才套，用自己的亂數，房子、位置、物品不受影響
-    public static void AssignRaces(Zone zone, Race main, Random rng)
+    // 村民、村長、商人各是哪一族；main 是 null（那種地形查不到住哪一族）就都沒有種族。整個村子都放好了才套，用自己的亂數，房子、位置、物品不受影響
+    public static void AssignRaces(Zone zone, Race? main, Random rng)
     {
+        if (main == null) return;
         foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>()).ToList()) Species.Apply(o, Races.PickVillager(main, rng));
     }
 

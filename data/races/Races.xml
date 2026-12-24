@@ -2,16 +2,16 @@
 <!--
   村民的種族。人類、精靈的字照矮人要塞的 CREATURE_TILE；矮人用 d（使用者不要它的笑臉字）；半身人它沒有，字沿用 v0.1 的 u。
   屬性：矮人要塞的屬性中位數 ÷ 1000 × 16（換算方式是 Claude 建議），沒寫的照 Creature 的 16。
-  home 是哪種地形多半住哪一族：矮人要塞各文明的 BIOME_SUPPORT（entity_default.txt）。丘陵當草原、果林當森林、峽谷當荒地，是 Claude 對的；
-  它沒有對應的地形（蘑菇林、水晶地、隕坑、廢墟、古城、珊瑚礁）不列，一律是人類（Claude 建議）。
+  home 是哪種地形多半住哪一族：矮人要塞各文明的 BIOME_SUPPORT（entity_default.txt）。峽谷照 Qud 的 DesertCanyon 算沙漠。
+  丘陵、果林、蘑菇林、水晶地、隕坑、廢墟、古城、珊瑚礁查不到哪一族住那裡，不列；那裡的村民沒有種族。
   半身人查不到住哪裡，沒有 home，只當別族的村民出現；屬性跟人類一樣（Claude 建議）。
   look 是查看時接在描述後面的一句外觀（文字自訂）。
 -->
 <races>
   <race Name="Human" DisplayName="人類" Glyph="U">
     <look>中等身材。</look>
-    <home Terrains="WorldGrassland,WorldHills" Weight="3" />
-    <home Terrains="WorldJungle,WorldDeepJungle,WorldBananaGrove" Weight="2" />
+    <home Terrains="WorldGrassland" Weight="3" />
+    <home Terrains="WorldJungle,WorldDeepJungle" Weight="2" />
     <home Terrains="WorldRiver" Weight="4" />
     <home Terrains="WorldGreatLake" Weight="3" />
     <home Terrains="WorldMarsh,WorldReedMarsh,WorldDesert,WorldCanyon" Weight="1" />
@@ -21,15 +21,15 @@
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="14" />
     <stat Name="Toughness" Value="20" />
-    <home Terrains="WorldGrassland,WorldHills" Weight="1" />
+    <home Terrains="WorldGrassland" Weight="1" />
     <home Terrains="WorldMountains" Weight="3" />
-    <home Terrains="WorldJungle,WorldDeepJungle,WorldBananaGrove" Weight="1" />
+    <home Terrains="WorldJungle,WorldDeepJungle" Weight="1" />
     <home Terrains="WorldRiver" Weight="1" />
   </race>
   <race Name="Elf" DisplayName="精靈" Glyph="e">
     <look>身形修長。</look>
     <stat Name="Agility" Value="20" />
-    <home Terrains="WorldJungle,WorldDeepJungle,WorldBananaGrove" Weight="3" />
+    <home Terrains="WorldJungle,WorldDeepJungle" Weight="3" />
     <home Terrains="WorldRiver" Weight="1" />
     <home Terrains="WorldGreatLake" Weight="1" />
   </race>

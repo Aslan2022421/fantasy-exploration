@@ -77,14 +77,28 @@ public class VillagerRaceTests
         for (var seed = 1; seed <= 4; seed++)
         {
             var world = new ZoneManager(seed);
-            foreach (var (x, y) in world.Villages.Take(15))
+            foreach (var (x, y) in world.Villages.Where(v => Races.OfVillage(world, v.x, v.y) != null).Take(15))
             {
                 var races = Folk(world.GetZone(x, y, Zone.SurfaceZ)).Select(RaceOf).ToList();
-                main += races.Count(r => r == Races.OfVillage(world, x, y).Id);
+                main += races.Count(r => r == Races.OfVillage(world, x, y)!.Id);
                 all += races.Count;
             }
         }
         Assert.InRange(main / (double)all, 0.88, 0.99);
+    }
+
+    [Fact]
+    public void 查不到哪一族住的地形_村民沒有種族_字與名稱照藍圖()
+    {
+        var world = new ZoneManager(1);
+        var (x, y) = world.Villages.First(v => Races.OfVillage(world, v.x, v.y) == null);
+        var folk = Folk(world.GetZone(x, y, Zone.SurfaceZ));
+        Assert.NotEmpty(folk);
+        Assert.All(folk, o =>
+        {
+            Assert.False(o.HasPart<Species>());
+            Assert.Equal((GameObjectFactory.NameOf(o.Blueprint), "U"), (o.Name, o.GetPart<Render>()!.RenderString));
+        });
     }
 
     [Fact]
@@ -151,7 +165,7 @@ public class VillagerRaceTests
             Assert.False(o.HasPart<Species>());
             Assert.Equal((GameObjectFactory.NameOf(o.Blueprint), "U", 16), (o.Name, o.GetPart<Render>()!.RenderString, o.Stat(Stats.Strength)));
         });
-        var (x, y) = back.World.Villages.First(v => !back.World.Zones.ContainsKey(ZoneManager.MakeId(v.x, v.y, Zone.SurfaceZ)));
+        var (x, y) = back.World.Villages.First(v => Races.OfVillage(back.World, v.x, v.y) != null && !back.World.Zones.ContainsKey(ZoneManager.MakeId(v.x, v.y, Zone.SurfaceZ)));
         var fresh = Folk(back.World.GetZone(x, y, Zone.SurfaceZ));
         Assert.NotEmpty(fresh);
         Assert.All(fresh, o => Assert.True(o.HasPart<Species>()));

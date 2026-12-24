@@ -7,8 +7,8 @@ internal static class RaceReport
 {
     public static void PrintMany(int worlds)
     {
-        var all = new List<(string terrain, Race race)>();
-        var starts = new List<Race>();
+        var all = new List<(string terrain, Race? race)>();
+        var starts = new List<Race?>();
         for (var seed = 1; seed <= worlds; seed++)
         {
             var zm = new ZoneManager(seed);
@@ -17,8 +17,8 @@ internal static class RaceReport
             starts.Add(Races.OfVillage(zm, sx, sy));
         }
 
-        string Shares(IEnumerable<Race> picked, int total) =>
-            string.Join("、", Races.All.Select(r => (r, n: picked.Count(p => p.Id == r.Id))).Select(c => $"{c.r.Name} {c.n}（{100.0 * c.n / total:0.0}%）"));
+        string Shares(IEnumerable<Race?> picked, int total) =>
+            string.Join("、", Races.All.Select(r => (r, n: picked.Count(p => p?.Id == r.Id))).Select(c => $"{c.r.Name} {c.n}（{100.0 * c.n / total:0.0}%）")) + $"、沒有種族 {picked.Count(p => p == null)}（{100.0 * picked.Count(p => p == null) / total:0.0}%）";
 
         Console.WriteLine($"{worlds} 個世界，村莊 {all.Count} 座：{Shares(all.Select(a => a.race), all.Count)}");
         foreach (var g in all.GroupBy(a => a.terrain).OrderByDescending(g => g.Count()))

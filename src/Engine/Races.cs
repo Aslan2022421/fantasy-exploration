@@ -49,19 +49,19 @@ public static class Races
 
     public static Race Get(string id) => All.First(r => r.Id == id);
 
-    // 這種地形的村子是哪一族：照各族的比重抽，沒有人列到的地形是人類
-    public static Race Pick(string terrain, Random rng)
+    // 這種地形的村子是哪一族：照各族的比重抽；沒有一族列到的地形是 null，那裡的人沒有種族
+    public static Race? Pick(string terrain, Random rng)
     {
         var races = All.Where(r => r.Homes.ContainsKey(terrain)).ToList();
-        if (races.Count == 0) return Get(Human);
+        if (races.Count == 0) return null;
         var left = rng.Next(races.Sum(r => r.Homes[terrain]));
         foreach (var race in races)
             if ((left -= race.Homes[terrain]) < 0) return race;
         return races[^1];
     }
 
-    // 某個村莊的主要種族，由世界種子決定
-    public static Race OfVillage(ZoneManager zm, int wx, int wy) =>
+    // 某個村莊的主要種族，由世界種子決定；沒有就是 null
+    public static Race? OfVillage(ZoneManager zm, int wx, int wy) =>
         Pick(zm.TerrainAt(wx, wy), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageSalt)));
 
     // 村裡的一個人是哪一族；別族的平均挑（Claude 建議）

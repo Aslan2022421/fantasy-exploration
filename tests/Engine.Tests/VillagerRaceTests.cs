@@ -35,7 +35,7 @@ public class VillagerRaceTests
     }
 
     [Fact]
-    public void 每個人都有種族_字名稱屬性描述照那一族_顏色與生命照職業_山羊不套()
+    public void 每個人都有種族_字名稱描述照那一族_顏色與數值照職業_山羊不套()
     {
         for (var seed = 1; seed <= 8; seed++)
         {
@@ -50,7 +50,7 @@ public class VillagerRaceTests
                 Assert.NotEqual("", race.Look);
                 Assert.Equal(plain.Description + race.Look, o.Description);
                 foreach (var s in o.Statistics.Values.Where(s => s.Name != Stats.Energy))
-                    Assert.Equal((s.Name, race.Stats.GetValueOrDefault(s.Name, plain.GetStat(s.Name)!.BaseValue)), (s.Name, s.BaseValue));
+                    Assert.Equal((s.Name, plain.GetStat(s.Name)!.BaseValue), (s.Name, s.BaseValue));
                 Assert.Equal(15, o.Stat(Stats.Hitpoints));
             }
             Assert.All(zone.AllObjects().Where(o => !o.HasPart<Talker>()), o => Assert.False(o.HasPart<Species>()));
@@ -146,14 +146,13 @@ public class VillagerRaceTests
                 foreach (var o in objects.ToList())
                 {
                     if (!merchant && (string?)o!["Blueprint"] == "Merchant") { objects.Remove(o); continue; }
-                    // 舊版沒有 Species，外觀與數值跟藍圖一樣所以沒寫
+                    // 舊版沒有 Species，外觀跟藍圖一樣所以沒寫
                     var parts = o!["Parts"]!.AsArray();
                     if (parts.FirstOrDefault(p => (string?)p!["Type"] == "Species") is not { } species) continue;
                     parts.Remove(species);
                     var look = parts.Single(p => (string?)p!["Type"] == "Render")!.AsObject();
                     look.Remove("RenderString");
                     look.Remove("DisplayName");
-                    foreach (var stat in new[] { Stats.Strength, Stats.Agility, Stats.Toughness }) o["Stats"]!.AsObject().Remove(stat);
                 }
             }
             File.WriteAllText(path, root.ToJsonString());

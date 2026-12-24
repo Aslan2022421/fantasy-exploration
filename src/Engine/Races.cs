@@ -2,8 +2,8 @@ using System.Xml.Linq;
 
 namespace FantasyExploration.Engine;
 
-// 一個種族：地圖上的字、跟一般生物不同的屬性、住在哪種地形的比重
-public sealed record Race(string Id, string Name, string Glyph, IReadOnlyDictionary<string, int> Stats, IReadOnlyDictionary<string, int> Homes)
+// 一個種族：地圖上的字、住在哪種地形的比重
+public sealed record Race(string Id, string Name, string Glyph, IReadOnlyDictionary<string, int> Homes)
 {
     // 查看時看得出是哪一族的一句
     public string Look { get; init; } = "";
@@ -33,11 +33,10 @@ public static class Races
             foreach (var r in XDocument.Parse(xml).Root!.Elements("race"))
             {
                 var id = (string)r.Attribute("Name")!;
-                var stats = r.Elements("stat").ToDictionary(e => (string)e.Attribute("Name")!, e => (int)e.Attribute("Value")!);
                 var homes = r.Elements("home").SelectMany(e => ((string)e.Attribute("Terrains")!).Split(',').Select(t => (t, (int)e.Attribute("Weight")!)))
                     .ToDictionary(h => h.t, h => h.Item2);
                 Known.RemoveAll(k => k.Id == id);
-                Known.Add(new Race(id, (string)r.Attribute("DisplayName")!, (string)r.Attribute("Glyph")!, stats, homes) { Look = ((string?)r.Element("look") ?? "").Trim() });
+                Known.Add(new Race(id, (string)r.Attribute("DisplayName")!, (string)r.Attribute("Glyph")!, homes) { Look = ((string?)r.Element("look") ?? "").Trim() });
             }
     }
 

@@ -102,6 +102,12 @@ public static class VillageBuilder
         }
     }
 
+    // 村民、村長、商人各是哪一族。整個村子都放好了才套，用自己的亂數，房子、位置、物品不受影響
+    public static void AssignRaces(Zone zone, Race main, Random rng)
+    {
+        foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>()).ToList()) Species.Apply(o, Races.PickVillager(main, rng));
+    }
+
     // 椅子用的 salt，跟商人一樣不動村子生成的亂數
     public const int ChairSalt = 10;
 

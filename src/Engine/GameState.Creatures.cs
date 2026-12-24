@@ -75,6 +75,7 @@ public sealed partial class GameState
         if (!c.HasEffect<BurningEffect>()) return false;
         if (c.GetStat(Stats.Hitpoints) is not { } hp || hp.Value * 2 > hp.BaseValue + hp.Bonus) return false;
         if (c.Stat(Stats.Intelligence) < 7 || c.Stat(Stats.Willpower) < 7) return false;
+        c.Say($"{c.Name}用手拍打身上的火！", goodFor: true);
         Thermal.Cool(c, BurningEffect.BeatAmount);
         return true;
     }

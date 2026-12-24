@@ -109,7 +109,7 @@ public sealed class BurningEffect : WoundEffect, IHandle<EndTurnEvent>, IHandle<
         foreach (var (nx, ny) in GameState.Neighbors(Parent.X, Parent.Y))
             foreach (var c in zone.ObjectsAt(nx, ny).Where(o => o.IsCreature && o != Parent && !o.IsDead && !o.HasEffect<BurningEffect>()).ToList())
             {
-                var delta = (int)((temperature - 5 - Thermal.Of(c)) * HeatSpread * (100 - c.Stat(Stats.HeatResistance)) / 100.0);
+                var delta = (int)((temperature - 5 - Thermal.Of(c)) * HeatSpread * Math.Max(0, 100 - c.Stat(Stats.HeatResistance)) / 100.0);
                 if (delta != 0) Thermal.Change(c, delta);
             }
         if (Thermal.Of(Parent) < Thermal.BurningAt) Parent.RemoveEffect(this);
@@ -133,7 +133,12 @@ public sealed class BurningEffect : WoundEffect, IHandle<EndTurnEvent>, IHandle<
         var rng = game.Actions.Rng ?? Random.Shared;
         var missed = game.IsHostile(Parent) && !Parent.CannotAct
             && rng.Next(1, 21) + game.Player.StatMod(Stats.Agility) < Parent.DodgeValue;
-        if (!missed) Thermal.Cool(Parent, BeatAmount);
+        if (missed) Parent.Say($"你想拍熄{Parent.Name}身上的火，{Parent.Name}躲開了！", goodFor: true);
+        else
+        {
+            Parent.Say($"你用手拍打{Parent.Name}身上的火！", goodFor: true);
+            Thermal.Cool(Parent, BeatAmount);
+        }
         e.Energy = ActionManager.ActionCost;
         return true;
     }

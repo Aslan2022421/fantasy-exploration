@@ -192,6 +192,13 @@ public sealed class ZoneManager
         return villageCaves.ContainsValue((wx, wy));
     }
 
+    // OldVillages 改了之後，洞口要重挑
+    internal void ForgetVillageCaves()
+    {
+        villageCaves.Clear();
+        villageCavesDone = 0;
+    }
+
     private void EnsureVillageCaves()
     {
         if (pickingCaves) return;

@@ -115,7 +115,9 @@ public sealed partial class GameState
     {
         if (PlayerDead) return;
         if (!Player.HasEffect<BurningEffect>()) { Wait(); return; }
-        Thermal.Cool(Player, Player.HasEffect<ProneEffect>() ? 200 : 100);
+        var rolling = Player.HasEffect<ProneEffect>();
+        Player.Say(rolling ? "你在地上打滾！" : "你用手拍打身上的火！", goodFor: true);
+        Thermal.Cool(Player, rolling ? 2 * BurningEffect.BeatAmount : BurningEffect.BeatAmount);
         straightSteps = 0;
         ClearBump();
         Spend(ActionManager.ActionCost);

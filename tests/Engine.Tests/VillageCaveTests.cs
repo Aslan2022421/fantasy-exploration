@@ -99,6 +99,37 @@ public class VillageCaveTests
         File.WriteAllText(path, root.ToJsonString());
     }
 
+    // 舊存檔：村莊還沒去過，但挑中的洞口區已經去過而且沒有樓梯，樓梯就照舊在村子底下，不會變成沒有洞口
+    [Fact]
+    public void 舊存檔洞口區已經去過的村莊_樓梯留在村子底下()
+    {
+        var g = new GameState(4242);
+        var (vx, vy) = g.World.Villages[^1];
+        var (cx, cy) = g.World.VillageCave(vx, vy)!.Value;
+        // 開局村去過，升級後不挑洞口，後面的村莊可能換區，所以周圍 8 區都當成去過
+        for (var dx = -1; dx <= 1; dx++)
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                if ((dx, dy) == (0, 0) || !ZoneManager.Exists(vx + dx, vy + dy, Zone.SurfaceZ)) continue;
+                var near = g.World.GetZone(vx + dx, vy + dy, Zone.SurfaceZ);
+                foreach (var s in near.AllObjects().Where(o => o.HasPart<StairsDown>()).ToList()) near.Remove(s);
+            }
+        Assert.True(Math.Max(Math.Abs(cx - vx), Math.Abs(cy - vy)) == 1);
+        var path = Path.Combine(Path.GetTempPath(), $"fe-visitedcave-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            DowngradeTo33(path);
+            var back = SaveGame.Load(path)!;
+            Assert.True(back.World.IsOldVillage(vx, vy));
+            Assert.Contains(back.World.GetZone(vx, vy, Zone.SurfaceZ).AllObjects(), o => o.HasPart<StairsDown>());
+            foreach (var v in back.World.Villages)
+                if (back.World.VillageCave(v.x, v.y) is { } cave)
+                    Assert.Contains(back.World.GetZone(cave.x, cave.y, Zone.SurfaceZ).AllObjects(), o => o.HasPart<StairsDown>());
+        }
+        finally { File.Delete(path); }
+    }
+
     // 舊存檔（第 33 版）：地表已經去過的村莊樓梯還在村子底下、任務照舊去村子底下，已經接下的任務做得完；其他村莊用村外的洞口
     [Fact]
     public void 舊存檔去過的村莊維持原樣_其他村莊用村外的洞口()

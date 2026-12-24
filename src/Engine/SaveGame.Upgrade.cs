@@ -103,12 +103,24 @@ public static partial class SaveGame
     }
 
     // 第 33 版以前村莊底下一定有樓梯：地表或地下第 1 層已經去過的村莊維持原樣（樓梯還在、任務照舊去村子底下），
-    // 其他村莊的洞口改到村外（VillageCave），已經接下的任務照存下來的 Target 走
+    // 其他村莊的洞口改到村外（VillageCave），已經接下的任務照存下來的 Target 走。
+    // 挑中的洞口區已經去過、那裡沒有樓梯的，也照舊放在村子底下；少一座會影響別座挑哪一區，所以重挑到沒有為止
     private static void AdoptVillages(ZoneManager world)
     {
         foreach (var v in world.Villages)
             if (world.Zones.ContainsKey(ZoneManager.MakeId(v.x, v.y, Zone.SurfaceZ)) || world.Zones.ContainsKey(ZoneManager.MakeId(v.x, v.y, Zone.SurfaceZ + 1)))
                 world.OldVillages.Add($"{v.x}.{v.y}");
+        while (true)
+        {
+            world.ForgetVillageCaves();
+            var stuck = world.Villages.Where(v => world.VillageCave(v.x, v.y) is { } cave
+                && (Lacks<StairsDown>(cave, Zone.SurfaceZ) || Lacks<StairsUp>(cave, Zone.SurfaceZ + 1))).ToList();
+            if (stuck.Count == 0) return;
+            foreach (var v in stuck) world.OldVillages.Add($"{v.x}.{v.y}");
+        }
+
+        bool Lacks<T>((int x, int y) cave, int z) where T : Part =>
+            world.Zones.GetValueOrDefault(ZoneManager.MakeId(cave.x, cave.y, z)) is { } zone && !zone.AllObjects().Any(o => o.HasPart<T>());
     }
 
     // 第 25 版以前屋子的牆沒有主人，開局村的商人要等下次補貨才有鎬

@@ -20,7 +20,8 @@ public static partial class SaveGame
     // 第 30 版起換掉 4 種生物（更舊的照 OldCreatures 換，屍體在 AdoptCorpse）
     // 第 31 版起有據點（更舊的，已經去過的地方不放，見 AdoptLairs）。路不用存，沒去過的區生成時才有
     // 第 32 版起有遺跡與史事（更舊的，已經去過的地方不放，見 AdoptRuins）
-    public const int FormatVersion = 32;
+    // 第 33 版起遺跡裡面蓋好了，樓梯換了位置（第 32 版去過的那幾座保持原樣，也當成沒有遺跡）
+    public const int FormatVersion = 33;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -190,7 +191,7 @@ public static partial class SaveGame
                 VillageBuilder.AddLamps(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.LampSalt)));
         if (version < 26) AdoptWalls(world);
         AdoptLairs(world, root.TryGetProperty("LostLairs", out var lost) ? lost.Deserialize<List<string>>()! : null);
-        AdoptRuins(world, root.TryGetProperty("LostRuins", out var gone) ? gone.Deserialize<List<string>>()! : null);
+        AdoptRuins(world, version >= 33 && root.TryGetProperty("LostRuins", out var gone) ? gone.Deserialize<List<string>>()! : null);
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;

@@ -7,7 +7,8 @@ public static partial class ZoneBuilder
     // 形狀裡會有走不到的空洞，生物、箱子、東西只放在走得到的地方
     public static Zone Cave(ZoneManager zm, int wx, int wy, int z, Random rng)
     {
-        var zone = new Zone { WX = wx, WY = wy, Z = z, Name = zm.PlaceName(wx, wy), SurfaceTier = zm.SurfaceTierAt(wx, wy) };
+        if (zm.RuinLevel(wx, wy, z) is { } ruin) return RuinBuilder.Level(zm, ruin, z, rng);
+        var zone = new Zone { WX = wx, WY = wy, Z = z, Name = zm.PlaceName(wx, wy, z), SurfaceTier = zm.SurfaceTierAt(wx, wy) };
         var openings = zm.CaveOpenings(wx, wy, z);
         var (ux, uy) = openings[0];
         var rock = CaveShapes.Build(openings, rng);
@@ -96,7 +97,7 @@ public static partial class ZoneBuilder
     }
 
     // 地上隨機放 2～3 樣東西（照這一區階級的 Loot 表）
-    private static void ScatterItems(Zone zone, Random rng, bool[,]? reach = null)
+    public static void ScatterItems(Zone zone, Random rng, bool[,]? reach = null)
     {
         for (var count = rng.Next(2, 4); count > 0; count--)
             foreach (var o in Populations.Create("Loot", zone.Tier, rng)) DropSomewhere(zone, o, rng, reach);

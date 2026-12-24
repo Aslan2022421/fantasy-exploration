@@ -17,7 +17,10 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
     // 不寫數量的名字
     public static string PlainName(GameObject o) => o.BaseName;
 
-    public ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), Game.DisplayName(o), Describe(o), choose);
+    public ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), Game.DisplayName(o), Describe(o), choose, Tint: TintOf(o));
+
+    // 遺物的名字是洋紅色（Qud 的 M），其他照平常
+    public static SadRogue.Primitives.Color? TintOf(GameObject o) => o.HasPart<Relic>() ? Palette.OfQud('M') : null;
 
     // 一樣東西的數字。清單裡一行放不下，寫短的；wielder 有值時（選了那一樣東西）寫全，力量加成連他現在有多少一起寫
     public static string Describe(GameObject o, GameObject? wielder = null)
@@ -42,8 +45,8 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
     public static string Fit(string name, GameObject o, int room) =>
         UiText.Width(name) > room && o.GetPart<ItemMods>()?.Prefix is { Length: > 0 } prefix && name.StartsWith(prefix) ? "…" + name[prefix.Length..] : name;
 
-    // 附加特性，一個一行；沒有就是空的
-    public static IEnumerable<string> ModLines(GameObject o) => o.GetPart<ItemMods>()?.Lines ?? Enumerable.Empty<string>();
+    // 附加特性與遺物的加成，一個一行；沒有就是空的
+    public static IEnumerable<string> ModLines(GameObject o) => (o.GetPart<ItemMods>()?.Lines ?? Enumerable.Empty<string>()).Concat(o.GetPart<Relic>()?.Lines ?? Enumerable.Empty<string>());
 }
 
 // 物品的選單：撿（G）、物品欄與裝備兩頁的內容、對一樣東西做什麼
@@ -195,7 +198,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     public List<ListRow> EquipmentRows()
     {
         var rows = Body.Slots.Select(s => Game.Body.In(s.Id) is { } o
-            ? new ListRow(o.GetPart<Render>(), $"{s.Name}　{Game.DisplayName(o)}", MenuHost.Describe(o), () => OpenWorn(s, o))
+            ? new ListRow(o.GetPart<Render>(), $"{s.Name}　{Game.DisplayName(o)}", MenuHost.Describe(o), () => OpenWorn(s, o), Tint: MenuHost.TintOf(o))
             : new ListRow(new Render { RenderString = " " }, $"{s.Name}　—", "", () => OpenFitting(s))).ToList();
         // 裝備組（T2）：存成一組、換上哪一組
         rows.Add(new ListRow(null, "存成一組", Game.Loadouts.Count == 0 ? "" : $"現在有 {Game.Loadouts.Count} 組", () =>
@@ -211,7 +214,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     private string LoadoutSummary(Loadout loadout)
     {
         var worn = Body.Slots.Where(s => loadout.Slots.ContainsKey(s.Id))
-            .Select(s => $"{s.Name}：{ItemMods.PrefixOf(loadout.Mods.GetValueOrDefault(s.Id, ""))}{Game.NameOf(loadout.Slots[s.Id])}");
+            .Select(s => $"{s.Name}：{loadout.NameAt(s.Id, Game)}");
         return string.Join("　", worn);
     }
 

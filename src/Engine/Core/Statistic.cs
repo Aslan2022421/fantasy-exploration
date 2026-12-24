@@ -16,7 +16,8 @@ public sealed class Statistic
     public int Value => Math.Clamp(BaseValue + Bonus + Gear - Penalty, Min, Max);
 
     // 屬性修正（Qud 的 Stat.GetScoreModifier）：（屬性−16）÷2，往下取整
-    public int Modifier => (int)Math.Floor((Value - 16) * 0.5);
+    public int Modifier => ModifierOf(Value);
+    public static int ModifierOf(int value) => (int)Math.Floor((value - 16) * 0.5);
 
     public Statistic Clone() => new()
     {

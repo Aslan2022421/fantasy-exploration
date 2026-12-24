@@ -91,6 +91,21 @@ public sealed partial class GameState
         attacker.FireEvent(e);
         if (weapon != attacker) weapon.FireEvent(e);
         e.Return();
+        Behead(attacker, target);
+    }
+
+    // 遺物專門對付的那一種（照 Qud 的 ModFactionSlayer）：打中、射中時有機率直接砍下頭。
+    // 自訂：Qud 只有拿在手上打中的那一把有用，我們穿戴著的遺物都算，護甲與弓才不會白寫
+    private void Behead(GameObject attacker, GameObject target)
+    {
+        if (target.IsDead || attacker.GetPart<Body>()?.Relics is not { } worn) return;
+        foreach (var relic in worn)
+        {
+            if (relic.Prey != target.Blueprint || rng.Next(100) >= relic.SlayPercent) continue;
+            Damage.Deal(target, target.Stat(Stats.Hitpoints), attacker, new[] { DamageTags.Unavoidable, DamageTags.IgnoreResist }, null,
+                _ => AddLine(LogColor.Mark(attacker == Player ? 'G' : LogColor.Default, $"{attacker.Name}砍下{target.Name}的頭！")));
+            return;
+        }
     }
 
     // 有東西死了（Damage.Deal 呼叫）：寫訊息；冒險者打倒的生物給經驗、算任務。有名的人物扣聲望。

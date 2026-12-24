@@ -52,11 +52,20 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     public WornItems Equipped { get; }
     public Body() => Equipped = new WornItems(this);
 
-    // 把穿戴著、沒壞的護甲給的敏捷與抗性加起來，寫進數值表。Equipped 一變就自己算；讀檔、壞掉時另外叫一次
+    // 裝備給的堅韌已經換算進生命上限的有幾點；跟著存檔，讀檔重算時才不會再加一次
+    public int ToughnessApplied { get; set; }
+
+    // 把穿戴著、沒壞的東西給的屬性與抗性加起來，寫進數值表。Equipped 一變就自己算；讀檔、壞掉時另外叫一次。
+    // 佔兩格的只算一次（Worn 一樣東西只有一份）
     internal void RefreshGear()
     {
-        foreach (var (stat, _, of) in Armor.StatBonuses)
-            if (Parent.GetStat(stat) is { } s) s.Gear = Worn.Where(o => !o.IsBroken).Sum(o => o.GetPart<Armor>() is { } a ? of(a) : 0);
+        foreach (var (stat, _) in GearStats.All)
+            if (Parent.GetStat(stat) is { } s) s.Gear = Worn.Where(o => !o.IsBroken).Sum(o => GearStats.Of(o, stat));
+        // 堅韌變了，生命上限跟著變（跟 ChangeBase 同一條規則）
+        if (Parent.GetStat(Stats.Toughness) is not { } tough || Parent.GetStat(Stats.Hitpoints) == null || tough.Gear == ToughnessApplied) return;
+        var (was, now) = (ToughnessApplied, tough.Gear);
+        ToughnessApplied = now;
+        Parent.ToughnessChanged(now - was, tough.Modifier - Statistic.ModifierOf(tough.Value - now + was));
     }
 
     public GameObject? In(string slotId)
@@ -96,6 +105,9 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
 
     // 穿戴著的東西；投擲武器格裡的只是準備要丟，不算
     private IEnumerable<GameObject> Worn => Equipped.Where(kv => kv.Key != ThrownSlot).Select(kv => kv.Value);
+
+    // 穿戴著、沒壞的遺物；沒有是 null
+    public List<Relic>? Relics => Worn.Any(o => o.HasPart<Relic>()) ? Worn.Where(o => !o.IsBroken).Select(o => o.GetPart<Relic>()).OfType<Relic>().ToList() : null;
 
     // 壞掉的東西功能停掉（D7-3）：不算護甲值、閃避值，也不能擋
     public int ArmorBonus => Worn.Where(o => !o.IsBroken).Sum(o => o.WornArmorValue);

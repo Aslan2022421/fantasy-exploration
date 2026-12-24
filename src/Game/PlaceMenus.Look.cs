@@ -32,7 +32,7 @@ internal sealed partial class PlaceMenus
     {
         var rows = new List<ListRow>();
         void Dim(string line, int most) => rows.AddRange(UiText.Wrap("     " + line, ListWindow.Cols - 4, most).Select(l => new ListRow(null, l, "", null, Dim: true)));
-        rows.Add(new ListRow(o.GetPart<Render>(), o.IsCreature ? o.Name : Game.DisplayName(o), o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "", null));
+        rows.Add(new ListRow(o.GetPart<Render>(), o.IsCreature ? o.Name : Game.DisplayName(o), o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "", null, Tint: MenuHost.TintOf(o)));
         if (o.Description.Length > 0) Dim(o.Description, 5);
         if (GameState.DemeanorOf(o) is { Length: > 0 } demeanor) rows.Add(new ListRow(null, "     " + demeanor, "", null, Tint: Palette.OfQud('g')));
         if (Game.SwarmTextOf(o) is { Length: > 0 } swarm) rows.Add(new ListRow(null, "     " + swarm, "", null, Tint: Palette.OfQud('C')));

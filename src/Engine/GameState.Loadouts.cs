@@ -6,8 +6,14 @@ public sealed class Loadout
 {
     public string Name { get; set; } = "";
     public Dictionary<string, string> Slots { get; set; } = new();
-    // 部位 → 附加特性（ItemMods.List）；沒有的不記
+    // 部位 → 附加特性（ItemMods.List），遺物記它的名字（RelicMark 開頭）；都沒有的不記
     public Dictionary<string, string> Mods { get; set; } = new();
+
+    public const string RelicMark = "relic:";
+
+    // 那個部位記的是什麼，寫給人看的名字
+    public string NameAt(string slot, GameState game) => Mods.GetValueOrDefault(slot, "") is var mods && mods.StartsWith(RelicMark)
+        ? mods[RelicMark.Length..] : ItemMods.PrefixOf(mods) + game.NameOf(Slots[slot]);
 }
 
 public sealed partial class GameState
@@ -18,9 +24,9 @@ public sealed partial class GameState
         Body.Equipped.ToDictionary(kv => kv.Key, kv => kv.Value.Blueprint);
 
     private Dictionary<string, string> CurrentMods() =>
-        Body.Equipped.Where(kv => kv.Value.HasPart<ItemMods>()).ToDictionary(kv => kv.Key, kv => ModsOn(kv.Value));
+        Body.Equipped.Where(kv => ModsOn(kv.Value) != "").ToDictionary(kv => kv.Key, kv => ModsOn(kv.Value));
 
-    private static string ModsOn(GameObject o) => o.GetPart<ItemMods>()?.List ?? "";
+    private static string ModsOn(GameObject o) => o.HasPart<Relic>() ? Loadout.RelicMark + o.PlainName : o.GetPart<ItemMods>()?.List ?? "";
 
     private string NextLoadoutName()
     {
@@ -73,7 +79,7 @@ public sealed partial class GameState
             }
             if (item == null || !EquipFromBag(item, slot))
             {
-                missing.Add($"{slot.Name}（{NameOf(blueprint)}）");
+                missing.Add($"{slot.Name}（{loadout.NameAt(slotId, this)}）");
             }
 
             GameObject? FromBag() => Bag.Objects.Where(o => o.Blueprint == blueprint && !o.IsBroken && Body.EquipSlotsFor(o).Contains(slot))

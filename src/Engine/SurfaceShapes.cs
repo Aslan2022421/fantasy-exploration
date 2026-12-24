@@ -82,13 +82,24 @@ public static class SurfaceShapes
         }
     }
 
-    // 房間的牆照旁邊接著哪幾面牆換字（跟村莊的房子一樣的雙線）；不是房間的牆是 null
+    // 房間的牆照旁邊接著哪幾面牆換字（跟村莊的房子一樣的雙線）；不是房間也不是遺跡的牆是 null
     private const string Joints = "═║═╚║║╔╠═╝═╩╗╣╦╬";
 
     public static string? WallGlyph(string land, string?[,] solid, int x, int y)
     {
-        if (Terrains.Number(land, "Rooms") == 0 || solid[x, y] != Terrains.Tag(land, "Rock")) return null;
-        int Wall(int dx, int dy, int bit) => Zone.Inside(x + dx, y + dy) && solid[x + dx, y + dy] == solid[x, y] ? bit : 0;
-        return Joints[Wall(0, -1, 1) + Wall(1, 0, 2) + Wall(0, 1, 4) + Wall(-1, 0, 8)].ToString();
+        if (solid[x, y] != RuinBuilder.Wall && (Terrains.Number(land, "Rooms") == 0 || solid[x, y] != Terrains.Tag(land, "Rock"))) return null;
+        var glyph = Joint((dx, dy) => Zone.Inside(x + dx, y + dy) && solid[x + dx, y + dy] == solid[x, y]);
+        // 地表上單獨的一格是塌剩的一截牆，不是柱子
+        return glyph == Pillar ? "═" : glyph;
+    }
+
+    // 四邊都沒接著牆的，是一根柱子
+    public const string Pillar = "▓";
+
+    // wall 是旁邊那一格接不接得上
+    public static string Joint(Func<int, int, bool> wall)
+    {
+        var sides = (wall(0, -1) ? 1 : 0) + (wall(1, 0) ? 2 : 0) + (wall(0, 1) ? 4 : 0) + (wall(-1, 0) ? 8 : 0);
+        return sides == 0 ? Pillar : Joints[sides].ToString();
     }
 }

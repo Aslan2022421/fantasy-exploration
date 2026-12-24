@@ -177,9 +177,10 @@ public class RuinTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(2)]
-    public void 舊存檔_去過的區保持原樣_那裡沒有遺跡_其他照放_據點的位置不變(int levelsDown)
+    [InlineData(0, 30)]
+    [InlineData(2, 30)]
+    [InlineData(1, 32)]
+    public void 舊存檔_去過的區保持原樣_那裡沒有遺跡_其他照放_據點的位置不變(int levelsDown, int version)
     {
         Directory.CreateDirectory(Dir);
         var path = Path.Combine(Dir, $"old{levelsDown}.json");
@@ -194,7 +195,7 @@ public class RuinTests
         g.World.GetZone(lair.WX, lair.WY, Zone.SurfaceZ);
         SaveGame.Save(g, path);
         var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-        json["FormatVersion"] = 30;
+        json["FormatVersion"] = version;
         foreach (var name in new[] { "LostRuins", "KnownRuins", "KnownFacts", "LostLairs", "KnownLairs" }) json.Remove(name);
         File.WriteAllText(path, json.ToJsonString());
 

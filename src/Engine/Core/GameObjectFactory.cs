@@ -53,15 +53,16 @@ public static class GameObjectFactory
 
     public static IEnumerable<string> Names => Raw.Keys;
 
-    // 照藍圖生一個物件；rng 給隨機外觀之類用（生成一區時傳那一區的亂數，結果才固定），tier 是那一區的階級
-    public static GameObject Create(string name, Random? rng = null, int tier = 1)
+    // 照藍圖生一個物件；rng 給隨機外觀之類用（生成一區時傳那一區的亂數，結果才固定），tier 是那一區的階級；
+    // mods 是擲不擲附加特性（遺物不擲）
+    public static GameObject Create(string name, Random? rng = null, int tier = 1, bool mods = true)
     {
         var bp = Get(name);
         var obj = new GameObject { Blueprint = name };
         foreach (var (n, a) in bp.Parts) obj.AddPart(CreatePart(n, a));
         AddMissingStats(obj);
         foreach (var kv in bp.Tags) obj.Tags[kv.Key] = kv.Value;
-        ItemMods.Roll(obj, rng ?? Random.Shared);
+        if (mods) ItemMods.Roll(obj, rng ?? Random.Shared);
         foreach (var (itemName, equip, count) in bp.Items)
         {
             var item = Create(itemName, rng, tier);

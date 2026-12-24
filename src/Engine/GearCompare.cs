@@ -25,7 +25,9 @@ public static class GearCompare
             Compare("護甲值", Signed(old.WornArmorValue), Signed(now.WornArmorValue));
             Compare("格擋時護甲值", Signed(old.GetPart<Shield>()?.AV ?? 0), Signed(now.GetPart<Shield>()?.AV ?? 0));
             Compare("閃避值", Signed(Dodge(old)), Signed(Dodge(now)));
-            foreach (var (_, name, of) in Armor.StatBonuses) Compare(name, Signed(Bonus(old, of)), Signed(Bonus(now, of)));
+            foreach (var (stat, name) in GearStats.All) Compare(name, Signed(GearStats.Of(old, stat)), Signed(GearStats.Of(now, stat)));
+            Compare("箭的穿透", Signed(old.GetPart<MissileWeapon>()?.PenetrationBonus ?? 0), Signed(now.GetPart<MissileWeapon>()?.PenetrationBonus ?? 0));
+            Compare("箭的最大傷害", Signed(old.GetPart<MissileWeapon>()?.MaxDamageBonus ?? 0), Signed(now.GetPart<MissileWeapon>()?.MaxDamageBonus ?? 0));
             Compare("照亮", (old.GetPart<LightSource>()?.Radius ?? 0).ToString(), (now.GetPart<LightSource>()?.Radius ?? 0).ToString(), " 格");
         }
         Compare("重量", One(old), One(now));
@@ -47,6 +49,5 @@ public static class GearCompare
     }
 
     private static int Dodge(GameObject o) => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0);
-    private static int Bonus(GameObject o, Func<Armor, int> of) => o.GetPart<Armor>() is { } a ? of(a) : 0;
     private static string Signed(int v) => v.ToString("+0;-0;0");
 }

@@ -91,7 +91,7 @@ public static partial class SaveGame
                 world.LoseLair(lair);
     }
 
-    // 第 31 版以前沒有遺跡：做法同上。留下來的遺跡，已經生成的每一層照遺跡的階級
+    // 第 31 版以前沒有遺跡、第 32 版的遺跡裡面還是天然洞穴：做法同上。留下來的遺跡，已經生成的每一層照遺跡的階級
     private static void AdoptRuins(ZoneManager world, List<string>? lost)
     {
         foreach (var ruin in world.Ruins.All.ToList())

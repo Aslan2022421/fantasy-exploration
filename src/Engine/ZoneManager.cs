@@ -145,7 +145,7 @@ public sealed class ZoneManager
 
     public bool IsVillage(int wx, int wy) => villages.Contains((wx, wy));
 
-    public string PlaceName(int wx, int wy) => IsVillage(wx, wy) ? "村莊" : Ruins.At(wx, wy)?.Name ?? GameObjectFactory.NameOf(TerrainAt(wx, wy));
+    public string PlaceName(int wx, int wy, int z = Zone.SurfaceZ) => IsVillage(wx, wy) ? "村莊" : RuinLevel(wx, wy, z)?.Name ?? GameObjectFactory.NameOf(TerrainAt(wx, wy));
 
     // 收進一區（剛生成的，或讀檔放回來的）
     public void Restore(Zone zone)
@@ -166,6 +166,7 @@ public sealed class ZoneManager
     // 從第 z 層往下的樓梯在哪一格（下一層往上的樓梯在同一格）
     public (int x, int y) StairsDownPosition(int wx, int wy, int z)
     {
+        if (RuinLevel(wx, wy, z) is { } ruin) return RuinBuilder.StairsAt(this, ruin, z);
         var rng = new Random(ZoneSeed(wx, wy, z, 1));
         return (rng.Next(4, Zone.Width - 4), rng.Next(3, Zone.Height - 3));
     }

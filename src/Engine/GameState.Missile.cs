@@ -223,10 +223,12 @@ public sealed partial class GameState
         {
             Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));
             AddLine(LogColor.Mark('r', $"{blow}，沒有穿透護甲。{check}"));
+            if (!shot.Cover) Behead(Player, victim);
             return;
         }
         Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
         Damage.Deal(victim, shot.Damage, Player, tags, bowObject,
             dealt => AddLine(LogColor.Mark(LogColor.OfPenetrations(shot.Penetrations), $"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}")));
+        if (!shot.Cover) Behead(Player, victim);
     }
 }

@@ -12,6 +12,10 @@ public sealed class MissileWeapon : Part, IHandle<GetActionsEvent>, IHandle<Perf
     public int WeaponAccuracy { get; set; }
     // 暴擊率多幾個 5%
     public int CritBonus { get; set; }
+    // 遺物的弓：箭的穿透（加值與上限都加）、最小與最大傷害多多少
+    public int PenetrationBonus { get; set; }
+    public int MinDamageBonus { get; set; }
+    public int MaxDamageBonus { get; set; }
     public string AimStat { get; set; } = Stats.Agility;
     public string PenetrationStat { get; set; } = "";
     public string AmmoKind { get; set; } = "Arrow";

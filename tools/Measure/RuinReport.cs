@@ -17,8 +17,67 @@ internal static class RuinReport
         Console.WriteLine($"　　地形的階級不對 {wrongTier}、跟村莊據點道路撞在一起 {clash}、名字重複 {all.Count - all.Select(r => r.Name).Distinct().Count()}、年份順序不對 {badYears}；第 1 階離開局村 {Cells(all[0], home)} 格；講得出遺跡的村莊 {zm.Villages.Count(v => all.Any(r => Cells(r, v) <= GameState.RuinGossipCells))}／{zm.Villages.Count}");
         foreach (var r in all)
             Console.WriteLine($"　　{r.Tier} 階 {r.Name}（{r.Id}，{GameObjectFactory.NameOf(zm.TerrainAt(r.WX, r.WY))}，{r.Kingdom.Name}{(r.Capital ? "首都" : "")}）{r.Fate} {r.EnemyName}，往下 {r.Below.Count} 層，{r.RelicName}（{GameObjectFactory.NameOf(r.Relic)}）");
+        Walk(zm, show: true);
         if (!story) return;
         foreach (var f in zm.Ruins.Facts) Console.WriteLine($"　　　[{f.Group}] {f.Text}");
+    }
+
+    // 一座一座走下去：入口走不走得到四邊、每一層接不接得上、最底層的房間是不是只有一個出口、遺物拿不拿得到、每層幾隻
+    public static (int Shut, int Stuck, int NoRelic, int Wide, int NoGuard, int Crowded, int Levels, List<int> Occupants, List<int> Creatures) Walk(ZoneManager zm, bool show = false)
+    {
+        int shut = 0, stuck = 0, noRelic = 0, wide = 0, noGuard = 0, crowded = 0, levels = 0;
+        List<int> occupants = new(), creatures = new();
+        foreach (var r in zm.Ruins.All)
+        {
+            var top = zm.GetZone(r.WX, r.WY, Zone.SurfaceZ);
+            var mouth = zm.StairsDownPosition(r.WX, r.WY, Zone.SurfaceZ);
+            var reach = ZoneBuilder.Reachable(top, mouth.x, mouth.y);
+            if (!Enumerable.Range(0, Zone.Width).Any(x => reach[x, 0]) || !Enumerable.Range(0, Zone.Width).Any(x => reach[x, Zone.Height - 1])
+                || !Enumerable.Range(0, Zone.Height).Any(y => reach[0, y]) || !Enumerable.Range(0, Zone.Height).Any(y => reach[Zone.Width - 1, y])) shut++;
+            for (var z = Zone.SurfaceZ + 1; z <= r.Bottom; z++)
+            {
+                levels++;
+                var level = zm.GetZone(r.WX, r.WY, z);
+                var up = zm.StairsDownPosition(r.WX, r.WY, z - 1);
+                var open = ZoneBuilder.Reachable(level, up.x, up.y);
+                occupants.Add(level.Creatures.Count(o => o.HasTag(RuinBuilder.Tag)));
+                creatures.Add(level.Creatures.Count);
+                if (level.Creatures.Count > Ruins.MostCreatures) crowded++;
+                if (show) Console.WriteLine($"　　　{level.Location}：{occupants[^1]} 隻{r.EnemyName}、共 {creatures[^1]} 隻，走得到 {open.Cast<bool>().Count(b => b)} 格");
+                if (z < r.Bottom)
+                {
+                    var down = zm.StairsDownPosition(r.WX, r.WY, z);
+                    if (!open[down.x, down.y]) { stuck++; Console.WriteLine($"　　走不下去：{level.Id} {r.Name}"); }
+                    continue;
+                }
+                var chest = level.AllObjects().SingleOrDefault(o => o.GetPart<Inventory>()?.Objects.Any(i => i.HasPart<Relic>()) == true);
+                if (chest == null || !open[chest.X, chest.Y]) { noRelic++; Console.WriteLine($"　　拿不到遺物：{level.Id} {r.Name}"); continue; }
+                if (Exits(level, chest) != 1) { wide++; Console.WriteLine($"　　放遺物的房間有 {Exits(level, chest)} 個出口：{level.Id} {r.Name}"); }
+                if (level.Creatures.Count(o => o.HasTag(RuinBuilder.GuardTag) && open[o.X, o.Y]) != 1) noGuard++;
+            }
+        }
+        return (shut, stuck, noRelic, wide, noGuard, crowded, levels, occupants, creatures);
+    }
+
+    // 從箱子走得到的房間（不過門）外面有幾扇門
+    private static int Exits(Zone zone, GameObject chest)
+    {
+        bool Door(int x, int y) => zone.ObjectsAt(x, y).Any(o => o.HasPart<Door>());
+        bool Solid(int x, int y) => zone.ObjectsAt(x, y).Any(o => o.GetPart<Physics>()?.Solid == true);
+        var room = RoadReport.Flood((chest.X, chest.Y), p => Around(p).Where(n => !Solid(n.x, n.y) && !Door(n.x, n.y)));
+        return room.Count > 400 ? 99 : room.SelectMany(Around).Distinct().Count(n => Door(n.x, n.y));
+
+        static IEnumerable<(int x, int y)> Around((int x, int y) p) => from dx in new[] { -1, 0, 1 } from dy in new[] { -1, 0, 1 }
+            where (dx, dy) != (0, 0) && Zone.Inside(p.x + dx, p.y + dy) select (p.x + dx, p.y + dy);
+    }
+
+    public static void PrintWalks(int worlds)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var all = Enumerable.Range(0, worlds).AsParallel().Select(s => Walk(new ZoneManager(s))).ToList();
+        string Spread(IEnumerable<int> n) => n.Order().ToList() is var l ? $"最少 {l[0]}、一半 {l[l.Count / 2]}、平均 {l.Average():0.0}、最多 {l[^1]}" : "";
+        Console.WriteLine($"{worlds} 個世界 {worlds * 8} 座 {all.Sum(w => w.Levels)} 層：入口走不到四邊 {all.Sum(w => w.Shut)}、走不下去 {all.Sum(w => w.Stuck)}、拿不到遺物 {all.Sum(w => w.NoRelic)}、放遺物的房間不只一個出口 {all.Sum(w => w.Wide)}、沒有守衛 {all.Sum(w => w.NoGuard)}、太擠 {all.Sum(w => w.Crowded)}");
+        Console.WriteLine($"　　一層的主人：{Spread(all.SelectMany(w => w.Occupants))}；一層全部的怪：{Spread(all.SelectMany(w => w.Creatures))}（{watch.Elapsed.TotalSeconds:0} 秒）");
     }
 
     // 很多個世界合起來的分布，以及上面那幾項有沒有哪個世界出錯

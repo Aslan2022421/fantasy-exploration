@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  遺跡裡的東西（src/Engine/RuinBuilder.cs 放的）。牆照 Qud 的 Wall（生命 100、護甲 5），字照旁邊接著哪幾面牆換；
+  門照 Door；寶箱是 Qud 的 RelicChest，顏色跟一般箱子分得開。
+-->
+<objects>
+  <object Name="RuinWall" Inherits="Wall">
+    <part Name="Render" DisplayName="殘牆" RenderString="▓" Color="LightGray" />
+    <description>方正的石塊砌成的，縫裡積著灰。</description>
+  </object>
+
+  <object Name="RuinFloor" Inherits="Floor">
+    <part Name="Render" DisplayName="石板地" RenderString=" " Color="DarkGray" />
+  </object>
+
+  <object Name="RuinFloorMarks" Inherits="Floor">
+    <part Name="Render" DisplayName="石板地" RenderString="·" Color="DarkGray" />
+    <part Name="RandomGlyph" Glyphs="··_-" />
+  </object>
+
+  <object Name="Rubble" Inherits="Floor">
+    <part Name="Render" DisplayName="碎石堆" RenderString=":" Color="LightGray" />
+    <part Name="RandomGlyph" Glyphs=":;,∙" />
+  </object>
+
+  <object Name="RuinMoss" Inherits="Floor">
+    <part Name="Render" DisplayName="苔蘚" RenderString="&quot;" Color="Green" />
+    <part Name="RandomGlyph" Glyphs="&quot;&quot;~" />
+  </object>
+
+  <object Name="OldDoor" Inherits="Door">
+    <part Name="Render" DisplayName="舊木門" Color="Brown" />
+    <description>木板裂了好幾道，推得動。</description>
+  </object>
+
+  <!-- 棺材的字、生命與護甲照 Qud 的 Sarcophagus（關著 ┬、開著 ╤，生命 500、護甲 6） -->
+  <object Name="OpenCoffin" Inherits="Object">
+    <part Name="Render" DisplayName="推開的棺材" RenderString="╤" Color="DarkGray" RenderLayer="3" />
+    <stat Name="Hitpoints" Value="500" Min="0" />
+    <stat Name="AV" Value="6" />
+    <tag Name="Furniture" />
+    <description>蓋子從裡面推開，掉在一旁，棺底只剩一層土。</description>
+  </object>
+
+  <object Name="RelicChest" Inherits="Chest">
+    <part Name="Render" DisplayName="鑲金的箱子" Color="LightMagenta" />
+    <part Name="Physics" Takeable="false" Weight="100" />
+    <description>邊角鑲著金線，上面刻的徽記磨得差不多了。</description>
+  </object>
+</objects>

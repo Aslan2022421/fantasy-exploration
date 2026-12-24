@@ -19,9 +19,11 @@ public static partial class ZoneBuilder
         if (!village && Terrains.Number(land, "Rooms") > 0) SurfaceShapes.Rooms(land, solid, rng);
         var lair = zm.Lairs.At(wx, wy);
         if (lair != null) LairBuilder.DryGround(solid, wet, (sx, sy));
+        var ruin = zm.Ruins.At(wx, wy);
+        var floors = ruin != null ? RuinBuilder.OnSurface(ruin, land, solid, wet, (sx, sy), rng) : null;
         var road = village ? null : RoadShape.Carve(zm, wx, wy, land, solid, wet, stairs ? (sx, sy) : null);
         SurfacePaths.OpenUp(solid, stairs ? (sx, sy) : null, road);
-        LayGround(zone, land, solid, wet, road, rng);
+        LayGround(zone, land, solid, wet, road, floors, rng);
         if (stairs) zone.Add(GameObjectFactory.Create(lair != null ? LairBuilder.Mouth : "StairsDown", rng), sx, sy);
 
         if (village)
@@ -38,13 +40,14 @@ public static partial class ZoneBuilder
         }
         PopulateSurface(zone, land, rng);
         if (lair != null) LairBuilder.AddOutside(zone, lair, (sx, sy), rng);
+        if (ruin != null) RuinBuilder.AddOutside(zone, ruin, (sx, sy), rng);
         foreach (var o in Enumerable.Range(0, Dice.Roll(Terrains.Tag(land, "SpecialCount", "0"), rng)).Select(_ => GameObjectFactory.Create(Terrains.Tag(land, "Special"), rng))) DropSomewhere(zone, o, rng);
         ScatterItems(zone, rng);
         return zone;
     }
 
-    // 每一格鋪上路、橋、地面、水或蓋在上面的植物，再放擋路的東西；深水自己就是地面
-    private static void LayGround(Zone zone, string land, string?[,] solid, bool[,] wet, bool[,]? road, Random rng)
+    // 每一格鋪上路、橋、地面、水或蓋在上面的植物，再放擋路的東西；深水自己就是地面。floors 是指定要鋪什麼的那幾格（遺跡）
+    private static void LayGround(Zone zone, string land, string?[,] solid, bool[,] wet, bool[,]? road, string?[,]? floors, Random rng)
     {
         var dry = (Floor: Terrains.Tag(land, "Floor"), Marks: Terrains.Tag(land, "Marks"), Cover: Terrains.Tag(land, "Cover"), Percent: Terrains.Number(land, "CoverPercent"));
         var water = (Floor: SurfaceShapes.Shallow, Marks: SurfaceShapes.Shallow, Cover: Terrains.Tag(land, "WaterCover"), Percent: Terrains.Number(land, "WaterCoverPercent"));
@@ -63,7 +66,7 @@ public static partial class ZoneBuilder
                 }
                 // 留很多空白，地圖才不會滿是符號，生物和樹看得出來
                 var kind = wet[x, y] ? water : dry;
-                zone.Add(GameObjectFactory.Create(rng.Next(100) < kind.Percent ? kind.Cover : rng.Next(8) < 5 ? kind.Floor : kind.Marks, rng), x, y);
+                zone.Add(GameObjectFactory.Create(floors?[x, y] ?? (rng.Next(100) < kind.Percent ? kind.Cover : rng.Next(8) < 5 ? kind.Floor : kind.Marks), rng), x, y);
                 if (solid[x, y] is not { } thing) continue;
                 var block = GameObjectFactory.Create(thing, rng);
                 if (SurfaceShapes.WallGlyph(land, solid, x, y) is { } glyph) block.GetPart<Render>()!.RenderString = glyph;

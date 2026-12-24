@@ -22,7 +22,8 @@ public static partial class SaveGame
     // 第 32 版起有遺跡與史事（更舊的，已經去過的地方不放，見 AdoptRuins）
     // 第 33 版起遺跡裡面蓋好了，樓梯換了位置（第 32 版去過的那幾座保持原樣，也當成沒有遺跡）
     // 第 34 版起村莊的洞口移到村外的另一區（地表或地下第 1 層已經去過的村莊維持原樣，見 AdoptVillages）
-    public const int FormatVersion = 34;
+    // 第 35 版起生物多了一溫度零件 Thermal、著火由體溫決定（舊存檔沒有 Thermal 就用平常的 25；熾血藥水舊的 Heat 屬性不讀，忽略）
+    public const int FormatVersion = 35;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 

@@ -115,7 +115,7 @@ internal sealed partial class GameScreen
             case "ForceAttackCell": StartPick("選一格強制攻擊", ForceAttackCellAt); break;
             case "ForceAttackUp": StopAuto(); game.ForceAttackStairs(-1); AfterAction(); break;
             case "ForceAttackDown": StopAuto(); game.ForceAttackStairs(1); AfterAction(); break;
-            case "Wait1": game.Wait(); AfterAction(); break;
+            case "Wait1": game.WaitOrBeatFire(); AfterAction(); break;
             case "Wait20": StartWait(20); break;
             case "Wait100": StartWait(100); break;
             case "Rest": game.StartRest(); Redraw(); break;

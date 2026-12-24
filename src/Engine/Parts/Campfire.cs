@@ -2,10 +2,21 @@ namespace FantasyExploration.Engine;
 
 // 營火（照 Qud 的 Campfire）：不用材料就能煮一餐補滿飽食，不花時間；十分之一特別好吃，多一種加成，到變餓為止。
 // 冒險者不能自己生
-public sealed class Campfire : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
+public sealed class Campfire : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>, IHandle<EndTurnEvent>
 {
     public const string Cook = "Cook", Roast = "Roast";
     public const int MealsWhileSated = 3, TastyPercent = 10;
+
+    // 營火加熱同一格的生物：每回合 10% 機率 +150，體溫 600 以上不加
+    public const int HeatPercent = 10, HeatAmount = 150, HeatMaxTemp = 600;
+
+    public bool HandleEvent(EndTurnEvent e)
+    {
+        if (Parent.Zone is not { } zone) return true;
+        foreach (var o in zone.ObjectsAt(Parent.X, Parent.Y).Where(o => o.IsCreature && !o.IsDead).ToList())
+            if (Thermal.Of(o) < HeatMaxTemp && e.Rng.Next(100) < HeatPercent) Thermal.Heat(o, HeatAmount);
+        return true;
+    }
 
     public bool HandleEvent(GetActionsEvent e)
     {

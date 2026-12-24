@@ -125,7 +125,10 @@ public static class RuinFurnisher
         var (x, y) = spots[rng.Next(spots.Count)];
         foreach (var wall in zone.ObjectsAt(x, y).Where(o => o.HasTag("Wall")).ToList()) zone.Remove(wall);
         var trap = GameObjectFactory.Create(Trap, rng);
-        trap.GetPart<WallTrap>()!.Spawn = ruin.Tier <= 2 ? "GiantCentipede" : "GiantBeetle";
+        var part = trap.GetPart<WallTrap>()!;
+        // 第 4 階以上一半是噴火機關（自訂），其他照階級放蟲
+        if (ruin.Tier >= 4 && rng.Next(2) == 0) part.Flame = true;
+        else part.Spawn = ruin.Tier <= 2 ? "GiantCentipede" : "GiantBeetle";
         zone.Add(trap, x, y);
     }
 

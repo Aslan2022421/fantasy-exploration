@@ -19,7 +19,7 @@ internal sealed partial class GameScreen
     // 等待選單（Ctrl＋`）：1、20、100、N 回合、休息到回滿、休息到天亮
     private void OpenWaitMenu() => OpenList(new WindowSpec("等待", new List<ListRow>
     {
-        new(null, "等 1 回合", "", () => { CloseWindows(); game.Wait(); AfterAction(); }),
+        new(null, "等 1 回合", "", () => { CloseWindows(); game.WaitOrBeatFire(); AfterAction(); }),
         new(null, "等 20 回合", "", () => { CloseWindows(); StartWait(20); }),
         new(null, "等 100 回合", "", () => { CloseWindows(); StartWait(100); }),
         new(null, "等 N 回合", "", () => AskWaitN()),

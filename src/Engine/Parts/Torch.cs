@@ -6,6 +6,9 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
 {
     public const string LightIt = "TorchLight", PutOut = "TorchExtinguish";
 
+    // 點著放在地上的火把加熱同一格的生物：每回合 25% 機率 +400，體溫 400 以上不加
+    public const int HeatPercent = 25, HeatAmount = 400, HeatMaxTemp = 400;
+
     public int Fuel { get; set; } = 5000;
 
     public bool Lit => Parent.GetPart<LightSource>()?.Lit == true;
@@ -48,6 +51,10 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
             if (game.Zone.Z == Zone.SurfaceZ) Set(!game.Now.IsDay);
             else Set(true);
         }
+        // 點著放在地上的火把會加熱同一格的生物（拿在手上、放背包裡的不會）
+        if (HeldBy == null && Lit && Parent.Zone is { } here)
+            foreach (var c in here.ObjectsAt(Parent.X, Parent.Y).Where(o => o.IsCreature && !o.IsDead).ToList())
+                if (Thermal.Of(c) < HeatMaxTemp && e.Rng.Next(100) < HeatPercent) Thermal.Heat(c, HeatAmount);
         if (!Lit || --Fuel > 0) return true;
         Set(false);
         game?.BurntOut(Parent, mine);

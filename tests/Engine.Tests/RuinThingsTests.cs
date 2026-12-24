@@ -310,7 +310,9 @@ public class RuinThingsTests
                 foreach (var trap in level.AllObjects().Where(o => o.HasPart<WallTrap>()))
                 {
                     count++;
-                    Assert.Equal(ruin.Tier <= 2 ? "GiantCentipede" : "GiantBeetle", trap.GetPart<WallTrap>()!.Spawn);
+                    var wall = trap.GetPart<WallTrap>()!;
+                    if (wall.Flame) Assert.True(ruin.Tier >= 4);
+                    else Assert.Equal(ruin.Tier <= 2 ? "GiantCentipede" : "GiantBeetle", wall.Spawn);
                     Assert.Contains(RuinPlan.Sides, s => level.ObjectsAt(trap.X + s.dx, trap.Y + s.dy).All(o => o.GetPart<Physics>()?.Solid != true));
                 }
         Assert.InRange(count, 20, 90);

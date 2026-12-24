@@ -74,7 +74,7 @@ public class PotionTests
     }
 
     [Fact]
-    public void 熾血藥水_站著三次就燒光_一直走不會()
+    public void 熾血藥水_站著到體溫350就結束並著火_一直走不會()
     {
         var g = Field();
         Drink(g, "BlazePotion");
@@ -82,12 +82,19 @@ public class PotionTests
         g.Wait();
         g.Wait();
         Assert.True(g.Player.HasEffect<BlazeEffect>());
+        // 站著不動 +120，第三次到 385：藥效結束、體溫留著所以著火
         g.Wait();
         Assert.False(g.Player.HasEffect<BlazeEffect>());
+        Assert.True(g.Player.HasEffect<BurningEffect>());
+        Assert.True(Thermal.Of(g.Player) >= Thermal.BurningAt);
 
+        // 一直走：超過 45 才每回合 −20，體溫不會升
+        g.Player.RemoveEffects(e => e is BurningEffect or BlazeEffect);
+        Thermal.Change(g.Player, Thermal.Normal - Thermal.Of(g.Player));
         Drink(g, "BlazePotion");
         for (var i = 0; i < 20; i++) g.PlayerStep(i % 2 == 0 ? 1 : -1, 0);
         Assert.True(g.Player.HasEffect<BlazeEffect>());
+        Assert.True(Thermal.Of(g.Player) < Thermal.BurningAt);
     }
 
     [Fact]
@@ -290,10 +297,13 @@ public class PotionTests
         Assert.Equal(p.GetEffect<HulkHoneyEffect>()!.Duration, p.GetEffect<ConfusedEffect>()!.Duration);
         Over<BlazeEffect>(TonicKind.Blaze);
         Assert.IsType<BurningEffect>(Assert.Single(p.Effects));
+        Assert.True(Thermal.Of(p) >= BlazeEffect.OverdoseTemp);
         var hp = Hp(p);
         for (var i = 0; i < 8; i++) g.Wait();
-        Assert.InRange(hp - Hp(p), 5, 30);
-        Assert.Empty(p.Effects);
+        Assert.True(hp > Hp(p));
+        Assert.True(p.HasEffect<BurningEffect>());
+        for (var i = 0; i < 40 && p.HasEffect<BurningEffect>(); i++) g.Wait();
+        Assert.False(p.HasEffect<BurningEffect>());
         Over<RubbergumEffect>(TonicKind.Rubbergum);
         Rig(g, high: false);
         g.Zone.TryMove(p, 41, 12);

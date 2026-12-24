@@ -112,10 +112,19 @@ public sealed partial class GameState
     // 現在的生命（沒有這項數值算 0）
     private int CurrentHp => Player.GetStat(Stats.Hitpoints)?.Value ?? 0;
 
-    // 等 turns 回合；0 或已經死了就不做
+    // 著火時不能開始等很多回合、休息、睡覺
+    private bool BurningBlock(string what)
+    {
+        if (!Player.HasEffect<BurningEffect>()) return false;
+        Log.Add($"你著火了，不能{what}。");
+        return true;
+    }
+
+    // 等 turns 回合；0 或已經死了就不做；著火時只能等 1 回合（拍火在 WaitOrBeatFire）
     public bool StartWait(int turns)
     {
         if (PlayerDead || turns <= 0) return false;
+        if (turns > 1 && BurningBlock("等待")) return false;
         if (VisibleFoesBlock("等待", resting: false)) return false;
         LastWaitCount = turns;
         BeginAuto(AutoKind.Wait, turns);
@@ -130,6 +139,7 @@ public sealed partial class GameState
     public bool StartRest()
     {
         if (PlayerDead) return false;
+        if (BurningBlock("休息")) return false;
         if (Player.GetStat(Stats.Hitpoints) is { Penalty: <= 0 })
         {
             Log.Add("你的生命是滿的。");
@@ -149,6 +159,7 @@ public sealed partial class GameState
     public bool StartRestToDay()
     {
         if (PlayerDead) return false;
+        if (BurningBlock("休息")) return false;
         if (Now.IsDay)
         {
             Log.Add("現在是白天。");
@@ -177,10 +188,11 @@ public sealed partial class GameState
         if (name == "睡覺") WakePlayer();
     }
 
-    // 冒險者中了負面效果：自動動作停下；睡著的時候只有受傷才會醒，別的不會
+    // 冒險者中了負面效果：自動動作停下；睡著的時候只有受傷才會醒，著火也一定會中斷
     internal void InterruptedBy(GameObject who, Effect effect)
     {
-        if (who == Player && !(autoKind == AutoKind.Sleep && VoluntarySleep != null)) InterruptAuto(effect.StartText != "" ? $"你{effect.StartText.TrimEnd('！', '。')}" : $"你{effect.Name}");
+        if (who == Player && !(autoKind == AutoKind.Sleep && VoluntarySleep != null && effect is not BurningEffect))
+            InterruptAuto(effect.StartText != "" ? $"你{effect.StartText.TrimEnd('！', '。')}" : $"你{effect.Name}");
     }
 
     // 接著做上一次被打斷的自動走路、探索或休息；沒有就回傳 false

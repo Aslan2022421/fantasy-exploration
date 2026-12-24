@@ -101,10 +101,21 @@ public sealed partial class GameState
         straightSteps = 0;
     }
 
-    // 等一回合：花一個動作
+    // 等一回合：花一個動作。自動等待、休息、睡覺也呼叫這裡，不會拍火
     public void Wait()
     {
         if (PlayerDead) return;
+        straightSteps = 0;
+        ClearBump();
+        Spend(ActionManager.ActionCost);
+    }
+
+    // 冒險者按「等一回合」：平常就是等待；著火時改成拍火（倒地時打滾），花一個動作，體溫 −100（倒地 −200），不低於 25
+    public void WaitOrBeatFire()
+    {
+        if (PlayerDead) return;
+        if (!Player.HasEffect<BurningEffect>()) { Wait(); return; }
+        Thermal.Cool(Player, Player.HasEffect<ProneEffect>() ? 200 : 100);
         straightSteps = 0;
         ClearBump();
         Spend(ActionManager.ActionCost);

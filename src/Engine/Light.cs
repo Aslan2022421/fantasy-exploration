@@ -20,6 +20,9 @@ public static class Lighting
     // 看得清的最遠幾格（Qud 的 PlayerVisibilityRadius）
     public const int SightRadius = 80;
 
+    // 著火的生物照亮幾格
+    public const int BurningRadius = 3;
+
     // 沒有光時，身邊幾格照樣記成看過（Qud 的 Daylight）
     public const int FeelRadius = 3;
 
@@ -44,6 +47,8 @@ public static class Lighting
         foreach (var o in zone.AllObjects())
         {
             Add(o, o);
+            // 著火的生物也照亮 3 格
+            if (o.HasEffect<BurningEffect>()) Shine(o, BurningRadius, LightLevel.Light);
             if (o.GetPart<Body>() is not { } body) continue;
             foreach (var worn in body.Equipped.Values.Distinct()) Add(worn, o);
         }
@@ -52,15 +57,19 @@ public static class Lighting
         void Add(GameObject source, GameObject at)
         {
             if (source.GetPart<LightSource>() is not { Lit: true } light || (light.Darkvision && at != viewer)) return;
-            var level = light.Darkvision ? LightLevel.Darkvision : LightLevel.Light;
-            var reach = light.Radius == LightSource.WholeZone ? null : Fov.Compute(zone, at.X, at.Y, light.Radius);
+            Shine(at, light.Radius, light.Darkvision ? LightLevel.Darkvision : LightLevel.Light);
+        }
+
+        void Shine(GameObject at, int radius, LightLevel level)
+        {
+            var reach = radius == LightSource.WholeZone ? null : Fov.Compute(zone, at.X, at.Y, radius);
             var (x0, x1, y0, y1) = reach == null ? (0, Zone.Width - 1, 0, Zone.Height - 1)
-                : (Math.Max(0, at.X - light.Radius), Math.Min(Zone.Width - 1, at.X + light.Radius), Math.Max(0, at.Y - light.Radius), Math.Min(Zone.Height - 1, at.Y + light.Radius));
+                : (Math.Max(0, at.X - radius), Math.Min(Zone.Width - 1, at.X + radius), Math.Max(0, at.Y - radius), Math.Min(Zone.Height - 1, at.Y + radius));
             for (var x = x0; x <= x1; x++)
                 for (var y = y0; y <= y1; y++)
                 {
                     int dx = x - at.X, dy = y - at.Y;
-                    if (map[x, y] >= level || (reach != null && (!reach[x, y] || dx * dx + dy * dy > light.Radius * light.Radius))) continue;
+                    if (map[x, y] >= level || (reach != null && (!reach[x, y] || dx * dx + dy * dy > radius * radius))) continue;
                     map[x, y] = level;
                 }
         }

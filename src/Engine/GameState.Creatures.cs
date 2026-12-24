@@ -21,7 +21,7 @@ public sealed partial class GameState
     {
         var brain = c.GetPart<Brain>();
         if (brain == null) return;
-        if (Stumble(c) || RunAway(c) || Retreat(c, brain)) return;
+        if (TryBeatFire(c) || Stumble(c) || RunAway(c) || Retreat(c, brain)) return;
         if (RequireTarget(c, brain) == null && FindTarget(c) is { } found) SetTarget(brain, TargetIdOf(found));
         if (RequireTarget(c, brain) is not { } target)
         {
@@ -67,6 +67,16 @@ public sealed partial class GameState
         // 都沒有就等 1～3 回合再試一次，還是沒路就放下這一個
         else if (++brain.PathFails > 1) NextTarget(brain);
         else brain.WaitTurns = rng.Next(1, 4);
+    }
+
+    // 生物自己拍火：著火、生命剩一半以下、智力 7 以上、意志力 7 以上；花掉這次行動，體溫 −100
+    private static bool TryBeatFire(GameObject c)
+    {
+        if (!c.HasEffect<BurningEffect>()) return false;
+        if (c.GetStat(Stats.Hitpoints) is not { } hp || hp.Value * 2 > hp.BaseValue + hp.Bonus) return false;
+        if (c.Stat(Stats.Intelligence) < 7 || c.Stat(Stats.Willpower) < 7) return false;
+        Thermal.Cool(c, BurningEffect.BeatAmount);
+        return true;
     }
 
     // 追多久之後才開始懷疑追不追得到

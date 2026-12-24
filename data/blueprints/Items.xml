@@ -34,6 +34,7 @@
     <part Name="MeleeWeapon" Verb="敲" MinDamage="1" MaxDamage="2" MaxStrengthBonus="0" />
     <part Name="LightSource" Radius="4" Lit="false" />
     <part Name="Torch" />
+    <part Name="TemperatureOnHit" Amount="3d20" MaxTemp="400" RequiresLit="true" />
     <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="照明" />
     <description>木棍一頭纏著浸過油的布。</description>

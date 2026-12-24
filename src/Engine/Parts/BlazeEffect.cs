@@ -1,19 +1,17 @@
 namespace FantasyExploration.Engine;
 
-// 熾血藥水（照 Qud 的 Blaze_Tonic）：變快、不怕火，但要一直移動。站著不動體熱會升高，到燃點藥效就燒光。
-// 遊戲沒有體溫，體熱由這個效果自己記；原地攻擊也算沒動
+// 熾血藥水（照 Qud 的 Blaze_Tonic）：變快、不怕火，但要一直移動。站著不動體溫會升高，到燃點藥效就結束，
+// 體溫留著所以會真的燒起來；藥效中外來的加熱都擋掉。原地攻擊也算沒動
 public sealed class BlazeEffect : TonicEffect, IHandle<BeforeApplyDamageEvent>, IHandle<DealingDamageEvent>
 {
-    public const int FlamePoint = 350;
     private const int StandingHeat = 120, MovingCool = 20, WarmBody = 45;
-
-    public int Heat { get; set; } = 25;
+    public const int OverdoseTemp = 550;
 
     // 上一次輪到自己時站在哪裡；剛喝下還沒記，喝藥的那一次行動不算站著
     public string LastSpot { get; set; } = "";
 
     public override string Name => "熾血藥水";
-    public override string Details => $"迅捷 +20、抗熱 +100、抗寒 -50，不受火與熱的傷害，自己造成的火與熱的傷害多四分之一。要一直移動，體熱到 {FlamePoint} 藥效就沒了（現在 {Heat}）。";
+    public override string Details => $"迅捷 +20、抗熱 +100、抗寒 -50，不受火與熱的傷害，自己造成的火與熱的傷害多四分之一。要一直移動，站著不動體溫會升，到 {Thermal.BurningAt} 藥效就沒了（現在 {Thermal.Of(Parent)}）。";
     public override string StartText => "渾身發熱。";
     public override EffectMark? Mark => new("!", DfColor.LightRed);
 
@@ -28,16 +26,18 @@ public sealed class BlazeEffect : TonicEffect, IHandle<BeforeApplyDamageEvent>, 
     {
         // 世界地圖上趕路時，走一格算好幾次行動，都算在移動
         var spot = Parent.Zone is { IsWorldMap: false } zone ? $"{zone.Id} {Parent.X},{Parent.Y}" : "";
-        if (spot != "" && spot == LastSpot) Heat += StandingHeat;
-        else if (Heat > WarmBody) Heat -= MovingCool;
+        var temperature = Thermal.Of(Parent);
+        if (spot != "" && spot == LastSpot) Thermal.Change(Parent, StandingHeat);
+        else if (temperature > WarmBody) Thermal.Change(Parent, -MovingCool);
         LastSpot = spot;
-        if (Heat >= FlamePoint) Parent.RemoveEffect(this);
+        if (Thermal.Of(Parent) >= Thermal.BurningAt) Parent.RemoveEffect(this);
     }
 
+    // 過量：藥效結束，體溫至少 550，所以會燒起來
     public override void Overdose(Random rng)
     {
         base.Overdose(rng);
-        Parent.ApplyEffect(new BurningEffect { Duration = 5 });
+        if (Thermal.Of(Parent) < OverdoseTemp) Thermal.Change(Parent, OverdoseTemp - Thermal.Of(Parent));
     }
 
     private static bool IsHot(IReadOnlySet<string> tags) => tags.Contains(DamageTags.Fire) || tags.Contains(DamageTags.Heat);
@@ -56,30 +56,85 @@ public sealed class BlazeEffect : TonicEffect, IHandle<BeforeApplyDamageEvent>, 
     }
 }
 
-// 著火：每次輪到自己受 1d6 火焰傷害。又著火取較久的
-public sealed class BurningEffect : WoundEffect, IHandle<TurnStartingEvent>
+// 著火：體溫 350 以上就會著火（Thermal 掛上、拿掉這個效果），每回合結束受火焰傷害、吃抗熱，護甲擋不了。
+// 傷害照體溫超過 350 的量分六段。旁邊的人可以拍火，生物自己也會拍（GameState.Act）
+public sealed class BurningEffect : WoundEffect, IHandle<EndTurnEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
-    public const string DamageDice = "1d6";
+    public const string BeatFire = "BeatFire";
+    public const int BeatAmount = 100;
+    public const double HeatSpread = 0.035;
 
     public override string Name => "著火";
-    public override string Details => $"每回合受 {DamageDice} 點火焰傷害。";
+    public override string Details => "每回合結束受火焰傷害，體溫降回 350 以下就熄。";
     public override string StartText => "著火了！";
     public override string EndText => "身上的火熄了。";
     public override EffectKind Kind => EffectKind.Negative | EffectKind.Removable;
     public override EffectMark? Mark => new("^", DfColor.LightRed);
     public override bool CountsDown => false;
 
-    public override bool Merge(GameObject target)
+    // 又著火不再多掛一個：體溫決定著不著火
+    public override bool Merge(GameObject target) => target.GetEffect<BurningEffect>() is null;
+
+    // 體溫超過 350 的量 0～100 是 1，101～300 是 1～2，301～500 是 2～3，501～700 是 3～4，701～900 是 4～5，更高是 5～6
+    public static (int Min, int Max) DamageRange(int temperature) => (temperature - Thermal.BurningAt) switch
     {
-        if (target.GetEffect<BurningEffect>() is not { } old) return true;
-        old.Duration = Math.Max(old.Duration, Duration);
-        return false;
+        <= 100 => (1, 1),
+        <= 300 => (1, 2),
+        <= 500 => (2, 3),
+        <= 700 => (3, 4),
+        <= 900 => (4, 5),
+        _ => (5, 6),
+    };
+
+    public static int RollDamage(int temperature, Random rng)
+    {
+        var (min, max) = DamageRange(temperature);
+        return rng.Next(min, max + 1);
     }
 
-    public bool HandleEvent(TurnStartingEvent e)
+    public bool HandleEvent(EndTurnEvent e)
     {
-        Hurt(Dice.Roll(DamageDice, e.Rng), "著火", DamageTags.Fire);
-        if (!Parent.IsDead && Duration != Indefinite && --Duration <= 0) Parent.RemoveEffect(this);
+        if (Parent.IsDead) return true;
+        // 這一回合的體溫：Thermal 已經先冷卻完了，用冷卻前的值算，剛好 350 度也會受傷再熄
+        var temperature = Parent.GetPart<Thermal>() is { } thermal ? thermal.BeforeCool : Thermal.Of(Parent);
+        if (temperature < Thermal.BurningAt)
+        {
+            Parent.RemoveEffect(this);
+            return true;
+        }
+        Hurt(RollDamage(temperature, e.Rng), "著火", DamageTags.Fire);
+        if (Parent.IsDead || Parent.Zone is not { } zone) return true;
+        // 每回合加熱周圍 8 格的生物：（自己的體溫 − 5 − 對方的體溫）× 0.035，再乘對方的（100−抗熱）%；
+        // 對方已經著火就不會因此降溫
+        foreach (var (nx, ny) in GameState.Neighbors(Parent.X, Parent.Y))
+            foreach (var c in zone.ObjectsAt(nx, ny).Where(o => o.IsCreature && o != Parent && !o.IsDead && !o.HasEffect<BurningEffect>()).ToList())
+            {
+                var delta = (int)((temperature - 5 - Thermal.Of(c)) * HeatSpread * (100 - c.Stat(Stats.HeatResistance)) / 100.0);
+                if (delta != 0) Thermal.Change(c, delta);
+            }
+        if (Thermal.Of(Parent) < Thermal.BurningAt) Parent.RemoveEffect(this);
+        return true;
+    }
+
+    // 幫旁邊著火的人拍火（右鍵選單）：花一個動作，體溫 −100；對方敵對而且能動時，1d20＋敏捷修正小於對方閃避值就拍空
+    public bool HandleEvent(GetActionsEvent e)
+    {
+        if (Parent == e.Game.Player || Parent.IsDead || Parent.Zone != e.Game.Zone) return true;
+        if (Math.Max(Math.Abs(Parent.X - e.Game.Player.X), Math.Abs(Parent.Y - e.Game.Player.Y)) > 1) return true;
+        e.Add(new ObjectAction(BeatFire, 'B', "拍火") { Default = 10 });
+        return true;
+    }
+
+    public bool HandleEvent(PerformActionEvent e)
+    {
+        if (e.Command != BeatFire) return true;
+        if (!Parent.HasEffect<BurningEffect>()) return true;
+        var game = e.Game;
+        var rng = game.Actions.Rng ?? Random.Shared;
+        var missed = game.IsHostile(Parent) && !Parent.CannotAct
+            && rng.Next(1, 21) + game.Player.StatMod(Stats.Agility) < Parent.DodgeValue;
+        if (!missed) Thermal.Cool(Parent, BeatAmount);
+        e.Energy = ActionManager.ActionCost;
         return true;
     }
 }

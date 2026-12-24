@@ -53,6 +53,11 @@ internal sealed class TopBar : Console
             x += UiText.Print(this, x, 0, Stomach.NameOf(stomach.WaterStage), Palette.Of(stomach.WaterStage switch
                 { WaterStage.Dehydrated => DfColor.LightRed, WaterStage.Parched => DfColor.Red, WaterStage.Thirsty => DfColor.White, WaterStage.Quenched => DfColor.Green, _ => DfColor.LightGreen }));
         }
+        // 體溫：350 以上淺紅並加「著火」，其他的灰白
+        x = Split(x);
+        var temperature = Thermal.Of(me);
+        var burning = temperature >= Thermal.BurningAt;
+        x += UiText.Print(this, x, 0, $"體溫 {temperature}{(burning ? " 著火" : "")}", Palette.Of(burning ? DfColor.LightRed : DfColor.LightGray));
         // 平常走路不寫，換了步態才寫
         if (game.Gait != Gait.Walk)
         {

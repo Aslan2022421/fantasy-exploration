@@ -17,7 +17,7 @@ internal sealed partial class GameScreen
         StopAuto();
         if (x == game.Player.X && y == game.Player.Y)
         {
-            game.Wait();
+            game.WaitOrBeatFire();
             AfterAction();
             return;
         }

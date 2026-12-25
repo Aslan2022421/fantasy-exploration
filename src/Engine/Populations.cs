@@ -55,12 +55,12 @@ public static class Populations
         lock (Tables) return Inside(Find(name)).Distinct().ToList();
     }
 
-    // 擲某一階的表（「Loot」加階級），直接生出物件；能堆的一種一疊，不能堆的一個一個
-    public static List<GameObject> Create(string name, int tier, Random rng)
+    // 擲某一階的表（「Loot」加階級，suffix 是「R」就只擲稀有的那一張），直接生出物件；能堆的一種一疊，不能堆的一個一個
+    public static List<GameObject> Create(string name, int tier, Random rng, string suffix = "")
     {
-        while (tier > 1 && !Has($"{name} {tier}")) tier--;
+        while (tier > 1 && !Has($"{name} {tier}{suffix}")) tier--;
         var made = new List<GameObject>();
-        foreach (var (blueprint, count) in Roll($"{name} {tier}", rng))
+        foreach (var (blueprint, count) in Roll($"{name} {tier}{suffix}", rng))
             for (var left = count; left > 0;)
             {
                 var o = GameObjectFactory.Create(blueprint, rng);

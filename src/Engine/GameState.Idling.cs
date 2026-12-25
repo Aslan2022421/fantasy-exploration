@@ -11,6 +11,7 @@ public sealed partial class GameState
 
     private void Idle(GameObject c, Brain brain)
     {
+        if (FollowLeader(c, brain)) return;
         if (brain.WanderX >= 0) { KeepWandering(c, brain); return; }
         if (brain.StrollSteps > 0) { Stroll(c, brain); return; }
         if (brain.Errand.Length > 0) { KeepErrand(c, brain); return; }

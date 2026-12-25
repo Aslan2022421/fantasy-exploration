@@ -49,13 +49,14 @@ public static partial class ZoneBuilder
             RoadShape.IntoVillage(zm, zone);
             return zone;
         }
-        PopulateSurface(zone, land, rng);
+        var packs = PopulateSurface(zone, land, rng);
         if (lair != null) LairBuilder.AddOutside(zone, lair, (sx, sy), rng);
         if (ruin != null) RuinBuilder.AddOutside(zm, zone, ruin, (sx, sy), rng);
         foreach (var o in Enumerable.Range(0, Dice.Roll(Terrains.Tag(land, "SpecialCount", "0"), rng)).Select(_ => GameObjectFactory.Create(Terrains.Tag(land, "Special"), rng))) DropSomewhere(zone, o, rng);
         ScatterItems(zone, rng);
         MineBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, MineBuilder.Salt)));
         PlantBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, PlantBuilder.Salt)));
+        if (ruin == null) HeroParties.Place(zm, zone, packs);
         return zone;
     }
 
@@ -112,15 +113,18 @@ public static partial class ZoneBuilder
     // 地表一區當成幾塊，每一塊照地形的 PartyPercent 有沒有一隊哥布林（Qud 的地表樣板一塊最多 200 格；算 10 塊是推算的）
     private const int SurfaceBlocks = 10;
 
-    private static void PopulateSurface(Zone zone, string land, Random rng)
+    // 回傳放在一起的那幾群
+    private static List<List<GameObject>> PopulateSurface(Zone zone, string land, Random rng)
     {
+        var packs = new List<List<GameObject>>();
         foreach (var (blueprint, count) in Populations.Roll(Terrains.Tag(land, "Creatures"), rng))
         {
             // 標籤 Pack 的一群放在一起，其他的散著放
-            if (GameObjectFactory.Get(blueprint).Tags.ContainsKey("Pack")) AddPack(zone, blueprint, count, rng);
+            if (GameObjectFactory.Get(blueprint).Tags.ContainsKey("Pack")) packs.Add(AddPack(zone, blueprint, count, rng));
             else for (var i = 0; i < count; i++) Place(zone, blueprint, rng, null, null);
         }
         for (var i = 0; i < SurfaceBlocks; i++)
-            if (rng.Next(100) < Terrains.Number(land, "PartyPercent")) AddPack(zone, "Goblin", Populations.Roll("Goblin Party", rng).Sum(p => p.Count), rng);
+            if (rng.Next(100) < Terrains.Number(land, "PartyPercent")) packs.Add(AddPack(zone, "Goblin", Populations.Roll("Goblin Party", rng).Sum(p => p.Count), rng));
+        return packs;
     }
 }

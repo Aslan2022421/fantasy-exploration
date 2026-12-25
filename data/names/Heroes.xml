@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  英雄的名字與稱號，說明與出處在 design/heroes.md。
+  heronames：哪些派系的英雄用哪一族的名單（Names.xml）；沒寫的用獸人的。
+  herotitles：Qud 的英雄稱號有附帶效果的那兩族，效果照 SnapjawHero、TrollHero1：Boost 是加幾次四分之一，Add 是直接加；其他派系都叫「傳奇」。
+-->
+<heroes>
+  <heronames Race="Human" Factions="Undead,Centaurs" />
+  <heronames Race="Dragonborn" Factions="Reptiles" />
+  <heronames Race="Elf" Factions="Treants,Fungi,Prey,Birds" />
+  <heronames Race="Dwarf" Factions="Statues" />
+  <herotitles Factions="Goblins">
+    <title Name="腳快的" Stat="MoveSpeed" Add="25-50" />
+    <title Name="狡猾的" Stat="Intelligence" Boost="1-3" />
+    <title Name="耐打的" Stat="Hitpoints" Add="10-20" />
+    <title Name="凶狠的" Stat="Ego" Boost="1-3" />
+    <title Name="滑溜的" Stat="DV" Add="3-6" />
+    <title Name="粗壯的" Stat="Strength" Boost="1-3" />
+  </herotitles>
+  <herotitles Factions="Trolls">
+    <title Name="狂躁的" Stat="Speed" Add="25-50" />
+    <title Name="不倒的" Stat="Hitpoints" Add="40-60" />
+    <title Name="嗜血的" Stat="Agility" Boost="1-3" />
+    <title Name="巨大的" Stat="Strength" Boost="1-3" />
+    <title Name="厚皮的" Stat="AV" Add="4" />
+  </herotitles>
+</heroes>

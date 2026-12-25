@@ -174,6 +174,7 @@ public class InterruptTests
         var wolf = Beside(g, "Wolf");
         wolf.RemovePart(wolf.GetPart<MeleeWeapon>()!);
         wolf.GetStat(Stats.Level)!.BaseValue = 1;
+        wolf.Tags.Remove("Role");
         // 狼 1 級減冒險者 1 級是 0；門檻 1 表示 0 以下忽略
         g.Options.IgnoreBelowDifficulty = 1;
         Assert.True(g.StartWait(2));

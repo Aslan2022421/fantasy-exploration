@@ -28,16 +28,24 @@ public static partial class ZoneBuilder
         var reach = Reachable(zone, ux, uy);
         if (zm.Lairs.At(wx, wy) is { } lair && z <= lair.Bottom)
         {
-            LairBuilder.Fill(zone, lair, reach, (ux, uy), rng);
+            LairBuilder.Fill(zone, lair, reach, (ux, uy), rng, zm.Plain ? null : new Random(zm.ZoneSeed(wx, wy, z, HeroParties.LairSalt)));
             ScatterItems(zone, rng, reach);
             return zone;
         }
         // 越深換越強的生物；沒有那一階的表就用淺一點的
         var tier = zone.Tier;
         while (!Populations.Has($"Cave {tier}")) tier--;
-        foreach (var (blueprint, count) in Populations.Roll($"Cave {tier}", rng)) AddPack(zone, blueprint, count, rng, reach);
+        var packs = new List<List<GameObject>>();
+        foreach (var (blueprint, count) in Populations.Roll($"Cave {tier}", rng))
+        {
+            var pack = AddPack(zone, blueprint, count, rng, reach);
+            // 連著兩群同一種的是同一隊（哥布林）
+            if (packs.LastOrDefault() is [var before, ..] && before.Blueprint == blueprint) packs[^1].AddRange(pack);
+            else packs.Add(pack);
+        }
         AddChest(zone, ux, uy, reach, rng, zone.Tier);
         ScatterItems(zone, rng, reach);
+        HeroParties.Place(zm, zone, packs, reach);
         return zone;
     }
 
@@ -58,12 +66,12 @@ public static partial class ZoneBuilder
         return seen;
     }
 
-    // 一群同一種的，放在一起；回傳放下去的那幾隻
-    public static List<GameObject> AddPack(Zone zone, string blueprint, int count, Random rng, bool[,]? reach = null)
+    // 一群同一種的，放在一起；near 有值時放在牠旁邊。回傳放下去的那幾隻
+    public static List<GameObject> AddPack(Zone zone, string blueprint, int count, Random rng, bool[,]? reach = null, GameObject? near = null)
     {
         var pack = new List<GameObject>();
         for (var i = 0; i < count; i++)
-            if (Place(zone, blueprint, rng, reach, pack.FirstOrDefault()) is { } c) pack.Add(c);
+            if (Place(zone, blueprint, rng, reach, near ?? pack.FirstOrDefault()) is { } c) pack.Add(c);
         return pack;
     }
 

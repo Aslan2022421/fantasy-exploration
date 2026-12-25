@@ -54,6 +54,7 @@
     <stat Name="Hitpoints" Value="9" />
     <stat Name="AV" Value="2" />
     <stat Name="Level" Value="1" />
+    <tag Name="Role" Value="Minion" />
     <description>皮膚紅得像燒紅的炭。</description>
   </object>
 
@@ -73,6 +74,8 @@
     <stat Name="AV" Value="3" />
     <stat Name="DV" Value="2" />
     <stat Name="Level" Value="5" />
+    <tag Name="Role" Value="Minion" />
+    <tag Name="HeroAgilityBoost" Value="2" />
     <description>八條毛腿撐起半個人高的身子。</description>
   </object>
 
@@ -90,6 +93,7 @@
     <stat Name="AV" Value="2" />
     <stat Name="Level" Value="3" />
     <tag Name="Swims" />
+    <tag Name="Role" Value="Lurker" />
     <description>只露出兩隻眼睛，一動也不動。</description>
   </object>
 
@@ -142,6 +146,8 @@
     <stat Name="Hitpoints" Value="29" />
     <stat Name="AV" Value="5" />
     <stat Name="Level" Value="12" />
+    <tag Name="Role" Value="Brute" />
+    <tag Name="HeroStrengthBoost" Value="2" />
     <description>手臂比腿長，拳頭有你的頭那麼大。</description>
   </object>
 
@@ -159,6 +165,8 @@
     <stat Name="AV" Value="3" />
     <stat Name="Level" Value="22" />
     <tag Name="Humanoid" />
+    <tag Name="Role" Value="Skirmisher" />
+    <tag Name="HeroStrengthBoost" Value="2" />
     <description>肚子很大，低沉的叫聲老遠就聽得到。</description>
   </object>
 
@@ -210,6 +218,7 @@
     <stat Name="Hitpoints" Value="30" />
     <stat Name="AV" Value="3" />
     <stat Name="Level" Value="36" />
+    <tag Name="Role" Value="Minion" />
     <description>黑得看不出輪廓，只看得見兩點黃光。</description>
   </object>
 
@@ -228,6 +237,7 @@
     <stat Name="Level" Value="23" />
     <tag Name="Immobile" />
     <tag Name="NoProne" />
+    <tag Name="Role" Value="Lurker" />
     <description>花瓣厚得像舌頭，中間是一圈細牙。</description>
   </object>
 
@@ -246,6 +256,7 @@
     <stat Name="Level" Value="32" />
     <tag Name="Swims" />
     <tag Name="Solitary" />
+    <tag Name="Role" Value="Lurker" />
     <description>好幾個頭從水裡抬起來，一起轉向你。</description>
   </object>
 
@@ -264,6 +275,7 @@
     <stat Name="Level" Value="30" />
     <tag Name="Humanoid" />
     <tag Name="Swims" />
+    <tag Name="Role" Value="Skirmisher" />
     <description>長著蜥蜴的頭和尾巴，蹲在淺水裡看你。</description>
   </object>
 
@@ -280,6 +292,7 @@
     <stat Name="Hitpoints" Value="70" />
     <stat Name="AV" Value="9" />
     <stat Name="Level" Value="21" />
+    <tag Name="Role" Value="Tank" />
     <description>兩隻大螯一開一合，殼上長著藤壺。</description>
   </object>
 
@@ -297,6 +310,7 @@
     <stat Name="AV" Value="4" />
     <stat Name="Level" Value="34" />
     <tag Name="WaterOnly" />
+    <tag Name="Role" Value="Controller" />
     <description>半透明的傘蓋底下垂著長長的鬚。</description>
   </object>
 
@@ -334,6 +348,8 @@
     <stat Name="Level" Value="24" />
     <tag Name="Humanoid" />
     <tag Name="Bloodless" />
+    <tag Name="HeroAgilityBoost" Value="0" />
+    <tag Name="HeroIntelligenceBoost" Value="0" />
     <description>看得見它背後的牆，冷風跟著它走。</description>
   </object>
 
@@ -350,6 +366,7 @@
     <stat Name="Hitpoints" Value="250" />
     <stat Name="AV" Value="5" />
     <stat Name="Level" Value="36" />
+    <tag Name="Role" Value="Brute" />
     <description>額上一支螺旋長角，蹄聲很重。</description>
   </object>
 
@@ -369,6 +386,7 @@
     <stat Name="Level" Value="22" />
     <tag Name="Humanoid" />
     <tag Name="Bloodless" />
+    <tag Name="HeroStrengthBoost" Value="2" />
     <description>整個人是一塊紫水晶，光從胸口透過去。</description>
   </object>
 </objects>

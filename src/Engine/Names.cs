@@ -13,9 +13,13 @@ public static class Names
     public static void LoadDirectory(string dir)
     {
         foreach (var file in Directory.GetFiles(dir, "*.xml").Order())
+        {
+            var root = XDocument.Load(file).Root!;
             lock (Known)
-                foreach (var r in XDocument.Load(file).Root!.Elements("race"))
+                foreach (var r in root.Elements("race"))
                     Known[(string)r.Attribute("Name")!] = (Split(r.Element("people")), Split(r.Element("nations")));
+            Heroes.Read(root);
+        }
     }
 
     private static string[] Split(XElement? e) => ((string?)e ?? "").Split('、', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

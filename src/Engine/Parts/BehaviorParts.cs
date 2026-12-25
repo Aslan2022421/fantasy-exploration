@@ -23,18 +23,22 @@ public sealed class Flocks : Part
     public int MaxDistance { get; set; } = 3;
 }
 
-// 圍攻（照 Qud 的 Swarmer）：跟別隻會圍攻的一起圍著同一個目標時，近戰命中與穿透提高
+// 圍攻（照 Qud 的 Swarmer）：跟別隻會圍攻的一起圍著同一個目標時，近戰命中與穿透提高。
+// ExtraBonus 是領頭的：牠也圍著時，別隻再多加這麼多（好幾隻領頭的取最多的，自己的不算）
 public sealed class Swarmer : Part
 {
+    public int ExtraBonus { get; set; }
+
     // 打 target 時加多少：自己要在牠旁邊；target 那一格與周圍每一格，有別隻會圍攻又對牠敵對的算 1，第二隻起才加
     public int BonusAgainst(GameObject target)
     {
         if (target.Zone is not { } zone || zone != Parent.Zone || zone.World?.Game is not { } game) return 0;
         if (Math.Max(Math.Abs(target.X - Parent.X), Math.Abs(target.Y - Parent.Y)) > 1) return 0;
         var others = zone.Creatures.Where(o => o != Parent && !o.IsDead && o.HasPart<Swarmer>()
-                && Math.Max(Math.Abs(target.X - o.X), Math.Abs(target.Y - o.Y)) <= 1 && game.AttitudeOf(o, target) == Attitude.Hostile)
-            .Select(o => (o.X, o.Y)).Where(p => p != (Parent.X, Parent.Y)).Distinct().Count();
-        return Math.Max(0, others - 1);
+                && Math.Max(Math.Abs(target.X - o.X), Math.Abs(target.Y - o.Y)) <= 1 && game.AttitudeOf(o, target) == Attitude.Hostile
+                && (o.X, o.Y) != (Parent.X, Parent.Y)).ToList();
+        var extra = others.Select(o => o.GetPart<Swarmer>()!.ExtraBonus).DefaultIfEmpty().Max();
+        return Math.Max(0, others.Select(o => (o.X, o.Y)).Distinct().Count() - 1) + extra;
     }
 }
 

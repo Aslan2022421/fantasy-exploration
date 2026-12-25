@@ -17,6 +17,7 @@
     <stat Name="Hitpoints" Value="15" />
     <stat Name="AV" Value="2" />
     <stat Name="Level" Value="1" />
+    <tag Name="Role" Value="Brute" />
     <description>耳朵一直在轉，隨時準備跑。</description>
   </object>
 
@@ -35,6 +36,7 @@
     <stat Name="Hitpoints" Value="8" />
     <stat Name="AV" Value="2" />
     <stat Name="Level" Value="1" />
+    <tag Name="Role" Value="Minion" />
     <description>比狼小一圈，眼睛盯著你的背包。</description>
   </object>
 
@@ -52,6 +54,7 @@
     <stat Name="Hitpoints" Value="14" />
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="3" />
+    <tag Name="Role" Value="Brute" />
     <description>叫聲像在笑。</description>
   </object>
 
@@ -68,6 +71,7 @@
     <stat Name="Hitpoints" Value="13" />
     <stat Name="AV" Value="4" />
     <stat Name="Level" Value="1" />
+    <tag Name="Role" Value="Brute" />
     <description>獠牙上沾著泥。</description>
   </object>
 
@@ -85,6 +89,8 @@
     <stat Name="Hitpoints" Value="27" />
     <stat Name="AV" Value="4" />
     <stat Name="Level" Value="6" />
+    <tag Name="Role" Value="Brute" />
+    <tag Name="HeroStrengthBoost" Value="2" />
     <description>站起來比你高出一個頭。</description>
   </object>
 
@@ -101,6 +107,7 @@
     <stat Name="Hitpoints" Value="45" />
     <stat Name="AV" Value="7" />
     <stat Name="Level" Value="12" />
+    <tag Name="Role" Value="Tank" />
     <description>條紋在樹影裡幾乎看不出來。</description>
   </object>
 
@@ -117,6 +124,7 @@
     <stat Name="Hitpoints" Value="13" />
     <stat Name="AV" Value="2" />
     <stat Name="Level" Value="3" />
+    <tag Name="Role" Value="Lurker" />
     <description>蹲著也有半個人高。</description>
   </object>
 
@@ -133,6 +141,7 @@
     <stat Name="Hitpoints" Value="40" />
     <stat Name="AV" Value="2" />
     <stat Name="Level" Value="13" />
+    <tag Name="Role" Value="Tank" />
     <description>身體比樹幹還粗，慢慢收緊。</description>
   </object>
 
@@ -174,6 +183,8 @@
     <stat Name="Hitpoints" Value="17" />
     <stat Name="AV" Value="3" />
     <stat Name="Level" Value="5" />
+    <tag Name="Role" Value="Brute" />
+    <tag Name="HeroAgilityBoost" Value="2" />
     <description>尾巴高高翹在背上。</description>
   </object>
 
@@ -209,6 +220,7 @@
     <stat Name="AV" Value="4" />
     <stat Name="DV" Value="2" />
     <stat Name="Level" Value="10" />
+    <tag Name="Role" Value="Minion" />
     <description>背殼黑得發亮。</description>
   </object>
 
@@ -225,6 +237,7 @@
     <stat Name="Hitpoints" Value="40" />
     <stat Name="AV" Value="5" />
     <stat Name="Level" Value="14" />
+    <tag Name="Role" Value="Brute" />
     <description>嚼著東西，不太想理你。</description>
   </object>
 
@@ -242,6 +255,7 @@
     <stat Name="AV" Value="4" />
     <stat Name="DV" Value="4" />
     <stat Name="Level" Value="15" />
+    <tag Name="Role" Value="Artillery" />
     <description>張開翅膀比兩個人還寬。</description>
   </object>
 
@@ -260,6 +274,7 @@
     <stat Name="AV" Value="0" />
     <stat Name="DV" Value="2" />
     <stat Name="Level" Value="1" />
+    <tag Name="Role" Value="Minion" />
     <description>從頭頂掠過去，只聽得到翅膀聲。</description>
   </object>
 
@@ -276,6 +291,7 @@
     <stat Name="Hitpoints" Value="50" />
     <stat Name="AV" Value="4" />
     <stat Name="Level" Value="13" />
+    <tag Name="Role" Value="Tank" />
     <description>半透明的一團，裡面浮著小骨頭。</description>
   </object>
 
@@ -286,6 +302,7 @@
     <part Name="MeleeWeapon" Verb="砸" MinDamage="2" MaxDamage="9" />
     <part Name="BleedingOnHit" Chance="33" />
     <part Name="Corpse" Weight="200" Chance="90" />
+    <part Name="Swarmer" ExtraBonus="2" />
     <stat Name="Strength" Value="34" />
     <stat Name="Agility" Value="24" />
     <stat Name="Toughness" Value="29" />
@@ -294,6 +311,7 @@
     <stat Name="AV" Value="6" />
     <stat Name="Level" Value="17" />
     <tag Name="Humanoid" />
+    <tag Name="Role" Value="Hero" />
     <description>彎著腰才進得了這個洞。</description>
   </object>
 </objects>

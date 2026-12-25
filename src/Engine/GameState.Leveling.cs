@@ -26,12 +26,12 @@ public sealed partial class GameState
     // 升到這一級累計要多少經驗
     public static int XpForLevel(int level) => level <= 1 ? 0 : 15 * level * level * level + 100;
 
-    // 打倒這個生物值多少經驗：等級 ÷ 2 × 倍數，倍數看標籤 Role
+    // 打倒這個生物值多少經驗：等級 ÷ 2 × 倍數，倍數看標籤 Role；雜兵變成的英雄只有一半（HeroMaker）
     public static int XpValue(GameObject o) => o.Stat(Stats.Level, 1) * o.Tags.GetValueOrDefault("Role") switch
     {
         "Minion" => 20,
         "Leader" => 100,
-        "Hero" => 200,
+        "Hero" => o.Tags.GetValueOrDefault(Heroes.Tag) == "Minion" ? 100 : 200,
         _ => 50,
     } / 2;
 

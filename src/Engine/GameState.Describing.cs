@@ -17,7 +17,8 @@ public sealed partial class GameState
     {
         if (o.GetPart<Swarmer>() is not { } swarmer) return "";
         var target = Find(o.GetPart<Brain>()?.TargetId ?? 0) ?? Player;
-        return $"圍攻：第二隻同伴起，每隻讓命中、穿透各 +1（現在 +{swarmer.BonusAgainst(target)}）";
+        return $"圍攻：第二隻同伴起，每隻讓命中、穿透各 +1（現在 +{swarmer.BonusAgainst(target)}）"
+            + (swarmer.ExtraBonus > 0 ? $"；領頭：牠圍著目標時，其他會圍攻的同伴再加 {swarmer.ExtraBonus}" : "");
     }
 
     // 「敵對，普通」；自己與沒有腦的東西是空的

@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  市集（MarketBuilder、MarketStalls）。比重與件數照本機 Qud 2.0.213 的 PopulationTables.xml，只留我們有的東西，拿掉哪些寫在 design/market.md。
+  錢幣跟村莊的商人一樣（Qud 用水當錢）。攤商與客人自己身上帶的，是跟藍圖同名的表。
+-->
+<populations>
+  <!-- StiltTents：抽到的是攤商的藍圖名，Table 是空帳篷 -->
+  <population Name="Market Tents">
+    <group Style="pickone">
+      <object Blueprint="MarketFruit" Weight="4" />
+      <object Blueprint="MarketBooks" Weight="4" />
+      <object Blueprint="MarketApothecary" Weight="3" />
+      <object Blueprint="MarketShoes" Weight="4" />
+      <object Blueprint="MarketFish" Weight="4" />
+      <object Blueprint="MarketHats" Weight="4" />
+      <object Blueprint="MarketGloves" Weight="4" />
+      <object Blueprint="MarketCloaks" Weight="4" />
+      <object Blueprint="MarketArmor" Weight="4" />
+      <object Blueprint="Table" Weight="4" />
+    </group>
+  </population>
+
+  <!-- StiltFields：EmptyField 1、*Fracti 10（帶刺的多肉植物，我們沒有，留空地）、Singalong 1 -->
+  <population Name="Market Field">
+    <group Style="pickone">
+      <!-- 樹 3～20 棵（Leafless Dogthorn Tree，換成有長刺的金合歡）；會逛店的人：SixDayZealot 1、Pilgrims 0～2、Arconaut 0～2（74%） -->
+      <group>
+        <object Blueprint="AcaciaTree" Number="3-20" />
+        <object Blueprint="MarketTraveler" />
+        <object Blueprint="MarketTraveler" Number="0-2" />
+        <object Blueprint="MarketTraveler" Number="0-2" Chance="74" />
+      </group>
+      <group Weight="10" />
+      <!-- 營火旁邊的客人：PilgrimsStill 1～2 -->
+      <group>
+        <object Blueprint="Campfire" />
+        <object Blueprint="MarketTraveler" Number="1-2" />
+      </group>
+    </group>
+  </population>
+
+  <!-- StiltAnimalPen 的 Goats；豬、水蛭、變形蟲、蝸牛、甲蟲這些養著的我們沒有 -->
+  <population Name="Market Pen">
+    <group>
+      <object Blueprint="Goat" Number="2-6" />
+      <object Blueprint="MarketHerder" />
+    </group>
+  </population>
+
+  <population Name="Market Pen Hut">
+    <group>
+      <object Blueprint="Basket" />
+    </group>
+  </population>
+
+  <!-- ==== 貨 ==== -->
+
+  <!-- AppleMerchantInventory 的 Starapple 2～3（我們是寒地漿果）；香蕉照 BananaRancherInventory 的 Banana 1～2 -->
+  <population Name="Market Fruit 1">
+    <group>
+      <object Blueprint="ColdBerry" Number="2-3" />
+      <object Blueprint="Banana" Number="1-2" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- BookBinderInventory 的 Books 3～4 -->
+  <population Name="Market Books 1">
+    <group>
+      <object Blueprint="OldBook" Number="3-4" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- KipperInventory 的 Ingredients 30～40；生的與烤的機會一樣 -->
+  <population Name="Fish">
+    <group Style="pickone">
+      <object Blueprint="FishMeat" />
+      <object Blueprint="RoastFishMeat" />
+    </group>
+  </population>
+
+  <population Name="Market Fish 1">
+    <group>
+      <table Name="Fish" Number="30-40" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- IngredientsBasket：2～3 份 -->
+  <population Name="Fish Basket 1">
+    <group>
+      <table Name="Fish" Number="2-3" />
+    </group>
+  </population>
+
+  <!-- ShoemakerInventory：Shoes 1 是 5～6 雙、Shoes 2 是 3～4 雙。比重照 Shoes 1～4：
+       Leather Moccasins 50、Croccasins 10、Sandals of the River-Wives 5、往上一階 5；Chain Boots 50；Steel Boots 50、Spring Boots 5、Grease Boots 5、Yeshyrskin Slippers 5 -->
+  <population Name="Shoes 1">
+    <group Style="pickone">
+      <object Blueprint="DeerskinShoes" Weight="50" />
+      <object Blueprint="CrocShoes" Weight="10" />
+      <object Blueprint="Sandals" Weight="5" />
+      <table Name="Shoes 2" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Shoes 2">
+    <group Style="pickone">
+      <object Blueprint="IronChainBoots" Weight="50" />
+      <table Name="Shoes 3" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Shoes 3">
+    <group Style="pickone">
+      <object Blueprint="IronBoots" Weight="50" />
+      <object Blueprint="DuelistBoots" Weight="5" />
+      <object Blueprint="GreasedBoots" Weight="5" />
+      <object Blueprint="SilkShoes" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Market Shoes 1">
+    <group>
+      <table Name="Shoes 1" Number="5-6" />
+      <table Name="Shoes 2" Number="3-4" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- HatterInventory：1 階 5～6、2 階 3～4、3 階 1；同一階的機會一樣（DynamicObjectsTable:Headwear） -->
+  <population Name="Hats 1">
+    <group Style="pickone">
+      <object Blueprint="LeatherCap" />
+      <object Blueprint="WideBrimmedHat" />
+    </group>
+  </population>
+
+  <population Name="Hats 3">
+    <group Style="pickone">
+      <object Blueprint="IronHelmet" />
+      <object Blueprint="ApeLeatherCap" />
+      <object Blueprint="ShellHelmet" />
+      <object Blueprint="SilkCap" />
+      <object Blueprint="PaddedCoif" />
+      <object Blueprint="MinerHelmet" />
+    </group>
+  </population>
+
+  <population Name="Market Hats 1">
+    <group>
+      <table Name="Hats 1" Number="5-6" />
+      <object Blueprint="BoneHelmet" Number="3-4" />
+      <table Name="Hats 3" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- GloverInventory：同上；我們沒有 2 階的手套，那 3～4 雙拿掉 -->
+  <population Name="Gloves 3">
+    <group Style="pickone">
+      <object Blueprint="IronGauntlets" />
+      <object Blueprint="IronChainGauntlets" />
+      <object Blueprint="ApeLeatherGloves" />
+      <object Blueprint="FalconerGloves" />
+      <object Blueprint="SorcererBracers" />
+    </group>
+  </population>
+
+  <population Name="Market Gloves 1">
+    <group>
+      <object Blueprint="LeatherGloves" Number="5-6" />
+      <table Name="Gloves 3" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- HaberdasherInventory：披在背上的，數量同上；鐵絲我們沒有 -->
+  <population Name="Cloaks 1">
+    <group Style="pickone">
+      <object Blueprint="WoolCloak" />
+      <object Blueprint="WoolCape" />
+    </group>
+  </population>
+
+  <population Name="Cloaks 2">
+    <group Style="pickone">
+      <object Blueprint="LeatherCloak" />
+      <object Blueprint="TravellingCloak" />
+    </group>
+  </population>
+
+  <population Name="Cloaks 3">
+    <group Style="pickone">
+      <object Blueprint="ApeLeatherCloak" />
+      <object Blueprint="LeatherBackpack" />
+    </group>
+  </population>
+
+  <population Name="Market Cloaks 1">
+    <group>
+      <table Name="Cloaks 1" Number="5-6" />
+      <table Name="Cloaks 2" Number="3-4" />
+      <table Name="Cloaks 3" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- ArmorerInventory：只有穿在身體上的（BaseArmor），數量同上；青銅錠我們沒有 -->
+  <population Name="Body Armor 1">
+    <group Style="pickone">
+      <object Blueprint="LeatherArmor" />
+      <object Blueprint="ClothTunic" />
+      <object Blueprint="ClothRobe" />
+      <object Blueprint="WoolRobe" />
+      <object Blueprint="FurCoat" />
+      <object Blueprint="StuddedLeatherArmor" />
+      <object Blueprint="LeatherApron" />
+      <object Blueprint="ClothVest" />
+      <object Blueprint="LinenShirt" />
+      <object Blueprint="BarkArmor" />
+    </group>
+  </population>
+
+  <population Name="Body Armor 2">
+    <group Style="pickone">
+      <object Blueprint="BronzeScaleArmor" />
+      <object Blueprint="BronzeChainMail" />
+    </group>
+  </population>
+
+  <population Name="Body Armor 3">
+    <group Style="pickone">
+      <object Blueprint="IronBreastplate" />
+      <object Blueprint="PaddedDoublet" />
+    </group>
+  </population>
+
+  <population Name="Market Armor 1">
+    <group>
+      <table Name="Body Armor 1" Number="5-6" />
+      <table Name="Body Armor 2" Number="3-4" />
+      <table Name="Body Armor 3" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- ApothecaryInventory：Vinewafer 2～3、Bandage 5～8、Witchwood Bark 4～8（草藥）、Injectors 三次 100%／50%／25%（藥水）、SalveTonic 1～2 -->
+  <population Name="Market Apothecary 1">
+    <group>
+      <object Blueprint="ReedRoot" Number="2-3" />
+      <object Blueprint="Bandage" Number="5-8" />
+      <table Name="Herbs" Number="4-8" />
+      <table Name="Potion Wares 1" />
+      <table Name="Potion Wares 1" Chance="50" />
+      <table Name="Potion Wares 1" Chance="25" />
+      <object Blueprint="SalvePotion" Number="1-2" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- GoatHerderInventory：空水袋 3～5；羊肉乾與角盔我們沒有 -->
+  <population Name="Market Herder 1">
+    <group>
+      <object Blueprint="EmptyWaterskin" Number="3-5" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- ==== 自己身上帶的：照 Qud 各攤商的 inventoryobject，工具刀、眼鏡、涼鞋我們沒有 ==== -->
+
+  <population Name="Craftsman">
+    <group>
+      <object Blueprint="LeatherBoots" />
+      <object Blueprint="LeatherApron" />
+      <table Name="Loot 1" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="MarketShoes 1"><group><table Name="Craftsman" /></group></population>
+  <population Name="MarketHats 1"><group><table Name="Craftsman" /></group></population>
+  <population Name="MarketGloves 1"><group><table Name="Craftsman" /></group></population>
+  <population Name="MarketCloaks 1"><group><table Name="Craftsman" /></group></population>
+  <population Name="MarketArmor 1"><group><table Name="Craftsman" /></group></population>
+  <population Name="MarketFish 1"><group><table Name="Craftsman" /></group></population>
+
+  <population Name="MarketFruit 1">
+    <group>
+      <object Blueprint="LeatherApron" />
+      <table Name="Loot 1" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="MarketBooks 1">
+    <group>
+      <object Blueprint="ClothRobe" />
+      <table Name="Loot 1" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="MarketApothecary 1">
+    <group>
+      <object Blueprint="LeatherBoots" />
+      <object Blueprint="ClothRobe" />
+      <table Name="Loot 1" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="MarketHerder 1">
+    <group>
+      <object Blueprint="LeatherApron" />
+      <object Blueprint="WideBrimmedHat" />
+      <table Name="Loot 1" Number="1-3" />
+    </group>
+  </population>
+
+  <!-- Mechanimist Pilgrim：Wide-brimmed Hat、Vinewafer 1～2、Waterskin 1～3、Junk 1 擲 1d4 次 -->
+  <population Name="MarketTraveler 1">
+    <group>
+      <object Blueprint="WideBrimmedHat" />
+      <object Blueprint="ReedRoot" Number="1-2" />
+      <object Blueprint="Waterskin" Number="1-3" />
+      <table Name="Loot 1" Number="1d4" />
+    </group>
+  </population>
+</populations>

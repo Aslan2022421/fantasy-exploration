@@ -43,6 +43,8 @@
   <say Id="trouble.none">麻煩？沒有吧。平平安安的，我還嫌無聊呢。</say>
   <say Id="you.where">洞在哪裡？</say>
   <say Id="where.near">出村子往{dir}走，走一下就到。我幫你在地圖上點出來。</say>
+  <say Id="where.near.market">從這裡往{dir}走，走一下就到。我幫你在地圖上點出來。</say>
+  <say Id="where.far.market">從這裡往{dir}走，有點路。我幫你在地圖上點出來。</say>
   <say Id="where.far">出村子往{dir}走，有點路。我幫你在地圖上點出來。</say>
   <say Id="you.handled">有人在處理嗎？</say>
   <say Id="handled" Temper="Warm">我說過大家一起去，沒有人要跟。</say>
@@ -63,6 +65,8 @@
   <say Id="you.fine">還好。</say>
   <say Id="how.fine">年輕真好。我走到村口就喘了。</say>
   <say Id="how.lair">一直在想{way}那個洞，睡不太好。</say>
+  <say Id="how.market">鞋子裡全是沙。不過光用看的就值得了。</say>
+  <say Id="how.market">逛到腳痠，什麼都還沒買。</say>
   <say Id="how.dust">剛把屋裡掃了一遍，又全是灰。</say>
   <say Id="how.merchant">普普通通。會走到這裡來的人不多。</say>
   <say Id="how.butcher">今天的肉很新鮮。昨天的也還可以，煮熟一點就好。</say>
@@ -142,6 +146,8 @@
   <say Id="you.goods">這些東西是哪裡來的？</say>
   <say Id="goods">到處收的。有的是跟人換，有的是人家不要的。</say>
 
+  <say Id="goods.fruit">路上都用濕布蓋著，不會乾掉。壞掉的我自己先吃了。</say>
+  <say Id="goods.fish">河裡抓的。生的要煮過再吃，怕麻煩就買烤好的。</say>
   <say Id="goods.butcher">山豬是獵人賣給我的，羊是村裡的。你放心，沒有怪東西。</say>
   <say Id="goods.tanner">跟肉販收皮，自己泡、自己縫。一張皮要泡上半個月。</say>
   <say Id="goods.carpenter">木頭是我自己挑、自己刨的。弓弦用的是獸筋。</say>

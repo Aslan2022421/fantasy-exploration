@@ -94,7 +94,7 @@ public static class RoadShape
     }
 
     // 最省的走法，只走上下左右；走不到是空的
-    private static List<(int x, int y)> Route((int x, int y) from, (int x, int y) to, Func<int, int, int> cost, Random rng)
+    internal static List<(int x, int y)> Route((int x, int y) from, (int x, int y) to, Func<int, int, int> cost, Random rng)
     {
         var came = new Dictionary<(int x, int y), (int x, int y)>();
         var queue = new PriorityQueue<((int x, int y) At, (int x, int y) From), int>();

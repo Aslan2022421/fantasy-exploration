@@ -29,7 +29,8 @@ public static partial class SaveGame
     // 第 39 版起村民有名字與脾氣（Person；更舊的說話時當場取）、冒險者做過的事（Deeds）
     // 第 40 版起地表有植株與礦坑（Harvestable、Mine；更舊的，已經生成過的區維持原樣）
     // 第 41 版起國家與村莊照 WorldCards 設置；更舊的世界維持原樣（Plain）
-    public const int FormatVersion = 41;
+    // 第 47 版起有市集（NoMarket；更舊的世界維持沒有）
+    public const int FormatVersion = 47;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -64,6 +65,7 @@ public static partial class SaveGame
             w.WritePropertyName("KnownLairs");
             JsonSerializer.Serialize(w, g.KnownLairs);
             w.WriteBoolean("Plain", g.World.Plain);
+            w.WriteBoolean("NoMarket", g.World.NoMarket);
             w.WritePropertyName("LostLairs");
             JsonSerializer.Serialize(w, g.World.LostLairs);
             w.WritePropertyName("KnownRuins");
@@ -171,7 +173,7 @@ public static partial class SaveGame
         var root = doc.RootElement;
         var version = root.GetProperty("FormatVersion").GetInt32();
         if (version is < OldestReadable or > FormatVersion) return null;
-        var world = new ZoneManager(root.GetProperty("WorldSeed").GetInt32()) { Plain = version < 41 || root.GetProperty("Plain").GetBoolean() };
+        var world = new ZoneManager(root.GetProperty("WorldSeed").GetInt32()) { Plain = version < 41 || root.GetProperty("Plain").GetBoolean(), NoMarket = version < 47 || root.GetProperty("NoMarket").GetBoolean() };
         GameObject? player = null;
         var angry = new List<GameObject>();
         foreach (var ze in root.GetProperty("Zones").EnumerateArray())

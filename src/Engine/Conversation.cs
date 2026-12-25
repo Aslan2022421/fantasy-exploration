@@ -25,7 +25,10 @@ public sealed partial class Conversation
     private bool IsElder => who.GetPart<Talker>() is { QuestGiver: true };
     private bool IsMerchant => who.IsTrader;
     // 開店的是哪一種：商人、鐵匠、藥師各有自己的幾句話，寫在台詞編號後面
-    private string Trade => who.Blueprint switch { "Blacksmith" => "smith", "Apothecary" => "apothecary", "Butcher" => "butcher", "Tanner" => "tanner", "Carpenter" => "carpenter", _ => "merchant" };
+    private string Trade => who.Blueprint switch { "MarketApothecary" => "apothecary", "Blacksmith" => "smith", "Apothecary" => "apothecary", "Butcher" => "butcher", "Tanner" => "tanner", "Carpenter" => "carpenter", _ => "merchant" };
+    // 吃的另外有一句是哪裡來的
+    private string Goods => who.Blueprint switch { "MarketFruit" => "goods.fruit", "MarketFish" => "goods.fish", _ => Trade == "merchant" ? "goods" : $"goods.{Trade}" };
+    private bool AtMarket => who.GetPart<Brain>()?.Faction == Market.Faction;
     private bool IsNight => !game.Now.IsDay;
 
     public Conversation(GameState game, GameObject who)
@@ -77,7 +80,7 @@ public sealed partial class Conversation
             Say(Line(game.World.IsVillage(game.Zone.WX, game.Zone.WY) ? "lost" : "lost.wild", ("nation", Here.Name)));
         }));
         if (game.CanTrade(who, out _)) rows.Add(new TalkOption(You("you.trade"), TalkAct.Trade, () => { }));
-        if (IsMerchant) rows.Add(Topic("you.goods", () => Say(Line(Trade == "merchant" ? "goods" : $"goods.{Trade}"))));
+        if (IsMerchant) rows.Add(Topic("you.goods", () => Say(Line(Goods))));
         rows.Add(Topic("you.trouble", Trouble));
         rows.Add(Topic("you.news", News));
         rows.Add(Topic("you.howareyou", HowAreYou));
@@ -125,7 +128,7 @@ public sealed partial class Conversation
             (You("you.where"), () =>
             {
                 game.HearOf(lair);
-                return Line(Math.Max(Math.Abs(lair.WX - game.Zone.WX), Math.Abs(lair.WY - game.Zone.WY)) <= NearZones ? "where.near" : "where.far", ("dir", Dir(lair.WX, lair.WY)));
+                return Line(Math.Max(Math.Abs(lair.WX - game.Zone.WX), Math.Abs(lair.WY - game.Zone.WY)) <= NearZones ? $"where.near{(AtMarket ? ".market" : "")}" : $"where.far{(AtMarket ? ".market" : "")}", ("dir", Dir(lair.WX, lair.WY)));
             }),
             (You("you.handled"), () => Line("handled") + (!IsElder && game.CurrentQuest == null && Elder is { } elder ? Line("handled.elder", ("elder", elder)) : "")),
         });
@@ -148,8 +151,9 @@ public sealed partial class Conversation
     {
         if (IsMerchant || IsElder) { Say(Line(IsMerchant ? $"how.{Trade}" : "how.elder")); return; }
         var lair = game.NearbyLair() is { } near && !game.IsCleared(near) ? near : null;
-        var can = new List<string> { "how.walk", "how.dust" };
-        if (game.Zone.Creatures.Any(o => o.Blueprint == "Goat")) can.Add("how.goat");
+        // 市集沒有井也沒有自己的屋子，那兩句換掉
+        var can = AtMarket ? new List<string> { "how.market" } : new List<string> { "how.walk", "how.dust" };
+        if (!AtMarket && game.Zone.Creatures.Any(o => o.Blueprint == "Goat")) can.Add("how.goat");
         if (lair != null) can.Add("how.lair");
         // 每問一次換一句
         var pick = can[(me.Voice + me.Chats++) % can.Count];
@@ -161,7 +165,7 @@ public sealed partial class Conversation
     {
         var species = who.GetPart<Species>();
         var nation = ("nation", Here.Name);
-        var text = IsMerchant && Trade == "merchant" ? Line("from.merchant", nation)
+        var text = IsMerchant && Trade == "merchant" || AtMarket ? Line("from.merchant", nation)
             : species is { Race2.Length: > 0 } ? Line("from.mixed", nation, ("a", Races.Get(species.Race).Name), ("b", Races.Get(species.Race2).Name))
             : Line("from", nation);
         var more = new List<(string, Func<string>)>();

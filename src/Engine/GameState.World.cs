@@ -100,11 +100,15 @@ public sealed partial class GameState
             if (!KnowsVillage(v.x, v.y) && !KnowsLair(v.x, v.y) && !KnowsRuin(v.x, v.y) && rng.Next(100) < DiscoverPercent) Discovery = v;
     }
 
-    // 剛離開、還沒停住的區：趕路的這幾回合一次過完，只有氣體這類每回合自己變的會動，生物不動
+    // 剛離開、還沒停住的區：趕路的這幾回合一次過完，只有氣體與繁殖會動，生物不行動
     // （照 Qud 的 TerrainTravel 呼叫 ActionManager.ProcessTurnTick）
     private void PassBehind(IEnumerable<Zone> zones, int turns)
     {
-        foreach (var o in zones.SelectMany(z => z.AllObjects()).ToList()) o.GetPart<Gas>()?.Tick(rng, turns);
+        foreach (var o in zones.SelectMany(z => z.AllObjects()).ToList())
+        {
+            o.GetPart<Gas>()?.Tick(rng, turns);
+            o.GetPart<Breeder>()?.Tick(rng, turns);
+        }
     }
 
     private IEnumerable<(int x, int y)> PlacesIn(int mx, int my) =>

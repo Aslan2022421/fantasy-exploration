@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 噴孢菇噴出來的孢子。數字照本機 Qud 2.0.213，出處在 design/gas-worm.md -->
+<!-- 噴孢菇噴出來的孢子、會繁殖的蚯蚓。數字照本機 Qud 2.0.213，出處在 design/gas-worm.md -->
 <objects>
   <!-- FungalSporeGasLuminous；圖層 8 在物品上面、生物下面。顏色跟著噴的那一隻 -->
   <object Name="SporeCloud" Inherits="Object">
@@ -7,5 +7,38 @@
     <part Name="Physics" />
     <part Name="Gas" Density="100" />
     <description>細小的顆粒在空中打轉，看過去霧濛濛的。</description>
+  </object>
+
+  <!-- Worm of the Earth，不含再生、敏銳聽覺、鑽牆的喙、斧的技能；屬性是擲骰的平均，堅韌再加 Boost 的四分之一。
+       派系跟水蛭一樣（Qud 都是 Worms）；名字、字與顏色照矮人要塞的 GIANT_EARTHWORM。名字是暫名 -->
+  <object Name="Earthworm" Inherits="Animal">
+    <part Name="Render" DisplayName="巨蚯蚓" RenderString="W" Color="LightGray" />
+    <part Name="Brain" Faction="Insects" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="啃" MinDamage="1" MaxDamage="3" Kind="Axe" />
+    <part Name="Breeder" Chance="5" ReductionChance="50" />
+    <part Name="Corpse" Meat="EarthwormMeat" Weight="70" Chance="100" />
+    <stat Name="Strength" Value="20" />
+    <stat Name="Agility" Value="10" />
+    <stat Name="Toughness" Value="25" />
+    <stat Name="Intelligence" Value="4" />
+    <stat Name="Willpower" Value="4" />
+    <stat Name="Ego" Value="4" />
+    <stat Name="Hitpoints" Value="18" />
+    <stat Name="AV" Value="4" />
+    <stat Name="Speed" Value="125" />
+    <stat Name="Level" Value="7" />
+    <tag Name="NoProne" />
+    <tag Name="Role" Value="Breeder" />
+    <description>身體中間有一道縫，縫的兩邊各自在扭。</description>
+  </object>
+
+  <!-- Raw Worm Meat：重量 3、價格 2，跟 Raw Meat 一樣 -->
+  <object Name="EarthwormMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="巨蚯蚓肉" />
+    <part Name="Food" Roasted="RoastEarthwormMeat" />
+  </object>
+
+  <object Name="RoastEarthwormMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤巨蚯蚓肉" />
   </object>
 </objects>

@@ -29,7 +29,7 @@ public static partial class SaveGame
     // 第 39 版起村民有名字與脾氣（Person；更舊的說話時當場取）、冒險者做過的事（Deeds）
     // 第 40 版起地表有植株與礦坑（Harvestable、Mine；更舊的，已經生成過的區維持原樣）
     // 第 41 版起國家與村莊照 WorldCards 設置；更舊的世界維持原樣（Plain）
-    // 第 45 版起有氣體（Gas）、噴孢菇會噴（SporePuffer）；更舊的噴孢菇補上會噴
+    // 第 45 版起有氣體（Gas）、噴孢菇會噴（SporePuffer）、會繁殖的生物（Breeder）；更舊的噴孢菇補上會噴
     public const int FormatVersion = 45;
     public const int OldestReadable = 10;
     public const int LogKept = 200;

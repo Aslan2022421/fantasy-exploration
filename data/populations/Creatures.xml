@@ -72,7 +72,8 @@
   <!-- 地下第幾階：一項是一群，放在一起。權重與數量照 Qud 的 Tier2CaveCreatures、Tier3CavePopulation 裡我們有的；
        第 1 階照地表的豺狼人隊伍，第 4 階以上與一區幾群是自訂。
        狗頭人第 1 階借 Shale Cave Critters 2 的 Cannibal、第 2 階借 Tier2CaveCreatures 的 Thirst Thistle；
-       穴居人第 2 階借 Tier2CaveCreatures 的 Giant Centipede、第 3 階借 Tier3CavePopulation 的 Agolmaggot -->
+       穴居人第 2 階借 Tier2CaveCreatures 的 Giant Centipede、第 3 階借 Tier3CavePopulation 的 Agolmaggot；
+       巨蚯蚓在第 2 階照 Tier2CaveCreatures「任何一種第 2 階生物」那一列（DynamicInheritsTable:Creature，Qud 的蚯蚓只從這裡來） -->
   <population Name="Cave 1">
     <group>
       <table Name="Goblin Party" />
@@ -89,6 +90,7 @@
       <table Name="Goblin Party" Weight="10" />
       <object Blueprint="BrownBear" Weight="5" Number="1" />
       <object Blueprint="Bat" Weight="5" Number="1-3" />
+      <object Blueprint="Earthworm" Weight="5" Number="1-3" />
     </group>
   </population>
 

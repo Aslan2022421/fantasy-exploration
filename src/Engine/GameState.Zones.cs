@@ -15,6 +15,7 @@ public sealed partial class GameState
         var frozen = (Actions.Segments - zone.ActiveUntil) / ActionManager.SegmentsPerTurn;
         if (zone.ActiveUntil >= 0 && frozen > 0)
             foreach (var o in zone.AllObjects().Where(o => o != Player).ToList()) o.ThawEffects((int)Math.Min(frozen, int.MaxValue));
+        if (zone.ActiveUntil >= 0) RegrowPlants(zone, zone.ActiveUntil - ZoneStaysActiveTurns * ActionManager.SegmentsPerTurn, frozen > 0);
         zone.ActiveUntil = Actions.Segments + ZoneStaysActiveTurns * ActionManager.SegmentsPerTurn;
     }
 

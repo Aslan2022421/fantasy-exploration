@@ -251,11 +251,13 @@
     <part Name="Render" DisplayName="晶花" RenderString="*" Color="LightMagenta" />
   </object>
 
+  <!-- 熟的機率照 Qud 的 Banana Tree 1:50；第 100～166 天有果實照矮人要塞 -->
   <object Name="BananaTree" Inherits="OakTree">
     <part Name="Render" DisplayName="香蕉樹" RenderString="♠" Color="Yellow" />
+    <part Name="Harvestable" Product="Banana" RipePercent="2" SeasonStart="100" SeasonEnd="166" RipeColor="Yellow" UnripeColor="Green" />
     <stat Name="Hitpoints" Value="25" />
     <stat Name="AV" Value="2" />
-    <description>葉子又寬又大，樹上掛著一串串果實。</description>
+    <description>葉子又寬又大，結果時一串串掛下來。</description>
   </object>
 
   <object Name="GiantMushroom" Inherits="OakTree">

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  地表採得到的植株（Harvestable）；哪種地形長幾株在 WorldTerrain*.xml 的標籤 Plant、PlantCount。
+  熟的機率照本機 Qud 2.0.213：蓍草照 Lahbloom 1:5，蘆葦照 Watervine 1:20，發光菇照 Luminous Hoarshroom 1:4；
+  薄荷、蘆薈、香茅 Qud 沒有對應的植物，用 StartRipeChance 沒寫時的 1:1。採完 30 天再長是使用者定的。
+  不擋路；圖層比物品低，掉在上面的東西看得到。標籤 GrowsInWater 的也長在淺水裡。
+-->
+<objects>
+  <object Name="HarvestPlant" Inherits="Object">
+    <part Name="Render" DisplayName="植株" RenderString="ƒ" Color="LightGreen" RenderLayer="3" />
+    <part Name="Harvestable" RegrowDays="30" />
+  </object>
+
+  <object Name="YarrowPlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="蓍草" Color="White" />
+    <part Name="Harvestable" Product="Yarrow" RipePercent="20" RipeColor="White" UnripeColor="DarkGray" />
+    <description>葉子細細碎碎像羽毛，開花時頂上一簇一簇的白。</description>
+  </object>
+
+  <object Name="MintPlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="薄荷" Color="LightCyan" />
+    <part Name="Harvestable" Product="Mint" RipeColor="LightCyan" UnripeColor="Cyan" />
+    <description>貼著地面長成一叢，走近就聞得到涼味。</description>
+  </object>
+
+  <object Name="AloePlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="蘆薈" Color="LightGreen" />
+    <part Name="Harvestable" Product="Aloe" RipeColor="LightGreen" UnripeColor="Green" />
+    <description>肥厚的葉子從沙地裡往四面伸，邊上有小刺。</description>
+  </object>
+
+  <object Name="LemongrassPlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="香茅" Color="Green" />
+    <part Name="Harvestable" Product="Lemongrass" RipeColor="Green" UnripeColor="DarkGray" />
+    <description>細長的葉子長成一大叢，有檸檬的香味。</description>
+  </object>
+
+  <object Name="ReedRootPlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="蘆葦" RenderString="⌠" Color="LightCyan" />
+    <part Name="Harvestable" Product="ReedRoot" RipePercent="5" RipeColor="LightCyan" UnripeColor="Cyan" />
+    <tag Name="GrowsInWater" />
+    <description>長得比人高的蘆葦，根扎在泥裡。</description>
+  </object>
+
+  <object Name="GlowMushroomPlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="發光菇" RenderString="∩" Color="LightCyan" />
+    <part Name="Harvestable" Product="GlowMushroom" RipePercent="25" RipeColor="LightCyan" UnripeColor="Cyan" />
+    <description>一叢從菌絲裡冒出來的菇，傘下透著藍綠色。</description>
+  </object>
+</objects>

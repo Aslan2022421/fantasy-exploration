@@ -29,7 +29,8 @@ public static partial class SaveGame
     // 第 39 版起村民有名字與脾氣（Person；更舊的說話時當場取）、冒險者做過的事（Deeds）
     // 第 40 版起地表有植株與礦坑（Harvestable、Mine；更舊的，已經生成過的區維持原樣）
     // 第 41 版起國家與村莊照 WorldCards 設置；更舊的世界維持原樣（Plain）
-    public const int FormatVersion = 41;
+    // 第 46 版起有學會的配方，樹砍得倒、鐵砧能用（更舊的照藍圖補零件，配方當成都還沒學會）
+    public const int FormatVersion = 46;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -76,6 +77,8 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.Deeds);
             w.WritePropertyName("KnownFacts");
             JsonSerializer.Serialize(w, g.KnownFacts);
+            w.WritePropertyName("KnownRecipes");
+            JsonSerializer.Serialize(w, g.KnownRecipes);
             WriteJournal(w, g);
             w.WritePropertyName("AutoPickOverrides");
             JsonSerializer.Serialize(w, g.AutoPickOverrides);
@@ -233,6 +236,7 @@ public static partial class SaveGame
         if (root.TryGetProperty("KnownRuins", out var known)) game.KnownRuins.UnionWith(known.Deserialize<List<string>>()!);
         if (root.TryGetProperty("Deeds", out var deeds)) game.Deeds.AddRange(deeds.Deserialize<List<Deed>>()!);
         if (root.TryGetProperty("KnownFacts", out var facts)) game.KnownFacts.UnionWith(facts.Deserialize<List<string>>()!);
+        if (root.TryGetProperty("KnownRecipes", out var recipes)) game.KnownRecipes.UnionWith(recipes.Deserialize<List<string>>()!);
         ReadJournal(root, game);
         // 站在世界地圖上存的檔：後來才有的路這時候就畫出來
         if (game.OnWorldMap) game.RefreshWorldMap();

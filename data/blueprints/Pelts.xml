@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  獸皮：切屍體時有機率一起剝下來（Butcherable），哪一種肉配哪一種皮寫在 Meat.xml 的標籤 Pelt。
+  名單與價值 2 照標籤 v0.1.7 的 data/material/animal.json（那張名單沒有的動物不出皮）；重量與字照本機 Qud 2.0.213 的 Albino Ape Pelt。
+-->
+<objects>
+  <object Name="Pelt" Inherits="Material">
+    <part Name="Render" DisplayName="獸皮" RenderString="*" Color="Brown" />
+    <part Name="Physics" Weight="10" />
+    <part Name="Commerce" Value="2" />
+    <tag Name="Category" Value="獸皮" />
+    <tag Name="Material" Value="Pelt" />
+    <description>剛剝下來的一整張皮，還沒鞣過。</description>
+  </object>
+
+  <object Name="WolfPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="狼皮" />
+  </object>
+
+  <object Name="GoatPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="山羊皮" />
+  </object>
+
+  <object Name="DeerPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="鹿皮" />
+  </object>
+
+  <object Name="JackalPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="胡狼皮" />
+  </object>
+
+  <object Name="HyenaPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="鬣狗皮" />
+  </object>
+
+  <object Name="BoarPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="野豬皮" />
+  </object>
+
+  <object Name="BrownBearPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="棕熊皮" />
+  </object>
+
+  <object Name="TigerPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="老虎皮" />
+  </object>
+
+  <object Name="GiantFrogPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="巨蛙皮" />
+  </object>
+
+  <object Name="PythonPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="巨蟒皮" />
+  </object>
+
+  <object Name="GiantScorpionPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="巨蠍皮" />
+  </object>
+
+  <object Name="CamelPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="駱駝皮" />
+  </object>
+
+  <object Name="GiantEaglePelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="巨鷹皮" />
+  </object>
+
+  <object Name="CrocPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="鱷魚皮" />
+  </object>
+
+  <object Name="ApePelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="猿皮" />
+  </object>
+</objects>

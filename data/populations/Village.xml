@@ -59,6 +59,9 @@
       <object Blueprint="CopperDagger" />
       <object Blueprint="CopperBattleAxe" />
       <object Blueprint="CopperLongSword" />
+      <!-- 青銅錠照 ArmorerInventory；圖紙照村莊的工匠（Village Tinker 1～8 的 DataDisk 都是 4～6） -->
+      <object Blueprint="BronzeIngot" Number="2-4" />
+      <table Name="Schematic Wares" Number="4-6" />
       <object Blueprint="Coin" Number="4d65-4" />
     </group>
   </population>

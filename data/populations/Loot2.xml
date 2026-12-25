@@ -389,6 +389,7 @@
       <table Name="Armor 2R" Weight="40" />
       <table Name="Missile 2" Weight="20" />
       <table Name="Coins 3" Weight="40" />
+      <table Name="Schematics 2" Weight="20" />
       <table Name="Loot 3R" Weight="1" />
     </group>
   </population>
@@ -420,6 +421,7 @@
       <table Name="Armor 3R" Weight="50" />
       <table Name="Missile 3" Weight="20" />
       <table Name="Coins 4" Weight="40" />
+      <table Name="Schematics 3" Weight="20" />
       <table Name="Loot 4R" Weight="1" />
     </group>
   </population>
@@ -452,6 +454,7 @@
       <table Name="Utility 1" Weight="40" />
       <table Name="Missile 4" Weight="20" />
       <table Name="Coins 5" Weight="40" />
+      <table Name="Schematics 4" Weight="20" />
       <table Name="Loot 5R" Weight="1" />
     </group>
   </population>
@@ -479,6 +482,7 @@
   <population Name="Loot 5R">
     <group Style="pickone">
       <table Name="Armor 5R" Weight="50" />
+      <table Name="Schematics 5" Weight="20" />
       <table Name="Coins 6" Weight="40" />
     </group>
   </population>

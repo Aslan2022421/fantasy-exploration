@@ -17,6 +17,7 @@ internal static class TestData
         Liquid.LoadDirectory(Path.Combine(dir!.FullName, "data", "liquids"));
         Populations.LoadDirectory(Path.Combine(dir!.FullName, "data", "populations"));
         WorldCards.LoadDirectory(Path.Combine(dir!.FullName, "data", "world"));
+        Recipes.LoadDirectory(Path.Combine(dir!.FullName, "data", "recipes"));
         return true;
     });
 

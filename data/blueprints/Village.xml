@@ -47,10 +47,11 @@
     <description>厚木板釘的，上面全是燒過和敲過的痕跡。</description>
   </object>
 
-  <!-- 鐵砧：字與重量照 Qud 的 Anvil；只是擺設 -->
+  <!-- 鐵砧：字與重量照 Qud 的 Anvil；金屬的東西要貼著它做 -->
   <object Name="Anvil" Inherits="Object">
     <part Name="Render" DisplayName="鐵砧" RenderString="╓" Color="LightGray" RenderLayer="3" />
     <part Name="Physics" Weight="2500" />
+    <part Name="Anvil" />
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <description>中間敲得發亮，邊上缺了一角。</description>

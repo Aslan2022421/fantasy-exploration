@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  圖紙哪裡會有，照本機 Qud 2.0.213 的 PopulationTables.xml 的 DataDisk。
+  隨機掉的：Junk NR（我們的 Loot NR）有權重 20 是 Artifact NR，那張表裡 DataDisk 的權重第 1～4 階是 20、第 5 階是 100，
+  全部加起來第 1～5 階是 176、232、380、644、431。表裡其他的都是科幻的東西，我們沒有：抽到那些就回同一階的 Loot NR 重抽，
+  等於把沒有的拿掉，圖紙出現的機率才不會變高。
+-->
+<populations>
+  <population Name="Schematics 1">
+    <group Style="pickone">
+      <object Blueprint="Schematic" Weight="20" />
+      <table Name="Loot 1R" Weight="156" />
+    </group>
+  </population>
+
+  <population Name="Schematics 2">
+    <group Style="pickone">
+      <object Blueprint="Schematic" Weight="20" />
+      <table Name="Loot 2R" Weight="212" />
+    </group>
+  </population>
+
+  <population Name="Schematics 3">
+    <group Style="pickone">
+      <object Blueprint="Schematic" Weight="20" />
+      <table Name="Loot 3R" Weight="360" />
+    </group>
+  </population>
+
+  <population Name="Schematics 4">
+    <group Style="pickone">
+      <object Blueprint="Schematic" Weight="20" />
+      <table Name="Loot 4R" Weight="624" />
+    </group>
+  </population>
+
+  <population Name="Schematics 5">
+    <group Style="pickone">
+      <object Blueprint="Schematic" Weight="100" />
+      <table Name="Loot 5R" Weight="331" />
+    </group>
+  </population>
+
+  <!-- 鐵匠賣的：一次一張，每一張各自抽是哪一種 -->
+  <population Name="Schematic Wares">
+    <group>
+      <object Blueprint="Schematic" />
+    </group>
+  </population>
+</populations>

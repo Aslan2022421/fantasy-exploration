@@ -25,4 +25,23 @@ public static class PlantBuilder
             free.RemoveAt(i);
         }
     }
+
+    // 長在水邊的（地形標籤 BankPlant），照 v0.1.7 的 objects.js：herbRange 2 格內有河或湖的泥土上，每一格 herbDensity 8%。
+    // 水池是地形之後才放的（Provisions），所以在那之後才叫
+    public const int BankSalt = 90, BankRange = 2, BankPercent = 8;
+
+    public static void PlaceBank(Zone zone, string land, Random rng)
+    {
+        if (Terrains.Tag(land, "BankPlant") is not { Length: > 0 } plant) return;
+        var soil = new[] { "Floor", "Marks", "Cover" }.Select(t => Terrains.Tag(land, t)).ToHashSet();
+        var water = new bool[Zone.Width, Zone.Height];
+        foreach (var o in zone.AllObjects())
+            if (o.IsWater || o.GetPart<LiquidVolume>() is { IsPool: true }) water[o.X, o.Y] = true;
+        bool Near(int x, int y) => (from dx in Enumerable.Range(-BankRange, 2 * BankRange + 1) from dy in Enumerable.Range(-BankRange, 2 * BankRange + 1)
+            select (x: x + dx, y: y + dy)).Any(p => Zone.Inside(p.x, p.y) && water[p.x, p.y]);
+        for (var x = 0; x < Zone.Width; x++)
+            for (var y = 0; y < Zone.Height; y++)
+                if (!water[x, y] && zone.ObjectsAt(x, y) is [var only] && soil.Contains(only.Blueprint) && Near(x, y) && rng.Next(100) < BankPercent)
+                    zone.Add(GameObjectFactory.Create(plant, rng), x, y);
+    }
 }

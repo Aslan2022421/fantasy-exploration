@@ -28,16 +28,22 @@ public static partial class ZoneBuilder
 
         if (village)
         {
-            // 商人（V2）：開局村一定有，其他村照 ZoneSeed 的 salt 7 擲 30%；位置用另一個 salt 的亂數，不動村子的
+            // 這個村莊開局前抽到的（WorldCards）；舊存檔的世界是 null
+            var card = zm.Cards?.Village(wx, wy);
+            // 商人（V2）：開局村與做買賣的村子一定有，其他村照 ZoneSeed 的 salt 7 擲 30%；位置用另一個 salt 的亂數，不動村子的
             Random? merchantRng = null;
-            if ((wx, wy) == zm.Villages[0] || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
+            if ((wx, wy) == zm.Villages[0] || card?.Place.Id == "market" || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
                 merchantRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1));
             VillageBuilder.Build(zone, sx, sy, rng, merchantRng);
             if ((wx, wy) == zm.Villages[0]) VillageBuilder.SellPickaxe(zone, now: true);
             VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
             VillageBuilder.AddChairs(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.ChairSalt)));
-            VillageBuilder.AssignRaces(zone, zm.NationAt(wx, wy), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Races.FolkSalt)));
-            Person.NamePeople(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Names.PeopleSalt)));
+            if (card?.Place.Id == "books") VillageBuilder.AddBooks(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BookSalt)));
+            if (card?.Place.Id == "burnt") VillageBuilder.AddRubble(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BurntSalt)));
+            VillageBuilder.AssignRaces(zone, zm.NationAt(wx, wy), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Races.FolkSalt)),
+                card?.Place.Id == "between" ? card.Nation.Neighbor : null, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.SideSalt)));
+            Person.NamePeople(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Names.PeopleSalt)),
+                Person.LeanOf(card?.Nation.Life.Id), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Person.TemperSalt)));
             RoadShape.IntoVillage(zm, zone);
             return zone;
         }

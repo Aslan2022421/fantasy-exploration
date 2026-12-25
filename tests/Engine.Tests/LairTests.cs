@@ -30,7 +30,9 @@ public class LairTests
             var all = zm.Lairs.All.ToList();
             Assert.Equal(125, all.Count);
             Assert.All(all, l => Assert.False(zm.IsVillage(l.WX, l.WY) || (l.WX / 3, l.WY / 3) == (40, 12)));
-            Assert.All(all, l => Assert.Contains(l.Owner, Lairs.OwnersIn(zm.TerrainAt(l.WX, l.WY))));
+            // 各國麻煩的那群怪物不看地形（CardEffectTests）
+            var sites = zm.Cards!.Nations.Where(c => c.Foe != "").Select(c => c.Site).ToHashSet();
+            Assert.All(all.Where(l => !sites.Contains((l.WX, l.WY))), l => Assert.Contains(l.Owner, Lairs.OwnersIn(zm.TerrainAt(l.WX, l.WY))));
             foreach (var p in zm.Roads.Ends.Concat(zm.RiverSources))
                 if (!zm.IsVillage(p.x, p.y) && zm.TerrainAt(p.x, p.y) != TerrainFeatures.Lake && Lairs.OwnersIn(zm.TerrainAt(p.x, p.y)).Count > 0) Assert.NotNull(zm.Lairs.At(p.x, p.y));
             Assert.Equal(all.Select(l => (l.Id, l.Owner, l.Total)), new ZoneManager(seed).Lairs.All.Select(l => (l.Id, l.Owner, l.Total)));
@@ -124,8 +126,8 @@ public class LairTests
     [Fact]
     public void 最底層的洞穴很小時_主人與寶箱還是放得下()
     {
-        // 種子 2 的這一處，上下樓梯緊鄰，走得到的只有二十幾格
-        var zm = new ZoneManager(2);
+        // 種子 2 的舊世界這一處，上下樓梯緊鄰，走得到的只有二十幾格
+        var zm = CardEffectTests.Old(2);
         var lair = zm.Lairs.At(227, 42)!;
         var bottom = Level(zm, lair, lair.Bottom);
         Assert.Single(bottom.Creatures, o => o.HasTag(LairBuilder.OwnerTag));
@@ -290,7 +292,8 @@ public class LairTests
         Directory.CreateDirectory(Dir);
         var path = Path.Combine(Dir, $"old{levelsDown}.json");
         var g = new GameState(4);
-        var lair = g.World.Lairs.All.First();
+        // 舊存檔的世界沒有開局前填的空格，據點照舊的位置
+        var lair = CardEffectTests.Old(4).Lairs.All.First();
         // 那時候還沒有據點與路：把那一區換成舊版會生成的樣子（只有地面）
         var zone = new Zone { WX = lair.WX, WY = lair.WY, Z = Zone.SurfaceZ + levelsDown, Name = "以前去過" };
         for (var x = 0; x < Zone.Width; x++)

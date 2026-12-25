@@ -15,7 +15,8 @@ public sealed record Lair(int WX, int WY, string Owner, bool Solitary, int Outsi
 }
 
 // 世界上的據點（照 Qud 的 JoppaWorldBuilder.BuildLairs、AddLairAt）：125 處，路與河的起點優先，其他隨機。整批由世界種子決定，不用存檔。
-// 主人從那個地形本來就會出現的生物裡挑，機會一樣（Qud 的 LairOwners_ 各表也是）
+// 主人從那個地形本來就會出現的生物裡挑，機會一樣（Qud 的 LairOwners_ 各表也是）。
+// 開局前填的空格（WorldCards）排在最前面：各國麻煩的那群怪物先佔好地方；太平的國家少一點，怪物多的國家每一群多一點。舊存檔的世界沒有這些
 public sealed class Lairs
 {
     public const int Count = 125;
@@ -43,22 +44,46 @@ public sealed class Lairs
         bool Fits((int x, int y) p) => !zm.IsVillage(p.x, p.y) && (p.x / size, p.y / size) != (home.x / size, home.y / size) && OwnersAt(p.x, p.y).Count > 0
             && (zm.TerrainAt(p.x, p.y) != TerrainFeatures.Lake || Roads.Ways.Any(w => ZoneManager.Exists(p.x + w.DX, p.y + w.DY, Zone.SurfaceZ) && zm.TerrainAt(p.x + w.DX, p.y + w.DY) != TerrainFeatures.Lake));
 
-        foreach (var p in zm.Roads.Ends.Concat(zm.RiverSources).Where(Fits)) Place(p);
+        // 國家抽到的：和平或危險很少的地方少，成群的怪物或到處危險的地方多
+        var cards = zm.Cards;
+        bool Calm((int x, int y) p) => cards?.At(p.x, p.y) is { } c && (c.Found.Id == "peace" || c.Danger.Id == "rare");
+        bool Crowded((int x, int y) p) => cards?.At(p.x, p.y) is { } c && (c.Found.Id == "hordes" || c.Danger.Id == "everywhere");
+
+        // 兩國的麻煩剛好在同一區時，編號小的國家佔
+        foreach (var card in cards?.Nations ?? Array.Empty<NationCard>())
+            if (card is { Site: { } site, Foe.Length: > 0 } && !all.ContainsKey(site)) Place(site, card.Foe);
+        foreach (var p in zm.Roads.Ends.Concat(zm.RiverSources).Where(p => Fits(p) && !IsSite(p))) Place(p);
         while (all.Count < Count)
         {
-            var p = (rng.Next(ZoneManager.WorldWidth), rng.Next(ZoneManager.WorldHeight));
-            if (!all.ContainsKey(p) && Fits(p)) Place(p);
+            var p = Anywhere();
+            // 太平的地方重抽一次，再抽到就放
+            Place(Calm(p) ? Anywhere() : p);
         }
 
-        void Place((int x, int y) p)
+        bool IsSite((int x, int y) p) => cards != null && cards.Nations.Any(c => c.Foe != "" && c.Site == p);
+
+        // 隨便一個放得下、還沒有據點的地方
+        (int x, int y) Anywhere()
+        {
+            while (true)
+            {
+                var p = (rng.Next(ZoneManager.WorldWidth), rng.Next(ZoneManager.WorldHeight));
+                if (!all.ContainsKey(p) && Fits(p)) return p;
+            }
+        }
+
+        void Place((int x, int y) p, string? foe = null)
         {
             var kinds = OwnersAt(p.x, p.y);
-            var owner = kinds[rng.Next(kinds.Count)];
+            var owner = foe ?? kinds[rng.Next(kinds.Count)];
+            // 一群幾隻：怪物多的國家擲兩次取多的，太平的取少的；兩邊都算就照平常
+            var (calm, crowded) = (Calm(p), Crowded(p));
+            int Size() => calm == crowded ? Group(rng) : crowded ? Math.Max(Group(rng), Group(rng)) : Math.Min(Group(rng), Group(rng));
             var alone = GameObjectFactory.Template(owner)!.HasTag("Solitary");
             var below = Enumerable.Range(0, rng.Next(LeastDepth, MostDepth + 1) - 1)
-                .Select(_ => (IReadOnlyList<int>)(alone ? new List<int>() : Enumerable.Range(0, rng.Next(LeastGroups, MostGroups + 1)).Select(_ => Group(rng)).ToList())).ToList();
+                .Select(_ => (IReadOnlyList<int>)(alone ? new List<int>() : Enumerable.Range(0, rng.Next(LeastGroups, MostGroups + 1)).Select(_ => Size()).ToList())).ToList();
             var outside = 0;
-            while (!alone && outside == 0) outside = Group(rng);
+            while (!alone && outside == 0) outside = Size();
             all[p] = new Lair(p.x, p.y, owner, alone, outside, below);
         }
     }

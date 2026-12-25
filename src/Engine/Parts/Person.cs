@@ -17,11 +17,29 @@ public sealed class Person : Part
     public int Chats { get; set; }
     public int Refused { get; set; }
 
-    // 一村的人各取一個不重複的名字；混血的隨父母哪一邊都可以
-    public static void NamePeople(Zone zone, Random rng)
+    // 脾氣第二次抽用的 salt，不動取名字的亂數
+    public const int TemperSalt = 41;
+
+    // 日子過得怎樣（WorldCards 的 life），那一國比較多哪種脾氣的人；沒有影響的是 null
+    public static Temper? LeanOf(string? life) => life switch
+    {
+        "kind" or "fun" => Temper.Warm,
+        "hard" or "risky" => Temper.Timid,
+        "busy" or "tired" => Temper.Cool,
+        _ => null,
+    };
+
+    // 一村的人各取一個不重複的名字；混血的隨父母哪一邊都可以。
+    // lean 是這一國比較多的脾氣：每個人多抽一次（用 temperRng），兩次有一次抽到就是
+    public static void NamePeople(Zone zone, Random rng, Temper? lean = null, Random? temperRng = null)
     {
         var (used, voice) = (new HashSet<string>(), rng.Next(60));
-        foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>() && !o.HasPart<Person>()).ToList()) used.Add(Give(o, used, voice++, rng).Name);
+        foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>() && !o.HasPart<Person>()).ToList())
+        {
+            var person = Give(o, used, voice++, rng);
+            used.Add(person.Name);
+            if (lean is { } more && (Temper)temperRng!.Next(3) == more && o.GetPart<Talker>() is { QuestGiver: false }) person.Temper = more;
+        }
     }
 
     // 這個人的名字與脾氣；還沒有的（舊存檔、不是村莊生成的）當場取一個

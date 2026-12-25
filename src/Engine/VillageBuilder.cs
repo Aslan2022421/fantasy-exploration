@@ -102,13 +102,18 @@ public static class VillageBuilder
         }
     }
 
-    // 村民、村長、商人各是哪一族，照所在國家的比例。整個村子都放好了才套，用自己的亂數，房子、位置、物品不受影響
-    public static void AssignRaces(Zone zone, Nation nation, Random rng)
+    // 決定每個人是兩國裡哪一國的人用的 salt（中立地帶的村子）
+    public const int SideSalt = 40;
+
+    // 村民、村長、商人各是哪一族，照所在國家的比例。整個村子都放好了才套，用自己的亂數，房子、位置、物品不受影響。
+    // other 是中立地帶的另一國：每個人先一半一半決定是哪一國的人，再照那一國的比例；sideRng 只用來決定是哪一國
+    public static void AssignRaces(Zone zone, Nation nation, Random rng, Nation? other = null, Random? sideRng = null)
     {
         foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>()).ToList())
         {
-            var (one, other) = nation.PickParents(rng);
-            Species.Apply(o, one, other);
+            var home = other != null && sideRng!.Next(2) == 0 ? other : nation;
+            var (one, two) = home.PickParents(rng);
+            Species.Apply(o, one, two);
         }
     }
 
@@ -128,6 +133,38 @@ public static class VillageBuilder
             var (x, y) = spots[rng.Next(spots.Count)];
             Put(zone, "Chair", x, y, rng);
         }
+    }
+
+    // 書用的 salt，跟商人一樣不動村子生成的亂數
+    public const int BookSalt = 39;
+
+    // 替人抄書的村子：每間屋子裡各一本舊書
+    public static void AddBooks(Zone zone, Random rng)
+    {
+        bool Floor(int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
+        foreach (var door in zone.AllObjects().Where(o => o.HasPart<Door>() && Floor(o.X, o.Y)).ToList())
+        {
+            var spots = Room(zone, door.X, door.Y).Where(p => zone.ObjectsAt(p.x, p.y).All(o => o.HasTag("Floor") || o.IsCreature)).OrderBy(p => p).ToList();
+            if (spots.Count == 0) continue;
+            var (x, y) = spots[rng.Next(spots.Count)];
+            Put(zone, "OldBook", x, y, rng);
+        }
+    }
+
+    // 碎石用的 salt，跟商人一樣不動村子生成的亂數
+    public const int BurntSalt = 42;
+
+    // 燒掉過、後來重蓋的村子：屋外的空地上零星有碎石堆，機會跟廢墟地上的一樣（RuinDamage 的十二分之一）
+    public static void AddRubble(Zone zone, Random rng)
+    {
+        for (var x = Left; x <= Right; x++)
+            for (var y = Top; y <= Bottom; y++)
+            {
+                var here = zone.ObjectsAt(x, y).ToList();
+                if (here.Any(o => !o.HasTag("Floor") || o.Blueprint == "WoodFloor") || rng.Next(12) != 0) continue;
+                foreach (var old in here) zone.Remove(old);
+                zone.Add(GameObjectFactory.Create(RuinBuilder.Rubble, rng), x, y);
+            }
     }
 
     // 從 (x, y) 只走木地板走得到的格子，就是那一間屋子（牆和門底下也鋪了地板）

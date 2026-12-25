@@ -72,7 +72,8 @@
   <!-- 地下第幾階：一項是一群，放在一起。權重與數量照 Qud 的 Tier2CaveCreatures、Tier3CavePopulation 裡我們有的；
        第 1 階照地表的豺狼人隊伍，第 4 階以上與一區幾群是自訂。
        狗頭人第 1 階借 Shale Cave Critters 2 的 Cannibal、第 2 階借 Tier2CaveCreatures 的 Thirst Thistle；
-       穴居人第 2 階借 Tier2CaveCreatures 的 Giant Centipede、第 3 階借 Tier3CavePopulation 的 Agolmaggot -->
+       穴居人第 2 階借 Tier2CaveCreatures 的 Giant Centipede、第 3 階借 Tier3CavePopulation 的 Agolmaggot。
+       第 4 階起的 Jell Lair 在 Oozes.xml -->
   <population Name="Cave 1">
     <group>
       <table Name="Goblin Party" />
@@ -108,6 +109,7 @@
       <object Blueprint="GiantBeetle" Weight="10" Number="3-5" />
       <object Blueprint="Slime" Weight="10" Number="1-2" />
       <object Blueprint="BrownBear" Weight="5" Number="1-2" />
+      <table Name="Jell Lair" Weight="5" />
     </group>
   </population>
 
@@ -116,6 +118,7 @@
       <object Blueprint="GiantBeetle" Weight="10" Number="3-5" />
       <object Blueprint="Slime" Weight="10" Number="2-3" />
       <object Blueprint="Troll" Weight="3" Number="1" />
+      <table Name="Jell Lair" Weight="5" />
     </group>
   </population>
 
@@ -124,6 +127,7 @@
       <object Blueprint="GiantBeetle" Weight="10" Number="4-6" />
       <object Blueprint="Slime" Weight="10" Number="2-4" />
       <object Blueprint="Troll" Weight="8" Number="1-2" />
+      <table Name="Jell Lair" Weight="5" />
     </group>
   </population>
 

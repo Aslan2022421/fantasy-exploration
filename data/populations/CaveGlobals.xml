@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<populations>
+  <!-- 哪一階的洞穴都可能零星長著的：CaveGlobals 的 Mushroomy（130 份裡的 5 份）的 FungusPuffer1。
+       另外 125 份（岩石、泥土、草地）放的東西我們沒有，抽到就沒有 -->
+  <population Name="Cave Globals">
+    <group Style="pickone">
+      <group Weight="5">
+        <object Blueprint="PuffMushroom" Chance="50" Number="0-2" />
+      </group>
+      <group Weight="125" />
+    </group>
+  </population>
+</populations>

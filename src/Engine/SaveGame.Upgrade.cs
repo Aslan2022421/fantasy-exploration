@@ -52,7 +52,7 @@ public static partial class SaveGame
             if (LaterParts.Contains(name) && o.Parts.All(p => p.GetType().Name != name)) o.AddPart(GameObjectFactory.CreatePart(name, attrs));
     }
 
-    private static readonly HashSet<string> LaterParts = new() { nameof(ReflectDamage), nameof(Stinger), nameof(BleedingOnHit), nameof(SelfPreservation) };
+    private static readonly HashSet<string> LaterParts = new() { nameof(ReflectDamage), nameof(Stinger), nameof(BleedingOnHit), nameof(SelfPreservation), nameof(SporePuffer) };
 
     // 存檔裡有、現在已經沒有的零件：讀到就略過（第 35 版以前的老虎有 ProneOnHit）
     private static readonly HashSet<string> GoneParts = new() { "ProneOnHit" };

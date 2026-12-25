@@ -62,7 +62,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
 
     // 那一格記得或看得到的東西，最上面的在前；不含地面
     private List<GameObject> ThingsAt(int x, int y) => !Game.Seen[x, y] ? new() : Game.Zone.ObjectsAt(x, y)
-        .Where(o => !o.IsDead && o.GetPart<Render>() is { RenderLayer: > 0 } r && (Game.Visible[x, y] || r.RenderLayer < 10))
+        .Where(o => !o.IsDead && o.GetPart<Render>() is { RenderLayer: > 0 } r && (Game.Visible[x, y] || r.Remembered))
         .OrderByDescending(o => o.GetPart<Render>()!.RenderLayer).ToList();
 
     // 那樣東西的零件各自加的動作（GameState.ActionsFor）；預設值最高的一開始就亮著。太遠的照樣列出，選了才說做不到

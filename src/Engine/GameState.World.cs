@@ -86,8 +86,10 @@ public sealed partial class GameState
         var quickness = Player.Stat(Stats.Speed, 100);
         var turns = Math.Max(1, (int)Math.Round(300.0 * 100 / quickness * terrain.Segments / 1000));
         var left = Companions.Select(o => o.Zone!).Distinct().ToList();
+        var behind = World.Zones.Values.Where(z => !z.IsWorldMap && IsRunning(z) && !left.Contains(z)).ToList();
         Actions.PassAlone(Player, turns, ActionManager.SegmentsPerTurn * quickness,
             left.Count == 0 ? null : () => Actions.RunSegment(() => left, Player, CreatureAct));
+        PassBehind(behind, turns);
         if (PlayerDead) { RecordDeath(); return; }
         CheckLowHpWarning();
         MapReturn = "";
@@ -96,6 +98,17 @@ public sealed partial class GameState
         UpdateFov();
         foreach (var v in PlacesIn(tx, ty))
             if (!KnowsVillage(v.x, v.y) && !KnowsLair(v.x, v.y) && !KnowsRuin(v.x, v.y) && rng.Next(100) < DiscoverPercent) Discovery = v;
+    }
+
+    // 剛離開、還沒停住的區：趕路的這幾回合一次過完，只有氣體與繁殖會動，生物不行動
+    // （照 Qud 的 TerrainTravel 呼叫 ActionManager.ProcessTurnTick）
+    private void PassBehind(IEnumerable<Zone> zones, int turns)
+    {
+        foreach (var o in zones.SelectMany(z => z.AllObjects()).ToList())
+        {
+            o.GetPart<Gas>()?.Tick(rng, turns);
+            o.GetPart<Breeder>()?.Tick(rng, turns);
+        }
     }
 
     private IEnumerable<(int x, int y)> PlacesIn(int mx, int my) =>

@@ -3,6 +3,9 @@ namespace FantasyExploration.Engine;
 // 生成一區（照 Qud 的 ZoneBuilder）：地下是岩石裡的洞穴，地表在 ZoneBuilder.Surface.cs；生物、箱子、東西怎麼放兩邊共用。物件都照藍圖生
 public static partial class ZoneBuilder
 {
+    // 用自己的亂數，不動那一區原本放的東西
+    public const int CaveGlobalsSalt = 85;
+
     // 地下：岩石的形狀在 CaveShapes，每一個出入口（樓梯、通到隔壁區的洞口）都挖通。
     // 形狀裡會有走不到的空洞，生物、箱子、東西只放在走得到的地方
     public static Zone Cave(ZoneManager zm, int wx, int wy, int z, Random rng)
@@ -46,6 +49,10 @@ public static partial class ZoneBuilder
         AddChest(zone, ux, uy, reach, rng, zone.Tier);
         ScatterItems(zone, rng, reach);
         HeroParties.Place(zm, zone, packs, reach);
+        // 哪一階的洞穴都可能零星長著的，散著放
+        var sparse = new Random(zm.ZoneSeed(wx, wy, z, CaveGlobalsSalt));
+        foreach (var (blueprint, count) in Populations.Roll("Cave Globals", sparse))
+            for (var i = 0; i < count; i++) Place(zone, blueprint, sparse, reach, null);
         return zone;
     }
 

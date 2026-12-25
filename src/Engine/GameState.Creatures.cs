@@ -21,6 +21,8 @@ public sealed partial class GameState
     {
         var brain = c.GetPart<Brain>();
         if (brain == null) return;
+        // 噴孢菇只會噴，做法在 SporePuffer；這次行動照樣用掉
+        if (c.HasPart<SporePuffer>()) return;
         var mate = c.GetPart<Companion>();
         if (mate != null && JoinPlayer(c)) return;
         if (TryBeatFire(c) || Stumble(c) || RunAway(c) || Retreat(c, brain)) return;

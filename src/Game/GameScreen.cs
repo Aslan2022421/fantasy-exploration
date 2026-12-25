@@ -250,6 +250,12 @@ internal sealed partial class GameScreen : ScreenObject
             map.EffectPhase = phase;
             if (MapView.HasEffectMarks(game)) map.Draw(game);
         }
+        var gasPhase = (int)(Environment.TickCount64 % 1000 * Gas.Glyphs.Length / 1000);
+        if (gasPhase != map.GasPhase)
+        {
+            map.GasPhase = gasPhase;
+            if (game.Zone.AnyGas(game.Visible)) map.Draw(game);
+        }
         var alt = GameHost.Instance.Keyboard.IsKeyDown(Keys.LeftAlt) || GameHost.Instance.Keyboard.IsKeyDown(Keys.RightAlt);
         if (alt != map.Overlay)
         {

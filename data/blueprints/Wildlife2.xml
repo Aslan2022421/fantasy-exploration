@@ -170,11 +170,12 @@
     <description>肚子很大，低沉的叫聲老遠就聽得到。</description>
   </object>
 
-  <!-- FungusPuffer1，不含噴孢子與真菌感染 -->
+  <!-- FungusPuffer1，不含真菌感染；只會噴（SporePuffer），下面的近戰用不到 -->
   <object Name="PuffMushroom" Inherits="Animal">
     <part Name="Render" DisplayName="噴孢菇" RenderString="τ" Color="Yellow" />
     <part Name="Brain" Faction="Fungi" SightRadius="10" Wanders="false" />
     <part Name="MeleeWeapon" Verb="碰" MinDamage="1" MaxDamage="2" />
+    <part Name="SporePuffer" Cloud="SporeCloud" />
     <part Name="Corpse" Weight="0" Chance="0" />
     <stat Name="Strength" Value="17" />
     <stat Name="Agility" Value="17" />
@@ -201,6 +202,8 @@
     <stat Name="Hitpoints" Value="150" />
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="23" />
+    <!-- 借的 FungusPuffer2 自己不怕孢子 -->
+    <tag Name="ImmuneToFungus" />
     <description>菌傘底下長著兩條短腿，走得很慢。</description>
   </object>
 

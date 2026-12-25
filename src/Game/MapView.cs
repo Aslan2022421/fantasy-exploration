@@ -33,6 +33,9 @@ internal sealed class MapView : Console
     public const int EffectPhases = 6;
     public int EffectPhase { get; set; }
 
+    // 氣體的四個字輪到第幾個（Gas.Glyphs）
+    public int GasPhase { get; set; }
+
     // 離畫面左右邊緣剩幾格時開始移
     private const int FollowMargin = 12;
 
@@ -172,6 +175,7 @@ internal sealed class MapView : Console
     private (string Glyph, DfColor Color) WithEffects(GameObject o, Render r)
     {
         var (glyph, color) = (r.RenderString, r.ShownColor);
+        if (o.GetPart<Gas>() is { } gas) glyph = Gas.Glyphs[(GasPhase + gas.GlyphOffset()) % Gas.Glyphs.Length];
         var n = 0;
         foreach (var e in o.Effects)
         {
@@ -190,7 +194,7 @@ internal sealed class MapView : Console
     {
         GameObject? best = null;
         foreach (var o in game.Zone.ObjectsAt(x, y))
-            if (o.GetPart<Render>() is { } r && (visible || r.RenderLayer < 10) && (best == null || r.RenderLayer >= best.GetPart<Render>()!.RenderLayer))
+            if (o.GetPart<Render>() is { } r && (visible || r.Remembered) && (best == null || r.RenderLayer >= best.GetPart<Render>()!.RenderLayer))
                 best = o;
         return best;
     }
@@ -203,7 +207,7 @@ internal sealed class MapView : Console
         DfColor color = default;
         foreach (var o in game.Zone.ObjectsAt(x, y))
         {
-            if (o.GetPart<Render>() is not { } r || (!visible && r.RenderLayer >= 10)) continue;
+            if (o.GetPart<Render>() is not { } r || (!visible && !r.Remembered)) continue;
             if (best != null && r.RenderLayer < best.GetPart<Render>()!.RenderLayer) continue;
             DfColor? c = o == game.Player ? DfColor.LightBlue
                 : o.IsCreature ? game.IsHostile(o) ? DfColor.Red : game.IsFriendly(o) ? DfColor.Green : DfColor.Yellow

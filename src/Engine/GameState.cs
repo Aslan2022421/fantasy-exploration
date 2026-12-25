@@ -285,7 +285,7 @@ public sealed partial class GameState
             }
     }
 
-    internal static IEnumerable<(int x, int y)> Neighbors(int x, int y)
+    public static IEnumerable<(int x, int y)> Neighbors(int x, int y)
     {
         for (var dx = -1; dx <= 1; dx++)
             for (var dy = -1; dy <= 1; dy++)

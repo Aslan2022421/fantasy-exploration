@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 一區（照 Qud 的 Zone）：80×25 格，每格一串物件，地面、樹、生物、屍體都在同一串裡。
 // 區有編號：世界座標 (WX, WY) 與層 Z（地表 Z＝10，往下 11、12…，照 Qud）
-public sealed class Zone
+public sealed partial class Zone
 {
     public const int Width = 80;
     public const int Height = 25;
@@ -109,6 +109,7 @@ public sealed class Zone
         }
         // 還沒收進世界的（生成中、讀檔中）等 ZoneManager.Restore 一起看
         if (obj.IsCreature && World != null) WaterEffect.Sync(obj);
+        if (obj.IsCreature) EnterGas(obj);
         if (pits.Count == 0) return;
         if (obj.HasPart<Pit>())
             foreach (var o in cells[obj.X, obj.Y]) World?.Falling.Enqueue(o);
@@ -130,6 +131,7 @@ public sealed class Zone
         cells[x, y].Add(obj);
         if (obj.IsCreature) creatures.Add(obj);
         if (obj.HasPart<Pit>()) PitsChanged(obj);
+        TrackGas(obj);
         Arrived(obj);
         SightChanged(obj);
         // 生物第一次放進區裡的那一格就是出生的地方（不閒晃的走回這裡）
@@ -156,6 +158,7 @@ public sealed class Zone
         cells[obj.X, obj.Y].Remove(obj);
         creatures.Remove(obj);
         pits.Remove(obj);
+        ForgetGas(obj);
         SightChanged(obj);
         obj.Zone = null;
     }

@@ -40,7 +40,7 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
         new("RightHand", "右手", "Hand"), new("LeftHand", "左手", "Hand"),
         new("Hands", "雙手", "Hands"), new("Feet", "腳", "Feet"),
         new(RightMissileSlot, "右手遠程", "Missile"), new(LeftMissileSlot, "左手遠程", "Missile"),
-        new(ThrownSlot, "投擲武器", "Thrown"),
+        new(ThrownSlot, "投擲武器", "Thrown"), new(FloatingSlot, "身邊", FloatingSlot),
     };
 
     // 照 Qud：每隻手各有一格遠程武器，弓佔兩格（佔兩格的東西只記在其中一格，另一格靠 In 查得到）
@@ -48,6 +48,9 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     public const string LeftMissileSlot = "LeftMissile";
     // 投擲武器格（S9）：任何東西都能裝在這一格；舊存檔沒有這一格，讀進來是空的
     public const string ThrownSlot = "Thrown";
+
+    // 浮在身邊的東西（Qud 的 Floating Nearby）：不碰到身體，裝著時不算重量（Armor 的 AdjustTotalWeightEvent）
+    public const string FloatingSlot = "Floating";
 
     public WornItems Equipped { get; }
     public Body() => Equipped = new WornItems(this);

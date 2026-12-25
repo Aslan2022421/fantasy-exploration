@@ -9,7 +9,7 @@ internal sealed partial class PlaceMenus
     private List<GameObject> LookThings(int x, int y)
     {
         if (!Game.Seen[x, y]) return new();
-        var all = Game.Zone.ObjectsAt(x, y).Where(o => Game.Visible[x, y] || o.GetPart<Render>()?.RenderLayer < 10)
+        var all = Game.Zone.ObjectsAt(x, y).Where(o => Game.Visible[x, y] || o.GetPart<Render>()?.Remembered == true)
             .OrderByDescending(o => o.GetPart<Render>()?.RenderLayer ?? 0).ToList();
         return all.Any(o => o.GetPart<Render>()?.RenderLayer > 0) ? all.Where(o => o.GetPart<Render>()?.RenderLayer > 0).ToList() : all;
     }

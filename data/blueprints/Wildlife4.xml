@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 噴孢菇噴出來的孢子。數字照本機 Qud 2.0.213，出處在 design/gas-worm.md -->
+<objects>
+  <!-- FungalSporeGasLuminous；圖層 8 在物品上面、生物下面。顏色跟著噴的那一隻 -->
+  <object Name="SporeCloud" Inherits="Object">
+    <part Name="Render" DisplayName="孢子" RenderString="░" Color="Yellow" RenderLayer="8" />
+    <part Name="Physics" />
+    <part Name="Gas" Density="100" />
+    <description>細小的顆粒在空中打轉，看過去霧濛濛的。</description>
+  </object>
+</objects>

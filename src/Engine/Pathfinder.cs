@@ -54,11 +54,11 @@ public static class Pathfinder
         Step(zone, mover, tx, ty, (x, y) => zone.PitAt(x, y) == null && zone.CanEnter(mover, x, y));
 
     // 起點和終點不管走不走得進去都當成可以，所以終點是人或箱子時，路會停在它面前。
-    // 走一格的代價是 1 加水的難走程度（Qud 的 GridNode.Cost），能繞就不下水；knownOnly 是沒看過的格子不洩漏有水
+    // 走一格的代價是 1 加那一格的難走程度（Qud 的 GridNode.Cost），能繞就不下水、不進孢子；knownOnly 是沒看過的格子不洩漏有什麼
     private static (int dx, int dy)? Step(Zone zone, GameObject mover, int tx, int ty, Func<int, int, bool> passable, bool knownOnly = false)
     {
         var view = new LambdaGridView<bool>(Zone.Width, Zone.Height, p => passable(p.X, p.Y));
-        var cost = new LambdaGridView<double>(Zone.Width, Zone.Height, p => p == (tx, ty) || (knownOnly && !zone.Seen[p.X, p.Y]) ? 1 : 1 + zone.WaterWeight(mover, p.X, p.Y));
+        var cost = new LambdaGridView<double>(Zone.Width, Zone.Height, p => p == (tx, ty) || (knownOnly && !zone.Seen[p.X, p.Y]) ? 1 : 1 + zone.NavWeight(mover, p.X, p.Y));
         var path = new AStar(view, Distance.Chebyshev, cost, 1).ShortestPath(mover.X, mover.Y, tx, ty);
         if (path == null || path.Length == 0) return null;
         var first = path.GetStep(0);

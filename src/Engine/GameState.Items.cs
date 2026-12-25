@@ -45,21 +45,22 @@ public sealed partial class GameState
 
     // 全部拿走（V10，照 Qud 的 PickItem.TakeAll、GameObject.ShouldTakeAll）會拿哪些：腳下的（box 是 null）或箱子裡的，
     // 搬得動的都拿，屍體照選項（預設不拿）
-    public List<GameObject> TakeAllOf(GameObject? box) => (box == null ? TakeableHere : box.GetPart<Inventory>()?.Objects ?? new())
-        .Where(o => o.GetPart<Physics>()?.Takeable == true && (Options.TakeAllCorpses || !o.HasTag("Corpse"))).ToList();
+    // auto 只拿平常走過去會自動撿的（照 Qud 的 PickItem.TakeAuto）
+    public List<GameObject> TakeAllOf(GameObject? box, bool auto = false) => (box == null ? TakeableHere : box.GetPart<Inventory>()?.Objects ?? new())
+        .Where(o => o.GetPart<Physics>()?.Takeable == true && (auto ? AutoPickKind(o) : Options.TakeAllCorpses || !o.HasTag("Corpse"))).ToList();
 
     // 本來不會太重、全部拿走就會超過負重上限：畫面先問一次
-    public bool TakeAllOverloads(GameObject? box) => (box == null || !Holds(box)) && !Player.IsOverburdened
-        && Player.CarriedWeight + TakeAllOf(box).Sum(o => o.Weight) > Player.MaxCarriedWeight;
+    public bool TakeAllOverloads(GameObject? box, bool auto = false) => (box == null || !Holds(box)) && !Player.IsOverburdened
+        && Player.CarriedWeight + TakeAllOf(box, auto).Sum(o => o.Weight) > Player.MaxCarriedWeight;
 
     // 全部拿走：一樣花一個動作，從箱子拿也是。看得到敵人就不讓開始；每拿一樣之前再看一次，看到敵人、受傷就停
-    public void TakeAll(GameObject? box)
+    public void TakeAll(GameObject? box, bool auto = false)
     {
         walkTowardFoe = null;
         if (PlayerDead || VisibleFoesBlock("撿東西", resting: false)) return;
         var hp = CurrentHp;
         takingAll = true;
-        foreach (var item in TakeAllOf(box))
+        foreach (var item in TakeAllOf(box, auto))
         {
             if (InterruptingFoes(resting: false) is { Count: > 0 } foes)
             {

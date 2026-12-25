@@ -41,6 +41,8 @@ internal sealed record WindowSpec(string Title, List<ListRow> Rows)
     public string[]? SubTabs { get; init; }
     public int SubTab { get; init; }
     public Action<int>? OnSubTab { get; init; }
+    // 另外幾個鍵各自要做的事
+    public IReadOnlyList<(Keys Key, Action Do)> Keys { get; init; } = Array.Empty<(Keys, Action)>();
     // 按 Insert 要做的事（日誌新增一條）
     public Action? Insert { get; init; }
     public int MinRows { get; init; } = 1;
@@ -221,6 +223,7 @@ internal sealed class ListWindow : Console
             var side = k.IsKeyPressed(Keys.Left) || NumPadKeys.Pressed(k, Keys.NumPad4) ? -1 : k.IsKeyPressed(Keys.Right) || NumPadKeys.Pressed(k, Keys.NumPad6) ? 1 : 0;
             if (side != 0) { onPage((spec.SubTab + pages.Length + side) % pages.Length); return; }
         }
+        foreach (var (key, act) in spec.Keys) if (k.IsKeyPressed(key)) { act(); return; }
         if (spec.Insert is { } insert && k.IsKeyPressed(Keys.Insert)) { insert(); return; }
         if (spec.TitleAction is { } titled && k.IsKeyPressed(spec.TitleKey)) { titled(); return; }
         for (var i = 0; i < Math.Min(letters.Length, capacity); i++)

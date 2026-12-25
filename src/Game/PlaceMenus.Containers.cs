@@ -39,6 +39,8 @@ internal sealed partial class PlaceMenus
         host.Refresh();
     }
 
+    private readonly PickList picks = new(host);
+
     private void OpenContainer(GameObject box)
     {
         var items = box.GetPart<Inventory>()!.Objects;
@@ -53,10 +55,7 @@ internal sealed partial class PlaceMenus
         }
         // 拿走最後一樣就關掉，不接著問要不要放東西進去
         void Taken() => Again(() => { if (items.Count == 0) host.Close(); else OpenContainer(box); });
-        var rows = ItemMenus.TakeAllRow(host, box, () => OpenContainer(box)).ToList();
-        rows.AddRange(items.Select(o => host.Row(o, () => { Game.TakeFrom(box, o); Taken(); })));
-        rows.Add(new ListRow(null, "放東西進去", "", () => PutInto(box)));
-        host.Open(new WindowSpec(box.Name, rows));
+        picks.Open(box.Name, () => items, box, o => { Game.TakeFrom(box, o); Taken(); }, () => PutInto(box));
     }
 
     private void PutInto(GameObject box)

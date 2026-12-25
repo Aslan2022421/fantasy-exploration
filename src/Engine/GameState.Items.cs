@@ -15,7 +15,7 @@ public sealed partial class GameState
     {
         if (o.GetPart<MissileWeapon>() is not { } w)
             return Options.DetailedWeaponNames && o.GetPart<MeleeWeapon>() is { } m
-                ? $"{o.Name}（穿透 {Math.Min(Player.StatMod(Stats.Strength), m.MaxStrengthBonus) + m.PenBonus:+0;-0;+0}，上限 {m.MaxStrengthBonus + m.PenBonus:+0;-0;+0}，傷害 {m.MinDamage}～{m.MaxDamage}）" : o.Name;
+                ? $"{o.Name}（穿透 {Math.Min(m.StatModOf(Player), m.MaxStrengthBonus) + m.PenBonus:+0;-0;+0}，上限 {m.MaxStrengthBonus + m.PenBonus:+0;-0;+0}，傷害 {m.MinDamage}～{m.MaxDamage}）" : o.Name;
         var arrow = AmmoFor(w);
         return $"{o.BaseName}［{arrow?.GetPart<Render>()?.DisplayName ?? "空"}］";
     }

@@ -62,8 +62,9 @@ public static class MeleeCombat
         hitPercent = Math.Max(hitPercent, CriticalPercentOf(weapon.CritBonus));
         var roll = rng.Next(100);
         var critical = roll < CriticalPercentOf(weapon.CritBonus);
-        var extra = (critical ? 1 : 0) + target.PenetrationTaken + swarm;
-        var bonus = attacker.StatMod(Stats.Strength) + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
+        // 長刃的暴擊穿透更多
+        var extra = (critical ? 1 + (weapon.Kind == WeaponKind.LongBlade ? WeaponKinds.LongBladeCriticalPenetration : 0) : 0) + target.PenetrationTaken + swarm;
+        var bonus = weapon.StatModOf(attacker) + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
         var maxBonus = weapon.MaxStrengthBonus + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
         if (roll >= hitPercent) return new MeleeResult(false, false, 0, 0, 0, hitPercent, 0);
 

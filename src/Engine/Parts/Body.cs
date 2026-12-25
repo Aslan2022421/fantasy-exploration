@@ -90,7 +90,7 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     // 裝在這一格時，成對的另一格也一起佔掉：弓佔兩格遠程，長矛佔兩隻手
     public static bool TakesBoth(GameObject item, string slotId) => slotId switch
     {
-        "RightHand" or "LeftHand" => item.GetPart<MeleeWeapon>() is { UsesTwoSlots: true },
+        "RightHand" or "LeftHand" => item.GetPart<MeleeWeapon>() is { UsesTwoSlots: true } || item.GetPart<MissileWeapon>() is { UsesTwoSlots: true },
         RightMissileSlot or LeftMissileSlot => item.GetPart<MissileWeapon>() is { UsesTwoSlots: true },
         _ => false,
     };
@@ -103,11 +103,19 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
         return Slots.Where(s => s.Type == type);
     }
 
-    // 可以手動裝備的部位：原本的部位，加上投擲武器格（任何東西都能裝在這一格，S9）
-    public static IEnumerable<BodySlot> EquipSlotsFor(GameObject item) => SlotsFor(item).Append(Slots.Single(s => s.Id == ThrownSlot));
+    // 可以手動裝備的部位：原本的部位，加上兩隻手（撿得起來的都能拿，照 Qud 的 MeleeWeapon.Slot）與投擲武器格（任何東西都能裝在這一格，S9）
+    public static IEnumerable<BodySlot> EquipSlotsFor(GameObject item) => SlotsFor(item)
+        .Concat(Slots.Where(s => s.Type == "Hand" && item.GetPart<Physics>()?.Takeable == true)).Append(Slots.Single(s => s.Id == ThrownSlot)).Distinct();
 
-    // 穿戴著的東西；投擲武器格裡的只是準備要丟，不算
-    private IEnumerable<GameObject> Worn => Equipped.Where(kv => kv.Key != ThrownSlot).Select(kv => kv.Value);
+    // 列「這個部位能裝什麼」時該不該列：手只列武器與本來就拿在手上的，其他的從那樣東西的選單拿（Qud 的 RequireDesirable）
+    public static bool Suggests(GameObject item, BodySlot slot) => (slot.Type == "Hand" ? SlotsFor(item) : EquipSlotsFor(item)).Contains(slot);
+
+    // 裝在這一格只是拿著，不是穿戴：投擲武器格，以及拿在手上的護甲、盾、弓。不算護甲值、加成，也不能擋
+    public static bool OnlyHeld(GameObject item, string slotId) => slotId == ThrownSlot
+        || (slotId is "RightHand" or "LeftHand" && ((item.GetPart<Armor>()?.WornOn ?? item.GetPart<Shield>()?.WornOn) is { } on ? on != "Hand" : item.HasPart<MissileWeapon>()));
+
+    // 穿戴著的東西
+    private IEnumerable<GameObject> Worn => Equipped.Where(kv => !OnlyHeld(kv.Value, kv.Key)).Select(kv => kv.Value);
 
     // 穿戴著、沒壞的遺物；沒有是 null
     public List<Relic>? Relics => Worn.Any(o => o.HasPart<Relic>()) ? Worn.Where(o => !o.IsBusted).Select(o => o.GetPart<Relic>()).OfType<Relic>().ToList() : null;

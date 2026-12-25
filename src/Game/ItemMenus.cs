@@ -27,8 +27,8 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
     {
         var parts = new List<string>();
         if (o.GetPart<MeleeWeapon>() is { } w) parts.Add($"傷害 {w.MinDamage}～{w.MaxDamage}　"
-            + (wielder == null ? $"力量上限 {w.MaxStrengthBonus}" : $"力量加成最多 +{w.MaxStrengthBonus}（你有 {wielder.StatMod(Stats.Strength):+0;-0;+0}）")
-            + (w.PenBonus == 0 ? "" : $"　穿透 {w.PenBonus:+0;-0}") + (w.UsesTwoSlots ? "　要兩隻手拿" : ""));
+            + (wielder == null ? $"力量上限 {w.MaxStrengthBonus}" : $"力量加成最多 +{w.MaxStrengthBonus}（你有 {w.StatModOf(wielder):+0;-0;+0}）")
+            + (w.PenBonus == 0 ? "" : $"　穿透 {w.PenBonus:+0;-0}") + (w.UsesTwoSlots ? "　要兩隻手拿" : "") + (wielder == null ? "" : $"　{WeaponKinds.Text(WeaponKinds.Of(o))}"));
         if (wielder != null && o.GetPart<DiggingTool>() is { } dig) parts.Add($"對牆的穿透 +{dig.PenetrationBonus}　打穿 {dig.HitsRequired} 下打壞牆");
         if (o.GetPart<MissileWeapon>() is { } m)
             parts.Add($"每發多偏 {m.WeaponAccuracy} 度" + (wielder == null ? "" : $"（正負）{(m.PenetrationStat == Stats.Strength ? "　力量加進穿透（上限看箭）" : "")}"));
@@ -129,8 +129,11 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     // 背包裡的一樣東西：裝備到能放的部位，或丟下（重要的先問）
     private void OpenItem(GameObject o)
     {
-        var rows = Body.EquipSlotsFor(o).SelectMany(s => EquipRows(s, o)).ToList();
+        // 只是拿在手上的排在後面，常用的先看到
+        var slots = Body.EquipSlotsFor(o).ToLookup(s => s.Type != "Hand" || Body.Suggests(o, s));
+        var rows = slots[true].SelectMany(s => EquipRows(s, o)).ToList();
         rows.AddRange(PartActions(o));
+        rows.AddRange(slots[false].SelectMany(s => EquipRows(s, o)));
         rows.Add(new ListRow(null, "丟下", "", () => DropItem(o, CharacterSheet.InventoryPage, () => OpenItem(o))));
         host.Open(new WindowSpec(Game.DisplayName(o), rows) { Text = About(o), Back = () => openSheet(CharacterSheet.InventoryPage) });
     }
@@ -243,7 +246,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     private void UnequipAndChoose(BodySlot s, GameObject old)
     {
         Game.Unequip(s);
-        var rows = Game.Bag.Objects.Where(o => o != old && !o.IsBusted && Body.EquipSlotsFor(o).Contains(s))
+        var rows = Game.Bag.Objects.Where(o => o != old && !o.IsBusted && Body.Suggests(o, s))
             .Select(o => host.Row(o, () => { Game.Equip(o, s); Done(CharacterSheet.EquipmentPage); })).ToList();
         if (rows.Count == 0)
         {
@@ -257,7 +260,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     // 空的部位：列出背包裡能放在這裡的東西
     private void OpenFitting(BodySlot s)
     {
-        var rows = Game.Bag.Objects.Where(o => !o.IsBusted && Body.EquipSlotsFor(o).Contains(s)).Select(o => host.Row(o, () =>
+        var rows = Game.Bag.Objects.Where(o => !o.IsBusted && Body.Suggests(o, s)).Select(o => host.Row(o, () =>
         {
             Game.Equip(o, s);
             Done(CharacterSheet.EquipmentPage);

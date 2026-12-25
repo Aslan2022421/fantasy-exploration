@@ -10,7 +10,7 @@
   <object Name="BronzeDagger" Inherits="Equipment">
     <part Name="Render" DisplayName="青銅匕首" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="1" />
-    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="4" MaxStrengthBonus="3" />
+    <part Name="MeleeWeapon" Kind="ShortBlade" Verb="刺" MinDamage="1" MaxDamage="4" MaxStrengthBonus="3" />
     <part Name="ThrownWeapon" MinDamage="1" MaxDamage="4" Penetration="3" />
     <part Name="Commerce" Value="20" />
     <tag Name="Category" Value="近戰武器" />
@@ -23,7 +23,7 @@
   <object Name="BronzeLongSword" Inherits="Equipment">
     <part Name="Render" DisplayName="青銅長劍" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="5" />
-    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="6" MaxStrengthBonus="3" />
+    <part Name="MeleeWeapon" Kind="LongBlade" Verb="砍" MinDamage="1" MaxDamage="6" MaxStrengthBonus="3" />
     <part Name="Commerce" Value="30" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="2" />
@@ -35,7 +35,7 @@
   <object Name="BronzeBattleAxe" Inherits="Equipment">
     <part Name="Render" DisplayName="青銅戰斧" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="5" />
-    <part Name="MeleeWeapon" Verb="劈" MinDamage="2" MaxDamage="4" MaxStrengthBonus="3" />
+    <part Name="MeleeWeapon" Kind="Axe" Verb="劈" MinDamage="2" MaxDamage="4" MaxStrengthBonus="3" />
     <part Name="Commerce" Value="25" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="2" />
@@ -47,7 +47,7 @@
   <object Name="BronzeWarHammer" Inherits="Equipment">
     <part Name="Render" DisplayName="青銅戰鎚" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="4" />
-    <part Name="MeleeWeapon" Verb="敲" Damage="2d2" MaxStrengthBonus="3" />
+    <part Name="MeleeWeapon" Kind="Cudgel" Verb="敲" Damage="2d2" MaxStrengthBonus="3" />
     <part Name="Commerce" Value="20" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Blunt" />
@@ -60,7 +60,7 @@
   <object Name="BronzeSpear" Inherits="Equipment">
     <part Name="Render" DisplayName="青銅長矛" RenderString="/" Color="Brown" />
     <part Name="Physics" Weight="7" />
-    <part Name="MeleeWeapon" Verb="刺" Damage="3d2" PenBonus="1" MaxStrengthBonus="3" UsesTwoSlots="true" />
+    <part Name="MeleeWeapon" Kind="Spear" Verb="刺" Damage="3d2" PenBonus="1" MaxStrengthBonus="3" UsesTwoSlots="true" />
     <part Name="Commerce" Value="30" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="2" />
@@ -82,7 +82,7 @@
   <object Name="IronDagger" Inherits="Equipment">
     <part Name="Render" DisplayName="鐵匕首" RenderString="\" Color="DarkGray" />
     <part Name="Physics" Weight="1" />
-    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="6" MaxStrengthBonus="4" />
+    <part Name="MeleeWeapon" Kind="ShortBlade" Verb="刺" MinDamage="1" MaxDamage="6" MaxStrengthBonus="4" />
     <part Name="ThrownWeapon" MinDamage="1" MaxDamage="6" Penetration="4" />
     <part Name="Commerce" Value="40" />
     <tag Name="Category" Value="近戰武器" />
@@ -95,7 +95,7 @@
   <object Name="IronLongSword" Inherits="Equipment">
     <part Name="Render" DisplayName="鐵長劍" RenderString="\" Color="DarkGray" />
     <part Name="Physics" Weight="6" />
-    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="8" MaxStrengthBonus="4" />
+    <part Name="MeleeWeapon" Kind="LongBlade" Verb="砍" MinDamage="1" MaxDamage="8" MaxStrengthBonus="4" />
     <part Name="Commerce" Value="55" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="3" />
@@ -107,7 +107,7 @@
   <object Name="IronBattleAxe" Inherits="Equipment">
     <part Name="Render" DisplayName="鐵戰斧" RenderString="\" Color="DarkGray" />
     <part Name="Physics" Weight="6" />
-    <part Name="MeleeWeapon" Verb="劈" MinDamage="2" MaxDamage="5" MaxStrengthBonus="4" />
+    <part Name="MeleeWeapon" Kind="Axe" Verb="劈" MinDamage="2" MaxDamage="5" MaxStrengthBonus="4" />
     <part Name="Commerce" Value="55" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="3" />
@@ -119,7 +119,7 @@
   <object Name="IronWarHammer" Inherits="Equipment">
     <part Name="Render" DisplayName="鐵戰鎚" RenderString="\" Color="DarkGray" />
     <part Name="Physics" Weight="6" />
-    <part Name="MeleeWeapon" Verb="敲" Damage="2d3" MaxStrengthBonus="4" />
+    <part Name="MeleeWeapon" Kind="Cudgel" Verb="敲" Damage="2d3" MaxStrengthBonus="4" />
     <part Name="Commerce" Value="40" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Blunt" />
@@ -132,7 +132,7 @@
   <object Name="IronSpear" Inherits="Equipment">
     <part Name="Render" DisplayName="鐵長矛" RenderString="/" Color="DarkGray" />
     <part Name="Physics" Weight="8" />
-    <part Name="MeleeWeapon" Verb="刺" Damage="3d2+1" PenBonus="1" MaxStrengthBonus="4" UsesTwoSlots="true" />
+    <part Name="MeleeWeapon" Kind="Spear" Verb="刺" Damage="3d2+1" PenBonus="1" MaxStrengthBonus="4" UsesTwoSlots="true" />
     <part Name="Commerce" Value="55" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="3" />
@@ -155,7 +155,7 @@
   <object Name="SteelDagger" Inherits="Equipment">
     <part Name="Render" DisplayName="鋼匕首" RenderString="\" Color="White" />
     <part Name="Physics" Weight="1" />
-    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="8" MaxStrengthBonus="5" />
+    <part Name="MeleeWeapon" Kind="ShortBlade" Verb="刺" MinDamage="1" MaxDamage="8" MaxStrengthBonus="5" />
     <part Name="ThrownWeapon" MinDamage="1" MaxDamage="8" Penetration="5" />
     <part Name="Commerce" Value="75" />
     <tag Name="Category" Value="近戰武器" />
@@ -168,7 +168,7 @@
   <object Name="SteelLongSword" Inherits="Equipment">
     <part Name="Render" DisplayName="鋼長劍" RenderString="\" Color="White" />
     <part Name="Physics" Weight="5" />
-    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="10" MaxStrengthBonus="5" />
+    <part Name="MeleeWeapon" Kind="LongBlade" Verb="砍" MinDamage="1" MaxDamage="10" MaxStrengthBonus="5" />
     <part Name="Commerce" Value="95" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="4" />
@@ -180,7 +180,7 @@
   <object Name="SteelBattleAxe" Inherits="Equipment">
     <part Name="Render" DisplayName="鋼戰斧" RenderString="\" Color="White" />
     <part Name="Physics" Weight="5" />
-    <part Name="MeleeWeapon" Verb="劈" MinDamage="2" MaxDamage="7" MaxStrengthBonus="5" />
+    <part Name="MeleeWeapon" Kind="Axe" Verb="劈" MinDamage="2" MaxDamage="7" MaxStrengthBonus="5" />
     <part Name="Commerce" Value="95" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="4" />
@@ -192,7 +192,7 @@
   <object Name="SteelWarHammer" Inherits="Equipment">
     <part Name="Render" DisplayName="鋼戰鎚" RenderString="\" Color="White" />
     <part Name="Physics" Weight="5" />
-    <part Name="MeleeWeapon" Verb="敲" Damage="2d4" MaxStrengthBonus="5" />
+    <part Name="MeleeWeapon" Kind="Cudgel" Verb="敲" Damage="2d4" MaxStrengthBonus="5" />
     <part Name="Commerce" Value="80" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Blunt" />
@@ -205,7 +205,7 @@
   <object Name="SteelSpear" Inherits="Equipment">
     <part Name="Render" DisplayName="鋼長矛" RenderString="/" Color="White" />
     <part Name="Physics" Weight="8" />
-    <part Name="MeleeWeapon" Verb="刺" Damage="3d2+2" PenBonus="1" MaxStrengthBonus="5" UsesTwoSlots="true" />
+    <part Name="MeleeWeapon" Kind="Spear" Verb="刺" Damage="3d2+2" PenBonus="1" MaxStrengthBonus="5" UsesTwoSlots="true" />
     <part Name="Commerce" Value="95" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="4" />
@@ -228,7 +228,7 @@
   <object Name="AdamantDagger" Inherits="Equipment">
     <part Name="Render" DisplayName="精金匕首" RenderString="\" Color="LightCyan" />
     <part Name="Physics" Weight="2" />
-    <part Name="MeleeWeapon" Verb="刺" MinDamage="1" MaxDamage="10" MaxStrengthBonus="6" />
+    <part Name="MeleeWeapon" Kind="ShortBlade" Verb="刺" MinDamage="1" MaxDamage="10" MaxStrengthBonus="6" />
     <part Name="ThrownWeapon" MinDamage="1" MaxDamage="10" Penetration="6" />
     <part Name="Commerce" Value="150" />
     <tag Name="Category" Value="近戰武器" />
@@ -241,7 +241,7 @@
   <object Name="AdamantLongSword" Inherits="Equipment">
     <part Name="Render" DisplayName="精金長劍" RenderString="\" Color="LightCyan" />
     <part Name="Physics" Weight="9" />
-    <part Name="MeleeWeapon" Verb="砍" MinDamage="1" MaxDamage="12" MaxStrengthBonus="6" />
+    <part Name="MeleeWeapon" Kind="LongBlade" Verb="砍" MinDamage="1" MaxDamage="12" MaxStrengthBonus="6" />
     <part Name="Commerce" Value="195" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="5" />
@@ -253,7 +253,7 @@
   <object Name="AdamantBattleAxe" Inherits="Equipment">
     <part Name="Render" DisplayName="精金戰斧" RenderString="\" Color="LightCyan" />
     <part Name="Physics" Weight="9" />
-    <part Name="MeleeWeapon" Verb="劈" MinDamage="2" MaxDamage="9" MaxStrengthBonus="6" />
+    <part Name="MeleeWeapon" Kind="Axe" Verb="劈" MinDamage="2" MaxDamage="9" MaxStrengthBonus="6" />
     <part Name="Commerce" Value="185" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="5" />
@@ -265,7 +265,7 @@
   <object Name="AdamantWarHammer" Inherits="Equipment">
     <part Name="Render" DisplayName="精金戰鎚" RenderString="\" Color="LightCyan" />
     <part Name="Physics" Weight="9" />
-    <part Name="MeleeWeapon" Verb="敲" Damage="2d4+1" MaxStrengthBonus="6" />
+    <part Name="MeleeWeapon" Kind="Cudgel" Verb="敲" Damage="2d4+1" MaxStrengthBonus="6" />
     <part Name="Commerce" Value="160" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Blunt" />
@@ -278,7 +278,7 @@
   <object Name="AdamantSpear" Inherits="Equipment">
     <part Name="Render" DisplayName="精金長矛" RenderString="/" Color="LightCyan" />
     <part Name="Physics" Weight="9" />
-    <part Name="MeleeWeapon" Verb="刺" Damage="5d2" PenBonus="1" MaxStrengthBonus="6" UsesTwoSlots="true" />
+    <part Name="MeleeWeapon" Kind="Spear" Verb="刺" Damage="5d2" PenBonus="1" MaxStrengthBonus="6" UsesTwoSlots="true" />
     <part Name="Commerce" Value="195" />
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="5" />

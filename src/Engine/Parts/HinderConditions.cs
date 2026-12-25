@@ -2,7 +2,8 @@ namespace FantasyExploration.Engine;
 
 // 走不開與數值下降的狀態（U3，出處：本機 Qud 2.0.213 的 Effects 同名類別）
 
-// 卡住（Stuck）：想走開或近戰攻擊時擲力量，沒過就用掉那次行動、留在原地，過了就脫困。時間到、換區也脫困
+// 卡住（Stuck）：想走開或近戰攻擊時擲力量，沒過就用掉那次行動、留在原地，過了就脫困。時間到、換區也脫困。
+// 穿著塗了油的東西（標籤 Greased）不會卡住（Qud 的 Greased）
 public sealed class StuckEffect : Effect, IHandle<LeavingCellEvent>, IHandle<StartingAttackEvent>
 {
     public int SaveTarget { get; set; } = 15;
@@ -16,7 +17,7 @@ public sealed class StuckEffect : Effect, IHandle<LeavingCellEvent>, IHandle<Sta
     public override bool BlocksMoving => true;
     public override bool EndsOnZoneChange => true;
 
-    protected override bool Fits(GameObject target) => !target.HasEffect<StuckEffect>();
+    protected override bool Fits(GameObject target) => !target.HasEffect<StuckEffect>() && target.GetPart<Body>()?.Wears("Greased") != true;
 
     public bool HandleEvent(LeavingCellEvent e) => Struggle(e.Rng);
     public bool HandleEvent(StartingAttackEvent e) => Struggle(e.Rng);

@@ -103,7 +103,7 @@
 | 頭 | 3 | Fork-Horned Helmet 3、4 | 用角頂人的另一下攻擊 |
 | 頭 | 3 | Headlamp | 頭燈；紫色晶石與 DF 沒有會發光的帽子，礦工盔已經有光 |
 | 身體 | 4 | Plastifer Chem Vest | 用藥不花時間；其他數值跟戰法師長袍一樣 |
-| 頭、背、腳、手臂 | 4、5 | Ganglionic Teleprojector、Helping Hands、Gyrocopter Backpack、Step Sowers、Slip Ring、Force Bracelet | 控制別人、多兩隻手、飛、踩出毒氣、滑脫、力場；兩邊都沒有同用途的 |
+| 頭、背、腳、手臂 | 4、5 | Ganglionic Teleprojector、Helping Hands、Gyrocopter Backpack、Step Sowers、Slip Ring、Force Bracelet | 控制別人、多兩隻手、飛、走過長出植物、滑脫、力場；兩邊都沒有同用途的 |
 | 手臂 | 3、4 | Wrist Fan、Wristcalc、Precinct Navigator | 吹散毒氣、計算、導航；同上 |
 | 短刃、斧 | 2 | Steel Kukri、Steel Utility Knife、Steel Butcher Knife、Steel Vinereaper、Desert Kris | 數值跟匕首、戰斧一樣，做了只是同一把換名字 |
 | 棍、長刃、短刃、斧 | 1、2 | Wrench、Pestle、Warhammer2、iron 各件 | 工具；iron 是 Qud 夾在兩階中間的，我們一階一種金屬 |

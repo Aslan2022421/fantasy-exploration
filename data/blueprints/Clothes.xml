@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   布、皮、骨、殼做的衣物，以及戴在臉、手臂、背後、浮在身邊的東西。金屬的護甲在 Armor.xml。
+  換掉科幻衣物的那些在 Clothes2.xml，整張對照表在 design/items.md。
   數值照本機 Qud 2.0.213 的 Items.xml，名字先找 DF 的 item_armor、item_helm、item_shoes、item_gloves 等檔，每件上面寫著對到哪一件。
   派系聲望、偽裝這類我們沒有的效果不寫。
   標籤 Springy 是軟得上不了漆（Qud 的 Springy 超過 0.5），Metal 是會生鏽。

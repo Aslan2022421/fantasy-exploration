@@ -68,6 +68,7 @@
       <object Blueprint="SteelBattleAxe" Weight="20" />
       <object Blueprint="SteelWarHammer" Weight="20" />
       <object Blueprint="SteelSpear" Weight="20" />
+      <object Blueprint="IronScimitar" Weight="20" />
       <table Name="Melee 4R" Weight="1" />
     </group>
   </population>
@@ -79,6 +80,8 @@
       <object Blueprint="AdamantBattleAxe" Weight="20" />
       <object Blueprint="AdamantWarHammer" Weight="20" />
       <object Blueprint="AdamantSpear" Weight="20" />
+      <object Blueprint="SteelJambiya" Weight="30" />
+      <object Blueprint="SteelSaber" Weight="30" />
     </group>
   </population>
 
@@ -117,6 +120,7 @@
       <object Blueprint="BronzeChainMail" Weight="20" />
       <object Blueprint="LeatherBoots" Weight="20" />
       <object Blueprint="LeatherCloak" Weight="10" />
+      <object Blueprint="TravellingCloak" Weight="10" />
       <table Name="Armor 3C" Weight="1" />
     </group>
   </population>
@@ -125,6 +129,7 @@
     <group Style="pickone">
       <object Blueprint="BoneHelmet" Weight="20" />
       <object Blueprint="Sandals" Weight="20" />
+      <object Blueprint="CrabShield" Weight="5" />
       <table Name="Armor 3R" Weight="1" />
     </group>
   </population>
@@ -149,6 +154,10 @@
       <object Blueprint="ApeLeatherCap" Weight="10" />
       <object Blueprint="ApeLeatherGloves" Weight="10" />
       <object Blueprint="LeatherBackpack" Weight="10" />
+      <object Blueprint="PaddedCoif" Weight="10" />
+      <object Blueprint="PaddedDoublet" Weight="10" />
+      <object Blueprint="RidingBoots" Weight="10" />
+      <object Blueprint="FalconerGloves" Weight="10" />
       <table Name="Armor 4C" Weight="1" />
     </group>
   </population>
@@ -159,6 +168,13 @@
       <object Blueprint="SnakeskinArmlet" Weight="20" />
       <object Blueprint="ShellHelmet" Weight="5" />
       <object Blueprint="ShadeLens" Weight="5" />
+      <object Blueprint="MinerHelmet" Weight="20" />
+      <object Blueprint="StormMageRobe" Weight="10" />
+      <object Blueprint="DuelistBoots" Weight="10" />
+      <object Blueprint="GreasedBoots" Weight="10" />
+      <object Blueprint="RopeNet" Weight="5" />
+      <object Blueprint="SorcererBracers" Weight="5" />
+      <object Blueprint="IronMask" Weight="5" />
       <table Name="Armor 4R" Weight="1" />
     </group>
   </population>
@@ -177,6 +193,12 @@
       <object Blueprint="SteelBoots" Weight="20" />
       <object Blueprint="SteelShield" Weight="20" />
       <object Blueprint="WoolWristband" Weight="5" />
+      <object Blueprint="StormMageRobe" Weight="10" />
+      <object Blueprint="BattlemageRobe" Weight="10" />
+      <object Blueprint="BattlemageCowl" Weight="10" />
+      <object Blueprint="BattlemageGloves" Weight="10" />
+      <object Blueprint="BattlemageBoots" Weight="10" />
+      <object Blueprint="DuelistDoublet" Weight="10" />
       <table Name="Armor 5C" Weight="1" />
     </group>
   </population>
@@ -185,6 +207,9 @@
     <group Style="pickone">
       <object Blueprint="SteelCloak" Weight="20" />
       <object Blueprint="SilkShoes" Weight="10" />
+      <object Blueprint="GreasedBoots" Weight="10" />
+      <object Blueprint="DuelistBoots" Weight="10" />
+      <object Blueprint="RopeNet" Weight="10" />
       <table Name="Armor 5R" Weight="1" />
     </group>
   </population>
@@ -211,6 +236,9 @@
     <group Style="pickone">
       <object Blueprint="AdamantHelmet" Weight="10" />
       <object Blueprint="AdamantScaleArmor" Weight="10" />
+      <object Blueprint="CourtMageCape" Weight="3" />
+      <object Blueprint="CourtMageGloves" Weight="3" />
+      <object Blueprint="CourtMageCirclet" Weight="3" />
     </group>
   </population>
 
@@ -251,7 +279,19 @@
     </group>
   </population>
 
-  <!-- 弓：去掉火器只剩複合弓，第 4 階起沒有弓（Missile 2 在 Loot.xml） -->
+  <!-- 弓：去掉火器只剩複合弓與古長弓（Missile 2 在 Loot.xml） -->
+  <population Name="Missile 4">
+    <group Style="pickone">
+      <object Blueprint="OldLongbow" Weight="5" />
+    </group>
+  </population>
+
+  <population Name="Missile 5">
+    <group Style="pickone">
+      <object Blueprint="OldLongbow" Weight="5" />
+    </group>
+  </population>
+
   <population Name="Missile 3">
     <group Style="pickone">
       <object Blueprint="CompoundBow" Weight="10" />
@@ -399,6 +439,7 @@
       <table Name="Utility 1" Weight="40" />
       <table Name="Food 1" Weight="50" />
       <table Name="Meds 4" Weight="20" />
+      <table Name="Missile 4" Weight="20" />
       <table Name="Coins 4" Weight="40" />
       <table Name="Loot 5C" Weight="1" />
     </group>
@@ -409,6 +450,7 @@
       <table Name="Melee 4R" Weight="50" />
       <table Name="Armor 4R" Weight="50" />
       <table Name="Utility 1" Weight="40" />
+      <table Name="Missile 4" Weight="20" />
       <table Name="Coins 5" Weight="40" />
       <table Name="Loot 5R" Weight="1" />
     </group>
@@ -429,6 +471,7 @@
       <table Name="Utility 1" Weight="40" />
       <table Name="Food 1" Weight="50" />
       <table Name="Meds 4" Weight="20" />
+      <table Name="Missile 5" Weight="20" />
       <table Name="Coins 5" Weight="40" />
     </group>
   </population>
@@ -491,6 +534,7 @@
     <group Style="pickone">
       <table Name="Melee 4" Number="1d4+2" />
       <table Name="Armor 4" Number="1d4+2" />
+      <table Name="Missile 4" Number="1d4+2" />
       <table Name="Ammo 4" Number="1d4+2" />
     </group>
   </population>
@@ -506,6 +550,7 @@
     <group Style="pickone">
       <table Name="Melee 5" Number="1d4+2" />
       <table Name="Armor 5" Number="1d4+2" />
+      <table Name="Missile 5" Number="1d4+2" />
       <table Name="Ammo 5" Number="1d4+2" />
     </group>
   </population>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  換掉 Qud 的科幻武器與其餘留用的武器；每件上面寫的是 Qud 原物件，換成什麼、出處在 design/items.md。標籤說明見 Items.xml、Clothes.xml。
+-->
+<objects>
+  <!-- Staff -->
+  <object Name="Staff" Inherits="Equipment">
+    <part Name="Render" DisplayName="木杖" RenderString="\" Color="Brown" />
+    <part Name="Physics" Weight="4" />
+    <part Name="MeleeWeapon" Kind="Cudgel" Verb="敲" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
+    <part Name="Commerce" Value="12" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Blunt" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Weapon,Common" />
+    <tag Name="NoRelic" />
+    <description>跟人一樣高的硬木杖。</description>
+  </object>
+
+  <!-- Hand Axe -->
+  <object Name="CopperHandAxe" Inherits="Equipment">
+    <part Name="Render" DisplayName="銅手斧" RenderString="\" Color="LightRed" />
+    <part Name="Physics" Weight="4" />
+    <part Name="MeleeWeapon" Kind="Axe" Verb="劈" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
+    <part Name="Commerce" Value="3" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Metal" />
+    <description>短柄的小斧頭，劈柴也用它。</description>
+  </object>
+
+  <!-- Mace2 -->
+  <object Name="CopperMace" Inherits="Equipment">
+    <part Name="Render" DisplayName="銅釘頭錘" RenderString="\" Color="LightRed" />
+    <part Name="Physics" Weight="6" />
+    <part Name="MeleeWeapon" Kind="Cudgel" Verb="敲" MinDamage="2" MaxDamage="2" MaxStrengthBonus="1" />
+    <part Name="Commerce" Value="10" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Blunt" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Weapon,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Metal" />
+    <description>木柄上套著一顆帶釘的銅球。</description>
+  </object>
+
+  <!-- SalthopperMandible -->
+  <object Name="IronScimitar" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵彎刀" RenderString="\" Color="DarkGray" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Kind="LongBlade" Verb="砍" MinDamage="1" MaxDamage="10" MaxStrengthBonus="4" />
+    <part Name="Commerce" Value="35" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="NoRelic" />
+    <tag Name="Metal" />
+    <description>刀身彎得像新月，單面開刃。</description>
+  </object>
+
+  <!-- Gaslight Dagger（有電時） -->
+  <object Name="SteelJambiya" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼彎匕首" RenderString="\" Color="White" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Kind="ShortBlade" Verb="刺" MinDamage="1" MaxDamage="6" PenBonus="5" MaxStrengthBonus="0" IgnoreStrength="true" />
+    <part Name="Commerce" Value="120" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Weapon,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Metal" />
+    <description>兩面開刃的彎匕首，利得不用出力。</description>
+  </object>
+
+  <!-- Gaslight Sword（有電時） -->
+  <object Name="SteelSaber" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼軍刀" RenderString="\" Color="White" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MeleeWeapon" Kind="LongBlade" Verb="砍" MinDamage="1" MaxDamage="8" PenBonus="5" MaxStrengthBonus="0" IgnoreStrength="true" />
+    <part Name="Commerce" Value="120" />
+    <tag Name="Category" Value="近戰武器" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Weapon,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Metal" />
+    <description>細長微彎的軍刀，靠刀刃不靠力氣。</description>
+  </object>
+
+  <!-- Turbow：PenetrationModifier 4、DamageDieModifier 4、DamageModifier 1 -->
+  <object Name="OldLongbow" Inherits="Equipment">
+    <part Name="Render" DisplayName="古長弓" RenderString=")" Color="Yellow" />
+    <part Name="Physics" Weight="5" />
+    <part Name="MissileWeapon" UsesTwoSlots="true" WeaponAccuracy="9" PenetrationStat="Strength" PenetrationBonus="4" MinDamageBonus="1" MaxDamageBonus="5" />
+    <part Name="Commerce" Value="200" />
+    <tag Name="Category" Value="遠程武器" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Missile,Common" />
+    <tag Name="NoRelic" />
+    <description>比人還高的舊弓，弓身的木頭已經沒有人認得。</description>
+  </object>
+</objects>

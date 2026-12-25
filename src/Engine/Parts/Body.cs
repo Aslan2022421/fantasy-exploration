@@ -31,7 +31,7 @@ public sealed class WornItems(Body body) : Dictionary<string, GameObject>
 }
 
 // 身體（部位照 Qud 的 Humanoid）：哪個部位裝備了什麼。裝備中的東西不在背包裡
-public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEvent>
+public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEvent>, IHandle<BeforeApplyDamageEvent>
 {
     public static readonly BodySlot[] Slots =
     {
@@ -124,6 +124,9 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     public int ArmorBonus => Worn.Where(o => !o.IsBusted).Sum(o => o.WornArmorValue);
     public int DodgeBonus => Worn.Where(o => !o.IsBusted).Sum(o => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0));
 
+    // 穿戴著、沒壞的東西裡有沒有帶這個標籤的
+    public bool Wears(string tag) => Worn.Any(o => !o.IsBusted && o.BlueprintTag(tag) != null);
+
     // 近戰命中加多少；負重上限變成幾倍，好幾件各乘一次（Qud 的 GetToHitModifierEvent、GetMaxCarriedWeightEvent）
     public int ToHitBonus => Worn.Where(o => !o.IsBusted).Sum(o => o.GetPart<Armor>()?.ToHit ?? 0);
     public double CarryFactor => Worn.Where(o => !o.IsBusted).Aggregate(1.0, (f, o) => f * (100 + (o.GetPart<Armor>()?.CarryBonus ?? 0)) / 100);
@@ -137,6 +140,13 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
         if (e.DryRun) return true;
         foreach (var o in Equipped.Values)
             if (o.GetPart<Shield>() is { } s) s.Blocked = false;
+        return true;
+    }
+
+    // 會彈回傷害的裝備各彈一次
+    public bool HandleEvent(BeforeApplyDamageEvent e)
+    {
+        foreach (var o in Worn.Where(o => !o.IsBusted && o.HasPart<ReflectDamage>()).ToList()) o.GetPart<ReflectDamage>()!.Reflect(Parent, e);
         return true;
     }
 

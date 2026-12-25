@@ -32,6 +32,7 @@ public static class GearCompare
             Compare("負重上限", Signed(oldWorn.GetPart<Armor>()?.CarryBonus ?? 0), Signed(nowWorn.GetPart<Armor>()?.CarryBonus ?? 0), "%");
             Compare("箭的穿透", Signed(oldWorn.GetPart<MissileWeapon>()?.PenetrationBonus ?? 0), Signed(nowWorn.GetPart<MissileWeapon>()?.PenetrationBonus ?? 0));
             Compare("箭的最大傷害", Signed(oldWorn.GetPart<MissileWeapon>()?.MaxDamageBonus ?? 0), Signed(nowWorn.GetPart<MissileWeapon>()?.MaxDamageBonus ?? 0));
+            Compare("彈回傷害", (oldWorn.GetPart<ReflectDamage>()?.Percent ?? 0).ToString(), (nowWorn.GetPart<ReflectDamage>()?.Percent ?? 0).ToString(), "%");
             Compare("照亮", (old.GetPart<LightSource>()?.Radius ?? 0).ToString(), (now.GetPart<LightSource>()?.Radius ?? 0).ToString(), " 格");
         }
         Compare("重量", One(old), One(now));

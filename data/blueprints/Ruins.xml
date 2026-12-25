@@ -56,7 +56,7 @@
   <object Name="RuinLockedDoor" Inherits="Door">
     <part Name="Render" DisplayName="鐵門" Color="LightCyan" />
     <part Name="Door" Locked="true" />
-    <description>包著鐵皮的門，鎖還管用。鑰匙多半帶在這一層哪隻怪物身上，把門打壞也進得去。</description>
+    <description>包著鐵皮的門，鎖還管用。鑰匙多半帶在這一層哪隻怪物身上，沒有鑰匙就自己撬，把門打壞也進得去。</description>
   </object>
 
   <object Name="RuinKey" Inherits="Equipment">

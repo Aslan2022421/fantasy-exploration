@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 門（照 Qud 的 Door）：關著時擋路也擋視線，走進去就打開；開著時可以用「使用」關上
 public sealed class Door : Part, IHandle<EnteringCellEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
-    public const string Toggle = "OpenClose";
+    public const string Toggle = "OpenClose", Pick = "PickLock";
 
     public bool Open { get; set; }
     public string ClosedGlyph { get; set; } = "+";
@@ -13,17 +13,23 @@ public sealed class Door : Part, IHandle<EnteringCellEvent>, IHandle<GetActionsE
     public bool Locked { get; set; }
     public string Key { get; set; } = "";
 
+    // 撬鎖失敗時射箭的機關已經射過了（GameState.PickLock）；一扇門只射一次，跟著存檔走
+    public bool Sprung { get; set; }
+
     public bool HandleEvent(EnteringCellEvent e) => Open;
 
     public bool HandleEvent(GetActionsEvent e)
     {
         e.Add(new ObjectAction(Toggle, Open ? 'C' : 'O', Open ? "關上" : "打開") { Default = 10, Use = true });
+        // 沒有鑰匙的上鎖的門：打不開，所以一開始亮著的是撬鎖。空白鍵還是只試著打開，不會沒問就觸發機關
+        if (Locked && e.Game.KeyFor(e.Game.Player, this) == null) e.Add(new ObjectAction(Pick, 'P', $"撬鎖（成功率 {e.Game.PickChance}%）") { Default = 20 });
         return true;
     }
 
     public bool HandleEvent(PerformActionEvent e)
     {
         if (e.Command == Toggle) e.Game.UseDoor(Parent);
+        if (e.Command == Pick) e.Game.PickLock(Parent);
         return true;
     }
 

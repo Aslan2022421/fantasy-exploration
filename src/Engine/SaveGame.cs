@@ -29,7 +29,8 @@ public static partial class SaveGame
     // 第 39 版起村民有名字與脾氣（Person；更舊的說話時當場取）、冒險者做過的事（Deeds）
     // 第 40 版起地表有植株與礦坑（Harvestable、Mine；更舊的，已經生成過的區維持原樣）
     // 第 41 版起國家與村莊照 WorldCards 設置；更舊的世界維持原樣（Plain）
-    public const int FormatVersion = 41;
+    // 第 43 版起上鎖的門記著機關射過了沒有（Door.Sprung）、找地點的任務（Quest 的 Site 種類與 SiteOffers；更舊的當成沒射過、沒開過口）
+    public const int FormatVersion = 43;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 

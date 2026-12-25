@@ -94,8 +94,9 @@ internal sealed partial class TradeWindow
         }
         else
         {
-            UiText.Print(this, 2, HelpY, "[↑↓]選　[←→]換欄　[+][-]加減　[Enter]整疊　[O]成交　[Esc]離開" + (Identifiable == null ? "" : "　[I]鑑定"), Palette.Of(DfColor.DarkGray));
+            UiText.Print(this, 2, HelpY, "[↑↓]選　[←→]換欄　[+][-]加減　[Enter]整疊　[O]成交　[Esc]離開" + (Identifiable == null ? "" : "　[I]鑑定") + (Repairable == null ? "" : "　[R]修理"), Palette.Of(DfColor.DarkGray));
             if (Identifiable != null) Button(IdentifyButtonX, ButtonsY, "鑑定");
+            if (Repairable != null) Button(RepairButtonX, ButtonsY, "修理");
             Button(TradeButtonX, ButtonsY, "成交");
             Button(LeaveButtonX, ButtonsY, "離開");
         }

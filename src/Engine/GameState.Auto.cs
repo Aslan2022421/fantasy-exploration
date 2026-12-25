@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 自動動作（等待、休息；S2 起中斷規則讓自動走路、探索、攻擊共用）。一次只跑一回合：
 // 畫面每隔一段時間呼叫 TickAuto，跑完一回合就重畫，途中可以被打斷。
 // 看得到敵人就不讓開始，訊息寫看到誰；進行的進度寫在 AutoProgress，做完在訊息寫結束
-public enum AutoKind { None, Wait, Rest, RestToDay, Walk, Explore, AutoAttack, Sleep, Dig }
+public enum AutoKind { None, Wait, Rest, RestToDay, Walk, Explore, AutoAttack, Sleep, Dig, RestParty }
 
 public sealed partial class GameState
 {
@@ -22,7 +22,7 @@ public sealed partial class GameState
     {
         AutoKind.Walk => $"繼續走到（{pausedWalkX}, {pausedWalkY}）",
         AutoKind.Explore => "繼續探索",
-        AutoKind.Rest or AutoKind.RestToDay => "繼續休息",
+        AutoKind.Rest or AutoKind.RestToDay or AutoKind.RestParty => "繼續休息",
         _ => "",
     };
 
@@ -36,7 +36,7 @@ public sealed partial class GameState
     public string AutoName => autoKind switch
     {
         AutoKind.Wait => "等待",
-        AutoKind.Rest or AutoKind.RestToDay => "休息",
+        AutoKind.Rest or AutoKind.RestToDay or AutoKind.RestParty => "休息",
         AutoKind.Walk => "走路",
         AutoKind.Explore => "探索",
         AutoKind.AutoAttack => "攻擊",
@@ -155,6 +155,24 @@ public sealed partial class GameState
         return true;
     }
 
+    // 冒險者或兩個區寬以內的同伴受了傷，而且會自然回復（ActionManager 的 r+）
+    private bool PartyHeals => Player.GetStat(Stats.Hitpoints) is { Penalty: > 0 } && CanHealNaturally()
+        || CompanionsNearby.Any(o => o.GetStat(Stats.Hitpoints) is { Penalty: > 0 } && o.HasPart<NaturalHealing>() && o.HealsNaturally);
+
+    // 休息到同伴也回滿
+    public bool StartRestParty()
+    {
+        if (PlayerDead || BurningBlock("休息")) return false;
+        if (!PartyHeals)
+        {
+            Log.Add("沒有人需要休息。");
+            return false;
+        }
+        if (VisibleFoesBlock("休息", resting: true)) return false;
+        BeginAuto(AutoKind.RestParty);
+        return true;
+    }
+
     // 休息到天亮：已經是白天就寫現在是白天、不休息；否則等到 Now.IsDay 變成真
     public bool StartRestToDay()
     {
@@ -176,7 +194,7 @@ public sealed partial class GameState
     {
         if (autoKind == AutoKind.None) return;
         var name = AutoName;
-        if (autoKind is AutoKind.Walk or AutoKind.Explore or AutoKind.Rest or AutoKind.RestToDay)
+        if (autoKind is AutoKind.Walk or AutoKind.Explore or AutoKind.Rest or AutoKind.RestToDay or AutoKind.RestParty)
         {
             pausedKind = autoKind;
             pausedWalkX = walkX;
@@ -208,6 +226,7 @@ public sealed partial class GameState
             AutoKind.Explore => StartExplore(),
             AutoKind.Rest => StartRest(),
             AutoKind.RestToDay => StartRestToDay(),
+            AutoKind.RestParty => StartRestParty(),
             _ => false,
         };
     }
@@ -223,7 +242,7 @@ public sealed partial class GameState
         Actions.PlayerSkipped = false;
         switch (kind)
         {
-            case AutoKind.Wait or AutoKind.Rest or AutoKind.RestToDay or AutoKind.Sleep:
+            case AutoKind.Wait or AutoKind.Rest or AutoKind.RestToDay or AutoKind.RestParty or AutoKind.Sleep:
                 Wait();
                 break;
             case AutoKind.Walk:
@@ -267,6 +286,7 @@ public sealed partial class GameState
                 InterruptAuto("你不會自然回復生命");
                 return false;
             case AutoKind.RestToDay when Now.IsDay:
+            case AutoKind.RestParty when !PartyHeals:
                 FinishAuto("你結束休息。");
                 return false;
             default:
@@ -277,7 +297,7 @@ public sealed partial class GameState
     // 看到敵人（照選項忽略的以外）、生命變少就中斷；回傳有沒有中斷
     private bool CheckInterrupt(AutoKind kind)
     {
-        var resting = kind is AutoKind.Rest or AutoKind.RestToDay;
+        var resting = kind is AutoKind.Rest or AutoKind.RestToDay or AutoKind.RestParty;
         if (InterruptingFoes(resting) is { Count: > 0 } foes)
         {
             var first = foes[0];

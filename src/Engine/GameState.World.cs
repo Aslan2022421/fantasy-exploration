@@ -85,7 +85,9 @@ public sealed partial class GameState
         // PassAlone 的 cost 傳 10×迅捷，一個動作剛好過一回合
         var quickness = Player.Stat(Stats.Speed, 100);
         var turns = Math.Max(1, (int)Math.Round(300.0 * 100 / quickness * terrain.Segments / 1000));
-        Actions.PassAlone(Player, turns, ActionManager.SegmentsPerTurn * quickness);
+        var left = Companions.Select(o => o.Zone!).Distinct().ToList();
+        Actions.PassAlone(Player, turns, ActionManager.SegmentsPerTurn * quickness,
+            left.Count == 0 ? null : () => Actions.RunSegment(() => left, Player, CreatureAct));
         if (PlayerDead) { RecordDeath(); return; }
         CheckLowHpWarning();
         MapReturn = "";

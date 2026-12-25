@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  同伴的對話（提議，草稿在 design/dialogue.md 第 11 節）。寫法跟 Villagers.xml 一樣。
+  { } 代入：cost 要花多少聲望、title 委託的名稱、foe 怪物、thing 遺物、name 死去的同伴。mate.deed. 後面是 DeedKind。
+-->
+<dialogue>
+  <!-- 入隊、離隊 -->
+  <say Id="you.join">要不要跟我一起走？（聲望 {cost}）</say>
+  <say Id="join.yes" Temper="Warm">好啊！等我拿個東西，馬上就走。</say>
+  <say Id="join.yes" Temper="Timid">……跟著你，應該比一個人安全吧。好。</say>
+  <say Id="join.yes" Temper="Cool">行。反正在這裡也沒事做。</say>
+  <say Id="join.no" Temper="Warm">我很想去，可是大家還不太認識你。等你在村裡熟一點，再來找我吧。</say>
+  <say Id="join.no" Temper="Timid">我、我跟你還不熟……對不起。</say>
+  <say Id="join.no" Temper="Cool">不要。我又不認識你。</say>
+  <say Id="join.full" Temper="Warm">你們人這麼多了，我就不去擠了。</say>
+  <say Id="join.full" Temper="Timid">那麼多人……我還是算了。</say>
+  <say Id="join.full" Temper="Cool">你旁邊已經夠擠了。</say>
+  <say Id="mate.leave" Temper="Warm">那就到這裡吧。有事再來叫我！</say>
+  <say Id="mate.leave" Temper="Timid">喔……那我自己走，路上應該沒事吧。</say>
+  <say Id="mate.leave" Temper="Cool">好。走了。</say>
+
+  <!-- 說話 -->
+  <say Id="mate.greet" Temper="Warm">要出發了嗎？</say>
+  <say Id="mate.greet" Temper="Timid">前面……沒有東西吧？</say>
+  <say Id="mate.greet" Temper="Cool">幹嘛？</say>
+  <say Id="you.mate.how">你還好嗎？</say>
+  <say Id="mate.fine" Temper="Warm">好得很！</say>
+  <say Id="mate.fine" Temper="Timid">還好……你不要走太快。</say>
+  <say Id="mate.fine" Temper="Cool">還行。</say>
+  <say Id="mate.hurt" Temper="Warm">這點傷沒事，不用管我。</say>
+  <say Id="mate.hurt" Temper="Timid">好痛……我們可不可以休息一下？</say>
+  <say Id="mate.hurt" Temper="Cool">流了點血。還能走。</say>
+  <say Id="mate.bye" Temper="Warm">走吧！</say>
+  <say Id="mate.bye" Temper="Timid">你走前面喔。</say>
+  <say Id="mate.bye" Temper="Cool">嗯。</say>
+
+  <!-- 對委託的看法：問他時、剛接下時 -->
+  <say Id="you.mate.quest">「{title}」這件事，你怎麼看？</say>
+  <say Id="mate.quest.slay" Temper="Warm">當然要幫啊，放羊的人都不敢出門了。</say>
+  <say Id="mate.quest.slay" Temper="Timid">{foe}會咬人的耶……你走前面好不好？</say>
+  <say Id="mate.quest.slay" Temper="Cool">打幾隻{foe}而已。你說了算。</say>
+  <say Id="mate.quest.fetch" Temper="Warm">那東西對人家很重要吧？我們去找回來。</say>
+  <say Id="mate.quest.fetch" Temper="Timid">要進洞裡喔……裡面很黑吧。</say>
+  <say Id="mate.quest.fetch" Temper="Cool">找東西我沒意見。你決定。</say>
+
+  <!-- 做完委託 -->
+  <say Id="mate.deed.Slay" Temper="Warm">太好了！你看大家多高興。</say>
+  <say Id="mate.deed.Slay" Temper="Timid">結束了？呼……我們都沒事就好。</say>
+  <say Id="mate.deed.Slay" Temper="Cool">做完了。下一件呢？</say>
+  <say Id="mate.deed.Fetch" Temper="Warm">找到了真好。換成是我，也會急得睡不著。</say>
+  <say Id="mate.deed.Fetch" Temper="Timid">以後不要再叫我們進那個洞了吧……</say>
+  <say Id="mate.deed.Fetch" Temper="Cool">做完了。下一件呢？</say>
+
+  <!-- 清掉據點、打倒大傢伙、帶走遺物 -->
+  <say Id="mate.deed.Lair" Temper="Warm">全清掉了！以後這條路誰都能走。</say>
+  <say Id="mate.deed.Lair" Temper="Timid">真的都沒有了嗎？……你再看一次好不好。</say>
+  <say Id="mate.deed.Lair" Temper="Cool">吵的都沒了。走吧。</say>
+  <say Id="mate.deed.Big" Temper="Warm">你看到了嗎？那麼大一隻{foe}！</say>
+  <say Id="mate.deed.Big" Temper="Timid">我腿還在抖……{foe}不會再爬起來吧？</say>
+  <say Id="mate.deed.Big" Temper="Cool">大是大，也就這樣。</say>
+  <say Id="mate.deed.Relic" Temper="Warm">這就是{thing}？借我看一眼！</say>
+  <say Id="mate.deed.Relic" Temper="Timid">從那種地方拿東西出來……不會怎樣吧？</say>
+  <say Id="mate.deed.Relic" Temper="Cool">舊東西一件。賣得掉嗎？</say>
+
+  <!-- 同伴死了 -->
+  <say Id="mate.death" Temper="Warm">{name}……我們不能就這樣把人丟在這裡。</say>
+  <say Id="mate.death" Temper="Timid">{name}死了……下一個會不會是我？</say>
+  <say Id="mate.death" Temper="Cool">……{name}走了。我們也別停在這裡。</say>
+</dialogue>

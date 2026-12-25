@@ -14,7 +14,7 @@ public sealed partial class GameState
     {
         while (HasTarget(brain))
         {
-            if (Find(brain.TargetId) is { } target && AttitudeOf(c, target) == Attitude.Hostile) return target;
+            if (Find(brain.TargetId) is { } target && (AttitudeOf(c, target) == Attitude.Hostile || WasOrdered(c, brain.TargetId))) return target;
             NextTarget(brain);
         }
         return null;

@@ -40,7 +40,8 @@ internal sealed partial class TradeWindow
             var entry = entries[index];
             var y = RowTop + i;
             if (!entry.Header && side == active && index == sel) UiText.FillRow(this, y, x0, x0 + HalfW, SelectedBg);
-            if (entry.Header)
+            // 分類，或那一邊什麼都沒有
+            if (entry.Item == null)
             {
                 UiText.Print(this, x0 + HeaderRel, y, entry.Text, Palette.Of(DfColor.LightGray), HalfW - 2);
                 continue;

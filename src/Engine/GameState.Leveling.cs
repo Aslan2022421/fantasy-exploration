@@ -36,36 +36,53 @@ public sealed partial class GameState
     } / 2;
 
     // 打倒生物的經驗：每 5 級一階，冒險者比牠高 1 階剩一半、2 階剩十分之一、3 階以上沒有
-    private void AwardKillXp(GameObject dead)
+    // 冒險者打倒的，10 格內的同伴得一樣多，各自照等級差打折；同伴打倒的只有牠自己與冒險者有（Experience.HandleEvent(AwardXPEvent)）
+    private void AwardKillXp(GameObject dead, GameObject killer)
     {
-        var xp = XpValue(dead);
-        AwardXp((Level / 5 - dead.Stat(Stats.Level, 1) / 5) switch { > 2 => 0, 2 => xp / 10, 1 => xp / 2, _ => xp });
+        var (xp, tier) = (XpValue(dead), dead.Stat(Stats.Level, 1) / 5);
+        int For(GameObject o) => (o.Stat(Stats.Level, 1) / 5 - tier) switch { > 2 => 0, 2 => xp / 10, 1 => xp / 2, _ => xp };
+        GainXp(Player, For(Player));
+        foreach (var o in killer == Player ? CompanionsBeside : new List<GameObject> { killer }) GainXp(o, For(o));
     }
+
+    private List<GameObject> CompanionsBeside => Companions.Where(o => o.Zone == Zone && Steps(o, Player) <= CompanyRange).ToList();
 
     private void AwardXp(int amount)
     {
-        if (amount <= 0 || Player.GetStat(Stats.XP) is not { } xp) return;
-        xp.BaseValue += amount;
-        AddLine($"你得到 {LogColor.Mark('C', amount.ToString())} 點經驗。");
-        while (Xp >= XpForLevel(Level + 1)) LevelUp();
+        GainXp(Player, amount);
+        foreach (var o in CompanionsBeside) GainXp(o, amount);
     }
 
-    private void LevelUp()
+    private void GainXp(GameObject o, int amount)
     {
-        var level = ++Player.GetStat(Stats.Level)!.BaseValue;
+        if (amount <= 0 || o.GetStat(Stats.XP) is not { } xp) return;
+        xp.BaseValue += amount;
+        if (o == Player) AddLine($"你得到 {LogColor.Mark('C', amount.ToString())} 點經驗。");
+        while (xp.Value >= XpForLevel(o.Stat(Stats.Level, 1) + 1)) LevelUp(o);
+    }
+
+    private void LevelUp(GameObject o)
+    {
+        var level = ++o.GetStat(Stats.Level)!.BaseValue;
         var gains = new List<string>();
-        var hp = Math.Max(1, rng.Next(1, 5) + Player.StatMod(Stats.Toughness));
-        Player.GetStat(Stats.Hitpoints)!.BaseValue += hp;
+        var hp = Math.Max(1, rng.Next(1, 5) + o.StatMod(Stats.Toughness));
+        o.GetStat(Stats.Hitpoints)!.BaseValue += hp;
         gains.Add($"生命 +{hp}");
-        if (level % 6 == 3)
+        // 屬性點要玩家來花，同伴沒有
+        if (level % 6 == 3 && o == Player)
         {
             Player.GetStat(Stats.AP)!.BaseValue++;
             gains.Add("屬性點 +1");
         }
         if (level % 6 == 0)
         {
-            foreach (var (stat, _) in Attributes) Player.ChangeBase(stat, 1);
+            foreach (var (stat, _) in Attributes) o.ChangeBase(stat, 1);
             gains.Add("每項屬性 +1");
+        }
+        if (o != Player)
+        {
+            AddLine(LogColor.Mark('g', $"{o.Name}升到 {level} 級了！{string.Join("、", gains)}。"));
+            return;
         }
         AddLine(LogColor.Mark('G', $"你升到 {level} 級了！{string.Join("、", gains)}。"));
         LevelUps.Add(new LevelUpNote(level, gains));

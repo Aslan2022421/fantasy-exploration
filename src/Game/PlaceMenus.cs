@@ -114,6 +114,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
             case Physics.Look: host.Close(); lookAt(o.X, o.Y); return;
             case Physics.ShowEffects: ShowEffects(o); return;
             case Talker.Chat: Talk(o); return;
+            case { } c when IsCompanionMenu(c): CompanionMenu(o, c); return;
             case Container.OpenIt: Game.OpenedContainer(o); host.Refresh(); OpenContainer(o); return;
             case LiquidVolume.Pour: PourTo(o.GetPart<LiquidVolume>()!); return;
             case LiquidVolume.Fill: FillFrom(o.GetPart<LiquidVolume>()!); return;

@@ -60,6 +60,7 @@ public sealed class KeyBindings
 
         new("Use", "使用", Act, ["Space"]),
         new("Talk", "說話", Act, ["C"]),
+        new("Companions", "跟同伴互動", Act, ["Ctrl+C"]),
         new("Get", "撿起", Act, ["G"]),
         new("Open", "打開", Act, ["O"]),
         new("Interact", "跟附近互動", Act, ["Ctrl+Space", "Ctrl+G"]),
@@ -79,6 +80,7 @@ public sealed class KeyBindings
         new("Wait20", "等 20 回合", Wait, ["Decimal"]),
         new("Wait100", "等 100 回合", Wait, ["Ctrl+Decimal"]),
         new("Rest", "休息到回滿", Wait, ["OemTilde"]),
+        new("RestParty", "休息到同伴也回滿", Wait, []),
         new("WaitMenu", "等待選單", Wait, ["Ctrl+OemTilde"]),
 
         new("Character", "角色", Pages, ["Tab", "X"]),

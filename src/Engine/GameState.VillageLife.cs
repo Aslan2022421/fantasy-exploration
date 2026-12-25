@@ -17,7 +17,7 @@ public sealed partial class GameState
     {
         var (zone, opensDoors) = (c.Zone!, OpensDoors(c));
         bool HasKey(Door d) => !d.Locked || KeyFor(c, d) != null;
-        if (Pathfinder.Through(zone, c, x, y, opensDoors, HasKey) is not { } step) return false;
+        if (Pathfinder.Toward(zone, c, x, y, opensDoors, HasKey) is not { } step) return false;
         var (tx, ty) = (c.X + step.dx, c.Y + step.dy);
         if (opensDoors && Pathfinder.OpenableDoorAt(zone, tx, ty, HasKey)) OpenDoorAt(zone, tx, ty, c);
         return CreatureStep(c, zone, tx, ty);

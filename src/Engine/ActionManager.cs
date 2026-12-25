@@ -52,23 +52,29 @@ public sealed class ActionManager
                 continue;
             }
             Segments++;
-            var actors = running().SelectMany(z => z.Creatures).Where(o => !o.IsDead && o.GetStat(Stats.Energy) != null).ToList();
-            foreach (var a in actors) a.GetStat(Stats.Energy)!.BaseValue += a.Stat(Stats.Speed, 100);
-            foreach (var a in actors)
-            {
-                if (a == player) continue;
-                var energy = a.GetStat(Stats.Energy)!;
-                while (a.Zone != null && !a.IsDead && !player.IsDead && energy.Value >= ActionCost)
-                {
-                    var able = BeginAction(a);
-                    if (a.IsDead) break;
-                    energy.BaseValue -= Vary(able ? Math.Max(1, act(a)) : ActionCost);
-                }
-            }
-            if (Segments % SegmentsPerTurn == 0)
-                foreach (var o in running().SelectMany(z => z.AllObjects()).ToList())
-                    if (o.Zone != null) EndTurn(o);
+            RunSegment(running, player, act);
         }
+    }
+
+    // 在跑的區過一段：冒險者與每個生物加能量，滿了的生物輪流動；每 10 段算一回合結束
+    public void RunSegment(Func<IReadOnlyList<Zone>> running, GameObject player, Func<GameObject, int> act)
+    {
+        var actors = running().SelectMany(z => z.Creatures).Where(o => !o.IsDead && o.GetStat(Stats.Energy) != null).ToList();
+        foreach (var a in actors) a.GetStat(Stats.Energy)!.BaseValue += a.Stat(Stats.Speed, 100);
+        foreach (var a in actors)
+        {
+            if (a == player) continue;
+            var energy = a.GetStat(Stats.Energy)!;
+            while (a.Zone != null && !a.IsDead && !player.IsDead && energy.Value >= ActionCost)
+            {
+                var able = BeginAction(a);
+                if (a.IsDead) break;
+                energy.BaseValue -= Vary(able ? Math.Max(1, act(a)) : ActionCost);
+            }
+        }
+        if (Segments % SegmentsPerTurn == 0)
+            foreach (var o in running().SelectMany(z => z.AllObjects()).ToList())
+                if (o.Zone != null) EndTurn(o);
     }
 
     // 一回合結束：送給這樣東西，以及它背包裡、身上的東西。沒有腦的東西（家具、物品）身上的效果在這時候倒數
@@ -89,8 +95,9 @@ public sealed class ActionManager
         if (!o.IsCreature) o.CountDownEffects();
     }
 
-    // 冒險者自己趕路，不在任何一區裡跑：過 count 個動作的時間，每個動作照樣開始行動一次（回復生命、效果倒數），每過一回合照樣送 EndTurnEvent
-    public void PassAlone(GameObject player, int count, int cost)
+    // 冒險者自己趕路，不在任何一區裡跑：過 count 個動作的時間，每個動作照樣開始行動一次（回復生命、效果倒數），每過一回合照樣送 EndTurnEvent。
+    // eachSegment 是別的區也要跟著跑的時候，每一段做的事（同伴留在地面上的那一區）
+    public void PassAlone(GameObject player, int count, int cost, Action? eachSegment = null)
     {
         long start = Segments, length = (long)count * cost / Math.Max(1, player.Stat(Stats.Speed, 100));
         for (var i = 1; i <= count && !player.IsDead; i++)
@@ -98,7 +105,12 @@ public sealed class ActionManager
             BeginAction(player);
             var until = start + length * i / count;
             for (var turns = until / SegmentsPerTurn - Segments / SegmentsPerTurn; turns > 0 && !player.IsDead; turns--) EndTurn(player);
-            Segments = until;
+            if (eachSegment == null) Segments = until;
+            while (Segments < until)
+            {
+                Segments++;
+                eachSegment!();
+            }
         }
     }
 

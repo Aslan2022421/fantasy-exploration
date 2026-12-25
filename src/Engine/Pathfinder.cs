@@ -23,9 +23,14 @@ public static class Pathfinder
         return Step(zone, mover, tx, ty, (x, y) =>
             (unseenPassable && !zone.Seen[x, y] ? blocked == null || !blocked.Contains((x, y)) : zone.Seen[x, y] && Passable(x, y)), knownOnly: true);
 
+        // 同伴會跟冒險者換位，不算擋路
         bool Passable(int x, int y) => zone.PitAt(x, y) == null && StaysAshore(zone, mover, x, y) &&
-            (zone.CanEnter(mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { } d && (!d.Locked || zone.World?.Game?.KeyFor(mover, d) != null))));
+            (zone.CanEnter(mover, x, y) || CompanionYields(zone, mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { } d && (!d.Locked || zone.World?.Game?.KeyFor(mover, d) != null))));
     }
+
+    // 那一格只有願意換位的同伴擋著
+    public static bool CompanionYields(Zone zone, GameObject mover, int x, int y) => mover.HasTag("Player")
+        && zone.CreatureAt(x, y) is { IsCompanion: true, IsMobile: true } mate && zone.CanEnter(mover, x, y, mate);
 
     // 不是深水，或已經在游泳：自動動作不會自己從岸上走進深水
     public static bool StaysAshore(Zone zone, GameObject mover, int x, int y) => mover.Swims || !zone.IsDeep(x, y) || mover.HasEffect<SwimmingEffect>();
@@ -33,10 +38,10 @@ public static class Pathfinder
     // 生物追人：繞過牆、樹和其他生物走到目標旁邊；opensDoors 時沒鎖的關著的門（那格沒有別的生物）算走得過去；
     // canUnlock 對鎖著的門回傳 true（身上有鑰匙）才算走得過去；沒給就一律把鎖著的門當成走不過去（T7）
     public static (int dx, int dy)? Chase(Zone zone, GameObject mover, GameObject target, bool opensDoors = false,
-        Func<Door, bool>? canUnlock = null) => Through(zone, mover, target.X, target.Y, opensDoors, canUnlock);
+        Func<Door, bool>? canUnlock = null) => Toward(zone, mover, target.X, target.Y, opensDoors, canUnlock);
 
-    // 同上，走到指定的格子
-    public static (int dx, int dy)? Through(Zone zone, GameObject mover, int tx, int ty, bool opensDoors, Func<Door, bool>? canUnlock = null) =>
+    // 同一種走法，目的地是一格
+    public static (int dx, int dy)? Toward(Zone zone, GameObject mover, int tx, int ty, bool opensDoors = false, Func<Door, bool>? canUnlock = null) =>
         Step(zone, mover, tx, ty, (x, y) => zone.PitAt(x, y) == null && (zone.CanEnter(mover, x, y) ||
             (opensDoors && OpenableDoorAt(zone, x, y, canUnlock))));
 

@@ -119,10 +119,12 @@ public sealed partial class GameState
         if (target == Player) return;
         if (where != null && target.HasTag("Wall")) ExposeFloor(where, target.X, target.Y);
         if (killer != null && where != null) Avenge(target, killer, where);
+        if (target.IsCompanion) { CompanionDied(target, killer); return; }
         if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target, killer);
-        if (killer != Player) return;
+        // 同伴打倒的也算冒險者的
+        if (killer == null || !SameParty(killer, Player)) return;
         if (!target.IsCreature) return;
-        CountKill(target);
+        CountKill(target, killer);
         NotableDied(target);
     }
 

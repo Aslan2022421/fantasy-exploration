@@ -23,8 +23,11 @@ public sealed partial class GameState
 
     public List<Deed> Deeds { get; } = new();
 
-    private void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "") =>
+    private void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "")
+    {
         Deeds.Add(new Deed { Kind = kind, WX = wx, WY = wy, Turn = (int)Actions.Turns, Foe = foe, Place = place, Thing = thing });
+        Remark($"mate.deed.{kind}", ("foe", foe), ("thing", thing));
+    }
 
     // 打倒的是據點最後一隻，或是獨居的大傢伙（九頭蛇、山丘巨人）
     private void KillDeeds(GameObject dead)

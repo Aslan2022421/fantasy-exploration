@@ -134,6 +134,12 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
         opinions.Add(old with { Magnitude = Math.Min(limit, old.Magnitude + magnitude), Turn = now });
     }
 
+    // 對 other 的壞印象全部忘掉（Brain.Forgive）
+    public void Forgive(GameObject other)
+    {
+        if (other.Id != 0) opinions.RemoveAll(o => o.Target == other.Id && o.Points < 0);
+    }
+
     // 被打立刻回神，不再等
     public bool HandleEvent(TookDamageEvent e)
     {

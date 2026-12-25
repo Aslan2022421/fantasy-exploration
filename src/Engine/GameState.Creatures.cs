@@ -21,8 +21,11 @@ public sealed partial class GameState
     {
         var brain = c.GetPart<Brain>();
         if (brain == null) return;
+        var mate = c.GetPart<Companion>();
+        if (mate != null && JoinPlayer(c)) return;
         if (TryBeatFire(c) || Stumble(c) || RunAway(c) || Retreat(c, brain)) return;
-        if (RequireTarget(c, brain) == null && FindTarget(c) is { } found) SetTarget(brain, TargetIdOf(found));
+        if (mate != null && MoveAsTold(c, mate)) return;
+        if (RequireTarget(c, brain) == null && FindTargetFor(c) is { } found) SetTarget(brain, TargetIdOf(found));
         if (RequireTarget(c, brain) is not { } target)
         {
             Idle(c, brain);

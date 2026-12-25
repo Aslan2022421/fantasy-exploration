@@ -14,7 +14,7 @@ public sealed partial class GameState
     private void Attacked(GameObject target, GameObject attacker)
     {
         // 打人的可能已經被彈回來的傷害弄死了
-        if (target == attacker || !attacker.IsCreature || target.IsDead || attacker.IsDead) return;
+        if (target == attacker || !attacker.IsCreature || target.IsDead || attacker.IsDead || SameParty(target, attacker)) return;
         if (target == Player)
         {
             CallForHelp(Player, attacker, HelpCause.Assault);
@@ -61,7 +61,7 @@ public sealed partial class GameState
             o.RemoveEffect(sleep);
             return;
         }
-        if (SameFaction(o, attacker)) return;
+        if (SameFaction(o, attacker) || SameParty(o, attacker)) return;
         OpinionKind kind;
         if (cause is HelpCause.Trespass or HelpCause.Theft)
         {
@@ -81,13 +81,14 @@ public sealed partial class GameState
             && Math.Max(Math.Abs(o.X - attacker.X), Math.Abs(o.Y - attacker.Y)) <= MaxSpotRadius) WantToKill(o, attacker);
     }
 
-    private static bool SameFaction(GameObject a, GameObject b) =>
+    // 同伴離開了原本的派系
+    private static bool SameFaction(GameObject a, GameObject b) => !a.IsCompanion && !b.IsCompanion &&
         a.GetPart<Brain>() is { Faction.Length: > 0 } brain && b.GetPart<Brain>()?.Faction == brain.Faction;
 
     // 有生物死了：看到的人來報仇（Brain.HandleEvent(BeforeDeathRemovalEvent)）
     private void Avenge(GameObject dead, GameObject killer, Zone where)
     {
-        if (dead.GetPart<Brain>() is not { } brain || !killer.IsCreature || killer == dead) return;
+        if (dead.GetPart<Brain>() is not { } brain || !killer.IsCreature || killer == dead || SameParty(dead, killer)) return;
         CallForHelp(dead, killer, brain.HasOpinion(killer, OpinionKind.Attack) ? HelpCause.Murder : HelpCause.Killed, (where, dead.X, dead.Y));
     }
 
@@ -97,7 +98,7 @@ public sealed partial class GameState
     // 冒險者傷友好的 5 次、中立的 3 次必翻，生物之間是 20 次、5 次；還沒到的，每次有（次數＋1）÷ 401（中立 201；生物之間 1001、401）的機率
     public bool Mishap(GameObject o, GameObject attacker, bool hurt)
     {
-        if (o.GetPart<Brain>() is not { } brain) return false;
+        if (o.GetPart<Brain>() is not { } brain || SameParty(o, attacker)) return false;
         var attitude = AttitudeOf(o, attacker);
         if (attitude == Attitude.Hostile || o.Stat(Stats.Intelligence) < 7) return true;
         var times = brain.CountMishap(attacker, hurt);
@@ -116,7 +117,7 @@ public sealed partial class GameState
     private GameObject? AimAnnoys(GameObject shooter, int x, int y)
     {
         var aimed = Zone.CreatureAt(x, y);
-        if (aimed != null && AttitudeOf(aimed, shooter) != Attitude.Hostile) aimed.GetPart<Brain>()?.AddOpinion(shooter, OpinionKind.FriendlyFire, TurnNow);
+        if (aimed != null && !SameParty(aimed, shooter) && AttitudeOf(aimed, shooter) != Attitude.Hostile) aimed.GetPart<Brain>()?.AddOpinion(shooter, OpinionKind.FriendlyFire, TurnNow);
         foreach (var c in MissileCombat.Path(shooter.X, shooter.Y, x, y, 0))
         {
             if (MissileCombat.Blocks(Zone, c.x, c.y)) break;

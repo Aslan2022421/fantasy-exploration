@@ -69,6 +69,7 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     // ---- 每樣東西都有的動作。字母、預設值照 Qud 的 InventoryActions.xml ----
 
     public const string Look = "Look", ShowEffects = "ShowEffects", Target = "Target", Attack = "Attack", Take = "CommandTakeObject", Equip = "CommandAutoEquipObject";
+    public const string TakeApart = "Disassemble", TakeApartAll = "DisassembleAll";
     public const string AutoPickOn = "AutoPickOn", AutoPickOff = "AutoPickOff";
     // 物品小動作（T6）：標記重要、寫筆記、刪除筆記；從背包直接裝備在指定部位用 EquipAtPrefix + 部位編號
     public const string MarkImportant = "MarkImportant", UnmarkImportant = "UnmarkImportant";
@@ -77,6 +78,13 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     public bool HandleEvent(GetActionsEvent e)
     {
         e.Add(new ObjectAction(ShowEffects, 'W', "看狀態") { Reach = ObjectAction.Anywhere });
+        // 拆解：做得出來的裝備才拆得開；穿在身上的先問（照 Qud 的 TinkerItem.ConfirmBeforeDisassembling）
+        if (Recipes.ToTakeApart(Parent) != null)
+        {
+            var warning = e.Game.Body.Equipped.ContainsValue(Parent) ? $"{Parent.BaseName}還穿戴在身上。真的要拆嗎？" : "";
+            e.Add(new ObjectAction(TakeApart, 'M', "拆解") { Default = -1, Consumes = true, TouchesOwned = true, Warning = warning });
+            if (Parent.Count > 1) e.Add(new ObjectAction(TakeApartAll, 'M', "全部拆解") { Default = -1, Consumes = true, TouchesOwned = true });
+        }
         // 物品小動作（T6）：只給自己身上的東西（照 Qud）
         if (e.Held)
         {
@@ -126,6 +134,8 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
             case Attack: e.Game.AttackObject(Parent); break;
             case Take: e.Game.PickUp(Parent); break;
             case Equip: e.Game.EquipFromGround(Parent); break;
+            case TakeApart: e.Game.TakeApart(Parent); break;
+            case TakeApartAll: e.Game.TakeApartAll(Parent); break;
             case AutoPickOn: e.Game.SetAutoPick(Parent, true); break;
             case AutoPickOff: e.Game.SetAutoPick(Parent, false); break;
             case MarkImportant: e.Game.SetImportant(Parent, true); break;

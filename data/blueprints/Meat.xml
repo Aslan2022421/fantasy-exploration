@@ -22,6 +22,7 @@
   <object Name="WolfMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="狼肉" />
     <part Name="Food" Roasted="RoastWolfMeat" />
+    <tag Name="Pelt" Value="WolfPelt" />
   </object>
 
   <object Name="RoastWolfMeat" Inherits="RoastMeat">
@@ -31,6 +32,7 @@
   <object Name="GoatMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="山羊肉" />
     <part Name="Food" Roasted="RoastGoatMeat" />
+    <tag Name="Pelt" Value="GoatPelt" />
   </object>
 
   <object Name="RoastGoatMeat" Inherits="RoastMeat">
@@ -40,6 +42,7 @@
   <object Name="DeerMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="鹿肉" />
     <part Name="Food" Roasted="RoastDeerMeat" />
+    <tag Name="Pelt" Value="DeerPelt" />
   </object>
 
   <object Name="RoastDeerMeat" Inherits="RoastMeat">
@@ -49,6 +52,7 @@
   <object Name="JackalMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="胡狼肉" />
     <part Name="Food" Roasted="RoastJackalMeat" />
+    <tag Name="Pelt" Value="JackalPelt" />
   </object>
 
   <object Name="RoastJackalMeat" Inherits="RoastMeat">
@@ -58,6 +62,7 @@
   <object Name="HyenaMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="鬣狗肉" />
     <part Name="Food" Roasted="RoastHyenaMeat" />
+    <tag Name="Pelt" Value="HyenaPelt" />
   </object>
 
   <object Name="RoastHyenaMeat" Inherits="RoastMeat">
@@ -67,6 +72,7 @@
   <object Name="BoarMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="野豬肉" />
     <part Name="Food" Roasted="RoastBoarMeat" />
+    <tag Name="Pelt" Value="BoarPelt" />
   </object>
 
   <object Name="RoastBoarMeat" Inherits="RoastMeat">
@@ -78,6 +84,7 @@
     <part Name="Food" Roasted="RoastBrownBearMeat" />
     <part Name="Physics" Weight="5" />
     <part Name="Commerce" Value="4" />
+    <tag Name="Pelt" Value="BrownBearPelt" />
   </object>
 
   <object Name="RoastBrownBearMeat" Inherits="RoastMeat">
@@ -89,6 +96,7 @@
   <object Name="TigerMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="老虎肉" />
     <part Name="Food" Roasted="RoastTigerMeat" />
+    <tag Name="Pelt" Value="TigerPelt" />
   </object>
 
   <object Name="RoastTigerMeat" Inherits="RoastMeat">
@@ -98,6 +106,7 @@
   <object Name="GiantFrogMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="巨蛙肉" />
     <part Name="Food" Roasted="RoastGiantFrogMeat" />
+    <tag Name="Pelt" Value="GiantFrogPelt" />
   </object>
 
   <object Name="RoastGiantFrogMeat" Inherits="RoastMeat">
@@ -107,6 +116,7 @@
   <object Name="PythonMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="巨蟒肉" />
     <part Name="Food" Roasted="RoastPythonMeat" />
+    <tag Name="Pelt" Value="PythonPelt" />
   </object>
 
   <object Name="RoastPythonMeat" Inherits="RoastMeat">
@@ -116,6 +126,7 @@
   <object Name="GiantScorpionMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="巨蠍肉" />
     <part Name="Food" Roasted="RoastGiantScorpionMeat" />
+    <tag Name="Pelt" Value="GiantScorpionPelt" />
   </object>
 
   <object Name="RoastGiantScorpionMeat" Inherits="RoastMeat">
@@ -125,6 +136,7 @@
   <object Name="CamelMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="駱駝肉" />
     <part Name="Food" Roasted="RoastCamelMeat" />
+    <tag Name="Pelt" Value="CamelPelt" />
   </object>
 
   <object Name="RoastCamelMeat" Inherits="RoastMeat">
@@ -134,6 +146,7 @@
   <object Name="GiantEagleMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="巨鷹肉" />
     <part Name="Food" Roasted="RoastGiantEagleMeat" />
+    <tag Name="Pelt" Value="GiantEaglePelt" />
   </object>
 
   <object Name="RoastGiantEagleMeat" Inherits="RoastMeat">
@@ -143,6 +156,7 @@
   <object Name="CrocMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="鱷魚肉" />
     <part Name="Food" Roasted="RoastCrocMeat" />
+    <tag Name="Pelt" Value="CrocPelt" />
   </object>
 
   <object Name="RoastCrocMeat" Inherits="RoastMeat">
@@ -161,6 +175,7 @@
   <object Name="ApeMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="猿肉" />
     <part Name="Food" Roasted="RoastApeMeat" />
+    <tag Name="Pelt" Value="ApePelt" />
   </object>
 
   <object Name="RoastApeMeat" Inherits="RoastMeat">

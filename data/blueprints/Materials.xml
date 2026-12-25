@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  製造用的材料（配方在 data/recipes，出處整理在 design/crafting.md）。獸皮在 Pelts.xml。
+  名字與上限（Cap）照標籤 v0.1.7 的 data/material。價格：舊版有的照舊版；沒有的照 DF raws 的 MATERIAL_VALUE，
+  1 點算 5 枚（DF 的銅礦是 2，我們的銅礦是 10）。鐵錠、鋼錠沒有可以照的價格，不寫（Qud 沒寫的是 0.01）。
+  標籤 Material 是配方說「任一種木材」「任一種獸皮」時認的類別。沒有 Hitpoints，不會壞。
+-->
+<objects>
+  <object Name="Material" Inherits="Item">
+    <part Name="Render" DisplayName="材料" RenderLayer="5" />
+    <part Name="Physics" Takeable="true" />
+    <part Name="Stacker" />
+    <tag Name="Category" Value="材料" />
+  </object>
+
+  <!-- DF 的 CASSITERITE：MATERIAL_VALUE 2，灰色 -->
+  <object Name="TinOre" Inherits="Equipment">
+    <part Name="Render" DisplayName="錫礦" RenderString="*" Color="LightGray" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="10" />
+    <tag Name="Category" Value="礦石" />
+    <tag Name="Cap" Value="40" />
+    <description>灰黑發亮的小顆粒，拿在手裡很沉。</description>
+  </object>
+
+  <!-- DF 的 COAL_BITUMINOUS：字是 ☼、深灰，沒寫價值，用石頭樣板的 1 -->
+  <object Name="Coal" Inherits="Equipment">
+    <part Name="Render" DisplayName="煤" RenderString="☼" Color="DarkGray" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="礦石" />
+    <tag Name="Cap" Value="120" />
+    <description>黑色的石塊，摸過手上會留下黑印。</description>
+  </object>
+
+  <!-- 木材：DF 的 WOOD_TEMPLATE 價值 1；重量照它的密度 500 對石頭 2670，我們的石塊是 10 -->
+  <object Name="Wood" Inherits="Material">
+    <part Name="Render" DisplayName="木材" RenderString="=" Color="Brown" />
+    <part Name="Physics" Weight="2" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="木材" />
+    <tag Name="Material" Value="Wood" />
+    <tag Name="Cap" Value="40" />
+    <description>一段砍下來的樹幹，斷口還是新的。</description>
+  </object>
+
+  <object Name="OakWood" Inherits="Wood">
+    <part Name="Render" DisplayName="橡木" />
+  </object>
+
+  <object Name="PineWood" Inherits="Wood">
+    <part Name="Render" DisplayName="松木" />
+  </object>
+
+  <object Name="BanyanWood" Inherits="Wood">
+    <part Name="Render" DisplayName="榕木" />
+  </object>
+
+  <object Name="AcaciaWood" Inherits="Wood">
+    <part Name="Render" DisplayName="金合歡木" />
+  </object>
+
+  <object Name="MahoganyWood" Inherits="Wood">
+    <part Name="Render" DisplayName="桃花心木" />
+  </object>
+
+  <object Name="PalmWood" Inherits="Wood">
+    <part Name="Render" DisplayName="棕櫚木" />
+  </object>
+
+  <object Name="DatePalmWood" Inherits="Wood">
+    <part Name="Render" DisplayName="棗椰木" />
+  </object>
+
+  <!-- 樹砍倒剩下的：字照 v0.1.7 的 stump，可以走過去 -->
+  <object Name="Stump" Inherits="Object">
+    <part Name="Render" DisplayName="樹樁" RenderString="φ" Color="Brown" RenderLayer="3" />
+    <description>齊膝高的樹樁，看得到一圈一圈的年輪。</description>
+  </object>
+
+  <!-- 亞麻：價格與重量跟其他草藥一樣；開淡藍色的花照 DF 的 FLAX -->
+  <object Name="Flax" Inherits="Material">
+    <part Name="Render" DisplayName="亞麻" RenderString="ƒ" Color="LightBlue" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Commerce" Value="4" />
+    <tag Name="Cap" Value="40" />
+    <description>細長的莖，剝開是一絲一絲的纖維。</description>
+  </object>
+
+  <!-- 長在有水的泥土旁邊（PlantBuilder.PlaceBank） -->
+  <object Name="FlaxPlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="亞麻" Color="LightBlue" />
+    <part Name="Harvestable" Product="Flax" RipeColor="LightBlue" UnripeColor="DarkGray" />
+    <description>細細的一叢，頂上開著淡藍色的小花。</description>
+  </object>
+
+  <!-- v0.1.7 的 cured-leather，價值 3；重量照 DF 的 LEATHER_TEMPLATE 密度是生皮的一半 -->
+  <object Name="CuredLeather" Inherits="Material">
+    <part Name="Render" DisplayName="皮革" RenderString="*" Color="Brown" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Commerce" Value="3" />
+    <description>鞣過的皮，軟而不爛。</description>
+  </object>
+
+  <!-- 金屬錠：字、重量、青銅錠的價格照 Qud 的 Bronze Ingot；Tier 照我們一階一種金屬 -->
+  <object Name="BronzeIngot" Inherits="Material">
+    <part Name="Render" DisplayName="青銅錠" RenderString="°" Color="Brown" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Commerce" Value="100" />
+    <tag Name="Tier" Value="2" />
+    <description>沉甸甸的一塊，兩頭窄中間寬。</description>
+  </object>
+
+  <object Name="IronIngot" Inherits="Material">
+    <part Name="Render" DisplayName="鐵錠" RenderString="°" Color="DarkGray" />
+    <part Name="Physics" Weight="5" />
+    <tag Name="Tier" Value="3" />
+    <description>表面粗糙的一塊鐵，還帶著爐灰。</description>
+  </object>
+
+  <object Name="SteelIngot" Inherits="Material">
+    <part Name="Render" DisplayName="鋼錠" RenderString="°" Color="White" />
+    <part Name="Physics" Weight="5" />
+    <tag Name="Tier" Value="4" />
+    <description>敲起來聲音很清脆，表面泛著冷光。</description>
+  </object>
+
+  <!-- 圖紙：Qud 的 DataDisk（字、顏色、重量 1），名字與價格照抽到哪一張（零件 Schematic） -->
+  <object Name="Schematic" Inherits="Material">
+    <part Name="Render" DisplayName="圖紙" RenderString="•" Color="Cyan" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="100" />
+    <part Name="Schematic" />
+    <tag Name="Category" Value="圖紙" />
+    <description>摺了好幾摺的紙，畫著一樣東西的樣子，旁邊寫滿尺寸和步驟。</description>
+  </object>
+
+  <!-- 草藥膏：v0.1.7 的 herb-salve，回復 10；分類跟繃帶一樣。舊版沒有寫價值 -->
+  <object Name="HerbSalve" Inherits="Material">
+    <part Name="Render" DisplayName="草藥膏" RenderString="♀" Color="LightGreen" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Salve" Heal="10" />
+    <tag Name="Category" Value="藥水" />
+    <description>搗爛的草葉調成的膏，塗在傷口上涼涼的。</description>
+  </object>
+</objects>

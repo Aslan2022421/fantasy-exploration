@@ -145,7 +145,7 @@ public class MineTests
     }
 
     [Fact]
-    public void 組成第一次挖就固定_金屬礦兩種都有_晶礦一到兩種_丘陵只出石塊()
+    public void 組成第一次挖就固定_金屬礦兩種都有_晶礦一到兩種_丘陵只出石塊與煤()
     {
         var kinds = new HashSet<string>();
         for (var seed = 1; seed <= 30; seed++)
@@ -173,8 +173,8 @@ public class MineTests
         var (h, hill) = Site(Terrains.Tag("WorldHills", "Mine"));
         Assert.Equal("石礦", hill.Parent.Name);
         for (var i = 0; i < 8; i++) Dig(h, hill);
-        Assert.Equal("Stone", Mine.ParseWeights(hill.Seam).Keys.Single());
-        Assert.InRange(h.Existing("Stone"), 8, 16);
+        Assert.Subset(new HashSet<string> { "Stone", "Coal" }, Mine.ParseWeights(hill.Seam).Keys.ToHashSet());
+        Assert.InRange(h.Existing("Stone") + h.Existing("Coal"), 8, 16);
     }
 
     [Fact]

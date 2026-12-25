@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  配方。材料與數量照標籤 v0.1.7 的 data/recipe/recipes.json，對到新引擎的同一件；逐條對照與沒開放的在 design/crafting.md。
+    Makes 做出什麼（藍圖名，也是配方的編號）；Count 一次做幾個；Group 是製作畫面上的分類；Anvil 是要貼著鐵砧；Gear 是拆得開的裝備。
+    need 是一種材料：Of 是藍圖名，寫好幾個就是哪一種都行；Kind 是一整類（藍圖標籤 Material）；Mix 是可以混著湊（只有皮，其他要同一種）。
+    第一種材料是主料：拆的時候一定拿到一份。
+  舊版的匕首、長劍、長槍、戰斧用鐵，盾牌用木頭加鐵，板甲用鋼；我們一階一種金屬，所以同一件的青銅、鐵、鋼各一張，數量一樣，換成那一階的錠。
+-->
+<recipes>
+  <recipe Makes="BronzeIngot" Count="2" Group="熔煉" Anvil="true">
+    <need Of="CopperOre" Number="2" />
+    <need Of="TinOre" Number="2" />
+  </recipe>
+  <recipe Makes="IronIngot" Group="熔煉" Anvil="true">
+    <need Of="IronOre" Number="2" />
+    <need Of="Coal" Number="1" />
+  </recipe>
+  <recipe Makes="SteelIngot" Group="熔煉" Anvil="true">
+    <need Of="IronIngot" Number="2" />
+    <need Of="Coal" Number="2" />
+  </recipe>
+  <recipe Makes="CuredLeather" Count="3" Group="熔煉">
+    <need Kind="Pelt" Number="3" Mix="true" />
+  </recipe>
+
+  <recipe Makes="Bandage" Group="補給">
+    <need Of="Flax" Number="2" />
+  </recipe>
+  <recipe Makes="HerbSalve" Group="補給">
+    <need Of="Yarrow,Aloe" Number="2" />
+  </recipe>
+
+  <recipe Makes="Staff" Group="武器" Gear="true">
+    <need Kind="Wood" Number="2" />
+  </recipe>
+  <recipe Makes="BronzeDagger" Group="武器" Anvil="true" Gear="true">
+    <need Of="BronzeIngot" Number="1" />
+  </recipe>
+  <recipe Makes="IronDagger" Group="武器" Anvil="true" Gear="true">
+    <need Of="IronIngot" Number="1" />
+  </recipe>
+  <recipe Makes="SteelDagger" Group="武器" Anvil="true" Gear="true">
+    <need Of="SteelIngot" Number="1" />
+  </recipe>
+  <recipe Makes="BronzeLongSword" Group="武器" Anvil="true" Gear="true">
+    <need Of="BronzeIngot" Number="3" />
+    <need Kind="Wood" Number="1" />
+  </recipe>
+  <recipe Makes="IronLongSword" Group="武器" Anvil="true" Gear="true">
+    <need Of="IronIngot" Number="3" />
+    <need Kind="Wood" Number="1" />
+  </recipe>
+  <recipe Makes="SteelLongSword" Group="武器" Anvil="true" Gear="true">
+    <need Of="SteelIngot" Number="3" />
+    <need Kind="Wood" Number="1" />
+  </recipe>
+  <recipe Makes="BronzeSpear" Group="武器" Anvil="true" Gear="true">
+    <need Of="BronzeIngot" Number="1" />
+    <need Kind="Wood" Number="2" />
+  </recipe>
+  <recipe Makes="IronSpear" Group="武器" Anvil="true" Gear="true">
+    <need Of="IronIngot" Number="1" />
+    <need Kind="Wood" Number="2" />
+  </recipe>
+  <recipe Makes="SteelSpear" Group="武器" Anvil="true" Gear="true">
+    <need Of="SteelIngot" Number="1" />
+    <need Kind="Wood" Number="2" />
+  </recipe>
+  <recipe Makes="BronzeBattleAxe" Group="武器" Anvil="true" Gear="true">
+    <need Of="BronzeIngot" Number="3" />
+    <need Kind="Wood" Number="1" />
+  </recipe>
+  <recipe Makes="IronBattleAxe" Group="武器" Anvil="true" Gear="true">
+    <need Of="IronIngot" Number="3" />
+    <need Kind="Wood" Number="1" />
+  </recipe>
+  <recipe Makes="SteelBattleAxe" Group="武器" Anvil="true" Gear="true">
+    <need Of="SteelIngot" Number="3" />
+    <need Kind="Wood" Number="1" />
+  </recipe>
+
+  <recipe Makes="LeatherArmor" Group="護甲" Gear="true">
+    <need Of="CuredLeather" Number="3" />
+  </recipe>
+  <recipe Makes="BronzeScaleArmor" Group="護甲" Anvil="true" Gear="true">
+    <need Of="BronzeIngot" Number="4" />
+  </recipe>
+  <!-- 舊版的鎖子甲是鐵的，我們的鎖子甲是第 2 階的青銅 -->
+  <recipe Makes="BronzeChainMail" Group="護甲" Anvil="true" Gear="true">
+    <need Of="BronzeIngot" Number="5" />
+  </recipe>
+  <!-- 舊版的板甲；我們的胸甲照 Qud 的 Plate Mail、Plate Armor -->
+  <recipe Makes="IronBreastplate" Group="護甲" Anvil="true" Gear="true">
+    <need Of="IronIngot" Number="8" />
+  </recipe>
+  <recipe Makes="SteelBreastplate" Group="護甲" Anvil="true" Gear="true">
+    <need Of="SteelIngot" Number="8" />
+  </recipe>
+  <!-- 舊版的盾牌，主料照金屬那一份（使用者定拆解一定拿到主要的金屬） -->
+  <recipe Makes="IronBuckler" Group="護甲" Anvil="true" Gear="true">
+    <need Of="IronIngot" Number="1" />
+    <need Kind="Wood" Number="2" />
+  </recipe>
+  <recipe Makes="SteelShield" Group="護甲" Anvil="true" Gear="true">
+    <need Of="SteelIngot" Number="1" />
+    <need Kind="Wood" Number="2" />
+  </recipe>
+</recipes>

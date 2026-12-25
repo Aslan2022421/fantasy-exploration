@@ -86,6 +86,7 @@ public sealed class KeyBindings
         new("Character", "角色", Pages, ["Tab", "X"]),
         new("Equipment", "裝備", Pages, ["E"]),
         new("Inventory", "物品欄", Pages, ["I"]),
+        new("Crafting", "製作", Pages, ["N"]),
         new("Journal", "日誌", Pages, ["J"]),
         new("Quests", "任務", Pages, ["Q"]),
         new("Reputation", "聲望", Pages, ["Ctrl+F"]),

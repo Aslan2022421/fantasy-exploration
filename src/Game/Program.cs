@@ -19,6 +19,7 @@ Speech.LoadDirectory(Path.Combine(baseDir, "data", "dialogue"));
 Populations.LoadDirectory(Path.Combine(baseDir, "data", "populations"));
 Liquid.LoadDirectory(Path.Combine(baseDir, "data", "liquids"));
 WorldCards.LoadDirectory(Path.Combine(baseDir, "data", "world"));
+Recipes.LoadDirectory(Path.Combine(baseDir, "data", "recipes"));
 
 // 存檔放在 exe 旁邊的 saves 資料夾，設定放在 settings.json
 var settings = FantasyExploration.Engine.Settings.Load(FantasyExploration.Engine.Settings.DefaultPath);

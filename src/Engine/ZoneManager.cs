@@ -136,6 +136,7 @@ public sealed class ZoneManager
         zone = z == Zone.SurfaceZ ? ZoneBuilder.Surface(this, wx, wy, rng) : ZoneBuilder.Cave(this, wx, wy, z, rng);
         zone.TierOverride = RuinLevel(wx, wy, z)?.Tier;
         Provisions.Place(this, zone);
+        if (z == Zone.SurfaceZ && !IsVillage(wx, wy)) PlantBuilder.PlaceBank(zone, TerrainAt(wx, wy), new Random(ZoneSeed(wx, wy, z, PlantBuilder.BankSalt)));
         Restore(zone);
         return zone;
     }

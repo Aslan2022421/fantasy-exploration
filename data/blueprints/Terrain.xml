@@ -31,6 +31,7 @@
   <object Name="OakTree" Inherits="Object">
     <part Name="Render" DisplayName="橡樹" RenderString="♣" Color="LightGreen" RenderLayer="4" />
     <part Name="Physics" Solid="true" />
+    <part Name="Choppable" Wood="OakWood" />
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <tag Name="Tree" />
@@ -40,6 +41,7 @@
   <object Name="PineTree" Inherits="Object">
     <part Name="Render" DisplayName="松樹" RenderString="↑" Color="Green" RenderLayer="4" />
     <part Name="Physics" Solid="true" />
+    <part Name="Choppable" Wood="PineWood" />
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <tag Name="Tree" />

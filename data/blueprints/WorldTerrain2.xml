@@ -43,7 +43,7 @@
     <tag Name="Craters" Value="5" />
     <tag Name="Creatures" Value="Craters" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Mine" Value="IronOre:20,Stone:10" />
+    <tag Name="Mine" Value="IronOre:20,Stone:10,TinOre:12" />
   </object>
 
   <!-- TerrainWater（RiversZoneGlobals 的樹約 400，水占掉一半，取 200） -->
@@ -59,6 +59,7 @@
     <tag Name="Loose" Value="200" />
     <tag Name="Trees" Value="BanyanTree,PalmTree" />
     <tag Name="River" Value="1" />
+    <tag Name="BankPlant" Value="FlaxPlant" />
     <tag Name="Creatures" Value="River" />
     <tag Name="PartyPercent" Value="0" />
     <tag Name="Special" Value="FishMeat" />
@@ -253,6 +254,7 @@
 
   <!-- 熟的機率照 Qud 的 Banana Tree 1:50；第 100～166 天有果實照矮人要塞 -->
   <object Name="BananaTree" Inherits="OakTree">
+    <removepart Name="Choppable" />
     <part Name="Render" DisplayName="香蕉樹" RenderString="♠" Color="Yellow" />
     <part Name="Harvestable" Product="Banana" RipePercent="2" SeasonStart="100" SeasonEnd="166" RipeColor="Yellow" UnripeColor="Green" />
     <stat Name="Hitpoints" Value="25" />
@@ -261,6 +263,7 @@
   </object>
 
   <object Name="GiantMushroom" Inherits="OakTree">
+    <removepart Name="Choppable" />
     <part Name="Render" DisplayName="巨菇" RenderString="♠" Color="Magenta" />
     <stat Name="Hitpoints" Value="25" />
     <stat Name="AV" Value="2" />
@@ -268,6 +271,7 @@
   </object>
 
   <object Name="CrystalPillar" Inherits="OakTree">
+    <removepart Name="Choppable" />
     <part Name="Render" DisplayName="晶柱" RenderString="▲" Color="LightCyan" />
     <stat Name="Hitpoints" Value="100" />
     <stat Name="AV" Value="5" />

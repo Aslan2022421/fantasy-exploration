@@ -29,6 +29,7 @@
     <tag Name="PartyPercent" Value="9" />
     <tag Name="Plant" Value="YarrowPlant" />
     <tag Name="PlantCount" Value="10-25" />
+    <tag Name="BankPlant" Value="FlaxPlant" />
   </object>
 
   <object Name="WorldCanyon" Inherits="WorldTerrain">
@@ -46,7 +47,7 @@
     <tag Name="RockPercent" Value="34" />
     <tag Name="Creatures" Value="Canyon" />
     <tag Name="PartyPercent" Value="15" />
-    <tag Name="Mine" Value="CopperOre:20,Stone:10" />
+    <tag Name="Mine" Value="CopperOre:20,Stone:10,TinOre:12" />
   </object>
 
   <object Name="WorldMarsh" Inherits="WorldTerrain">
@@ -88,7 +89,7 @@
     <tag Name="PartyPercent" Value="9" />
     <tag Name="Special" Value="Stone" />
     <tag Name="SpecialCount" Value="2-6" />
-    <tag Name="Mine" Value="Stone:80" />
+    <tag Name="Mine" Value="Stone:80,Coal:20" />
   </object>
 
   <object Name="WorldDesert" Inherits="WorldTerrain">
@@ -143,7 +144,7 @@
     <tag Name="PoolPercent" Value="15" />
     <tag Name="PoolKind" Value="WaterPool300" />
     <tag Name="PartyPercent" Value="9" />
-    <tag Name="Mine" Value="SilverOre:6,Stone:10" />
+    <tag Name="Mine" Value="SilverOre:6,Stone:10,TinOre:12" />
   </object>
 
   <object Name="Mud" Inherits="Floor">
@@ -180,26 +181,31 @@
 
   <object Name="BanyanTree" Inherits="OakTree">
     <part Name="Render" DisplayName="榕樹" RenderString="♣" Color="Green" />
+    <part Name="Choppable" Wood="BanyanWood" />
     <description>氣根一條一條垂到地上。</description>
   </object>
 
   <object Name="AcaciaTree" Inherits="OakTree">
     <part Name="Render" DisplayName="金合歡" RenderString="♣" Color="Brown" />
+    <part Name="Choppable" Wood="AcaciaWood" />
     <description>樹冠扁平，枝上有長刺。</description>
   </object>
 
   <object Name="MahoganyTree" Inherits="OakTree">
     <part Name="Render" DisplayName="桃花心木" RenderString="♠" Color="LightGreen" />
+    <part Name="Choppable" Wood="MahoganyWood" />
     <description>樹幹筆直，高得看不到頂。</description>
   </object>
 
   <object Name="PalmTree" Inherits="OakTree">
     <part Name="Render" DisplayName="棕櫚樹" RenderString="♠" Color="Green" />
+    <part Name="Choppable" Wood="PalmWood" />
     <description>葉子在樹頂散開。</description>
   </object>
 
   <object Name="DatePalm" Inherits="OakTree">
     <part Name="Render" DisplayName="棗椰" RenderString="♠" Color="Green" />
+    <part Name="Choppable" Wood="DatePalmWood" />
     <description>沙地裡少見的樹，樹皮一圈一圈的。</description>
   </object>
 </objects>

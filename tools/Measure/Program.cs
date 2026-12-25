@@ -15,6 +15,7 @@ Speech.LoadDirectory(Path.Combine(data, "dialogue"));
 Liquid.LoadDirectory(Path.Combine(data, "liquids"));
 Populations.LoadDirectory(Path.Combine(data, "populations"));
 WorldCards.LoadDirectory(Path.Combine(data, "world"));
+Recipes.LoadDirectory(Path.Combine(data, "recipes"));
 var seed = args.Length > 0 ? int.Parse(args[0]) : 1;
 if (args.Contains("卡"))
 {

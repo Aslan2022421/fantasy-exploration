@@ -34,6 +34,7 @@
       <table Name="Melee 1R" Weight="40" />
       <table Name="Armor 1R" Weight="40" />
       <table Name="Missile 1" Weight="20" />
+      <table Name="Schematics 1" Weight="20" />
       <table Name="Loot 2R" Weight="1" />
     </group>
   </population>

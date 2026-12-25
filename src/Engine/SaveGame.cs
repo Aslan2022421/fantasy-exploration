@@ -32,7 +32,8 @@ public static partial class SaveGame
     // 第 42 版起村莊照 VillagePlan 切地，人數跟房子無關（更舊的，已經生成過的村莊維持原樣）
     // 第 43 版起上鎖的門記著機關射過了沒有（Door.Sprung）、找地點的任務（Quest 的 Site 種類與 SiteOffers；更舊的當成沒射過、沒開過口）
     // 第 45 版起有氣體（Gas）、噴孢菇會噴（SporePuffer）、會繁殖的生物（Breeder）；更舊的噴孢菇補上會噴
-    public const int FormatVersion = 45;
+    // 第 46 版起有學會的配方，樹砍得倒、鐵砧能用（更舊的照藍圖補零件，配方當成都還沒學會）
+    public const int FormatVersion = 46;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -81,6 +82,8 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.Deeds);
             w.WritePropertyName("KnownFacts");
             JsonSerializer.Serialize(w, g.KnownFacts);
+            w.WritePropertyName("KnownRecipes");
+            JsonSerializer.Serialize(w, g.KnownRecipes);
             WriteJournal(w, g);
             w.WritePropertyName("AutoPickOverrides");
             JsonSerializer.Serialize(w, g.AutoPickOverrides);
@@ -239,6 +242,7 @@ public static partial class SaveGame
         if (root.TryGetProperty("Deeds", out var deeds)) game.Deeds.AddRange(deeds.Deserialize<List<Deed>>()!);
         if (root.TryGetProperty("KnownFacts", out var facts)) game.KnownFacts.UnionWith(facts.Deserialize<List<string>>()!);
         if (root.TryGetProperty("SiteOffers", out var offers)) game.SiteOffers.AddRange(offers.Deserialize<List<Quest>>()!);
+        if (root.TryGetProperty("KnownRecipes", out var recipes)) game.KnownRecipes.UnionWith(recipes.Deserialize<List<string>>()!);
         ReadJournal(root, game);
         // 站在世界地圖上存的檔：後來才有的路這時候就畫出來
         if (game.OnWorldMap) game.RefreshWorldMap();

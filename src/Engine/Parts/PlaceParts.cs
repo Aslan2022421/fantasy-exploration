@@ -9,6 +9,8 @@ public sealed class Door : Part, IHandle<EnteringCellEvent>, IHandle<GetActionsE
     public string ClosedGlyph { get; set; } = "+";
     public string OpenGlyph { get; set; } = "'";
 
+    // 關著也看得過去（柵門）
+    public bool SeeThrough { get; set; }
 
     // 上鎖（D8-1、T7）：Key 是鑰匙的藍圖名，或鑰匙標籤 Key 寫的那個字（遺跡每一層一把），可以好幾個用逗號分；身上（背包與裝備）有對應的就能解鎖
     public bool Locked { get; set; }
@@ -39,7 +41,7 @@ public sealed class Door : Part, IHandle<EnteringCellEvent>, IHandle<GetActionsE
         Open = open;
         if (Parent.GetPart<Render>() is not { } r) return;
         r.RenderString = open ? OpenGlyph : ClosedGlyph;
-        r.Occluding = !open;
+        r.Occluding = !open && !SeeThrough;
     }
 }
 

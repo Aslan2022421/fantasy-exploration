@@ -5,13 +5,13 @@ public sealed record House(Rect Walls, bool Round)
 {
     private bool Corner(int x, int y) => (x == Walls.X1 || x == Walls.X2) && (y == Walls.Y1 || y == Walls.Y2);
 
-    public bool Covers(int x, int y) => x >= Walls.X1 && x <= Walls.X2 && y >= Walls.Y1 && y <= Walls.Y2 && !(Round && Corner(x, y));
+    public bool Covers(int x, int y) => Walls.Contains(x, y) && !(Round && Corner(x, y));
 
     // 門也算在牆上
-    public bool OnWall(int x, int y) => Covers(x, y) && (x == Walls.X1 || x == Walls.X2 || y == Walls.Y1 || y == Walls.Y2
+    public bool OnWall(int x, int y) => Covers(x, y) && (Walls.OnEdge(x, y)
         || (Round && (x == Walls.X1 + 1 || x == Walls.X2 - 1) && (y == Walls.Y1 + 1 || y == Walls.Y2 - 1)));
 
-    public IEnumerable<(int x, int y)> Cells => from x in Enumerable.Range(Walls.X1, Walls.Width) from y in Enumerable.Range(Walls.Y1, Walls.Height) where Covers(x, y) select (x, y);
+    public IEnumerable<(int x, int y)> Cells => Walls.Cells.Where(p => Covers(p.x, p.y));
 }
 
 // 村莊的格局（照 Qud 的 Village.BuildZone）：整區切成一塊一塊（RegionMap），離中央最近的一塊留作廣場，

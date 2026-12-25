@@ -34,7 +34,7 @@ public static partial class SaveGame
     // 第 44 版起有血、黏液這些液體，生物與東西會沾到、染到（LiquidCoveredEffect、LiquidStainedEffect；更舊的讀進來就是乾的）
     // 第 45 版起有氣體（Gas）、噴孢菇會噴（SporePuffer）、會繁殖的生物（Breeder）；更舊的噴孢菇補上會噴
     // 第 46 版起有學會的配方，樹砍得倒、鐵砧能用（更舊的照藍圖補零件，配方當成都還沒學會）
-    // 第 47 版起做買賣的村莊有市集（更舊的，已經生成過的村莊維持原樣）
+    // 第 47 版起做買賣的村莊外圍有市集（更舊的，已經生成過的區維持原樣）
     public const int FormatVersion = 47;
     public const int OldestReadable = 10;
     public const int LogKept = 200;

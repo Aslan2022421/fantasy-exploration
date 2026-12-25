@@ -5,6 +5,7 @@ public static partial class ZoneBuilder
 {
     public static Zone Surface(ZoneManager zm, int wx, int wy, Random rng)
     {
+        if (zm.MarketHome(wx, wy) is { } home) return MarketBuilder.Build(zm, home, wx, wy);
         var village = zm.IsVillage(wx, wy);
         var land = zm.TerrainAt(wx, wy);
         var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Name = zm.PlaceName(wx, wy), SurfaceTier = zm.SurfaceTierAt(wx, wy) };
@@ -32,7 +33,7 @@ public static partial class ZoneBuilder
             var card = zm.Cards?.Village(wx, wy);
             // 商人（V2）：開局村與做買賣的村子一定有，其他村照 ZoneSeed 的 salt 7 擲 30%；位置用另一個 salt 的亂數，不動村子的
             Random? merchantRng = null;
-            if ((wx, wy) == zm.Villages[0] || VillageMarket.Held(zm, wx, wy) || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
+            if ((wx, wy) == zm.Villages[0] || zm.HoldsMarket(wx, wy) || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
                 merchantRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1));
             var plan = VillagePlan.Of(zm, wx, wy);
             var folkRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.FolkSalt));
@@ -50,7 +51,6 @@ public static partial class ZoneBuilder
                 Person.LeanOf(card?.Nation.Life.Id), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Person.TemperSalt)));
             VillageTrades.Fill(zm, zone, land);
             RoadShape.IntoVillage(zm, zone, plan.Square.Center);
-            if (VillageMarket.Held(zm, wx, wy)) VillageMarket.Build(zm, zone, plan.Square);
             return zone;
         }
         var packs = PopulateSurface(zone, land, rng);

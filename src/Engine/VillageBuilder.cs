@@ -111,7 +111,7 @@ public static partial class VillageBuilder
                 (true, true, _, _) => "║",
                 _ => "═",
             };
-            wall.GetPart<Physics>()!.Owner = Factions.OfVillage(zone.WX, zone.WY);
+            wall.GetPart<Physics>()!.Owner = zone.VillageFaction;
             zone.Add(wall, x, y);
         }
     }
@@ -120,7 +120,7 @@ public static partial class VillageBuilder
     internal static void Put(Zone zone, string blueprint, int x, int y, Random rng)
     {
         var o = GameObjectFactory.Create(blueprint, rng, zone.Tier);
-        foreach (var owned in (o.GetPart<Inventory>()?.Objects ?? new()).Append(o)) owned.GetPart<Physics>()!.Owner = Factions.OfVillage(zone.WX, zone.WY);
+        foreach (var owned in (o.GetPart<Inventory>()?.Objects ?? new()).Append(o)) owned.GetPart<Physics>()!.Owner = zone.VillageFaction;
         zone.Add(o, x, y);
     }
 
@@ -129,7 +129,7 @@ public static partial class VillageBuilder
     {
         var c = GameObjectFactory.Create(blueprint, rng, tier);
         // 村民、村長、商人是這個村子的人
-        if (c.HasPart<Talker>()) c.GetPart<Brain>()!.Faction = Factions.OfVillage(zone.WX, zone.WY);
+        if (c.HasPart<Talker>()) c.GetPart<Brain>()!.Faction = zone.VillageFaction;
         for (var r = 0; r < 5; r++)
             for (var dx = -r; dx <= r; dx++)
                 for (var dy = -r; dy <= r; dy++)

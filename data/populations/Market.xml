@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  村莊的市集（VillageMarket、MarketStalls）。比重與件數照本機 Qud 2.0.213 的 PopulationTables.xml，只留我們有的東西。
+  市集（MarketBuilder、MarketStalls）。比重與件數照本機 Qud 2.0.213 的 PopulationTables.xml，只留我們有的東西。
   錢幣跟村莊的商人一樣（Qud 用水當錢）。攤商與客人自己身上帶的，是跟藍圖同名的表。
 -->
 <populations>
-  <!-- StiltTents：抽到的是攤商的藍圖名；空帳篷不放 -->
+  <!-- StiltTents：抽到的是攤商的藍圖名，Table 是空帳篷 -->
   <population Name="Market Tents">
     <group Style="pickone">
       <object Blueprint="MarketFruit" Weight="4" />
@@ -16,15 +16,40 @@
       <object Blueprint="MarketGloves" Weight="4" />
       <object Blueprint="MarketCloaks" Weight="4" />
       <object Blueprint="MarketArmor" Weight="4" />
+      <object Blueprint="Table" Weight="4" />
     </group>
   </population>
 
-  <!-- 來逛的旅人：StiltFields 會逛店的 SixDayZealot 1、Pilgrims 0～2、Arconaut 0～2（74%） -->
-  <population Name="Market Visitors">
+  <!-- StiltFields：EmptyField 1、*Fracti 10（帶刺的多肉植物，我們沒有，留空地）、Singalong 1 -->
+  <population Name="Market Field">
+    <group Style="pickone">
+      <!-- 樹 3～20 棵（Leafless Dogthorn Tree，換成有長刺的金合歡）；會逛店的人：SixDayZealot 1、Pilgrims 0～2、Arconaut 0～2（74%） -->
+      <group>
+        <object Blueprint="AcaciaTree" Number="3-20" />
+        <object Blueprint="MarketTraveler" />
+        <object Blueprint="MarketTraveler" Number="0-2" />
+        <object Blueprint="MarketTraveler" Number="0-2" Chance="74" />
+      </group>
+      <group Weight="10" />
+      <!-- 營火旁邊的客人：PilgrimsStill 1～2 -->
+      <group>
+        <object Blueprint="Campfire" />
+        <object Blueprint="MarketTraveler" Number="1-2" />
+      </group>
+    </group>
+  </population>
+
+  <!-- StiltAnimalPen 的 Goats；豬、水蛭、變形蟲、蝸牛、甲蟲這些養著的我們沒有 -->
+  <population Name="Market Pen">
     <group>
-      <object Blueprint="MarketTraveler" />
-      <object Blueprint="MarketTraveler" Number="0-2" />
-      <object Blueprint="MarketTraveler" Number="0-2" Chance="74" />
+      <object Blueprint="Goat" Number="2-6" />
+      <object Blueprint="MarketHerder" />
+    </group>
+  </population>
+
+  <population Name="Market Pen Hut">
+    <group>
+      <object Blueprint="Basket" />
     </group>
   </population>
 
@@ -235,6 +260,14 @@
     </group>
   </population>
 
+  <!-- GoatHerderInventory：空水袋 3～5；羊肉乾與角盔我們沒有 -->
+  <population Name="Market Herder 1">
+    <group>
+      <object Blueprint="EmptyWaterskin" Number="3-5" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
   <!-- ==== 自己身上帶的：照 Qud 各攤商的 inventoryobject，工具刀、眼鏡、涼鞋我們沒有 ==== -->
 
   <population Name="Craftsman">
@@ -270,6 +303,14 @@
     <group>
       <object Blueprint="LeatherBoots" />
       <object Blueprint="ClothRobe" />
+      <table Name="Loot 1" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="MarketHerder 1">
+    <group>
+      <object Blueprint="LeatherApron" />
+      <object Blueprint="WideBrimmedHat" />
       <table Name="Loot 1" Number="1-3" />
     </group>
   </population>

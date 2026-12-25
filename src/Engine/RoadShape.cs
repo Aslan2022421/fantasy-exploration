@@ -82,7 +82,7 @@ public static class RoadShape
     }
 
     // 從一頭畫到另一頭，粗細從這一頭的慢慢變成那一頭的：寬的是 3×3 格的筆，窄的是 2×2 格（路中間、北、東、東北）
-    private static void Draw((int x, int y, bool wide) from, (int x, int y, bool wide) to, Func<int, int, int> cost, Action<int, int, bool> put, Random rng)
+    internal static void Draw((int x, int y, bool wide) from, (int x, int y, bool wide) to, Func<int, int, int> cost, Action<int, int, bool> put, Random rng)
     {
         var path = Route((from.x, from.y), (to.x, to.y), cost, rng);
         for (var i = 0; i < path.Count; i++)

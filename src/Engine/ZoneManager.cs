@@ -135,8 +135,10 @@ public sealed partial class ZoneManager
         var rng = new Random(ZoneSeed(wx, wy, z, 0));
         zone = z == Zone.SurfaceZ ? ZoneBuilder.Surface(this, wx, wy, rng) : ZoneBuilder.Cave(this, wx, wy, z, rng);
         zone.TierOverride = RuinLevel(wx, wy, z)?.Tier;
-        Provisions.Place(this, zone);
-        if (z == Zone.SurfaceZ && !IsVillage(wx, wy)) PlantBuilder.PlaceBank(zone, TerrainAt(wx, wy), new Random(ZoneSeed(wx, wy, z, PlantBuilder.BankSalt)));
+        // 市集沒有水池，也不長水邊的植物
+        var market = z == Zone.SurfaceZ && MarketHome(wx, wy) != null;
+        if (!market) Provisions.Place(this, zone);
+        if (z == Zone.SurfaceZ && !market && !IsVillage(wx, wy)) PlantBuilder.PlaceBank(zone, TerrainAt(wx, wy), new Random(ZoneSeed(wx, wy, z, PlantBuilder.BankSalt)));
         Restore(zone);
         return zone;
     }
@@ -183,7 +185,7 @@ public sealed partial class ZoneManager
 
     public bool IsVillage(int wx, int wy) => villages.Contains((wx, wy));
 
-    public string PlaceName(int wx, int wy, int z = Zone.SurfaceZ) => IsVillage(wx, wy) ? "村莊" : RuinLevel(wx, wy, z)?.Name ?? GameObjectFactory.NameOf(TerrainAt(wx, wy));
+    public string PlaceName(int wx, int wy, int z = Zone.SurfaceZ) => IsVillage(wx, wy) ? "村莊" : z == Zone.SurfaceZ && MarketHome(wx, wy) != null ? MarketName : RuinLevel(wx, wy, z)?.Name ?? GameObjectFactory.NameOf(TerrainAt(wx, wy));
 
     // 收進一區（剛生成的，或讀檔放回來的）
     public void Restore(Zone zone)
@@ -195,10 +197,10 @@ public sealed partial class ZoneManager
 
     // ---- 上下與隔壁怎麼通 ----
 
-    // 據點與遺跡一路通到最底層。地表的樓梯：舊存檔的村莊維持在村子底下，其他村莊的洞口在自己那一區，其他區照機率
+    // 據點與遺跡一路通到最底層。市集沒有往下的樓梯。地表的樓梯：舊存檔的村莊維持在村子底下，其他村莊的洞口在自己那一區，其他區照機率
     public bool HasStairsDown(int wx, int wy, int z) => Exists(wx, wy, z) && z < MaxZ && (z < Zone.SurfaceZ + Lairs.MostBelow && z < Lairs.At(wx, wy)?.Bottom || z < RuinLevel(wx, wy, z)?.Bottom || (z == Zone.SurfaceZ
         ? forcedStairs == (wx, wy) || IsOldVillage(wx, wy) || IsVillageCave(wx, wy)
-          || (!IsVillage(wx, wy) && new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent)
+          || (!IsVillage(wx, wy) && new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent && MarketHome(wx, wy) == null)
         : CaveExits(wx, wy, z).HasFlag(CaveMaze.Exits.Down)));
 
     public bool IsOldVillage(int wx, int wy) => OldVillages.Contains($"{wx}.{wy}");

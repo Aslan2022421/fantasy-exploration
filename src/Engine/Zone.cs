@@ -26,6 +26,10 @@ public sealed partial class Zone
     // 難度的階級 1～8，乘 5 是這一區的等級（照 Qud 的 NewTier、ZoneTier）
     public int Tier => IsWorldMap ? 1 : TierOverride ?? ZoneManager.TierAt(Z, SurfaceTier);
 
+    // 這一區的人與東西算哪個村子的：村莊是自己，市集是中間那個聚落。只在生成時用，不進存檔
+    internal (int x, int y)? Home { get; init; }
+    internal string VillageFaction => Home is { } h ? Factions.OfVillage(h.x, h.y) : Factions.OfVillage(WX, WY);
+
     // 遺跡的每一層都照遺跡的階級，不照深度
     public int? TierOverride { get; internal set; }
 

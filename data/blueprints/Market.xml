@@ -1,16 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  村莊市集的帳篷、攤商與旅人（VillageMarket、MarketStalls）。出處在 design/PLAN.md 的「市集」。
+  市集的牆、攤商與客人（MarketBuilder、MarketStalls）。出處在 design/PLAN.md 的「市集」。
   攤商的數值跟村莊的商人一樣；撤退 50 照 Qud 的 BaseMerchant（護甲匠 30 照 Armorer），補貨 71% 照各攤商的 GenericInventoryRestocker。
   名稱前面會加種族，所以都寫成職業。
 -->
 <objects>
-  <!-- 帆布牆：護甲 1、生命 15 照 CanvasWall -->
+  <!-- 帆布牆、柵欄：護甲 1、生命 15 照 CanvasWall、BrinestalkFence；柵欄看得過去 -->
   <object Name="CanvasWall" Inherits="Wall">
     <part Name="Render" DisplayName="帆布" RenderString="─" Color="Brown" />
     <stat Name="Hitpoints" Value="15" Min="0" />
     <stat Name="AV" Value="1" />
     <description>粗麻布，用繩子綁在木樁上。</description>
+  </object>
+
+  <object Name="Fence" Inherits="Wall">
+    <part Name="Render" DisplayName="柵欄" RenderString="╪" Color="Brown" Occluding="false" />
+    <stat Name="Hitpoints" Value="15" Min="0" />
+    <stat Name="AV" Value="1" />
+    <description>木條插進地裡，中間綁一道橫木。</description>
+  </object>
+
+  <object Name="FenceGate" Inherits="Door">
+    <part Name="Render" DisplayName="柵門" Color="Brown" Occluding="false" />
+    <part Name="Door" SeeThrough="true" />
+    <description>木條釘的矮門，用繩圈套著。</description>
+  </object>
+
+  <!-- 牲口欄的小屋：字、護甲 5、生命 100 照 BrinestalkWall -->
+  <object Name="PlankWall" Inherits="Wall">
+    <part Name="Render" DisplayName="木牆" RenderString="╫" Color="Brown" />
+    <stat Name="Hitpoints" Value="100" Min="0" />
+    <stat Name="AV" Value="5" />
+    <description>剝了皮的樹幹併成一排，縫裡抹了泥。</description>
   </object>
 
   <!-- 攤子裡的箱子，跟 Qud 一樣是空的 -->
@@ -96,7 +117,14 @@
     <description>圍裙燻得焦黑，胸前夾著一把鉗子。</description>
   </object>
 
-  <!-- 逛市集的旅人：Qud 會逛店的 Mechanimist Pilgrim、SixDayZealot、Arconaut -->
+  <object Name="MarketHerder" Inherits="Merchant">
+    <part Name="Render" DisplayName="牧人" Color="Brown" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Herder" Chance="71" />
+    <description>舊皮帽壓得低低的，手上都是泥巴。</description>
+  </object>
+
+  <!-- 逛市集的客人：Qud 會逛店的 Mechanimist Pilgrim、SixDayZealot、Arconaut -->
   <object Name="MarketTraveler" Inherits="Villager">
     <part Name="Render" DisplayName="旅人" Color="LightGreen" />
     <description>寬邊帽上積了一層灰，看起來走了很遠。</description>

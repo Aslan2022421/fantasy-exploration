@@ -46,11 +46,11 @@ public sealed partial class GameState
         return bottles[(int)kind];
     }
 
-    // 商人幫忙認（照 Qud 的 TradeUI.DoVendorExamine）：有在補貨的商人都會，看得懂複雜度 3 以下的
+    // 商人幫忙認（照 Qud 的 TradeUI.DoVendorExamine）：開店的人都會，看得懂複雜度 3 以下的
     public const int VendorIdentifyLevel = 3;
 
     public bool CanIdentify(GameObject trader, GameObject item) =>
-        trader.HasPart<Restocker>() && item.GetPart<Examiner>() is { Understood: false, Complexity: <= VendorIdentifyLevel };
+        trader.IsTrader && item.GetPart<Examiner>() is { Understood: false, Complexity: <= VendorIdentifyLevel };
 
     // 收幾枚：複雜度加難度算出來，至少 2
     public static int IdentifyCost(GameObject item)

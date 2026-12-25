@@ -9,7 +9,7 @@ namespace FantasyExploration.Game;
 // 交易畫面（V4）：左右兩欄，左邊對方、右邊自己，各自照分類排，分類一行、東西一行（名稱、單價兩位小數、重量、選了幾個）。
 // 操作（自訂）：上下選、左右換欄、+ 加一、- 減一、Enter 整疊選或取消、O 成交、Esc 離開；滑鼠點一列選它，
 // 點 +/-、成交、離開都有反應，滾輪捲動。最下面寫兩邊合計、差額、兩邊的錢幣、成交後負重（超過變紅）。
-// 按成交先問一次，成交後留在畫面、選的歸零。選到不認得的東西時按 I 付錢請商人鑑定
+// 按成交先問一次，成交後留在畫面、選的歸零。選到不認得的東西時按 I 付錢請商人鑑定，選到壞掉的按 R 付錢請鐵匠修
 internal sealed partial class TradeWindow : Console
 {
     public const int Cols = 96, Rows = 24;
@@ -239,6 +239,7 @@ internal sealed partial class TradeWindow : Console
         if (k.IsKeyPressed(Keys.Escape)) { close(); return; }
         if (k.IsKeyPressed(Keys.O)) { Offer(); return; }
         if (k.IsKeyPressed(Keys.I)) { AskIdentify(); return; }
+        if (k.IsKeyPressed(Keys.R)) { AskRepair(); return; }
         if (k.IsKeyPressed(Keys.Enter)) { ToggleAll(); return; }
         if (k.IsKeyPressed(Keys.OemPlus) || NumPadKeys.Pressed(k, Keys.Add)) { Change(1); return; }
         if (k.IsKeyPressed(Keys.OemMinus) || NumPadKeys.Pressed(k, Keys.Subtract)) { Change(-1); return; }
@@ -277,6 +278,7 @@ internal sealed partial class TradeWindow : Console
             return true;
         }
         if (Identifiable != null && Hits(mx, my, IdentifyButtonX, ButtonsY)) { AskIdentify(); return true; }
+        if (Repairable != null && Hits(mx, my, RepairButtonX, ButtonsY)) { AskRepair(); return true; }
         if (Hits(mx, my, TradeButtonX, ButtonsY)) { Offer(); return true; }
         if (Hits(mx, my, LeaveButtonX, ButtonsY)) { close(); return true; }
         if (my < RowTop || my >= RowTop + Capacity) return true;

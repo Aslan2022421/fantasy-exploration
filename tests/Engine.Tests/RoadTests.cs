@@ -76,9 +76,10 @@ public class RoadTests
                 var zone = zm.GetZone(wx, wy, Zone.SurfaceZ);
                 Assert.Contains(zone.AllObjects(), o => Math.Abs(o.X - 40) <= 3 && Math.Abs(o.Y - 12) <= 3 && ZoneBuilder.IsRoad(zone, o.X, o.Y));
                 Assert.DoesNotContain(zone.AllObjects(), o => (o.HasTag("Wall") || o.HasPart<Door>() || o.Blueprint == "WoodFloor") && ZoneBuilder.IsRoad(zone, o.X, o.Y));
-                // 每一面牆底下都還是木地板，四個角都在
+                // 每一面牆底下都還是木地板，四個角都在（方屋一間一個左上角的字，圓屋削掉角之後是三個）
                 Assert.All(zone.AllObjects().Where(o => o.Blueprint == "HouseWall"), w => Assert.Contains(zone.ObjectsAt(w.X, w.Y), o => o.Blueprint == "WoodFloor"));
-                Assert.Equal(zone.AllObjects().Count(o => o.HasPart<Door>()), zone.AllObjects().Count(o => o.GetPart<Render>()?.RenderString == "╔"));
+                var (doors, corners) = (zone.AllObjects().Count(o => o.HasPart<Door>()), zone.AllObjects().Count(o => o.GetPart<Render>()?.RenderString == "╔"));
+                Assert.True(corners == doors || corners == doors * 3, $"{doors} {corners}");
                 Assert.Contains(zone.AllObjects(), o => o.Blueprint == "Well");
             }
         }

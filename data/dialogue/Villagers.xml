@@ -14,6 +14,8 @@
   <say Id="greet.first">外地來的吧？看你的鞋就知道。我是{name}。</say>
   <say Id="greet.first.elder">歡迎。我是{name}，村裡的事都是我在管。</say>
   <say Id="greet.first.merchant">我是{name}。慢慢看，不買也沒關係。</say>
+  <say Id="greet.first.smith">我是{name}。東西壞了就拿過來，我看看修不修得好。</say>
+  <say Id="greet.first.apothecary">我是{name}。哪裡不舒服？</say>
   <say Id="greet.again">回來啦。</say>
   <say Id="greet.again">喔，是你。怎麼了？</say>
   <say Id="greet.again">又見面了。今天還好嗎？</say>
@@ -60,6 +62,8 @@
   <say Id="how.lair">一直在想{way}那個洞，睡不太好。</say>
   <say Id="how.dust">剛把屋裡掃了一遍，又全是灰。</say>
   <say Id="how.merchant">普普通通。會走到這裡來的人不多。</say>
+  <say Id="how.smith">敲了一整天，現在耳朵裡還在響。</say>
+  <say Id="how.apothecary">大家都沒生病的時候最好。就是沒生意。</say>
   <say Id="how.elder">每天都有人來找我講事情。你算是最客氣的一個。</say>
 
   <!-- 你是哪裡人？ -->
@@ -131,6 +135,9 @@
   <say Id="you.trade">我想看看你的東西。</say>
   <say Id="you.goods">這些東西是哪裡來的？</say>
   <say Id="goods">到處收的。有的是跟人換，有的是人家不要的。</say>
+
+  <say Id="goods.smith">有些是我打的，有些是收來修好的。</say>
+  <say Id="goods.apothecary">草是我自己採、自己曬的。繃帶都洗過了，放心用。</say>
 
   <!-- 傳聞：seen 像親眼看到、heard 聽來的、wrong 聽錯的 -->
   <say Id="you.news">有聽到什麼消息嗎？</say>

@@ -2,6 +2,8 @@
 <!--
   村莊與房子裡的東西。門、箱子、桌子的字照 Qud（+、■、π），床照 DF（Θ），人照 DF 的人類（U，青色）。
   山羊的生命與護甲照 Qud 的 Goat。村民、村長的數值是自訂；派系是各自的村子，生成村莊時才填（VillageBuilder）。
+  村民身上帶的東西在 data/populations/Village.xml，生成村莊時才放（VillageTrades）。標籤 Merchant 是開店的人。
+  沒事時做什麼看標籤（GameState.VillageLife）：IdlesAround 會去睡床、坐椅子（Qud 的 AllowIdleBehavior、SleepOnBed），NoSleep 不睡，Shopper 會去逛店（AIShopper）。
   標籤 Notable 是有名的人物：打死他，那一派扣聲望。
 -->
 <objects>
@@ -37,6 +39,28 @@
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <description>桌面被刀劃過很多次。</description>
+  </object>
+
+  <!-- 工作台、煉藥桌：字照 Qud 的 Workbench、Alchemist Table，跟桌子一樣 -->
+  <object Name="Workbench" Inherits="Table">
+    <part Name="Render" DisplayName="工作台" Color="Brown" />
+    <description>厚木板釘的，上面全是燒過和敲過的痕跡。</description>
+  </object>
+
+  <object Name="AlchemistTable" Inherits="Table">
+    <part Name="Render" DisplayName="煉藥桌" Color="Green" />
+    <description>擺著研缽和小瓶子，桌面染成一塊一塊的。</description>
+  </object>
+
+  <!-- 藤籃：字與重量照 Qud 的 Woven Basket，搬不走 -->
+  <object Name="Basket" Inherits="Object">
+    <part Name="Render" DisplayName="藤籃" RenderString="σ" Color="Brown" RenderLayer="3" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Inventory" />
+    <part Name="Container" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
+    <description>蘆葦編的籃子，裝乾貨用的。</description>
   </object>
 
   <!-- 椅子：字、重量、生命、護甲、掩護照 Qud 的 BaseChair -->
@@ -91,8 +115,11 @@
     <part Name="Brain" />
     <part Name="SelfPreservation" Threshold="30" />
     <part Name="Talker" />
+    <part Name="Inventory" />
     <stat Name="Hitpoints" Value="15" />
     <tag Name="Humanoid" />
+    <tag Name="IdlesAround" />
+    <tag Name="Shopper" />
     <description>穿著粗布衣服的村民，手上有繭。</description>
   </object>
 
@@ -111,9 +138,32 @@
     <part Name="Render" DisplayName="商人" Color="Yellow" />
     <part Name="Brain" Wanders="false" />
     <part Name="SelfPreservation" Threshold="40" />
-    <part Name="Inventory" />
     <part Name="Restocker" Table="Wares" />
+    <tag Name="Merchant" />
     <description>背著大包袱的商人，每樣東西都繫了價牌。</description>
+  </object>
+
+  <!-- 鐵匠：賣的照 Qud 的 Armorer，顏色也是；修東西照 HumanTinker（標籤 Repairs，GameState.Repairing）。撤退 50 照 SpecialVillagerHeroTemplate_Tinker -->
+  <object Name="Blacksmith" Inherits="Villager">
+    <part Name="Render" DisplayName="鐵匠" Color="LightGray" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Smith Wares" />
+    <tag Name="Merchant" />
+    <tag Name="Repairs" />
+    <tag Name="NoSleep" />
+    <description>圍裙上全是火星燙出來的小洞，手臂比別人粗一圈。</description>
+  </object>
+
+  <!-- 藥師：貨與顏色照 Qud 的 HumanApothecary，撤退 40 照 SpecialVillagerHeroTemplate_Apothecary -->
+  <object Name="Apothecary" Inherits="Villager">
+    <part Name="Render" DisplayName="藥師" Color="Green" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="40" />
+    <part Name="Restocker" Table="Apothecary Wares" />
+    <tag Name="Merchant" />
+    <tag Name="NoSleep" />
+    <description>身上一股曬乾的草味，指甲縫是綠的。</description>
   </object>
 
   <object Name="Goat" Inherits="Animal">

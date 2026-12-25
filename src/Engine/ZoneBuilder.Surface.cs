@@ -34,16 +34,18 @@ public static partial class ZoneBuilder
             Random? merchantRng = null;
             if ((wx, wy) == zm.Villages[0] || card?.Place.Id == "market" || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
                 merchantRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1));
-            VillageBuilder.Build(zone, sx, sy, rng, merchantRng);
+            VillageBuilder.Build(zone, sx, sy, rng, merchantRng, card != null && VillageHouses.IsRound(new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt))));
             if ((wx, wy) == zm.Villages[0]) VillageBuilder.SellPickaxe(zone, now: true);
             VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
             VillageBuilder.AddChairs(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.ChairSalt)));
+            if (card != null) VillageHouses.AddUses(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.UseSalt)));
             if (card?.Place.Id == "books") VillageBuilder.AddBooks(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BookSalt)));
             if (card?.Place.Id == "burnt") VillageBuilder.AddRubble(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BurntSalt)));
             VillageBuilder.AssignRaces(zone, zm.NationAt(wx, wy), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Races.FolkSalt)),
                 card?.Place.Id == "between" ? card.Nation.Neighbor : null, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.SideSalt)));
             Person.NamePeople(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Names.PeopleSalt)),
                 Person.LeanOf(card?.Nation.Life.Id), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Person.TemperSalt)));
+            VillageTrades.Fill(zm, zone, land);
             RoadShape.IntoVillage(zm, zone);
             return zone;
         }

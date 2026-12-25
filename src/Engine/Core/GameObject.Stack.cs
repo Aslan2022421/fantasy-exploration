@@ -46,6 +46,9 @@ public sealed partial class GameObject
     public string? BlueprintTag(string tag) =>
         GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Tags.GetValueOrDefault(tag) : null;
 
+    // 開店的人（藍圖標籤 Merchant）：商人與各種工匠。身上有東西能換的村民不算
+    public bool IsTrader => BlueprintTag("Merchant") != null;
+
     // 打不壞的東西（照 Qud 的 NoDamage）
     public bool TakesNoDamage => BlueprintTag("NoDamage") != null;
 

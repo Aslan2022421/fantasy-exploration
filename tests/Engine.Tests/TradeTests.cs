@@ -263,7 +263,7 @@ public class TradeTests
         // 太遠
         g.Zone.TryMove(trader, 1, 1);
         Assert.False(g.CanTrade(trader, out reason));
-        // 會說話但沒有東西可以交易（村民沒有 Inventory）
+        // 會說話但沒有東西可以交易（剛做出來的村民身上是空的）
         var villager = GameObjectFactory.Create("Villager");
         var (dx, dy) = TestData.FreeDir(g);
         g.Zone.Add(villager, g.Player.X + dx, g.Player.Y + dy);

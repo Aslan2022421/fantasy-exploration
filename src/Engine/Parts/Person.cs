@@ -29,11 +29,11 @@ public sealed class Person : Part
         _ => null,
     };
 
-    // 一村的人各取一個不重複的名字；混血的隨父母哪一邊都可以。
+    // 一村還沒有名字的人各取一個不重複的；混血的隨父母哪一邊都可以。
     // lean 是這一國比較多的脾氣：每個人多抽一次（用 temperRng），兩次有一次抽到就是
     public static void NamePeople(Zone zone, Random rng, Temper? lean = null, Random? temperRng = null)
     {
-        var (used, voice) = (new HashSet<string>(), rng.Next(60));
+        var (used, voice) = (zone.AllObjects().Select(o => o.GetPart<Person>()?.Name).OfType<string>().ToHashSet(), rng.Next(60));
         foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>() && !o.HasPart<Person>()).ToList())
         {
             var person = Give(o, used, voice++, rng);

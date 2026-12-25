@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
@@ -178,6 +179,76 @@ public class MarketTests
             near = g.Zone.Creatures.Any(o => o.IsTrader && Math.Max(Math.Abs(o.X - shopper.X), Math.Abs(o.Y - shopper.Y)) == 1);
         }
         Assert.True(near);
+    }
+
+    [Fact]
+    public void 打怪的任務不在市集裡_市集的人不把自己的村子當成別的村子()
+    {
+        var hunts = 0;
+        foreach (var m in Markets.Value)
+        {
+            var g = new GameState(m.World.WorldSeed);
+            g.GoTo(m.Home.x, m.Home.y);
+            for (var i = 0; i < 12; i++)
+            {
+                var q = g.OfferQuest();
+                if (q.Kind == QuestKind.Slay)
+                {
+                    var at = q.HuntZone.Split('.').Select(int.Parse).ToArray();
+                    Assert.Null(g.World.MarketHome(at[0], at[1]));
+                    hunts++;
+                }
+                q.TurnedIn = true;
+                g.Quests.Add(q);
+            }
+            g.GoTo(m.Zones[0].WX, m.Zones[0].WY);
+            Assert.NotEqual(m.Home, g.UnheardVillage);
+        }
+        Assert.True(hunts > 20, $"{hunts}");
+    }
+
+    [Fact]
+    public void 舊存檔去過的外圍區維持野外_樓梯上得來_獨立市集的那一格換回沙漠()
+    {
+        // 找一區：是市集，當成野外時有往下的樓梯
+        var (seed, at) = Enumerable.Range(1, 40).SelectMany(s =>
+        {
+            var zm = new ZoneManager(s);
+            return zm.Villages.Where(v => zm.HoldsMarket(v.x, v.y)).SelectMany(Around).Where(p =>
+            {
+                if (zm.MarketHome(p.x, p.y) == null) return false;
+                zm.OldWilds.Add($"{p.x}.{p.y}");
+                return zm.HasStairsDown(p.x, p.y, Zone.SurfaceZ);
+            }).Select(p => (s, p));
+        }).First();
+        var g = new GameState(seed);
+        g.World.OldWilds.Add($"{at.x}.{at.y}");
+        g.GoTo(at.x, at.y);
+        g.RefreshWorldMap();
+        var path = Path.Combine(Path.GetTempPath(), $"fe-market-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            root["FormatVersion"] = 47;
+            root.Remove("OldWilds");
+            var map = root["Zones"]!.AsArray().First(z => (int)z!["Z"]! == Zone.WorldMapZ)!;
+            var cell = map["Objects"]!.AsArray().First(o => (string)o!["Blueprint"]! == "WorldDesert")!;
+            cell["Blueprint"] = "WorldMarket";
+            File.WriteAllText(path, root.ToJsonString());
+            var old = SaveGame.Load(path)!;
+            for (var again = 0; again < 2; again++)
+            {
+                Assert.Null(old.World.MarketHome(at.x, at.y));
+                Assert.True(old.World.HasStairsDown(at.x, at.y, Zone.SurfaceZ));
+                old.RefreshWorldMap();
+                Assert.Equal("WorldDesert", old.World.WorldMap.ObjectsAt((int)cell["X"]!, (int)cell["Y"]!).Single(o => o.HasPart<TerrainTravel>()).Blueprint);
+                SaveGame.Save(old, path);
+                old = SaveGame.Load(path)!;
+            }
+            Assert.Contains(old.World.GetZone(at.x, at.y, Zone.SurfaceZ + 1).AllObjects(), o => o.HasPart<StairsUp>());
+        }
+        finally { File.Delete(path); }
     }
 
     [Fact]

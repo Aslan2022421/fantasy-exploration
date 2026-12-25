@@ -35,7 +35,8 @@ public static partial class SaveGame
     // 第 45 版起有氣體（Gas）、噴孢菇會噴（SporePuffer）、會繁殖的生物（Breeder）；更舊的噴孢菇補上會噴
     // 第 46 版起有學會的配方，樹砍得倒、鐵砧能用（更舊的照藍圖補零件，配方當成都還沒學會）
     // 第 47 版起做買賣的村莊外圍有市集（更舊的，已經生成過的區維持原樣）
-    public const int FormatVersion = 47;
+    // 第 48 版起記著哪些外圍區是有市集以前生成的（OldWilds；更舊的在 AdoptMarkets 找出來）
+    public const int FormatVersion = 48;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -80,6 +81,8 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.World.LostRuins);
             w.WritePropertyName("OldVillages");
             JsonSerializer.Serialize(w, g.World.OldVillages);
+            w.WritePropertyName("OldWilds");
+            JsonSerializer.Serialize(w, g.World.OldWilds);
             w.WritePropertyName("Deeds");
             JsonSerializer.Serialize(w, g.Deeds);
             w.WritePropertyName("KnownFacts");
@@ -223,6 +226,8 @@ public static partial class SaveGame
         AdoptRuins(world, version >= 33 && root.TryGetProperty("LostRuins", out var gone) ? gone.Deserialize<List<string>>()! : null);
         if (version < 34) AdoptVillages(world);
         else if (root.TryGetProperty("OldVillages", out var oldVillages)) world.OldVillages.UnionWith(oldVillages.Deserialize<List<string>>()!);
+        if (version < 48) AdoptMarkets(world);
+        else world.OldWilds.UnionWith(root.GetProperty("OldWilds").Deserialize<List<string>>()!);
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;

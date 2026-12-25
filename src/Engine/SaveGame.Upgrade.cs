@@ -27,8 +27,17 @@ public static partial class SaveGame
 
     private static string NewName(string blueprint, int version)
     {
+        // 第 47 版的獨立市集在世界地圖上的那一格，換回原本的地形
+        if (version < 48 && blueprint == "WorldMarket") return "WorldDesert";
         if (version < 29) blueprint = OldBlueprints.GetValueOrDefault(blueprint, blueprint);
         return version < 30 ? OldCreatures.GetValueOrDefault(blueprint, blueprint) : blueprint;
+    }
+
+    // 第 48 版以前生成過、裡面沒有帳篷的外圍區是野外，不改成市集
+    private static void AdoptMarkets(ZoneManager world)
+    {
+        foreach (var z in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.MarketHome(z.WX, z.WY) != null && z.AllObjects().All(o => o.Blueprint != MarketBuilder.Canvas)).ToList())
+            world.OldWilds.Add($"{z.WX}.{z.WY}");
     }
 
     // 第 29 版以前的屍體：名字、顏色、重量、切得到的肉都換成新的那一種

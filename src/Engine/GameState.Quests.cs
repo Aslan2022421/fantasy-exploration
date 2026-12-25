@@ -25,7 +25,9 @@ public sealed partial class GameState
             (q.Target, q.TargetName, q.Need) = r.Next(2) == 0 ? ("Wolf", "狼", r.Next(2, 5)) : ("Goblin", "哥布林", r.Next(2, 4));
             q.Kind = QuestKind.Slay;
             q.Title = $"打倒{q.TargetName}";
-            var around = Neighbors8.Where(d => ZoneManager.Exists(Zone.WX + d.dx, Zone.WY + d.dy, Zone.Z)).ToList();
+            // 不在自己的市集裡；緊鄰的都是市集就往外一區
+            var around = new[] { 1, 2 }.Select(r => Neighbors8.Select(d => (dx: d.dx * r, dy: d.dy * r))
+                .Where(d => ZoneManager.Exists(Zone.WX + d.dx, Zone.WY + d.dy, Zone.Z) && World.MarketHome(Zone.WX + d.dx, Zone.WY + d.dy) == null).ToList()).First(ways => ways.Count > 0);
             var way = around[r.Next(around.Count)];
             q.HuntZone = ZoneManager.MakeId(Zone.WX + way.dx, Zone.WY + way.dy, Zone.Z);
             q.Place = $"村子{Compass(way.dx, way.dy)}邊";
@@ -148,8 +150,8 @@ public sealed partial class GameState
         return near;
     }
 
-    // 還沒聽說過的村莊裡最近的
-    public (int x, int y)? UnheardVillage => World.Villages.Where(p => (p.x != Zone.WX || p.y != Zone.WY) && !KnownVillages.Contains($"{p.x}.{p.y}"))
+    // 還沒聽說過的村莊裡最近的；這一村不算，在它的市集裡問也一樣
+    public (int x, int y)? UnheardVillage => World.Villages.Where(p => p != (World.MarketHome(Zone.WX, Zone.WY) ?? (Zone.WX, Zone.WY)) && !KnownVillages.Contains($"{p.x}.{p.y}"))
         .OrderBy(p => Math.Max(Math.Abs(p.x - Zone.WX), Math.Abs(p.y - Zone.WY))).Cast<(int x, int y)?>().FirstOrDefault();
 
     // 在世界地圖上直直走到那一區大約幾回合：經過的每一格照地形算，迅捷 100（同 WorldStep）

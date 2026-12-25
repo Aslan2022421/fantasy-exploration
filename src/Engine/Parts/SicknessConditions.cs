@@ -71,6 +71,7 @@ public sealed class BleedingEffect : WoundEffect, IHandle<EndTurnEvent>
         }
         SaveTarget--;
         Hurt(Dice.Roll(DamageDice, e.Rng), "流血", DamageTags.Bleeding);
+        if (!Parent.IsDead) Parent.FindGame()?.Bled(Parent);
         return true;
     }
 }

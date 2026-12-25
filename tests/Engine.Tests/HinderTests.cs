@@ -164,7 +164,8 @@ public class HinderTests
         g.Player.GetEffect<ImmobilizedEffect>()!.SaveTarget = -50;
         var x = g.Player.X;
         for (var i = 0; i < 20 && g.Player.X == x; i++) g.PlayerStep(-1, 0);
-        Assert.Empty(g.Player.Effects);
+        // 打中要害會濺到血，不算
+        Assert.Empty(g.Player.Effects.Where(e => e is not LiquidEffect));
     }
 
     // ---- 混亂 ----

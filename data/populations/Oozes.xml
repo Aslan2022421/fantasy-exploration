@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  黏怪的窩：照本機 Qud 2.0.213 的 PopulationTables.xml 的 JelLair，藍色、綠色的沒有對應，拿掉。
+  牠們等級 18、在 Creatures.xml 的第 4 階，所以從第 4 階的洞穴開始有（Cave 4、5、7），權重 5 照 Tier4CavePopulation 的 Lairs。
+  Qud 的黏液窩（OozeLairs1）100 次有 99 次是變形蟲（AmoebaLair），我們沒有那一種，照「只取有的」全算黏怪的窩。
+  SlimePuddle 放在黏怪旁邊（Hint Adjacent，ZoneBuilder.AddPuddles）。
+-->
+<populations>
+  <population Name="Jell Lair">
+    <group>
+      <object Blueprint="BlackJell" Number="1-3" />
+      <object Blueprint="BrownJell" Number="1-3" />
+      <object Blueprint="SlimePuddle" Number="4-36" />
+    </group>
+  </population>
+</populations>

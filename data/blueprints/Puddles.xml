@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  地上濺出來、流出來的一灘。名字、顏色、字照裡面的液體（LiquidVolume）；Lasting 是只有一種成分時不會乾。
+  份數照本機 Qud 2.0.213 的 PhysicalPhenomena.xml：BloodSplash 1、SlimePuddle 500、SludgePuddle 與 OozePuddle 1d250+250。
+-->
+<objects>
+  <object Name="BloodSplash" Inherits="Pool">
+    <part Name="LiquidVolume" Volume="1" Contents="Blood:1000" Lasting="true" />
+  </object>
+
+  <object Name="SlimePuddle" Inherits="Pool">
+    <part Name="LiquidVolume" Volume="500" Contents="Slime:1000" Lasting="true" />
+  </object>
+
+  <object Name="SludgePuddle" Inherits="Pool">
+    <part Name="LiquidVolume" StartVolume="1d250+250" Contents="Sludge:1000" Lasting="true" />
+  </object>
+
+  <object Name="OozePuddle" Inherits="Pool">
+    <part Name="LiquidVolume" StartVolume="1d250+250" Contents="Ooze:1000" Lasting="true" />
+  </object>
+</objects>

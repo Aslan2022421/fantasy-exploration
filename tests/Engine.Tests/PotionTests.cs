@@ -45,7 +45,8 @@ public class PotionTests
         g.Player.ApplyEffect(new BleedingEffect { SaveTarget = 1000 });
         Drink(g, "UbernostrumPotion");
         for (var i = 0; i < 10; i++) g.Wait();
-        Assert.Empty(g.Player.Effects);
+        // 流過的血還沾在身上，不算
+        Assert.Empty(g.Player.Effects.Where(e => e is not LiquidEffect));
     }
 
     [Theory]

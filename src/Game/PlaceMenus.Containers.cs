@@ -16,6 +16,7 @@ internal sealed partial class PlaceMenus
             where Zone.Inside(at.x, at.y) && Game.Zone.ObjectsAt(at.x, at.y).All(o => o.GetPart<Physics>()?.Solid != true)
             select new ListRow(null, "地上", dx == 0 && dy == 0 ? "腳下" : GameState.Compass(dx, dy), () => host.Ask(new NumberSpec(
                 "要倒幾份？", source.Volume, source.Volume, n => Finish(() => Game.PourOnGround(source, n, at))))));
+        rows.Add(new ListRow(null, "自己身上", "", () => host.Ask(new NumberSpec("要倒幾份？", source.Volume, source.Volume, n => Finish(() => Game.PourOnSelf(source, n))))));
         host.Open(new WindowSpec("倒到哪裡？", rows));
     }
 

@@ -4,9 +4,19 @@ namespace FantasyExploration.Engine;
 
 // 卡住（Stuck）：想走開或近戰攻擊時擲力量，沒過就用掉那次行動、留在原地，過了就脫困。時間到、換區也脫困。
 // 穿著塗了油的東西（標籤 Greased）不會卡住（Qud 的 Greased）
-public sealed class StuckEffect : Effect, IHandle<LeavingCellEvent>, IHandle<StartingAttackEvent>
+public sealed class StuckEffect : Effect, IHandle<LeavingCellEvent>, IHandle<StartingAttackEvent>, IHandle<EndTurnEvent>
 {
     public int SaveTarget { get; set; } = 15;
+
+    // 黏在哪一樣東西上（編號）：它沒了、不在旁邊了就脫困（Qud 的 DependsOn）；0 是沒有
+    public int HeldBy { get; set; }
+
+    public bool HandleEvent(EndTurnEvent e)
+    {
+        if (HeldBy != 0 && Parent.Zone is { } zone && !GameState.Neighbors(Parent.X, Parent.Y).Append((Parent.X, Parent.Y))
+                .Any(c => zone.ObjectsAt(c.Item1, c.Item2).Any(o => o.Id == HeldBy))) Parent.RemoveEffect(this);
+        return true;
+    }
 
     public override string Name => "卡住";
     public override string Details => "走開或攻擊之前要先掙脫。";

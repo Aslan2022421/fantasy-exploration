@@ -77,9 +77,31 @@ public static partial class ZoneBuilder
     public static List<GameObject> AddPack(Zone zone, string blueprint, int count, Random rng, bool[,]? reach = null, GameObject? near = null)
     {
         var pack = new List<GameObject>();
+        if (!GameObjectFactory.Get(blueprint).Tags.ContainsKey("Creature"))
+        {
+            AddPuddles(zone, blueprint, count, rng, reach);
+            return pack;
+        }
         for (var i = 0; i < count; i++)
             if (Place(zone, blueprint, rng, reach, near ?? pack.FirstOrDefault()) is { } c) pack.Add(c);
         return pack;
+    }
+
+    // 生成表裡的一灘一灘（黏怪窩的黏液）：從一隻黏怪腳邊開始，往旁邊一格一格長出去；沒有黏怪、沒地方了就不放
+    private static void AddPuddles(Zone zone, string blueprint, int count, Random rng, bool[,]? reach)
+    {
+        if (zone.Creatures.LastOrDefault(c => c.HasTag("Slimewalking") && !c.WaterOnly) is not { } start) return;
+        var edge = new List<(int x, int y)> { (start.X, start.Y) };
+        var seen = new HashSet<(int, int)>(edge);
+        while (count > 0 && edge.Count > 0)
+        {
+            var at = edge[rng.Next(edge.Count)];
+            edge.Remove(at);
+            zone.PutPool(GameObjectFactory.Create(blueprint, rng, zone.Tier), at.x, at.y, rng);
+            count--;
+            foreach (var n in GameState.Neighbors(at.x, at.y))
+                if (reach?[n.x, n.y] != false && !IsSolid(zone, n.x, n.y) && !IsRoad(zone, n.x, n.y) && !zone.ObjectsAt(n.x, n.y).Any(o => o.HasTag("Stairs")) && seen.Add(n)) edge.Add(n);
+        }
     }
 
     // 放一隻生物：走得進去、離樓梯 8 格以上；reach 有值時只放在那些格子。

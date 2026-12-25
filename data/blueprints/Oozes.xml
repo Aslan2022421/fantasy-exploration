@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  黏怪。數值照本機 Qud 2.0.213 的 Creatures.xml：Brown Sludge、Black Jel（都繼承 BaseOoze），寫在各自前面；屬性是擲的，用第 4 階（等級 18）的平均。
+  字 o 照矮人要塞的洞穴軟怪（CAVE_BLOB），跟史萊姆一樣；顏色照 Qud 的 w、K（黑色在黑底看不到，用深灰）。名字是暫名，候選在 design/liquids.md。
+  打中的骰子 2d2、棍，力量加成不限（MaxStrengthBonus 9999）；不留屍體；死了濺出一地（LiquidBurst）；受傷流的是黏液。
+  沒有做：Cudgel_Bludgeon 技能、濺開時 25% 冒出鰻魚。
+-->
+<objects>
+  <object Name="BaseJell" Inherits="Animal">
+    <part Name="Render" DisplayName="黏怪" RenderString="o" Color="Green" />
+    <part Name="Brain" Faction="Oozes" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="打" Damage="2d2" />
+    <part Name="Corpse" Weight="0" Chance="0" />
+    <!-- 力量 20,1d6,(t-1)d4；敏捷 2,1d2,(t-1)d2-1；堅韌 12,1d3,(t-1)d2 -->
+    <stat Name="Strength" Value="31" />
+    <stat Name="Agility" Value="7" />
+    <stat Name="Toughness" Value="18" />
+    <stat Name="Intelligence" Value="1" />
+    <stat Name="Willpower" Value="1" />
+    <stat Name="Ego" Value="1" />
+    <stat Name="Hitpoints" Value="25" />
+    <stat Name="AV" Value="3" />
+    <stat Name="Level" Value="18" />
+    <tag Name="Role" Value="Brute" />
+    <tag Name="NoProne" />
+    <tag Name="Slimewalking" />
+    <tag Name="BleedLiquid" Value="Slime" />
+  </object>
+
+  <!-- Brown Sludge：打中 15% 讓身上一樣東西生鏽（RustOnHit 的預設值） -->
+  <object Name="BrownJell" Inherits="BaseJell">
+    <part Name="Render" DisplayName="褐黏怪" Color="Brown" />
+    <part Name="RustOnHit" Chance="15" />
+    <part Name="LiquidBurst" Liquid="SludgePuddle" />
+    <description>一大團混濁的褐色黏液，慢慢打著轉往前滾，裡面夾著鐵屑。</description>
+  </object>
+
+  <!-- Black Jel：Qud 打中要擲堅韌（難度 25），沒過就染病；疾病沒有開放，先不傳染（design/liquids.md） -->
+  <object Name="BlackJell" Inherits="BaseJell">
+    <part Name="Render" DisplayName="黑黏怪" Color="DarkGray" />
+    <part Name="LiquidBurst" Liquid="OozePuddle" />
+    <description>一大團發黑的黏液，慢慢打著轉往前滾，聞起來像爛掉的東西。</description>
+  </object>
+</objects>

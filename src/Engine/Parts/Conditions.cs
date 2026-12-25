@@ -140,6 +140,7 @@ public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>, IHandle
         Shift(Stats.Agility, -6);
         Shift(Stats.DV, -5);
         Shift(Stats.MoveSpeed, -80);
+        Parent.FindGame()?.FellInLiquid(Parent);
     }
 
     // 站得起來：能行動，而且沒有走不開

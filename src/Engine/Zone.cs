@@ -78,25 +78,6 @@ public sealed partial class Zone
         if (!pits.Contains(o)) pits.Add(o);
     }
 
-    // 那一格的水有多深（LiquidVolume 的份數，沒有是 0）；到了 WadingDepth 要涉水，SwimmingDepth 要游泳
-    public int WaterDepth(int x, int y)
-    {
-        var depth = 0;
-        foreach (var o in ObjectsAt(x, y))
-            if (o.GetPart<LiquidVolume>() is { IsPool: true } v) depth = Math.Max(depth, v.Volume);
-        return depth;
-    }
-
-    public bool IsDeep(int x, int y) => WaterDepth(x, y) >= LiquidVolume.SwimmingDepth;
-
-    // 尋路時多難走（照 Qud 的 LiquidVolume 的 GetNavigationWeightEvent）：深水 5、會游泳的 2，淺水 1
-    public int WaterWeight(GameObject mover, int x, int y) => WaterDepth(x, y) switch
-    {
-        >= LiquidVolume.SwimmingDepth => mover.Swims ? 2 : 5,
-        >= LiquidVolume.WadingDepth => 1,
-        _ => 0,
-    };
-
     // 東西到了新的一格：生物先收到 EnteredCellEvent；那一格是坑洞就記下來，等這個動作做完再往下掉（GameState.SettleFalls）
     private void Arrived(GameObject obj)
     {
@@ -110,6 +91,7 @@ public sealed partial class Zone
         // 還沒收進世界的（生成中、讀檔中）等 ZoneManager.Restore 一起看
         if (obj.IsCreature && World != null) WaterEffect.Sync(obj);
         if (obj.IsCreature) EnterGas(obj);
+        if (obj.IsCreature) World?.Game?.SteppedInLiquid(obj);
         if (pits.Count == 0) return;
         if (obj.HasPart<Pit>())
             foreach (var o in cells[obj.X, obj.Y]) World?.Falling.Enqueue(o);

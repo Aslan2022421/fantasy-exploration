@@ -135,8 +135,10 @@ public class LiquidTests
     {
         var g = Quiet();
         var mixed = Skin("TestSalt:500;TestWater:500", 60);
-        g.PourOnGround(mixed, 60, (g.Player.X, g.Player.Y));
-        var pool = g.Zone.ObjectsAt(g.Player.X, g.Player.Y).Select(o => o.GetPart<LiquidVolume>()).First(v => v != null)!;
+        // 倒在旁邊：站在裡面會沾到身上
+        var (dx, dy) = TestData.FreeDir(g);
+        g.PourOnGround(mixed, 60, (g.Player.X + dx, g.Player.Y + dy));
+        var pool = g.Zone.ObjectsAt(g.Player.X + dx, g.Player.Y + dy).Select(o => o.GetPart<LiquidVolume>()).First(v => v != null)!;
         var kept = Skin("TestWater:1000", 60);
         g.Bag.Add(kept.Parent);
         for (var i = 0; i < 60; i++) g.Wait();

@@ -12,10 +12,20 @@ public sealed partial class GameState
 
     private bool AsksBeforeSwim(Zone zone, int x, int y, int dx, int dy)
     {
+        if (!zone.IsDeep(x, y) || Player.HasEffect<SwimmingEffect>()) return AsksBeforeDanger(zone, x, y, dx, dy);
         if (!Options.AskBeforeSwimming || !zone.IsDeep(x, y) || swimConfirm == (dx, dy)
             || Player.HasEffect<SwimmingEffect>() || Player.HasEffect<ConfusedEffect>()) return false;
         swimConfirm = (dx, dy);
         AddLine(LogColor.Mark('W', $"{Compass(dx, dy)}邊是深水。再往{Compass(dx, dy)}走一次就下水游泳。"));
+        return true;
+    }
+
+    // 走進碰到就會出事的液體（Liquid.DangerousToTouch）：同樣先寫一句，再走一次才進去（Qud 的 OptionConfirmDangerousLiquid）
+    private bool AsksBeforeDanger(Zone zone, int x, int y, int dx, int dy)
+    {
+        if (!Options.AskBeforeDangerousLiquid || swimConfirm == (dx, dy) || Player.HasEffect<ConfusedEffect>() || zone.DangerousPoolAt(x, y) is not { } pool) return false;
+        swimConfirm = (dx, dy);
+        AddLine(LogColor.Mark('R', $"{Compass(dx, dy)}邊是{pool.Parent.Name}，看起來很危險。再往{Compass(dx, dy)}走一次就走進去。"));
         return true;
     }
 }

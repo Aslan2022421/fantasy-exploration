@@ -204,6 +204,7 @@
     <stat Name="AcidResistance" Value="15" />
     <stat Name="ElectricResistance" Value="15" />
     <tag Name="Humanoid" />
+    <tag Name="BleedLiquid" Value="Sap" />
     <description>樹皮上有一張臉，根從土裡一條一條拔出來。</description>
   </object>
 </objects>

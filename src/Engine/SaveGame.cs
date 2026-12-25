@@ -271,6 +271,7 @@ public static partial class SaveGame
         }
         // 第 17 版以前的床沒有這個零件，不能睡
         if (fresh?.HasPart<Bed>() == true && !o.HasPart<Bed>()) o.AddPart(new Bed());
+        if (fresh?.HasPart<Book>() == true && !o.HasPart<Book>()) o.AddPart(new Book());
         foreach (var se in oe.GetProperty("Stats").EnumerateObject())
         {
             var v = se.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray();

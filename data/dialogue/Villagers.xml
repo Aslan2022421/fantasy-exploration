@@ -67,6 +67,7 @@
   <say Id="from">就這裡啊。我們這邊是{nation}，你一路走過來沒看到嗎？</say>
   <say Id="from.mixed">就這裡啊，{nation}。我家一邊是{a}，一邊是{b}，過年的時候特別熱鬧。</say>
   <say Id="from.merchant">四處跑，現在算是住在{nation}吧。</say>
+  <say Id="you.nationpast">{nation}以前發生過什麼事？</say>
   <say Id="you.elder">村長在哪裡？</say>
   <say Id="elder">{elder}？往{dir}邊找，不遠。</say>
 

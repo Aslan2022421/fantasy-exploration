@@ -161,6 +161,13 @@ public sealed class Conversation
             : Line("from", nation);
         var more = new List<(string, Func<string>)>();
         if (!IsElder && ElderHere is { } elder) more.Add((You("you.elder"), () => Line("elder", ("elder", Person.Of(elder).Name), ("dir", GameState.Compass(elder.X - who.X, elder.Y - who.Y)))));
+        if (game.World.History is { } history) more.Add((You("you.nationpast", nation), () =>
+        {
+            // 村長講建國，其他人講後來的那件大事
+            var fact = history.Of[Here.Id][IsElder ? NationHistory.FoundedFact : NationHistory.PastFact];
+            game.Learn(fact);
+            return Line(IsElder ? "past.elder" : "past", ("text", fact.Text));
+        }));
         Say(text, more);
     }
 

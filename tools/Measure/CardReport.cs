@@ -11,6 +11,7 @@ internal static class CardReport
         foreach (var c in world.Cards!.Nations)
         {
             Console.WriteLine($"{c.Nation.Name}（{c.Nation.Size} 格，鄰國 {c.Neighbor?.Name ?? "無"}）：{c.Found.Id}、{c.Danger.Id}、{c.Life.Id}；{c.Hope.Id} / {c.But.Id} ← {c.Cause.Id} {c.Foe} 村 {c.Village} 地點 {c.Site}");
+            foreach (var f in world.History!.Of[c.Nation.Id]) Console.WriteLine($"    {f.Text}");
             foreach (var v in world.Villages.Where(v => world.NationAt(v.x, v.y) == c.Nation).Select(v => world.Cards.Village(v.x, v.y)!))
                 Console.WriteLine($"    {(v.At == world.Villages[0] ? "＊" : "　")}{v.At}：{v.Where.Id}、{v.Place.Id}");
         }

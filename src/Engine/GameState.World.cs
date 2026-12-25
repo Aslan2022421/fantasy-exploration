@@ -160,7 +160,7 @@ public sealed partial class GameState
         DropUnseenTarget();
     }
 
-    // 照現在知道的事更新世界地圖每一格：任務要去的 !、去過的村莊亮黃 =、聽說的村莊暗黃 =、知道的遺跡亮洋紅 ☼（去過的白）、知道的據點紅色 •（去過的亮紅）；有路的畫路、其他畫地形，走過的亮一階
+    // 照現在知道的事更新世界地圖每一格：任務要去的 !、去過的村莊亮黃 =、聽說的村莊暗黃 =、知道的遺跡亮洋紅 ☼（去過的白）、知道的據點紅色 •（去過的亮紅）、日誌裡自己記的白色 X；日誌裡取消標記的不畫；有路的畫路、其他畫地形，走過的亮一階
     public void RefreshWorldMap()
     {
         var map = World.WorldMap;
@@ -169,10 +169,11 @@ public sealed partial class GameState
             .Where(z => z.Been).Select(z => Cell(z.z.WX, z.z.WY)).ToHashSet();
         var quests = Quests.Where(q => !q.TurnedIn && (q.Ready || q.Kind == QuestKind.Fetch))
             .Select(q => (q.Ready ? q.GiverZone : q.Target).Split('.')).Select(p => Cell(int.Parse(p[0]), int.Parse(p[1]))).ToHashSet();
-        var villages = World.Villages.Where(v => KnowsVillage(v.x, v.y)).ToDictionary(v => Cell(v.x, v.y), v => VisitedZone(v.x, v.y));
+        var villages = World.Villages.Where(v => KnowsVillage(v.x, v.y) && IsMarked("Village", v.x, v.y)).ToDictionary(v => Cell(v.x, v.y), v => VisitedZone(v.x, v.y));
         // 同一格有好幾處時寫去過的那一處
-        var lairs = World.Lairs.All.Where(l => KnowsLair(l.WX, l.WY)).OrderBy(l => VisitedZone(l.WX, l.WY)).GroupBy(l => Cell(l.WX, l.WY)).ToDictionary(g => g.Key, g => g.Last());
-        var ruins = World.Ruins.All.Where(r => KnowsRuin(r.WX, r.WY)).ToDictionary(r => Cell(r.WX, r.WY));
+        var lairs = World.Lairs.All.Where(l => KnowsLair(l.WX, l.WY) && IsMarked("Lair", l.WX, l.WY)).OrderBy(l => VisitedZone(l.WX, l.WY)).GroupBy(l => Cell(l.WX, l.WY)).ToDictionary(g => g.Key, g => g.Last());
+        var ruins = World.Ruins.All.Where(r => KnowsRuin(r.WX, r.WY) && IsMarked("Ruin", r.WX, r.WY)).ToDictionary(r => Cell(r.WX, r.WY));
+        var own = NotesOn(JournalPage.Places).Where(n => IsMarked("Own", n.WX, n.WY)).GroupBy(n => Cell(n.WX, n.WY)).ToDictionary(g => g.Key, g => g.Last().Text);
         foreach (var o in map.AllObjects().Where(o => o.HasPart<TerrainTravel>()))
         {
             var at = (o.X, o.Y);
@@ -183,11 +184,12 @@ public sealed partial class GameState
             var plain = road != Roads.Sides.None ? DfColor.Brown : Enum.Parse<DfColor>(land["Color"]);
             var lair = lairs.GetValueOrDefault(at);
             var ruin = ruins.GetValueOrDefault(at);
-            r.DisplayName = village ? "村莊" : ruin != null ? ruin.Name : lair != null ? LairName(lair) : land["DisplayName"] + (road != Roads.Sides.None ? "，有路" : "");
+            r.DisplayName = village ? "村莊" : ruin != null ? ruin.Name : lair != null ? LairName(lair) : own.TryGetValue(at, out var note) ? note : land["DisplayName"] + (road != Roads.Sides.None ? "，有路" : "");
             (r.RenderString, r.Color) = quests.Contains(at) ? ("!", DfColor.LightCyan)
                 : village ? ("=", been ? DfColor.Yellow : DfColor.Brown)
                 : ruin != null ? ("☼", VisitedZone(ruin.WX, ruin.WY) ? DfColor.White : DfColor.LightMagenta)
                 : lair != null ? ("•", VisitedZone(lair.WX, lair.WY) ? DfColor.LightRed : DfColor.Red)
+                : own.ContainsKey(at) ? ("X", DfColor.White)
                 : (road != Roads.Sides.None ? Roads.Glyph(road) : land["RenderString"], visited.Contains(at) ? plain + 8 : plain);
         }
     }

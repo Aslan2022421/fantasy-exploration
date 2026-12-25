@@ -13,6 +13,7 @@ public sealed record SaveInfo(string Path, DateTime When)
     public string Date { get; init; } = "";
     public long Turns { get; init; }
     public string Cause { get; init; } = "";
+    public List<string> Chronicle { get; init; } = new();
     public List<string> Messages { get; init; } = new();
 }
 
@@ -78,6 +79,9 @@ public static partial class SaveGame
         {
             // 放棄角色的死因照 Qud 的 AbandonHope 寫
             w.WriteString("Cause", g.PlayerDead ? g.DeathCause : "你放棄了所有希望");
+            w.WriteStartArray("Chronicle");
+            foreach (var e in g.Chronicle()) w.WriteStringValue(e.Text);
+            w.WriteEndArray();
             w.WriteStartArray("Messages");
             foreach (var m in g.Log.TakeLast(LastMessages)) w.WriteStringValue(m);
             w.WriteEndArray();
@@ -99,6 +103,7 @@ public static partial class SaveGame
                     {
                         Problem = ProblemOf(FormatOf(path)), Level = i.GetProperty("Level").GetInt32(), Place = i.GetProperty("Place").GetString()!, Date = i.GetProperty("Date").GetString()!,
                         Turns = i.GetProperty("Turns").GetInt64(), Cause = i.TryGetProperty("Cause", out var cause) ? cause.GetString()! : "",
+                        Chronicle = i.TryGetProperty("Chronicle", out var chronicle) ? chronicle.EnumerateArray().Select(m => m.GetString()!).ToList() : new(),
                         Messages = i.TryGetProperty("Messages", out var last) ? last.EnumerateArray().Select(m => m.GetString()!).ToList() : new(),
                     };
                 }

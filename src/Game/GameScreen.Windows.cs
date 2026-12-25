@@ -124,8 +124,9 @@ internal sealed partial class GameScreen
             new(null, "開始新的世界", "R", app.NewGame),
             new(null, "回主選單", "Esc", app.Leave),
             new(null, "", "", null),
-            new(null, "最後的訊息（新的在上）", "", null, Tint: Palette.Of(DfColor.Yellow)),
         };
+        rows.AddRange(Summaries.Chronicle(game.Chronicle().Select(e => e.Text).ToList()));
+        rows.Add(new ListRow(null, "最後的訊息（新的在上）", "", null, Tint: Palette.Of(DfColor.Yellow)));
         for (var i = game.Log.Count - 1; i >= Math.Max(0, game.Log.Count - SaveGame.LastMessages); i--)
             rows.AddRange(UiText.WrapLog(game.Log[i], game.ColorsOf(i), ListWindow.Cols - 4).Select(l => new ListRow(null, l.Text, "", null, Colors: l.Colors)));
         OpenList(new WindowSpec("你死了", rows)

@@ -3,11 +3,11 @@ using SadConsole.Input;
 
 namespace FantasyExploration.Game;
 
-// 角色面板（照 Qud）：角色（X）、裝備與物品欄（E、I 同一頁，見 GearWindow）、日誌（J）、任務（Q）、聲望（Ctrl＋F）五頁，用 Q／E、Num 7／Num 9、Home／End 或點分頁切換
-internal sealed class CharacterSheet
+// 角色面板（照 Qud）：角色（X）、裝備與物品欄（E、I 同一頁，見 GearWindow）、日誌（J）、任務（Q）、聲望（Ctrl＋F）、訊息紀錄六頁，用 Q／E、Num 7／Num 9、Home／End 或點分頁切換
+internal sealed partial class CharacterSheet
 {
-    public const int StatusPage = 0, EquipmentPage = 1, JournalPage = 2, QuestPage = 3, ReputationPage = 4;
-    public static readonly string[] Pages = { "角色", "裝備", "日誌", "任務", "聲望" };
+    public const int StatusPage = 0, EquipmentPage = 1, JournalPage = 2, QuestPage = 3, ReputationPage = 4, MessagePage = 5;
+    public static readonly string[] Pages = { "角色", "裝備", "日誌", "任務", "聲望", "訊息紀錄" };
 
     private readonly MenuHost host;
     private readonly ItemMenus items;
@@ -35,20 +35,20 @@ internal sealed class CharacterSheet
     public void Open(int page)
     {
         if (page == EquipmentPage) { host.OpenGear(page); return; }
+        if (page == JournalPage) { OpenJournal(); return; }
         var (title, rows) = page switch
         {
             StatusPage => ("", StatusRows()),
-            JournalPage => historyOpen ? ("[S]看訊息", HistoryRows()) : ("[S]看史事", JournalRows()),
+            MessagePage => ("", MessageRows()),
             QuestPage => ("", QuestRows()),
             _ => ($"[S]{SortNames[reputationSort]}", ReputationRows()),
         };
         host.Open(new WindowSpec(title, rows)
         {
-            Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == JournalPage && !historyOpen, Size = host.SheetSize,
+            Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == MessagePage, Size = host.SheetSize,
             // S 換排法；做完一件事回來停在原本捲到的地方
             TitleKey = Keys.S, TitleAction = page switch
             {
-                JournalPage => () => { historyOpen = !historyOpen; places[page] = new(); Open(page); },
                 ReputationPage => () => { reputationSort = (reputationSort + 1) % SortNames.Length; places[page] = new(); Open(page); },
                 _ => null,
             },
@@ -95,31 +95,9 @@ internal sealed class CharacterSheet
         new(null, "否", "", () => Open(StatusPage)),
     }) { Text = $"要花 1 點屬性點，把{name}從 {host.Game.Player.Stat(stat)} 提高到 {host.Game.Player.Stat(stat) + 1} 嗎？", Back = () => Open(StatusPage) });
 
-    private List<ListRow> JournalRows() =>
+    private List<ListRow> MessageRows() =>
         host.Game.Log.SelectMany((m, i) => UiText.WrapLog(m, host.Game.ColorsOf(i), Wide))
             .Select(l => new ListRow(null, l.Text, "", null, Colors: l.Colors)).ToList();
-
-    // 日誌的史事（照 Qud 的 JournalStatusScreen 古代統治者那一頁）：一座遺跡、一個古國一組，選了展開或收合，知道幾段列幾段。
-    // 自訂：Qud 那一頁一開始是收合的，我們的組少，一開始就展開。記到關遊戲為止
-    private bool historyOpen;
-    private readonly HashSet<string> closedHistory = new();
-
-    private List<ListRow> HistoryRows()
-    {
-        var rows = new List<ListRow>();
-        foreach (var (group, facts) in host.Game.KnownHistory)
-        {
-            var closed = closedHistory.Contains(group);
-            rows.Add(new ListRow(null, $"{(closed ? "[+]" : "[-]")} {group}的歷史", $"{facts.Count} 段", () =>
-            {
-                if (!closedHistory.Remove(group)) closedHistory.Add(group);
-                Open(JournalPage);
-            }, Tint: Palette.Of(DfColor.Yellow)));
-            if (!closed) rows.AddRange(facts.SelectMany(f => UiText.Wrap("    " + f.Text, Wide - 2, 4)).Select(l => new ListRow(null, l, "", null)));
-        }
-        if (rows.Count == 0) rows.Add(new ListRow(null, "還不知道任何史事", "", null, Dim: true));
-        return rows;
-    }
 
     // 聲望頁（照 Qud 的 FactionsStatusScreen）：一派一列，選了展開或收合態度說明；S 換排法。記到關遊戲為止
     private static readonly string[] SortNames = { "照名稱", "聲望高的在前", "聲望低的在前" };

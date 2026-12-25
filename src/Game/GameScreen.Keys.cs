@@ -121,6 +121,7 @@ internal sealed partial class GameScreen
             case "Journal": sheet.Open(CharacterSheet.JournalPage); break;
             case "Quests": sheet.Open(CharacterSheet.QuestPage); break;
             case "Reputation": sheet.Open(CharacterSheet.ReputationPage); break;
+            case "Messages": sheet.Open(CharacterSheet.MessagePage); break;
             case "Effects": places.ShowEffects(game.Player); break;
             case "Menu": OpenMenu(); break;
             case "Quit": ConfirmExit(); break;

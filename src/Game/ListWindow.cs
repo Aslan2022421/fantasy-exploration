@@ -37,6 +37,12 @@ internal sealed record WindowSpec(string Title, List<ListRow> Rows)
     // 標題那一段字點了、或按 TitleKey 要做的事（物品欄切換排序）
     public Keys TitleKey { get; init; }
     public Action? TitleAction { get; init; }
+    // 分頁底下再分的小頁：左右鍵或點它換（日誌）
+    public string[]? SubTabs { get; init; }
+    public int SubTab { get; init; }
+    public Action<int>? OnSubTab { get; init; }
+    // 按 Insert 要做的事（日誌新增一條）
+    public Action? Insert { get; init; }
     public int MinRows { get; init; } = 1;
     // 固定的寬高（角色面板每一頁一樣大）；沒有就照內容
     public Point? Size { get; init; }
@@ -59,7 +65,7 @@ internal sealed class ListWindow : Console
     public const int Cols = 72;
     private const int MaxRows = 17;
     private int CloseX => Width - 9;
-    private const int CloseW = 8;
+    private const int CloseW = 8, SubRow = 4;
     private int ListCols => spec.HelpAt > 0 ? spec.HelpAt : Width;
 
     private readonly WindowSpec spec;
@@ -84,7 +90,7 @@ internal sealed class ListWindow : Console
         text = TextLines(spec);
         letters = Enumerable.Range('a', 26).Select(c => (char)c)
             .Where(c => !(spec.Tabs != null && c is 'q' or 'e') && !(spec.TitleAction != null && spec.TitleKey == Keys.A + (c - 'a'))).ToArray();
-        rowTop = 4 + (text.Count > 0 ? text.Count + 1 : 0);
+        rowTop = 4 + (spec.SubTabs != null ? 2 : 0) + (text.Count > 0 ? text.Count + 1 : 0);
         capacity = Height - rowTop - 1;
         // 圖示用地圖字型，一個圖示佔兩個半格寬
         icons = new Console(1, capacity) { Font = mapFont, FontSize = new Point(cell.X * 2, cell.Y) };
@@ -151,6 +157,7 @@ internal sealed class ListWindow : Console
         else UiText.Print(this, 2, 2, spec.Title, Color.White, CloseX - 3);
         UiText.Box(this, CloseX, 1, CloseW, 3, Palette.Of(DfColor.LightGreen));
         UiText.Print(this, CloseX + 2, 2, "關閉", Color.White);
+        if (spec.SubTabs is { } pages) SheetTabs.Draw(this, pages, spec.SubTab, SubRow);
         for (var i = 0; i < text.Count; i++) UiText.PrintColored(this, 2, 4 + i, text[i].Text, text[i].Colors, Color.White);
 
         for (var i = 0; i < capacity && scroll + i < spec.Rows.Count; i++)
@@ -170,7 +177,8 @@ internal sealed class ListWindow : Console
         int above = scroll, below = spec.Rows.Count - scroll - capacity;
         if (above > 0 || below > 0)
             UiText.Print(this, 3, Height - 1, $" {(above > 0 ? $"↑{above} " : "")}{(below > 0 ? $"↓{below} " : "")}", Palette.Of(DfColor.Yellow));
-        if (CanSelect(place.Selected) && spec.Rows[place.Selected].Delete != null) UiText.Print(this, ListCols - 16, Height - 1, " [Delete]刪除 ", Palette.Of(DfColor.LightGray));
+        var hint = (spec.Insert != null ? " [Insert]新增" : "") + (CanSelect(place.Selected) && spec.Rows[place.Selected].Delete != null ? " [Delete]刪除" : "");
+        if (hint != "") UiText.Print(this, Width - UiText.Width(hint) - 3, Height - 1, hint + " ", Palette.Of(DfColor.LightGray));
     }
 
     private void DrawHelp()
@@ -208,6 +216,12 @@ internal sealed class ListWindow : Console
         if (k.IsKeyPressed(Keys.PageUp)) { Scroll(-capacity); return; }
         if (k.IsKeyPressed(Keys.PageDown)) { Scroll(capacity); return; }
         if (spec is { Tabs: { } tabs, OnTab: { } onTab } && SheetTabs.Flip(k) is var flip and not 0) { onTab((spec.Tab + tabs.Length + flip) % tabs.Length); return; }
+        if (spec is { SubTabs: { } pages, OnSubTab: { } onPage })
+        {
+            var side = k.IsKeyPressed(Keys.Left) || NumPadKeys.Pressed(k, Keys.NumPad4) ? -1 : k.IsKeyPressed(Keys.Right) || NumPadKeys.Pressed(k, Keys.NumPad6) ? 1 : 0;
+            if (side != 0) { onPage((spec.SubTab + pages.Length + side) % pages.Length); return; }
+        }
+        if (spec.Insert is { } insert && k.IsKeyPressed(Keys.Insert)) { insert(); return; }
         if (spec.TitleAction is { } titled && k.IsKeyPressed(spec.TitleKey)) { titled(); return; }
         for (var i = 0; i < Math.Min(letters.Length, capacity); i++)
             if (k.IsKeyPressed(Keys.A + (letters[i] - 'a'))) { Choose(i); return; }
@@ -240,6 +254,7 @@ internal sealed class ListWindow : Console
             if (SheetTabs.At(tabs, x) is { } tab) spec.OnTab?.Invoke(tab);
             else if (x >= titleX && x < titleX + UiText.Width(spec.Title)) spec.TitleAction?.Invoke();
         }
+        else if (spec.SubTabs is { } pages && y == SubRow) { if (SheetTabs.At(pages, x) is { } page) spec.OnSubTab?.Invoke(page); }
         else if (x > 0 && x < ListCols - 1) Choose(y - rowTop);
         return true;
     }

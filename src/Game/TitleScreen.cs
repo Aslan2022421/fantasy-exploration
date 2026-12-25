@@ -120,7 +120,7 @@ internal sealed class TitleScreen : ScreenObject
     private void OpenRecord(SaveInfo d)
     {
         if (d.Problem != "") return;
-        Open(new WindowSpec(CauseOf(d), Summaries.Rows(d)) { Text = $"{d.Date}，{d.Place}\n{Summary(d)}，結束於 {d.When:yyyy-MM-dd HH:mm}", Back = OpenRecords });
+        Open(new WindowSpec(CauseOf(d), Summaries.Rows(d.Chronicle, d.Messages)) { Text = $"{d.Date}，{d.Place}\n{Summary(d)}，結束於 {d.When:yyyy-MM-dd HH:mm}", Back = OpenRecords });
     }
 
     // ---- 製作名單：CREDITS.md 給玩家看的部分 ----

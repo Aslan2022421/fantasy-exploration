@@ -10,11 +10,11 @@ internal static class SheetTabs
     private const int Left = 2, Row = 2, Gap = 2;
 
     // 回傳畫到第幾欄
-    public static int Draw(ISurface s, string[] tabs, int now)
+    public static int Draw(ISurface s, string[] tabs, int now, int row = Row)
     {
         var x = Left;
         for (var i = 0; i < tabs.Length; i++)
-            x += UiText.Print(s, x, Row, tabs[i], Palette.Of(i == now ? DfColor.Yellow : DfColor.DarkGray)) + Gap;
+            x += UiText.Print(s, x, row, tabs[i], Palette.Of(i == now ? DfColor.Yellow : DfColor.DarkGray)) + Gap;
         return x;
     }
 

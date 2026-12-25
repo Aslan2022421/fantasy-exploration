@@ -105,6 +105,7 @@ internal sealed partial class GameScreen : ScreenObject
             (l.MapW - GaitWindow.Cols * l.TextCell.X) / 2, l.MapY + (l.MapH - GaitWindow.Rows * l.Row) / 2);
         gaitWindow.IsVisible = false;
         UseKeyboard = true;
+        game.NewJournalEntries();
         Redraw();
         if (fresh) ChooseAttributes();
     }
@@ -198,6 +199,14 @@ internal sealed partial class GameScreen : ScreenObject
         // 等手上的視窗（例如跟村長的對話）關掉才跳
         if (game.LevelUps.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowLevelUps();
         if (game.ReputationNotes.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowReputation();
+        // 日誌多記了東西：寫記在哪一頁
+        if (!AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending && game.NewJournalEntries() is { Count: > 0 } learned && game.Options.PopupJournal)
+        {
+            StopAuto();
+            OpenList(new WindowSpec("日誌", new List<ListRow> { new(null, "繼續", "空白鍵、Enter", CloseWindows), new(null, "看日誌", "", () => sheet.Open(CharacterSheet.JournalPage)) })
+                { Text = string.Join("\n", learned), Confirm = CloseWindows });
+            Redraw();
+        }
         // 生命掉到門檻以下：跳警告視窗（有選項就跳的現在跳）
         if (game.LowHpWarningPending && !game.PlayerDead && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
         {

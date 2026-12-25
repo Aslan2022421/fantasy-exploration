@@ -37,7 +37,7 @@ public sealed class Settings
 // 選項畫面的一列：分類、名稱、有哪些選擇，現在是第幾個、換成第幾個
 public sealed record OptionRow(string Category, string Name, string[] Choices, Func<GameOptions, int> Get, Action<GameOptions, int> Set)
 {
-    private const string Auto = "自動動作", Screen = "畫面", Fight = "戰鬥", Save = "存檔";
+    private const string Auto = "自動動作", Screen = "畫面", Fight = "戰鬥", Prompt = "提示", Save = "存檔";
 
     private static OptionRow Switch(string category, string name, Func<GameOptions, bool> get, Action<GameOptions, bool> set) =>
         new(category, name, ["關", "開"], o => get(o) ? 1 : 0, (o, i) => set(o, i == 1));
@@ -76,6 +76,8 @@ public sealed record OptionRow(string Category, string Name, string[] Choices, F
         Switch(Screen, "樓梯一直標亮", o => o.HighlightStairs, (o, v) => o.HighlightStairs = v),
         Switch(Screen, "右欄顯示小地圖", o => o.ShowMiniMap, (o, v) => o.ShowMiniMap = v),
         Switch(Screen, "右欄顯示附近物品", o => o.ShowNearby, (o, v) => o.ShowNearby = v),
+
+        Switch(Prompt, "記日誌時跳視窗", o => o.PopupJournal, (o, v) => o.PopupJournal = v),
 
         Number(Save, "換區幾次自動存檔", [1, 3, 5, 10, 20, 0], v => v == 0 ? "不自動存" : $"{v} 次", o => o.ZonesPerAutoSave, (o, v) => o.ZonesPerAutoSave = v),
         Number(Save, "備份幾份", [0, 1, 3, 5, 9], v => $"{v} 份", o => o.Backups, (o, v) => o.Backups = v),

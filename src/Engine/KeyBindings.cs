@@ -87,6 +87,7 @@ public sealed class KeyBindings
         new("Journal", "日誌", Pages, ["J"]),
         new("Quests", "任務", Pages, ["Q"]),
         new("Reputation", "聲望", Pages, ["Ctrl+F"]),
+        new("Messages", "訊息紀錄", Pages, []),
         new("Effects", "生效中的效果", Pages, ["Ctrl+E"]),
 
         new("Menu", "選單", System, ["Escape"], true),

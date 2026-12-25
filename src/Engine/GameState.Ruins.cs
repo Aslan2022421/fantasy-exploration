@@ -19,7 +19,7 @@ public sealed partial class GameState
     public bool Learn(Fact fact)
     {
         if (!KnownFacts.Add(fact.Id)) return false;
-        Log.Add($"你在日誌的「史事」記下{fact.Group}的一段往事。");
+        Log.Add(LearnedText(fact.Group));
         return true;
     }
 

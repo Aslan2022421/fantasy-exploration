@@ -39,7 +39,7 @@ public sealed partial class NationHistory
         var old = zm.Ruins.All.OrderBy(r => Math.Max(Math.Abs(r.WX / ZoneManager.ZonesPerCell - c.Nation.Capital.x), Math.Abs(r.WY / ZoneManager.ZonesPerCell - c.Nation.Capital.y))).ThenBy(r => (r.WX, r.WY)).First().Kingdom.Name;
         var start = c.Found.Id switch
         {
-            "survivors" => $"{founder}的祖先是{old}滅亡的時候逃出來的人。這一年，{founder}把散在各地的後代找回來，建立{me}。",
+            "survivors" => $"{founder}的祖先是{old}滅亡的時候逃出來的人。{founder}把散在各地的後代找回來，建立{me}。",
             "settlers" => $"{founder}帶著幾十戶人家搬到{land}開墾，後來搬來的人越來越多，就有了{me}。",
             "clans" => $"幾個大家族吵了很多年，最後說好由{founder}作主，合成一國，叫{me}。",
             _ => Pick($"{founder}在{land}蓋了第一座議事廳，建立{me}。", $"附近的村子一起推舉{founder}帶頭，建立{me}。", $"{founder}帶人趕走佔著{land}的怪物，在那裡建立{me}。"),

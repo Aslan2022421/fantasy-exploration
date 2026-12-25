@@ -12,7 +12,7 @@
 dotnet 在 `C:\Program Files\dotnet\dotnet.exe`（.NET 10 SDK）。
 
 - `dotnet build FantasyExploration.sln`：建置。
-- `dotnet test FantasyExploration.sln -c Release`：全部測試，約 1 分鐘；不用拆成好幾份同時跑，不會比較快。改到一半只跑相關的（`--filter "FullyQualifiedName~類別名"`）。交出前必須通過（看它自己的結束代碼）。
+- `dotnet test FantasyExploration.sln -c Release`：全部測試，約 4 分半（1631 個）；不用拆成好幾份同時跑，不會比較快。改到一半只跑相關的（`--filter "FullyQualifiedName~類別名"`）。交出前必須通過（看它自己的結束代碼）。
 - `dotnet run --project src/Game`：開遊戲視窗試跑。
 - `dotnet publish src/Game/Game.csproj -c Release -o <暫存資料夾>`：打包成單一個 `FantasyExploration.exe`（執行環境與 MonoGame 的系統函式庫都包在裡面，約 80 MB），再複製到專案根目錄改名 `Fantasy Exploration.exe`。使用者雙擊這個檔玩；改完程式要給使用者玩時重新打包，回報時寫明打包的是哪個提交。
 - 用之前先讀已裝套件實際提供的功能（NuGet 快取 `~/.nuget/packages/<套件>/<版本>/lib/net10.0/*.xml` 的文件註解），有現成的就不自己寫。

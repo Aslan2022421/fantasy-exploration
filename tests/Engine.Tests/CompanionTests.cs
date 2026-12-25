@@ -89,7 +89,7 @@ public class CompanionTests
         }
         var v = g.Zone.Creatures.First(o => o.Blueprint == "Villager");
         var kind = v.Name;
-        var ask = Speech.Say("you.join", null, ("cost", "200"));
+        var ask = Speech.Say("you.join", null);
         var talk = new Conversation(g, v);
         talk.Options.Single(o => o.Label == from).Do();
         talk.Options.Single(o => o.Label == ask).Do();

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   同伴的對話（提議，草稿在 design/dialogue.md 第 11 節）。寫法跟 Villagers.xml 一樣。
-  { } 代入：cost 要花多少聲望、title 委託的名稱、foe 怪物、thing 遺物、name 死去的同伴。mate.deed. 後面是 DeedKind。
+  { } 代入：title 委託的名稱、foe 怪物、thing 遺物、name 死去的同伴。mate.deed. 後面是 DeedKind。
 -->
 <dialogue>
   <!-- 入隊、離隊 -->
-  <say Id="you.join">要不要跟我一起走？（聲望 {cost}）</say>
+  <say Id="you.join">要不要跟我一起走？</say>
   <say Id="join.yes" Temper="Warm">好啊！等我拿個東西，馬上就走。</say>
   <say Id="join.yes" Temper="Timid">……跟著你，應該比一個人安全吧。好。</say>
   <say Id="join.yes" Temper="Cool">行。反正在這裡也沒事做。</say>

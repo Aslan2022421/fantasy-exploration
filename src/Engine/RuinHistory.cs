@@ -184,10 +184,10 @@ internal sealed class RuinHistory(ZoneManager zm, Random rng)
         {
             case RuinFate.Taken:
                 var why = called != "" ? called : after ? Pick($"{realm}已經滅亡，沒有人來換防。", $"{realm}滅亡以後，{folk}剩下不到一半。")
-                    : Pick("那年大旱，糧倉見了底。", $"{realm}忙著在別處打仗，抽不出援軍。", "守門的人收了錢，半夜打開側門。");
+                    : Pick("碰上大旱，糧倉見了底。", $"{realm}忙著在別處打仗，抽不出援軍。", "守門的人收了錢，半夜打開側門。");
                 return $"{why}{enemy}攻下{name}，{folk}沒有幾個逃出來。";
             case RuinFate.Beast:
-                var stir = enemy == GameObjectFactory.NameOf("Hydra") ? Pick("大雨下了兩個月，水淹到牆邊。", "獵人偷走了窩裡的蛋。") : Pick("那年冬天特別長，山丘上找不到吃的。", "工人往下挖，吵醒了睡在底下的東西。");
+                var stir = enemy == GameObjectFactory.NameOf("Hydra") ? Pick("大雨下了兩個月，水淹到牆邊。", "獵人偷走了窩裡的蛋。") : Pick("冬天特別長，山丘上找不到吃的。", "工人往下挖，吵醒了睡在底下的東西。");
                 return $"{(called != "" ? called : stir)}一隻{enemy}撞進{name}，一路撞穿到最底層。";
             case RuinFate.Risen:
                 var dead = called != "" ? called : after && r.Kind == RuinKind.Tomb ? $"{realm}滅亡以後，沒有人守墓。"

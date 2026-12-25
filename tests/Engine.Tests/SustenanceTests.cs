@@ -22,11 +22,11 @@ public class SustenanceTests
     private static List<LiquidVolume> Skins(GameState g) => g.Bag.Objects.Select(o => o.GetPart<LiquidVolume>()).OfType<LiquidVolume>().ToList();
 
     [Fact]
-    public void 開局全滿_每回合各扣二十_帶兩空三半滿的水袋()
+    public void 開局全滿_每回合各扣二十_帶一個半滿的水袋()
     {
         var (g, s) = Quiet();
         Assert.Equal((50000, 50000), (s.Food, s.Water));
-        Assert.Equal(new[] { 0, 0, 32, 32, 32 }, Skins(g).Select(v => v.Volume).Order());
+        Assert.Equal(new[] { 32 }, Skins(g).Select(v => v.Volume).Order());
         Turns(g, 1);
         Assert.Equal((49980, 49980), (s.Food, s.Water));
         g.Player.GetStat(Stats.Speed)!.Bonus = -10;
@@ -69,6 +69,7 @@ public class SustenanceTests
     public void 渴了自動喝剩最少的那袋_不花時間_封口的和關掉選項就不喝()
     {
         var (g, s) = Quiet();
+        Give(g, "HalfFullWaterskin");
         var skins = Skins(g).Where(v => v.Volume > 0).ToList();
         (skins[0].Volume, skins[1].Volume, skins[1].Sealed) = (10, 5, true);
         s.Water = 20010;
@@ -294,6 +295,6 @@ public class SustenanceTests
         var back = ConditionTests.Reload(g);
         var t = back.Player.GetPart<Stomach>()!;
         Assert.Equal((12345, 23456, 2), (t.Food, t.Water, t.CookCount));
-        Assert.Equal(new[] { 0, 0, 7, 32, 32 }, Skins(back).Select(v => v.Volume).Order());
+        Assert.Equal(new[] { 7 }, Skins(back).Select(v => v.Volume).Order());
     }
 }

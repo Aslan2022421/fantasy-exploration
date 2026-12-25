@@ -7,7 +7,11 @@ public enum RuinKind { Castle, Tower, Temple, Tomb, Town, Mine }
 public enum RuinFate { Taken, Beast, Risen, Abandoned }
 
 // 史事的一段：Id 記在存檔裡（知道了哪幾段），Group 是日誌裡歸在哪一組（遺跡或古國的名字）
-public sealed record Fact(string Id, string Group, int Year, string Text);
+public sealed record Fact(string Id, string Group, int Year, string Text)
+{
+    // 用嘴巴講的時候不報年份；年份只寫在石碑與日誌上
+    public string Told => Text.StartsWith($"{Year} 年，") ? Text[$"{Year} 年，".Length..] : Text;
+}
 
 // 一個滅亡了的古國；三段史事是何時建立、最強的時候、怎麼滅亡
 public sealed record Kingdom(string Name, int Founded, int Peak, int Fallen)

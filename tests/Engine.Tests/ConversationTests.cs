@@ -251,7 +251,8 @@ public class ConversationTests
         Assert.Contains(ruin.Name, c.Text);
         Assert.Empty(g.KnownFacts);
         Choose(c, You("you.past"));
-        Assert.Contains(ruin.Facts.Single(f => g.KnownFacts.Contains(f.Id)).Text, c.Text);
+        Assert.Contains(ruin.Facts.Single(f => g.KnownFacts.Contains(f.Id)).Told, c.Text);
+        Assert.DoesNotMatch(@"\d+ 年，", c.Text);
     }
 
     // ---- 傳聞 ----

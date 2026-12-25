@@ -166,6 +166,10 @@
   <say Id="you.past">那裡發生過什麼事？</say>
   <say Id="past">我也是聽老人家說的。{text}</say>
   <say Id="past.elder">我小時候聽祖父講的。{text}</say>
+  <say Id="past.recent">這件事我還記得。{text}</say>
+  <say Id="when.recent">前些年</say>
+  <say Id="when.elders">老一輩還年輕的時候</say>
+  <say Id="when.long">很久以前</say>
   <say Id="you.inside">現在裡面有什麼？</say>
   <say Id="inside">不知道，我沒那個膽子去看。</say>
 

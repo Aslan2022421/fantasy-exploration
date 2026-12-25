@@ -19,11 +19,7 @@
     <part Name="Inventory" />
     <part Name="Body" />
     <part Name="Stomach" />
-    <!-- 開局的水袋：兩個空的、三個半滿（Qud 多數天職） -->
-    <inventoryobject Blueprint="EmptyWaterskin" />
-    <inventoryobject Blueprint="EmptyWaterskin" />
-    <inventoryobject Blueprint="HalfFullWaterskin" />
-    <inventoryobject Blueprint="HalfFullWaterskin" />
+    <!-- 開局只帶一個半滿的水袋（使用者定）：這個世界不缺水，不照 Qud 帶五個 -->
     <inventoryobject Blueprint="HalfFullWaterskin" />
     <inventoryobject Blueprint="CopperLongSword" Equip="true" />
     <inventoryobject Blueprint="LeatherArmor" Equip="true" />

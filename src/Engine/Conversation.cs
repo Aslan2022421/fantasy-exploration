@@ -145,7 +145,7 @@ public sealed partial class Conversation
             // 村長講建國，其他人講後來的那件大事
             var fact = history.Of[Here.Id][IsElder ? NationHistory.FoundedFact : NationHistory.PastFact];
             game.Learn(fact);
-            return Line(IsElder ? "past.elder" : "past", ("text", fact.Text));
+            return Past(fact);
         }));
         AddJoin(more);
         Say(text, more);
@@ -164,6 +164,17 @@ public sealed partial class Conversation
         });
     }
 
+    // 講以前的事：說大概多久以前，不報年份。二十五年內的自己還記得，不說是聽來的
+    private const int Remembered = 25, LongAgo = 80;
+
+    private string Past(Fact fact)
+    {
+        var years = game.Now.Year - fact.Year;
+        var id = years < Remembered ? "past.recent" : IsElder ? "past.elder" : "past";
+        var when = Line(years < Remembered ? "when.recent" : years < LongAgo ? "when.elders" : "when.long");
+        return Line(id, ("text", $"{when}，{fact.Told}"));
+    }
+
     private void OldPlace()
     {
         if (game.HearOfRuin() is not { } heard) { Say(Line("ruin.none")); return; }
@@ -172,7 +183,7 @@ public sealed partial class Conversation
             (You("you.past"), () =>
             {
                 game.Learn(heard.Fact);
-                return Line(IsElder ? "past.elder" : "past", ("text", heard.Fact.Text));
+                return Past(heard.Fact);
             }),
             (You("you.inside"), () => Line("inside")),
         });

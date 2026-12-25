@@ -35,7 +35,8 @@ public class NationHistoryTests
         talk.Options.First(o => o.Label == "你是哪裡人？").Do();
         var name = g.World.NationAt(g.Zone.WX, g.Zone.WY).Name;
         talk.Options.First(o => o.Label == $"{name}以前發生過什麼事？").Do();
-        Assert.Contains(g.World.History!.Of[g.World.NationAt(g.Zone.WX, g.Zone.WY).Id][1].Text, talk.Text);
+        Assert.Contains(g.World.History!.Of[g.World.NationAt(g.Zone.WX, g.Zone.WY).Id][1].Told, talk.Text);
+        Assert.DoesNotMatch(@"\d+ 年，", talk.Text);
         Assert.Contains(g.KnownHistory, h => h.Group == name);
     }
 }

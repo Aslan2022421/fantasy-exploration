@@ -29,7 +29,7 @@ public class ItemTests
         var g = new GameState(1);
         Assert.Equal("銅長劍", g.Body.In("RightHand")!.Name);
         Assert.Equal("皮甲", g.Body.In("Body")!.Name);
-        Assert.Equal((2, 6, 54, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
+        Assert.Equal((2, 6, 34, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
     }
 
     [Fact]

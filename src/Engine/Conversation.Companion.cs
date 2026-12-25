@@ -7,12 +7,12 @@ public sealed partial class Conversation
 
     private string CompanionGreeting() => Line(Hurt ? "mate.hurt" : "mate.greet");
 
-    // 請他一起走；選項上寫要花多少聲望。放在問完他是哪裡人之後，不在一開口的話題裡：
+    // 請他一起走；放在問完他是哪裡人之後，不在一開口的話題裡：
     // Qud 要先開始水之儀式，進到那一層才看得到（Conversations.xml 的 WaterRitual、JoinPartyChoice）
     private void AddJoin(List<(string Label, Func<string> Answer)> more)
     {
         if (!game.CanAskToJoin(who)) return;
-        more.Add((You("you.join", ("cost", game.JoinCost(who).ToString())), () =>
+        more.Add((You("you.join"), () =>
             Line(game.AskToJoin(who) switch { JoinAnswer.Yes => "join.yes", JoinAnswer.Full => "join.full", _ => "join.no" })));
     }
 

@@ -36,7 +36,7 @@ public sealed class Schematic : Part, IHandle<ObjectCreatedEvent>, IHandle<GetAc
 
     public bool HandleEvent(GetActionsEvent e)
     {
-        if (Recipes.Find(Recipe) is { } r) e.Add(new ObjectAction(LearnIt, 'L', "學起來") { Default = e.Game.Knows(r) ? 0 : 300, Consumes = true, TouchesOwned = true });
+        if (Recipes.Find(Recipe) is { } r) e.Add(new ObjectAction(LearnIt, 'L', e.Game.Knows(r) ? "學起來（已經會了）" : "學起來") { Default = e.Game.Knows(r) ? 0 : 300, Consumes = true, TouchesOwned = true });
         return true;
     }
 

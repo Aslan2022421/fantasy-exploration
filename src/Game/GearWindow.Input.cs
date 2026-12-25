@@ -40,7 +40,7 @@ internal sealed partial class GearWindow
                 if (k.IsKeyPressed(Keys.D)) items.QuickDrop(o);
                 else if (k.IsKeyPressed(Keys.A)) items.Quick(o, Food.Eat);
                 else if (k.IsKeyPressed(Keys.Q)) items.Quick(o, LiquidVolume.Drink);
-                else if (k.IsKeyPressed(Keys.P)) items.Quick(o, Tonic.Apply, Bandage.Apply);
+                else if (k.IsKeyPressed(Keys.P)) items.Quick(o, Tonic.Apply, Bandage.Apply, Salve.Apply, Schematic.LearnIt);
             }
             return;
         }

@@ -120,6 +120,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
             case MissileWeapon.ReloadAmmo: host.Close(); Reload(o); return;
             case Bed.SleepOn: AskSleep(o); return;
             case Monument.Read: host.Close(); Game.Read(o); lookAt(o.X, o.Y); host.Refresh(); return;
+            case Book.Read: ReadBook(o); return;
             case DiggingTool.DigTo: host.Close(); pickCell("挖到哪一格？", (x, y) => { Game.StartDigTo(x, y); host.Refresh(); }); return;
             case Tonic.ApplyTo: host.Close(); pickCell("用在誰身上？", (x, y) => { Game.GivePotion(o, x, y); host.Refresh(); }); return;
             case Bandage.ApplyTo: host.Close(); pickCell("包紮誰？", (x, y) => { Game.BandageAt(o, x, y); host.Refresh(); }); return;

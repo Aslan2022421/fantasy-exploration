@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  市集的牆、攤商與客人（MarketBuilder、MarketStalls）。出處在 design/market.md。
+  攤商的數值跟村莊的商人一樣；撤退 50 照 Qud 的 BaseMerchant（護甲匠 30 照 Armorer），補貨 71% 照各攤商的 GenericInventoryRestocker。
+  名稱前面會加種族，所以都寫成職業。
+-->
+<objects>
+  <!-- 帆布牆、柵欄：護甲 1、生命 15 照 CanvasWall、BrinestalkFence；柵欄看得過去 -->
+  <object Name="CanvasWall" Inherits="Wall">
+    <part Name="Render" DisplayName="帆布" RenderString="─" Color="Brown" />
+    <stat Name="Hitpoints" Value="15" Min="0" />
+    <stat Name="AV" Value="1" />
+    <description>粗麻布，用繩子綁在木樁上。</description>
+  </object>
+
+  <object Name="Fence" Inherits="Wall">
+    <part Name="Render" DisplayName="柵欄" RenderString="╪" Color="Brown" Occluding="false" />
+    <stat Name="Hitpoints" Value="15" Min="0" />
+    <stat Name="AV" Value="1" />
+    <description>木條插進地裡，中間綁一道橫木。</description>
+  </object>
+
+  <object Name="FenceGate" Inherits="Door">
+    <part Name="Render" DisplayName="柵門" Color="Brown" Occluding="false" />
+    <part Name="Door" SeeThrough="true" />
+    <description>木條釘的矮門，用繩圈套著。</description>
+  </object>
+
+  <!-- 牲口欄的小屋：字、護甲 5、生命 100 照 BrinestalkWall -->
+  <object Name="PlankWall" Inherits="Wall">
+    <part Name="Render" DisplayName="木牆" RenderString="╫" Color="Brown" />
+    <stat Name="Hitpoints" Value="100" Min="0" />
+    <stat Name="AV" Value="5" />
+    <description>剝了皮的樹幹併成一排，縫裡抹了泥。</description>
+  </object>
+
+  <!-- 攤子裡的箱子，跟 Qud 一樣是空的 -->
+  <object Name="MarketChest" Inherits="Object">
+    <part Name="Render" DisplayName="箱子" RenderString="■" Color="Brown" RenderLayer="4" />
+    <part Name="Physics" Takeable="true" Weight="1" />
+    <part Name="Inventory" />
+    <part Name="Container" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
+    <tag Name="Place" />
+    <tag Name="Chest" />
+    <description>釘著鐵條的木箱。</description>
+  </object>
+
+  <!-- Preserved Food Basket -->
+  <object Name="FishBasket" Inherits="Basket">
+    <part Name="RandomItem" Table="Fish Basket" />
+    <description>蘆葦編的籃子，有一股魚腥味。</description>
+  </object>
+
+  <!-- 世界地圖上知道市集之後的那一格：字照 Qud 的 TerrainSixDayStilt；地形寫在 Market.Terrain -->
+  <object Name="WorldMarket" Inherits="WorldDesert">
+    <part Name="Render" DisplayName="市集" RenderString="■" Color="LightCyan" />
+    <description>沙地上一大片帆布帳篷，很遠就看得到。四面八方的人都到這裡買賣。</description>
+  </object>
+
+  <!-- ==== 人 ==== -->
+
+  <object Name="MarketFruit" Inherits="Merchant">
+    <part Name="Render" DisplayName="水果販" Color="LightRed" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Fruit" Chance="71" />
+    <description>圍裙上全是果汁的印子，手裡一直拿著一條濕布。</description>
+  </object>
+
+  <object Name="MarketBooks" Inherits="Merchant">
+    <part Name="Render" DisplayName="書販" Color="LightGray" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Books" Chance="71" />
+    <description>指頭上沾著洗不掉的墨水，看東西要湊得很近。</description>
+  </object>
+
+  <object Name="MarketApothecary" Inherits="Apothecary">
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Apothecary" Chance="71" />
+  </object>
+
+  <object Name="MarketFish" Inherits="Merchant">
+    <part Name="Render" DisplayName="魚販" Color="Cyan" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Fish" Chance="71" />
+    <description>袖子捲得高高的，手臂上黏著幾片魚鱗。</description>
+  </object>
+
+  <object Name="MarketShoes" Inherits="Merchant">
+    <part Name="Render" DisplayName="鞋匠" Color="Brown" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Shoes" Chance="71" />
+    <description>指間轉著一把錐子，眼睛先看人的腳。</description>
+  </object>
+
+  <object Name="MarketHats" Inherits="Merchant">
+    <part Name="Render" DisplayName="帽匠" Color="LightBlue" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Hats" Chance="71" />
+    <description>頭上疊了三頂帽子，肩上還搭著幾張皮。</description>
+  </object>
+
+  <object Name="MarketGloves" Inherits="Merchant">
+    <part Name="Render" DisplayName="手套匠" Color="Yellow" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Gloves" Chance="71" />
+    <description>嘴裡咬著一根針，手背上別著裁好的皮。</description>
+  </object>
+
+  <!-- Qud 的 Haberdasher：賣披在背上的 -->
+  <object Name="MarketCloaks" Inherits="Merchant">
+    <part Name="Render" DisplayName="雜貨商" Color="Magenta" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Cloaks" Chance="71" />
+    <description>背心上掛滿線軸，身上披的斗篷縫了又縫。</description>
+  </object>
+
+  <object Name="MarketArmor" Inherits="Merchant">
+    <part Name="Render" DisplayName="護甲匠" Color="White" />
+    <part Name="SelfPreservation" Threshold="30" />
+    <part Name="Restocker" Table="Market Armor" Chance="71" />
+    <description>圍裙燻得焦黑，胸前夾著一把鉗子。</description>
+  </object>
+
+  <object Name="MarketHerder" Inherits="Merchant">
+    <part Name="Render" DisplayName="牧人" Color="Brown" />
+    <part Name="SelfPreservation" Threshold="50" />
+    <part Name="Restocker" Table="Market Herder" Chance="71" />
+    <description>舊皮帽壓得低低的，手上都是泥巴。</description>
+  </object>
+
+  <!-- 逛市集的客人：Qud 會逛店的 Mechanimist Pilgrim、SixDayZealot、Arconaut -->
+  <object Name="MarketTraveler" Inherits="Villager">
+    <part Name="Render" DisplayName="旅人" Color="LightGreen" />
+    <description>寬邊帽上積了一層沙，看起來走了很遠。</description>
+  </object>
+</objects>

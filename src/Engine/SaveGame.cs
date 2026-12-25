@@ -34,7 +34,8 @@ public static partial class SaveGame
     // 第 44 版起有血、黏液這些液體，生物與東西會沾到、染到（LiquidCoveredEffect、LiquidStainedEffect；更舊的讀進來就是乾的）
     // 第 45 版起有氣體（Gas）、噴孢菇會噴（SporePuffer）、會繁殖的生物（Breeder）；更舊的噴孢菇補上會噴
     // 第 46 版起有學會的配方，樹砍得倒、鐵砧能用（更舊的照藍圖補零件，配方當成都還沒學會）
-    public const int FormatVersion = 46;
+    // 第 47 版起有市集（NoMarket；更舊的世界維持沒有）
+    public const int FormatVersion = 47;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -71,6 +72,7 @@ public static partial class SaveGame
             w.WritePropertyName("KnownLairs");
             JsonSerializer.Serialize(w, g.KnownLairs);
             w.WriteBoolean("Plain", g.World.Plain);
+            w.WriteBoolean("NoMarket", g.World.NoMarket);
             w.WritePropertyName("LostLairs");
             JsonSerializer.Serialize(w, g.World.LostLairs);
             w.WritePropertyName("KnownRuins");
@@ -180,7 +182,7 @@ public static partial class SaveGame
         var root = doc.RootElement;
         var version = root.GetProperty("FormatVersion").GetInt32();
         if (version is < OldestReadable or > FormatVersion) return null;
-        var world = new ZoneManager(root.GetProperty("WorldSeed").GetInt32()) { Plain = version < 41 || root.GetProperty("Plain").GetBoolean() };
+        var world = new ZoneManager(root.GetProperty("WorldSeed").GetInt32()) { Plain = version < 41 || root.GetProperty("Plain").GetBoolean(), NoMarket = version < 47 || root.GetProperty("NoMarket").GetBoolean() };
         GameObject? player = null;
         var angry = new List<GameObject>();
         foreach (var ze in root.GetProperty("Zones").EnumerateArray())

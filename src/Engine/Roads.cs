@@ -65,6 +65,12 @@ public sealed class Roads
         Ends = ends.Where(e => !villages.Contains(e)).Distinct().ToList();
     }
 
+    // 之後才排的地方（市集）接上最近的路，不穿過 blocked；接不上就沒有路
+    internal void Join((int x, int y) from, Func<(int x, int y), bool> blocked)
+    {
+        if (Find(from, p => p != from && HasRoad(p.x, p.y), blocked) is { } path) Lay(path, false);
+    }
+
     public Sides At(int wx, int wy) => Inside(wx, wy) ? sides[wx, wy] : Sides.None;
     public bool HasRoad(int wx, int wy) => At(wx, wy) != Sides.None;
     public bool IsWide(int wx, int wy) => Inside(wx, wy) && wide[wx, wy];
@@ -101,7 +107,7 @@ public sealed class Roads
     }
 
     // 從 from 到最省的一個目標；走不到是 null
-    private List<(int x, int y)>? Find((int x, int y) from, Func<(int x, int y), bool> goal)
+    private List<(int x, int y)>? Find((int x, int y) from, Func<(int x, int y), bool> goal, Func<(int x, int y), bool>? blocked = null)
     {
         var came = new Dictionary<(int x, int y), (int x, int y)>();
         var queue = new PriorityQueue<((int x, int y) At, (int x, int y) From), double>();
@@ -119,7 +125,7 @@ public sealed class Roads
             foreach (var (_, _, dx, dy) in Ways)
             {
                 var n = (x: step.At.x + dx, y: step.At.y + dy);
-                if (!Inside(n.x, n.y) || came.ContainsKey(n) || double.IsPositiveInfinity(cost[n.x, n.y])) continue;
+                if (!Inside(n.x, n.y) || came.ContainsKey(n) || double.IsPositiveInfinity(cost[n.x, n.y]) || blocked?.Invoke(n) == true) continue;
                 queue.Enqueue((n, step.At), spent + cost[n.x, n.y] + (river[n.x, n.y] && !river[step.At.x, step.At.y] ? RiverCost : 0));
             }
         }

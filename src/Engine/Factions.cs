@@ -55,6 +55,8 @@ public static class Factions
     {
         if (id.Length == 0) return null;
         lock (Known) if (Known.TryGetValue(id, out var found)) return found;
+        // 市集自成一派，好惡跟村莊一樣；開局聲望 0 照 Qud 的 Merchants
+        if (id == Market.Faction) return new Faction(id, Market.Name, 0, VillageFeelings, 0);
         return VillageOf(id) == null ? null : new Faction(id, "村莊", 0, VillageFeelings, 0);
     }
 }

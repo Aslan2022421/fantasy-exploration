@@ -58,9 +58,10 @@ public sealed partial class GameState
         }}";
     }
 
-    // 聲望頁列哪些派系：資料檔裡的，加上去過或聽說過的村莊
+    // 聲望頁列哪些派系：資料檔裡的，加上去過或聽說過的村莊、去過的市集
     public List<string> KnownFactions => Factions.Listed.Select(f => f.Id)
-        .Concat(World.Villages.Where(v => KnowsVillage(v.x, v.y)).Select(v => Factions.OfVillage(v.x, v.y))).ToList();
+        .Concat(World.Villages.Where(v => KnowsVillage(v.x, v.y)).Select(v => Factions.OfVillage(v.x, v.y)))
+        .Concat(KnowsMarket ? new[] { Market.Faction } : Array.Empty<string>()).ToList();
 
     // 上下浮動一成，取 5 的倍數（GivesRep.VaryRep，100 以上的）
     public static int VaryReputation(int amount, Random rng) => 5 * (int)Math.Round((amount + 0.1 * amount * rng.Next(-5, 6) / 5) / 5);

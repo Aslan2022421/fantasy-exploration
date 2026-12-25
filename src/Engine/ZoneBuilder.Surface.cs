@@ -5,6 +5,7 @@ public static partial class ZoneBuilder
 {
     public static Zone Surface(ZoneManager zm, int wx, int wy, Random rng)
     {
+        if (zm.Market is { } market && market.Contains(wx, wy)) return MarketBuilder.Build(zm, market, wx, wy);
         var village = zm.IsVillage(wx, wy);
         var land = zm.TerrainAt(wx, wy);
         var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Name = zm.PlaceName(wx, wy), SurfaceTier = zm.SurfaceTierAt(wx, wy) };

@@ -22,6 +22,7 @@ WorldCards.LoadDirectory(Path.Combine(baseDir, "data", "world"));
 
 // 存檔放在 exe 旁邊的 saves 資料夾，設定放在 settings.json
 var settings = FantasyExploration.Engine.Settings.Load(FantasyExploration.Engine.Settings.DefaultPath);
+TextInput.Prepare();
 var layout = Layout.Pick(Screen.Metric(16) - 2 * Screen.Border, Screen.Metric(17) - 2 * Screen.Border);
 App? app = null;
 
@@ -38,6 +39,7 @@ Builder config = new Builder()
         // 左右置中、標題列貼著桌面上緣，下緣才不會被工作列蓋住
         SadConsole.Game.Instance.MonoGameInstance.Window.Position =
             new Microsoft.Xna.Framework.Point((Screen.Metric(0) - layout.Window.X) / 2, Screen.Metric(4) + Screen.Border);
+        TextInput.Attach(SadConsole.Game.Instance.MonoGameInstance.Window);
         app = new App(new Fonts(host.Fonts["cp437_18x22"], host.Fonts[layout.MapFont], host.Fonts["ui_zh_9x22"], host.Fonts["buttons_36x44"], host.Fonts["cp437_20x30"]),
             layout, settings, FantasyExploration.Engine.Settings.DefaultPath, SaveGame.DefaultFolder);
         return app.Title();

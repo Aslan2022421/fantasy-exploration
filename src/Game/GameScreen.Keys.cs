@@ -34,6 +34,7 @@ internal sealed partial class GameScreen
         if (number is { } ask) { ask.Press(k); return true; }
         if (menu is { } actions) { actions.Press(k); return true; }
         if (trade is { } shop) { shop.Press(k); return true; }
+        if (gear is { } worn) { worn.Press(k); return true; }
         if (list is { } open) { open.Press(k); return true; }
         if (aim is { } at) { PressAiming(k, at); return true; }
         if (pickCell is { } fc) { PressPick(k, fc); return true; }
@@ -115,8 +116,8 @@ internal sealed partial class GameScreen
             case "Rest": game.StartRest(); Redraw(); break;
             case "WaitMenu": OpenWaitMenu(); break;
             case "Character": sheet.Open(CharacterSheet.StatusPage); break;
-            case "Equipment": sheet.Open(CharacterSheet.EquipmentPage); break;
-            case "Inventory": sheet.Open(CharacterSheet.InventoryPage); break;
+            case "Equipment": sheet.OpenGear(onEquipment: true); break;
+            case "Inventory": sheet.OpenGear(onEquipment: false); break;
             case "Journal": sheet.Open(CharacterSheet.JournalPage); break;
             case "Quests": sheet.Open(CharacterSheet.QuestPage); break;
             case "Reputation": sheet.Open(CharacterSheet.ReputationPage); break;

@@ -29,6 +29,8 @@ internal sealed partial class GameScreen : ScreenObject
     private readonly Layout layout;
     private ListWindow? list;
     private TradeWindow? trade;
+    private GearWindow? gear;
+    private readonly Point sheetSize;
     private ActionMenu? menu;
     private NumberWindow? number;
     private TextWindow? text;
@@ -74,7 +76,9 @@ internal sealed partial class GameScreen : ScreenObject
         var l = layout = app.Layout;
         (mapFont, uiFont) = (app.Fonts.Icons, app.Fonts.Ui);
         menus = new SettingsMenus(settings, app.SettingsPath, OpenList, OpenMenu, Redraw, () => game.Log.Add("設定沒有存成。"));
-        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade);
+        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade, OpenGear, menus.Save,
+            new Point(Math.Min(150, l.MapTextCols), Math.Min(36, (l.BottomY - l.PanelY) / l.Row)));
+        sheetSize = host.SheetSize;
         places = new PlaceMenus(host, StartWalk, LookAt, OpenActions, StartPick);
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, mapFont, l), 0, 0);

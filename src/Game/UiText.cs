@@ -36,6 +36,9 @@ internal static class UiText
         Put(s, x + w - 1, y + h - 1, 8, c);
     }
 
+    // 只留畫得出來的字（打字用）
+    public static string Printable(string s) => string.Concat(s.Where(c => c is >= ' ' and <= '~' || wide.ContainsKey(c)));
+
     public static int Width(string s) => s.Sum(c => wide.ContainsKey(c) ? 2 : 1);
 
     // 不能放在一行開頭的標點：會跑到行首時，連前一個字一起換到下一行

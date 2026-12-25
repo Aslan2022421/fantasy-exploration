@@ -11,7 +11,7 @@ internal sealed partial class GameScreen
 {
     // ---- 視窗 ----
 
-    private bool AnyWindow => building != null || list != null || menu != null || number != null || text != null || trade != null || gaitWindow.IsVisible;
+    private bool AnyWindow => building != null || list != null || menu != null || number != null || text != null || trade != null || gear != null || gaitWindow.IsVisible;
 
     // 交易畫面（V4）：跟對話一樣放在地圖中間
     private void OpenTrade(GameObject trader)
@@ -20,6 +20,16 @@ internal sealed partial class GameScreen
         trade = new TradeWindow(uiFont, layout.TextCell, game, trader, CloseTrade, Redraw);
         Add(trade, (layout.MapW - TradeWindow.Cols * layout.TextCell.X) / 2, layout.MapY + Math.Max(0, (layout.MapH - TradeWindow.Rows * layout.Row) / 2));
     }
+
+    // 裝備與物品欄合成的一頁
+    private void OpenGear(int tab)
+    {
+        RemoveWindows();
+        gear = Add(new GearWindow(uiFont, mapFont, layout.TextCell, sheetSize, sheet.Items, CharacterSheet.Pages, tab, sheet.Open, CloseWindows), SheetX, SheetY);
+    }
+
+    private int SheetX => (layout.MapW - sheetSize.X * layout.TextCell.X) / 2;
+    private int SheetY => layout.PanelY + (layout.BottomY - layout.PanelY - sheetSize.Y * layout.Row) / 2;
 
     private void CloseTrade()
     {
@@ -32,6 +42,7 @@ internal sealed partial class GameScreen
     {
         RemoveWindows();
         list = new ListWindow(uiFont, mapFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
+        if (spec.Size != null) { Add(list, SheetX, SheetY); return; }
         var y = spec.Away is { } a
             ? map.PixelOf(a.x, a.y).Y + map.Cell.Y / 2 >= layout.MapY + layout.MapH / 2 ? 0 : layout.MapH - list.Height * layout.Row
             : (layout.MapH - list.Height * layout.Row) / 2;
@@ -67,6 +78,7 @@ internal sealed partial class GameScreen
         RemoveWindows();
         text = new TextWindow(uiFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
         Add(text, (layout.MapW - TextWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - TextWindow.Rows * layout.Row) / 2);
+        text.Begin();
     }
 
     private void RemoveWindows()
@@ -79,6 +91,9 @@ internal sealed partial class GameScreen
         menu = null;
         if (list != null) Children.Remove(list);
         list = null;
+        TextInput.Stop();
+        if (gear != null) Children.Remove(gear);
+        gear = null;
         if (trade != null) Children.Remove(trade);
         trade = null;
     }

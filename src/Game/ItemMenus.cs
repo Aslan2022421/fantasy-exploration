@@ -2,8 +2,8 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Game;
 
-// 選單共用的東西：現在這一局、開視窗、關視窗、重畫地圖與右欄、問一個數字、開交易畫面
-internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, Action Close, Action Refresh, Action<NumberSpec> Ask, Action<TextSpec> AskText, Action<GameObject> OpenTrade)
+// 選單共用的東西：現在這一局、開視窗、關視窗、重畫地圖與右欄、問一個數字、開交易畫面、開裝備頁（給它第幾個分頁）、把選項存起來；SheetSize 是角色面板的寬高
+internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, Action Close, Action Refresh, Action<NumberSpec> Ask, Action<TextSpec> AskText, Action<GameObject> OpenTrade, Action<int> OpenGear, Action SaveSettings, SadRogue.Primitives.Point SheetSize)
 {
     public GameState Game => State();
 
@@ -49,10 +49,12 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
     public static IEnumerable<string> ModLines(GameObject o) => (o.GetPart<ItemMods>()?.Lines ?? Enumerable.Empty<string>()).Concat(o.GetPart<Relic>()?.Lines ?? Enumerable.Empty<string>());
 }
 
-// 物品的選單：撿（G）、物品欄與裝備兩頁的內容、對一樣東西做什麼
+// 物品的選單：撿（G）、裝備頁（GearWindow）上做的事、對一樣東西做什麼
 internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<GameObject, ObjectAction> startAction)
 {
-    private GameState Game => host.Game;
+    public GameState Game => host.Game;
+    public GearPlace Place { get; } = new();
+    public void Refresh() => host.Refresh();
 
     // 腳下只有一樣就直接撿；好幾樣就列出來選，撿完還有就繼續列
     public void PickUp()
@@ -98,40 +100,54 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
 
     public string Weight => $"負重 {Game.Player.CarriedWeight}/{Game.Player.MaxCarriedWeight}";
 
-    // 物品欄怎麼排、哪些分類收合起來：記到關遊戲為止
-    public bool SortByName { get; private set; }
-    private readonly HashSet<string> collapsed = new();
+    // ---- 裝備頁的快速鍵與拖拉 ----
 
-    public void ToggleSort() => SortByName = !SortByName;
-
-    // 照分類排時分類自己一行，寫件數與重量，選了收合或展開
-    public List<ListRow> InventoryRows()
+    // 人形圖與清單互換，跟選項一起存
+    public void ToggleEquipmentView()
     {
-        ListRow Item(GameObject o) => host.Row(o, () => OpenItem(o));
-        var rows = new List<ListRow>();
-        if (SortByName) rows.AddRange(ItemSorting.ByName(Game.Bag.Objects).Select(Item));
-        else
-            foreach (var (category, group) in ItemSorting.ByCategory(Game.Bag.Objects))
-            {
-                var closed = collapsed.Contains(category);
-                rows.Add(new ListRow(null, $"{(closed ? "[+]" : "[-]")} {category}", $"{group.Sum(o => o.Count)} 件　重 {group.Sum(o => o.Weight)}", () =>
-                {
-                    if (!collapsed.Remove(category)) collapsed.Add(category);
-                    openSheet(CharacterSheet.InventoryPage);
-                }, Tint: Palette.Of(DfColor.Yellow)));
-                if (!closed) rows.AddRange(group.Select(Item));
-            }
-        if (rows.Count == 0) rows.Add(new ListRow(null, "沒有東西", "", null, Dim: true));
-        return rows;
+        Game.Options.EquipmentAsList = !Game.Options.EquipmentAsList;
+        host.SaveSettings();
+        openSheet(CharacterSheet.EquipmentPage);
     }
 
+    public void QuickDrop(GameObject o)
+    {
+        var back = () => openSheet(CharacterSheet.EquipmentPage);
+        DropItem(o, CharacterSheet.EquipmentPage, back);
+    }
+
+    // 吃、喝、用：做得到第一個就做；做不到的沒有反應
+    public void Quick(GameObject o, params string[] commands)
+    {
+        if (Game.ActionsFor(o).FirstOrDefault(a => commands.Contains(a.Command)) is { } action) startAction(o, action);
+    }
+
+    // 拖到部位：不能放那裡的不動；原本就在身上的先卸下
+    public void MoveTo(GameObject o, BodySlot? from, BodySlot to)
+    {
+        if (from == to || !Body.EquipSlotsFor(o).Contains(to)) return;
+        if (from != null) Game.Unequip(from);
+        if (!Game.PlayerDead) Game.Equip(o, to);
+        Done(CharacterSheet.EquipmentPage);
+    }
+
+    public void TakeOff(BodySlot from)
+    {
+        Game.Unequip(from);
+        Done(CharacterSheet.EquipmentPage);
+    }
+
+    // 亮著背包裡的東西時，換上去差在哪
+    public string ChangeText(GameObject o) => string.Concat(Body.SlotsFor(o).Select(s => (Slot: s, Changes: Replaces(s, o))).Where(c => c.Changes.Count > 0)
+        .Select(c => $"　{c.Slot.Name}：{string.Join("　", c.Changes)}"));
+
     // 背包裡的一樣東西：裝備到能放的部位，或丟下（重要的先問）
-    private void OpenItem(GameObject o)
+    public void OpenItem(GameObject o)
     {
         var rows = Body.EquipSlotsFor(o).SelectMany(s => EquipRows(s, o)).ToList();
         rows.AddRange(PartActions(o));
-        rows.Add(new ListRow(null, "丟下", "", () => DropItem(o, CharacterSheet.InventoryPage, () => OpenItem(o))));
-        host.Open(new WindowSpec(Game.DisplayName(o), rows) { Text = About(o), Back = () => openSheet(CharacterSheet.InventoryPage) });
+        rows.Add(new ListRow(null, "丟下", "", () => DropItem(o, CharacterSheet.EquipmentPage, () => OpenItem(o))));
+        host.Open(new WindowSpec(Game.DisplayName(o), rows) { Text = About(o), Back = () => openSheet(CharacterSheet.EquipmentPage) });
     }
 
     // 「裝備在哪裡」一列，右邊寫換下誰、差在哪；一行放不下就寫在下面幾行
@@ -144,7 +160,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         yield return new ListRow(null, text, fits ? detail : "", () =>
         {
             Game.Equip(o, s);
-            Done(CharacterSheet.InventoryPage);
+            Done(CharacterSheet.EquipmentPage);
         });
         if (fits) yield break;
         // 換行只斷在兩項之間
@@ -190,20 +206,9 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         if (Body.TakesBoth(now, s.Id) && Game.Body.In(Body.OtherSlot(s.Id)!) is { } other && other != Game.Body.In(s.Id)) yield return $"也換下{other.Name}";
     }
 
-    public List<ListRow> EquipmentRows()
+    public void OpenSlot(BodySlot s)
     {
-        var rows = Body.Slots.Select(s => Game.Body.In(s.Id) is { } o
-            ? new ListRow(o.GetPart<Render>(), $"{s.Name}　{Game.DisplayName(o)}", MenuHost.Describe(o), () => OpenWorn(s, o), Tint: MenuHost.TintOf(o))
-            : new ListRow(new Render { RenderString = " " }, $"{s.Name}　—", "", () => OpenFitting(s))).ToList();
-        // 裝備組（T2）：存成一組、換上哪一組
-        rows.Add(new ListRow(null, "存成一組", Game.Loadouts.Count == 0 ? "" : $"現在有 {Game.Loadouts.Count} 組", () =>
-        {
-            Game.SaveLoadout();
-            Done(CharacterSheet.EquipmentPage);
-        }));
-        rows.Add(new ListRow(null, "換上哪一組", Game.Loadouts.Count == 0 ? "還沒有存的組" : "",
-            Game.Loadouts.Count == 0 ? null : OpenLoadouts, Dim: Game.Loadouts.Count == 0));
-        return rows;
+        if (Game.Body.In(s.Id) is { } o) OpenWorn(s, o); else OpenFitting(s);
     }
 
     private string LoadoutSummary(Loadout loadout)
@@ -213,19 +218,20 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         return string.Join("　", worn);
     }
 
-    private void OpenLoadouts()
+    // 裝備組（T2）：存成一組、換上哪一組
+    public void OpenLoadouts()
     {
-        var rows = Game.Loadouts.Select(l => new ListRow(null, l.Name, LoadoutSummary(l), () => OpenLoadout(l))).ToList();
-        if (rows.Count == 0) rows.Add(new ListRow(null, "還沒有存的裝備組", "", null, Dim: true));
-        host.Open(new WindowSpec("換上哪一組", rows) { Back = () => openSheet(CharacterSheet.EquipmentPage) });
+        var rows = Game.Loadouts.Select(l => new ListRow(null, l.Name, "", () => OpenLoadout(l))).ToList();
+        rows.Add(new ListRow(null, "把現在身上的存成一組", "", () => { Game.SaveLoadout(); OpenLoadouts(); }));
+        host.Open(new WindowSpec("裝備組", rows) { Back = () => openSheet(CharacterSheet.EquipmentPage) });
     }
 
     private void OpenLoadout(Loadout loadout) => host.Open(new WindowSpec(loadout.Name, new List<ListRow>
     {
-        new(null, "換上", LoadoutSummary(loadout), () => { Game.EquipLoadout(loadout); Done(CharacterSheet.EquipmentPage); }),
+        new(null, "換上", "", () => { Game.EquipLoadout(loadout); Done(CharacterSheet.EquipmentPage); }),
         new(null, "覆蓋成現在身上的裝備", "", () => { Game.OverwriteLoadout(loadout); Done(CharacterSheet.EquipmentPage); }),
         new(null, "刪除", "", () => { Game.DeleteLoadout(loadout); OpenLoadouts(); }),
-    }) { Back = OpenLoadouts });
+    }) { Text = LoadoutSummary(loadout), Back = OpenLoadouts });
 
     private void OpenWorn(BodySlot s, GameObject o) => host.Open(new WindowSpec(Game.DisplayName(o), new List<ListRow>
     {

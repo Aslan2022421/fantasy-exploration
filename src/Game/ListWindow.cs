@@ -11,6 +11,8 @@ namespace FantasyExploration.Game;
 internal sealed record ListRow(Render? Icon, string Text, string Detail, Action? Choose, bool Dim = false, Color? Tint = null, string? Colors = null)
 {
     public Action? Delete { get; init; }
+    // 亮著這一列時寫在右邊的說明（WindowSpec.HelpAt）；可以用「{{G|字}}」標顏色
+    public string? Help { get; init; }
 }
 
 // 清單捲到第幾列、亮著第幾列（-1 是還沒選過）。開視窗的人留著它，重開同一頁時停在原本的地方
@@ -36,6 +38,10 @@ internal sealed record WindowSpec(string Title, List<ListRow> Rows)
     public Keys TitleKey { get; init; }
     public Action? TitleAction { get; init; }
     public int MinRows { get; init; } = 1;
+    // 固定的寬高（角色面板每一頁一樣大）；沒有就照內容
+    public Point? Size { get; init; }
+    // 清單佔到第幾欄，右邊留給說明；0 是不留
+    public int HelpAt { get; init; }
     public (int x, int y)? Away { get; init; }
 
     // 問是或否；做了救不回來的（no）一開始亮著「否」
@@ -52,9 +58,9 @@ internal sealed class ListWindow : Console
 {
     public const int Cols = 72;
     private const int MaxRows = 17;
-    private const int CloseX = Cols - 9, CloseW = 8;
-    // 分頁之間空幾格：六頁加上標題剛好放得下
-    private const int TabGap = 2;
+    private int CloseX => Width - 9;
+    private const int CloseW = 8;
+    private int ListCols => spec.HelpAt > 0 ? spec.HelpAt : Width;
 
     private readonly WindowSpec spec;
     private readonly Action close;
@@ -68,7 +74,7 @@ internal sealed class ListWindow : Console
     private int scroll { get => place.Scroll; set => place.Scroll = value; }
 
     public ListWindow(IFont uiFont, IFont mapFont, Point cell, WindowSpec spec, Action close)
-        : base(Cols, HeightFor(spec))
+        : base(spec.Size?.X ?? Cols, spec.Size?.Y ?? HeightFor(spec))
     {
         this.spec = spec;
         this.close = close;
@@ -104,7 +110,7 @@ internal sealed class ListWindow : Console
         return 4 + (lines > 0 ? lines + 1 : 0) + Math.Clamp(s.Rows.Count, s.MinRows, MaxRows) + 1;
     }
 
-    private bool CanSelect(int row) => row >= 0 && row < spec.Rows.Count && (spec.Rows[row].Choose ?? spec.Rows[row].Delete) != null;
+    private bool CanSelect(int row) => row >= 0 && row < spec.Rows.Count && (spec.Rows[row].Choose != null || spec.Rows[row].Delete != null || spec.Rows[row].Help != null);
 
     // 從 from 往那個方向的下一個能選的，沒有就是 -1
     private int Next(int from, int step)
@@ -136,13 +142,10 @@ internal sealed class ListWindow : Console
     {
         this.Clear();
         icons.Clear();
-        UiText.Box(this, 0, 0, Cols, Height, Palette.Of(DfColor.Yellow));
+        UiText.Box(this, 0, 0, Width, Height, Palette.Of(DfColor.Yellow));
         if (spec.Tabs is { } tabs)
         {
-            var x = 2;
-            for (var i = 0; i < tabs.Length; i++)
-                x += UiText.Print(this, x, 2, tabs[i], i == spec.Tab ? Palette.Of(DfColor.Yellow) : Palette.Of(DfColor.DarkGray)) + TabGap;
-            titleX = x + 1;
+            titleX = SheetTabs.Draw(this, tabs, spec.Tab) + 1;
             UiText.Print(this, titleX, 2, spec.Title, Color.White, CloseX - titleX - 1);
         }
         else UiText.Print(this, 2, 2, spec.Title, Color.White, CloseX - 3);
@@ -154,19 +157,29 @@ internal sealed class ListWindow : Console
         {
             var r = spec.Rows[scroll + i];
             var y = rowTop + i;
-            if (scroll + i == place.Selected && CanSelect(place.Selected)) UiText.FillRow(this, y, 1, Cols - 1, ActionMenu.SelectedBg);
+            if (scroll + i == place.Selected && CanSelect(place.Selected)) UiText.FillRow(this, y, 1, ListCols - 1, ActionMenu.SelectedBg);
             if (r.Choose != null && i < letters.Length) UiText.Print(this, 2, y, letters[i].ToString(), Palette.Of(DfColor.LightGreen));
             if (r.Icon != null) icons.SetGlyph(0, i, Cp437.Of(r.Icon), Palette.Of(r.Icon.ShownColor));
             var textX = r.Icon != null ? 7 : r.Choose != null ? 4 : 2;
-            var detailX = Cols - 2 - UiText.Width(r.Detail);
+            var detailX = ListCols - 2 - UiText.Width(r.Detail);
             if (r.Colors is { } colors) UiText.PrintColored(this, textX, y, r.Text, colors);
             else UiText.Print(this, textX, y, r.Text, r.Dim ? Palette.Of(DfColor.DarkGray) : r.Tint ?? Color.White, detailX - textX - (r.Detail == "" ? 0 : 1));
             UiText.Print(this, detailX, y, r.Detail, Palette.Of(DfColor.LightGray));
         }
+        if (spec.HelpAt > 0) DrawHelp();
         int above = scroll, below = spec.Rows.Count - scroll - capacity;
         if (above > 0 || below > 0)
             UiText.Print(this, 3, Height - 1, $" {(above > 0 ? $"↑{above} " : "")}{(below > 0 ? $"↓{below} " : "")}", Palette.Of(DfColor.Yellow));
-        if (CanSelect(place.Selected) && spec.Rows[place.Selected].Delete != null) UiText.Print(this, Cols - 16, Height - 1, " [Delete]刪除 ", Palette.Of(DfColor.LightGray));
+        if (CanSelect(place.Selected) && spec.Rows[place.Selected].Delete != null) UiText.Print(this, ListCols - 16, Height - 1, " [Delete]刪除 ", Palette.Of(DfColor.LightGray));
+    }
+
+    private void DrawHelp()
+    {
+        for (var y = rowTop; y < Height - 1; y++) UiText.VLine(this, spec.HelpAt, y, Palette.Of(DfColor.DarkGray));
+        if (!CanSelect(place.Selected) || spec.Rows[place.Selected].Help is not { } help) return;
+        var at = rowTop;
+        foreach (var (line, colors) in help.Split('\n').Select(LogColor.Parse).SelectMany(l => UiText.WrapColored(l.Text, l.Colors, Width - spec.HelpAt - 4)))
+            if (at < Height - 1) UiText.PrintColored(this, spec.HelpAt + 2, at++, line, colors, Color.White);
     }
 
     private void Scroll(int by)
@@ -194,12 +207,7 @@ internal sealed class ListWindow : Console
         if ((k.IsKeyPressed(Keys.Delete) || k.IsKeyPressed(Keys.Back)) && Showing(place.Selected) && spec.Rows[place.Selected].Delete is { } delete) { delete(); return; }
         if (k.IsKeyPressed(Keys.PageUp)) { Scroll(-capacity); return; }
         if (k.IsKeyPressed(Keys.PageDown)) { Scroll(capacity); return; }
-        // 翻頁照 Qud 的 Page Left、Page Right：Q、Num 7、Home 往前，E、Num 9、End 往後
-        if (spec is { Tabs: { } tabs, OnTab: { } onTab })
-        {
-            if (k.IsKeyPressed(Keys.Q) || k.IsKeyPressed(Keys.Home) || NumPadKeys.Pressed(k, Keys.NumPad7)) { onTab((spec.Tab + tabs.Length - 1) % tabs.Length); return; }
-            if (k.IsKeyPressed(Keys.E) || k.IsKeyPressed(Keys.End) || NumPadKeys.Pressed(k, Keys.NumPad9)) { onTab((spec.Tab + 1) % tabs.Length); return; }
-        }
+        if (spec is { Tabs: { } tabs, OnTab: { } onTab } && SheetTabs.Flip(k) is var flip and not 0) { onTab((spec.Tab + tabs.Length + flip) % tabs.Length); return; }
         if (spec.TitleAction is { } titled && k.IsKeyPressed(spec.TitleKey)) { titled(); return; }
         for (var i = 0; i < Math.Min(letters.Length, capacity); i++)
             if (k.IsKeyPressed(Keys.A + (letters[i] - 'a'))) { Choose(i); return; }
@@ -223,22 +231,16 @@ internal sealed class ListWindow : Console
         if (state.Mouse.ScrollWheelValueChange != 0) Scroll(state.Mouse.ScrollWheelValueChange > 0 ? 3 : -3);
         var (x, y) = (state.CellPosition.X, state.CellPosition.Y);
         var over = scroll + y - rowTop;
-        if (mouse != null && state.Mouse.ScreenPosition != mouse && y >= rowTop && over != place.Selected && Showing(over)) { place.Selected = over; Draw(); }
+        if (mouse != null && state.Mouse.ScreenPosition != mouse && x < ListCols - 1 && y >= rowTop && over != place.Selected && Showing(over)) { place.Selected = over; Draw(); }
         mouse = state.Mouse.ScreenPosition;
         if (!state.Mouse.LeftClicked) return true;
         if (x >= CloseX && x < CloseX + CloseW && y >= 1 && y <= 3) close();
         else if (y == 2 && spec.Tabs is { } tabs)
         {
-            var left = 2;
-            for (var i = 0; i < tabs.Length; i++)
-            {
-                var w = UiText.Width(tabs[i]);
-                if (x >= left && x < left + w) { spec.OnTab?.Invoke(i); return true; }
-                left += w + TabGap;
-            }
-            if (x >= titleX && x < titleX + UiText.Width(spec.Title)) spec.TitleAction?.Invoke();
+            if (SheetTabs.At(tabs, x) is { } tab) spec.OnTab?.Invoke(tab);
+            else if (x >= titleX && x < titleX + UiText.Width(spec.Title)) spec.TitleAction?.Invoke();
         }
-        else if (x > 0 && x < Cols - 1) Choose(y - rowTop);
+        else if (x > 0 && x < ListCols - 1) Choose(y - rowTop);
         return true;
     }
 }

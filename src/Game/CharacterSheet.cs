@@ -3,11 +3,11 @@ using SadConsole.Input;
 
 namespace FantasyExploration.Game;
 
-// 角色面板（照 Qud）：角色（X）、裝備（E）、物品欄（I）、日誌（J）、任務（Q）、聲望（Ctrl＋F）六頁，用 Q／E、Num 7／Num 9、Home／End 或點分頁切換
+// 角色面板（照 Qud）：角色（X）、裝備與物品欄（E、I 同一頁，見 GearWindow）、日誌（J）、任務（Q）、聲望（Ctrl＋F）五頁，用 Q／E、Num 7／Num 9、Home／End 或點分頁切換
 internal sealed class CharacterSheet
 {
-    public const int StatusPage = 0, EquipmentPage = 1, InventoryPage = 2, JournalPage = 3, QuestPage = 4, ReputationPage = 5;
-    private static readonly string[] Pages = { "角色", "裝備", "物品欄", "日誌", "任務", "聲望" };
+    public const int StatusPage = 0, EquipmentPage = 1, JournalPage = 2, QuestPage = 3, ReputationPage = 4;
+    public static readonly string[] Pages = { "角色", "裝備", "日誌", "任務", "聲望" };
 
     private readonly MenuHost host;
     private readonly ItemMenus items;
@@ -22,24 +22,32 @@ internal sealed class CharacterSheet
 
     public ItemMenus Items => items;
 
+    // 一列放得下幾格字
+    private int Wide => host.SheetSize.X - 4;
+
+    // E 從部位那一欄開始，I 從物品那一欄（照 Qud 的 EnteringFromEquipmentSide）
+    public void OpenGear(bool onEquipment)
+    {
+        (items.Place.OnEquipment, items.Place.OnBar, items.Place.Search) = (onEquipment, false, "");
+        Open(EquipmentPage);
+    }
+
     public void Open(int page)
     {
+        if (page == EquipmentPage) { host.OpenGear(page); return; }
         var (title, rows) = page switch
         {
             StatusPage => ("", StatusRows()),
-            EquipmentPage => (items.Weight, items.EquipmentRows()),
-            InventoryPage => ($"{items.Weight} [S]{(items.SortByName ? "名稱" : "分類")}", items.InventoryRows()),
             JournalPage => historyOpen ? ("[S]看訊息", HistoryRows()) : ("[S]看史事", JournalRows()),
             QuestPage => ("", QuestRows()),
             _ => ($"[S]{SortNames[reputationSort]}", ReputationRows()),
         };
         host.Open(new WindowSpec(title, rows)
         {
-            Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == JournalPage && !historyOpen, MinRows = 17,
-            // 物品欄：S 切換照分類或照名稱排；做完一件事回來停在原本捲到的地方
+            Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == JournalPage && !historyOpen, Size = host.SheetSize,
+            // S 換排法；做完一件事回來停在原本捲到的地方
             TitleKey = Keys.S, TitleAction = page switch
             {
-                InventoryPage => () => { items.ToggleSort(); places[page] = new(); Open(page); },
                 JournalPage => () => { historyOpen = !historyOpen; places[page] = new(); Open(page); },
                 ReputationPage => () => { reputationSort = (reputationSort + 1) % SortNames.Length; places[page] = new(); Open(page); },
                 _ => null,
@@ -88,7 +96,7 @@ internal sealed class CharacterSheet
     }) { Text = $"要花 1 點屬性點，把{name}從 {host.Game.Player.Stat(stat)} 提高到 {host.Game.Player.Stat(stat) + 1} 嗎？", Back = () => Open(StatusPage) });
 
     private List<ListRow> JournalRows() =>
-        host.Game.Log.SelectMany((m, i) => UiText.WrapLog(m, host.Game.ColorsOf(i), ListWindow.Cols - 4))
+        host.Game.Log.SelectMany((m, i) => UiText.WrapLog(m, host.Game.ColorsOf(i), Wide))
             .Select(l => new ListRow(null, l.Text, "", null, Colors: l.Colors)).ToList();
 
     // 日誌的史事（照 Qud 的 JournalStatusScreen 古代統治者那一頁）：一座遺跡、一個古國一組，選了展開或收合，知道幾段列幾段。
@@ -107,7 +115,7 @@ internal sealed class CharacterSheet
                 if (!closedHistory.Remove(group)) closedHistory.Add(group);
                 Open(JournalPage);
             }, Tint: Palette.Of(DfColor.Yellow)));
-            if (!closed) rows.AddRange(facts.SelectMany(f => UiText.Wrap("    " + f.Text, ListWindow.Cols - 6, 4)).Select(l => new ListRow(null, l, "", null)));
+            if (!closed) rows.AddRange(facts.SelectMany(f => UiText.Wrap("    " + f.Text, Wide - 2, 4)).Select(l => new ListRow(null, l, "", null)));
         }
         if (rows.Count == 0) rows.Add(new ListRow(null, "還不知道任何史事", "", null, Dim: true));
         return rows;
@@ -141,7 +149,7 @@ internal sealed class CharacterSheet
                 if (!closedFactions.Remove(f)) closedFactions.Add(f);
                 Open(ReputationPage);
             }, Tint: Palette.OfQud(GameState.ReputationColor(reputation))));
-            if (!closed) rows.AddRange(UiText.Wrap("    " + game.AttitudeDetails(f), ListWindow.Cols - 6, 4).Select(l => new ListRow(null, l, "", null, Dim: true)));
+            if (!closed) rows.AddRange(UiText.Wrap("    " + game.AttitudeDetails(f), Wide - 2, 4).Select(l => new ListRow(null, l, "", null, Dim: true)));
         }
         return rows;
     }
@@ -153,7 +161,7 @@ internal sealed class CharacterSheet
         {
             rows.Add(new ListRow(null, q.Title, q.Status, null, Dim: q.TurnedIn));
             if (q.TurnedIn) continue;
-            rows.AddRange(UiText.Wrap("  " + q.Text, ListWindow.Cols - 4, 2).Select(l => new ListRow(null, l, "", null, Dim: true)));
+            rows.AddRange(UiText.Wrap("  " + q.Text, Wide, 2).Select(l => new ListRow(null, l, "", null, Dim: true)));
             rows.Add(new ListRow(null, "", "", null));
         }
         if (rows.Count == 0) rows.Add(new ListRow(null, "沒有任務", "", null, Dim: true));

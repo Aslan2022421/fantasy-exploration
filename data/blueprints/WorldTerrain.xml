@@ -27,8 +27,8 @@
     <tag Name="PoolPercent" Value="30" />
     <tag Name="PoolKind" Value="WaterPool300" />
     <tag Name="PartyPercent" Value="9" />
-    <tag Name="Special" Value="Yarrow" />
-    <tag Name="SpecialCount" Value="2-5" />
+    <tag Name="Plant" Value="YarrowPlant" />
+    <tag Name="PlantCount" Value="10-25" />
   </object>
 
   <object Name="WorldCanyon" Inherits="WorldTerrain">
@@ -46,8 +46,7 @@
     <tag Name="RockPercent" Value="34" />
     <tag Name="Creatures" Value="Canyon" />
     <tag Name="PartyPercent" Value="15" />
-    <tag Name="Special" Value="CopperOre" />
-    <tag Name="SpecialCount" Value="1-3" />
+    <tag Name="Mine" Value="CopperOre:20,Stone:10" />
   </object>
 
   <object Name="WorldMarsh" Inherits="WorldTerrain">
@@ -66,8 +65,8 @@
     <tag Name="PoolKind" Value="WaterPool500" />
     <tag Name="Pools" Value="1-3" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Special" Value="Mint" />
-    <tag Name="SpecialCount" Value="2-5" />
+    <tag Name="Plant" Value="MintPlant" />
+    <tag Name="PlantCount" Value="2-5" />
   </object>
 
   <object Name="WorldHills" Inherits="WorldTerrain">
@@ -89,6 +88,7 @@
     <tag Name="PartyPercent" Value="9" />
     <tag Name="Special" Value="Stone" />
     <tag Name="SpecialCount" Value="2-6" />
+    <tag Name="Mine" Value="Stone:80" />
   </object>
 
   <object Name="WorldDesert" Inherits="WorldTerrain">
@@ -103,8 +103,8 @@
     <tag Name="Trees" Value="DatePalm" />
     <tag Name="Creatures" Value="Desert" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Special" Value="Aloe" />
-    <tag Name="SpecialCount" Value="1-4" />
+    <tag Name="Plant" Value="AloePlant" />
+    <tag Name="PlantCount" Value="1-4" />
   </object>
 
   <object Name="WorldJungle" Inherits="WorldTerrain">
@@ -122,8 +122,8 @@
     <tag Name="PoolPercent" Value="30" />
     <tag Name="PoolKind" Value="WaterPool300" />
     <tag Name="PartyPercent" Value="3" />
-    <tag Name="Special" Value="Lemongrass" />
-    <tag Name="SpecialCount" Value="2-5" />
+    <tag Name="Plant" Value="LemongrassPlant" />
+    <tag Name="PlantCount" Value="2-5" />
   </object>
 
   <object Name="WorldMountains" Inherits="WorldTerrain">
@@ -143,8 +143,7 @@
     <tag Name="PoolPercent" Value="15" />
     <tag Name="PoolKind" Value="WaterPool300" />
     <tag Name="PartyPercent" Value="9" />
-    <tag Name="Special" Value="SilverOre" />
-    <tag Name="SpecialCount" Value="1-2" />
+    <tag Name="Mine" Value="SilverOre:6,Stone:10" />
   </object>
 
   <object Name="Mud" Inherits="Floor">

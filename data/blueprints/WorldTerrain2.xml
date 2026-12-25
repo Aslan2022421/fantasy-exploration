@@ -24,8 +24,8 @@
     <tag Name="WaterPercent" Value="38" />
     <tag Name="Creatures" Value="ReedMarsh" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Special" Value="ReedRoot" />
-    <tag Name="SpecialCount" Value="2-6" />
+    <tag Name="Plant" Value="ReedRootPlant" />
+    <tag Name="PlantCount" Value="160-200" />
   </object>
 
   <!-- TerrainCraters（Qud 沒有這一區的樣板，地面與隕坑全是自訂） -->
@@ -43,8 +43,7 @@
     <tag Name="Craters" Value="5" />
     <tag Name="Creatures" Value="Craters" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Special" Value="IronOre" />
-    <tag Name="SpecialCount" Value="1-3" />
+    <tag Name="Mine" Value="IronOre:20,Stone:10" />
   </object>
 
   <!-- TerrainWater（RiversZoneGlobals 的樹約 400，水占掉一半，取 200） -->
@@ -101,8 +100,6 @@
     <tag Name="Trees" Value="BananaTree" />
     <tag Name="Creatures" Value="BananaGrove" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Special" Value="Banana" />
-    <tag Name="SpecialCount" Value="3-12" />
   </object>
 
   <!-- TerrainFungal（Rainbow Wood；菇的多寡自訂） -->
@@ -119,8 +116,8 @@
     <tag Name="Trees" Value="GiantMushroom" />
     <tag Name="Creatures" Value="FungalForest" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Special" Value="GlowMushroom" />
-    <tag Name="SpecialCount" Value="2-5" />
+    <tag Name="Plant" Value="GlowMushroomPlant" />
+    <tag Name="PlantCount" Value="15-40" />
   </object>
 
   <!-- TerrainDeepJungle（DeepJungleZoneGlobals-Vegetation 約 1000 棵，格子放不下，取 480） -->
@@ -219,8 +216,7 @@
     <tag Name="Trees" Value="CrystalPillar" />
     <tag Name="Creatures" Value="CrystalLand" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Special" Value="FrostCrystal" />
-    <tag Name="SpecialCount" Value="1-2" />
+    <tag Name="Mine" Value="FrostCrystal:40,Stone:10" />
   </object>
 
   <!-- 以下是新地面與障礙物。水是地面的一種，跟地上的一灘液體（LiquidVolume）是兩回事；不擋視線與飛行的東西。

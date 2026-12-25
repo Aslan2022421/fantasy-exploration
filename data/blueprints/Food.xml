@@ -38,6 +38,7 @@
     <part Name="Render" DisplayName="香蕉" Color="Yellow" />
     <part Name="Food" Thirst="250" />
     <part Name="Commerce" Value="8" />
+    <tag Name="Cap" Value="30" />
     <description>熟透的香蕉，皮上有幾個黑點。</description>
   </object>
 
@@ -52,6 +53,7 @@
     <part Name="Render" DisplayName="蘆葦根" Color="Cyan" />
     <part Name="Physics" Weight="0" />
     <part Name="Food" Satiation="None" Thirst="500" />
+    <tag Name="Cap" Value="30" />
     <description>咬開來有水，沒什麼味道。</description>
   </object>
 
@@ -59,6 +61,7 @@
     <part Name="Render" DisplayName="發光菇" Color="LightCyan" />
     <part Name="LightSource" Radius="3" />
     <part Name="Commerce" Value="1" />
+    <tag Name="Cap" Value="30" />
     <description>傘下透著藍綠色的光。</description>
   </object>
 

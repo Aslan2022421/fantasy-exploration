@@ -7,13 +7,13 @@
   <object Name="MineBase" Inherits="Object">
     <part Name="Render" DisplayName="礦坑" RenderString="♦" Color="LightBlue" RenderLayer="2" Occluding="true" />
     <part Name="Physics" Solid="true" />
-    <part Name="Mine" Pattern="•♦•/♦♦♦/•♦•" />
+    <part Name="Mine" Pattern="•♦•/♦♦♦/•♦•" Kinds="2-3" />
     <tag Name="NoDamage" />
   </object>
 
   <object Name="StoneMine" Inherits="MineBase">
     <part Name="Render" DisplayName="石礦" RenderString="#" Color="Brown" />
-    <part Name="Mine" Pattern="•#•/###/###" />
+    <part Name="Mine" Pattern="•#•/###/###" Kinds="1-2" />
     <description>露在地面上的岩層，敲得下整塊的石頭。</description>
   </object>
 
@@ -34,7 +34,7 @@
 
   <object Name="FrostCrystalMine" Inherits="MineBase">
     <part Name="Render" DisplayName="冰晶礦坑" RenderString="☼" Color="Cyan" />
-    <part Name="Mine" Pattern="+☼+/☼+☼/+☼+" />
+    <part Name="Mine" Pattern="+☼+/☼+☼/+☼+" Kinds="1-2" />
     <description>一簇一簇的透明晶體，靠近就覺得冷。</description>
   </object>
 </objects>

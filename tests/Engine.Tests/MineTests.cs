@@ -145,7 +145,7 @@ public class MineTests
     }
 
     [Fact]
-    public void 組成第一次挖就固定_一到兩種_丘陵只出石塊()
+    public void 組成第一次挖就固定_金屬礦兩種都有_晶礦一到兩種_丘陵只出石塊()
     {
         var kinds = new HashSet<string>();
         for (var seed = 1; seed <= 30; seed++)
@@ -159,7 +159,16 @@ public class MineTests
             var ores = g.Bag.Objects.Where(o => o.Blueprint is "CopperOre" or "Stone").Select(o => o.Blueprint);
             Assert.All(ores, o => Assert.Contains(o, Mine.ParseWeights(seam).Keys));
         }
-        Assert.Equal(new[] { "CopperOre", "CopperOre,Stone", "Stone" }, kinds.Order());
+        Assert.Equal(new[] { "CopperOre,Stone" }, kinds);
+
+        var crystal = new HashSet<string>();
+        for (var seed = 1; seed <= 30; seed++)
+        {
+            var (g, m) = Site(Terrains.Tag("WorldCrystalLand", "Mine"), seed: seed);
+            Dig(g, m);
+            crystal.Add(string.Join(",", Mine.ParseWeights(m.Seam).Keys.Order()));
+        }
+        Assert.Equal(new[] { "FrostCrystal", "FrostCrystal,Stone", "Stone" }, crystal.Order());
 
         var (h, hill) = Site(Terrains.Tag("WorldHills", "Mine"));
         Assert.Equal("石礦", hill.Parent.Name);

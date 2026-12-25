@@ -3,8 +3,8 @@ namespace FantasyExploration.Engine;
 // 挖礦（照 v0.1 的 gather.js；一次一個動作照 Qud 的 Harvestable，要拿鎬照 DF 與 Qud）
 public sealed partial class GameState
 {
-    // 組成最多幾種；一次挖到最多幾塊
-    private const int MaxSeamKinds = 2, MaxOrePerDig = 2;
+    // 一次挖到最多幾塊
+    private const int MaxOrePerDig = 2;
 
     // 挖一次：回傳有沒有花掉一個動作
     internal bool WorkMine(Mine mine)
@@ -12,7 +12,7 @@ public sealed partial class GameState
         if (ThreatNear) { Log.Add("附近有敵人，不能挖礦。"); return false; }
         if (DigTool == null) { Log.Add("你手上沒有挖掘工具。"); return false; }
         var cells = mine.Cells;
-        var seam = mine.Untouched ? ReadSeam(mine.Yields) : mine.Seam;
+        var seam = mine.Untouched ? ReadSeam(mine) : mine.Seam;
         var (before, left) = (mine.LayersLeft, mine.Left - 1);
         foreach (var c in cells) (c.Seam, c.Left) = (seam, left);
 
@@ -32,12 +32,12 @@ public sealed partial class GameState
         return true;
     }
 
-    // 讀出組成：抽 1～2 種不重複的，記下原本的權重；全部到上限就是空的，之後也挖不到
-    private string ReadSeam(string yields)
+    // 讀出組成：照 Kinds 抽幾種不重複的，記下原本的權重；全部到上限就是空的，之後也挖不到
+    private string ReadSeam(Mine mine)
     {
-        var pool = Mine.ParseWeights(yields);
+        var pool = Mine.ParseWeights(mine.Yields);
         var seam = new List<string>();
-        for (var n = rng.Next(1, MaxSeamKinds + 1); n > 0 && DrawResource(pool, rng) is { } ore; n--)
+        for (var n = Dice.Roll(mine.Kinds, rng); n > 0 && DrawResource(pool, rng) is { } ore; n--)
         {
             seam.Add($"{ore}:{pool[ore]}");
             pool.Remove(ore);

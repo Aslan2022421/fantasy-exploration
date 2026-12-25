@@ -12,6 +12,9 @@ public sealed class Mine : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
     // 一列一列的字，用 / 分開（藍圖寫）
     public string Pattern { get; set; } = "";
 
+    // 組成有幾種：石礦、晶礦 1～2 種，金屬礦 2～3 種（藍圖寫）
+    public string Kinds { get; set; } = "1-2";
+
     // 哪一處：左上角那一格的 y × 區寬＋x
     public int Site { get; set; }
 

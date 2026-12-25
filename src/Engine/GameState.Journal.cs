@@ -110,7 +110,7 @@ public sealed partial class GameState
     {
         if (noted != null && LearnedCount == notedCount) return new();
         var places = KnownPlaces().Where(IsHeard).ToList();
-        var facts = World.Facts.Where(f => KnownFacts.Contains(f.Id)).ToList();
+        var facts = AllFacts.Where(f => KnownFacts.Contains(f.Id)).ToList();
         var before = noted;
         noted = places.Select(p => p.Id).Concat(facts.Select(f => f.Id)).ToHashSet();
         notedCount = LearnedCount;

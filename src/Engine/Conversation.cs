@@ -109,31 +109,6 @@ public sealed partial class Conversation
 
     // ---- 各個話題 ----
 
-    private void Trouble()
-    {
-        if (game.NearbyLair() is not { } lair) { Say(Line("trouble.none")); return; }
-        var (way, foe) = (("way", Way(lair.WX, lair.WY)), ("foe", GameObjectFactory.NameOf(lair.Owner)));
-        if (game.IsCleared(lair))
-        {
-            var mine = new List<(string, Func<string>)>();
-            if (game.ClearedByMe(lair)) mine.Add((You("you.cleared"), () => Line("cleared.thanks")));
-            Say(Line("trouble.cleared", way), mine);
-            return;
-        }
-        Say(Line(lair.Solitary ? "trouble.alone" : $"trouble.{lair.Strength}", way, foe) + Line("trouble.tail"), new()
-        {
-            (You("you.where"), () =>
-            {
-                game.HearOf(lair);
-                return Line(Math.Max(Math.Abs(lair.WX - game.Zone.WX), Math.Abs(lair.WY - game.Zone.WY)) <= NearZones ? "where.near" : "where.far", ("dir", Dir(lair.WX, lair.WY)));
-            }),
-            (You("you.handled"), () => Line("handled") + (!IsElder && game.CurrentQuest == null && Elder is { } elder ? Line("handled.elder", ("elder", elder)) : "")),
-        });
-    }
-
-    // 幾區以內算「走一下就到」（據點最遠只講到 4 區）
-    private const int NearZones = 2;
-
     private void News()
     {
         var news = game.NewsFor(me);

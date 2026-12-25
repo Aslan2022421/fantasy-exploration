@@ -37,7 +37,11 @@ public sealed partial class GameState
     {
         var lair = dead.Tags.GetValueOrDefault(LairBuilder.Tag) is { } id ? World.Lairs.All.FirstOrDefault(l => l.Id == id) : null;
         if (dead.HasTag("Solitary")) AddDeed(DeedKind.Big, lair?.WX ?? Zone.WX, lair?.WY ?? Zone.WY, GameObjectFactory.NameOf(dead.Blueprint));
-        else if (lair != null && !ClearedByMe(lair) && IsCleared(lair)) AddDeed(DeedKind.Lair, lair.WX, lair.WY, GameObjectFactory.NameOf(lair.Owner));
+        else if (lair != null && !ClearedByMe(lair) && IsCleared(lair))
+        {
+            AddDeed(DeedKind.Lair, lair.WX, lair.WY, GameObjectFactory.NameOf(lair.Owner));
+            LearnSolved(lair);
+        }
     }
 
     // 據點是冒險者清掉的；獨居的看有沒有打倒那一隻

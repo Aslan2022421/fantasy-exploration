@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 現在各國的歷史：一國三段（建國、以前的一件大事、最近的麻煩），照 WorldCards 抽到的往回推，由世界種子決定，不用存檔。
 // 提到的鄰國、古國、地形都是這個世界真的有的。最近那一段只寫看得到的事，原因要玩家自己查
-public sealed class NationHistory
+public sealed partial class NationHistory
 {
     // 用自己的亂數
     private const int Salt = 43;

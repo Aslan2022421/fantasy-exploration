@@ -53,6 +53,66 @@
   <say Id="cleared.thanks" Temper="Timid">是你？……那今晚我可以只閂一次門了。</say>
   <say Id="cleared.thanks" Temper="Cool">是喔。那條路總算可以走了。</say>
 
+  <!-- 這個村子眼前的麻煩：now 還沒解決（只講看得到的事，不知道原因）、after 解決了；後面接 data/world/Card.xml 的 but -->
+  <say Id="now.road">說好要來的商人，好幾批都沒有到。家裡的鹽都快用完了。</say>
+  <say Id="now.road">以前隔幾天就有人推著車經過。現在那條路安靜得很，安靜到我不敢走。</say>
+  <say Id="now.road">我訂的布到現在還沒來。去問的人，也沒有消息。</say>
+  <say Id="now.missing">這個月又有兩個人出門就沒回來。我們去找過，什麼也沒找到。</say>
+  <say Id="now.missing">出門前說好天黑就回來的。飯都涼了，人還是沒回來。</say>
+  <say Id="now.missing">現在要出門，大家都約好兩三個人一起走。你自己也小心。</say>
+  <say Id="now.odd">夜裡外面有腳步聲，每天都有。早上開門看，什麼都沒有。</say>
+  <say Id="now.odd">昨天半夜又有人在外面走來走去。我數過，繞了我家三圈。</say>
+  <say Id="now.odd">我把床搬離窗邊了。你晚上要是聽到腳步聲，別開門。</say>
+  <say Id="now.war">邊界那邊又吵起來了。住在那邊的親戚說，晚上都不敢點燈。</say>
+  <say Id="now.war">大家都說快打起來了。我家的菜刀都磨好了，希望用不到。</say>
+  <say Id="now.war">我有個表哥住在邊界另一邊，好久沒有來往了。現在誰敢過去啊。</say>
+  <say Id="now.bold">{foe}現在連白天都敢過來。昨天就站在村口看著我，也不跑。</say>
+  <say Id="now.bold">以前{foe}看到火就跑。現在牠們當作沒看到。</say>
+  <say Id="now.bold">我洗好的衣服讓{foe}拿走兩件。大白天的！</say>
+  <say Id="now.empty">倉庫的糧食少得特別快。大家嘴上沒說，心裡都在猜是誰拿的。</say>
+  <say Id="now.empty">糧食明明算好夠吃，每次去看卻都少一點。</say>
+  <say Id="now.empty">昨天又去數了一次，少了兩袋。真的不是我數錯。</say>
+  <say Id="now.dry">溪水越來越少了。以前到膝蓋，現在連腳背都淹不到。</say>
+  <say Id="now.dry">去溪邊提水，桶子要放橫了才裝得到。</say>
+  <say Id="now.dry">溪水再少下去，田裡的東西就要乾死了。</say>
+  <say Id="now.nodig">下坑的人都不肯再下去。問看到了什麼，又都不說。</say>
+  <say Id="now.nodig">坑裡的工具還丟在那裡，沒有人敢去拿。</say>
+  <say Id="now.nodig">我弟弟以前天天下坑，現在連坑口都不肯靠近。</say>
+  <say Id="you.guess">你覺得是怎麼回事？</say>
+  <say Id="guess" Temper="Warm">我也想知道。要是有人肯去附近看看就好了。</say>
+  <say Id="guess" Temper="Timid">我不敢想。……你也別問了，晚上會睡不著。</say>
+  <say Id="guess" Temper="Cool">不知道。想也沒用，日子照樣過。</say>
+  <say Id="you.danger">附近有什麼危險的地方嗎？</say>
+  <say Id="danger.none">危險的地方？我知道的沒有。</say>
+  <say Id="after.road">那條路又能走了。總算不用省著用鹽。</say>
+  <say Id="after.road">聽說大路又走得通了。我訂的布總算有希望送到。</say>
+  <say Id="after.road">現在出門不用繞路了，省了我半天。</say>
+  <say Id="after.missing">聽說外面清乾淨了。總算可以放心出門了。</say>
+  <say Id="after.missing">我把門口那盞燈收起來了。本來是留給晚回來的人看路的。</say>
+  <say Id="after.missing">以後天黑才回家，也不會有人罵我了。</say>
+  <say Id="after.odd">外面沒有腳步聲了。太安靜了，我反而睡不著。</say>
+  <say Id="after.odd">床我搬回窗邊了，今天晚上應該會睡得很好。</say>
+  <say Id="after.odd">現在半夜聽到聲音，都只是風。</say>
+  <say Id="after.war">邊界那邊不吵了。聽說兩邊的人還一起喝了一杯。</say>
+  <say Id="after.war">菜刀白磨了。白磨了最好。</say>
+  <say Id="after.war">原來都是誤會。我總算可以去看住在那邊的表哥了。</say>
+  <say Id="after.bold">{foe}沒有再來了。村口只剩我一個人，還有點不習慣。</say>
+  <say Id="after.bold">衣服可以晾在外面了。少掉的那兩件就算了。</say>
+  <say Id="after.bold">現在看到影子在晃，我還是會先去找棍子。結果只是樹。</say>
+  <say Id="after.empty">倉庫沒有再少了。之前互相懷疑的人，現在見面都有點尷尬。</say>
+  <say Id="after.empty">我剛去數過，一袋都沒少。</say>
+  <say Id="after.empty">我還懷疑過隔壁那家。……你別說出去。</say>
+  <say Id="after.dry">溪水回來了！我走過去看，鞋子全濕了。</say>
+  <say Id="after.dry">提水不用再把桶子放橫了。</say>
+  <say Id="after.dry">有水了，田裡的東西有救了。</say>
+  <say Id="after.nodig">有人肯下坑了。第一個下去的，上來以後吹牛吹了一整晚。</say>
+  <say Id="after.nodig">丟在坑裡的工具，總算有人去拿回來了。</say>
+  <say Id="after.nodig">我弟弟又下坑去了，叫都叫不住。</say>
+  <say Id="you.solved">那些{foe}是我清掉的。</say>
+  <say Id="solved" Temper="Warm">是你？謝謝，真的謝謝。我們一直不知道是誰做的。</say>
+  <say Id="solved" Temper="Timid">是你？……牠們真的都不在了吧？</say>
+  <say Id="solved" Temper="Cool">喔，是你啊。省了我們不少事。</say>
+
   <!-- 最近怎麼樣？ -->
   <say Id="you.howareyou">最近怎麼樣？</say>
   <say Id="how.goat">老樣子。羊又跑到別人家門口去了。</say>

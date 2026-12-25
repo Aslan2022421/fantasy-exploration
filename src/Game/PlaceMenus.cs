@@ -7,6 +7,9 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
 {
     private GameState Game => host.Game;
 
+    // 打開製作頁（鐵砧）
+    public required Action OpenCrafting { get; init; }
+
     // 身邊只有一樣能用就直接用，好幾樣就列出來選
     public void Use()
     {
@@ -120,6 +123,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
             case LiquidVolume.Fill: FillFrom(o.GetPart<LiquidVolume>()!); return;
             case MissileWeapon.ReloadAmmo: host.Close(); Reload(o); return;
             case Bed.SleepOn: AskSleep(o); return;
+            case Anvil.Craft: OpenCrafting(); return;
             case Monument.Read: host.Close(); Game.Read(o); lookAt(o.X, o.Y); host.Refresh(); return;
             case Book.Read: ReadBook(o); return;
             case DiggingTool.DigTo: host.Close(); pickCell("挖到哪一格？", (x, y) => { Game.StartDigTo(x, y); host.Refresh(); }); return;

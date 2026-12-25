@@ -120,6 +120,7 @@ internal sealed partial class GameScreen
             case "Character": sheet.Open(CharacterSheet.StatusPage); break;
             case "Equipment": sheet.OpenGear(onEquipment: true); break;
             case "Inventory": sheet.OpenGear(onEquipment: false); break;
+            case "Crafting": sheet.Open(CharacterSheet.CraftPage); break;
             case "Journal": sheet.Open(CharacterSheet.JournalPage); break;
             case "Quests": sheet.Open(CharacterSheet.QuestPage); break;
             case "Reputation": sheet.Open(CharacterSheet.ReputationPage); break;

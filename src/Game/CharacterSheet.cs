@@ -3,11 +3,11 @@ using SadConsole.Input;
 
 namespace FantasyExploration.Game;
 
-// 角色面板（照 Qud）：角色（X）、裝備與物品欄（E、I 同一頁，見 GearWindow）、日誌（J）、任務（Q）、聲望（Ctrl＋F）、訊息紀錄六頁，用 Q／E、Num 7／Num 9、Home／End 或點分頁切換
+// 角色面板（照 Qud）：角色（X）、裝備與物品欄（E、I 同一頁，見 GearWindow）、製作（N）、日誌（J）、任務（Q）、聲望（Ctrl＋F）、訊息紀錄七頁，用 Q／E、Num 7／Num 9、Home／End 或點分頁切換
 internal sealed partial class CharacterSheet
 {
-    public const int StatusPage = 0, EquipmentPage = 1, JournalPage = 2, QuestPage = 3, ReputationPage = 4, MessagePage = 5;
-    public static readonly string[] Pages = { "角色", "裝備", "日誌", "任務", "聲望", "訊息紀錄" };
+    public const int StatusPage = 0, EquipmentPage = 1, CraftPage = 2, JournalPage = 3, QuestPage = 4, ReputationPage = 5, MessagePage = 6;
+    public static readonly string[] Pages = { "角色", "裝備", "製作", "日誌", "任務", "聲望", "訊息紀錄" };
 
     private readonly MenuHost host;
     private readonly ItemMenus items;
@@ -35,6 +35,7 @@ internal sealed partial class CharacterSheet
     public void Open(int page)
     {
         if (page == EquipmentPage) { host.OpenGear(page); return; }
+        if (page == CraftPage) { OpenCrafting(""); return; }
         if (page == JournalPage) { OpenJournal(); return; }
         var (title, rows) = page switch
         {

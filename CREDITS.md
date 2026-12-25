@@ -63,6 +63,13 @@
 - 授權：MIT，Copyright 2017-2024 Max Haniyeu (Azgaar)，<https://github.com/Azgaar/Fantasy-Map-Generator/blob/master/LICENSE>
 - 修改：用 C# 重寫，只取擴張的規則與數字；沒有用到氣溫、高度、河流的部分
 
+## 開發用的技能（不隨遊戲散布）
+
+- 檔案：`.claude/skills/procedural-gen/`、`.claude/skills/roguelike/`
+- 來源：awesome-gamedev-agent-skills，gamedev-skills，<https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（提交 2edd54a）
+- 授權：Apache-2.0，全文在各資料夾的 `LICENSE`
+- 修改：沒有
+
 ## 程式套件
 
 執行時用到的 NuGet 套件（授權照各套件 `.nuspec` 的 license 欄位），授權全文在 `~/.nuget/packages/<套件>/<版本>/`，上架時一起附上：

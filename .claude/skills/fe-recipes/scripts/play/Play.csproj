@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>FantasyExploration.Game</RootNamespace>
+    <Repo>$(MSBuildThisFileDirectory)..\..\..\..\..\</Repo>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 直接編遊戲的畫面程式，只換掉入口 -->
+    <Compile Include="$(Repo)src\Game\*.cs" Exclude="$(Repo)src\Game\Program.cs" LinkBase="Game" />
+    <ProjectReference Include="$(Repo)src\Engine\Engine.csproj" />
+    <!-- 版本跟 src/Game/Game.csproj 一樣 -->
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+    <PackageReference Include="SadConsole.Host.MonoGame" Version="10.10.1" />
+  </ItemGroup>
+</Project>

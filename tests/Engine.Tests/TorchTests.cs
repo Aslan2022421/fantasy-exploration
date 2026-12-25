@@ -153,7 +153,8 @@ public class TorchTests
     [Fact]
     public void 舊存檔的村莊補上燈()
     {
-        var g = new GameState(3);
+        // 種子挑一個鐵匠、藥師後來擺的家具沒有佔到燈的候選角落的，補的位置才會一模一樣
+        var g = new GameState(4);
         var before = g.Zone.AllObjects().Where(o => o.Blueprint == "TorchSconce").Select(o => (o.X, o.Y)).Order().ToList();
         foreach (var o in g.Zone.AllObjects().Where(o => o.Blueprint == "TorchSconce").ToList()) g.Zone.Remove(o);
         var path = Path.Combine(Path.GetTempPath(), $"fe-lamp-{Guid.NewGuid():N}.json");

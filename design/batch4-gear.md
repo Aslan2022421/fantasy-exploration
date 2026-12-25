@@ -28,13 +28,14 @@
 | slender | 輕巧 | slender | C | 1.1 | 重量 ×0.5 | Common | ModSlender |
 | willowy | 羽輕 | willowy | R | 1.3 | 重量 ×0.25 | Common | ModWillowy |
 | sturdy | 堅固 | sturdy | C | 1.1 | 生命 +25%、不會壞、不會破甲（打到 0 照舊消失） | Common | ModSturdy |
+| lacquered | 上漆 | lacquered | C | 1.1 | 不會生鏽；標籤 Springy 的套不上 | Common | ModLacquered（Qud 的 Springy 超過 0.5 而且不是金屬的不行） |
 | engraved | 雕紋 | engraved | C | 2 | 只加價與一行描述 | Common | Mods（歷史圖案不做） |
 | jewel | 鑲寶石 | jewel-encrusted | R | 5 | 只加價 | Common | Mods（水商聲望不做） |
 
 - 重量保留小數，整疊加總後才捨去。（Physics.GetWeight）倍率算在 `ItemMods.WeightFactor`，藍圖的重量不動。
 - 哪件東西能套哪幾類寫在藍圖的 `Tier` 與 `Mods` 標籤（IT 的同名標籤）。鎬照 Qud 也能套。
 
-不做：flaming（Qud 要裝電池才會燒，FE 沒有電池）、serrated（斷肢 D6-3 未做）、lacquered（生鏽 D7-4 未做）、freezing／electrified（冷熱、電擊沒接）、spring-loaded（移動消耗要另接）、padded、聲望類。
+不做：flaming（Qud 要裝電池才會燒，FE 沒有電池）、serrated（斷肢 D6-3 未做）、freezing／electrified（冷熱、電擊沒接）、spring-loaded（移動消耗要另接）、padded、聲望類。
 
 ## 2. 深處的裝備
 
@@ -64,9 +65,25 @@
 藍圖在 `data/blueprints/Items.xml`（第 1 階）、`Weapons.xml`、`Armor.xml`；掉落表在 `data/populations/Loot.xml`（第 1 階）、`Loot2.xml`。跟 Qud 不一樣的地方：
 
 - `Melee 1R`：Qud 放的是鐵武器，我們的第 1 階只有銅，換成下一階的青銅。
-- `Armor 4R`：只剩往 `Armor 5R` 的那一項。`Melee 5R` 在 Qud 是第 6 階與雙手武器，我們都沒有，所以沒有這張表。
+- `Melee 5R` 在 Qud 是第 6 階與雙手武器，我們都沒有，所以沒有這張表。
 - 銅圓盾在 Qud 放在 `Armor 2C`，它是第 1 階，放到 `Armor 1C`。
 - 村莊商人 `Wares 1` 賣第 1 階。
+
+### 衣物與其他部位（`Clothes.xml`）
+- 25 件，每件上面的註解寫著對到 Qud 哪一件、DF 有沒有這種東西。掉落在 `Armor 1C`～`4C`、`1R`～`4R`；第 5 階 Qud 只有石英猿毛與科幻的，沒有。
+- 臉與手臂在 Qud 的表裡本來就少：臉只有面紗；手臂是手環、蛇皮臂環、毛線護腕。手腕沒有自己的部位，都戴在手臂，跟盾搶同一格。
+- 「身邊」是 Qud 的 Floating Nearby，裝著時不算重量。
+- 標籤 `NoRelic` 不當遺物的底：遺跡照種子現算，底的清單一變，舊存檔的遺物就會換一件。
+- 沒做：靠毒氣、偽裝、聲望、羅盤、頂角、彈回傷害才有用的，科幻的。
+
+### 生鏽（D7-4）
+- 標籤 `Metal`＝Qud 同一件有 Metal 零件。精金的武器與盾有、精金的護甲沒有；鐵箭、鋼箭有，青銅箭、精金箭沒有。（IT）
+- `GameState.Rust` 讓一樣東西生鏽，`GameObject.Repair` 修好（壞掉也用它）。零件 `RustOnHit` 可以掛在生物或武器上（預設 15%），現在沒有東西掛著。
+
+### 武器種類（D6-6）
+- `MeleeWeapon.Kind`；暴擊效果不用技能（`Combat.MeleeAttackWithWeaponInternal`、`Skill.LongBlades`、`ShortBlades`、`Axe`、`Cudgel`）：長刃穿透與上限再 +2；短刃流血 1d2−1、難度 20＋敏捷修正；斧破甲 1 點 300 回合、最多 1 點；棍暈眩 1～4 回合；矛沒有。
+- 生物天生的爪牙沒寫種類，沒有暴擊效果。
+- 手可以拿任何東西，不是武器的 1d2、不吃力量、當棍算；拿在手上的護甲、盾沒有作用。
 
 ### 古神漿
 - 第 4 階起，`Meds 4` 總權重 562 裡 `MegaMeds` 佔 1，`MegaMeds` 裡神漿 10、其他 1。照這個比例，約 600 份藥水出一瓶。（PT）
@@ -88,7 +105,7 @@
 
 ## 5. 檔案與接點
 
-- 裝備加值：`Armor` 寫敏捷與四種抗性，`Body.RefreshGear` 加總寫進 `Statistic.Gear`（不存檔）。`Body.Equipped` 是 `WornItems`，裝上、拿下時自己重算；讀檔與壞掉時另外叫一次。
+- 裝備加值：`Armor` 寫六項屬性、四種抗性、移動速度（另有近戰命中、負重百分比），`Body.RefreshGear` 加總寫進 `Statistic.Gear`（不存檔）。`Body.Equipped` 是 `WornItems`，裝上、拿下時自己重算；讀檔與壞掉時另外叫一次。
 - 特性：`Parts/ItemMods.cs`。`Roll` 擲、`Add` 套上去，數值直接改在零件上，`ItemMods` 只記有哪幾個。`GameObjectFactory.Create` 建立物件時擲；測試把 `ItemMods.Chance` 設成 0，要測的自己開。
 - 名字：`GameObject.FullName` 加前綴，`Render.DisplayName` 不動。
 

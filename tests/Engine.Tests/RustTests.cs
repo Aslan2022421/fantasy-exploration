@@ -92,6 +92,26 @@ public class RustTests
         Assert.NotNull(g.Body.In("Body"));
     }
 
+    // 有自己一份標籤的東西，舊存檔裡沒有 Metal；補上才能跟新的併成一疊
+    [Fact]
+    public void 舊存檔的金屬東西補上標籤_跟新的併得成一疊()
+    {
+        var g = new GameState(5);
+        var dagger = Give(g, "IronDagger");
+        dagger.Tags["Important"] = "1";
+        dagger.Tags.Remove("Metal");
+        var path = Path.Combine(Path.GetTempPath(), $"fe-rust-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            var back = SaveGame.Load(path)!;
+            var more = GameObjectFactory.Create("IronDagger");
+            more.Tags["Important"] = "1";
+            Assert.Equal(2, back.Bag.Add(more).Count);
+        }
+        finally { File.Delete(path); }
+    }
+
     [Fact]
     public void 存檔讀檔後還是生鏽的()
     {

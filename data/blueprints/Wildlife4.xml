@@ -10,7 +10,7 @@
   </object>
 
   <!-- Worm of the Earth，不含再生、敏銳聽覺、鑽牆的喙、斧的技能；屬性是擲骰的平均，堅韌再加 Boost 的四分之一。
-       派系跟水蛭一樣（Qud 都是 Worms）；名字、字與顏色照矮人要塞的 GIANT_EARTHWORM。名字是暫名 -->
+       派系跟水蛭一樣（Qud 都是 Worms）；名字、字與顏色照矮人要塞的 GIANT_EARTHWORM -->
   <object Name="Earthworm" Inherits="Animal">
     <part Name="Render" DisplayName="巨蚯蚓" RenderString="W" Color="LightGray" />
     <part Name="Brain" Faction="Insects" SightRadius="10" />

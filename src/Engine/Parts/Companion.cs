@@ -42,7 +42,7 @@ public sealed class Companion : Part, IHandle<GetActionsEvent>, IHandle<PerformA
     public bool HandleEvent(GetActionsEvent e)
     {
         void Add(string command, char key, string text, int reach = ObjectAction.Anywhere) => e.Add(new ObjectAction(command, key, text) { Reach = reach });
-        Add(AttackTarget, 'A', "去攻擊");
+        Add(AttackTarget, 'A', "叫去攻擊目標");
         Add(ToggleEngagement, 'E', Defensive ? "主動攻擊" : "只防守");
         if (Staying) Add(Come, 'C', "跟上");
         else Add(Stay, 'S', "留下");

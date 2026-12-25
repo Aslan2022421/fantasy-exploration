@@ -15,7 +15,7 @@ internal sealed class AttributeWindow : Console
     private const int FirstRow = 7, MinusX = 16, ValueX = 20, PlusX = 23;
     private static readonly Color ChosenBg = new(0, 60, 110);
 
-    private static readonly string[] Effects = { "穿透護甲、負重上限", "命中率、閃避值", "生命上限、回復速度", "目前沒有作用", "回復速度", "交易價格" };
+    private static readonly string[] Effects = { "穿透護甲、負重上限", "命中率、閃避值", "生命上限、回復速度", "檢查不認得的東西", "回復速度", "交易價格" };
 
     private readonly AttributeBuild build = new();
     private readonly Action<AttributeBuild> begin;

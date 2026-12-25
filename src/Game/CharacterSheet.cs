@@ -45,7 +45,7 @@ internal sealed partial class CharacterSheet
         };
         host.Open(new WindowSpec(title, rows)
         {
-            Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == MessagePage, Size = host.SheetSize,
+            Tabs = Pages, Tab = page, OnTab = Open, StartAtEnd = page == MessagePage, Size = host.SheetSize, HelpAt = page == StatusPage ? StatusCols : 0,
             // S 換排法；做完一件事回來停在原本捲到的地方
             TitleKey = Keys.S, TitleAction = page switch
             {
@@ -55,45 +55,6 @@ internal sealed partial class CharacterSheet
             Place = places[page],
         });
     }
-
-    private List<ListRow> StatusRows()
-    {
-        var me = host.Game.Player;
-        var (hp, max) = Cp437.Hp(me);
-        ListRow Attribute(string name, string stat, string effect)
-        {
-            var mod = me.StatMod(stat);
-            return new ListRow(null, $"{name}　{me.Stat(stat)}（{mod:+0;-0;0}）", effect, host.Game.CanRaise(stat) ? () => AskRaise(name, stat) : null);
-        }
-        static ListRow Value(string name, string value, string note = "") => new(null, $"{name}　{value}", note, null);
-        var game = host.Game;
-        return new List<ListRow>
-        {
-            Value("等級", game.Level.ToString(), $"經驗 {game.Xp} / {GameState.XpForLevel(game.Level + 1)}"),
-            Value("屬性點", game.AttributePoints.ToString(), game.AttributePoints > 0 ? "選一項屬性來加" : ""),
-            Attribute("力量", Stats.Strength, "穿透護甲、負重上限"),
-            Attribute("敏捷", Stats.Agility, "命中率、閃避值"),
-            Attribute("堅韌", Stats.Toughness, "生命上限、回復速度"),
-            Attribute("智力", Stats.Intelligence, ""),
-            Attribute("意志力", Stats.Willpower, "回復速度"),
-            Attribute("自我", Stats.Ego, "交易價格"),
-            new(null, "", "", null),
-            Value("生命", $"{hp} / {max}"),
-            Value("護甲值", me.ArmorValue.ToString()),
-            Value("閃避值", me.DodgeValue.ToString()),
-            Value("抗性", string.Join("　", Damage.Resistances.Select(r => $"{r.Name} {me.Stat(r.Stat)}"))),
-            Value("迅捷", me.Stat(Stats.Speed, 100).ToString()),
-            Value("移動速度", $"{host.Game.PlayerMoveSpeed}（{host.Game.Gait.Name}）"),
-            Value("負重", $"{me.CarriedWeight} / {me.MaxCarriedWeight}"),
-            Value("時間", $"{game.Now.Year} 年 {game.Now.DateText} {game.Now.TimeText}", $"經過 {game.TurnsSurvived} 回合"),
-        };
-    }
-
-    private void AskRaise(string name, string stat) => host.Open(new WindowSpec("屬性點", new List<ListRow>
-    {
-        new(null, "是", "", () => { host.Game.RaiseAttribute(stat); host.Refresh(); Open(StatusPage); }),
-        new(null, "否", "", () => Open(StatusPage)),
-    }) { Text = $"要花 1 點屬性點，把{name}從 {host.Game.Player.Stat(stat)} 提高到 {host.Game.Player.Stat(stat) + 1} 嗎？", Back = () => Open(StatusPage) });
 
     private List<ListRow> MessageRows() =>
         host.Game.Log.SelectMany((m, i) => UiText.WrapLog(m, host.Game.ColorsOf(i), Wide))

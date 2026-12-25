@@ -137,12 +137,12 @@ public sealed partial class GameObject
     }
     public int MentalArmor => 4 + StatMod(Stats.Willpower) + Stat(Stats.MA);
 
-    // 負重：背包加裝備的重量（浮在身邊的不算）；上限是力量 × 15（Qud 的 MAXIMUM_CARRIED_WEIGHT_PER_STRENGTH），超過就走不動
+    // 負重：背包加裝備的重量（浮在身邊的不算）；上限是力量 × 15（Qud 的 MAXIMUM_CARRIED_WEIGHT_PER_STRENGTH）再乘裝備給的倍數，超過就走不動
     public int CarriedWeight =>
         (GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>())
         .Concat(GetPart<Body>()?.Equipped.Where(kv => kv.Key != Body.FloatingSlot).Select(kv => kv.Value) ?? Enumerable.Empty<GameObject>())
         .Sum(o => o.Weight);
-    public int MaxCarriedWeight => Stat(Stats.Strength) * 15;
+    public int MaxCarriedWeight => (int)(Stat(Stats.Strength) * 15 * (GetPart<Body>()?.CarryFactor ?? 1));
     public bool IsOverburdened => CarriedWeight > MaxCarriedWeight;
 
     // 永久改變一項數值的基礎值。堅韌改變幾點，生命上限就跟著改變幾點，再加上「修正變多少 ×（等級 − 1）」；

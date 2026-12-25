@@ -116,6 +116,10 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     public int ArmorBonus => Worn.Where(o => !o.IsBroken).Sum(o => o.WornArmorValue);
     public int DodgeBonus => Worn.Where(o => !o.IsBroken).Sum(o => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0));
 
+    // 近戰命中加多少；負重上限變成幾倍，好幾件各乘一次（Qud 的 GetToHitModifierEvent、GetMaxCarriedWeightEvent）
+    public int ToHitBonus => Worn.Where(o => !o.IsBroken).Sum(o => o.GetPart<Armor>()?.ToHit ?? 0);
+    public double CarryFactor => Worn.Where(o => !o.IsBroken).Aggregate(1.0, (f, o) => f * (100 + (o.GetPart<Armor>()?.CarryBonus ?? 0)) / 100);
+
     // 還能擋的盾裡護甲值最高的
     public Shield? ReadyShield => Worn.Where(o => !o.IsBroken).Select(o => o.GetPart<Shield>())
         .Where(s => s is { Blocked: false }).MaxBy(s => s!.AV);

@@ -45,10 +45,10 @@ public sealed class Relic : Part
     }
 }
 
-// 穿戴的東西加在屬性與抗性上的：護甲本身的，加上遺物的
+// 穿戴的東西加在屬性、抗性與移動速度上的：護甲本身的，加上遺物的
 public static class GearStats
 {
-    public static readonly (string Stat, string Name)[] All = Relic.StatBonuses.Select(b => (b.Stat, b.Name)).ToArray();
+    public static readonly (string Stat, string Name)[] All = Relic.StatBonuses.Select(b => (b.Stat, b.Name)).Append((Stats.MoveSpeed, "移動速度")).ToArray();
 
     public static int Of(GameObject o, string stat) =>
         (o.GetPart<Armor>() is { } a ? Armor.StatBonuses.Where(b => b.Stat == stat).Sum(b => b.Of(a)) : 0)

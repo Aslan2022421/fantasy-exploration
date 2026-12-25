@@ -1,12 +1,22 @@
 namespace FantasyExploration.Engine;
 
-// 護甲（照 Qud 的 Armor）：穿在 WornOn 那個部位時，加上護甲值與閃避值（可以是負的），以及敏捷與四種抗性（Body.RefreshGear）
+// 護甲（照 Qud 的 Armor）：穿在 WornOn 那個部位時，加上護甲值與閃避值（可以是負的），以及六項屬性、四種抗性、
+// 移動速度（Body.RefreshGear）、近戰命中（1 點是 5%）、負重上限的百分比
 public sealed class Armor : Part
 {
     public string WornOn { get; set; } = "Body";
     public int AV { get; set; }
     public int DV { get; set; }
+    public int Strength { get; set; }
     public int Agility { get; set; }
+    public int Toughness { get; set; }
+    public int Intelligence { get; set; }
+    public int Willpower { get; set; }
+    public int Ego { get; set; }
+    // Qud 寫在另一個零件 MoveCostMultiplier，正負相反（−5 是快 5）
+    public int MoveSpeed { get; set; }
+    public int ToHit { get; set; }
+    public int CarryBonus { get; set; }
     public int HeatResist { get; set; }
     public int ColdResist { get; set; }
     public int AcidResist { get; set; }
@@ -15,12 +25,16 @@ public sealed class Armor : Part
     // 改哪些數值、各多少
     internal static readonly (string Stat, string Name, Func<Armor, int> Of)[] StatBonuses =
     {
-        (Stats.Agility, "敏捷", a => a.Agility), (Stats.HeatResistance, "抗熱", a => a.HeatResist), (Stats.ColdResistance, "抗寒", a => a.ColdResist),
+        (Stats.Strength, "力量", a => a.Strength), (Stats.Agility, "敏捷", a => a.Agility), (Stats.Toughness, "堅韌", a => a.Toughness),
+        (Stats.Intelligence, "智力", a => a.Intelligence), (Stats.Willpower, "意志力", a => a.Willpower), (Stats.Ego, "自我", a => a.Ego),
+        (Stats.MoveSpeed, "移動速度", a => a.MoveSpeed), (Stats.HeatResistance, "抗熱", a => a.HeatResist), (Stats.ColdResistance, "抗寒", a => a.ColdResist),
         (Stats.AcidResistance, "抗酸", a => a.AcidResist), (Stats.ElectricResistance, "抗電", a => a.ElectricResist),
     };
 
     // 有加的才寫：「抗熱 +12」
-    public IEnumerable<string> BonusTexts => StatBonuses.Where(b => b.Of(this) != 0).Select(b => $"{b.Name} {b.Of(this):+0;-0}");
+    public IEnumerable<string> BonusTexts => StatBonuses.Where(b => b.Of(this) != 0).Select(b => $"{b.Name} {b.Of(this):+0;-0}")
+        .Concat(ToHit == 0 ? Array.Empty<string>() : new[] { $"近戰命中率 {5 * ToHit:+0;-0}%" })
+        .Concat(CarryBonus == 0 ? Array.Empty<string>() : new[] { $"負重上限 {CarryBonus:+0;-0}%" });
 }
 
 // 盾（照 Qud 的 Shield）：戴著時只影響閃避值；護甲值在格擋成功的那次攻擊才加上去。

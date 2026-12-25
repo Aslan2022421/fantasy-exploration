@@ -126,6 +126,17 @@ public static partial class SaveGame
             world.Zones.GetValueOrDefault(ZoneManager.MakeId(cave.x, cave.y, z)) is { } zone && !zone.AllObjects().Any(o => o.HasPart<T>());
     }
 
+    // 村民身上本來沒有東西（沒有 Inventory 零件）的存檔：村子裡的人照新的村莊補上。有沒有這個零件就看得出來，不必看版本
+    private static void AdoptGoods(ZoneManager world)
+    {
+        foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)).ToList())
+        {
+            if (village.AllObjects().All(o => !o.HasPart<Talker>() || o.HasPart<Inventory>())) continue;
+            int Seed(int salt) => world.ZoneSeed(village.WX, village.WY, village.Z, salt);
+            VillageTrades.GiveGoods(village, world.TerrainAt(village.WX, village.WY), new Random(Seed(VillageTrades.GoodsSalt)));
+        }
+    }
+
     // 第 25 版以前屋子的牆沒有主人，開局村的商人要等下次補貨才有鎬
     private static void AdoptWalls(ZoneManager world)
     {

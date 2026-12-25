@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  村民身上帶的與各行業的貨（VillageTrades），每項都給。對照表與沒有做的行業在 design/trades.md。
+  村民照本機 Qud 2.0.213 的三種農夫（Creatures.xml、PopulationTables.xml），只留我們有的東西，對照沿用 Loot.xml：
+  Vinewafer 是蘆葦根、Starapple 是寒地漿果、Junk 1 是 Loot 1。
+-->
+<populations>
+  <!-- BaseWatervineFarmer：Vinewafer Sheaf 2～3 -->
+  <population Name="Reed Farmer 1">
+    <group>
+      <object Blueprint="ReedRoot" Number="2-3" />
+    </group>
+  </population>
+
+  <!-- AppleFarmer：Leather Boots、Junk 1 擲 1～4 次；賣的是 AppleFarmerInventory 的 Starapple 2～3 -->
+  <population Name="Fruit Farmer 1">
+    <group>
+      <object Blueprint="LeatherBoots" />
+      <table Name="Loot 1" Number="1-4" />
+    </group>
+  </population>
+
+  <population Name="Fruit Wares 1">
+    <group>
+      <object Blueprint="ColdBerry" Number="2-3" />
+    </group>
+  </population>
+
+  <!-- PigFarmer：Leather Boots、Vinewafer 0～2、Junk 1 擲 1～4 次；賣的是 PigFarmerInventory 的 Raw Pig Meat 2d4+10 -->
+  <population Name="Herder 1">
+    <group>
+      <object Blueprint="LeatherBoots" />
+      <object Blueprint="ReedRoot" Number="0-2" />
+      <table Name="Loot 1" Number="1-4" />
+    </group>
+  </population>
+
+  <population Name="Meat Wares 1">
+    <group>
+      <object Blueprint="BoarMeat" Number="2d4+10" />
+    </group>
+  </population>
+</populations>

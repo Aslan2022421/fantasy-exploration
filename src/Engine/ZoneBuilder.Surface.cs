@@ -40,6 +40,7 @@ public static partial class ZoneBuilder
             VillageBuilder.AddChairs(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.ChairSalt)));
             if (card?.Place.Id == "books") VillageBuilder.AddBooks(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BookSalt)));
             if (card?.Place.Id == "burnt") VillageBuilder.AddRubble(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BurntSalt)));
+            VillageTrades.GiveGoods(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageTrades.GoodsSalt)));
             VillageBuilder.AssignRaces(zone, zm.NationAt(wx, wy), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Races.FolkSalt)),
                 card?.Place.Id == "between" ? card.Nation.Neighbor : null, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.SideSalt)));
             Person.NamePeople(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Names.PeopleSalt)),

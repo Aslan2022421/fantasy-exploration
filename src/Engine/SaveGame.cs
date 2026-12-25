@@ -206,6 +206,7 @@ public static partial class SaveGame
         if (version < 36)
             foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)))
                 VillageBuilder.AddChairs(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.ChairSalt)));
+        AdoptGoods(world);
         AdoptLairs(world, root.TryGetProperty("LostLairs", out var lost) ? lost.Deserialize<List<string>>()! : null);
         AdoptRuins(world, version >= 33 && root.TryGetProperty("LostRuins", out var gone) ? gone.Deserialize<List<string>>()! : null);
         if (version < 34) AdoptVillages(world);

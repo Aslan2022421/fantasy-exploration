@@ -49,7 +49,8 @@ public sealed partial class GameState
     public int CoinsShort(IReadOnlyList<(GameObject Item, int Count)> buy, IReadOnlyList<(GameObject Item, int Count)> sell, GameObject? trader = null) =>
         Math.Max(0, TradeBalance(buy, sell, trader) - Math.Max(0, FundsAfter(Player, sell, buy)));
 
-    // 能交易的人：不是正在打鬥（敵對）、能說話（GameState.CanTalk）、在旁邊、有 Inventory、沒有 NoTrade 標籤。
+    // 能交易的人（不限商人，照 Qud 的 Conversations.Parts.Trade）：不是正在打鬥（敵對）、能說話（GameState.CanTalk）、在旁邊、沒有 NoTrade 標籤，
+    // 身上有東西；東西賣光了還會補貨的也算（AllowTradeWithNoInventoryEvent）。
     // 不能交易的原因寫在 reason；規格沒有寫的幾種情形（不在旁邊、沒有東西、NoTrade）reason 留空，畫面不列選項就好
     public bool CanTrade(GameObject trader, out string reason)
     {
@@ -60,7 +61,7 @@ public sealed partial class GameState
             return false;
         }
         if (!CanTalk(trader, out reason)) return false;
-        return Beside(trader) && trader.GetPart<Inventory>() != null && !trader.HasTag("NoTrade");
+        return Beside(trader) && trader.GetPart<Inventory>() is { } bag && (bag.Objects.Count > 0 || trader.HasPart<Restocker>()) && !trader.HasTag("NoTrade");
     }
 
     // 不能賣：任務物品、裝備中的、裡面有東西的箱子（不在背包裡的也不能賣）

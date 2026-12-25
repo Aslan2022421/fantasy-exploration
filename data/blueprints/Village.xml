@@ -2,6 +2,7 @@
 <!--
   村莊與房子裡的東西。門、箱子、桌子的字照 Qud（+、■、π），床照 DF（Θ），人照 DF 的人類（U，青色）。
   山羊的生命與護甲照 Qud 的 Goat。村民、村長的數值是自訂；派系是各自的村子，生成村莊時才填（VillageBuilder）。
+  村民身上帶的東西在 data/populations/Village.xml，生成村莊時才放（VillageTrades）。標籤 Merchant 是開店的人。
   標籤 Notable 是有名的人物：打死他，那一派扣聲望。
 -->
 <objects>
@@ -91,6 +92,7 @@
     <part Name="Brain" />
     <part Name="SelfPreservation" Threshold="30" />
     <part Name="Talker" />
+    <part Name="Inventory" />
     <stat Name="Hitpoints" Value="15" />
     <tag Name="Humanoid" />
     <description>穿著粗布衣服的村民，手上有繭。</description>
@@ -111,8 +113,8 @@
     <part Name="Render" DisplayName="商人" Color="Yellow" />
     <part Name="Brain" Wanders="false" />
     <part Name="SelfPreservation" Threshold="40" />
-    <part Name="Inventory" />
     <part Name="Restocker" Table="Wares" />
+    <tag Name="Merchant" />
     <description>背著大包袱的商人，每樣東西都繫了價牌。</description>
   </object>
 

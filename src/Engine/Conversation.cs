@@ -23,7 +23,7 @@ public sealed class Conversation
     public Quest? Finishing { get; private set; }
 
     private bool IsElder => who.GetPart<Talker>() is { QuestGiver: true };
-    private bool IsMerchant => who.HasPart<Restocker>();
+    private bool IsMerchant => who.IsTrader;
     private bool IsNight => !game.Now.IsDay;
 
     public Conversation(GameState game, GameObject who)

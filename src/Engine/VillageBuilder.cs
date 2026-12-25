@@ -70,7 +70,7 @@ public static class VillageBuilder
     // 開局村的商人固定賣一把鎬（Qud 只有 MafeoWares 那一位商人賣；放在開局村是自訂）。now 是現在就擺一把，不然等下次補貨
     public static void SellPickaxe(Zone zone, bool now)
     {
-        if (zone.Creatures.FirstOrDefault(o => o.HasPart<Restocker>()) is not { } merchant) return;
+        if (zone.Creatures.FirstOrDefault(o => o.Blueprint == "Merchant") is not { } merchant) return;
         merchant.GetPart<Restocker>()!.Always = "Pickaxe";
         if (!now) return;
         var pick = GameObjectFactory.Create("Pickaxe");

@@ -134,11 +134,13 @@ public sealed class Ruins
         return able.Where(e => tier >= e.From && tier <= e.To && e.Fits).Select(e => e.Kind).ToList();
     }
 
-    // 遺物的底：同階的武器、弓、護甲、盾（第 6 階起用精金，我們的裝備只到第 5 階）
+    // 遺物的底：同階的武器、弓、護甲、盾（第 6 階起用精金，我們的裝備只到第 5 階）。
+    // 遺跡照種子現算、不存檔，這份清單多一件，舊存檔的遺物就會變成別件，所以標籤 NoRelic 的不算
     public static List<string> RelicBases(int tier)
     {
         var wanted = Math.Min(tier, 5).ToString();
-        return GameObjectFactory.Names.Where(n => GameObjectFactory.Get(n) is var bp && bp.Tags.GetValueOrDefault("Tier") == wanted && bp.Tags.GetValueOrDefault("Mods") is { Length: > 0 })
+        return GameObjectFactory.Names.Where(n => GameObjectFactory.Get(n) is var bp && bp.Tags.GetValueOrDefault("Tier") == wanted && bp.Tags.GetValueOrDefault("Mods") is { Length: > 0 }
+                && !bp.Tags.ContainsKey("NoRelic"))
             .Order(StringComparer.Ordinal).ToList();
     }
 }

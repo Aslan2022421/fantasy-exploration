@@ -3,7 +3,7 @@
   第 2～5 階的掉落與箱子，數字是階級；第 1 階在 Loot.xml。第 6 階起沒有表，會自動用第 5 階的。
   權重與數量照本機 Qud 2.0.213 的 PopulationTables.xml，只留我們有的東西；C 是普通、R 是稀有。
   自訂：每一階只出該階以上的裝備，Qud 同一張表裡更低階的（往回一階的 Junk、Ammo 3～5 的低階箭、
-  Armor 3C 的 Chain Mail、Armor 5C 的 Carbide Plate Armor）都不放。
+  Armor 3C 的 Chain Mail 與面紗、Armor 4R 的蛇皮臂環與鏡片、Armor 5C 的 Carbide Plate Armor）都不放。
 -->
 <populations>
   <!-- 近戰武器（Melee Weapons 2C～5C、2R～4R）：N 階 95% 是 NC、5% 是 NR，NC 有一點機會往上一階 -->
@@ -110,7 +110,7 @@
     </group>
   </population>
 
-  <!-- 護甲與盾（Armor 2C～5C、4R、5R） -->
+  <!-- 護甲與盾（Armor 2C～5C、2R～5R） -->
   <population Name="Armor 2C">
     <group Style="pickone">
       <object Blueprint="BronzeScaleArmor" Weight="20" />
@@ -118,6 +118,21 @@
       <object Blueprint="LeatherBoots" Weight="20" />
       <object Blueprint="LeatherCloak" Weight="10" />
       <table Name="Armor 3C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Armor 2R">
+    <group Style="pickone">
+      <object Blueprint="BoneHelmet" Weight="20" />
+      <object Blueprint="Sandals" Weight="20" />
+      <table Name="Armor 3R" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Armor 2">
+    <group Style="pickone">
+      <table Name="Armor 2C" Weight="95" />
+      <table Name="Armor 2R" Weight="5" />
     </group>
   </population>
 
@@ -130,7 +145,28 @@
       <object Blueprint="IronHelmet" Weight="25" />
       <object Blueprint="IronBreastplate" Weight="25" />
       <object Blueprint="IronBuckler" Weight="25" />
+      <object Blueprint="ApeLeatherCloak" Weight="10" />
+      <object Blueprint="ApeLeatherCap" Weight="10" />
+      <object Blueprint="ApeLeatherGloves" Weight="10" />
+      <object Blueprint="LeatherBackpack" Weight="10" />
       <table Name="Armor 4C" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Armor 3R">
+    <group Style="pickone">
+      <object Blueprint="SilkCap" Weight="20" />
+      <object Blueprint="SnakeskinArmlet" Weight="20" />
+      <object Blueprint="ShellHelmet" Weight="5" />
+      <object Blueprint="ShadeLens" Weight="5" />
+      <table Name="Armor 4R" Weight="1" />
+    </group>
+  </population>
+
+  <population Name="Armor 3">
+    <group Style="pickone">
+      <table Name="Armor 3C" Weight="95" />
+      <table Name="Armor 3R" Weight="5" />
     </group>
   </population>
 
@@ -140,14 +176,16 @@
       <object Blueprint="SteelGauntlets" Weight="20" />
       <object Blueprint="SteelBoots" Weight="20" />
       <object Blueprint="SteelShield" Weight="20" />
+      <object Blueprint="WoolWristband" Weight="5" />
       <table Name="Armor 5C" Weight="1" />
     </group>
   </population>
 
-  <!-- Qud 的 4R 裡我們只有往 5R 的那一項 -->
   <population Name="Armor 4R">
     <group Style="pickone">
-      <table Name="Armor 5R" />
+      <object Blueprint="SteelCloak" Weight="20" />
+      <object Blueprint="SilkShoes" Weight="10" />
+      <table Name="Armor 5R" Weight="1" />
     </group>
   </population>
 
@@ -308,6 +346,7 @@
   <population Name="Loot 2R">
     <group Style="pickone">
       <table Name="Melee 2R" Weight="40" />
+      <table Name="Armor 2R" Weight="40" />
       <table Name="Missile 2" Weight="20" />
       <table Name="Coins 3" Weight="40" />
       <table Name="Loot 3R" Weight="1" />
@@ -338,6 +377,7 @@
   <population Name="Loot 3R">
     <group Style="pickone">
       <table Name="Melee 3R" Weight="50" />
+      <table Name="Armor 3R" Weight="50" />
       <table Name="Missile 3" Weight="20" />
       <table Name="Coins 4" Weight="40" />
       <table Name="Loot 4R" Weight="1" />
@@ -418,7 +458,7 @@
   <population Name="Special Chest 2">
     <group Style="pickone">
       <table Name="Melee 2" Number="1d4+2" />
-      <table Name="Armor 2C" Number="1d4+2" />
+      <table Name="Armor 2" Number="1d4+2" />
       <table Name="Missile 2" Number="1d4+2" />
       <table Name="Ammo 2" Number="1d4+2" />
     </group>
@@ -434,7 +474,7 @@
   <population Name="Special Chest 3">
     <group Style="pickone">
       <table Name="Melee 3" Number="1d4+2" />
-      <table Name="Armor 3C" Number="1d4+2" />
+      <table Name="Armor 3" Number="1d4+2" />
       <table Name="Missile 3" Number="1d4+2" />
       <table Name="Ammo 3" Number="1d4+2" />
     </group>

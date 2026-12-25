@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  布、皮、骨、殼做的衣物，以及戴在臉、手臂、背後、浮在身邊的東西。金屬的護甲在 Armor.xml。
+  數值照本機 Qud 2.0.213 的 Items.xml，名字先找 DF 的 item_armor、item_helm、item_shoes、item_gloves 等檔，每件上面寫著對到哪一件。
+  派系聲望、偽裝這類我們沒有的效果不寫。
+  標籤 NoRelic 是不拿來當遺物的底：遺跡的遺物是照種子現算的，底多一種，舊存檔的遺物就會換一件（Ruins.RelicBases）。
+-->
+<objects>
+  <!-- Woven Tunic；DF tunic -->
+  <object Name="ClothTunic" Inherits="Equipment">
+    <part Name="Render" DisplayName="布束腰外衣" RenderString="]" Color="LightGray" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Armor" WornOn="Body" AV="1" DV="2" />
+    <part Name="Commerce" Value="1" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <description>粗布縫的外衣，腰上繫一條繩子。</description>
+  </object>
+
+  <!-- Cloth Robe；DF robe -->
+  <object Name="ClothRobe" Inherits="Equipment">
+    <part Name="Render" DisplayName="布長袍" RenderString="]" Color="LightGray" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Armor" WornOn="Body" AV="1" />
+    <part Name="Commerce" Value="1" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <description>長到腳踝的粗布袍。</description>
+  </object>
+
+  <!-- Black Robes；DF robe -->
+  <object Name="WoolRobe" Inherits="Equipment">
+    <part Name="Render" DisplayName="羊毛長袍" RenderString="]" Color="DarkGray" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Body" AV="0" DV="1" />
+    <part Name="Commerce" Value="6" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <description>染成深色的羊毛袍，很輕。</description>
+  </object>
+
+  <!-- Furs；DF coat -->
+  <object Name="FurCoat" Inherits="Equipment">
+    <part Name="Render" DisplayName="毛皮外套" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="10" />
+    <part Name="Armor" WornOn="Body" AV="2" DV="-1" />
+    <part Name="Commerce" Value="10" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <description>整張獸皮縫的外套，毛朝外。</description>
+  </object>
+
+  <!-- Studded Leather Armor；DF 的皮甲（armor），沒有鑲釘的 -->
+  <object Name="StuddedLeatherArmor" Inherits="Equipment">
+    <part Name="Render" DisplayName="鑲釘皮甲" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="20" />
+    <part Name="Armor" WornOn="Body" AV="3" DV="-2" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <description>厚皮革上釘滿了金屬釘。</description>
+  </object>
+
+  <!-- Leather Apron；DF 沒有圍裙 -->
+  <object Name="LeatherApron" Inherits="Equipment">
+    <part Name="Render" DisplayName="皮圍裙" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Armor" WornOn="Body" AV="1" HeatResist="12" />
+    <part Name="Commerce" Value="1" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <description>鞣過的厚皮圍裙，不怕火星。</description>
+  </object>
+
+  <!-- Pocketed Vest；DF vest -->
+  <object Name="ClothVest" Inherits="Equipment">
+    <part Name="Render" DisplayName="布背心" RenderString="]" Color="LightGray" />
+    <part Name="Physics" Weight="2" />
+    <part Name="Armor" WornOn="Body" AV="0" DV="1" CarryBonus="5" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <description>裡裡外外縫了十幾個口袋。</description>
+  </object>
+
+  <!-- Wide-brimmed Hat；DF 沒有這種帽子 -->
+  <object Name="WideBrimmedHat" Inherits="Equipment">
+    <part Name="Render" DisplayName="寬邊帽" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Head" AV="0" DV="1" />
+    <part Name="Commerce" Value="8" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Head,Common" />
+    <tag Name="NoRelic" />
+    <description>帽簷寬得遮住整張臉。</description>
+  </object>
+
+  <!-- Worn Burnoose；DF cloak -->
+  <object Name="WoolCloak" Inherits="Equipment">
+    <part Name="Render" DisplayName="羊毛披風" RenderString="]" Color="LightGray" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Back" AV="0" DV="1" />
+    <part Name="Commerce" Value="12" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Cloak,Common" />
+    <tag Name="NoRelic" />
+    <description>洗到起毛的羊毛披風。</description>
+  </object>
+
+  <!-- Quilted Shawl；DF cape -->
+  <object Name="WoolCape" Inherits="Equipment">
+    <part Name="Render" DisplayName="羊毛披肩" RenderString="]" Color="LightRed" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Back" AV="0" DV="-1" ColdResist="10" />
+    <part Name="Commerce" Value="4" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Cloak,Common" />
+    <tag Name="NoRelic" />
+    <description>好幾種顏色的羊毛拼成的厚披肩。</description>
+  </object>
+
+  <!-- Issachari Sun Veil；DF face veil。Qud 放在 Armor 2C、3C，它是第 1 階，所以放 Armor 1C -->
+  <object Name="FaceVeil" Inherits="Equipment">
+    <part Name="Render" DisplayName="面紗" RenderString="]" Color="Yellow" />
+    <part Name="Physics" Weight="2" />
+    <part Name="Armor" WornOn="Face" AV="0" DV="1" HeatResist="10" />
+    <part Name="Commerce" Value="9" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Common" />
+    <tag Name="NoRelic" />
+    <description>遮太陽、擋風沙的薄布。</description>
+  </object>
+
+  <!-- Bracelet1～3（只差顏色）；DF bracelet -->
+  <object Name="BeadBracelet" Inherits="Equipment">
+    <part Name="Render" DisplayName="玻璃珠手環" RenderString="]" Color="LightCyan" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Arm" AV="0" />
+    <part Name="Commerce" Value="80" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Common" />
+    <tag Name="NoRelic" />
+    <description>彩色玻璃珠串成的手環，戴著好看。</description>
+  </object>
+
+  <!-- Knollworm Skull；DF 的骨製 helm -->
+  <object Name="BoneHelmet" Inherits="Equipment">
+    <part Name="Render" DisplayName="骨盔" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Armor" WornOn="Head" AV="1" Ego="1" />
+    <part Name="Commerce" Value="20" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Helmet,Head,Common" />
+    <tag Name="NoRelic" />
+    <description>野獸頭骨做的盔，看的人會退一步。</description>
+  </object>
+
+  <!-- Sandals of the River-Wives（MoveCostMultiplier −5）；DF sandal -->
+  <object Name="Sandals" Inherits="Equipment">
+    <part Name="Render" DisplayName="涼鞋" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="2" />
+    <part Name="Armor" WornOn="Feet" AV="0" MoveSpeed="5" />
+    <part Name="Commerce" Value="15" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="NoRelic" />
+    <description>繩帶綁到腳踝，走起路很輕快。</description>
+  </object>
+
+  <!-- Ape Fur Cloak；DF 的皮革照動物取名、cloak -->
+  <object Name="ApeLeatherCloak" Inherits="Equipment">
+    <part Name="Render" DisplayName="猿皮披風" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="6" />
+    <part Name="Armor" WornOn="Back" AV="0" DV="1" ColdResist="15" />
+    <part Name="Commerce" Value="100" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Cloak,Common" />
+    <tag Name="NoRelic" />
+    <description>白色的長毛披風，很暖。</description>
+  </object>
+
+  <!-- Ape Fur Hat；DF cap -->
+  <object Name="ApeLeatherCap" Inherits="Equipment">
+    <part Name="Render" DisplayName="猿皮帽" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Armor" WornOn="Head" AV="1" ColdResist="10" />
+    <part Name="Commerce" Value="95" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Head,Common" />
+    <tag Name="NoRelic" />
+    <description>白色長毛的帽子，蓋得住後頸。</description>
+  </object>
+
+  <!-- Ape Fur Gloves；DF glove -->
+  <object Name="ApeLeatherGloves" Inherits="Equipment">
+    <part Name="Render" DisplayName="猿皮手套" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="4" />
+    <part Name="Armor" WornOn="Hands" AV="1" ColdResist="10" />
+    <part Name="Commerce" Value="95" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Glove,Common" />
+    <tag Name="NoRelic" />
+    <description>毛朝內的手套。</description>
+  </object>
+
+  <!-- Nylon Bodypack；DF backpack -->
+  <object Name="LeatherBackpack" Inherits="Equipment">
+    <part Name="Render" DisplayName="皮背包" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="10" />
+    <part Name="Armor" WornOn="Back" AV="0" CarryBonus="20" />
+    <part Name="Commerce" Value="75" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Cloak,Common" />
+    <tag Name="NoRelic" />
+    <description>肩帶與腰帶把重量分開，能多背不少。</description>
+  </object>
+
+  <!-- Electric Snail Shell；DF 的殼製 helm -->
+  <object Name="ShellHelmet" Inherits="Equipment">
+    <part Name="Render" DisplayName="殼盔" RenderString="]" Color="Yellow" />
+    <part Name="Physics" Weight="8" />
+    <part Name="Armor" WornOn="Head" AV="2" DV="-1" ToHit="-1" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Helmet,Head,Common" />
+    <tag Name="NoRelic" />
+    <description>一整個大螺殼，洞口剛好露出臉，有點擋視線。</description>
+  </object>
+
+  <!-- Square Cap；DF 的絲製 cap -->
+  <object Name="SilkCap" Inherits="Equipment">
+    <part Name="Render" DisplayName="絲帽" RenderString="]" Color="LightMagenta" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Head" AV="0" Intelligence="1" Ego="1" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Head,Common" />
+    <tag Name="NoRelic" />
+    <description>讀書人戴的絲帽。</description>
+  </object>
+
+  <!-- Snakeskin Armlet；DF 沒有臂環 -->
+  <object Name="SnakeskinArmlet" Inherits="Equipment">
+    <part Name="Render" DisplayName="蛇皮臂環" RenderString="]" Color="Green" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Arm" AV="0" DV="2" />
+    <part Name="Commerce" Value="35" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Common" />
+    <tag Name="NoRelic" />
+    <description>繞著上臂的細環，花紋像蛇皮，看久了眼花。</description>
+  </object>
+
+  <!-- Light-Obfuscating Lens；DF 沒有 -->
+  <object Name="ShadeLens" Inherits="Equipment">
+    <part Name="Render" DisplayName="遮光鏡片" RenderString="]" Color="LightCyan" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Floating" AV="0" DV="1" />
+    <part Name="Commerce" Value="35" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="NoRelic" />
+    <description>半個人高的鏡片，自己浮在身邊，光照過去會繞開。</description>
+  </object>
+
+  <!-- Homoelectric Wrist Warmer；DF 沒有護腕 -->
+  <object Name="WoolWristband" Inherits="Equipment">
+    <part Name="Render" DisplayName="毛線護腕" RenderString="]" Color="LightGray" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Arm" AV="0" ColdResist="8" />
+    <part Name="Commerce" Value="50" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Common" />
+    <tag Name="NoRelic" />
+    <description>毛線織的長護腕，戴著整隻手都是暖的。</description>
+  </object>
+
+  <!-- Ironweave Cloak；DF cloak -->
+  <object Name="SteelCloak" Inherits="Equipment">
+    <part Name="Render" DisplayName="鋼織披風" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="6" />
+    <part Name="Armor" WornOn="Back" AV="1" />
+    <part Name="Commerce" Value="200" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Cloak,Common" />
+    <tag Name="NoRelic" />
+    <description>鋼絲織的披風，輕得像布，打上去是硬的。</description>
+  </object>
+
+  <!-- Yeshyrskin Slippers（MoveCostMultiplier −20）；DF 的絲製 shoe -->
+  <object Name="SilkShoes" Inherits="Equipment">
+    <part Name="Render" DisplayName="絲鞋" RenderString="]" Color="LightMagenta" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Feet" AV="0" DV="1" MoveSpeed="20" />
+    <part Name="Commerce" Value="35" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="NoRelic" />
+    <description>薄得像沒穿，走起來沒有聲音。</description>
+  </object>
+</objects>

@@ -48,7 +48,7 @@ public sealed partial class GameState
 
     // 動了會惹到人：有主人，而且這一區還有沒翻臉的自己人
     public bool WouldOffend(GameObject o) => o.Owner is { Length: > 0 } group && Zone.Creatures
-        .Any(c => c.IsCreature && !c.IsDead && c.GetPart<Brain>()?.Faction == group && !IsHostile(c));
+        .Any(c => c.IsCreature && !c.IsDead && !c.IsCompanion && c.GetPart<Brain>()?.Faction == group && !IsHostile(c));
 
     // 動了別人的東西（拿、打開、喝、打壞）：看得到的那一派的人記一筆闖入（照 Qud 的 Physics.BroadcastForHelp）
     private void Trespass(GameObject o)

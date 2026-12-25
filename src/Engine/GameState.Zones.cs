@@ -7,7 +7,10 @@ public sealed partial class GameState
 {
     public const int ZoneStaysActiveTurns = 40;
 
-    public bool IsRunning(Zone zone) => zone == Zone || zone.ActiveUntil >= Actions.Segments;
+    public bool IsRunning(Zone zone) => zone == Zone || zone.ActiveUntil >= Actions.Segments || KeptByCompanion(zone);
+
+    // 有同伴想跟過來、或冒險者在世界地圖上時，同伴那一區照常跑（Brain.HandleEvent(GetZoneSuspendabilityEvent)）
+    private bool KeptByCompanion(Zone zone) => Companions.Any(o => o.Zone == zone && (OnWorldMap || WantsToJoin(o)));
 
     private void KeepRunning(Zone zone)
     {

@@ -73,7 +73,7 @@ internal sealed partial class GameScreen : ScreenObject
         this.uiFont = uiFont;
         layout = l;
         var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade);
-        places = new PlaceMenus(host, StartWalk, LookAt, OpenActions, StartPick);
+        places = new PlaceMenus(host, StartWalk, LookAt, OpenActions, StartPick) { PickFrom = (prompt, x, y, done) => StartPickAt(prompt, x, y, done, PickLimit.Explored) };
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, mapFont, l), 0, 0);
         map = Add(new MapView(bigMapFont, l, DrawBottom, ClickMap, RightClickMap, Zoom), l.MapX, l.MapY);
@@ -192,6 +192,7 @@ internal sealed partial class GameScreen : ScreenObject
         // 等手上的視窗（例如跟村長的對話）關掉才跳
         if (game.LevelUps.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowLevelUps();
         if (game.ReputationNotes.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowReputation();
+        if (game.CompanionDeaths.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowCompanionDeaths();
         // 生命掉到門檻以下：跳警告視窗（有選項就跳的現在跳）
         if (game.LowHpWarningPending && !game.PlayerDead && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
         {

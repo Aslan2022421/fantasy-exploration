@@ -17,7 +17,7 @@ internal sealed partial class GameScreen
     private void OpenTrade(GameObject trader)
     {
         RemoveWindows();
-        trade = new TradeWindow(uiFont, layout.TextCell, game, trader, CloseTrade, Redraw);
+        trade = new TradeWindow(uiFont, layout.TextCell, game, trader, () => { CloseTrade(); if (trader.IsCompanion) { game.FinishGiving(trader); AfterAction(); } }, Redraw);
         Add(trade, (layout.MapW - TradeWindow.Cols * layout.TextCell.X) / 2, layout.MapY + Math.Max(0, (layout.MapH - TradeWindow.Rows * layout.Row) / 2));
     }
 
@@ -139,6 +139,15 @@ internal sealed partial class GameScreen
         var lines = game.ReputationNotes.SelectMany(game.Describe).ToList();
         game.ReputationNotes.Clear();
         OpenList(new WindowSpec("聲望", new List<ListRow> { new(null, "繼續", "空白鍵、Enter", CloseWindows) }) { Text = string.Join("\n", lines), Confirm = CloseWindows });
+    }
+
+    // 同伴死了（照 Qud 的 Popup）
+    private void ShowCompanionDeaths()
+    {
+        StopAuto();
+        var text = string.Join("\n", game.CompanionDeaths);
+        game.CompanionDeaths.Clear();
+        OpenList(new WindowSpec("同伴", new List<ListRow> { new(null, "繼續", "空白鍵、Enter", CloseWindows) }) { Text = text, Confirm = CloseWindows });
     }
 
     private void StartNewWorld()

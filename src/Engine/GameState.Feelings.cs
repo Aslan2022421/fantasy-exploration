@@ -17,6 +17,9 @@ public sealed partial class GameState
     public int FeelingOf(GameObject who, GameObject other)
     {
         if (who == other) return 100;
+        // 同伴照冒險者的看法；別人看同伴跟看冒險者一樣（Brain.GetFeeling 的 GetFinalLeader）
+        if (who.IsCompanion) return SameParty(who, other) ? 100 : FeelingOfPlayer(other);
+        if (other.IsCompanion) other = Player;
         if (who.GetPart<Brain>() is not { } brain) return 0;
         var theirs = other.GetPart<Brain>()?.Faction;
         if (theirs == null && other != Player) return 0;
@@ -27,6 +30,14 @@ public sealed partial class GameState
         if (brain.Aggressive && feeling < FriendlyFrom) feeling = Math.Min(feeling, -50);
         if (brain.Calm && feeling is >= -50 and < 0) feeling = 0;
         return feeling;
+    }
+
+    // 冒險者怎麼看牠（只有同伴拿來用）：正在打冒險者或同伴的算敵人，其他看那一派的聲望
+    private int FeelingOfPlayer(GameObject other)
+    {
+        if (other.GetPart<Brain>() is not { } brain) return 0;
+        if (brain.TargetId == Brain.PlayerTarget || brain.TargetId != 0 && Companions.Any(o => o.Id == brain.TargetId)) return -25;
+        return Factions.Get(brain.Faction) is { } faction ? FeelingAtReputation(ReputationWith(faction.Id)) : 0;
     }
 
     public Attitude AttitudeOf(GameObject who, GameObject other) => AttitudeOf(FeelingOf(who, other));

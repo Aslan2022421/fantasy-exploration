@@ -24,6 +24,7 @@ internal sealed partial class GameScreen
         new(null, "等 100 回合", "", () => { CloseWindows(); StartWait(100); }),
         new(null, "等 N 回合", "", () => AskWaitN()),
         new(null, "休息到回滿", "", () => { CloseWindows(); game.StartRest(); Redraw(); }),
+        new(null, "休息到同伴也回滿", "", () => { CloseWindows(); game.StartRestParty(); Redraw(); }),
         new(null, "休息到天亮", "", () => { CloseWindows(); game.StartRestToDay(); Redraw(); }),
         game.CanResume
             ? new(null, "繼續剛才的事", game.ResumeText, () =>

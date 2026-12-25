@@ -8,7 +8,7 @@ public sealed record TalkOption(string Label, TalkAct Act, Action Do);
 
 // 跟一個人的一場對話。流程照 DF：打招呼報名字，一問一答，答案裡提到的事可以追問，換話題，道別。
 // 台詞在 data/dialogue；這裡決定說哪一句、代入什麼，不碰畫面。只講遊戲裡真有的事
-public sealed class Conversation
+public sealed partial class Conversation
 {
     private readonly GameState game;
     private readonly GameObject who;
@@ -29,7 +29,7 @@ public sealed class Conversation
     public Conversation(GameState game, GameObject who)
     {
         (this.game, this.who, me) = (game, who, Person.Of(who));
-        Title = $"{me.Name}（{who.Name}）";
+        Title = $"{me.Name}（{(who.GetPart<Companion>() is { OldName.Length: > 0 } mate ? mate.OldName : who.Name)}）";
         Say(Greeting());
         me.Met = true;
     }
@@ -64,7 +64,9 @@ public sealed class Conversation
 
     private List<TalkOption> Topics()
     {
+        if (who.IsCompanion) return CompanionTopics();
         var rows = new List<TalkOption>();
+        AddJoin(rows);
         if (IsElder) rows.Add(Errand());
         else if (game.CurrentQuest != null && Elder is { } elder) rows.Add(Topic("you.promised", () => Say(Line("promised", ("elder", elder))), ("elder", elder)));
         if (game.IsLost) rows.Add(Topic("you.lost", () =>
@@ -94,6 +96,7 @@ public sealed class Conversation
 
     private string Greeting()
     {
+        if (who.IsCompanion) return CompanionGreeting();
         var special = who.Stat(Stats.Hitpoints) > 0 && game.Player.WoundLevel is "重傷" or "瀕死" ? "greet.hurt"
             : IsNight ? "greet.night"
             : GameState.ReputationLevel(game.ReputationWith(who.GetPart<Brain>()?.Faction ?? "")) switch { > 0 => "greet.liked", < 0 => "greet.disliked", _ => "" };

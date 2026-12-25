@@ -130,7 +130,7 @@ public sealed partial class GameState
                         continue;
                     }
                     bool door = Zone.CreatureAt(n.x, n.y) == null && Zone.ObjectsAt(n.x, n.y).Any(o => o.GetPart<Door>() is { } d && (!d.Locked || KeyFor(Player, d) != null));
-                    if (Zone.PitAt(n.x, n.y) != null || !AutoMayEnter(n.x, n.y) || (!Zone.CanEnter(Player, n.x, n.y) && !door)) continue;
+                    if (Zone.PitAt(n.x, n.y) != null || !AutoMayEnter(n.x, n.y) || (!Zone.CanEnter(Player, n.x, n.y) && !door && !Pathfinder.CompanionYields(Zone, Player, n.x, n.y))) continue;
                     queue.Enqueue((n, steps + 1));
                 }
         }

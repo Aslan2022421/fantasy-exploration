@@ -14,9 +14,9 @@ public sealed partial class GameState
     private int TradeStanding(GameObject? trader) => trader?.GetPart<Brain>() is { Faction.Length: > 0 } brain
         ? ReputationLevel(ReputationWith(brain.Faction)) switch { -2 => -3, -1 => -1, 0 => 0, 1 => 1, _ => 3 } : 0;
 
-    // 買一件、賣一件的價格；Currency 的東西兩邊都照原價
-    public double BuyPrice(GameObject item, GameObject? trader = null) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach / TradeFactor(trader);
-    public double SellPrice(GameObject item, GameObject? trader = null) => item.HasTag("Currency") ? item.ValueEach : item.ValueEach * UnknownDiscount(item) * TradeFactor(trader);
+    // 買一件、賣一件的價格；跟同伴換東西不用錢（TradeUI.ShowTradeScreen）；Currency 的東西兩邊都照原價
+    public double BuyPrice(GameObject item, GameObject? trader = null) => trader?.IsCompanion == true ? 0 : item.HasTag("Currency") ? item.ValueEach : item.ValueEach / TradeFactor(trader);
+    public double SellPrice(GameObject item, GameObject? trader = null) => trader?.IsCompanion == true ? 0 : item.HasTag("Currency") ? item.ValueEach : item.ValueEach * UnknownDiscount(item) * TradeFactor(trader);
 
     // 冒險者自己還不認得的東西賣不到價：完全不認得剩一成，懂一部分剩兩成（Examiner 的 AdjustValueEvent）。商人的貨照原價
     private double UnknownDiscount(GameObject item) => item.GetPart<Examiner>() is not { Understood: false } ? 1 : UnderstandingOf(item.Blueprint) > 0 ? 0.2 : 0.1;
@@ -100,8 +100,9 @@ public sealed partial class GameState
 
         // 訊息紀錄：買了什麼、賣了什麼、付或收幾枚
         var parts = new List<string>();
-        if (buy.Count > 0) parts.Add("買了" + ItemList(buy));
-        if (sell.Count > 0) parts.Add("賣了" + ItemList(sell));
+        var mate = trader.IsCompanion;
+        if (buy.Count > 0) parts.Add((mate ? "拿了" : "買了") + ItemList(buy));
+        if (sell.Count > 0) parts.Add((mate ? $"給{trader.Name}" : "賣了") + ItemList(sell));
         if (diff > 0) parts.Add($"付了 {paid} 枚錢幣");
         else if (diff < 0) parts.Add($"收了 {paid} 枚錢幣");
         Log.Add("你" + string.Join("，", parts) + "。");

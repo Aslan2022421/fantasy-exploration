@@ -102,6 +102,7 @@ internal sealed partial class GameScreen
             case "Gait": OpenGait(); break;
             case "Use": places.Use(); break;
             case "Talk": places.TalkNearby(); break;
+            case "Companions": places.CompanionsNearby(); break;
             case "Get": sheet.Items.PickUp(); break;
             case "Open": places.OpenNearby(); break;
             case "Interact": places.InteractNearby(); break;
@@ -119,6 +120,7 @@ internal sealed partial class GameScreen
             case "Wait20": StartWait(20); break;
             case "Wait100": StartWait(100); break;
             case "Rest": game.StartRest(); Redraw(); break;
+            case "RestParty": game.StartRestParty(); Redraw(); break;
             case "WaitMenu": OpenWaitMenu(); break;
             case "Character": sheet.Open(CharacterSheet.StatusPage); break;
             case "Equipment": sheet.Open(CharacterSheet.EquipmentPage); break;

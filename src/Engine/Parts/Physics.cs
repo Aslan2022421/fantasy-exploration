@@ -121,7 +121,8 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
         }
         switch (e.Command)
         {
-            case Target: e.Game.SetTarget(Parent == e.Game.Target ? null : Parent); break;
+            case Target when Parent == e.Game.Target: e.Game.SetTarget(null); e.Game.CallOff(Parent); break;
+            case Target: e.Game.SetTarget(Parent); break;
             case Attack: e.Game.AttackObject(Parent); break;
             case Take: e.Game.PickUp(Parent); break;
             case Equip: e.Game.EquipFromGround(Parent); break;

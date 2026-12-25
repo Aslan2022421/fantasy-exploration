@@ -67,6 +67,7 @@ public sealed partial class GameState
         Quests.Add(q);
         Log.Add($"你接下了任務「{q.Title}」。");
         FillHunt(q);
+        Remark(q.Kind == QuestKind.Slay ? "mate.quest.slay" : "mate.quest.fetch", ("foe", q.TargetName));
         if (q.Kind != QuestKind.Fetch) return;
         var id = q.Target.Split('.').Select(int.Parse).ToArray();
         var cave = World.GetZone(id[0], id[1], id[2]);
@@ -119,9 +120,9 @@ public sealed partial class GameState
     private static bool IsQuestItem(GameObject o, Quest q) => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString();
 
     // 冒險者打倒一隻生物：得到經驗，任務的數量跟著加
-    private void CountKill(GameObject dead)
+    private void CountKill(GameObject dead, GameObject killer)
     {
-        AwardKillXp(dead);
+        AwardKillXp(dead, killer);
         KillDeeds(dead);
         foreach (var q in Quests.Where(q => q is { Kind: QuestKind.Slay, TurnedIn: false } && q.Target == dead.Blueprint && q.Progress < q.Need))
         {

@@ -194,6 +194,16 @@
     <description>手染成深褐色，洗不掉，指頭上戴著一個磨亮的頂針。</description>
   </object>
 
+  <!-- 木匠：行業照紫色晶石的 Carpenter's Workshop 與 DF 的 Carpenter's shop；顏色與撤退 30 照 Qud 的 Gunsmith，貨的數量也是（data/populations/Village.xml） -->
+  <object Name="Carpenter" Inherits="Villager">
+    <part Name="Render" DisplayName="木匠" Color="DarkGray" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="30" />
+    <part Name="Restocker" Table="Carpenter Wares" />
+    <tag Name="Merchant" />
+    <description>頭髮裡卡著木屑，耳朵後面夾著一截炭筆。</description>
+  </object>
+
   <object Name="Goat" Inherits="Animal">
     <part Name="Render" DisplayName="山羊" RenderString="g" Color="Brown" />
     <part Name="Brain" Faction="Prey" />

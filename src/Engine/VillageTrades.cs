@@ -12,6 +12,9 @@ public static class VillageTrades
     // 肉販、皮匠：每個村子各 25%，包括開局村（Qud 的村莊沒有這兩種人，使用者定跟鐵匠一樣）
     public const int ButcherPercent = 25, TannerPercent = 25;
 
+    // 木匠：跟鐵匠一樣，開局村一定有，其他村 25%（使用者定）
+    public const int CarpenterSalt = 95, CarpenterPercent = 25;
+
     // 種東西與養牲口的村民補貨的機率（Qud 的 AppleFarmer、PigFarmer 的 GenericInventoryRestocker Chance）
     public const int FarmerRestockPercent = 71;
 
@@ -42,6 +45,8 @@ public static class VillageTrades
         Come("Apothecary", ApothecarySalt, ApothecaryPercent, true, ("Table", 1, 2), ("AlchemistTable", 0, 1), ("Basket", 2, 3));
         Come("Butcher", ButcherSalt, ButcherPercent, false);
         Come("Tanner", TannerSalt, TannerPercent, false);
+        // 桌子、工作台、藤籃各 1～2 照 Qud 賣槍的帳篷（GunsmithTentContents 的 Table、GunsmithTable、Woven Basket）
+        Come("Carpenter", CarpenterSalt, CarpenterPercent, true, ("Workbench", 1, 2), ("Table", 1, 2), ("Basket", 1, 2));
     }
 
     // 開店的人各在一間屋子裡靠牆的地方，2% 連攤子一起擺在屋外牆邊；屋子不夠才跟別人擠（照 Village.BuildZone）

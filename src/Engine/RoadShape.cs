@@ -10,7 +10,10 @@ public static class RoadShape
     private const int Range = 5, SpurPercent = 30;
 
     // 走法的花費照 Qud：水 40、牆 1000、靠近邊緣 20；自訂：每格再隨機加 0～2，路才不會筆直
-    private const int Water = 40, Wall = 1000, NearEdge = 20, Blocked = -1;
+    private const int Water = 40, Wall = 1000, NearEdge = 20;
+
+    // 花費寫這個的格子完全不走
+    public const int Blocked = -1;
 
     // 清掉路旁一格的東西的機率（RoadBuilder）
     private const int ClearPercent = 95;
@@ -59,8 +62,8 @@ public static class RoadShape
         return road;
     }
 
-    // 村莊：每個路口都通到街上。屋子、井、火把架這些東西一律繞開，只清掉樹
-    public static void IntoVillage(ZoneManager zm, Zone zone)
+    // 村莊：每個路口都通到廣場。屋子、井、火把架這些東西一律繞開，只清掉樹
+    public static void IntoVillage(ZoneManager zm, Zone zone, (int x, int y) square)
     {
         var mouths = Mouths(zm, zone.WX, zone.WY);
         if (mouths.Count == 0) return;
@@ -73,7 +76,7 @@ public static class RoadShape
             zone.Add(GameObjectFactory.Create(Road, rng), x, y);
         }
 
-        var street = GameState.Around(Zone.Width / 2, Zone.Height / 2).First(p => Free(p.x, p.y));
+        var street = GameState.Around(square.x, square.y).First(p => Free(p.x, p.y));
         foreach (var mouth in mouths)
             Draw((street.x, street.y, zm.Roads.IsWide(zone.WX, zone.WY)), mouth, (x, y) => Free(x, y) ? 0 : Blocked, Put, rng);
     }
@@ -94,7 +97,7 @@ public static class RoadShape
     }
 
     // 最省的走法，只走上下左右；走不到是空的
-    private static List<(int x, int y)> Route((int x, int y) from, (int x, int y) to, Func<int, int, int> cost, Random rng)
+    public static List<(int x, int y)> Route((int x, int y) from, (int x, int y) to, Func<int, int, int> cost, Random rng)
     {
         var came = new Dictionary<(int x, int y), (int x, int y)>();
         var queue = new PriorityQueue<((int x, int y) At, (int x, int y) From), int>();

@@ -11,11 +11,11 @@ public static partial class ZoneBuilder
         // 往下的樓梯在哪一格由區的編號決定
         var (sx, sy) = zm.StairsDownPosition(wx, wy, zone.Z);
         var stairs = zm.HasStairsDown(wx, wy, zone.Z);
-        // solid 是擋路的東西；wet 是有水的格子，水深的地方 solid 是深水。村莊那一區沒有岩石也沒有水
+        // solid 是擋路的東西；wet 是有水的格子，水深的地方 solid 是深水。村莊那一區沒有岩石、水，也沒有樹（Qud 的 Village.BuildZone 把植物收走，只有荒廢的村放回來）
         var solid = new string?[Zone.Width, Zone.Height];
         var wet = new bool[Zone.Width, Zone.Height];
         if (!village) SurfaceShapes.Fill(zm, wx, wy, land, solid, wet, rng);
-        PlantTrees(land, solid, wet, village, rng);
+        if (!village) PlantTrees(land, solid, wet, rng);
         if (!village && Terrains.Number(land, "Rooms") > 0) SurfaceShapes.Rooms(land, solid, rng);
         var lair = zm.Lairs.At(wx, wy);
         if (lair != null) LairBuilder.DryGround(solid, wet, (sx, sy));
@@ -34,7 +34,10 @@ public static partial class ZoneBuilder
             Random? merchantRng = null;
             if ((wx, wy) == zm.Villages[0] || card?.Place.Id == "market" || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
                 merchantRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1));
-            VillageBuilder.Build(zone, sx, sy, rng, merchantRng, card == null ? null : new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt)));
+            var plan = VillagePlan.Of(zm, wx, wy);
+            var folkRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.FolkSalt));
+            var folk = VillageBuilder.CountFolk((wx, wy) == zm.Villages[0], VillageTrades.HasSmith(zm, wx, wy), VillageTrades.HasApothecary(zm, wx, wy), folkRng);
+            VillageBuilder.Build(zone, plan, folk, rng, folkRng, merchantRng);
             if ((wx, wy) == zm.Villages[0]) VillageBuilder.SellPickaxe(zone, now: true);
             VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
             VillageBuilder.AddChairs(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.ChairSalt)));
@@ -46,7 +49,7 @@ public static partial class ZoneBuilder
             Person.NamePeople(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Names.PeopleSalt)),
                 Person.LeanOf(card?.Nation.Life.Id), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Person.TemperSalt)));
             VillageTrades.Fill(zm, zone, land);
-            RoadShape.IntoVillage(zm, zone);
+            RoadShape.IntoVillage(zm, zone, plan.Square.Center);
             return zone;
         }
         var packs = PopulateSurface(zone, land, rng);
@@ -89,12 +92,12 @@ public static partial class ZoneBuilder
     }
 
     // 樹林：撒幾個中心，周圍機率遞減長樹；再加零星的。不長在水裡
-    private static void PlantTrees(string land, string?[,] solid, bool[,] wet, bool village, Random rng)
+    private static void PlantTrees(string land, string?[,] solid, bool[,] wet, Random rng)
     {
         var trees = Terrains.Tag(land, "Trees").Split(',');
         void Plant(int x, int y, string tree)
         {
-            if (Zone.Inside(x, y) && solid[x, y] == null && !wet[x, y] && !(village && VillageBuilder.Covers(x, y))) solid[x, y] = tree;
+            if (Zone.Inside(x, y) && solid[x, y] == null && !wet[x, y]) solid[x, y] = tree;
         }
         for (var c = Terrains.Number(land, "Groves"); c > 0; c--)
         {

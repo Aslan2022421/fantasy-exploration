@@ -11,10 +11,11 @@ public class AutoWalkTests
     private static GameState Field(int seed = 5)
     {
         var g = new GameState(seed);
-        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>())).ToList())
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList())
             g.Zone.Remove(o);
         g.Zone.Remove(g.Player);
         g.Zone.Add(g.Player, 10, 12);
+        TestData.Look(g);
         g.Actions.VaryEnergy = false;
         return g;
     }

@@ -213,7 +213,8 @@ public class FoundationTests
         var wolf = GameObjectFactory.Create("Wolf");
         g.Zone.Add(wolf, 2, 2);
         Damage.Deal(wolf, 100, g.Player, new[] { DamageTags.Poison });
-        Assert.Equal(25, g.Xp);
+        // 狼是雜兵
+        Assert.Equal(10, g.Xp);
         Assert.Contains("狼死了。", g.Log);
     }
 

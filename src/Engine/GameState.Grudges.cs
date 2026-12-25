@@ -28,6 +28,8 @@ public sealed partial class GameState
             CallForHelp(target, attacker, HelpCause.Assault);
         }
         if (AttitudeOf(target, attacker) == Attitude.Hostile) WantToKill(target, attacker);
+        // 冒險者叫同伴去打的，算冒險者打的（使用者定，Qud 不算）
+        if (WasOrdered(attacker, TargetIdOf(target)) && !IsHostile(target)) Attacked(target, Player);
     }
 
     // caller（被打、死掉的生物，或被動了的東西）向周圍求援：20 格內看得到那裡的生物各自判斷。at 是牠已經不在地圖上時原本的位置。

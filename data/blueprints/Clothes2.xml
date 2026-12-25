@@ -75,13 +75,13 @@
   <object Name="CrabShield" Inherits="Equipment">
     <part Name="Render" DisplayName="蟹殼盾" RenderString="}" Color="LightRed" />
     <part Name="Physics" Weight="19" />
-    <part Name="Shield" WornOn="Arm" AV="4" DV="-3" />
+    <part Name="Shield" WornOn="Hand" AV="4" DV="-3" />
     <part Name="Commerce" Value="50" />
     <tag Name="Category" Value="盾" />
     <tag Name="Tier" Value="2" />
     <tag Name="Mods" Value="Shield,Common" />
     <tag Name="NoRelic" />
-    <description>大螃蟹的背殼穿上皮帶，又厚又重。</description>
+    <description>大螃蟹的背殼裝上握把，又厚又重。</description>
   </object>
 
   <!-- Elastyne Skull Cap -->

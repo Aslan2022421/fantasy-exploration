@@ -27,6 +27,20 @@ public class CompanionTests
     private static Companion Part(GameObject o) => o.GetPart<Companion>()!;
     private static void Strong(GameState g) => g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
 
+    [Fact]
+    public void 叫同伴打村民_算冒險者打的()
+    {
+        var g = ConditionTests.Field();
+        Strong(g);
+        var mate = Mate(g);
+        var victim = Villager(g, 3, 0);
+        victim.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
+        Assert.False(g.IsHostile(victim));
+        Assert.True(g.OrderAttack(mate, victim.X, victim.Y));
+        for (var n = 0; n < 30 && !g.IsHostile(victim); n++) g.Wait();
+        Assert.True(g.IsHostile(victim));
+    }
+
     // ---- 入隊、離隊 ----
 
     [Theory]

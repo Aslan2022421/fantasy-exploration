@@ -234,7 +234,6 @@
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="5" />
     <tag Name="Mods" Value="Blade,Weapon,Common" />
-    <tag Name="Metal" />
     <description>精金打的短刃。</description>
   </object>
 
@@ -246,7 +245,6 @@
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="5" />
     <tag Name="Mods" Value="Blade,Weapon,Common" />
-    <tag Name="Metal" />
     <description>精金打的長劍。</description>
   </object>
 
@@ -258,7 +256,6 @@
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="5" />
     <tag Name="Mods" Value="Blade,Weapon,Common" />
-    <tag Name="Metal" />
     <description>精金打的戰斧。</description>
   </object>
 
@@ -271,7 +268,6 @@
     <tag Name="Blunt" />
     <tag Name="Tier" Value="5" />
     <tag Name="Mods" Value="Weapon,Common" />
-    <tag Name="Metal" />
     <description>精金打的戰鎚。</description>
   </object>
 
@@ -283,7 +279,6 @@
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="5" />
     <tag Name="Mods" Value="Blade,Weapon,Common" />
-    <tag Name="Metal" />
     <description>長木桿上裝著精金打的矛頭，要用兩隻手拿。</description>
   </object>
 

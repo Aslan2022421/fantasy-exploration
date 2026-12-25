@@ -17,8 +17,9 @@ public class DescribeTests
         Assert.Equal(new[] { "傷害 1～3 → 2～4", "力量加成 +1 → +3" }, Changes("CopperLongSword", "BronzeBattleAxe", "RightHand"));
         Assert.Equal(new[] { "重量 1 → 5" }, Changes("CopperDagger", "Club", "RightHand"));
         Assert.Equal(new[] { "每發多偏 11 → 5 度" }, Changes("ShortBow", "CompoundBow", Body.RightMissileSlot));
-        // 盾換成武器：沒有的寫無或 0
-        Assert.Equal(new[] { "傷害 無 → 1～2", "力量加成 0 → +1", "格擋時護甲值 +1 → 0", "閃避值 -1 → 0" }, Changes("WoodenShield", "Club", "LeftHand"));
+        // 握在手上的盾換成武器；綁手臂的盾只是拿著，本來就沒有作用
+        Assert.Equal(new[] { "力量加成 0 → +1", "格擋時護甲值 +3 → 0", "閃避值 -2 → 0", "重量 12 → 5" }, Changes("SteelShield", "Club", "LeftHand"));
+        Assert.Equal(new[] { "力量加成 0 → +1" }, Changes("WoodenShield", "Club", "LeftHand"));
     }
 
     private static (GameState G, GameObject Wolf) WithWolf()

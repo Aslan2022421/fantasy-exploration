@@ -50,6 +50,8 @@ public class RustTests
     [InlineData("LeatherCap")]
     [InlineData("Club")]
     [InlineData("AdamantHelmet")]
+    [InlineData("AdamantLongSword")]
+    [InlineData("AdamantShield")]
     [InlineData("Goblin")]
     public void 不是金屬的不會生鏽(string blueprint) => Assert.False(new GameState(5).Rust(GameObjectFactory.Create(blueprint)));
 

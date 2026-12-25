@@ -164,13 +164,13 @@
   <object Name="SteelShield" Inherits="Equipment">
     <part Name="Render" DisplayName="鋼盾" RenderString="}" Color="White" />
     <part Name="Physics" Weight="12" />
-    <part Name="Shield" WornOn="Arm" AV="3" DV="-2" />
+    <part Name="Shield" WornOn="Hand" AV="3" DV="-2" />
     <part Name="Commerce" Value="50" />
     <tag Name="Category" Value="盾" />
     <tag Name="Tier" Value="4" />
     <tag Name="Mods" Value="Shield,Common" />
     <tag Name="Metal" />
-    <description>綁在手臂上的鋼盾。</description>
+    <description>握在手上的鋼盾。</description>
   </object>
 
   <object Name="AdamantBreastplate" Inherits="Equipment">
@@ -231,12 +231,11 @@
   <object Name="AdamantShield" Inherits="Equipment">
     <part Name="Render" DisplayName="精金盾" RenderString="}" Color="LightCyan" />
     <part Name="Physics" Weight="20" />
-    <part Name="Shield" WornOn="Arm" AV="5" DV="-4" />
+    <part Name="Shield" WornOn="Hand" AV="5" DV="-4" />
     <part Name="Commerce" Value="200" />
     <tag Name="Category" Value="盾" />
     <tag Name="Tier" Value="5" />
     <tag Name="Mods" Value="Shield,Common" />
-    <tag Name="Metal" />
-    <description>綁在手臂上的精金盾。</description>
+    <description>握在手上的精金盾。</description>
   </object>
 </objects>

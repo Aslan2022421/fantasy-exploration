@@ -49,7 +49,8 @@ public sealed class Companion : Part, IHandle<GetActionsEvent>, IHandle<PerformA
         Add(MoveTo, 'M', "走到指定的格子");
         Add(ChangeFollowDistance, 'F', "跟隨距離");
         if (Parent.HasPart<Inventory>()) Add(GiveItems, 'G', "給東西", 1);
-        Add(Rename, 'R', "改名");
+        // 本來就有名字的人不肯改，不列出來
+        if (e.Game.CanRename(Parent)) Add(Rename, 'R', "改名");
         Add(Dismiss, 'D', "解散");
         return true;
     }

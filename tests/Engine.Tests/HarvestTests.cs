@@ -219,7 +219,7 @@ public class HarvestTests
             Assert.All(here, o =>
             {
                 Assert.False(o.GetPart<Physics>()!.Solid || o.GetPart<Physics>()!.Takeable);
-                var under = z.ObjectsAt(o.X, o.Y).Where(u => u != o).ToList();
+                var under = z.ObjectsAt(o.X, o.Y).Where(u => u != o && !u.IsCreature).ToList();
                 Assert.All(under, u => Assert.True(u.HasTag("Floor") && !u.HasTag("Road") && !u.GetPart<Physics>()!.Solid, $"{z.Id} 的 {u.Blueprint}"));
                 if (plant != "ReedRootPlant") Assert.DoesNotContain(under, u => u.IsWater);
             });

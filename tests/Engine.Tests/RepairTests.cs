@@ -44,6 +44,21 @@ public class RepairTests
     }
 
     [Fact]
+    public void 生鏽的也修_又壞又鏽一次修好_價錢照完好時算()
+    {
+        var (g, smith) = Shop(500);
+        var sword = Give(g, "SteelLongSword");
+        var want = 5 + (int)(sword.ValueEach / 25);
+        Assert.True(sword.ApplyEffect(new RustedEffect { Duration = Effect.Indefinite }));
+        Assert.Equal(want, GameState.RepairCost(sword));
+        Break(sword);
+        Assert.Equal(want, GameState.RepairCost(sword));
+        Assert.True(g.PayToRepair(smith, sword));
+        Assert.False(sword.IsBusted);
+        Assert.Equal(500 - want, g.Coins);
+    }
+
+    [Fact]
     public void 付錢修好_生命不變_能再裝備_不花時間()
     {
         var (g, smith) = Shop(100);

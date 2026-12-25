@@ -90,7 +90,7 @@ public static partial class ZoneBuilder
     // 生成表裡的一灘一灘（黏怪窩的黏液）：從一隻黏怪腳邊開始，往旁邊一格一格長出去；沒有黏怪、沒地方了就不放
     private static void AddPuddles(Zone zone, string blueprint, int count, Random rng, bool[,]? reach)
     {
-        if (zone.Creatures.LastOrDefault(c => c.HasTag("Slimewalking") && !c.WaterOnly) is not { } start) return;
+        if (zone.Creatures.LastOrDefault(c => c.HasPart<LiquidBurst>()) is not { } start) return;
         var edge = new List<(int x, int y)> { (start.X, start.Y) };
         var seen = new HashSet<(int, int)>(edge);
         while (count > 0 && edge.Count > 0)

@@ -13,6 +13,9 @@ public class ConversationTests
     private static GameObject Plain(GameState g) => Folk(g).First(o => o.Blueprint == "Villager");
     private static string You(string id, params (string, string)[] with) => Speech.Say(id, null, with);
 
+    // 知道這件事的人（每個村民只知道兩件）
+    private static GameObject Knows(GameState g, string id) => Folk(g).First(o => Has(new Conversation(g, o), You(id)));
+
     private static bool Has(Conversation c, string label) => c.Options.Any(o => o.Label == label);
 
     private static Conversation Choose(Conversation c, string label)
@@ -119,10 +122,33 @@ public class ConversationTests
         }
     }
 
+    // ---- 誰聊得到什麼 ----
+
+    [Fact]
+    public void 每個人聊的不一樣_答不出來的不列_整村問得到每一件()
+    {
+        var ids = new[] { "trouble", "howareyou", "village", "news", "ruin" };
+        for (var seed = 0; seed < 12; seed++)
+        {
+            var g = new GameState(seed);
+            List<string> Of(GameObject o) => ids.Where(id => Has(new Conversation(g, o), You($"you.{id}"))).ToList();
+            var plain = Folk(g).Where(o => o.Blueprint == "Villager").ToList();
+            Assert.All(plain, o => Assert.InRange(Of(o).Count, 1, 2));
+            Assert.True(plain.Select(o => string.Join(",", Of(o))).Distinct().Count() > 1);
+            Assert.All(Folk(g), o => Assert.Equal(Of(o), Of(o)));
+            // 剛開局沒有人做過什麼事，沒有消息可講
+            Assert.All(Folk(g), o => Assert.DoesNotContain("news", Of(o)));
+            var all = Folk(g).SelectMany(Of).ToHashSet();
+            Assert.Equal(g.TroubleHere != null || g.NearbyLair() != null, all.Contains("trouble"));
+            Assert.Equal(g.NearestRuin != null, all.Contains("ruin"));
+            Assert.Contains("village", all);
+        }
+    }
+
     // ---- 麻煩 ----
 
     [Fact]
-    public void 問麻煩講得出最近的據點_問在哪裡才標上地圖_沒有就說沒有()
+    public void 問麻煩講得出最近的據點_問在哪裡才標上地圖_沒有就不列()
     {
         int told = 0, calm = 0;
         for (var seed = 0; seed < 6; seed++)
@@ -131,13 +157,18 @@ public class ConversationTests
             foreach (var v in g.World.Villages.Take(8))
             {
                 g.GoTo(v.x, v.y);
-                var c = Choose(new Conversation(g, Plain(g)), You("you.trouble"));
                 var troubled = g.TroubleHere != null;
+                if (!troubled && g.NearbyLair() == null)
+                {
+                    calm++;
+                    Assert.DoesNotContain(Folk(g), o => Has(new Conversation(g, o), You("you.trouble")));
+                    continue;
+                }
+                var c = Choose(new Conversation(g, Knows(g, "you.trouble")), You("you.trouble"));
                 if (troubled) Choose(c, You("you.danger"));
                 if (g.NearbyLair() is not { } lair)
                 {
-                    calm++;
-                    Assert.Equal(Speech.Raw(troubled ? "danger.none" : "trouble.none").Single(), c.Text);
+                    Assert.Equal(Speech.Raw("danger.none").Single(), c.Text);
                     continue;
                 }
                 told++;
@@ -202,7 +233,7 @@ public class ConversationTests
     public void 問別的村子_再問是不是同一國()
     {
         var g = new GameState(3);
-        var c = Choose(new Conversation(g, Plain(g)), You("you.village"));
+        var c = Choose(new Conversation(g, Knows(g, "you.village")), You("you.village"));
         var v = g.KnownVillages.Single().Split('.').Select(int.Parse).ToArray();
         Assert.Contains($"往{GameState.Compass(v[0] - g.Zone.WX, v[1] - g.Zone.WY)}走", c.Text);
         var (here, there) = (g.World.NationAt(g.Zone.WX, g.Zone.WY), g.World.NationAt(v[0], v[1]));
@@ -215,7 +246,7 @@ public class ConversationTests
     public void 遺跡先說在哪_追問才講往事並記進日誌()
     {
         var g = new GameState(2);
-        var c = Choose(new Conversation(g, Plain(g)), You("you.ruin"));
+        var c = Choose(new Conversation(g, Knows(g, "you.ruin")), You("you.ruin"));
         var ruin = g.World.Ruins.All.Single(r => g.KnownRuins.Contains(r.Id));
         Assert.Contains(ruin.Name, c.Text);
         Assert.Empty(g.KnownFacts);
@@ -232,7 +263,7 @@ public class ConversationTests
     {
         var g = new GameState(4);
         var me = Plain(g).GetPart<Person>()!;
-        Assert.Equal(Speech.Raw("news.none").Single(), Choose(new Conversation(g, me.Parent), You("you.news")).Text);
+        Assert.DoesNotContain(Folk(g), o => Has(new Conversation(g, o), You("you.news")));
         g.Deeds.Add(Did(g, 3, (int)g.Actions.Turns));
         Assert.Empty(g.NewsFor(me));
         g.Actions.Segments += 3L * GameState.NewsTurnsPerZone * ActionManager.SegmentsPerTurn;
@@ -261,6 +292,8 @@ public class ConversationTests
             if (g.NewsFor(me).Single().How == "wrong") wrong++;
         }
         Assert.InRange(wrong, 140, 260);
+        // 讓他剛好是聽得到消息的那一個
+        me.Voice = 3;
         var said = new HashSet<string>();
         foreach (var t in Enum.GetValues<Temper>())
         {

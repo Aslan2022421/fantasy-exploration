@@ -188,8 +188,10 @@ internal sealed partial class GearWindow
             draggedFrom = slot >= 0 && slot < Body.Slots.Length ? Body.Slots[slot] : null;
             dragged = draggedFrom != null ? Game.Body.In(draggedFrom.Id) : item >= 0 ? lines[item].Item : null;
         }
-        else if (state.Mouse.LeftButtonDown && dragged != null)
+        // 還按著：抓著東西就看拖到哪；沒抓東西（按在關閉、分頁上）等放開才算點，不然視窗先關了，放開那一下會點到底下的地圖
+        else if (state.Mouse.LeftButtonDown)
         {
+            if (dragged == null) return true;
             var over = state.CellPosition != pressedAt && slot >= 0 && slot < Body.Slots.Length && Body.EquipSlotsFor(dragged).Contains(Body.Slots[slot]) ? slot : -1;
             if (over != dragOver) { dragOver = over; Draw(); }
         }

@@ -75,18 +75,28 @@ public class CompanionTests
     }
 
     [Fact]
-    public void 對話請人入隊_標價寫在選項上_村長與商人沒有這一句()
+    public void 對話請人入隊_問完是哪裡人才有_標價寫在選項上_村長與商人沒有這一句()
     {
         var g = new GameState(3);
+        var from = Speech.Say("you.from", null);
+        bool Asks(Conversation c) => c.Options.Any(t => t.Label.StartsWith("要不要跟我一起走"));
         foreach (var o in g.Zone.Creatures.Where(o => o.HasPart<Talker>()).ToList())
-            Assert.Equal(o.Blueprint == "Villager", new Conversation(g, o).Options.Any(t => t.Label.StartsWith("要不要跟我一起走")));
+        {
+            var c = new Conversation(g, o);
+            Assert.False(Asks(c));
+            c.Options.Single(t => t.Label == from).Do();
+            Assert.Equal(o.Blueprint == "Villager", Asks(c));
+        }
         var v = g.Zone.Creatures.First(o => o.Blueprint == "Villager");
         var kind = v.Name;
         var ask = Speech.Say("you.join", null, ("cost", "200"));
         var talk = new Conversation(g, v);
+        talk.Options.Single(o => o.Label == from).Do();
         talk.Options.Single(o => o.Label == ask).Do();
         Assert.Contains(talk.Text, Speech.Raw("join.no"));
         g.Reputations[v.GetPart<Brain>()!.Faction] = 200;
+        talk = new Conversation(g, v);
+        talk.Options.Single(o => o.Label == from).Do();
         talk.Options.Single(o => o.Label == ask).Do();
         Assert.Contains(talk.Text, Speech.Raw("join.yes"));
         Assert.Contains(talk.Options, o => o.Label == Speech.Say("you.mate.how", null));

@@ -7,16 +7,13 @@ public sealed partial class Conversation
 
     private string CompanionGreeting() => Line(Hurt ? "mate.hurt" : "mate.greet");
 
-    // 請他一起走；選項上寫要花多少聲望
-    private void AddJoin(List<TalkOption> rows)
+    // 請他一起走；選項上寫要花多少聲望。放在問完他是哪裡人之後，不在一開口的話題裡：
+    // Qud 要先開始水之儀式，進到那一層才看得到（Conversations.xml 的 WaterRitual、JoinPartyChoice）
+    private void AddJoin(List<(string Label, Func<string> Answer)> more)
     {
         if (!game.CanAskToJoin(who)) return;
-        rows.Add(Topic("you.join", () => Say(Line(game.AskToJoin(who) switch
-        {
-            JoinAnswer.Yes => "join.yes",
-            JoinAnswer.Full => "join.full",
-            _ => "join.no",
-        })), ("cost", game.JoinCost(who).ToString())));
+        more.Add((You("you.join", ("cost", game.JoinCost(who).ToString())), () =>
+            Line(game.AskToJoin(who) switch { JoinAnswer.Yes => "join.yes", JoinAnswer.Full => "join.full", _ => "join.no" })));
     }
 
     // 同伴的話題：現在怎麼樣、對手上委託的看法（第三之書的「聽取意見」）

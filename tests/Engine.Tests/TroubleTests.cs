@@ -8,7 +8,8 @@ public class TroubleTests
     public TroubleTests() => TestData.Load();
 
     private static string You(string id, params (string, string)[] with) => Speech.Say(id, null, with);
-    private static List<GameObject> Folk(GameState g) => g.Zone.Creatures.Where(o => o.Blueprint == "Villager").ToList();
+    // 知道這件麻煩的村民
+    private static List<GameObject> Folk(GameState g) => g.Zone.Creatures.Where(o => o.Blueprint == "Villager" && new Conversation(g, o).Options.Any(t => t.Label == You("you.trouble"))).ToList();
 
     private static Conversation Ask(GameState g, GameObject who)
     {
@@ -77,9 +78,10 @@ public class TroubleTests
     {
         var g = Troubled();
         var c = g.TroubleHere!;
-        var folk = g.Zone.Creatures.Where(o => o.HasPart<Talker>()).ToList();
+        // 只問知道這件麻煩的人（每個村民只知道兩件事）
+        var folk = g.Zone.Creatures.Where(o => o.HasPart<Talker>() && new Conversation(g, o).Options.Any(t => t.Label == You("you.trouble"))).ToList();
         var before = folk.Select(o => Ask(g, o)).ToList();
-        Assert.Equal(3, before.Select(t => t.Text).Distinct().Count());
+        Assert.InRange(before.Select(t => t.Text).Distinct().Count(), 2, 3);
         Assert.All(before, t => Assert.Contains(t.Options, o => o.Label == You("you.guess")));
         Assert.False(g.IsSolved(c));
         Assert.DoesNotContain(g.KnownHistory, h => h.Facts.Any(f => f.Id == NationHistory.SolvedId(c)));
@@ -91,7 +93,7 @@ public class TroubleTests
         Assert.Equal(g.Now.Year, fact.Year);
         Assert.Single(g.NewJournalEntries(), l => l == $"你在日誌的「史事」記下{c.Nation.Name}的一段往事。");
         var after = folk.Select(o => Ask(g, o)).ToList();
-        Assert.Equal(3, after.Select(t => t.Text).Distinct().Count());
+        Assert.InRange(after.Select(t => t.Text).Distinct().Count(), 2, 3);
         Assert.Empty(after.Select(t => t.Text).Intersect(before.Select(t => t.Text)));
         var mine = after[0].Options.Single(o => o.Label == You("you.solved", ("foe", GameObjectFactory.NameOf(c.Foe))));
         mine.Do();

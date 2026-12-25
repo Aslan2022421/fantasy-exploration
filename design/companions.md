@@ -8,7 +8,7 @@
 
 | 項目 | Qud | 第三之書 | 採用 | 出處 |
 |---|---|---|---|---|
-| [x] 怎麼開口 | 對話裡選「入隊」（水之儀式的一個選項） | 酒店裡選一個冒險者按「邀請」 | 對話裡的一句 | Q `Conversations.Parts.WaterRitualJoinParty`；L `h0601.html` |
+| [x] 怎麼開口 | 對話裡選「入隊」（水之儀式的一個選項） | 酒店裡選一個冒險者按「邀請」 | 問完「你是哪裡人？」才出現的一句，不在第一層（Qud 也要先進到水之儀式裡） | Q `Conversations.Parts.WaterRitualJoinParty`；L `h0601.html` |
 | [x] 找得到誰 | 有聲望的人物（村長、英雄），派系或本人標「不入隊」的不行 | 城裡的冒險者；酒店主人、店家不在名單上 | 第三之書：村民都可以，村長與商人不行。Qud 那種英雄我們還沒有，只剩村長；村長走了那一村就沒有人託事 | Q 同上；L `h0204.html`、`h0601.html` |
 | [x] 答應的條件 | 花掉他那一派的聲望 200＋（他的等級−你的等級）×12，至少 50；不夠就不行，不擲骰 | 看屬性合不合、魅力、交涉技能，算式沒找到（`G_…紀錄.md` 第 364 行） | Qud。村子的聲望做完村長託的事就有（開局村第一件 50，之後每件 100） | Q `WaterRitualJoinParty.Awake`、`IWaterRitualPart.UseReputation`、`RuleSettings.REPUTATION_BASE_UNIT`＝50 |
 | [x] 選項上寫要花多少 | 寫「[200 reputation]」 | — | Qud | Q `WaterRitualJoinParty.HandleEvent(GetChoiceTagEvent)` |

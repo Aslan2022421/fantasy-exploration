@@ -45,9 +45,18 @@ public sealed partial class GameState
     // 最近的遺跡，和這個村子知道的那一段；記在世界地圖上，那一段等問了才寫進日誌（Learn）。太遠的沒聽說過，是 null
     public (Ruin Ruin, Fact Fact)? HearOfRuin()
     {
-        int Away(Ruin r) => Math.Max(Math.Abs(r.WX / ZoneManager.ZonesPerCell - Zone.WX / ZoneManager.ZonesPerCell), Math.Abs(r.WY / ZoneManager.ZonesPerCell - Zone.WY / ZoneManager.ZonesPerCell));
-        if (World.Ruins.All.Where(r => Away(r) <= RuinGossipCells).OrderBy(Away).ThenBy(r => (r.WX, r.WY)).FirstOrDefault() is not { } ruin) return null;
+        if (NearestRuin is not { } ruin) return null;
         KnownRuins.Add(ruin.Id);
         return (ruin, ruin.Facts[new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 26)).Next(100) < DestroyedPercent ? Ruin.DestroyedFact : Ruin.FoundedFact]);
+    }
+
+    // 村民講得到的遺跡裡最近的
+    public Ruin? NearestRuin
+    {
+        get
+        {
+            int Away(Ruin r) => Math.Max(Math.Abs(r.WX / ZoneManager.ZonesPerCell - Zone.WX / ZoneManager.ZonesPerCell), Math.Abs(r.WY / ZoneManager.ZonesPerCell - Zone.WY / ZoneManager.ZonesPerCell));
+            return World.Ruins.All.Where(r => Away(r) <= RuinGossipCells).OrderBy(Away).ThenBy(r => (r.WX, r.WY)).FirstOrDefault();
+        }
     }
 }

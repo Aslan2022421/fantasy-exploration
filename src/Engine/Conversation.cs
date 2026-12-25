@@ -50,7 +50,8 @@ public sealed partial class Conversation
     // 說完可以追問；問過的那一句拿掉，追問完或換話題回到全部的話題
     private void Say(string text, List<(string Label, Func<string> Answer)> more)
     {
-        if (more.Count == 0) { Say(text); return; }
+        // 答應入隊了就是同伴，剩下的換成同伴的話題
+        if (more.Count == 0 || who.IsCompanion) { Say(text); return; }
         var rows = more.Select(m => new TalkOption(m.Label, TalkAct.Say, () => Say(m.Answer(), more.Where(o => o.Label != m.Label).ToList()))).ToList();
         rows.Add(Topic("you.change", () => Say(Line("change"))));
         rows.Add(Leave());
@@ -71,7 +72,6 @@ public sealed partial class Conversation
     {
         if (who.IsCompanion) return CompanionTopics();
         var rows = new List<TalkOption>();
-        AddJoin(rows);
         if (IsElder) rows.Add(Errand());
         else if (game.CurrentQuest != null && Elder is { } elder) rows.Add(Topic("you.promised", () => Say(Line("promised", ("elder", elder))), ("elder", elder)));
         if (game.IsLost) rows.Add(Topic("you.lost", () =>
@@ -81,12 +81,7 @@ public sealed partial class Conversation
         }));
         if (game.CanTrade(who, out _)) rows.Add(new TalkOption(You("you.trade"), TalkAct.Trade, () => { }));
         if (IsMerchant) rows.Add(Topic("you.goods", () => Say(Line(Goods))));
-        rows.Add(Topic("you.trouble", Trouble));
-        rows.Add(Topic("you.news", News));
-        rows.Add(Topic("you.howareyou", HowAreYou));
-        rows.Add(Topic("you.from", From));
-        rows.Add(Topic("you.village", OtherVillage));
-        rows.Add(Topic("you.ruin", OldPlace));
+        AddKnown(rows);
         rows.Add(Leave());
         return rows;
     }
@@ -152,6 +147,7 @@ public sealed partial class Conversation
             game.Learn(fact);
             return Line(IsElder ? "past.elder" : "past", ("text", fact.Text));
         }));
+        AddJoin(more);
         Say(text, more);
     }
 

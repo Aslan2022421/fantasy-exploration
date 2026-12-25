@@ -143,11 +143,14 @@ public sealed partial class GameState
     // 打聽附近：最近、還不知道的村莊，記到世界地圖上；都知道了是 null
     public (int x, int y)? HearOfVillage()
     {
-        var near = World.Villages.Where(p => (p.x != Zone.WX || p.y != Zone.WY) && !KnownVillages.Contains($"{p.x}.{p.y}"))
-            .OrderBy(p => Math.Max(Math.Abs(p.x - Zone.WX), Math.Abs(p.y - Zone.WY))).Cast<(int x, int y)?>().FirstOrDefault();
+        var near = UnheardVillage;
         if (near is { } v) KnownVillages.Add($"{v.x}.{v.y}");
         return near;
     }
+
+    // 還沒聽說過的村莊裡最近的
+    public (int x, int y)? UnheardVillage => World.Villages.Where(p => (p.x != Zone.WX || p.y != Zone.WY) && !KnownVillages.Contains($"{p.x}.{p.y}"))
+        .OrderBy(p => Math.Max(Math.Abs(p.x - Zone.WX), Math.Abs(p.y - Zone.WY))).Cast<(int x, int y)?>().FirstOrDefault();
 
     // 在世界地圖上直直走到那一區大約幾回合：經過的每一格照地形算，迅捷 100（同 WorldStep）
     public int TravelTurns(int wx, int wy) => TravelTurns((Zone.WX, Zone.WY), (wx, wy));

@@ -1,7 +1,8 @@
 namespace FantasyExploration.Engine;
 
 // 沒有目標時做什麼（照 Qud 的 GoalHandlers.Bored、Wander、WanderRandomly、Wait）：
-// 正在閒晃就走完；正在等就繼續等；成群的往同伴靠；離開出生點的走回去；有機率去閒晃；都沒有就等 1～10 回合再想。
+// 正在閒晃、正要去做閒事就走完；正在等就繼續等；成群的往同伴靠；離開出生點的走回去；有機率去閒晃；
+// 村民找床、椅子（GameState.VillageLife）；都沒有就等 1～10 回合再想。
 // 看到冒險者（TryTrack 在這之前先問過）或被打，等待就中斷
 public sealed partial class GameState
 {
@@ -12,13 +13,13 @@ public sealed partial class GameState
     {
         if (brain.WanderX >= 0) { KeepWandering(c, brain); return; }
         if (brain.StrollSteps > 0) { Stroll(c, brain); return; }
+        if (brain.Errand.Length > 0) { KeepErrand(c, brain); return; }
         if (brain.WaitTurns > 0) { brain.WaitTurns--; return; }
-        if (Flock(c)) return;
+        if (Flock(c) || GoShopping(c, brain)) return;
 
         var strolls = c.HasTag("Wanderer");
         if (!brain.Wanders && !strolls && brain.HomeX >= 0 && (c.X, c.Y) != (brain.HomeX, brain.HomeY)
-            && Pathfinder.To(c.Zone!, c, brain.HomeX, brain.HomeY) is { } home
-            && CreatureStep(c, c.Zone!, c.X + home.dx, c.Y + home.dy)) return;
+            && WalkTo(c, brain.HomeX, brain.HomeY)) return;
 
         var chance = c.HasTag("Restless") ? 100 : strolls ? StrollPercent : WanderPercent;
         if (strolls && rng.Next(100) < chance)
@@ -28,6 +29,7 @@ public sealed partial class GameState
             return;
         }
         if (!strolls && brain.Wanders && rng.Next(100) < chance && StartWandering(c, brain)) return;
+        if (FindErrand(c, brain)) return;
         // 等 1～10 回合，這一次也算
         brain.WaitTurns = rng.Next(1, 11) - 1;
     }

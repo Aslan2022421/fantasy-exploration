@@ -7,7 +7,7 @@ namespace FantasyExploration.Engine;
 // Faction 是派系的編號（Factions），空字串是沒有派系，對誰都是 0；Calm 是溫和（好感 −50～−1 當 0），Aggressive 是好戰（好感不到 50 一律最多 −50）。
 // TargetId 是正在追殺誰（編號，看不到也照樣追；0 是沒有），Waiting 是打完之後接著打的；Locked 是目標就是冒險者；LostCount 是距離超過 80 累計幾次；
 // ChaseTurns 是鎖定後沒打到目標、一直在追的行動次數；PathFails 是連續幾次找不到路；WaitTurns 是還要原地等幾次行動；
-// WanderX／WanderY 是正在閒晃的目標格，HomeX／HomeY 是出生的那一格（不閒晃的會走回去），-1 表示沒有
+// Errand 是正要去做的閒事（GameState.VillageLife），ErrandX／ErrandY 是在哪一格；WanderX／WanderY 是正在閒晃的目標格，HomeX／HomeY 是出生的那一格（不閒晃的會走回去），-1 表示沒有
 public sealed class Brain : Part, IHandle<TookDamageEvent>
 {
     public string Faction { get; set; } = "";
@@ -73,6 +73,9 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     public int HomeX { get; set; } = -1;
     public int HomeY { get; set; } = -1;
     public int StrollSteps { get; set; }
+    public string Errand { get; set; } = "";
+    public int ErrandX { get; set; } = -1;
+    public int ErrandY { get; set; } = -1;
 
     private readonly List<Opinion> opinions = new();
 

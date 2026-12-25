@@ -100,6 +100,6 @@ public sealed partial class GameState
     private static void ForgetPlaces(GameObject c)
     {
         LeftZone(c);
-        if (c.GetPart<Brain>() is { } brain) brain.HomeX = brain.HomeY = brain.WanderX = brain.WanderY = -1;
+        if (c.GetPart<Brain>() is { } brain) (brain.HomeX, brain.HomeY, brain.WanderX, brain.WanderY, brain.Errand) = (-1, -1, -1, -1, "");
     }
 }

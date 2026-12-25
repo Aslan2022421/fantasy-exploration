@@ -41,6 +41,9 @@ public sealed class Bed : Part, IHandle<GetActionsEvent>
 {
     public const string SleepOn = "SleepOnBed";
 
+    // 上次是第幾回合有人要來睡；50 回合內不給別人（GameState.VillageLife）
+    public int LastIdleUsed { get; set; } = -GameState.IdleReuse;
+
     // 睡在上面時，除了自然回血，每幾回合再回 1 點（Qud 是 10 減床的階級，我們沒有物品階級）
     public const int TurnsPerHeal = 10;
 

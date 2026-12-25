@@ -3,6 +3,7 @@
   村莊與房子裡的東西。門、箱子、桌子的字照 Qud（+、■、π），床照 DF（Θ），人照 DF 的人類（U，青色）。
   山羊的生命與護甲照 Qud 的 Goat。村民、村長的數值是自訂；派系是各自的村子，生成村莊時才填（VillageBuilder）。
   村民身上帶的東西在 data/populations/Village.xml，生成村莊時才放（VillageTrades）。標籤 Merchant 是開店的人。
+  沒事時做什麼看標籤（GameState.VillageLife）：IdlesAround 會去睡床、坐椅子（Qud 的 AllowIdleBehavior、SleepOnBed），NoSleep 不睡，Shopper 會去逛店（AIShopper）。
   標籤 Notable 是有名的人物：打死他，那一派扣聲望。
 -->
 <objects>
@@ -117,6 +118,8 @@
     <part Name="Inventory" />
     <stat Name="Hitpoints" Value="15" />
     <tag Name="Humanoid" />
+    <tag Name="IdlesAround" />
+    <tag Name="Shopper" />
     <description>穿著粗布衣服的村民，手上有繭。</description>
   </object>
 
@@ -148,6 +151,7 @@
     <part Name="Restocker" Table="Smith Wares" />
     <tag Name="Merchant" />
     <tag Name="Repairs" />
+    <tag Name="NoSleep" />
     <description>圍裙上全是火星燙出來的小洞，手臂比別人粗一圈。</description>
   </object>
 
@@ -158,6 +162,7 @@
     <part Name="SelfPreservation" Threshold="40" />
     <part Name="Restocker" Table="Apothecary Wares" />
     <tag Name="Merchant" />
+    <tag Name="NoSleep" />
     <description>身上一股曬乾的草味，指甲縫是綠的。</description>
   </object>
 

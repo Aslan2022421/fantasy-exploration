@@ -9,6 +9,9 @@ public sealed class Chair : Part, IHandle<GetActionsEvent>, IHandle<PerformActio
 
     public int Level { get; set; }
 
+    // 上次是第幾回合有人要來坐；50 回合內不給別人（GameState.VillageLife）
+    public int LastIdleUsed { get; set; } = -GameState.IdleReuse;
+
     public int EffectiveLevel => Parent.IsBroken ? BrokenLevel : Level;
 
     public bool HandleEvent(GetActionsEvent e)

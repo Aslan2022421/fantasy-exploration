@@ -123,9 +123,9 @@ internal sealed class TitleScreen : ScreenObject
         Open(new WindowSpec(CauseOf(d), Summaries.Rows(d.Chronicle, d.Messages)) { Text = $"{d.Date}，{d.Place}\n{Summary(d)}，結束於 {d.When:yyyy-MM-dd HH:mm}", Back = OpenRecords });
     }
 
-    // ---- 製作名單：CREDITS.md 給玩家看的部分 ----
+    // ---- 製作名單 ----
 
-    private void OpenCredits() => Open(new WindowSpec("製作名單", Credits.Rows(Path.Combine(AppContext.BaseDirectory, "CREDITS.md"))) { Back = Main });
+    private void OpenCredits() => Open(new WindowSpec("製作名單", Credits.Rows(Path.Combine(AppContext.BaseDirectory, "assets", "credits.txt"))) { Back = Main });
 
     public override bool ProcessKeyboard(Keyboard k)
     {

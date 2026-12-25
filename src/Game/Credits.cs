@@ -2,21 +2,17 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Game;
 
-// 把 CREDITS.md 變成清單的列：標題黃字，去掉 Markdown 的記號；檔案放哪、還沒核對什麼是給開發看的，不列
+// 製作名單：給玩家看的 assets/credits.txt。「# 」開頭是標題（黃字），「左｜右」分兩欄，其他照寫、太長就折行。
+// 每樣素材放哪、改了什麼、還沒核對什麼在 CREDITS.md，那份是給開發看的，不放進畫面
 internal static class Credits
 {
-    private static readonly string[] Skipped = { "- 檔案：", "- 核對：" };
-
     public static List<ListRow> Rows(string path)
     {
         var rows = new List<ListRow>();
-        foreach (var line in File.ReadLines(path).SkipWhile(l => !l.StartsWith("## ")))
-        {
-            if (Skipped.Any(line.StartsWith)) continue;
-            var text = line.Replace("`", "").Replace("<", "").Replace(">", "");
-            if (text.StartsWith("## ")) rows.Add(new ListRow(null, text[3..], "", null, Tint: Palette.Of(DfColor.Yellow)));
-            else rows.AddRange(UiText.Wrap(text, ListWindow.Cols - 4, text.StartsWith("- ") ? 2 : 0).Select(l => new ListRow(null, l, "", null)));
-        }
+        foreach (var line in File.ReadLines(path))
+            if (line.StartsWith("# ")) rows.Add(new ListRow(null, line[2..], "", null, Tint: Palette.Of(DfColor.Yellow)));
+            else if (line.Split('｜') is [var left, var right]) rows.Add(new ListRow(null, left, right, null));
+            else rows.AddRange(UiText.Wrap(line, ListWindow.Cols - 4, 0).Select(l => new ListRow(null, l, "", null)));
         return rows;
     }
 }

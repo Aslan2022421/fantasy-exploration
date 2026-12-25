@@ -32,7 +32,7 @@ internal sealed partial class GameScreen
                 CloseWindows();
                 game.ResumePaused();
                 // 已經在要用的東西旁邊就直接用
-                if (game.TakeAutoUseTarget() is { } use) places.UseAt(use.X, use.Y);
+                if (game.TakeAutoUseTarget() is { } use) places.UseReached(use);
                 Redraw();
             })
             : new(null, "繼續剛才的事", "沒有被打斷的事", null, Dim: true),

@@ -35,8 +35,7 @@ internal sealed partial class GameScreen
         }
         // 遠處能用的東西：走過去，到了旁邊就用它（引擎走到旁邊會把東西交給這裡）
         // 只看知道的：沒看過的格子、看不到的生物不算；要站在上面才能用的（樓梯）走過去就停，不自動上下樓
-        var usable = !game.Seen[x, y] ? null : game.Zone.ObjectsAt(x, y)
-            .FirstOrDefault(o => o != game.Player && !o.IsDead && (!o.IsCreature || game.Visible[x, y]) && game.UseOf(o) is { Reach: > 0 });
+        var usable = !game.Seen[x, y] ? null : places.UsableAt(x, y).FirstOrDefault(o => game.UseOf(o)!.Reach > 0);
         game.WalkOrStep(x, y, usable);
         AfterAction();
     }

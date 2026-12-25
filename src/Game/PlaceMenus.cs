@@ -30,10 +30,21 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
     // 用那一格能用的東西（滑鼠點旁邊的格子）；那裡沒有可以用的就回傳 false
     public bool UseAt(int x, int y)
     {
-        var o = Game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o != Game.Player && !o.IsDead && (!o.IsCreature || Game.Visible[x, y]) && Game.UseOf(o) is { } a && Game.InReach(o, a));
+        var o = UsableAt(x, y).FirstOrDefault(o => Game.InReach(o, Game.UseOf(o)!));
         if (o == null) return false;
         UseOne(o);
         return true;
+    }
+
+    // 那一格能用的東西，人在前面：坐在椅子上、站在床邊的人，點下去是跟他說話，不是用椅子
+    public IEnumerable<GameObject> UsableAt(int x, int y) => Game.Zone.ObjectsAt(x, y)
+        .Where(o => o != Game.Player && !o.IsDead && (!o.IsCreature || Game.Visible[x, y]) && Game.UseOf(o) != null)
+        .OrderByDescending(o => o.IsCreature).ToList();
+
+    // 自動走到旁邊了：用原本要找的那一個，不照格子重挑
+    public void UseReached(GameObject o)
+    {
+        if (!o.IsDead && Game.UseOf(o) is { } a && Game.InReach(o, a)) UseOne(o);
     }
 
     private string Verb(GameObject o) => Game.UseOf(o)?.Text ?? "";

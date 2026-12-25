@@ -272,7 +272,7 @@ internal sealed partial class GameScreen : ScreenObject
                 game.TickAuto();
                 if (game.InterruptCell != null) { alertUntil = Environment.TickCount64 + 1000; alertPhase = true; }
                 // 走到能用的東西旁邊了：直接用（開箱、說話這些要開視窗的由這裡做）
-                if (game.TakeAutoUseTarget() is { } use) places.UseAt(use.X, use.Y);
+                if (game.TakeAutoUseTarget() is { } use) places.UseReached(use);
                 AfterAction();
             }
             return;

@@ -1,0 +1,29 @@
+# 字型
+地圖的字｜PxPlus IBM BIOS　VileR
+中文字｜Noto Sans TC　Adobe
+
+# 怪物與人名
+怪物、人名｜Dungeon World　Sage LaTorra、Adam Koebel
+生物名單｜System Reference Document 5.2.1　Wizards of the Coast
+
+# 世界
+種族與國家的分布、國名｜Fantasy Map Generator　Max Haniyeu（Azgaar）
+世界設定的填空｜《奇幻探索物語 Quest》中文翻譯
+
+# 程式
+畫面｜SadConsole、MonoGame、SDL、OpenAL Soft
+尋路與視野｜GoRogue　Christopher Ridley
+執行環境｜.NET　Microsoft
+
+# 授權
+PxPlus IBM BIOS｜CC BY-SA 4.0，int10h.org/oldschool-pc-fonts
+Noto Sans TC｜SIL Open Font License 1.1
+Dungeon World｜CC BY 3.0，github.com/Sagelt/Dungeon-World
+System Reference Document｜CC BY 4.0
+Fantasy Map Generator｜MIT，github.com/Azgaar/Fantasy-Map-Generator
+SadConsole、GoRogue、.NET｜MIT
+MonoGame｜MS-PL
+
+字型轉成了點陣圖，人名音譯成中文，其他只取部分內容並改寫過。
+
+This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.

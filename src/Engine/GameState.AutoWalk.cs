@@ -161,6 +161,7 @@ public sealed partial class GameState
             AutoUseTarget = target;
             return false;
         }
+        Chase();
         if ((Player.X, Player.Y) == (walkX, walkY))
         {
             FinishWalk();
@@ -171,19 +172,25 @@ public sealed partial class GameState
             case AutoMove.Moved:
                 return true;
             case AutoMove.Arrived:
-                if (walkUseTarget is { } use)
-                {
-                    // 走到能用東西的旁邊了
-                    FinishWalk();
-                    AutoUseTarget = use;
-                    return false;
-                }
+                // 走到能用東西的旁邊了；人已經不在那裡就只是走到
+                var use = walkUseTarget is { } wanted && Beside(wanted) ? wanted : null;
                 FinishWalk();
+                AutoUseTarget = use;
                 return false;
             default:
                 InterruptAuto(Player.IsOverburdened ? "你帶的東西太重" : "走不到那裡");
                 return false;
         }
+    }
+
+    // 要找的是會走動的（說話的人、要打的敵人）：每一步前照牠現在的位置換目的地（照 v0.1.7 actions.js 的 chase）。
+    // 看不到就走到最後看到的地方；路上擋住的格子換了位置要重看
+    private void Chase()
+    {
+        if ((walkUseTarget ?? walkTowardFoe) is not { IsCreature: true, IsDead: false } who || who.Zone != Zone || !Visible[who.X, who.Y]) return;
+        if ((who.X, who.Y) == (walkX, walkY)) return;
+        (walkX, walkY) = (who.X, who.Y);
+        walkBlocked.Clear();
     }
 
     private void FinishWalk()

@@ -54,6 +54,27 @@ public class AutoWalkTests
         Assert.Null(g.TakeAutoUseTarget());
     }
 
+    // 點了村民以後他走開：跟著他現在的位置走，到旁邊才交給畫面去說話，不是停在點下去的那一格
+    [Fact]
+    public void 走向會走動的村民_跟著他走到旁邊才說話()
+    {
+        var g = Field();
+        var villager = GameObjectFactory.Create("Villager");
+        villager.RemovePart(villager.GetPart<Brain>()!);
+        g.Zone.Add(villager, 20, 12);
+        TestData.Look(g);
+        Assert.True(g.WalkOrStep(20, 12, villager));
+        for (var i = 0; i < 6; i++)
+        {
+            Assert.True(g.TickAuto());
+            Assert.True(g.Zone.TryMove(villager, villager.X, villager.Y + 1));
+        }
+        Run(g);
+        Assert.Equal((20, 18), (villager.X, villager.Y));
+        Assert.True(Math.Max(Math.Abs(villager.X - g.Player.X), Math.Abs(villager.Y - g.Player.Y)) <= 1);
+        Assert.Same(villager, g.TakeAutoUseTarget());
+    }
+
     // 把所有格子改成沒看過，只留冒險者腳下那一格：沒看過的格子當成走得過去
     [Fact]
     public void 沒看過的格子照樣走過去()

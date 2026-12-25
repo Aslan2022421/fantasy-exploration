@@ -47,20 +47,13 @@ public static class VillageTrades
         if (free.Count == 0) free = rooms.Count > 0 ? rooms : VillageBuilder.Rooms(zone, elders: true);
         if (free.Count == 0) return;
         var room = free[rng.Next(free.Count)];
-        var inside = VillageBuilder.AlongWalls(zone, room);
-        var spots = rng.Next(50) == 0 || inside.Count == 0 ? VillageBuilder.OutsideWalls(zone, room) : inside;
-        (int x, int y)? Spot()
-        {
-            if (spots.Count == 0) return null;
-            var at = spots[rng.Next(spots.Count)];
-            spots.Remove(at);
-            return at;
-        }
-        if (Spot() is not { } stand) return;
+        var spots = VillageBuilder.FreeSpots(zone, room);
+        if (rng.Next(50) == 0 || spots.Walls.Count + spots.Others.Count == 0) spots = (VillageBuilder.OutsideWalls(zone, room), new());
+        if (VillageBuilder.PickSpot(spots, rng) is not { } stand) return;
         var o = VillageBuilder.Place(zone, who, stand.x, stand.y, rng, zone.Tier);
         foreach (var item in Populations.Create(who, zone.Tier, rng)) o.GetPart<Inventory>()!.Add(item);
         foreach (var (thing, min, max) in things)
-            for (var left = rng.Next(min, max + 1); left > 0 && Spot() is { } at; left--) VillageBuilder.Put(zone, thing, at.x, at.y, rng);
+            for (var left = rng.Next(min, max + 1); left > 0 && VillageBuilder.PickSpot(spots, rng) is { } at; left--) VillageBuilder.Put(zone, thing, at.x, at.y, rng);
     }
 
     // 村長與村民身上的東西，像 Qud 那三種農夫。丘陵與峽谷是果農或牧人（AppleFarmer、PigFarmer 在 Hills_Creatures 與 DesertCanyon_Creatures 兩張表裡），

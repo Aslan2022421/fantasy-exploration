@@ -17,17 +17,18 @@ public static class VillageBuilder
     // 村子的範圍，生成草原時這裡不長樹
     public static bool Covers(int x, int y) => x >= Left && x <= Right && y >= Top && y <= Bottom;
 
-    // merchantRng 不是 null 時再放一位商人（V2）
-    public static void Build(Zone zone, int stairsX, int stairsY, Random rng, Random? merchantRng = null)
+    // merchantRng 不是 null 時再放一位商人（V2）；round 是圓屋，四個角削掉，屋裡的東西跟著往裡挪一格
+    public static void Build(Zone zone, int stairsX, int stairsY, Random rng, Random? merchantRng = null, bool round = false)
     {
         var houses = new List<(int x, int y, int w, int h)>();
+        var inset = round ? 2 : 1;
         foreach (var upper in new[] { true, false })
             foreach (var column in Columns)
             {
                 int w = rng.Next(8, 12), h = rng.Next(5, 8);
                 int x = column + rng.Next(0, 3), y = upper ? 9 - h : 15;
                 if (stairsX >= x - 1 && stairsX <= x + w && stairsY >= y - 1 && stairsY <= y + h) continue;
-                House(zone, x, y, w, h, doorAtBottom: upper, rng);
+                House(zone, x, y, w, h, doorAtBottom: upper, round, rng);
                 houses.Add((x, y, w, h));
             }
 
@@ -38,11 +39,11 @@ public static class VillageBuilder
             var outside = i % 2 == 0;
             var homeY = outside ? (y < 12 ? y + h + 1 : y - 2) : y + h / 2;
             Place(zone, i == 0 ? "VillageElder" : "Villager", x + w / 2 + (outside ? 2 : 0), homeY, rng);
-            Put(zone, "Bed", x + 1, y + 1, rng);
-            Put(zone, "Table", x + w - 2, y + 1, rng);
+            Put(zone, "Bed", x + inset, y + 1, rng);
+            Put(zone, "Table", x + w - 1 - inset, y + 1, rng);
         }
         var (cx, cy, cw, ch) = houses[0];
-        Put(zone, "Chest", cx + cw - 2, cy + ch - 2, rng);
+        Put(zone, "Chest", cx + cw - 1 - inset, cy + ch - 2, rng);
         for (var i = 0; i < 3; i++) Place(zone, "Goat", rng.Next(Left, Right), rng.Next(11, 14), rng);
         if (merchantRng != null) AddMerchant(zone, merchantRng);
     }
@@ -71,11 +72,21 @@ public static class VillageBuilder
             .Select(d => Room(zone, d.X, d.Y)).Where(r => elders || chest == null || !r.Contains((chest.X, chest.Y))).ToList();
     }
 
-    // 屋裡靠牆的空格，門口那一格留著走路
-    public static List<(int x, int y)> AlongWalls(Zone zone, HashSet<(int x, int y)> room)
+    // 屋裡的空格，靠牆的先、其他的後，門口那一格留著走路。PickSpot 拿走一格：靠牆的用完才拿其他的
+    public static (List<(int x, int y)> Walls, List<(int x, int y)> Others) FreeSpots(Zone zone, HashSet<(int x, int y)> room)
     {
         bool Near(int x, int y, Func<GameObject, bool> what) => new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) }.Any(p => zone.ObjectsAt(p.Item1, p.Item2).Any(what));
-        return room.Where(p => zone.ObjectsAt(p.x, p.y).Count == 1 && Near(p.x, p.y, o => o.HasTag("Wall")) && !Near(p.x, p.y, o => o.HasPart<Door>())).OrderBy(p => p).ToList();
+        var free = room.Where(p => zone.ObjectsAt(p.x, p.y).Count == 1 && !Near(p.x, p.y, o => o.HasPart<Door>())).OrderBy(p => p).ToLookup(p => Near(p.x, p.y, o => o.HasTag("Wall")));
+        return (free[true].ToList(), free[false].ToList());
+    }
+
+    public static (int x, int y)? PickSpot((List<(int x, int y)> Walls, List<(int x, int y)> Others) free, Random rng)
+    {
+        var from = free.Walls.Count > 0 ? free.Walls : free.Others;
+        if (from.Count == 0) return null;
+        var at = from[rng.Next(from.Count)];
+        from.Remove(at);
+        return at;
     }
 
     // 貼著牆外面、什麼都沒有的格子
@@ -200,21 +211,35 @@ public static class VillageBuilder
         return seen;
     }
 
-    private static void House(Zone zone, int x0, int y0, int w, int h, bool doorAtBottom, Random rng)
+    // 圓屋照 Qud 的 FabricateHut：四個角空著，斜角各往裡補一格牆
+    private static void House(Zone zone, int x0, int y0, int w, int h, bool doorAtBottom, bool round, Random rng)
     {
         int x1 = x0 + w - 1, y1 = y0 + h - 1, doorX = x0 + w / 2, doorY = doorAtBottom ? y1 : y0;
+        bool Corner(int x, int y) => (x == x0 || x == x1) && (y == y0 || y == y1);
+        bool Edge(int x, int y)
+        {
+            if (x < x0 || x > x1 || y < y0 || y > y1 || (round && Corner(x, y))) return false;
+            return x == x0 || x == x1 || y == y0 || y == y1 || (round && (x == x0 + 1 || x == x1 - 1) && (y == y0 + 1 || y == y1 - 1));
+        }
         for (var x = x0; x <= x1; x++)
             for (var y = y0; y <= y1; y++)
             {
+                if (round && Corner(x, y)) continue;
                 foreach (var old in zone.ObjectsAt(x, y).ToList()) zone.Remove(old);
-                bool side = x == x0 || x == x1, end = y == y0 || y == y1;
                 zone.Add(GameObjectFactory.Create("WoodFloor", rng), x, y);
                 if (x == doorX && y == doorY) { zone.Add(GameObjectFactory.Create("Door", rng), x, y); continue; }
-                if (!side && !end) continue;
+                if (!Edge(x, y)) continue;
                 var wall = GameObjectFactory.Create("HouseWall", rng);
-                wall.GetPart<Render>()!.RenderString = side && end
-                    ? (x == x0 ? (y == y0 ? "╔" : "╚") : y == y0 ? "╗" : "╝")
-                    : end ? "═" : "║";
+                // 接到哪幾邊的牆就畫哪一種
+                wall.GetPart<Render>()!.RenderString = (Edge(x, y - 1), Edge(x, y + 1), Edge(x - 1, y), Edge(x + 1, y)) switch
+                {
+                    (false, true, false, true) => "╔",
+                    (false, true, true, false) => "╗",
+                    (true, false, false, true) => "╚",
+                    (true, false, true, false) => "╝",
+                    (true, true, _, _) => "║",
+                    _ => "═",
+                };
                 wall.GetPart<Physics>()!.Owner = Factions.OfVillage(zone.WX, zone.WY);
                 zone.Add(wall, x, y);
             }

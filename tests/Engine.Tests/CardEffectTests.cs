@@ -145,7 +145,7 @@ public class CardEffectTests
         Assert.All(all, t =>
         {
             var books = t.Zone.AllObjects().Where(o => o.Blueprint == "OldBook").ToList();
-            Assert.Equal(t.Zone.AllObjects().Count(o => o.Blueprint == "Bed"), books.Count);
+            Assert.Equal(t.Zone.AllObjects().Count(o => o.HasPart<Door>()), books.Count);
             Assert.All(books, b => Assert.Contains(t.Zone.ObjectsAt(b.X, b.Y), o => o.Blueprint == "WoodFloor"));
             Assert.All(books, b => Assert.Equal(Factions.OfVillage(t.Zone.WX, t.Zone.WY), b.GetPart<Physics>()!.Owner));
         });

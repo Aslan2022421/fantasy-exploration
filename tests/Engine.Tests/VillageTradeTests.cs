@@ -141,6 +141,56 @@ public class VillageTradeTests
         Assert.All(Folk(old.Zone), o => Assert.NotEmpty(BagOf(o)));
     }
 
+    // ---- 房子 ----
+
+    // 用字畫出一村的牆
+    private static string Glyphs(Zone z) => string.Concat(z.AllObjects().Where(o => o.Blueprint == "HouseWall").Select(o => o.GetPart<Render>()!.RenderString));
+
+    [Fact]
+    public void 一村一種房子_方屋圓屋各半_圓屋也圍得起來()
+    {
+        int round = 0, square = 0;
+        foreach (var (zone, _, _) in Villages.Value)
+        {
+            var rooms = VillageBuilder.Rooms(zone, elders: true);
+            var kinds = rooms.Select(r =>
+            {
+                int x0 = r.Min(p => p.x), x1 = r.Max(p => p.x), y0 = r.Min(p => p.y), y1 = r.Max(p => p.y);
+                // 木地板的外圈不是牆就是門
+                var open = r.Where(p => !zone.ObjectsAt(p.x, p.y).Any(o => o.HasTag("Wall") || o.HasPart<Door>())).ToList();
+                Assert.All(open, p => Assert.All(from dx in new[] { -1, 0, 1 } from dy in new[] { -1, 0, 1 } select (p.x + dx, p.y + dy), n => Assert.Contains(n, r)));
+                return r.Contains((x0, y0));
+            }).Distinct().ToList();
+            Assert.Single(kinds);
+            if (kinds[0]) square++; else round++;
+            foreach (var g in "╔╗╚╝") Assert.Equal(rooms.Count * (kinds[0] ? 1 : 3), Glyphs(zone).Count(c => c == g));
+        }
+        Assert.InRange(round / (double)(round + square), 0.4, 0.6);
+    }
+
+    [Fact]
+    public void 屋子的用途_坐人的有椅子_儲藏室有藤籃_村長家照舊()
+    {
+        int seating = 0, storage = 0, all = 0;
+        foreach (var (zone, _, _) in Villages.Value)
+        {
+            var others = VillageBuilder.Rooms(zone, elders: false);
+            var elder = VillageBuilder.Rooms(zone, elders: true).Single(r => others.All(o => !o.SetEquals(r)));
+            List<GameObject> In(HashSet<(int x, int y)> room, string blueprint) => room.SelectMany(p => zone.ObjectsAt(p.x, p.y)).Where(o => o.Blueprint == blueprint).ToList();
+            Assert.Single(In(elder, "Bed"));
+            Assert.Single(In(elder, "Chest"));
+            foreach (var room in others)
+            {
+                all++;
+                if (In(room, "Bed").Count > 0) { Assert.InRange(In(room, "Chair").Count, 0, 1); continue; }
+                if (In(room, "Chair").Count > 0) { seating++; Assert.InRange(In(room, "Chair").Count, 2, 4); }
+                else { storage++; Assert.True(In(room, "Basket").Count >= 3); }
+            }
+        }
+        Assert.InRange((seating + storage) / (double)all, 0.17, 0.30);
+        Assert.True(storage > seating && seating > 10, $"{storage} {seating}");
+    }
+
     // ---- 行業 ----
 
     [Fact]
@@ -153,13 +203,13 @@ public class VillageTradeTests
             var smith = Assert.Single(Folk(zone), o => o.Blueprint == "Blacksmith");
             var healer = Assert.Single(Folk(zone), o => o.Blueprint == "Apothecary");
             Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "Workbench"), 2, 3);
-            Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "Basket"), 2, 7);
             Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "AlchemistTable"), 0, 1);
             Assert.All(zone.AllObjects().Where(o => o.Blueprint is "Workbench" or "Basket"), o => Assert.Equal(Factions.OfVillage(zone.WX, zone.WY), o.Owner));
             var rooms = VillageBuilder.Rooms(zone, elders: true);
             var (a, b) = (rooms.FindIndex(r => r.Contains((smith.X, smith.Y))), rooms.FindIndex(r => r.Contains((healer.X, healer.Y))));
             if (a < 0 || b < 0) { outside++; continue; }
             if (rooms.Count >= 4) Assert.NotEqual(a, b);
+            Assert.InRange(rooms[b].SelectMany(p => zone.ObjectsAt(p.x, p.y)).Count(o => o.Blueprint == "Basket"), 2, 7);
             // 工作台跟鐵匠在同一間
             Assert.All(zone.AllObjects().Where(o => o.Blueprint == "Workbench"), o => Assert.Contains((o.X, o.Y), rooms[a]));
         }

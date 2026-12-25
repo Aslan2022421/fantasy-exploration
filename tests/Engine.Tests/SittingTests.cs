@@ -100,7 +100,7 @@ public class SittingTests
     }
 
     [Fact]
-    public void 村莊每間屋子最多一張_不擋路()
+    public void 村莊每間住家最多一張_不擋路()
     {
         var world = new ZoneManager(7);
         var (houses, chairs) = (0, 0);
@@ -108,12 +108,13 @@ public class SittingTests
         {
             var zone = world.GetZone(v.x, v.y, Zone.SurfaceZ);
             var here = zone.AllObjects().Where(o => o.HasPart<Chair>()).ToList();
-            var doors = zone.AllObjects().Count(o => o.HasPart<Door>());
-            Assert.True(here.Count <= doors);
+            // 有床的是住家；坐人的屋子有好幾張（VillageTradeTests）
+            var homes = VillageBuilder.Rooms(zone, elders: true).Where(r => r.Any(p => zone.ObjectsAt(p.x, p.y).Any(o => o.HasPart<Bed>()))).Select(r => here.Count(o => r.Contains((o.X, o.Y)))).ToList();
+            Assert.All(homes, n => Assert.InRange(n, 0, 1));
             Assert.All(here, o => Assert.Contains(zone.ObjectsAt(o.X, o.Y), f => f.Blueprint == "WoodFloor"));
             Assert.All(here, o => Assert.DoesNotContain(zone.ObjectsAt(o.X, o.Y), f => f.GetPart<Physics>()?.Solid == true));
-            houses += doors;
-            chairs += here.Count;
+            houses += homes.Count;
+            chairs += homes.Sum();
         }
         Assert.InRange(chairs / (double)houses, 0.35, 0.65);
     }

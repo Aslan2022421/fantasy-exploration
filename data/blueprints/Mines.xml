@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  礦坑（v0.1 的 stone-mine、metal-mine、crystal-mine）：3×3 格，Pattern 是三列的字；v0.1 圖樣裡的空格填邊上的碎礦。
+  藍圖名是主要的礦加 Mine（MineBuilder）。沒有 Wall 標籤也沒有生命，走路撞上去不會挖、也打不壞。
+-->
+<objects>
+  <object Name="MineBase" Inherits="Object">
+    <part Name="Render" DisplayName="礦坑" RenderString="♦" Color="LightBlue" RenderLayer="2" Occluding="true" />
+    <part Name="Physics" Solid="true" />
+    <part Name="Mine" Pattern="•♦•/♦♦♦/•♦•" />
+    <tag Name="NoDamage" />
+  </object>
+
+  <object Name="StoneMine" Inherits="MineBase">
+    <part Name="Render" DisplayName="石礦" RenderString="#" Color="Brown" />
+    <part Name="Mine" Pattern="•#•/###/###" />
+    <description>露在地面上的岩層，敲得下整塊的石頭。</description>
+  </object>
+
+  <object Name="CopperOreMine" Inherits="MineBase">
+    <part Name="Render" DisplayName="銅礦坑" />
+    <description>往下挖的礦坑，坑壁夾著發紅的金屬。</description>
+  </object>
+
+  <object Name="IronOreMine" Inherits="MineBase">
+    <part Name="Render" DisplayName="鐵礦坑" />
+    <description>往下挖的礦坑，坑壁帶著鏽色。</description>
+  </object>
+
+  <object Name="SilverOreMine" Inherits="MineBase">
+    <part Name="Render" DisplayName="銀礦坑" />
+    <description>往下挖的礦坑，石縫裡有一絲一絲的亮線。</description>
+  </object>
+
+  <object Name="FrostCrystalMine" Inherits="MineBase">
+    <part Name="Render" DisplayName="冰晶礦坑" RenderString="☼" Color="Cyan" />
+    <part Name="Mine" Pattern="+☼+/☼+☼/+☼+" />
+    <description>一簇一簇的透明晶體，靠近就覺得冷。</description>
+  </object>
+</objects>

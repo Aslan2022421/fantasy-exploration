@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 地表的礦坑：地形標籤 Mine 寫「藍圖名:權重,藍圖名:權重」
+// 地表的礦坑：地形標籤 Mine 寫「藍圖名:權重,藍圖名:權重」，第一種是主要的礦，礦坑的藍圖是它的名字加 Mine
 public static class MineBuilder
 {
     // 用自己的亂數，不動那一區生成的亂數
@@ -9,7 +9,62 @@ public static class MineBuilder
     // 一區有礦坑的機率（%）：v0.1 一區平均 1 處、一區 96×96 格，照面積換算到 80×25 格是 1 ÷ 4.6（使用者定照面積換算）
     public const int Percent = 22;
 
+    // 離區的邊緣至少幾格
+    public const int Margin = 2;
+
     public static void Place(Zone zone, string land, Random rng)
     {
+        var yields = Terrains.Tag(land, "Mine");
+        if (yields.Length == 0 || rng.Next(100) >= Percent) return;
+        var spots = Spots(zone);
+        if (spots.Count == 0) return;
+        var (x, y) = spots[rng.Next(spots.Count)];
+        Put(zone, yields, x, y, rng);
+    }
+
+    // 在左上角 (x, y) 放一處
+    public static void Put(Zone zone, string yields, int x, int y, Random rng)
+    {
+        var layers = rng.Next(Mine.MinLayers, Mine.MaxLayers + 1);
+        for (var dy = 0; dy < Mine.Size; dy++)
+            for (var dx = 0; dx < Mine.Size; dx++)
+            {
+                var o = GameObjectFactory.Create(yields.Split(':')[0] + "Mine", rng);
+                var mine = o.GetPart<Mine>()!;
+                (mine.Site, mine.Layers, mine.Left, mine.Yields) = (y * Zone.Width + x, layers, layers * Mine.UsesPerLayer, yields);
+                o.GetPart<Render>()!.RenderString = mine.Pattern.Split('/')[dy][dx].ToString();
+                zone.Add(o, x + dx, y + dy);
+            }
+    }
+
+    // 放得下的左上角：九格是空地，外面一圈都走得過去。圈上的 16 格頭尾相連，原本穿過這九格的路都能沿著圈繞，
+    // 所以不會把區切開，也不會讓樓梯走不到
+    private static List<(int x, int y)> Spots(Zone zone)
+    {
+        var free = new bool[Zone.Width, Zone.Height];
+        var walk = new bool[Zone.Width, Zone.Height];
+        for (var x = 0; x < Zone.Width; x++)
+            for (var y = 0; y < Zone.Height; y++)
+            {
+                var here = zone.ObjectsAt(x, y);
+                free[x, y] = here.All(o => o.HasTag("Floor") && !o.IsWater && !o.HasTag("Road") && o.GetPart<Physics>()?.Solid != true);
+                walk[x, y] = here.All(o => o.GetPart<Physics>()?.Solid != true && !o.HasPart<Door>() && !o.HasPart<Pit>());
+            }
+        var spots = new List<(int x, int y)>();
+        for (var x = Margin; x + Mine.Size <= Zone.Width - Margin; x++)
+            for (var y = Margin; y + Mine.Size <= Zone.Height - Margin; y++)
+                if (Fits(x, y)) spots.Add((x, y));
+        return spots;
+
+        bool Fits(int x, int y)
+        {
+            for (var dx = -1; dx <= Mine.Size; dx++)
+                for (var dy = -1; dy <= Mine.Size; dy++)
+                {
+                    var inside = dx >= 0 && dy >= 0 && dx < Mine.Size && dy < Mine.Size;
+                    if (!(inside ? free : walk)[x + dx, y + dy]) return false;
+                }
+            return true;
+        }
     }
 }

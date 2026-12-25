@@ -175,6 +175,8 @@ public class VillageTests
         var q = g.OfferQuest();
         g.AcceptQuest(q);
         Assert.Same(q, g.CurrentQuest);
+        // 村民會幫忙打，搶走的不算冒險者的
+        foreach (var o in g.Zone.Creatures.Where(o => o != g.Player).ToList()) g.Zone.Remove(o);
         var (dx, dy) = TestData.FreeDir(g);
         for (var i = 0; i < q.Need; i++)
         {

@@ -60,6 +60,8 @@ public static partial class SaveGame
             w.WriteEndArray();
             w.WritePropertyName("Quests");
             JsonSerializer.Serialize(w, g.Quests);
+            w.WritePropertyName("SiteOffers");
+            JsonSerializer.Serialize(w, g.SiteOffers);
             w.WritePropertyName("KnownVillages");
             JsonSerializer.Serialize(w, g.KnownVillages);
             w.WritePropertyName("KnownLairs");
@@ -234,6 +236,7 @@ public static partial class SaveGame
         if (root.TryGetProperty("KnownRuins", out var known)) game.KnownRuins.UnionWith(known.Deserialize<List<string>>()!);
         if (root.TryGetProperty("Deeds", out var deeds)) game.Deeds.AddRange(deeds.Deserialize<List<Deed>>()!);
         if (root.TryGetProperty("KnownFacts", out var facts)) game.KnownFacts.UnionWith(facts.Deserialize<List<string>>()!);
+        if (root.TryGetProperty("SiteOffers", out var offers)) game.SiteOffers.AddRange(offers.Deserialize<List<Quest>>()!);
         ReadJournal(root, game);
         // 站在世界地圖上存的檔：後來才有的路這時候就畫出來
         if (game.OnWorldMap) game.RefreshWorldMap();

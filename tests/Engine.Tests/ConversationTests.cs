@@ -296,7 +296,7 @@ public class ConversationTests
         g.AcceptQuest(q);
         q.Progress = q.Need;
         g.TurnInQuest(q);
-        Assert.Contains(g.Deeds, d => d.Kind == (q.Kind == QuestKind.Slay ? DeedKind.Slay : DeedKind.Fetch));
+        Assert.Contains(g.Deeds, d => d.Kind.ToString() == q.Kind.ToString());
     }
 
     // ---- 道別、存檔 ----

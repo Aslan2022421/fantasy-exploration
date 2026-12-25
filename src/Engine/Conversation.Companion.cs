@@ -24,7 +24,7 @@ public sealed partial class Conversation
     {
         var rows = new List<TalkOption> { Topic("you.mate.how", () => Say(Line(Hurt ? "mate.hurt" : "mate.fine"))) };
         if (game.Quests.LastOrDefault(q => !q.TurnedIn) is { } q)
-            rows.Add(Topic("you.mate.quest", () => Say(Line(q.Kind == QuestKind.Slay ? "mate.quest.slay" : "mate.quest.fetch", ("foe", q.TargetName))), ("title", q.Title)));
+            rows.Add(Topic("you.mate.quest", () => Say(Line($"mate.quest.{q.Kind.ToString().ToLowerInvariant()}", ("foe", q.TargetName), ("place", q.TargetName))), ("title", q.Title)));
         rows.Add(new(You("you.leave"), TalkAct.Leave, () => Text = Line("mate.bye")));
         return rows;
     }

@@ -2,7 +2,7 @@
 <!--
   村民的對話（使用者核可的草稿在 design/dialogue.md）。Id 是哪一種話，同一個 Id 好幾句時同一村的人輪流分到不同的。
   Temper 是照脾氣分的：Warm 熱心、Timid 怕事、Cool 不在乎。{ } 由 Conversation 代入：
-  name 自己的名字、elder 村長、nation 這裡的國家、way 方向（東邊、附近）、foe 怪物、place 地方、thing 東西、count 數量、text 史事、a b 混血的兩族、time 路程。
+  name 自己的名字、elder 村長、nation 這裡的國家、way 方向（東邊、附近）、foe 怪物、place 地方、thing 東西、count 數量、text 史事、mark 指路用的地標、path 路或河、a b 混血的兩族、time 路程。
   you. 開頭的是冒險者說的話。
 -->
 <dialogue>
@@ -108,6 +108,18 @@
   <say Id="quest.again">上次{thing}的事多虧你了。這次又要麻煩你。</say>
   <say Id="quest.slay">有。{place}最近有{foe}，放羊的人都不敢過去。你打得過的話，幫我們除掉 {count} 隻就好。</say>
   <say Id="quest.fetch">有件事不太好意思開口。哥布林半夜溜進來，把我家的{thing}拿走了，躲進{place}。你能不能幫我找回來？</say>
+  <say Id="quest.site.travelers">上次有幾個過路的在這裡住了一晚，喝多了，說起{place}。問在哪裡，又沒有人肯講清楚。我一直想知道，你能不能幫我去找？</say>
+  <say Id="quest.site.records">我整理以前的紀錄，翻到有人寫過{place}，怎麼走卻只寫了一半。那裡現在變成什麼樣子，沒有人知道。你能不能幫我去找？</say>
+  <say Id="site.path">只知道有條{path}經過{mark}，沿著往{dir}走就會到。</say>
+  <say Id="site.direction">只知道從{mark}往{dir}走，{time}。</say>
+  <say Id="site.beside">只知道就在{mark}旁邊。</say>
+  <say Id="site.within">只知道離{mark}不遠。</say>
+  <say Id="site.home">我們村子</say>
+  <say Id="site.marked">{mark}在哪裡，我幫你在地圖上點出來了。</say>
+  <say Id="you.site.why">為什麼想知道那裡？</say>
+  <say Id="site.why">總有一天會有人往那邊走。那裡有什麼、住了誰，先弄清楚比較安心。</say>
+  <say Id="you.site.known">那個地方我知道在哪。</say>
+  <say Id="site.known">你知道？那太好了，慢慢講，我記下來。……好，寫好了。來，這幾樣你挑一樣。</say>
   <say Id="you.harm">牠們傷到人了嗎？</say>
   <say Id="harm">還沒。我就是不想等到那時候。</say>
   <say Id="you.matter">那東西很重要嗎？</say>
@@ -125,6 +137,9 @@
   <say Id="progress.slay.none">{foe}還在那邊。不急，你小心一點。</say>
   <say Id="progress.slay.some">聽說少了 {count} 隻？我就知道找對人了。</say>
   <say Id="progress.fetch">{thing}有消息嗎？……沒關係，慢慢找。</say>
+  <say Id="progress.site">{place}還沒找到？沒關係，慢慢找，別走丟了。</say>
+  <say Id="you.done.site">{place}我找到了。</say>
+  <say Id="done.site">真的有這個地方啊！你等等，我把怎麼走記下來。……好了，謝謝你。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.done.slay">那些{foe}都解決了。</say>
   <say Id="done.slay">真的？太好了，明天可以放羊了。來，這幾樣你挑一樣，別跟我客氣。</say>
   <say Id="you.done.fetch">你看，是不是這個？</say>
@@ -161,6 +176,8 @@
   <say Id="news.Slay.heard">你就是幫{way}那個村子除掉{foe}的人？我們這邊也缺一個呢。</say>
   <say Id="news.Fetch.seen">{elder}最近心情很好，逢人就說你的事。</say>
   <say Id="news.Fetch.heard">你就是幫{way}那個村子找回{thing}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Site.seen">{elder}一直在講你找到{place}的事，連怎麼走都寫下來了。</say>
+  <say Id="news.Site.heard">你就是幫{way}那個村子找到{place}的人？那麼遠你也肯走。</say>
   <say Id="news.tail" Temper="Warm">哪天見到，我一定要請那個人喝一杯。</say>
   <say Id="news.tail" Temper="Timid">會做這種事的人，也挺可怕的吧。</say>
   <say Id="news.tail" Temper="Cool">跟我沒什麼關係就是了。</say>

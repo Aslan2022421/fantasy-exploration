@@ -39,6 +39,9 @@
   <say Id="mate.quest.slay" Temper="Warm">當然要幫啊，放羊的人都不敢出門了。</say>
   <say Id="mate.quest.slay" Temper="Timid">{foe}會咬人的耶……你走前面好不好？</say>
   <say Id="mate.quest.slay" Temper="Cool">打幾隻{foe}而已。你說了算。</say>
+  <say Id="mate.quest.site" Temper="Warm">{place}？走走看，找不到再問路。</say>
+  <say Id="mate.quest.site" Temper="Timid">連在哪裡都不清楚……我們會不會迷路啊？</say>
+  <say Id="mate.quest.site" Temper="Cool">反正都是走路。你帶路。</say>
   <say Id="mate.quest.fetch" Temper="Warm">那東西對人家很重要吧？我們去找回來。</say>
   <say Id="mate.quest.fetch" Temper="Timid">要進洞裡喔……裡面很黑吧。</say>
   <say Id="mate.quest.fetch" Temper="Cool">找東西我沒意見。你決定。</say>
@@ -52,6 +55,9 @@
   <say Id="mate.deed.Fetch" Temper="Cool">做完了。下一件呢？</say>
 
   <!-- 清掉據點、打倒大傢伙、帶走遺物 -->
+  <say Id="mate.deed.Site" Temper="Warm">原來真的找得到！下次再有這種事，記得叫我。</say>
+  <say Id="mate.deed.Site" Temper="Timid">總算回來了……腳好痠。</say>
+  <say Id="mate.deed.Site" Temper="Cool">路是走了不少。下一件呢？</say>
   <say Id="mate.deed.Lair" Temper="Warm">全清掉了！以後這條路誰都能走。</say>
   <say Id="mate.deed.Lair" Temper="Timid">真的都沒有了嗎？……你再看一次好不好。</say>
   <say Id="mate.deed.Lair" Temper="Cool">吵的都沒了。走吧。</say>

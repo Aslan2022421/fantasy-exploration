@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-public enum DeedKind { Lair, Big, Relic, Slay, Fetch }
+public enum DeedKind { Lair, Big, Relic, Slay, Fetch, Site }
 
 // 冒險者做過、會傳出去的一件事：在哪一區、第幾回合，跟什麼怪物、地方、東西有關。存檔直接序列化
 public sealed class Deed
@@ -18,6 +18,9 @@ public sealed class Deed
 // 同一個人講同一件事永遠同一種說法
 public sealed partial class GameState
 {
+    // 替村長做的事
+    public static bool IsChore(DeedKind kind) => kind is DeedKind.Slay or DeedKind.Fetch or DeedKind.Site;
+
     // 走過一區要幾回合（一區的寬）、最遠傳幾區、一個人最多講幾件、聽來的說錯的機率（%）；後三個沿用 v0.1
     public const int NewsTurnsPerZone = Zone.Width, NewsZones = 8, NewsCount = 2, NewsWrongPercent = 20;
 
@@ -56,7 +59,7 @@ public sealed partial class GameState
             var d = Deeds[i];
             var away = Math.Max(Math.Abs(d.WX - Zone.WX), Math.Abs(d.WY - Zone.WY));
             if (away > NewsZones || Actions.Turns < d.Turn + Math.Max(1, away) * NewsTurnsPerZone) continue;
-            var chore = d.Kind is DeedKind.Slay or DeedKind.Fetch;
+            var chore = IsChore(d.Kind);
             // 村長不會說「村長最近心情很好」
             if (chore && away == 0 && who.Parent.GetPart<Talker>() is { QuestGiver: true }) continue;
             var how = chore ? (away == 0 ? "seen" : "heard") : away <= 1 ? "seen" : Percent(who.Voice, i) < NewsWrongPercent ? "wrong" : "heard";

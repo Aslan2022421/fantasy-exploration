@@ -77,7 +77,7 @@
   <say Id="now.empty">昨天又去數了一次，少了兩袋。真的不是我數錯。</say>
   <say Id="now.dry">溪水越來越少了。以前到膝蓋，現在連腳背都淹不到。</say>
   <say Id="now.dry">去溪邊提水，桶子要放橫了才裝得到。</say>
-  <say Id="now.dry">溪水再少下去，田裡的東西就要乾死了。</say>
+  <say Id="now.dry">溪水再少下去，連喝的都要省著喝了。</say>
   <say Id="now.nodig">下坑的人都不肯再下去。問看到了什麼，又都不說。</say>
   <say Id="now.nodig">坑裡的工具還丟在那裡，沒有人敢去拿。</say>
   <say Id="now.nodig">我弟弟以前天天下坑，現在連坑口都不肯靠近。</say>
@@ -107,7 +107,7 @@
   <say Id="after.empty">我還懷疑過隔壁那家。……你別說出去。</say>
   <say Id="after.dry">溪水回來了！我走過去看，鞋子全濕了。</say>
   <say Id="after.dry">提水不用再把桶子放橫了。</say>
-  <say Id="after.dry">有水了，田裡的東西有救了。</say>
+  <say Id="after.dry">有水了，喝水不用再數著喝了。</say>
   <say Id="after.nodig">有人肯下坑了。第一個下去的，上來以後吹牛吹了一整晚。</say>
   <say Id="after.nodig">丟在坑裡的工具，總算有人去拿回來了。</say>
   <say Id="after.nodig">我弟弟又下坑去了，叫都叫不住。</say>

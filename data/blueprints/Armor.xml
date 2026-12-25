@@ -14,6 +14,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="2" />
     <tag Name="Mods" Value="Body,Common" />
+    <tag Name="Metal" />
     <description>青銅片像魚鱗一樣疊在皮襯上。</description>
   </object>
 
@@ -25,6 +26,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="2" />
     <tag Name="Mods" Value="Body,Common" />
+    <tag Name="Metal" />
     <description>青銅環一環扣一環的甲衣。</description>
   </object>
 
@@ -47,6 +49,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="3" />
     <tag Name="Mods" Value="Body,Common" />
+    <tag Name="Metal" />
     <description>整片鐵板打成的胸甲。</description>
   </object>
 
@@ -58,6 +61,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="3" />
     <tag Name="Mods" Value="Helmet,Head,Common" />
+    <tag Name="Metal" />
     <description>護到臉頰的鐵盔。</description>
   </object>
 
@@ -69,6 +73,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="3" />
     <tag Name="Mods" Value="Glove,Common" />
+    <tag Name="Metal" />
     <description>指節包著鐵片。</description>
   </object>
 
@@ -80,6 +85,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="3" />
     <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="Metal" />
     <description>鐵片包覆的重靴。</description>
   </object>
 
@@ -91,6 +97,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="3" />
     <tag Name="Mods" Value="Glove,Common" />
+    <tag Name="Metal" />
     <description>鐵環編的手套。</description>
   </object>
 
@@ -102,6 +109,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="3" />
     <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="Metal" />
     <description>外面罩著鐵環的靴子。</description>
   </object>
 
@@ -113,6 +121,7 @@
     <tag Name="Category" Value="盾" />
     <tag Name="Tier" Value="3" />
     <tag Name="Mods" Value="Shield,Common" />
+    <tag Name="Metal" />
     <description>綁在手臂上的鐵盾。</description>
   </object>
 
@@ -124,6 +133,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="4" />
     <tag Name="Mods" Value="Body,Common" />
+    <tag Name="Metal" />
     <description>泛著冷光的鋼胸甲。</description>
   </object>
 
@@ -135,6 +145,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="4" />
     <tag Name="Mods" Value="Glove,Common" />
+    <tag Name="Metal" />
     <description>泛著冷光的鋼護手。</description>
   </object>
 
@@ -146,6 +157,7 @@
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="4" />
     <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="Metal" />
     <description>泛著冷光的鋼戰靴。</description>
   </object>
 
@@ -157,6 +169,7 @@
     <tag Name="Category" Value="盾" />
     <tag Name="Tier" Value="4" />
     <tag Name="Mods" Value="Shield,Common" />
+    <tag Name="Metal" />
     <description>綁在手臂上的鋼盾。</description>
   </object>
 
@@ -223,6 +236,7 @@
     <tag Name="Category" Value="盾" />
     <tag Name="Tier" Value="5" />
     <tag Name="Mods" Value="Shield,Common" />
+    <tag Name="Metal" />
     <description>綁在手臂上的精金盾。</description>
   </object>
 </objects>

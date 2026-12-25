@@ -57,13 +57,14 @@ public static class MeleeCombat
         // 挖掘工具打牆（Drill 的 GetWeaponHitDice、WeaponDealDamage）
         var drill = target.HasTag("Wall") ? weapon.Parent?.GetPart<DiggingTool>() : null;
         var swarm = attacker.GetPart<Swarmer>()?.BonusAgainst(target) ?? 0;
-        var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus + attacker.ToHitFromEffects + swarm, target.DodgeValue);
+        var hitPercent = HitPercent(attacker.StatMod(Stats.Agility) + weapon.HitBonus + attacker.ToHitFromEffects + (attacker.GetPart<Body>()?.ToHitBonus ?? 0) + swarm, target.DodgeValue);
         // 暴擊必中，所以命中率不會比暴擊率低
         hitPercent = Math.Max(hitPercent, CriticalPercentOf(weapon.CritBonus));
         var roll = rng.Next(100);
         var critical = roll < CriticalPercentOf(weapon.CritBonus);
-        var extra = (critical ? 1 : 0) + target.PenetrationTaken + swarm;
-        var bonus = attacker.StatMod(Stats.Strength) + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
+        // 長刃的暴擊穿透更多
+        var extra = (critical ? 1 + (weapon.Kind == WeaponKind.LongBlade ? WeaponKinds.LongBladeCriticalPenetration : 0) : 0) + target.PenetrationTaken + swarm;
+        var bonus = weapon.StatModOf(attacker) + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
         var maxBonus = weapon.MaxStrengthBonus + weapon.PenBonus + extra + (drill?.PenetrationBonus ?? 0);
         if (roll >= hitPercent) return new MeleeResult(false, false, 0, 0, 0, hitPercent, 0);
 

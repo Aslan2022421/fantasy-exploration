@@ -13,7 +13,7 @@ public sealed partial class GameState
         if (PlayerDead) return "你倒下了。";
         if (OnWorldMap) return "在世界地圖上不能投擲。";
         if (ThrownWeaponObject is not { } item) return "你沒有投擲武器。";
-        return item.IsBroken ? $"{item.BaseName}，不能投擲。" : null;
+        return item.IsBusted ? $"{item.BaseName}，不能投擲。" : null;
     }
 
     // 投擲瞄準 (x, y)：不偏時飛過的格子（到目標或第一個擋住的地方為止），那格看得到的生物，以及丟中它的機率（%）
@@ -111,7 +111,7 @@ public sealed partial class GameState
         if (left) Zone.Drop(thrown, lx, ly);
 
         // 裝備格空了自動從背包補同一種，不另外花時間
-        if (ThrownWeaponObject == null && Bag.Objects.FirstOrDefault(o => o.Blueprint == item.Blueprint) is { } same)
+        if (ThrownWeaponObject == null && Bag.Objects.FirstOrDefault(o => o.Blueprint == item.Blueprint && !o.IsBusted) is { } same)
         {
             var one = same.Split(1);
             if (one == same) Bag.Objects.Remove(same);
@@ -155,7 +155,7 @@ public sealed partial class GameState
     // 智力每 5 點多估一次射程（最多 5 次），取最短的，愈聰明愈不會白丟
     private bool TryEnemyThrow(GameObject c, GameObject target)
     {
-        if (c.GetPart<Inventory>() is not { } bag || bag.Objects.FirstOrDefault(o => o.HasPart<ThrownWeapon>() && !o.IsBroken && o.BlueprintTag("NoAIEquipAsThrownWeapon") == null) is not { } item) return false;
+        if (c.GetPart<Inventory>() is not { } bag || bag.Objects.FirstOrDefault(o => o.HasPart<ThrownWeapon>() && !o.IsBusted && o.BlueprintTag("NoAIEquipAsThrownWeapon") == null) is not { } item) return false;
         var guesses = Math.Clamp(c.Stat(Stats.Intelligence) / 5, 1, 5);
         var roll = Enumerable.Range(0, guesses).Min(_ => rng.Next(1, ThrowCombat.RangeRollMax + 1));
         if (Steps(c, target) > ThrowCombat.Range(c.StatMod(Stats.Strength), roll)) return false;

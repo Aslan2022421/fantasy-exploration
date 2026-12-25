@@ -33,9 +33,13 @@ public sealed partial class GameObject
     // 名字前面加上附加特性：「銳利、配重的鋼長劍」
     public string FullName => GetPart<ItemMods>()?.Prefix + PlainName;
 
-    // 壞掉時名字後面加「（壞了）」（D7-3）
+    // 壞掉時名字後面加「（壞了）」（D7-3），生鏽加「（生鏽）」（D7-4）
     public bool IsBroken => HasEffect<BrokenEffect>();
-    public string BaseName => FullName + (IsBroken ? "（壞了）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
+    public bool IsRusted => HasEffect<RustedEffect>();
+    // 壞掉或生鏽：不能裝備、功能停掉，要修（Repair）才會好
+    public bool IsBusted => HasEffect<BustedEffect>();
+    public string BustedText => IsBroken ? "壞了" : "生鏽了";
+    public string BaseName => FullName + (IsBroken ? "（壞了）" : "") + (IsRusted ? "（生鏽）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
 
     // 這件護甲現在的護甲值：破甲扣掉幾點，最少 0
     public int WornArmorValue => GetPart<Armor>() is { } a ? a.AV - (GetEffect<ShatteredArmorEffect>()?.Amount ?? 0) : 0;
@@ -137,12 +141,12 @@ public sealed partial class GameObject
     }
     public int MentalArmor => 4 + StatMod(Stats.Willpower) + Stat(Stats.MA);
 
-    // 負重：背包加裝備的重量；上限是力量 × 15（Qud 的 MAXIMUM_CARRIED_WEIGHT_PER_STRENGTH），超過就走不動
+    // 負重：背包加裝備的重量（浮在身邊的不算）；上限是力量 × 15（Qud 的 MAXIMUM_CARRIED_WEIGHT_PER_STRENGTH）再乘裝備給的倍數，超過就走不動
     public int CarriedWeight =>
         (GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>())
-        .Concat(GetPart<Body>()?.Equipped.Values ?? Enumerable.Empty<GameObject>())
+        .Concat(GetPart<Body>()?.Equipped.Where(kv => kv.Key != Body.FloatingSlot).Select(kv => kv.Value) ?? Enumerable.Empty<GameObject>())
         .Sum(o => o.Weight);
-    public int MaxCarriedWeight => Stat(Stats.Strength) * 15;
+    public int MaxCarriedWeight => (int)(Stat(Stats.Strength) * 15 * (GetPart<Body>()?.CarryFactor ?? 1));
     public bool IsOverburdened => CarriedWeight > MaxCarriedWeight;
 
     // 永久改變一項數值的基礎值。堅韌改變幾點，生命上限就跟著改變幾點，再加上「修正變多少 ×（等級 − 1）」；

@@ -144,7 +144,20 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
 // 天生武器的力量上限是 1000，等於不限。判定見 MeleeCombat
 public sealed class MeleeWeapon : Part
 {
+    // 不是武器的東西拿來打（Qud 的 PhysicalObject）：1d2、不吃力量加成，當棍算
+    public static readonly MeleeWeapon Improvised = new() { Verb = "敲", MaxStrengthBonus = 0 };
+
     public string Verb { get; set; } = "打";
+    // 種類（WeaponKinds）；直接問 WeaponKinds.Of，沒寫的它會補
+    public WeaponKind Kind { get; set; }
+    // 穿透用哪一項屬性；用逗號寫好幾項就取修正最高的。IgnoreStrength 是都不吃（Qud 的 Stat、WeaponIgnoreStrength）
+    public string Stat { get; set; } = Stats.Strength;
+    public bool IgnoreStrength { get; set; }
+
+    // who 用它時的屬性修正，還沒跟上限比
+    public int StatModOf(GameObject who) => IgnoreStrength ? 0
+        : Stat.Split(',').Where(s => who.GetStat(s) != null).Select(s => (int?)who.StatMod(s)).Max() ?? 0;
+
     public int HitBonus { get; set; }
     public int PenBonus { get; set; }
     // 暴擊率多幾個 5%

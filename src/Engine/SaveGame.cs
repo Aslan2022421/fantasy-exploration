@@ -294,6 +294,7 @@ public static partial class SaveGame
             AdoptCorpse(o);
         }
         // 缺了才補，新的存檔不會有變化
+        if (fresh?.HasTag("Metal") == true) o.Tags.TryAdd("Metal", "");
         AddNewParts(o);
         o.GetPart<Body>()?.RefreshGear();
         return o;

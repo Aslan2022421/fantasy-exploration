@@ -35,24 +35,24 @@ public class ItemModRollTests : IDisposable
         var picked = all.SelectMany(m => m).ToList();
         double Share(params string[] ids) => picked.Count(ids.Contains) / (double)picked.Count;
         // 常見 100000、少見 40000、稀有 10500；更稀有的沒有東西，落空
-        Assert.InRange(Share("sharp", "counterweighted", "slender", "sturdy", "engraved"), 0.64, 0.69);
+        Assert.InRange(Share("sharp", "counterweighted", "slender", "sturdy", "lacquered", "engraved"), 0.64, 0.69);
         Assert.InRange(Share("masterwork"), 0.24, 0.29);
         Assert.InRange(Share("willowy", "jewel"), 0.055, 0.085);
         // 同一級均分
-        Assert.InRange(Share("sharp"), 0.115, 0.15);
+        Assert.InRange(Share("sharp"), 0.095, 0.125);
     }
 
     [Theory]
-    [InlineData("SteelWarHammer", "masterwork,counterweighted,slender,willowy,sturdy,engraved,jewel")]
-    [InlineData("Pickaxe", "sharp,masterwork,counterweighted,slender,willowy,sturdy,engraved,jewel")]
-    [InlineData("CompoundBow", "masterwork,slender,willowy,sturdy,engraved,jewel")]
-    [InlineData("SteelShield", "slender,willowy,sturdy,engraved,jewel")]
-    [InlineData("LeatherCap", "wooly,slender,willowy,sturdy,engraved,jewel")]
-    [InlineData("IronHelmet", "visored,wooly,lanterned,slender,willowy,sturdy,engraved,jewel")]
-    [InlineData("LeatherGloves", "wooly,slender,willowy,sturdy,engraved,jewel")]
-    [InlineData("IronGauntlets", "sixfingered,wooly,slender,willowy,sturdy,engraved,jewel")]
-    [InlineData("IronBreastplate", "reinforced,wooly,slender,willowy,sturdy,engraved,jewel")]
-    [InlineData("LeatherCloak", "wooly,slender,willowy,sturdy,engraved,jewel")]
+    [InlineData("SteelWarHammer", "masterwork,counterweighted,slender,willowy,sturdy,lacquered,engraved,jewel")]
+    [InlineData("Pickaxe", "sharp,masterwork,counterweighted,slender,willowy,sturdy,lacquered,engraved,jewel")]
+    [InlineData("CompoundBow", "masterwork,slender,willowy,sturdy,lacquered,engraved,jewel")]
+    [InlineData("SteelShield", "slender,willowy,sturdy,lacquered,engraved,jewel")]
+    [InlineData("LeatherCap", "wooly,slender,willowy,sturdy,lacquered,engraved,jewel")]
+    [InlineData("IronHelmet", "visored,wooly,lanterned,slender,willowy,sturdy,lacquered,engraved,jewel")]
+    [InlineData("LeatherGloves", "wooly,slender,willowy,sturdy,lacquered,engraved,jewel")]
+    [InlineData("IronGauntlets", "sixfingered,wooly,slender,willowy,sturdy,lacquered,engraved,jewel")]
+    [InlineData("IronBreastplate", "reinforced,wooly,slender,willowy,sturdy,lacquered,engraved,jewel")]
+    [InlineData("LeatherCloak", "wooly,slender,willowy,sturdy,lacquered,engraved,jewel")]
     public void 只套在合適的東西上(string blueprint, string allowed)
     {
         ItemMods.Chance = 100;
@@ -113,7 +113,7 @@ public class ItemModTests
         Assert.Equal("銳利、配重的鋼長劍", Make("SteelLongSword", 4, "counterweighted", "sharp").Name);
         Assert.Equal("嵌燈的鐵盔", Make("IronHelmet", 3, "lanterned").Name);
         Assert.Equal("鋼長劍", GameObjectFactory.NameOf("SteelLongSword"));
-        Assert.Equal(13, ItemMods.All.Length);
+        Assert.Equal(14, ItemMods.All.Length);
     }
 
     [Fact]

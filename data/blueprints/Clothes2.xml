@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  換掉 Qud 的科幻衣物與其餘留用的衣物；每件上面寫的是 Qud 原物件，換成什麼、出處在 design/items.md。
+  數值照那件 Qud 物品。標籤說明見 Clothes.xml；Greased 是穿著不會卡住。
+-->
+<objects>
+  <!-- Cloth Overalls -->
+  <object Name="LinenShirt" Inherits="Equipment">
+    <part Name="Render" DisplayName="亞麻襯衫" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Armor" WornOn="Body" AV="1" DV="2" />
+    <part Name="Commerce" Value="3" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>寬鬆的亞麻襯衫，不礙手腳。</description>
+  </object>
+
+  <!-- Bark Armor -->
+  <object Name="BarkArmor" Inherits="Equipment">
+    <part Name="Render" DisplayName="樹皮甲" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="10" />
+    <part Name="Armor" WornOn="Body" AV="2" DV="-1" />
+    <part Name="Commerce" Value="3" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <description>削平的樹皮一片片綁在胸前。</description>
+  </object>
+
+  <!-- Leather Moccasins -->
+  <object Name="DeerskinShoes" Inherits="Equipment">
+    <part Name="Render" DisplayName="鹿皮軟鞋" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Feet" AV="0" />
+    <part Name="Commerce" Value="2" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="NoRelic" />
+    <description>薄薄一層鹿皮，只能保暖。</description>
+  </object>
+
+  <!-- Croccasins -->
+  <object Name="CrocShoes" Inherits="Equipment">
+    <part Name="Render" DisplayName="鱷皮鞋" RenderString="]" Color="Green" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Armor" WornOn="Feet" AV="1" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="1" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="NoRelic" />
+    <description>鱗片還在的鱷魚皮鞋。</description>
+  </object>
+
+  <!-- Issachari Banner -->
+  <object Name="TravellingCloak" Inherits="Equipment">
+    <part Name="Render" DisplayName="旅行披風" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Armor" WornOn="Back" AV="0" DV="1" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Cloak,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>下襬沾著洗不掉的泥。</description>
+  </object>
+
+  <!-- EyelessCrabShell -->
+  <object Name="CrabShield" Inherits="Equipment">
+    <part Name="Render" DisplayName="蟹殼盾" RenderString="}" Color="LightRed" />
+    <part Name="Physics" Weight="19" />
+    <part Name="Shield" WornOn="Arm" AV="4" DV="-3" />
+    <part Name="Commerce" Value="50" />
+    <tag Name="Category" Value="盾" />
+    <tag Name="Tier" Value="2" />
+    <tag Name="Mods" Value="Shield,Common" />
+    <tag Name="NoRelic" />
+    <description>大螃蟹的背殼穿上皮帶，又厚又重。</description>
+  </object>
+
+  <!-- Elastyne Skull Cap -->
+  <object Name="PaddedCoif" Inherits="Equipment">
+    <part Name="Render" DisplayName="襯墊頭罩" RenderString="]" Color="LightGray" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Head" AV="1" DV="1" ColdResist="5" />
+    <part Name="Commerce" Value="15" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Head,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>塞了棉絮的布頭罩，包住頭和脖子。</description>
+  </object>
+
+  <!-- Elastyne Skin Suit -->
+  <object Name="PaddedDoublet" Inherits="Equipment">
+    <part Name="Render" DisplayName="襯墊緊身衣" RenderString="]" Color="LightGray" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Armor" WornOn="Body" AV="1" DV="3" />
+    <part Name="Commerce" Value="70" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>合身的襯墊短衣，動起來不卡。</description>
+  </object>
+
+  <!-- Elastyne Slippers -->
+  <object Name="RidingBoots" Inherits="Equipment">
+    <part Name="Render" DisplayName="馬靴" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Feet" AV="0" DV="2" MoveSpeed="10" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>高筒的軟皮靴，走遠路也不磨腳。</description>
+  </object>
+
+  <!-- Elastyne Gloves -->
+  <object Name="FalconerGloves" Inherits="Equipment">
+    <part Name="Render" DisplayName="馴鷹手套" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Hands" AV="0" DV="2" Agility="1" />
+    <part Name="Commerce" Value="25" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Glove,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>長到手肘的皮手套，留著爪印。</description>
+  </object>
+
+  <!-- Ulnar Stimulators -->
+  <object Name="SorcererBracers" Inherits="Equipment">
+    <part Name="Render" DisplayName="術士護腕" RenderString="]" Color="Magenta" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Hands" AV="1" Strength="1" Agility="1" />
+    <part Name="Commerce" Value="115" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Glove,Common" />
+    <tag Name="NoRelic" />
+    <description>皮護腕上畫著符文，戴上去手臂發熱。</description>
+  </object>
+
+  <!-- Mirrorshades -->
+  <object Name="IronMask" Inherits="Equipment">
+    <part Name="Render" DisplayName="鐵面具" RenderString="]" Color="DarkGray" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Armor" WornOn="Face" AV="0" Ego="1" />
+    <part Name="Commerce" Value="40" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Metal" />
+    <description>沒有表情的鐵臉，別人看了先讓三分。</description>
+  </object>
+
+  <!-- Miner's Helmet -->
+  <object Name="MinerHelmet" Inherits="Equipment">
+    <part Name="Render" DisplayName="礦工盔" RenderString="]" Color="Yellow" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Armor" WornOn="Head" AV="1" />
+    <part Name="LightSource" Radius="6" />
+    <part Name="Commerce" Value="65" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="3" />
+    <tag Name="Mods" Value="Helmet,Head,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Metal" />
+    <description>帽簷前面裝了一盞小燈。</description>
+  </object>
+
+  <!-- Rubber Suit -->
+  <object Name="StormMageRobe" Inherits="Equipment">
+    <part Name="Render" DisplayName="雷術師長袍" RenderString="]" Color="LightBlue" />
+    <part Name="Physics" Weight="8" />
+    <part Name="Armor" WornOn="Body" AV="2" DV="1" ElectricResist="30" />
+    <part Name="Commerce" Value="90" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>布料碰到會劈啪響，電打上來就散掉。</description>
+  </object>
+
+  <!-- Plastifer Jerkin -->
+  <object Name="BattlemageRobe" Inherits="Equipment">
+    <part Name="Render" DisplayName="戰法師長袍" RenderString="]" Color="Blue" />
+    <part Name="Physics" Weight="20" />
+    <part Name="Armor" WornOn="Body" AV="3" DV="-3" HeatResist="8" ColdResist="8" AcidResist="8" ElectricResist="8" />
+    <part Name="Commerce" Value="650" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>縫了好幾層的厚袍，冷熱酸電都擋一點。</description>
+  </object>
+
+  <!-- Plastifer Bonnet -->
+  <object Name="BattlemageCowl" Inherits="Equipment">
+    <part Name="Render" DisplayName="戰法師兜帽" RenderString="]" Color="Blue" />
+    <part Name="Physics" Weight="4" />
+    <part Name="Armor" WornOn="Head" AV="1" DV="1" HeatResist="5" ColdResist="5" AcidResist="5" ElectricResist="5" />
+    <part Name="Commerce" Value="350" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Head,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>帽緣繡著擋法術的紋路。</description>
+  </object>
+
+  <!-- Plastifer Gloves -->
+  <object Name="BattlemageGloves" Inherits="Equipment">
+    <part Name="Render" DisplayName="戰法師手套" RenderString="]" Color="Blue" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Armor" WornOn="Hands" AV="1" DV="1" HeatResist="5" ColdResist="5" AcidResist="5" ElectricResist="5" />
+    <part Name="Commerce" Value="350" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Glove,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>手背繡著擋法術的紋路。</description>
+  </object>
+
+  <!-- Plastifer Sneakers -->
+  <object Name="BattlemageBoots" Inherits="Equipment">
+    <part Name="Render" DisplayName="戰法師靴" RenderString="]" Color="Blue" />
+    <part Name="Physics" Weight="3" />
+    <part Name="Armor" WornOn="Feet" AV="1" DV="1" HeatResist="5" ColdResist="5" AcidResist="5" ElectricResist="5" />
+    <part Name="Commerce" Value="350" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>靴筒繡著擋法術的紋路。</description>
+  </object>
+
+  <!-- Flexivest -->
+  <object Name="DuelistDoublet" Inherits="Equipment">
+    <part Name="Render" DisplayName="決鬥者緊身衣" RenderString="]" Color="Red" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Armor" WornOn="Body" AV="2" DV="3" />
+    <part Name="Commerce" Value="125" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Body,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>剪裁俐落，側身時幾乎沒有多餘的布。</description>
+  </object>
+
+  <!-- Spring Boots -->
+  <object Name="DuelistBoots" Inherits="Equipment">
+    <part Name="Render" DisplayName="決鬥者靴" RenderString="]" Color="Red" />
+    <part Name="Physics" Weight="7" />
+    <part Name="Armor" WornOn="Feet" AV="1" MoveSpeed="15" />
+    <part Name="Commerce" Value="100" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="NoRelic" />
+    <description>鞋底有彈性，進退都快。</description>
+  </object>
+
+  <!-- Grease Boots -->
+  <object Name="GreasedBoots" Inherits="Equipment">
+    <part Name="Render" DisplayName="塗油鋼靴" RenderString="]" Color="White" />
+    <part Name="Physics" Weight="12" />
+    <part Name="Armor" WornOn="Feet" AV="2" DV="-3" MoveSpeed="-5" />
+    <part Name="Commerce" Value="100" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Boot,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Greased" />
+    <description>整雙抹滿油脂，什麼都黏不住它。</description>
+  </object>
+
+  <!-- Molly Netting -->
+  <object Name="RopeNet" Inherits="Equipment">
+    <part Name="Render" DisplayName="繩編背網" RenderString="]" Color="Brown" />
+    <part Name="Physics" Weight="2" />
+    <part Name="Armor" WornOn="Back" AV="0" DV="1" CarryBonus="16" />
+    <part Name="Commerce" Value="75" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="4" />
+    <tag Name="Mods" Value="Cloak,Common" />
+    <tag Name="NoRelic" />
+    <tag Name="Springy" />
+    <description>背在身後的繩網，東西塞進去就勒緊。</description>
+  </object>
+
+  <!-- Quartzfur Cloak -->
+  <object Name="CourtMageCape" Inherits="Equipment">
+    <part Name="Render" DisplayName="宮廷法師披風" RenderString="]" Color="LightMagenta" />
+    <part Name="Physics" Weight="10" />
+    <part Name="Armor" WornOn="Back" AV="1" DV="-1" HeatResist="6" ColdResist="6" AcidResist="6" ElectricResist="6" />
+    <part Name="ReflectDamage" Percent="5" />
+    <part Name="Commerce" Value="250" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Cloak,Common" />
+    <tag Name="NoRelic" />
+    <description>沉甸甸的披風，打上去的力道會彈回一點。</description>
+  </object>
+
+  <!-- Quartzfur Gloves -->
+  <object Name="CourtMageGloves" Inherits="Equipment">
+    <part Name="Render" DisplayName="宮廷法師手套" RenderString="]" Color="LightMagenta" />
+    <part Name="Physics" Weight="10" />
+    <part Name="Armor" WornOn="Hands" AV="2" DV="-1" HeatResist="6" ColdResist="6" AcidResist="6" ElectricResist="6" />
+    <part Name="ReflectDamage" Percent="5" />
+    <part Name="Commerce" Value="250" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Glove,Common" />
+    <tag Name="NoRelic" />
+    <description>綴滿水晶薄片的長手套。</description>
+  </object>
+
+  <!-- Quartzfur Hat -->
+  <object Name="CourtMageCirclet" Inherits="Equipment">
+    <part Name="Render" DisplayName="宮廷法師頭環" RenderString="]" Color="LightMagenta" />
+    <part Name="Physics" Weight="10" />
+    <part Name="Armor" WornOn="Head" AV="2" DV="-1" HeatResist="6" ColdResist="6" AcidResist="6" ElectricResist="6" />
+    <part Name="ReflectDamage" Percent="5" />
+    <part Name="Commerce" Value="250" />
+    <tag Name="Category" Value="護甲" />
+    <tag Name="Tier" Value="5" />
+    <tag Name="Mods" Value="Head,Common" />
+    <tag Name="NoRelic" />
+    <description>鑲著水晶的寬頭環。</description>
+  </object>
+</objects>

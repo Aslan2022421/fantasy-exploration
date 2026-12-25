@@ -46,8 +46,9 @@ public sealed partial class GameState
     // 冒險者打中暗綠、沒打中或沒造成傷害暗紅；敵人打中他紅、沒打中是灰；穿透次數另外照次數上色
     private void Strike(GameObject attacker, GameObject target, GameObject weaponObject, string hand)
     {
-        if (weaponObject.GetPart<MeleeWeapon>() is not { } weapon) return;
-        if (weaponObject.IsBroken) return;
+        // 手上拿的不是武器：照樣敲
+        if ((weaponObject.GetPart<MeleeWeapon>() ?? (weaponObject == attacker ? null : MeleeWeapon.Improvised)) is not { } weapon) return;
+        if (weaponObject.IsBusted) return;
         var who = weaponObject == attacker ? attacker.Name : $"{attacker.Name}用{hand}{weaponObject.Name}";
         // 跟冒險者無關的打鬥，看得到才寫，整行灰的
         void Tell(string line)
@@ -76,6 +77,7 @@ public sealed partial class GameState
         Damage.Deal(target, hit.Damage, attacker, null, weaponObject,
             dealt => Tell(LogColor.Mark(attacker == Player ? dealt > 0 ? 'g' : 'r' : target == Player && dealt > 0 ? 'R' : LogColor.Default,
                 $"{blow}，{LogColor.Mark(LogColor.OfPenetrations(hit.Penetrations), $"穿透 {hit.Penetrations} 次")}，造成 {dealt} 點傷害。{check}")));
+        if (hit.Critical && !target.IsDead) WeaponKinds.CriticalHit(attacker, target, weaponObject, rng);
         // 拿藥水打：穿透護甲就讓對方中這瓶藥，沒穿透的留著（前面就回去了）
         if (target.IsCreature) UsePotion(weaponObject, attacker, target);
         Attacked(target, attacker);

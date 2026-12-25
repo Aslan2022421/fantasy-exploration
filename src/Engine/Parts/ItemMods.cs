@@ -64,11 +64,16 @@ public sealed class ItemMods : Part
         {
             Apply = (o, _) => { if (o.GetStat(Stats.Hitpoints) is { } hp) hp.BaseValue += hp.BaseValue / 4; },
         },
+        new(Lacquered, "上漆", ModRarity.C, 1.1, "Common", _ => "不會生鏽")
+        {
+            // 布與軟皮這類很有彈性的套不上（ModLacquered 看 Springy），標籤 Springy
+            Fits = o => !o.HasTag("Springy"),
+        },
         new("engraved", "雕紋", ModRarity.C, 2, "Common", _ => "刻著花紋，比較值錢"),
         new("jewel", "鑲寶石", ModRarity.R, 5, "Common", _ => "嵌著寶石，值錢得多"),
     };
 
-    public const string Sturdy = "sturdy";
+    public const string Sturdy = "sturdy", Lacquered = "lacquered";
 
     private static int Wool(GameObject o) => o.GetPart<Armor>()?.WornOn == "Body" ? 10 : 5;
 

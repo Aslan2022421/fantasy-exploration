@@ -86,6 +86,9 @@ public sealed class ExhaustedEffect : Effect, IHandle<TurnStartingEvent>
 // 暈眩（Dazed）：昏迷中不倒數；已經暈眩又中，改成昏迷 1 回合（難度 30），暈眩時間不變
 public sealed class DazedEffect : Effect
 {
+    // 冒險者已經昏迷時不再延長（Qud 的 DontStunIfPlayer）
+    public bool DontStunIfPlayer { get; set; }
+
     public override string Name => "暈眩";
     public override string Details => "敏捷 -4、智力 -4、移動速度 -10。再暈眩一次會昏迷。";
     public override string StartText => "暈眩了！";
@@ -97,7 +100,7 @@ public sealed class DazedEffect : Effect
     public override bool Merge(GameObject target)
     {
         if (!target.HasEffect<DazedEffect>()) return true;
-        target.ApplyEffect(new StunEffect { Duration = 1, SaveTarget = 30 });
+        if (!DontStunIfPlayer || !target.HasTag("Player") || !target.HasEffect<StunEffect>()) target.ApplyEffect(new StunEffect { Duration = 1, SaveTarget = 30 });
         return false;
     }
 

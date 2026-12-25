@@ -56,7 +56,7 @@ public sealed partial class GameState
         Log.Add($"你刪除了裝備組「{loadout.Name}」。");
     }
 
-    // 換上這一組：每個部位從背包找同一種藍圖（壞的不能裝），找不到就維持原樣並寫出缺什麼；不花時間
+    // 換上這一組：每個部位從背包找同一種藍圖（壞的、生鏽的不能裝），找不到就維持原樣並寫出缺什麼；不花時間
     public void EquipLoadout(Loadout loadout)
     {
         if (PlayerDead) return;
@@ -66,11 +66,11 @@ public sealed partial class GameState
             if (Body.Slots.FirstOrDefault(s => s.Id == slotId) is not { } slot) continue;
             var mods = loadout.Mods.GetValueOrDefault(slotId, "");
             // 身上已經是同一種：附加特性也一樣、或背包裡沒有更合的，就不用換
-            if (Body.In(slot.Id) is { } worn && worn.Blueprint == blueprint && !worn.IsBroken
+            if (Body.In(slot.Id) is { } worn && worn.Blueprint == blueprint && !worn.IsBusted
                 && (ModsOn(worn) == mods || FromBag() is not { } better || ModsOn(better) != mods)) continue;
             var item = FromBag();
             // 背包裡沒有，但裝在別的部位、而那個部位這一組要換成別的（左右手對調）：先拿下來再裝
-            if (item == null && Body.Equipped.FirstOrDefault(kv => kv.Key != slot.Id && kv.Value.Blueprint == blueprint && !kv.Value.IsBroken
+            if (item == null && Body.Equipped.FirstOrDefault(kv => kv.Key != slot.Id && kv.Value.Blueprint == blueprint && !kv.Value.IsBusted
                     && loadout.Slots.TryGetValue(kv.Key, out var wanted) && wanted != blueprint) is { Key: not null } other)
             {
                 Body.Equipped.Remove(other.Key);
@@ -82,7 +82,7 @@ public sealed partial class GameState
                 missing.Add($"{slot.Name}（{loadout.NameAt(slotId, this)}）");
             }
 
-            GameObject? FromBag() => Bag.Objects.Where(o => o.Blueprint == blueprint && !o.IsBroken && Body.EquipSlotsFor(o).Contains(slot))
+            GameObject? FromBag() => Bag.Objects.Where(o => o.Blueprint == blueprint && !o.IsBusted && Body.EquipSlotsFor(o).Contains(slot))
                 .OrderByDescending(o => ModsOn(o) == mods).FirstOrDefault();
         }
         Log.Add($"你換上了「{loadout.Name}」。");

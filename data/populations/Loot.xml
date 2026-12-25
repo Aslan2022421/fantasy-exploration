@@ -2,9 +2,9 @@
 <!--
   隨機掉的東西，數字是階級；這裡是第 1 階，第 2～5 階在 Loot2.xml。格式見 src/Engine/Populations.cs。
   權重與數量照本機 Qud 2.0.213 的 PopulationTables.xml（Junk 1、Junk 1C、Junk 1R、Ammo 1、Melee Weapons 1C／1R、
-  Armor 1C、Missile 1、Missile 2），只留我們有的東西；C 是普通、R 是稀有。
-  自訂：皮手套、皮靴用 Qud 同一張表裡同部位那一件的權重（Boar-skin gloves 10、Leather Moccasins 20）；銅圓盾在 Qud 放在 Armor 2C，
-  它是第 1 階，所以放這裡。一階只有一種金屬，Melee 1R 裡 Qud 的鐵武器換成下一階的青銅。
+  Armor 1C／1R、Missile 1、Missile 2），只留我們有的東西；C 是普通、R 是稀有。
+  自訂：皮手套用 Qud 同一張表裡同部位那一件的權重（Boar-skin gloves 10）；銅圓盾在 Qud 放在 Armor 2C，
+  它是第 1 階，所以放這裡，面紗（Qud 在 Armor 2C、3C）也是。一階只有一種金屬，Melee 1R 裡 Qud 的鐵武器換成下一階的青銅。
 -->
 <populations>
   <population Name="Loot 1">
@@ -32,6 +32,7 @@
   <population Name="Loot 1R">
     <group Style="pickone">
       <table Name="Melee 1R" Weight="40" />
+      <table Name="Armor 1R" Weight="40" />
       <table Name="Missile 1" Weight="20" />
       <table Name="Loot 2R" Weight="1" />
     </group>
@@ -49,7 +50,7 @@
   <population Name="Special Chest 1">
     <group Style="pickone">
       <table Name="Melee 1" Number="1d4+2" />
-      <table Name="Armor 1C" Number="1d4+2" />
+      <table Name="Armor 1" Number="1d4+2" />
       <table Name="Missile 1" Number="1d4+2" />
       <table Name="Ammo 1" Number="1d4+2" />
     </group>
@@ -97,6 +98,9 @@
       <object Blueprint="CopperLongSword" Weight="20" />
       <object Blueprint="CopperBattleAxe" Weight="20" />
       <object Blueprint="CopperSpear" Weight="20" />
+      <object Blueprint="Staff" Weight="20" />
+      <object Blueprint="CopperHandAxe" Weight="20" />
+      <object Blueprint="CopperMace" Weight="10" />
       <table Name="Melee 2C" Weight="1" />
     </group>
   </population>
@@ -117,10 +121,40 @@
       <object Blueprint="WoodenShield" Weight="20" />
       <object Blueprint="LeatherArmor" Weight="20" />
       <object Blueprint="LeatherCap" Weight="20" />
-      <object Blueprint="LeatherBoots" Weight="20" />
+      <object Blueprint="DeerskinShoes" Weight="20" />
       <object Blueprint="LeatherGloves" Weight="10" />
       <object Blueprint="CopperBuckler" Weight="20" />
+      <object Blueprint="ClothTunic" Weight="20" />
+      <object Blueprint="LinenShirt" Weight="20" />
+      <object Blueprint="BarkArmor" Weight="20" />
+      <object Blueprint="ClothRobe" Weight="20" />
+      <object Blueprint="FurCoat" Weight="20" />
+      <object Blueprint="StuddedLeatherArmor" Weight="20" />
+      <object Blueprint="LeatherApron" Weight="10" />
+      <object Blueprint="WoolRobe" Weight="10" />
+      <object Blueprint="WoolCloak" Weight="10" />
+      <object Blueprint="WoolCape" Weight="10" />
+      <object Blueprint="FaceVeil" Weight="10" />
+      <!-- Qud 是三種顏色各 5 -->
+      <object Blueprint="BeadBracelet" Weight="15" />
       <table Name="Armor 2C" Weight="3" />
+    </group>
+  </population>
+
+  <population Name="Armor 1R">
+    <group Style="pickone">
+      <object Blueprint="BoneHelmet" Weight="20" />
+      <object Blueprint="WideBrimmedHat" Weight="20" />
+      <object Blueprint="CrocShoes" Weight="20" />
+      <object Blueprint="ClothVest" Weight="10" />
+      <table Name="Armor 2R" Weight="3" />
+    </group>
+  </population>
+
+  <population Name="Armor 1">
+    <group Style="pickone">
+      <table Name="Armor 1C" Weight="95" />
+      <table Name="Armor 1R" Weight="5" />
     </group>
   </population>
 

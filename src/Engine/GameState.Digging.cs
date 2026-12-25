@@ -5,7 +5,7 @@ namespace FantasyExploration.Engine;
 public sealed partial class GameState
 {
     // 手上能用的挖掘工具；沒有是 null
-    public GameObject? DigTool => new[] { Body.In("RightHand"), Body.In("LeftHand") }.FirstOrDefault(o => o is { IsBroken: false } && o.HasPart<DiggingTool>());
+    public GameObject? DigTool => new[] { Body.In("RightHand"), Body.In("LeftHand") }.FirstOrDefault(o => o is { IsBusted: false } && o.HasPart<DiggingTool>());
 
     // 走向別人的牆：先不挖，畫面問過才挖（DigThrough）；問完清掉
     public (int dx, int dy)? AskDig { get; private set; }

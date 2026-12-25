@@ -28,7 +28,15 @@ internal sealed partial class GameScreen
         gear = Add(new GearWindow(uiFont, mapFont, layout.TextCell, sheetSize, sheet.Items, CharacterSheet.Pages, tab, sheet.Open, CloseWindows), SheetX, SheetY);
     }
 
-    private int SheetX => (layout.MapW - sheetSize.X * layout.TextCell.X) / 2;
+    // 角色面板放在地圖中間；螢幕小、比地圖寬時蓋到右欄，放在整個視窗中間
+    private int SheetX
+    {
+        get
+        {
+            var w = sheetSize.X * layout.TextCell.X;
+            return ((w <= layout.MapW ? layout.MapW : layout.Window.X) - w) / 2;
+        }
+    }
     private int SheetY => layout.PanelY + (layout.BottomY - layout.PanelY - sheetSize.Y * layout.Row) / 2;
 
     private void CloseTrade()

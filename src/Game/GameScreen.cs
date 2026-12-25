@@ -77,7 +77,7 @@ internal sealed partial class GameScreen : ScreenObject
         (mapFont, uiFont) = (app.Fonts.Icons, app.Fonts.Ui);
         menus = new SettingsMenus(settings, app.SettingsPath, OpenList, OpenMenu, Redraw, () => game.Log.Add("設定沒有存成。"));
         var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade, OpenGear, menus.Save,
-            new Point(Math.Min(150, l.MapTextCols), Math.Min(36, (l.BottomY - l.PanelY) / l.Row)));
+            new Point(Math.Min(150, l.Window.X / l.TextCell.X), Math.Min(36, (l.BottomY - l.PanelY) / l.Row)));
         sheetSize = host.SheetSize;
         places = new PlaceMenus(host, StartWalk, LookAt, OpenActions, StartPick);
         sheet = new CharacterSheet(host, places.Start);

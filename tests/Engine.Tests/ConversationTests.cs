@@ -65,7 +65,7 @@ public class ConversationTests
         {
             var lines = Speech.Raw(id).ToList();
             Assert.All(lines, l => Assert.DoesNotMatch("[他她]", l));
-            if (id.EndsWith(".tail") || id is "handled" or "promised" or "me" or "cleared.thanks") Assert.Equal(3, lines.Count);
+            if (id.EndsWith(".tail") || id is "handled" or "promised" or "me" or "cleared.thanks" or "guess" or "solved") Assert.Equal(3, lines.Count);
         }
     }
 
@@ -132,10 +132,12 @@ public class ConversationTests
             {
                 g.GoTo(v.x, v.y);
                 var c = Choose(new Conversation(g, Plain(g)), You("you.trouble"));
+                var troubled = g.TroubleHere != null;
+                if (troubled) Choose(c, You("you.danger"));
                 if (g.NearbyLair() is not { } lair)
                 {
                     calm++;
-                    Assert.Equal(Speech.Raw("trouble.none").Single(), c.Text);
+                    Assert.Equal(Speech.Raw(troubled ? "danger.none" : "trouble.none").Single(), c.Text);
                     continue;
                 }
                 told++;
@@ -296,7 +298,7 @@ public class ConversationTests
         g.AcceptQuest(q);
         q.Progress = q.Need;
         g.TurnInQuest(q);
-        Assert.Contains(g.Deeds, d => d.Kind == (q.Kind == QuestKind.Slay ? DeedKind.Slay : DeedKind.Fetch));
+        Assert.Contains(g.Deeds, d => d.Kind.ToString() == q.Kind.ToString());
     }
 
     // ---- 道別、存檔 ----

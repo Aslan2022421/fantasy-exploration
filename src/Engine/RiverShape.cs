@@ -41,7 +41,7 @@ public static class RiverShape
     }
 
     // 河有沒有從 (wx, wy) 那一區往 (dx, dy) 流：隔壁也是水，而且這一格地形的河就是那個方向（世界地圖上那兩邊有水）
-    private static bool Flows(ZoneManager zm, int wx, int wy, int dx, int dy)
+    internal static bool Flows(ZoneManager zm, int wx, int wy, int dx, int dy)
     {
         const int size = ZoneManager.ZonesPerCell;
         bool Wet(int cx, int cy) => Zone.Inside(cx, cy)

@@ -17,6 +17,7 @@ public sealed partial class GameState
     public Quest OfferQuest()
     {
         var done = Quests.Count(q => q.GiverZone == Zone.Id);
+        if (OfferSite(done) is { } site) return site;
         var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 100 + done));
         var q = new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 };
         if (r.Next(2) == 0)
@@ -67,7 +68,8 @@ public sealed partial class GameState
         Quests.Add(q);
         Log.Add($"你接下了任務「{q.Title}」。");
         FillHunt(q);
-        Remark(q.Kind == QuestKind.Slay ? "mate.quest.slay" : "mate.quest.fetch", ("foe", q.TargetName));
+        if (q.Kind == QuestKind.Site) StartSite(q);
+        Remark($"mate.quest.{q.Kind.ToString().ToLowerInvariant()}", ("foe", q.TargetName), ("place", q.TargetName));
         if (q.Kind != QuestKind.Fetch) return;
         var id = q.Target.Split('.').Select(int.Parse).ToArray();
         var cave = World.GetZone(id[0], id[1], id[2]);
@@ -110,7 +112,7 @@ public sealed partial class GameState
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
         foreach (var o in rewards) Stow(o);
         AwardXp(QuestXp);
-        AddDeed(q.Kind == QuestKind.Slay ? DeedKind.Slay : DeedKind.Fetch, Zone.WX, Zone.WY, q.Kind == QuestKind.Slay ? q.TargetName : "", thing: q.Kind == QuestKind.Fetch ? q.TargetName : "");
+        AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), Zone.WX, Zone.WY, q.Kind == QuestKind.Slay ? q.TargetName : "", q.Kind == QuestKind.Site ? q.TargetName : "", q.Kind == QuestKind.Fetch ? q.TargetName : "");
         // 每次交都加那一村的聲望（自訂：Qud 一村只有一兩個任務）
         var home = q.GiverZone == ZoneManager.MakeId(World.Villages[0].x, World.Villages[0].y, Zone.SurfaceZ);
         ChangeReputation(Factions.OfVillage(Zone.WX, Zone.WY), home && Quests.Count(o => o.TurnedIn && o.GiverZone == q.GiverZone) == 1 ? FirstQuestReputation : QuestReputation);
@@ -148,10 +150,12 @@ public sealed partial class GameState
     }
 
     // 在世界地圖上直直走到那一區大約幾回合：經過的每一格照地形算，迅捷 100（同 WorldStep）
-    public int TravelTurns(int wx, int wy)
+    public int TravelTurns(int wx, int wy) => TravelTurns((Zone.WX, Zone.WY), (wx, wy));
+
+    public int TravelTurns((int x, int y) from, (int x, int y) to)
     {
         const int size = ZoneManager.ZonesPerCell;
-        var (x0, y0, dx, dy) = (Zone.WX / size, Zone.WY / size, wx / size - Zone.WX / size, wy / size - Zone.WY / size);
+        var (x0, y0, dx, dy) = (from.x / size, from.y / size, to.x / size - from.x / size, to.y / size - from.y / size);
         var steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
         return Enumerable.Range(1, steps).Sum(i =>
         {

@@ -109,38 +109,13 @@ public sealed partial class Conversation
 
     // ---- 各個話題 ----
 
-    private void Trouble()
-    {
-        if (game.NearbyLair() is not { } lair) { Say(Line("trouble.none")); return; }
-        var (way, foe) = (("way", Way(lair.WX, lair.WY)), ("foe", GameObjectFactory.NameOf(lair.Owner)));
-        if (game.IsCleared(lair))
-        {
-            var mine = new List<(string, Func<string>)>();
-            if (game.ClearedByMe(lair)) mine.Add((You("you.cleared"), () => Line("cleared.thanks")));
-            Say(Line("trouble.cleared", way), mine);
-            return;
-        }
-        Say(Line(lair.Solitary ? "trouble.alone" : $"trouble.{lair.Strength}", way, foe) + Line("trouble.tail"), new()
-        {
-            (You("you.where"), () =>
-            {
-                game.HearOf(lair);
-                return Line(Math.Max(Math.Abs(lair.WX - game.Zone.WX), Math.Abs(lair.WY - game.Zone.WY)) <= NearZones ? "where.near" : "where.far", ("dir", Dir(lair.WX, lair.WY)));
-            }),
-            (You("you.handled"), () => Line("handled") + (!IsElder && game.CurrentQuest == null && Elder is { } elder ? Line("handled.elder", ("elder", elder)) : "")),
-        });
-    }
-
-    // 幾區以內算「走一下就到」（據點最遠只講到 4 區）
-    private const int NearZones = 2;
-
     private void News()
     {
         var news = game.NewsFor(me);
         if (news.Count == 0) { Say(Line("news.none")); return; }
         var lines = news.Select(n => Line($"news.{n.Deed.Kind}.{n.How}", ("way", Way(n.Deed.WX, n.Deed.WY)), ("foe", n.Deed.Foe), ("place", n.Deed.Place), ("thing", n.Deed.Thing), ("elder", Elder ?? "村長"))).ToList();
         // 幫村長做的事本來就是衝著你說的，不接感想，也不用自己承認
-        if (news.All(n => n.Deed.Kind is DeedKind.Slay or DeedKind.Fetch)) { Say(string.Join("\n", lines)); return; }
+        if (news.All(n => GameState.IsChore(n.Deed.Kind))) { Say(string.Join("\n", lines)); return; }
         Say(string.Join("\n", lines) + Line("news.tail"), new() { (You("you.me"), () => Line("me")) });
     }
 
@@ -179,8 +154,7 @@ public sealed partial class Conversation
     private void OtherVillage()
     {
         if (game.HearOfVillage() is not { } v) { Say(Line("village.none")); return; }
-        var days = game.TravelTurns(v.x, v.y) / (double)Calendar.TurnsPerDay;
-        Say(Line("village", ("dir", Dir(v.x, v.y)), ("time", Line(days <= 0.5 ? "time.half" : days <= 1 ? "time.day" : "time.days"))), new()
+        Say(Line("village", ("dir", Dir(v.x, v.y)), ("time", TimeFor(game.TravelTurns(v.x, v.y)))), new()
         {
             (You("you.nation", ("nation", Here.Name)), () =>
             {
@@ -202,52 +176,5 @@ public sealed partial class Conversation
             }),
             (You("you.inside"), () => Line("inside")),
         });
-    }
-
-    // ---- 村長託付的事 ----
-
-    private TalkOption Errand()
-    {
-        if (game.CurrentQuest is not { } q) return Topic("you.help", Offer);
-        var kind = q.Kind == QuestKind.Slay ? "slay" : "fetch";
-        if (q.Ready) return new TalkOption(You($"you.done.{kind}", ("foe", q.TargetName)), TalkAct.Reward, () => (Finishing, Text) = (q, Line($"done.{kind}")));
-        return Topic("you.progress", () => Say(q.Kind == QuestKind.Fetch ? Line("progress.fetch", ("thing", q.TargetName))
-            : q.Progress == 0 ? Line("progress.slay.none", ("foe", q.TargetName)) : Line("progress.slay.some", ("count", q.Progress.ToString()))));
-    }
-
-    private void Offer()
-    {
-        var q = game.OfferQuest();
-        var last = game.Quests.LastOrDefault(o => o.TurnedIn && o.GiverZone == game.Zone.Id);
-        var ask = (last == null ? "" : Line("quest.again", ("thing", last.TargetName)))
-            + (q.Kind == QuestKind.Slay ? Line("quest.slay", ("place", q.Place), ("foe", q.TargetName), ("count", q.Need.ToString())) : Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place)));
-        Consider(q, ask, asked: false);
-    }
-
-    private void Consider(Quest q, string text, bool asked)
-    {
-        var rows = new List<TalkOption>
-        {
-            Topic("you.accept", () =>
-            {
-                game.AcceptQuest(q);
-                me.Refused = 0;
-                // 難度在「難」以上就擔心你（照 Difficulty）
-                var foe = GameObjectFactory.Template(q.Kind == QuestKind.Slay ? q.Target : "Goblin")!;
-                Say(Line(Difficulty.Value(game.Player, foe) < 5 ? "accept.able" : "accept.weak"));
-            }),
-            Topic("you.refuse", () => Say(Line(me.Refused++ == 0 ? "refuse" : "refuse.again"))),
-        };
-        if (!asked) rows.Insert(0, q.Kind == QuestKind.Slay
-            ? Topic("you.harm", () => Consider(q, Line("harm"), asked: true))
-            : Topic("you.matter", () => Consider(q, Line($"matter.{q.TargetName}"), asked: true)));
-        (Text, Options) = (text, rows);
-    }
-
-    // 挑好報酬回來
-    public void Rewarded()
-    {
-        Finishing = null;
-        Say(Line("rewarded"));
     }
 }

@@ -125,7 +125,7 @@
   <say Id="you.fine">還好。</say>
   <say Id="how.fine">年輕真好。我走到村口就喘了。</say>
   <say Id="how.lair">一直在想{way}那個洞，睡不太好。</say>
-  <say Id="how.market">鞋子裡全是沙。不過光用看的就值得了。</say>
+  <say Id="how.market">走到腳都起水泡了。不過光用看的就值得了。</say>
   <say Id="how.market">逛到腳痠，什麼都還沒買。</say>
   <say Id="how.dust">剛把屋裡掃了一遍，又全是灰。</say>
   <say Id="how.merchant">普普通通。會走到這裡來的人不多。</say>

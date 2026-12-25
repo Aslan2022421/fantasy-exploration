@@ -9,7 +9,6 @@
     <None Include="..\..\assets\fonts\sadconsole\*" LinkBase="assets\fonts\sadconsole" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\assets\glyphs\cp437\cp437.txt" LinkBase="assets\glyphs\cp437" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\CREDITS.md" Link="CREDITS.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <None Include="..\..\assets\credits.txt" Link="assets\credits.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\populations\*.xml" LinkBase="data\populations" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\factions\*.xml" LinkBase="data\factions" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\races\*.xml" LinkBase="data\races" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

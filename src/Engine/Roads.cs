@@ -65,12 +65,6 @@ public sealed class Roads
         Ends = ends.Where(e => !villages.Contains(e)).Distinct().ToList();
     }
 
-    // 之後才排的地方（市集）接上最近的路，不穿過 blocked；接不上就沒有路
-    internal void Join((int x, int y) from, Func<(int x, int y), bool> blocked)
-    {
-        if (Find(from, p => p != from && HasRoad(p.x, p.y), blocked) is { } path) Lay(path, false);
-    }
-
     public Sides At(int wx, int wy) => Inside(wx, wy) ? sides[wx, wy] : Sides.None;
     public bool HasRoad(int wx, int wy) => At(wx, wy) != Sides.None;
     public bool IsWide(int wx, int wy) => Inside(wx, wy) && wide[wx, wy];

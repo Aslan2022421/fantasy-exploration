@@ -6,7 +6,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 主選單（照 Qud 的 MainMenu）：繼續、新遊戲、紀錄、選項、製作名單、離開；字母照 Qud（C、N、H、O），Esc 是離開。
+// 主選單（照 Qud 的 MainMenu）：繼續、新遊戲、紀錄、選項、離開；字母照 Qud（C、N、H、O），Esc 是離開。
 // 繼續列出每個角色的存檔（SaveManagement），紀錄列出結束過的局（HighScoresScreen），都可以按 Delete 刪，刪前先問
 internal sealed class TitleScreen : ScreenObject
 {
@@ -48,7 +48,7 @@ internal sealed class TitleScreen : ScreenObject
         var items = new List<ActionItem>
         {
             new('N', "新遊戲", app.NewGame), new('H', "紀錄", OpenRecords), new('O', "選項", menus.OpenOptions),
-            new(' ', "製作名單", OpenCredits), new(' ', "離開", AskQuit),
+            new(' ', "離開", AskQuit),
         };
         // 沒有存檔就沒有「繼續」
         if (SaveGame.Slots(app.Saves).Count > 0) items.Insert(0, new('C', "繼續", OpenSaves));
@@ -122,10 +122,6 @@ internal sealed class TitleScreen : ScreenObject
         if (d.Problem != "") return;
         Open(new WindowSpec(CauseOf(d), Summaries.Rows(d.Chronicle, d.Messages)) { Text = $"{d.Date}，{d.Place}\n{Summary(d)}，結束於 {d.When:yyyy-MM-dd HH:mm}", Back = OpenRecords });
     }
-
-    // ---- 製作名單 ----
-
-    private void OpenCredits() => Open(new WindowSpec("製作名單", Credits.Rows(Path.Combine(AppContext.BaseDirectory, "assets", "credits.txt"))) { Back = Main });
 
     public override bool ProcessKeyboard(Keyboard k)
     {

@@ -32,13 +32,13 @@ public static class Provisions
             PutNear(zone, Terrains.Tag(land, "PoolKind"), rng.Next(2, Zone.Width - 2), rng.Next(2, Zone.Height - 2), rng);
     }
 
-    // 放在 (x, y) 或最近的空格：只有地面，不在門口與樓梯旁邊，擋路的東西才不會塞住路
+    // 放在 (x, y) 或最近的空格：只有地面，不在門口、帳篷與樓梯旁邊，擋路的東西才不會塞住路
     private static void PutNear(Zone zone, string blueprint, int x, int y, Random rng)
     {
         bool Free(int cx, int cy) => zone.ObjectsAt(cx, cy).All(o => o.HasTag("Floor") && !o.IsWater && !o.HasTag("Road"));
         var spot = (from cx in Enumerable.Range(1, Zone.Width - 2) from cy in Enumerable.Range(1, Zone.Height - 2)
             where Free(cx, cy) && !zone.ObjectsAt(cx, cy).Any(o => o.Blueprint == "WoodFloor")
-                && GameState.Neighbors(cx, cy).All(n => zone.ObjectsAt(n.x, n.y).All(o => !o.HasPart<Door>() && !o.HasTag("Stairs")))
+                && GameState.Neighbors(cx, cy).All(n => zone.ObjectsAt(n.x, n.y).All(o => !o.HasPart<Door>() && !o.HasTag("Stairs") && o.Blueprint != VillageMarket.Canvas))
             orderby Math.Max(Math.Abs(cx - x), Math.Abs(cy - y)), cx, cy select ((int x, int y)?)(cx, cy)).FirstOrDefault();
         if (spot is { } at) zone.Add(GameObjectFactory.Create(blueprint, rng), at.x, at.y);
     }

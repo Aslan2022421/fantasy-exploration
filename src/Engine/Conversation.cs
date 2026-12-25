@@ -28,7 +28,7 @@ public sealed partial class Conversation
     private string Trade => who.Blueprint switch { "MarketApothecary" => "apothecary", "Blacksmith" => "smith", "Apothecary" => "apothecary", "Butcher" => "butcher", "Tanner" => "tanner", "Carpenter" => "carpenter", _ => "merchant" };
     // 吃的另外有一句是哪裡來的
     private string Goods => who.Blueprint switch { "MarketFruit" => "goods.fruit", "MarketFish" => "goods.fish", _ => Trade == "merchant" ? "goods" : $"goods.{Trade}" };
-    private bool AtMarket => who.GetPart<Brain>()?.Faction == Market.Faction;
+    private bool AtMarket => who.Blueprint.StartsWith("Market");
     private bool IsNight => !game.Now.IsDay;
 
     public Conversation(GameState game, GameObject who)
@@ -121,7 +121,7 @@ public sealed partial class Conversation
     {
         if (IsMerchant || IsElder) { Say(Line(IsMerchant ? $"how.{Trade}" : "how.elder")); return; }
         var lair = game.NearbyLair() is { } near && !game.IsCleared(near) ? near : null;
-        // 市集沒有井也沒有自己的屋子，那兩句換掉
+        // 來逛市集的旅人在這裡沒有自己的屋子，那兩句換掉
         var can = AtMarket ? new List<string> { "how.market" } : new List<string> { "how.walk", "how.dust" };
         if (!AtMarket && game.Zone.Creatures.Any(o => o.Blueprint == "Goat")) can.Add("how.goat");
         if (lair != null) can.Add("how.lair");

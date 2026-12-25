@@ -6,6 +6,7 @@ public readonly record struct Rect(int X1, int Y1, int X2, int Y2)
     public int Width => X2 - X1 + 1;
     public int Height => Y2 - Y1 + 1;
     public (int x, int y) Center => ((X1 + X2) / 2, (Y1 + Y2) / 2);
+    public bool Contains(int x, int y) => x >= X1 && x <= X2 && y >= Y1 && y <= Y2;
     public Rect Shrink(int by) => new(X1 + by, Y1 + by, X2 - by, Y2 - by);
 }
 

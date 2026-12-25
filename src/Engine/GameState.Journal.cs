@@ -39,7 +39,6 @@ public sealed partial class GameState
         KnownPlace Place(string kind, string category, string name, int wx, int wy, JournalNote? own = null) =>
             new(PlaceId(kind, wx, wy), category, name, wx, wy, VisitedZone(wx, wy), IsMarked(kind, wx, wy), own);
         return World.Villages.Where(v => KnowsVillage(v.x, v.y)).Select(v => Place("Village", "村莊", VillageName(v.x, v.y), v.x, v.y))
-            .Concat(MarketPlace())
             .Concat(World.Ruins.All.Where(r => KnowsRuin(r.WX, r.WY)).Select(r => Place("Ruin", "遺跡", r.Name, r.WX, r.WY)))
             .Concat(World.Lairs.All.Where(l => KnowsLair(l.WX, l.WY)).Select(l => Place("Lair", "據點", LairName(l), l.WX, l.WY)))
             .Concat(NotesOn(JournalPage.Places).Select(n => Place("Own", "自己記的", n.Text, n.WX, n.WY, n)))

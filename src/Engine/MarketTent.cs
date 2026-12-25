@@ -10,16 +10,16 @@ public sealed class MarketTent
     // 口離牆角至少幾格（GetRandomDoorCell 的 MinDistance）
     private const int FromCorner = 2;
 
-    private readonly Plot plot;
+    private readonly Rect plot;
     private readonly Roads.Sides side;
 
     public (int x, int y) Door { get; }
     public HashSet<(int x, int y)> Walls { get; } = new();
 
     // 裡面的格子
-    public HashSet<(int x, int y)> Inside { get; } = new();
+    public HashSet<(int x, int y)> Inside { get; }
 
-    public MarketTent(Plot plot, Roads.Sides side, Random rng)
+    public MarketTent(Rect plot, Roads.Sides side, Random rng)
     {
         (this.plot, this.side) = (plot, side);
         Door = DoorOn(plot, side, FromCorner, rng);
@@ -41,7 +41,7 @@ public sealed class MarketTent
             Walls.Add(upright ? (i, to) : (to, i));
         }
         Walls.Remove(Door);
-        Fill();
+        Inside = FromDoor(_ => false);
 
         void Pair(int i, int inset)
         {
@@ -52,7 +52,7 @@ public sealed class MarketTent
     }
 
     // 某一邊牆上隨便一格，離兩頭至少 margin 格
-    public static (int x, int y) DoorOn(Plot p, Roads.Sides side, int margin, Random rng) => side switch
+    public static (int x, int y) DoorOn(Rect p, Roads.Sides side, int margin, Random rng) => side switch
     {
         Roads.Sides.North => (rng.Next(p.X1 + margin, p.X2 - margin + 1), p.Y1),
         Roads.Sides.South => (rng.Next(p.X1 + margin, p.X2 - margin + 1), p.Y2),
@@ -60,18 +60,19 @@ public sealed class MarketTent
         _ => (p.X2, rng.Next(p.Y1 + margin, p.Y2 - margin + 1)),
     };
 
-    // 從口往裡走得到的格子
-    private void Fill()
+    // 從口往裡走得到的格子（上下左右走），blocked 是擺了東西、走不過去的
+    public HashSet<(int x, int y)> FromDoor(Func<(int x, int y), bool> blocked)
     {
         var (_, _, dx, dy) = Roads.Ways.First(w => w.Side == side);
-        var queue = new Queue<(int x, int y)>();
+        var (seen, queue) = (new HashSet<(int x, int y)>(), new Queue<(int x, int y)>());
         void Reach((int x, int y) p)
         {
-            if (plot.Contains(p.x, p.y) && p != Door && !Walls.Contains(p) && Inside.Add(p)) queue.Enqueue(p);
+            if (plot.Contains(p.x, p.y) && p != Door && !Walls.Contains(p) && !blocked(p) && seen.Add(p)) queue.Enqueue(p);
         }
         Reach((Door.x - dx, Door.y - dy));
         while (queue.TryDequeue(out var at))
             foreach (var (_, _, wx, wy) in Roads.Ways) Reach((at.x + wx, at.y + wy));
+        return seen;
     }
 
     private bool IsWall(int x, int y) => Walls.Contains((x, y)) || (x, y) == Door;

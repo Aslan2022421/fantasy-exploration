@@ -103,6 +103,7 @@ public class MineTests
         Assert.Equal("還剩三層。", m.Look);
         foreach (var c in m.Cells) c.Left = 8;
         Assert.Equal("還剩兩層。", m.Look);
+        Assert.EndsWith("還剩兩層。", m.Parent.Description);
     }
 
     [Fact]
@@ -128,7 +129,7 @@ public class MineTests
         var (g, m) = Site();
         var far = g.Zone.ObjectsAt(43, 13).Single(o => o.HasPart<Mine>());
         Assert.True(g.UseOf(far) is { Command: Mine.Dig });
-        Assert.Contains(m.Parent, g.UsableNearby);
+        Assert.Single(g.UsableNearby, o => o.HasPart<Mine>());
         var (turns, left) = (g.TurnsSurvived, m.Left);
         g.Perform(far, Mine.Dig);
         Assert.Equal(turns + 1, g.TurnsSurvived);

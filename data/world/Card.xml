@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  世界簡介卡的詞庫（WorldCard）：開新的一局時，生成世界之前先用亂數填好。
+  空格的分法與大部分選項參考《奇幻探索物語 Quest》「構築一個世界」，From 是書裡的說法，沒寫的是自己加的；句子都是自己寫的。
+  Mood 是氣氛，-2 太平到 2 可怕；Themes 是跟什麼有關，同一張卡裡有關的比較容易一起出現；Never 是不能同時出現的（寫另一格的 Id，寫在哪一邊都可以，Id 整份不重複）。
+  魔法、天氣、疾病、軍隊、信仰，遊戲還沒有，用到這些的選項不放。
+-->
+<card>
+  <!-- 故事從哪裡開始 -->
+  <where Id="border" Themes="war">故事從國境邊上的一個小村子開始。</where>
+  <where Id="hills">故事從丘陵之間的一個小村子開始。</where>
+  <where Id="rivers" Themes="trade" Never="dry">兩條河在這裡交會，故事就從河邊的小村子開始。</where>
+  <where Id="lake" Never="dry">故事從大湖邊上的一個小村子開始。</where>
+  <where Id="wall" Themes="ruin">故事從一個小村子開始，村子就蓋在一座古城的牆腳下。</where>
+  <where Id="waste" Mood="1" Themes="settler" Never="market">這裡原本是一塊沒有人要的荒地，後來才有了村子，故事就從這個村子開始。</where>
+  <where Id="inn" Themes="trade" Never="wild">故事從大路旁邊的一個小村子開始。</where>
+  <where Id="field" Mood="1" Themes="war dead">故事從一個小村子開始，村子旁邊是一片舊戰場。</where>
+  <where Id="caves" Mood="1" Themes="monster mine">故事從一個小村子開始，附近到處都是山洞。</where>
+
+  <!-- 那是個怎樣的地方 -->
+  <place Id="market" Mood="-1" Themes="trade">村子不大，路過歇腳、換東西的人卻從來沒斷過。</place>
+  <place Id="books" Themes="ruin">村裡有幾戶人家世代替人抄書，以前發生過的事，問他們最清楚。</place>
+  <place Id="between" Themes="war">兩個國家都說這裡是自己的，但是誰也沒真的來管過。</place>
+  <place Id="besieged" Mood="2" Themes="monster" Never="creepy fun">村子外面不太平，天黑以後沒有人敢出門。</place>
+  <place Id="wild" Mood="1" Themes="monster settler" Never="merchants settlers clans">四周沒有別的人家，晚上聽得到野獸在叫。</place>
+  <place Id="eerie" Mood="2" Themes="dead" Never="creepy fun">老人家從小就教孩子，天黑以後聽到有人敲門，不要應。</place>
+  <place Id="far" Mood="1" Themes="settler">這裡離首都太遠，出了什麼事，都是村裡的人自己想辦法。</place>
+  <place Id="burnt" Mood="1" Themes="war settler">村子以前燒掉過一次，現在的房子都是後來重蓋的。</place>
+  <place Id="sleepy" Mood="-2" Themes="calm" Never="tense busy">一年到頭沒什麼大事，誰家的羊跑了，就能聊上三天。</place>
+
+  <!-- 這一帶有什麼：接在「從某地到某地，」後面 -->
+  <found Id="survivors" Mood="1" Themes="ruin dead">住的多半是古國滅亡的時候逃出來的人，傳到現在，還有人記得祖先住過哪座城</found>
+  <found Id="merchants" Mood="-1" Themes="trade">一路上都遇得到做買賣的人</found>
+  <found Id="settlers" Themes="settler">到處都是剛搬來開墾的人家</found>
+  <found Id="clans" Mood="1" Themes="war">幾乎每一塊地，都有兩家人說是自己的</found>
+  <found Id="hordes" Mood="2" Themes="monster">走到哪裡都得提防怪物</found>
+  <found Id="peace" Mood="-2" Themes="calm">已經好幾代人沒打過仗了</found>
+  <found Id="riches" Mood="-1" Themes="mine">地底下挖得出銀子，有人去年還在放羊，今年就蓋了新房子</found>
+  <found Id="liars" Mood="1" Themes="thief">什麼人都有，陌生人說的話最好只信一半</found>
+
+  <!-- 危險 -->
+  <danger Id="everywhere" Mood="2" Themes="monster" Never="risky quiet">出門不帶把刀，家裡的人是不會讓你走的</danger>
+  <danger Id="unknown" Mood="1" Themes="dead ruin">偶爾會有人出事，可是問起來，誰也說不清楚是怎麼回事</danger>
+  <danger Id="rare" Mood="-2" Themes="calm">平常沒什麼危險，小孩自己跑出村子玩，也沒有人擔心</danger>
+  <danger Id="usual">危險當然有，不過大家住久了，都知道哪幾條路不能走</danger>
+  <danger Id="creepy" Mood="2" Themes="dead" Never="fun">太陽一下山，家家戶戶就把門閂上了</danger>
+  <danger Id="tense" Mood="1" Themes="war thief" Never="quiet fun">嘴上沒有人說，但是大家都覺得快要出事了</danger>
+  <danger Id="mainroad" Themes="trade" Never="road hordes besieged">只要不離開大路，一個人走也沒關係</danger>
+  <danger Id="ruinsonly" Themes="ruin mine">山洞和廢墟最好別進去，其他地方倒還好</danger>
+
+  <!-- 日常生活 -->
+  <life Id="easy" Mood="-2" Themes="calm trade" Never="empty">日子過得不錯，吃的穿的都不缺</life>
+  <life Id="fun" Mood="-1" Themes="calm">白天再忙，晚上還是會聚在一起喝酒唱歌</life>
+  <life Id="hard" Mood="2" Themes="hunger">日子很苦，入冬前沒存夠糧食，就得挨餓</life>
+  <life Id="tired" Mood="1" Themes="hunger mine">從天亮忙到天黑，也只夠一家人吃飽</life>
+  <life Id="risky" Mood="1" Themes="monster mine">每次出門，都要先跟家裡的人說好什麼時候回來</life>
+  <life Id="kind" Mood="-1" Themes="calm">誰家有事，不用開口，隔壁的人就來幫忙了</life>
+  <life Id="busy" Themes="trade thief">做什麼都要搶，晚到一步就沒了</life>
+  <life Id="waiting">一年裡有大半的時間都在等，等地裡的東西長大，等做買賣的人經過</life>
+  <life Id="quiet" Themes="calm">日子過得很安靜，今天跟昨天差不多</life>
+
+  <!-- 大家希望什麼：接在「大家都盼著」後面 -->
+  <hope Id="rid">有人能把那些{foe}趕走</hope>
+  <hope Id="sleep">夜裡能好好睡一覺</hope>
+  <hope Id="water">溪裡的水早點回來</hope>
+  <hope Id="home">出門的人平安回家</hope>
+  <hope Id="harvest">今年能有個好收成</hope>
+  <hope Id="strike">能從地底下挖出點什麼，讓日子好過一點</hope>
+  <hope Id="truth">有人來把這件事查清楚</hope>
+  <hope Id="truce">能跟鄰國坐下來好好談</hope>
+  <hope Id="reopen" Themes="trade">那條路能再走得通</hope>
+
+  <!-- 但是：接在「可是」後面。Hopes 是配得上哪幾種希望 -->
+  <but Id="road" Hopes="rid reopen home truth" Themes="trade">說好要來的商人，已經好幾批沒有到了</but>
+  <but Id="missing" Hopes="home truth sleep">這個月又有兩個人出了門就沒回來</but>
+  <but Id="odd" Hopes="sleep truth">最近夜裡外面總有腳步聲，早上開門一看，什麼都沒有</but>
+  <but Id="war" Hopes="truce" Themes="war">兩邊的人在邊界上已經吵過好幾次，聽說就快打起來了</but>
+  <but Id="bold" Hopes="rid" Themes="monster thief">牠們的膽子越來越大，最近連白天都敢靠近村子</but>
+  <but Id="empty" Themes="hunger" Hopes="harvest truth">倉庫裡的糧食，不知道為什麼少得特別快</but>
+  <but Id="dry" Themes="hunger" Hopes="water harvest">溪水一天比一天少，再這樣下去，田就要乾了</but>
+  <but Id="nodig" Hopes="strike home" Themes="mine">最近下過坑的人，都說什麼也不肯再下去了</but>
+
+  <!-- 真正的原因：玩家要自己查出來。Buts 是會造成哪幾種「但是」；Foes 是跟哪些怪物有關（藍圖名，挑一種） -->
+  <cause Id="fort" Buts="road missing" Themes="trade monster ruin" Foes="Goblin Kobold">{foe}佔了大路旁邊一座沒有人要的堡壘，經過的人都讓牠們攔下來了。</cause>
+  <cause Id="tomb" Buts="missing odd" Themes="dead ruin" Foes="Skeleton Zombie Ghoul">有人為了找值錢的東西撬開附近的古墓，葬在裡面的人從此睡不著，天黑就出來走動。</cause>
+  <cause Id="spring" Buts="dry" Foes="Goblin Kobold" Themes="monster">{foe}在上游的山洞裡住了下來，挖洞挖出來的土石把水堵住了。</cause>
+  <cause Id="framed" Buts="war" Hopes="truce" Themes="war thief monster" Foes="Goblin Kobold">兩國都丟了東西，都認定是對方拿的，其實全是{foe}偷走的。</cause>
+  <cause Id="deep" Buts="nodig missing" Themes="mine monster" Foes="GiantCentipede GiantBeetle">礦坑挖得太深，挖穿了{foe}的窩。</cause>
+  <cause Id="keepsake" Buts="odd" Themes="dead ruin thief" Foes="Skeleton Mummy">村裡有人從遺跡帶了一件東西回來，沒有跟任何人說。守墓的死者一路找了過來。</cause>
+  <cause Id="granary" Buts="empty" Themes="hunger thief monster" Foes="Goblin Kobold">{foe}每天半夜溜進來偷一點，每次都拿得不多，所以一直沒有人發現。</cause>
+  <cause Id="guide" Buts="road missing" Hopes="truth home reopen" Themes="thief trade" Foes="Goblin Kobold">有個帶路的人跟{foe}講好了，專挑有錢的客人往牠們那邊帶。</cause>
+  <cause Id="driven" Hopes="rid" Themes="monster" Foes="Goblin Kobold" Buts="bold">{foe}原本住在更遠的地方，那裡來了一隻誰都惹不起的大傢伙，把牠們趕了過來。</cause>
+  <cause Id="vault" Buts="war" Hopes="truce" Themes="war ruin mine">兩國爭的那塊地，底下埋著古國的寶庫。兩邊都知道，只是都不肯先說出來。</cause>
+  <cause Id="fed" Buts="bold" Hopes="rid" Themes="thief monster" Foes="Goblin Kobold">村裡有人偷偷拿東西餵{foe}，牠們吃慣了，就不肯走了。</cause>
+  <cause Id="chief" Buts="bold" Hopes="rid" Themes="monster" Foes="Goblin Kobold">{foe}換了新的頭目，每一隻都得帶東西回去，不然不准進洞睡覺。</cause>
+  <cause Id="canal" Buts="dry" Themes="settler">上游新來的人家把溪水引去澆自己的田，他們不知道下游還有村子。</cause>
+  <cause Id="crypt" Buts="nodig odd" Themes="mine dead ruin" Foes="Skeleton Zombie">坑道挖穿了一座古墓的牆，葬在裡面的人沿著坑道走了出來。</cause>
+  <cause Id="letter" Buts="war" Hopes="truce" Themes="war monster" Foes="Goblin Kobold">鄰國派人送過信來，想好好談。送信的人在路上讓{foe}抓走了，兩邊都以為是對方不理人。</cause>
+  <cause Id="keeper" Buts="empty" Themes="thief hunger trade">管倉庫的人偷偷把糧食賣了，本來想等新糧收進來再補回去。</cause>
+
+  <!-- 你遇到的第一件事。But 是配哪一種「但是」 -->
+  <hook But="road">你還沒走到村口，就看到路邊散著一地的貨，旁邊一個人也沒有。</hook>
+  <hook But="road">你一進村，好幾個人圍上來問你是不是送貨的。聽你說不是，他們又各自走開了。</hook>
+  <hook But="missing">你剛到，就有人拿著一件外套走過來，問你在路上有沒有見過穿這種衣服的人。</hook>
+  <hook But="missing">村口的柱子上刻著好幾個名字。最下面那一個，刻痕還是新的。</hook>
+  <hook But="odd">你醒得早，推開門，看到地上有一圈腳印。腳印繞著屋子走了一圈，停在你的窗戶底下。</hook>
+  <hook But="odd">天快黑了，你在街上問路，沒有人停下來理你。走在最後面的那個人只說了一句：「先進屋。」</hook>
+  <hook But="war">你才走進村子，就有兩個人同時問你是哪一國的。</hook>
+  <hook But="war">村長請你喝水，第一句話就問你，來的路上有沒有看到帶著兵器的人。</hook>
+  <hook But="bold">你到的時候，村長正站在羊圈前面數羊。數完一遍，又從頭數了一遍。</hook>
+  <hook But="bold">你在村口讓人攔了下來。那個人看清楚你的臉，才把手上的草叉放下。</hook>
+  <hook But="empty">你想買點吃的，問了三家，三家都說沒有多的。</hook>
+  <hook But="empty">倉庫門口有兩個人在吵架，一個說昨天明明還有八袋，另一個說他沒有動過。</hook>
+  <hook But="dry">你去打水，桶子放到底，拉上來只有半桶泥。</hook>
+  <hook But="dry">村裡的人提著水桶排成一排，隊伍從井邊一直排到街尾。</hook>
+  <hook But="nodig">你在村口遇到一個背著行李的人，他把手上的鎬塞給你，說他再也用不到了。</hook>
+  <hook But="nodig">礦坑口堆著一地的工具，看樣子是有人丟下東西就跑了。</hook>
+  <hook But="road">有個人坐在村口，看著大路。他說他等的人五天前就該到了。</hook>
+  <hook But="missing">村長看到你背著武器，先是鬆了一口氣，接著又嘆了一口氣。他還以為是他兒子回來了。</hook>
+  <hook But="odd">有戶人家正在把窗戶釘死。你問怎麼了，他說沒什麼，手上的鎚子倒是沒停。</hook>
+  <hook But="war">村裡的人正在把糧食搬進地窖。他們說只是先準備著，用不到最好。</hook>
+  <hook But="bold">你在路邊坐下來休息，一回頭，包袱已經讓人翻過了。地上的腳印很小，不是人的。</hook>
+  <hook But="empty">有個小孩拉住你的袖子，問你身上有沒有吃的。他媽媽趕緊跑過來跟你道歉。</hook>
+  <hook But="dry">你照著地圖走到溪邊，溪床是乾的，中間還留著一座橋。</hook>
+  <hook But="nodig">幾個挖礦的人坐在路邊，問他們什麼時候下去，誰也不看你。</hook>
+</card>

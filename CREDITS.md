@@ -35,6 +35,13 @@
 - 授權：CC BY 3.0，<https://creativecommons.org/licenses/by/3.0/legalcode>
 - 修改：只用怪物的種類與概念，中文名與描述是自己寫的，數值不用它的
 
+## 世界簡介卡的空格與選項
+
+- 檔案：`data/world/Card.xml`
+- 來源：《奇幻探索物語 Quest》中文翻譯的「構築一個世界」，<https://hazmole.github.io/quest-zh-release/guide/build-a-world/>
+- 授權：還沒查原書與譯本的授權，上架前要查
+- 修改：只參考空格的分法與選項的方向，句子都是自己寫的；`From` 屬性留著書裡的說法當對照
+
 ## Dungeon World 的人名
 
 - 檔案：`src/Engine/RuinHistory.cs` 的 40 個人名（史事裡的人）

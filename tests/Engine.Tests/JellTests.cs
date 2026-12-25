@@ -71,12 +71,15 @@ public class JellTests
         var rng = new Random(4);
         foreach (var (table, some) in new[] { ("Cave 3", false), ("Cave 4", true), ("Cave 5", true), ("Cave 7", true) })
             Assert.Equal(some, Enumerable.Range(0, 1000).Any(_ => Populations.Roll(table, rng).Any(p => p.Blueprint == "BrownJell")));
-        var zone = PotionHelp.Field().Zone;
+        var g = PotionHelp.Field();
+        var zone = g.Zone;
+        // 別的不怕滑的生物不算黏怪
+        PotionHelp.Put(g, "Slime", 38, 5);
         foreach (var (blueprint, count) in Populations.Roll("Jell Lair", rng)) ZoneBuilder.AddPack(zone, blueprint, count, rng);
         Assert.Contains(zone.Creatures, c => c.Blueprint == "BrownJell");
         Assert.Contains(zone.Creatures, c => c.Blueprint == "BlackJell");
         var slime = zone.AllObjects().Where(o => o.Blueprint == "SlimePuddle").ToList();
         Assert.InRange(slime.Count, 4, 36);
-        Assert.Contains(slime, s => zone.Creatures.Any(c => (c.X, c.Y) == (s.X, s.Y)));
+        Assert.Contains(slime, s => zone.Creatures.Any(c => c.HasPart<LiquidBurst>() && (c.X, c.Y) == (s.X, s.Y)));
     }
 }

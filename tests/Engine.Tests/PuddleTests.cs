@@ -301,4 +301,23 @@ public class PuddleTests
         var pool = back.Zone.PoolAt(60, 12)!;
         Assert.Equal((g.Zone.PoolAt(60, 12)!.Volume, true, "一灘污泥"), (pool.Volume, pool.Lasting, pool.Parent.Name));
     }
+
+    // 第 41 版（這次改動之前）的存檔讀得進來：身上是乾的，地上原本的水照舊
+    [Fact]
+    public void 舊存檔讀得進來()
+    {
+        var g = PotionHelp.Field();
+        g.Zone.Add(GameObjectFactory.Create("WaterPool300"), 60, 12);
+        var path = Path.Combine(Path.GetTempPath(), $"fe-puddle-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            File.WriteAllText(path, File.ReadAllText(path).Replace($"\"FormatVersion\":{SaveGame.FormatVersion}", "\"FormatVersion\":41").Replace("\"Lasting\":\"False\"", ""));
+            var back = SaveGame.Load(path)!;
+            Assert.Equal((300, "Water:1000"), (back.Zone.PoolAt(60, 12)!.Volume, back.Zone.PoolAt(60, 12)!.Contents));
+            Assert.False(back.Player.HasEffect<LiquidEffect>());
+            back.PlayerStep(1, 0);
+        }
+        finally { File.Delete(path); }
+    }
 }

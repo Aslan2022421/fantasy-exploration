@@ -212,7 +212,9 @@ public class VillageTradeTests
             var (a, b) = (rooms.FindIndex(r => r.Contains((smith.X, smith.Y))), rooms.FindIndex(r => r.Contains((healer.X, healer.Y))));
             if (a < 0 || b < 0) { outside++; continue; }
             if (rooms.Count >= 4) Assert.NotEqual(a, b);
-            Assert.InRange(rooms[b].SelectMany(p => zone.ObjectsAt(p.x, p.y)).Count(o => o.Blueprint == "Basket"), 2, 7);
+            // 藥師的藤籃 2～3，那一間是儲藏室再多 3～4；開店的比屋子多、木匠擠進同一間時，再多他的 1～2
+            var shared = zone.Creatures.Any(o => o.Blueprint == "Carpenter" && rooms[b].Contains((o.X, o.Y)));
+            Assert.InRange(rooms[b].SelectMany(p => zone.ObjectsAt(p.x, p.y)).Count(o => o.Blueprint == "Basket"), 2, shared ? 9 : 7);
             // 鐵匠那一間有他的工作台（跟木匠擠在一起時還有木匠的）
             Assert.InRange(rooms[a].SelectMany(p => zone.ObjectsAt(p.x, p.y)).Count(o => o.Blueprint == "Workbench"), 2, 5);
         }

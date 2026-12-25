@@ -180,7 +180,7 @@ public class VillagePlanTests
         {
             SaveGame.Save(g, path);
             var root = JsonNode.Parse(File.ReadAllText(path))!;
-            Assert.Equal(42, (int)root["FormatVersion"]!);
+            Assert.Equal(SaveGame.FormatVersion, (int)root["FormatVersion"]!);
             root["FormatVersion"] = 41;
             File.WriteAllText(path, root.ToJsonString());
             Assert.Equal(before, Look(SaveGame.Load(path)!.Zone));

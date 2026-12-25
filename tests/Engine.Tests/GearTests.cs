@@ -39,7 +39,8 @@ public class GearTests
                 foreach (var (_, other, _, _) in metals)
                     if (o.Description.Replace("青銅", "") is var text && other != metal && other != "青銅") Assert.DoesNotContain(other, text);
             }
-        Assert.Equal(7 + 8 + 15 + 13 + 12, seen);
+        // 裝備一階幾件，再加青銅錠、鐵錠、鋼錠
+        Assert.Equal(7 + 8 + 15 + 13 + 12 + 3, seen);
     }
 
     [Theory]

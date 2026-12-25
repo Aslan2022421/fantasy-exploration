@@ -48,11 +48,24 @@ public static class Populations
         return result;
     }
 
-    // 這張表擲得出哪些藍圖
+    // 這張表擲得出哪些藍圖。表可以繞回自己（重抽，例如圖紙與稀有掉落），所以每張表只走一次
     public static List<string> BlueprintsIn(string name)
     {
-        IEnumerable<string> Inside(Node n) => n.Children.SelectMany(c => c.Kind == "object" ? new[] { c.Name } : Inside(c.Kind == "table" ? Find(c.Name) : c));
-        lock (Tables) return Inside(Find(name)).Distinct().ToList();
+        var (found, walked) = (new List<string>(), new HashSet<string>());
+        lock (Tables) Walk(name);
+        return found.Distinct().ToList();
+
+        void Walk(string table)
+        {
+            if (walked.Add(table)) Inside(Find(table));
+        }
+        void Inside(Node n)
+        {
+            foreach (var c in n.Children)
+                if (c.Kind == "object") found.Add(c.Name);
+                else if (c.Kind == "table") Walk(c.Name);
+                else Inside(c);
+        }
     }
 
     // 擲某一階的表（「Loot」加階級，suffix 是「R」就只擲稀有的那一張），直接生出物件；能堆的一種一疊，不能堆的一個一個

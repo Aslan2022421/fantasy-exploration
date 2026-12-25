@@ -32,6 +32,18 @@ public sealed class ZoneManager
     public Nations Nations => nations.Value;
     public Nation NationAt(int wx, int wy) => Nations.At(wx / ZonesPerCell, wy / ZonesPerCell);
 
+    // 開局前填好的空格，據點、村莊、歷史、書都照它設置。第 41 版以前的存檔沒有，照原來的樣子（Plain 跟著存檔走）
+    private readonly Lazy<WorldCards> cards;
+    public WorldCards? Cards => Plain ? null : cards.Value;
+    public bool Plain { get; internal set; }
+
+    // 現在各國的歷史；舊存檔的世界沒有
+    private readonly Lazy<NationHistory> history;
+    public NationHistory? History => Plain ? null : history.Value;
+
+    // 這個世界全部的史事：遺跡、古國、現在的國家
+    public IEnumerable<Fact> Facts => Ruins.Facts.Concat(History?.Facts ?? Array.Empty<Fact>());
+
     // 世界上的據點，與河流源頭的那一區
     private readonly Lazy<Lairs> lairs;
     public Lairs Lairs => lairs.Value;
@@ -98,6 +110,8 @@ public sealed class ZoneManager
         villages = Villages.ToHashSet();
         roads = new(() => new Roads(ZoneSeed(0, 0, 0, 20), TerrainAt, Villages));
         nations = new(() => new Nations(ZoneSeed(0, 0, 0, 32), terrains.Value.At));
+        cards = new(() => new WorldCards(this));
+        history = new(() => new NationHistory(this));
         lairs = new(() => new Lairs(this, ZoneSeed(0, 0, 0, 24)));
         ruins = new(() => new Ruins(this, ZoneSeed(0, 0, 0, 25)));
     }

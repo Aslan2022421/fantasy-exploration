@@ -18,6 +18,7 @@ Names.LoadDirectory(Path.Combine(baseDir, "data", "names"));
 Speech.LoadDirectory(Path.Combine(baseDir, "data", "dialogue"));
 Populations.LoadDirectory(Path.Combine(baseDir, "data", "populations"));
 Liquid.LoadDirectory(Path.Combine(baseDir, "data", "liquids"));
+WorldCards.LoadDirectory(Path.Combine(baseDir, "data", "world"));
 
 // 存檔放在 exe 旁邊的 saves 資料夾：開遊戲接著上次玩，關遊戲自動存；讀不了（版本不同、壞掉、上次已經死了）就開新的一局
 var savePath = SaveGame.DefaultPath;

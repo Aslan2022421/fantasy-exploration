@@ -14,6 +14,7 @@
     <None Include="..\..\data\names\*.xml" LinkBase="data\names" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\dialogue\*.xml" LinkBase="data\dialogue" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\liquids\*.xml" LinkBase="data\liquids" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\data\world\*.xml" LinkBase="data\world" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\data\blueprints\*.xml" LinkBase="data\blueprints" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

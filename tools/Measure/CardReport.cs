@@ -2,19 +2,31 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Tools;
 
-// 世界簡介卡：印出幾張，加上一千張裡每個選項出現的比例
+// 開局前填的空格：一個世界的各國各村，以及多個世界合起來每個選項出現的比例
 internal static class CardReport
 {
-    public static void Print(int seed, int count)
+    public static void Print(int seed)
     {
-        for (var s = seed; s < seed + count; s++)
+        var world = new ZoneManager(seed);
+        foreach (var c in world.Cards!.Nations)
         {
-            var c = WorldCard.Fill(s);
-            Console.WriteLine($"【{s}】\n{c.Text}\n（原因：{c.Truth}）\n");
+            Console.WriteLine($"{c.Nation.Name}（{c.Nation.Size} 格，鄰國 {c.Neighbor?.Name ?? "無"}）：{c.Found.Id}、{c.Danger.Id}、{c.Life.Id}；{c.Hope.Id} / {c.But.Id} ← {c.Cause.Id} {c.Foe} 村 {c.Village} 地點 {c.Site}");
+            foreach (var v in world.Villages.Where(v => world.NationAt(v.x, v.y) == c.Nation).Select(v => world.Cards.Village(v.x, v.y)!))
+                Console.WriteLine($"    {(v.At == world.Villages[0] ? "＊" : "　")}{v.At}：{v.Where.Id}、{v.Place.Id}");
         }
-        var all = Enumerable.Range(1, 1000).Select(WorldCard.Fill).ToList();
-        foreach (var slot in WorldCard.Options.Where(o => o.Slot != "hook").GroupBy(o => o.Slot))
-            Console.WriteLine($"{slot.Key}：{string.Join("、", slot.Select(o => $"{o.Id} {all.Count(c => new[] { c.Where, c.Place, c.Found, c.Danger, c.Life, c.Hope, c.But, c.Cause }.Contains(o)) / 10.0:0}%"))}");
-        Console.WriteLine($"一千張裡不同的有 {all.Select(c => c.Text + c.Truth).Distinct().Count()} 張；不同的「希望、但是、原因」有 {all.Select(c => (c.Hope, c.But, c.Cause)).Distinct().Count()} 組");
+    }
+
+    public static void PrintMany(int worlds)
+    {
+        var all = Enumerable.Range(1, worlds).Select(s => new ZoneManager(s)).ToList();
+        var nations = all.SelectMany(w => w.Cards!.Nations).ToList();
+        var villages = all.SelectMany(w => w.Villages.Select(v => w.Cards!.Village(v.x, v.y)!)).ToList();
+        foreach (var slot in WorldCards.Options.GroupBy(o => o.Slot))
+        {
+            double Share(CardOption o) => slot.Key is "where" or "place" ? villages.Count(v => v.Where == o || v.Place == o) * 100.0 / villages.Count
+                : nations.Count(n => new[] { n.Found, n.Danger, n.Life, n.Hope, n.But, n.Cause }.Contains(o)) * 100.0 / nations.Count;
+            Console.WriteLine($"{slot.Key}：{string.Join("、", slot.Select(o => $"{o.Id} {Share(o):0}%"))}");
+        }
+        Console.WriteLine($"{worlds} 個世界：有怪物的原因卻沒有地點的國家 {nations.Count(n => n.Foe != "" && n.Site == null)} 個；開局村所在國家的麻煩有 {all.Select(w => w.Cards!.At(w.Villages[0].x, w.Villages[0].y)).Select(n => (n.Hope, n.But, n.Cause)).Distinct().Count()} 種");
     }
 }

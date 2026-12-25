@@ -11,9 +11,9 @@ public sealed partial class GameState
 
     public bool KnowsRuin(int wx, int wy) => World.Ruins.At(wx, wy) is { } ruin && KnownRuins.Contains(ruin.Id);
 
-    // 日誌的史事頁：一座遺跡、一個古國一組，知道幾段列幾段，照先後
+    // 日誌的史事頁：一座遺跡、一個古國、一個國家一組，知道幾段列幾段，照先後
     public IEnumerable<(string Group, List<Fact> Facts)> KnownHistory =>
-        World.Ruins.Facts.Where(f => KnownFacts.Contains(f.Id)).GroupBy(f => f.Group).Select(g => (g.Key, g.ToList()));
+        World.Facts.Where(f => KnownFacts.Contains(f.Id)).GroupBy(f => f.Group).Select(g => (g.Key, g.ToList()));
 
     // 記下一段史事；已經知道的不再寫。照 Qud 的 JournalSultanNote：寫一行記在日誌的哪裡
     public bool Learn(Fact fact)

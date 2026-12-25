@@ -108,6 +108,17 @@ public sealed class Nations
 
     // 世界地圖那一格是哪一國的、住哪一族
     public Nation At(int mx, int my) => All[owner[mx, my]];
+
+    // 國土上有哪些地形（不重複）
+    public IEnumerable<string> LandsOf(Nation n) => Cells().Where(c => owner[c.x, c.y] == n.Id).Select(c => land[c.x, c.y]).Distinct();
+
+    // 接壤最長的鄰國；水不算，四周都是水的沒有
+    public Nation? NeighborOf(Nation n) => (from c in Cells() where owner[c.x, c.y] == n.Id && !IsWater(c.x, c.y)
+        from d in new[] { (x: 0, y: -1), (x: 1, y: 0), (x: 0, y: 1), (x: -1, y: 0) }
+        let at = (x: c.x + d.x, y: c.y + d.y)
+        where at.x >= 0 && at.y >= 0 && at.x < W && at.y < H && !IsWater(at.x, at.y) && owner[at.x, at.y] != n.Id
+        group at by owner[at.x, at.y] into g orderby g.Count() descending, g.Key select All[g.Key]).FirstOrDefault();
+
     public Race RaceAt(int mx, int my) => Races.Get(branches[branch[mx, my]]);
 
     private static IEnumerable<(int x, int y)> Cells() => from x in Enumerable.Range(0, W) from y in Enumerable.Range(0, H) select (x, y);

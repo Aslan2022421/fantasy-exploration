@@ -47,7 +47,7 @@ public sealed partial class GameState
     private void Strike(GameObject attacker, GameObject target, GameObject weaponObject, string hand)
     {
         if (weaponObject.GetPart<MeleeWeapon>() is not { } weapon) return;
-        if (weaponObject.IsBroken) return;
+        if (weaponObject.IsBusted) return;
         var who = weaponObject == attacker ? attacker.Name : $"{attacker.Name}用{hand}{weaponObject.Name}";
         // 跟冒險者無關的打鬥，看得到才寫，整行灰的
         void Tell(string line)

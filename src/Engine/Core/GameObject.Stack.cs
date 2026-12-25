@@ -22,13 +22,13 @@ public sealed partial class GameObject
     // 家具（T5）：有容器或門的那些（箱子、桌子、門），自動撿一律略過；藍圖標 Furniture 的也算
     public bool IsFurniture => BlueprintTag("Furniture") != null || HasPart<Container>() || HasPart<Door>();
 
-    // 一個值多少（照 Qud 的 ValueEach：沒寫是 0.01），乘上附加特性的倍率，容器加上裡面液體的價；壞掉剩 1%（D7-3）
+    // 一個值多少（照 Qud 的 ValueEach：沒寫是 0.01），乘上附加特性的倍率，容器加上裡面液體的價；壞掉、生鏽各剩 1%（D7-3、D7-4）
     public double ValueEach
     {
         get
         {
             var v = (GetPart<Commerce>()?.Value ?? 0.01) * (GetPart<ItemMods>()?.ValueFactor ?? 1) + (GetPart<LiquidVolume>()?.Value ?? 0);
-            return IsBroken ? v * 0.01 : v;
+            return v * (IsBroken ? 0.01 : 1) * (IsRusted ? 0.01 : 1);
         }
     }
     public double Value => ValueEach * Count;

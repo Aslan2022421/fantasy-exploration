@@ -73,6 +73,15 @@ public sealed partial class GameObject
         return gone.Count;
     }
 
+    // 修好（照 Qud 的 RepairedEvent）：壞掉、生鏽一起解除，在背包裡就跟一樣的併成一疊。回傳有沒有東西要修；
+    // 生命不會補回來（Qud 也沒有）
+    public bool Repair()
+    {
+        if (RemoveEffects(e => e is BustedEffect) == 0) return false;
+        if (Holder?.GetPart<Inventory>() is { } bag && bag.Objects.Remove(this)) bag.Add(this);
+        return true;
+    }
+
     // 過了一回合：會自己倒數的各少 1，歸零的拿掉
     internal void CountDownEffects() => CountDown(1, e => e.CountsDown);
 

@@ -33,9 +33,13 @@ public sealed partial class GameObject
     // 名字前面加上附加特性：「銳利、配重的鋼長劍」
     public string FullName => GetPart<ItemMods>()?.Prefix + PlainName;
 
-    // 壞掉時名字後面加「（壞了）」（D7-3）
+    // 壞掉時名字後面加「（壞了）」（D7-3），生鏽加「（生鏽）」（D7-4）
     public bool IsBroken => HasEffect<BrokenEffect>();
-    public string BaseName => FullName + (IsBroken ? "（壞了）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
+    public bool IsRusted => HasEffect<RustedEffect>();
+    // 壞掉或生鏽：不能裝備、功能停掉，要修（Repair）才會好
+    public bool IsBusted => HasEffect<BustedEffect>();
+    public string BustedText => IsBroken ? "壞了" : "生鏽了";
+    public string BaseName => FullName + (IsBroken ? "（壞了）" : "") + (IsRusted ? "（生鏽）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
 
     // 這件護甲現在的護甲值：破甲扣掉幾點，最少 0
     public int WornArmorValue => GetPart<Armor>() is { } a ? a.AV - (GetEffect<ShatteredArmorEffect>()?.Amount ?? 0) : 0;

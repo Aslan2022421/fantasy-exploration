@@ -63,7 +63,7 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     internal void RefreshGear()
     {
         foreach (var (stat, _) in GearStats.All)
-            if (Parent.GetStat(stat) is { } s) s.Gear = Worn.Where(o => !o.IsBroken).Sum(o => GearStats.Of(o, stat));
+            if (Parent.GetStat(stat) is { } s) s.Gear = Worn.Where(o => !o.IsBusted).Sum(o => GearStats.Of(o, stat));
         // 堅韌變了，生命上限跟著變（跟 ChangeBase 同一條規則）
         if (Parent.GetStat(Stats.Toughness) is not { } tough || Parent.GetStat(Stats.Hitpoints) == null || tough.Gear == ToughnessApplied) return;
         var (was, now) = (ToughnessApplied, tough.Gear);
@@ -110,18 +110,18 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     private IEnumerable<GameObject> Worn => Equipped.Where(kv => kv.Key != ThrownSlot).Select(kv => kv.Value);
 
     // 穿戴著、沒壞的遺物；沒有是 null
-    public List<Relic>? Relics => Worn.Any(o => o.HasPart<Relic>()) ? Worn.Where(o => !o.IsBroken).Select(o => o.GetPart<Relic>()).OfType<Relic>().ToList() : null;
+    public List<Relic>? Relics => Worn.Any(o => o.HasPart<Relic>()) ? Worn.Where(o => !o.IsBusted).Select(o => o.GetPart<Relic>()).OfType<Relic>().ToList() : null;
 
     // 壞掉的東西功能停掉（D7-3）：不算護甲值、閃避值，也不能擋
-    public int ArmorBonus => Worn.Where(o => !o.IsBroken).Sum(o => o.WornArmorValue);
-    public int DodgeBonus => Worn.Where(o => !o.IsBroken).Sum(o => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0));
+    public int ArmorBonus => Worn.Where(o => !o.IsBusted).Sum(o => o.WornArmorValue);
+    public int DodgeBonus => Worn.Where(o => !o.IsBusted).Sum(o => (o.GetPart<Armor>()?.DV ?? 0) + (o.GetPart<Shield>()?.DV ?? 0));
 
     // 近戰命中加多少；負重上限變成幾倍，好幾件各乘一次（Qud 的 GetToHitModifierEvent、GetMaxCarriedWeightEvent）
-    public int ToHitBonus => Worn.Where(o => !o.IsBroken).Sum(o => o.GetPart<Armor>()?.ToHit ?? 0);
-    public double CarryFactor => Worn.Where(o => !o.IsBroken).Aggregate(1.0, (f, o) => f * (100 + (o.GetPart<Armor>()?.CarryBonus ?? 0)) / 100);
+    public int ToHitBonus => Worn.Where(o => !o.IsBusted).Sum(o => o.GetPart<Armor>()?.ToHit ?? 0);
+    public double CarryFactor => Worn.Where(o => !o.IsBusted).Aggregate(1.0, (f, o) => f * (100 + (o.GetPart<Armor>()?.CarryBonus ?? 0)) / 100);
 
     // 還能擋的盾裡護甲值最高的
-    public Shield? ReadyShield => Worn.Where(o => !o.IsBroken).Select(o => o.GetPart<Shield>())
+    public Shield? ReadyShield => Worn.Where(o => !o.IsBusted).Select(o => o.GetPart<Shield>())
         .Where(s => s is { Blocked: false }).MaxBy(s => s!.AV);
 
     public bool HandleEvent(BeginTakeActionEvent e)

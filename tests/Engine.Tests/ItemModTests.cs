@@ -113,7 +113,7 @@ public class ItemModTests
         Assert.Equal("銳利、配重的鋼長劍", Make("SteelLongSword", 4, "counterweighted", "sharp").Name);
         Assert.Equal("嵌燈的鐵盔", Make("IronHelmet", 3, "lanterned").Name);
         Assert.Equal("鋼長劍", GameObjectFactory.NameOf("SteelLongSword"));
-        Assert.Equal(13, ItemMods.All.Length);
+        Assert.Equal(14, ItemMods.All.Length);
     }
 
     [Fact]

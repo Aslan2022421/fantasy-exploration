@@ -3,6 +3,7 @@
   布、皮、骨、殼做的衣物，以及戴在臉、手臂、背後、浮在身邊的東西。金屬的護甲在 Armor.xml。
   數值照本機 Qud 2.0.213 的 Items.xml，名字先找 DF 的 item_armor、item_helm、item_shoes、item_gloves 等檔，每件上面寫著對到哪一件。
   派系聲望、偽裝這類我們沒有的效果不寫。
+  標籤 Springy 是軟得上不了漆（Qud 的 Springy 超過 0.5），Metal 是會生鏽。
   標籤 NoRelic 是不拿來當遺物的底：遺跡的遺物是照種子現算的，底多一種，舊存檔的遺物就會換一件（Ruins.RelicBases）。
 -->
 <objects>
@@ -16,6 +17,7 @@
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Body,Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>粗布縫的外衣，腰上繫一條繩子。</description>
   </object>
 
@@ -29,6 +31,7 @@
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Body,Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>長到腳踝的粗布袍。</description>
   </object>
 
@@ -42,6 +45,7 @@
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Body,Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>染成深色的羊毛袍，很輕。</description>
   </object>
 
@@ -68,6 +72,7 @@
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Body,Common" />
     <tag Name="NoRelic" />
+    <tag Name="Metal" />
     <description>厚皮革上釘滿了金屬釘。</description>
   </object>
 
@@ -81,6 +86,7 @@
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Body,Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>鞣過的厚皮圍裙，不怕火星。</description>
   </object>
 
@@ -120,6 +126,7 @@
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Cloak,Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>洗到起毛的羊毛披風。</description>
   </object>
 
@@ -146,6 +153,7 @@
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>遮太陽、擋風沙的薄布。</description>
   </object>
 
@@ -185,6 +193,7 @@
     <tag Name="Tier" Value="2" />
     <tag Name="Mods" Value="Boot,Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>繩帶綁到腳踝，走起路很輕快。</description>
   </object>
 
@@ -237,6 +246,7 @@
     <tag Name="Tier" Value="3" />
     <tag Name="Mods" Value="Cloak,Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>肩帶與腰帶把重量分開，能多背不少。</description>
   </object>
 
@@ -301,6 +311,7 @@
     <tag Name="Tier" Value="4" />
     <tag Name="Mods" Value="Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>毛線織的長護腕，戴著整隻手都是暖的。</description>
   </object>
 
@@ -327,6 +338,7 @@
     <tag Name="Tier" Value="4" />
     <tag Name="Mods" Value="Boot,Common" />
     <tag Name="NoRelic" />
+    <tag Name="Springy" />
     <description>薄得像沒穿，走起來沒有聲音。</description>
   </object>
 </objects>

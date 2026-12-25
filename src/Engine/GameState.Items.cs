@@ -87,9 +87,9 @@ public sealed partial class GameState
         if (PlayerDead || !CanTake(item)) return;
         var slots = Body.SlotsFor(item).ToList();
         if (slots.Count == 0) return;
-        if (item.IsBroken)
+        if (item.IsBusted)
         {
-            Log.Add($"{item.BaseName}壞了，不能裝備。");
+            Log.Add($"{item.BaseName}{item.BustedText}，不能裝備。");
             return;
         }
         Trespass(item);
@@ -122,9 +122,9 @@ public sealed partial class GameState
     public bool Equip(GameObject item, BodySlot slot)
     {
         if (PlayerDead || !Bag.Objects.Contains(item) || !Body.EquipSlotsFor(item).Contains(slot)) return false;
-        if (item.IsBroken)
+        if (item.IsBusted)
         {
-            Log.Add($"{item.BaseName}壞了，不能裝備。");
+            Log.Add($"{item.BaseName}{item.BustedText}，不能裝備。");
             return false;
         }
         if (!EquipFromBag(item, slot)) return false;
@@ -227,15 +227,22 @@ public sealed partial class GameState
         // 躲在裡面的東西壞掉，裡面的人先自動出來（T8）
         EnclosureGone(item);
         BedGone(item);
-        if (item.Holder is not { } holder || holder.GetPart<Body>() is not { } body) return;
+        TakeOffBusted(item, "壞了");
+    }
+
+    // 穿在身上的東西壞了、生鏽了：卸下放回背包並寫訊息；沒有穿著就回傳 false
+    private bool TakeOffBusted(GameObject item, string what)
+    {
+        if (item.Holder is not { } holder || holder.GetPart<Body>() is not { } body) return false;
         var key = body.Equipped.FirstOrDefault(kv => kv.Value == item).Key;
-        if (key == null) return;
+        if (key == null) return false;
         var name = item.FullName;
         body.Equipped.Remove(key);
         if (holder.GetPart<Inventory>() is { } bag) bag.Add(item);
         else holder.Zone?.Drop(item, holder.X, holder.Y);
         if (holder == Player || (holder.Zone == Zone && Visible[holder.X, holder.Y]))
-            Log.Add(holder == Player ? $"{name}壞了，你把它卸下放回背包。" : $"{holder.Name}身上的{name}壞了。");
+            Log.Add(holder == Player ? $"{name}{what}，你把它卸下放回背包。" : $"{holder.Name}身上的{name}{what}。");
+        return true;
     }
 
     // 火把燒完了：不見了；冒險者拿著的寫一句，正在做的自動動作停下

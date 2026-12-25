@@ -6,7 +6,7 @@
   第 1 階的金屬是銅（Qud 的 bronze），第 2～5 階的在 Weapons.xml、Armor.xml。
   地圖字照 Qud 的 MeleeWeapon「\」、Armor「]」、Shield「}」、MissileWeapon「)」與 Projectile「/」。
   MaxStrengthBonus 是力量修正最多算到多少。Commerce 是一個值多少，照同一批 Qud 藍圖；沒寫的是 0.01。
-  標籤 Category 是物品分類，Blunt 是鈍器，Tier 是階級，Mods 是哪幾類附加特性套得上（src/Engine/Parts/ItemMods.cs）。哪裡會掉什麼、一疊幾個寫在 data/populations/Loot.xml。
+  標籤 Category 是物品分類，Blunt 是鈍器，Tier 是階級，Metal 是會生鏽（照 Qud 同一件有沒有 Metal 零件），Mods 是哪幾類附加特性套得上（src/Engine/Parts/ItemMods.cs）。哪裡會掉什麼、一疊幾個寫在 data/populations/Loot.xml。
 -->
 <objects>
   <object Name="Equipment" Inherits="Item">
@@ -48,6 +48,7 @@
     <part Name="DiggingTool" PenetrationBonus="20" HitsRequired="8" />
     <tag Name="Category" Value="工具" />
     <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <tag Name="Metal" />
     <description>一頭尖、一頭扁的鐵鎬，裂縫裡卡著石粉。</description>
   </object>
 
@@ -60,6 +61,7 @@
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <tag Name="Metal" />
     <description>刀身短，邊緣有幾個缺口。</description>
   </object>
 
@@ -83,6 +85,7 @@
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <tag Name="Metal" />
     <description>顏色發紅的銅劍，用布條纏了握把。</description>
   </object>
 
@@ -95,6 +98,7 @@
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <tag Name="Metal" />
     <description>長木桿上裝著一片銅矛頭，要用兩隻手拿。</description>
   </object>
 
@@ -106,6 +110,7 @@
     <tag Name="Category" Value="近戰武器" />
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Blade,Weapon,Common" />
+    <tag Name="Metal" />
     <description>長柄上裝著一片銅斧刃。</description>
   </object>
 
@@ -159,6 +164,7 @@
     <tag Name="Category" Value="盾" />
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Shield,Common" />
+    <tag Name="Metal" />
     <description>綁在手臂上的銅盾。</description>
   </object>
 

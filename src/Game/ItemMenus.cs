@@ -243,7 +243,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     private void UnequipAndChoose(BodySlot s, GameObject old)
     {
         Game.Unequip(s);
-        var rows = Game.Bag.Objects.Where(o => o != old && !o.IsBroken && Body.EquipSlotsFor(o).Contains(s))
+        var rows = Game.Bag.Objects.Where(o => o != old && !o.IsBusted && Body.EquipSlotsFor(o).Contains(s))
             .Select(o => host.Row(o, () => { Game.Equip(o, s); Done(CharacterSheet.EquipmentPage); })).ToList();
         if (rows.Count == 0)
         {
@@ -257,7 +257,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
     // 空的部位：列出背包裡能放在這裡的東西
     private void OpenFitting(BodySlot s)
     {
-        var rows = Game.Bag.Objects.Where(o => !o.IsBroken && Body.EquipSlotsFor(o).Contains(s)).Select(o => host.Row(o, () =>
+        var rows = Game.Bag.Objects.Where(o => !o.IsBusted && Body.EquipSlotsFor(o).Contains(s)).Select(o => host.Row(o, () =>
         {
             Game.Equip(o, s);
             Done(CharacterSheet.EquipmentPage);

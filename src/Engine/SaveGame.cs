@@ -29,7 +29,8 @@ public static partial class SaveGame
     // 第 39 版起村民有名字與脾氣（Person；更舊的說話時當場取）、冒險者做過的事（Deeds）
     // 第 40 版起地表有植株與礦坑（Harvestable、Mine；更舊的，已經生成過的區維持原樣）
     // 第 41 版起國家與村莊照 WorldCards 設置；更舊的世界維持原樣（Plain）
-    public const int FormatVersion = 41;
+    // 第 42 版起村莊照 VillagePlan 切地，人數跟房子無關（更舊的，已經生成過的村莊維持原樣）
+    public const int FormatVersion = 42;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 

@@ -138,6 +138,7 @@ public class LockTests
     {
         foreach (var o in g.Zone.AllObjects().ToList()) g.Zone.Remove(o);
         g.Zone.Add(g.Player, 10, 12);
+        TestData.Look(g);
         for (var x = 9; x <= 15; x++)
             foreach (var y in new[] { 11, 13 })
             {

@@ -11,6 +11,11 @@ public class InterruptTests
     {
         var g = new GameState(seed);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && o.IsCreature).ToList()) g.Zone.Remove(o);
+        // 右邊 20 格清出來，看得遠
+        for (var x = 1; x <= 20; x++)
+            for (var y = -1; y <= 1; y++)
+                foreach (var o in g.Zone.ObjectsAt(g.Player.X + x, g.Player.Y + y).Where(o => !o.HasTag("Floor")).ToList()) g.Zone.Remove(o);
+        TestData.Look(g);
         g.Actions.VaryEnergy = false;
         return g;
     }
@@ -101,27 +106,16 @@ public class InterruptTests
         Assert.Contains("看到狼，不能開始走過去。", g.Log);
     }
 
-    // 開一條空的路：冒險者右邊 10 格都清掉，只留地面
-    private static GameState OpenRoad()
-    {
-        var g = Quiet();
-        for (var x = 1; x <= 12; x++)
-            for (var y = -1; y <= 1; y++)
-                foreach (var o in g.Zone.ObjectsAt(g.Player.X + x, g.Player.Y + y).Where(o => !o.HasTag("Floor")).ToList()) g.Zone.Remove(o);
-        g.Actions.VaryEnergy = false;
-        return g;
-    }
-
     [Fact]
     public void 點遠處_看得到敵人只走一步_沒有敵人照舊自動走()
     {
-        var g = OpenRoad();
+        var g = Quiet();
         var (x, y) = (g.Player.X, g.Player.Y);
         Assert.True(g.WalkOrStep(x + 8, y));
         Assert.True(g.AutoRunning);
         Assert.Equal((x, y), (g.Player.X, g.Player.Y));
 
-        g = OpenRoad();
+        g = Quiet();
         var wolf = GameObjectFactory.Create("Wolf");
         g.Zone.Add(wolf, x + 10, y);
         wolf.ApplyEffect(new ParalyzedEffect { Duration = 50 });
@@ -138,7 +132,7 @@ public class InterruptTests
     [Fact]
     public void 有敵人時點走不到的地方_寫原因不花時間()
     {
-        var g = OpenRoad();
+        var g = Quiet();
         var wolf = GameObjectFactory.Create("Wolf");
         g.Zone.Add(wolf, g.Player.X + 10, g.Player.Y);
         foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1) })

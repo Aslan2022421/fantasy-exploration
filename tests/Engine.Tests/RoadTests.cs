@@ -66,7 +66,7 @@ public class RoadTests
     }
 
     [Fact]
-    public void 路進村莊通到街上_房子一格不少()
+    public void 路進村莊通到廣場_房子一格不少()
     {
         for (var seed = 0; seed < 4; seed++)
         {
@@ -74,12 +74,13 @@ public class RoadTests
             foreach (var (wx, wy) in zm.Villages.Where(v => zm.Roads.HasRoad(v.x, v.y)).Take(6))
             {
                 var zone = zm.GetZone(wx, wy, Zone.SurfaceZ);
-                Assert.Contains(zone.AllObjects(), o => Math.Abs(o.X - 40) <= 3 && Math.Abs(o.Y - 12) <= 3 && ZoneBuilder.IsRoad(zone, o.X, o.Y));
+                var plan = VillagePlan.Of(zm, wx, wy);
+                Assert.Contains(zone.AllObjects(), o => Math.Abs(o.X - plan.Square.Center.x) <= 3 && Math.Abs(o.Y - plan.Square.Center.y) <= 3 && ZoneBuilder.IsRoad(zone, o.X, o.Y));
                 Assert.DoesNotContain(zone.AllObjects(), o => (o.HasTag("Wall") || o.HasPart<Door>() || o.Blueprint == "WoodFloor") && ZoneBuilder.IsRoad(zone, o.X, o.Y));
                 // 每一面牆底下都還是木地板，四個角都在（方屋一間一個左上角的字，圓屋削掉角之後是三個）
                 Assert.All(zone.AllObjects().Where(o => o.Blueprint == "HouseWall"), w => Assert.Contains(zone.ObjectsAt(w.X, w.Y), o => o.Blueprint == "WoodFloor"));
-                var (doors, corners) = (zone.AllObjects().Count(o => o.HasPart<Door>()), zone.AllObjects().Count(o => o.GetPart<Render>()?.RenderString == "╔"));
-                Assert.True(corners >= doors && corners <= doors * 3 && (corners - doors) % 2 == 0, $"{doors} {corners}");
+                Assert.Equal(plan.Houses.Sum(h => h.Round ? 3 : 1), zone.AllObjects().Count(o => o.GetPart<Render>()?.RenderString == "╔"));
+                Assert.All(plan.Doors, d => Assert.Contains(zone.ObjectsAt(d.x, d.y), o => o.HasPart<Door>()));
                 Assert.Contains(zone.AllObjects(), o => o.Blueprint == "Well");
             }
         }

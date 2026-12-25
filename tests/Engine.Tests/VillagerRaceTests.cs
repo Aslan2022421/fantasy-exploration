@@ -129,7 +129,8 @@ public class VillagerRaceTests
         var world = new ZoneManager(5);
         var (x, y) = world.Villages[0];
         var zone = new Zone { WX = x, WY = y, Z = Zone.SurfaceZ };
-        VillageBuilder.Build(zone, 5, 5, new Random(11), new Random(12));
+        for (var a = 0; a < Zone.Width; a++) for (var b = 0; b < Zone.Height; b++) zone.Add(GameObjectFactory.Create("Dirt"), a, b);
+        VillageBuilder.Build(zone, VillagePlan.Of(world, x, y), 7, new Random(11), new Random(14), new Random(12));
         var before = Layout(zone);
         VillageBuilder.AssignRaces(zone, world.NationAt(x, y), new Random(13));
         Assert.All(Folk(zone), o => Assert.True(o.HasPart<Species>()));

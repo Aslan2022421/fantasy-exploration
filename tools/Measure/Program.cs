@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 using FantasyExploration.Tools;
 
 // 量世界生成：一個行程只看一個世界。用法：dotnet run --project tools/Measure -c Release -- <種子>
-// 後面加「地圖」印出路網，加「隻數」量據點總隻數的分布，加「遺跡」只量遺跡，加「史事」印出每一段，加「分布」看 100 個世界的遺跡，加「走訪」把 30 個世界的遺跡都走到最底層，加「種族」只看種族與國家的分布，加「卡」只看各國各村抽到什麼
+// 後面加「地圖」印出路網，加「隻數」量據點總隻數的分布，加「遺跡」只量遺跡，加「史事」印出每一段，加「分布」看 100 個世界的遺跡，加「走訪」把 30 個世界的遺跡都走到最底層，加「種族」只看種族與國家的分布，加「卡」只看各國各村抽到什麼，加「村莊」只看 6 個世界的村莊格局（再加「多」看 20 個，加「畫」用字畫出前 4 座）
 var root = new DirectoryInfo(AppContext.BaseDirectory);
 while (root != null && !File.Exists(Path.Combine(root.FullName, "FantasyExploration.sln"))) root = root.Parent;
 var data = Path.Combine(root!.FullName, "data");
@@ -20,6 +20,12 @@ if (args.Contains("卡"))
 {
     CardReport.Print(seed);
     CardReport.PrintMany(100);
+    return;
+}
+if (args.Contains("村莊"))
+{
+    if (args.Contains("畫")) VillageLayoutReport.Draw(seed, 4);
+    else VillageLayoutReport.Print(args.Contains("多") ? 20 : 6);
     return;
 }
 if (args.Contains("種族"))

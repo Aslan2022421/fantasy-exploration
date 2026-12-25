@@ -21,10 +21,7 @@ public class CardEffectTests
 
     private static string LairsOf(ZoneManager zm) => string.Join("\n", zm.Lairs.All.Select(l => $"{l.Id} {l.Owner} {l.Outside} {string.Join("/", l.Below.Select(b => string.Join(",", b)))}"));
 
-    // 後來才加的行業（鐵匠、藥師與他們屋裡的東西）不算；桌子分不出是誰的，也不算
-    private static bool IsTrade(GameObject o) => o.Blueprint is "Blacksmith" or "Apothecary" or "Butcher" or "Tanner" or "Anvil" or "Workbench" or "AlchemistTable" or "Basket" or "Table";
-
-    private static string Look(Zone z, bool trades = true) => string.Join("\n", z.AllObjects().Where(o => trades || !IsTrade(o) && o.Blueprint != "Goat").Select(o => $"{o.Blueprint} {o.X} {o.Y} {o.GetPart<Person>()?.Name} {o.GetPart<Person>()?.Temper} {o.GetPart<Species>()?.Race} {o.GetPart<Species>()?.Race2}").Order(StringComparer.Ordinal));
+    private static string Look(Zone z) => string.Join("\n", z.AllObjects().Select(o => $"{o.Blueprint} {o.X} {o.Y} {o.GetPart<Person>()?.Name} {o.GetPart<Person>()?.Temper} {o.GetPart<Species>()?.Race} {o.GetPart<Species>()?.Race2}").Order(StringComparer.Ordinal));
 
     private static Zone Surface(ZoneManager zm, (int x, int y) v) => zm.GetZone(v.x, v.y, Zone.SurfaceZ);
 
@@ -89,17 +86,17 @@ public class CardEffectTests
 
     // ---- 舊存檔的世界、同一個種子 ----
 
-    // 山羊站哪裡不算：牠們用箱子之後的亂數，箱子裡可能有的東西變多就會移
-    // 沒有設定值的時候據點與村莊該長的樣子（種子 2 的全部據點與前 12 個村莊），從加上設定值之前的版本算出來的
-    private const string Before = "DDA4093D511FE4D36D56C76CBEF52FD436C932FBA5DA694A8295C0229B4F7695";
+    // 沒有設定值的時候據點該長的樣子（種子 2 的全部據點），跟加上設定值之前的版本一樣
+    private const string Before = "53574984F741681B27561FBC58DFD068B2A31F08C";
 
     [Fact]
-    public void 沒有設定值的世界跟以前一模一樣()
+    public void 沒有設定值的世界_據點跟以前一模一樣_沒去過的村莊全是方屋()
     {
         var zm = Old(2);
         Assert.Null(zm.Cards);
-        var all = LairsOf(zm) + string.Join("\n", zm.Villages.Take(12).Select(v => Look(Surface(zm, v), trades: false)));
-        Assert.Equal(Before, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(all))));
+        Assert.StartsWith(Before, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(LairsOf(zm)))));
+        Assert.All(zm.Villages.Take(12), v => Assert.All(VillagePlan.Of(zm, v.x, v.y).Houses, h => Assert.False(h.Round)));
+        Assert.All(zm.Villages.Take(12), v => Assert.DoesNotContain(Surface(zm, v).AllObjects(), o => o.Blueprint == "OldBook"));
     }
 
     [Fact]

@@ -61,7 +61,9 @@ public sealed partial class GameState
         Zone = World.GetZone(wx, wy, Zone.SurfaceZ);
         Player = GameObjectFactory.Create("Adventurer", rng);
         Player.GetStat(Stats.Energy)!.BaseValue = ActionManager.ActionCost;
-        var spot = Around(Zone.Width / 2, Zone.Height / 2).First(p => Zone.CanEnter(Player, p.x, p.y));
+        // 從廣場中央開始
+        var square = VillagePlan.Of(World, wx, wy).Square.Center;
+        var spot = Around(square.x, square.y).First(p => Zone.CanEnter(Player, p.x, p.y));
         Zone.Add(Player, spot.x, spot.y);
         UpdateFov();
         SyncLowHpState();

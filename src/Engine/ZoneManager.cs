@@ -72,6 +72,9 @@ public sealed class ZoneManager
     // 舊存檔裡樓梯還在村子底下的村莊（區的編號「wx.wy」），跟著存檔走。其他村莊的洞口都在村外
     public HashSet<string> OldVillages { get; } = new();
 
+    // 算過的村莊格局（VillagePlan.Of），不用存檔
+    internal Dictionary<(int x, int y, bool plain), VillagePlan> VillagePlans { get; } = new();
+
     // 每個村莊的洞口在哪一區（照 Villages 的順序算，同一個種子每次一樣；問到才開始算，算過就留著）
     private readonly Dictionary<(int x, int y), (int x, int y)> villageCaves = new();
     private int villageCavesDone;

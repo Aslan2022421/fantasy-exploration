@@ -55,6 +55,10 @@ internal static class TestData
         return o;
     }
 
+    // 直接把冒險者搬走、或拿掉東西之後，重算看得到哪裡
+    public static void Look(GameState g) =>
+        typeof(GameState).GetMethod("UpdateFov", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(g, null);
+
     // 冒險者四周第一個走得進去的方向
     public static (int dx, int dy) FreeDir(GameState g)
     {

@@ -37,7 +37,7 @@ public class VillageTests
             Assert.Equal("村莊，地表", g.Zone.Location);
             Assert.Single(g.Zone.AllObjects(), o => o.Blueprint == "VillageElder");
             Assert.Single(g.Zone.AllObjects(), o => o.Blueprint == "Chest");
-            Assert.InRange(g.Zone.AllObjects().Count(o => o.Blueprint == "Villager"), 3, 5);
+            Assert.InRange(g.Zone.AllObjects().Count(o => o.Blueprint == "Villager"), VillageBuilder.FewestFolk, VillageBuilder.MostFolk);
             Assert.DoesNotContain(g.Zone.AllObjects(), o => g.IsHostile(o));
             ShowAll(g.Zone);
             foreach (var o in g.Zone.AllObjects().Where(o => o.HasTag("Place") || o.HasTag("Stairs") || o.Blueprint is "Villager" or "Bed").ToList())
@@ -53,9 +53,11 @@ public class VillageTests
         g.Actions.VaryEnergy = false;
         var door = Find(g, "Door");
         Assert.True(g.Zone.BlocksSight(door.X, door.Y));
-        var dy = g.Zone.ObjectsAt(door.X, door.Y + 1).Any(o => o.Blueprint == "WoodFloor") ? 1 : -1;
-        Teleport(g, g.Zone, door.X, door.Y - dy);
-        g.PlayerStep(0, dy);
+        // 門外往門裡的方向；裡外都清空，不會撞到人
+        var (dx, dy) = new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.First(d => g.Zone.ObjectsAt(door.X + d.Item1, door.Y + d.Item2) is var inside && inside.Any(o => o.Blueprint == "WoodFloor") && !inside.Any(o => o.HasTag("Wall")));
+        foreach (var c in g.Zone.Creatures.Where(c => c != g.Player)) g.Zone.Remove(c);
+        Teleport(g, g.Zone, door.X - dx, door.Y - dy);
+        g.PlayerStep(dx, dy);
         Assert.True(door.GetPart<Door>()!.Open);
         Assert.Equal((door.X, door.Y), (g.Player.X, g.Player.Y));
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
@@ -66,8 +68,8 @@ public class VillageTests
         Assert.True(door.GetPart<Door>()!.Open);
         Assert.Contains("門口有東西擋著，關不上。", g.Log);
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
-        g.PlayerStep(0, -dy);
-        Assert.Equal((door.X, door.Y - dy), (g.Player.X, g.Player.Y));
+        g.PlayerStep(-dx, -dy);
+        Assert.Equal((door.X - dx, door.Y - dy), (g.Player.X, g.Player.Y));
         g.UseDoor(door);
         Assert.False(door.GetPart<Door>()!.Open);
         Assert.Equal(ActionManager.SegmentsPerTurn * 3, g.Actions.Segments);

@@ -28,15 +28,24 @@ public static class VillageTrades
         GiveGoods(zone, land, Rng(GoodsSalt));
     }
 
+    // 這一村有沒有那一種人，由世界種子決定；rng 接著拿來決定他站哪裡、賣什麼
+    private static bool Comes(ZoneManager zm, int wx, int wy, int salt, int percent, bool always, out Random rng)
+    {
+        rng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, salt));
+        return (always && (wx, wy) == zm.Villages[0]) || rng.Next(100) < percent;
+    }
+
+    // 還沒生成的村莊也答得出來：一般村民的人數要看有沒有鐵匠與藥師
+    public static bool HasSmith(ZoneManager zm, int wx, int wy) => Comes(zm, wx, wy, SmithSalt, SmithPercent, true, out _);
+    public static bool HasApothecary(ZoneManager zm, int wx, int wy) => Comes(zm, wx, wy, ApothecarySalt, ApothecaryPercent, true, out _);
+
     // 這一村開店的人。屋裡擺的照 Village.BuildZone：
     // 鐵匠鐵砧 1（使用者定，數量照 v0.1 的鐵匠舖）、工作台 2～3、桌子 0～2；藥師桌子 1～2、煉藥桌 0～1、藤籃 2～3；肉販與皮匠的屋子照原本的住家
     private static void AddTradesmen(ZoneManager zm, Zone zone)
     {
         void Come(string who, int salt, int percent, bool always, params (string Blueprint, int Min, int Max)[] things)
         {
-            var rng = new Random(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, salt));
-            if (!(always && (zone.WX, zone.WY) == zm.Villages[0]) && rng.Next(100) >= percent) return;
-            AddTradesman(zone, who, things, rng);
+            if (Comes(zm, zone.WX, zone.WY, salt, percent, always, out var rng)) AddTradesman(zone, who, things, rng);
         }
         Come("Blacksmith", SmithSalt, SmithPercent, true, ("Anvil", 1, 1), ("Workbench", 2, 3), ("Table", 0, 2));
         Come("Apothecary", ApothecarySalt, ApothecaryPercent, true, ("Table", 1, 2), ("AlchemistTable", 0, 1), ("Basket", 2, 3));

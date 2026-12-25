@@ -79,7 +79,7 @@ public class RoadTests
                 // 每一面牆底下都還是木地板，四個角都在（方屋一間一個左上角的字，圓屋削掉角之後是三個）
                 Assert.All(zone.AllObjects().Where(o => o.Blueprint == "HouseWall"), w => Assert.Contains(zone.ObjectsAt(w.X, w.Y), o => o.Blueprint == "WoodFloor"));
                 var (doors, corners) = (zone.AllObjects().Count(o => o.HasPart<Door>()), zone.AllObjects().Count(o => o.GetPart<Render>()?.RenderString == "╔"));
-                Assert.True(corners == doors || corners == doors * 3, $"{doors} {corners}");
+                Assert.True(corners >= doors && corners <= doors * 3 && (corners - doors) % 2 == 0, $"{doors} {corners}");
                 Assert.Contains(zone.AllObjects(), o => o.Blueprint == "Well");
             }
         }

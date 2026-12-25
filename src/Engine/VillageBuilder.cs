@@ -17,24 +17,24 @@ public static class VillageBuilder
     // 村子的範圍，生成草原時這裡不長樹
     public static bool Covers(int x, int y) => x >= Left && x <= Right && y >= Top && y <= Bottom;
 
-    // merchantRng 不是 null 時再放一位商人（V2）；round 是圓屋，四個角削掉，屋裡的東西跟著往裡挪一格
-    public static void Build(Zone zone, int stairsX, int stairsY, Random rng, Random? merchantRng = null, bool round = false)
+    // merchantRng 不是 null 時再放一位商人（V2）；styleRng 不是 null 時每一間各抽方屋或圓屋；圓屋四個角削掉，屋裡的東西跟著往裡挪一格
+    public static void Build(Zone zone, int stairsX, int stairsY, Random rng, Random? merchantRng = null, Random? styleRng = null)
     {
-        var houses = new List<(int x, int y, int w, int h)>();
-        var inset = round ? 2 : 1;
+        var houses = new List<(int x, int y, int w, int h, int inset)>();
         foreach (var upper in new[] { true, false })
             foreach (var column in Columns)
             {
                 int w = rng.Next(8, 12), h = rng.Next(5, 8);
                 int x = column + rng.Next(0, 3), y = upper ? 9 - h : 15;
                 if (stairsX >= x - 1 && stairsX <= x + w && stairsY >= y - 1 && stairsY <= y + h) continue;
+                var round = styleRng != null && VillageHouses.IsRound(styleRng);
                 House(zone, x, y, w, h, doorAtBottom: upper, round, rng);
-                houses.Add((x, y, w, h));
+                houses.Add((x, y, w, h, round ? 2 : 1));
             }
 
         for (var i = 0; i < houses.Count; i++)
         {
-            var (x, y, w, h) = houses[i];
+            var (x, y, w, h, inset) = houses[i];
             // 村長和一半的人在自家門口的街上，一進村就看得到；其他人在屋裡
             var outside = i % 2 == 0;
             var homeY = outside ? (y < 12 ? y + h + 1 : y - 2) : y + h / 2;
@@ -42,8 +42,8 @@ public static class VillageBuilder
             Put(zone, "Bed", x + inset, y + 1, rng);
             Put(zone, "Table", x + w - 1 - inset, y + 1, rng);
         }
-        var (cx, cy, cw, ch) = houses[0];
-        Put(zone, "Chest", cx + cw - 1 - inset, cy + ch - 2, rng);
+        var (cx, cy, cw, ch, shift) = houses[0];
+        Put(zone, "Chest", cx + cw - 1 - shift, cy + ch - 2, rng);
         for (var i = 0; i < 3; i++) Place(zone, "Goat", rng.Next(Left, Right), rng.Next(11, 14), rng);
         if (merchantRng != null) AddMerchant(zone, merchantRng);
     }

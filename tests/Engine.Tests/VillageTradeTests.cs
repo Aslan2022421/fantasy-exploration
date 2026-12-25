@@ -147,9 +147,9 @@ public class VillageTradeTests
     private static string Glyphs(Zone z) => string.Concat(z.AllObjects().Where(o => o.Blueprint == "HouseWall").Select(o => o.GetPart<Render>()!.RenderString));
 
     [Fact]
-    public void 一村一種房子_方屋圓屋各半_圓屋也圍得起來()
+    public void 每間各抽方屋或圓屋_各半_圓屋也圍得起來()
     {
-        int round = 0, square = 0;
+        int round = 0, square = 0, mixed = 0;
         foreach (var (zone, _, _) in Villages.Value)
         {
             var rooms = VillageBuilder.Rooms(zone, elders: true);
@@ -160,12 +160,15 @@ public class VillageTradeTests
                 var open = r.Where(p => !zone.ObjectsAt(p.x, p.y).Any(o => o.HasTag("Wall") || o.HasPart<Door>())).ToList();
                 Assert.All(open, p => Assert.All(from dx in new[] { -1, 0, 1 } from dy in new[] { -1, 0, 1 } select (p.x + dx, p.y + dy), n => Assert.Contains(n, r)));
                 return r.Contains((x0, y0));
-            }).Distinct().ToList();
-            Assert.Single(kinds);
-            if (kinds[0]) square++; else round++;
-            foreach (var g in "╔╗╚╝") Assert.Equal(rooms.Count * (kinds[0] ? 1 : 3), Glyphs(zone).Count(c => c == g));
+            }).ToList();
+            var squares = kinds.Count(k => k);
+            square += squares;
+            round += kinds.Count - squares;
+            if (squares > 0 && squares < kinds.Count) mixed++;
+            foreach (var g in "╔╗╚╝") Assert.Equal(squares + (kinds.Count - squares) * 3, Glyphs(zone).Count(c => c == g));
         }
         Assert.InRange(round / (double)(round + square), 0.4, 0.6);
+        Assert.True(mixed > Villages.Value.Count() * 0.8);
     }
 
     [Fact]

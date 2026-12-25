@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 村莊的房子：一村一種樣式，每一間照用途擺東西（Qud 的 Villages_BuildingStyle、Villages_BuildingTheme_Standard，只留蓋得出來的；見 design/trades.md）
+// 村莊的房子：每一間各抽樣式與用途，照用途擺東西（Qud 的 Villages_BuildingStyle、Villages_BuildingTheme_Standard，只留蓋得出來的；見 design/trades.md）
 public static class VillageHouses
 {
     public const int StyleSalt = 51, UseSalt = 54;

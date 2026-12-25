@@ -4,7 +4,7 @@ namespace FantasyExploration.Engine;
 public static class VillageTrades
 {
     // 用自己的亂數，不動村子生成的
-    public const int GoodsSalt = 50, SmithSalt = 52, ApothecarySalt = 53, FolkSalt = 55, SideSalt = 56, NameSalt = 57, TemperSalt = 58, ButcherSalt = 51, TannerSalt = 54;
+    public const int GoodsSalt = 50, SmithSalt = 52, ApothecarySalt = 53, FolkSalt = 55, SideSalt = 56, NameSalt = 57, TemperSalt = 58, ButcherSalt = 48, TannerSalt = 49;
 
     // 鐵匠、藥師：開局村一定有，其他村各 25%（Qud 的 Village.BuildZone 對 Tinker、Apothecary 的 If.Chance(25)）
     public const int SmithPercent = 25, ApothecaryPercent = 25;

@@ -18,6 +18,8 @@
 | 商人 | 30%，開局村與做買賣的村子一定有 | 雜貨、箭、基本武器護甲、火把、水袋、食物，兩成有藥水或繃帶 | 照住家 | Qud `Village.BuildZone` 的 `If.Chance(30)`、`Tier1Wares`、`GeneralMerchantWares` |
 | 鐵匠 | 25%，開局村一定有 | 1 階護甲 5～6 件、2 階 3～4 件、3 階 1 件；銅匕首、銅戰斧、銅長劍各 1；會修東西 | 工作台 2～3、桌子 0～2 | 機率、屋裡、修理照 Qud 的工匠（`generateTinker`、`HumanTinker`）；護甲照 `ArmorerInventory`；武器照 `Tier1Wares` |
 | 藥師 | 25%，開局村一定有 | 繃帶 9～11、草藥 2～5、蘆葦根；2 階以上的村子有機會賣藥水 | 桌子 1～2、煉藥桌 0～1、藤籃 2～3 | Qud `generateApothecary`、`Village Apothecary 1`～`5` |
+| 肉販 | 25%，包括開局村（使用者定跟鐵匠一樣；Qud 的村莊沒有） | 山豬肉、羊肉，生的或烤過的，一共 2d4+10 份 | 照住家 | 行業：紫色晶石 `npc_butcher`、DF `Butcher's Shop`；數量：Qud `PigFarmerInventory` |
+| 皮匠 | 同肉販 | 皮做的衣物 1 階 5～6 件、2 階 3～4 件 | 照住家 | 行業：紫色晶石 `Tanner`、DF `Tanner's Shop`、`Leather clothing shop`；數量：Qud `ShoemakerInventory`、`GloverInventory`、`HaberdasherInventory` |
 
 對照時換掉或拿掉的：
 
@@ -35,11 +37,10 @@
 
 | 行業 | 可以賣什麼 | 出處 |
 |---|---|---|
-| 肉販 | 生肉、烤肉 | 紫色晶石 `npc_butcher`；DF `Butcher's Shop`、`Meat market` |
 | 賣魚的 | 魚肉、烤魚肉 | 紫色晶石 `npc_fish_trader`、`npc_fisher` |
 | 賣水果的 | 香蕉、寒地漿果 | 紫色晶石 `npc_fruit_trader`；DF `Fruit and vegetable market`；Qud `AppleMerchant`、`BananaRancher` |
 | 賣蔬菜的 | 蘆葦根、發光菇 | 紫色晶石 `npc_vegetable_trader` |
-| 皮匠、裁縫 | 皮甲、皮帽、皮手套、皮靴、皮披風 | 紫色晶石 `npc_tailor`、`Tanner`；DF `Leather clothing shop`、`Tanner's Shop`；Qud 的 `ShoemakerInventory`、`HatterInventory`、`GloverInventory`、`HaberdasherInventory` |
+| 裁縫 | 布做的衣物 | 紫色晶石 `npc_tailor`；Qud 的 `HatterInventory`、`HaberdasherInventory` |
 | 做弓的 | 短弓、複合弓、箭 | DF `Bowyer's shop` |
 | 賣書的 | 舊書 | Qud `BookBinderInventory` |
 | 賣礦石的 | 銅礦、鐵礦、銀礦、冰晶礦、石塊 | DF `Stoneworker's Shop`、`Metal craft shop`；PERMITTED_JOB 的 `MINER` |

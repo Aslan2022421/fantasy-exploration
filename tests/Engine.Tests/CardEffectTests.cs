@@ -22,7 +22,7 @@ public class CardEffectTests
     private static string LairsOf(ZoneManager zm) => string.Join("\n", zm.Lairs.All.Select(l => $"{l.Id} {l.Owner} {l.Outside} {string.Join("/", l.Below.Select(b => string.Join(",", b)))}"));
 
     // 後來才加的行業（鐵匠、藥師與他們屋裡的東西）不算；桌子分不出是誰的，也不算
-    private static bool IsTrade(GameObject o) => o.Blueprint is "Blacksmith" or "Apothecary" or "Workbench" or "AlchemistTable" or "Basket" or "Table";
+    private static bool IsTrade(GameObject o) => o.Blueprint is "Blacksmith" or "Apothecary" or "Butcher" or "Tanner" or "Workbench" or "AlchemistTable" or "Basket" or "Table";
 
     private static string Look(Zone z, bool trades = true) => string.Join("\n", z.AllObjects().Where(o => trades || !IsTrade(o) && o.Blueprint != "Goat").Select(o => $"{o.Blueprint} {o.X} {o.Y} {o.GetPart<Person>()?.Name} {o.GetPart<Person>()?.Temper} {o.GetPart<Species>()?.Race} {o.GetPart<Species>()?.Race2}").Order(StringComparer.Ordinal));
 

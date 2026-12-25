@@ -243,6 +243,26 @@ public class VillageTradeTests
         Assert.Contains(Enumerable.Range(1, 40), s => BagOf(GameObjectFactory.Create("Apothecary", new Random(s), 3)).Any(o => o.HasPart<Tonic>()));
     }
 
+    [Fact]
+    public void 肉販賣肉_皮匠賣皮件_各約兩成五()
+    {
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            var meat = BagOf(GameObjectFactory.Create("Butcher", new Random(seed))).Where(o => o.HasPart<Food>()).ToList();
+            Assert.InRange(meat.Sum(o => o.Count), 12, 18);
+            Assert.All(meat, o => Assert.Contains("Meat", o.Blueprint));
+            var leather = BagOf(GameObjectFactory.Create("Tanner", new Random(seed))).Where(o => o.HasPart<Armor>()).ToList();
+            Assert.InRange(leather.Sum(o => o.Count), 8, 10);
+            Assert.All(leather, o => Assert.Contains("皮", o.PlainName));
+        }
+        var all = Villages.Value.Select(v => Folk(v.Zone)).ToList();
+        foreach (var who in new[] { "Butcher", "Tanner" })
+        {
+            Assert.All(all, f => Assert.True(f.Count(o => o.Blueprint == who) <= 1));
+            Assert.InRange(all.Count(f => f.Any(o => o.Blueprint == who)) / (double)all.Count, 0.17, 0.33);
+        }
+    }
+
     [Theory]
     [InlineData("Blacksmith", "鐵匠")]
     [InlineData("Apothecary", "藥師")]

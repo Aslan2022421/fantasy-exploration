@@ -4,15 +4,18 @@ namespace FantasyExploration.Engine;
 public static class VillageTrades
 {
     // 用自己的亂數，不動村子生成的
-    public const int GoodsSalt = 50, SmithSalt = 52, ApothecarySalt = 53, FolkSalt = 55, SideSalt = 56, NameSalt = 57, TemperSalt = 58;
+    public const int GoodsSalt = 50, SmithSalt = 52, ApothecarySalt = 53, FolkSalt = 55, SideSalt = 56, NameSalt = 57, TemperSalt = 58, ButcherSalt = 51, TannerSalt = 54;
 
     // 鐵匠、藥師：開局村一定有，其他村各 25%（Qud 的 Village.BuildZone 對 Tinker、Apothecary 的 If.Chance(25)）
     public const int SmithPercent = 25, ApothecaryPercent = 25;
 
+    // 肉販、皮匠：每個村子各 25%，包括開局村（Qud 的村莊沒有這兩種人，使用者定跟鐵匠一樣）
+    public const int ButcherPercent = 25, TannerPercent = 25;
+
     // 種東西與養牲口的村民補貨的機率（Qud 的 AppleFarmer、PigFarmer 的 GenericInventoryRestocker Chance）
     public const int FarmerRestockPercent = 71;
 
-    // 村子原本的人都定好種族與名字之後才來：鐵匠、藥師進村，再給每個人身上的東西。
+    // 村子原本的人都定好種族與名字之後才來：開店的人進村，再給每個人身上的東西。
     // 種族與名字的抽法跟其他村民一樣；村民沒有種族的村莊（很舊的存檔）新來的人也沒有
     public static void Fill(ZoneManager zm, Zone zone, string land)
     {
@@ -25,18 +28,20 @@ public static class VillageTrades
         GiveGoods(zone, land, Rng(GoodsSalt));
     }
 
-    // 這一村的鐵匠與藥師。屋裡擺的照 Village.BuildZone：
-    // 鐵匠工作台 2～3、桌子 0～2；藥師桌子 1～2、煉藥桌 0～1、藤籃 2～3
+    // 這一村開店的人。屋裡擺的照 Village.BuildZone：
+    // 鐵匠工作台 2～3、桌子 0～2；藥師桌子 1～2、煉藥桌 0～1、藤籃 2～3；肉販與皮匠的屋子照原本的住家
     private static void AddTradesmen(ZoneManager zm, Zone zone)
     {
-        void Come(string who, int salt, int percent, params (string Blueprint, int Min, int Max)[] things)
+        void Come(string who, int salt, int percent, bool always, params (string Blueprint, int Min, int Max)[] things)
         {
             var rng = new Random(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, salt));
-            if ((zone.WX, zone.WY) != zm.Villages[0] && rng.Next(100) >= percent) return;
+            if (!(always && (zone.WX, zone.WY) == zm.Villages[0]) && rng.Next(100) >= percent) return;
             AddTradesman(zone, who, things, rng);
         }
-        Come("Blacksmith", SmithSalt, SmithPercent, ("Workbench", 2, 3), ("Table", 0, 2));
-        Come("Apothecary", ApothecarySalt, ApothecaryPercent, ("Table", 1, 2), ("AlchemistTable", 0, 1), ("Basket", 2, 3));
+        Come("Blacksmith", SmithSalt, SmithPercent, true, ("Workbench", 2, 3), ("Table", 0, 2));
+        Come("Apothecary", ApothecarySalt, ApothecaryPercent, true, ("Table", 1, 2), ("AlchemistTable", 0, 1), ("Basket", 2, 3));
+        Come("Butcher", ButcherSalt, ButcherPercent, false);
+        Come("Tanner", TannerSalt, TannerPercent, false);
     }
 
     // 開店的人各在一間屋子裡靠牆的地方，2% 連攤子一起擺在屋外牆邊；屋子不夠才跟別人擠（照 Village.BuildZone）

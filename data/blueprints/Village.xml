@@ -166,6 +166,25 @@
     <description>身上一股曬乾的草味，指甲縫是綠的。</description>
   </object>
 
+  <!-- 肉販、皮匠：行業照紫色晶石與 DF，數值跟商人一樣（design/trades.md） -->
+  <object Name="Butcher" Inherits="Villager">
+    <part Name="Render" DisplayName="肉販" Color="LightRed" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="40" />
+    <part Name="Restocker" Table="Butcher Wares" />
+    <tag Name="Merchant" />
+    <description>袖子捲到手肘，腰上掛著一大一小兩把刀。</description>
+  </object>
+
+  <object Name="Tanner" Inherits="Villager">
+    <part Name="Render" DisplayName="皮匠" Color="Brown" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="40" />
+    <part Name="Restocker" Table="Tanner Wares" />
+    <tag Name="Merchant" />
+    <description>手染成深褐色，洗不掉，指頭上戴著一個磨亮的頂針。</description>
+  </object>
+
   <object Name="Goat" Inherits="Animal">
     <part Name="Render" DisplayName="山羊" RenderString="g" Color="Brown" />
     <part Name="Brain" Faction="Prey" />

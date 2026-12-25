@@ -266,7 +266,7 @@ internal sealed partial class TradeWindow : Console
         var (mx, my) = (state.CellPosition.X, state.CellPosition.Y);
         if (state.Mouse.ScrollWheelValueChange != 0)
         {
-            ScrollBy(mx < DividerX ? 0 : 1, state.Mouse.ScrollWheelValueChange > 0 ? -3 : 3);
+            ScrollBy(mx < DividerX ? 0 : 1, state.Mouse.ScrollWheelValueChange > 0 ? 3 : -3);
             return true;
         }
         if (!state.Mouse.LeftClicked) return true;

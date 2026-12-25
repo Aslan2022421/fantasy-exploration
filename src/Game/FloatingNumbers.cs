@@ -12,19 +12,19 @@ internal sealed class FloatingNumbers : ScreenObject
 {
     private const long FloatTime = 1500, Spacing = 600;
 
-    private sealed record Number(Console Text, Point Start, Point Size, long From);
+    private sealed record Number(Console Text, int X, int Y, Point Size, long From);
 
     private readonly IFont font;
     private readonly Layout layout;
-    private readonly Func<int> offset;
+    private readonly MapView map;
     private readonly List<Number> numbers = new();
     private readonly Dictionary<GameObject, long> last = new();
 
-    public FloatingNumbers(IFont font, Layout layout, Func<int> offset)
+    public FloatingNumbers(IFont font, Layout layout, MapView map)
     {
         this.font = font;
         this.layout = layout;
-        this.offset = offset;
+        this.map = map;
     }
 
     public void Add(HurtMark h)
@@ -37,9 +37,7 @@ internal sealed class FloatingNumbers : ScreenObject
         var cell = new Point((int)(layout.TextCell.X * scale), (int)(layout.TextCell.Y * scale));
         var c = new Console(text.Length, 1) { Font = font, FontSize = cell, UsePixelPositioning = true, UseMouse = false, IsVisible = false };
         for (var i = 0; i < text.Length; i++) c.SetGlyph(i, 0, text[i], Palette.OfQud('R'));
-        // 字的正中央對著那一格上緣的正中央
-        var start = new Point(layout.MapX + h.X * layout.MapCell.X + (layout.MapCell.X - cell.X * text.Length) / 2, layout.MapY + h.Y * layout.MapCell.Y - cell.Y / 2);
-        numbers.Add(new Number(c, start, cell, from));
+        numbers.Add(new Number(c, h.X, h.Y, cell, from));
         Children.Add(c);
     }
 
@@ -69,8 +67,10 @@ internal sealed class FloatingNumbers : ScreenObject
                 numbers.Remove(n);
                 continue;
             }
-            n.Text.Position = n.Start - new Point(offset() * layout.MapCell.X, (int)(layout.MapCell.Y * t));
-            n.Text.IsVisible = n.Text.Position.X >= layout.MapX && n.Text.Position.X + n.Size.X * n.Text.Width <= layout.MapX + layout.MapW;
+            // 字的正中央對著那一格上緣的正中央
+            var at = map.PixelOf(n.X, n.Y);
+            n.Text.Position = new Point(at.X + (map.Cell.X - n.Size.X * n.Text.Width) / 2, at.Y - n.Size.Y / 2 - (int)(map.Cell.Y * t));
+            n.Text.IsVisible = map.Shows(n.X, n.Y) && n.Text.Position.X >= layout.MapX && n.Text.Position.X + n.Size.X * n.Text.Width <= layout.MapX + layout.MapW;
         }
         if (numbers.Count == 0) last.Clear();
     }

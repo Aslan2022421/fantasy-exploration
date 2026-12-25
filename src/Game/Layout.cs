@@ -57,5 +57,12 @@ internal sealed record Layout(int K, Point MapCell, Point Window)
         return new Layout(k, cell, new Point(availableW, availableH));
     }
 
-    public string MapFont => MapCell.X % 8 == 0 ? "cp437_8x8" : "cp437_20x30";
+    public string MapFont => FontOf(MapCell);
+
+    // 滾輪放大能用的地圖格，從原本的大小起由小到大；最大到原本的三倍，再大就看不到幾格了
+    public IReadOnlyList<Point> Zooms => Enumerable.Range(1, 30)
+        .SelectMany(n => new[] { new Point(8 * n, 12 * n), new Point(20 * n, 30 * n) })
+        .Where(c => c.X >= MapCell.X && c.X <= MapCell.X * 3).Distinct().OrderBy(c => c.X).ToList();
+
+    public static string FontOf(Point cell) => cell.X % 8 == 0 ? "cp437_8x8" : "cp437_20x30";
 }

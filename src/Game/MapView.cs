@@ -9,7 +9,8 @@ namespace FantasyExploration.Game;
 // 地圖：看得到的格子照原色，去過但現在看不到的畫成暗灰（只畫地形與東西，不畫生物），沒去過的留黑。
 // Overlay（按住 Alt）：只畫生物、可以撿的東西、箱子、樓梯，各自的字用疊加資訊的顏色，其他整格黑。LookCell 是查看中的格子。
 // 瞄準時箭會飛過的格子加暗黃底，目標那格跟查看一樣亮黃底。Marks 是剛才的命中結果，暫時蓋掉被打的那個角色的字，時間到再變回來。
-// 右欄蓋住最右邊幾格時只畫看得到的寬度，靠近邊緣畫面才跟著移
+// 右欄蓋住最右邊幾格時只畫看得到的寬度，靠近邊緣畫面才跟著移。
+// 滾輪放大（照 Qud 的 GameManager.OnScroll）：人在正中間、貼到區的邊緣就停；縮到底是原本的大小。放大多少不存檔
 internal sealed class MapView : Console
 {
     private static readonly Color CursorBg = new(140, 110, 0);
@@ -35,24 +36,65 @@ internal sealed class MapView : Console
     // 離畫面左右邊緣剩幾格時開始移
     private const int FollowMargin = 12;
 
-    // 畫面最左邊是地圖的第幾格
-    public int OffsetX => Surface.ViewPosition.X;
+    private readonly Layout layout;
+    private readonly Action<int> onZoom;
 
-    public MapView(IFont font, Point fontSize, int viewCols, Action onHover, Action<int, int, bool, bool> onLeft, Action<int, int, bool, bool> onRight) : base(viewCols, Zone.Height, Zone.Width, Zone.Height)
+    // 放大到第幾段（Layout.Zooms），0 是原本的大小
+    private int zoom;
+
+    // 一格現在多大；第 (x, y) 格的左上角在畫面的哪裡（移出畫面的也算得出來）
+    public Point Cell => layout.Zooms[zoom];
+    public Point PixelOf(int x, int y) => Position + new Point((x - Surface.ViewPosition.X) * Cell.X, (y - Surface.ViewPosition.Y) * Cell.Y);
+
+    // 那一格現在有沒有畫在畫面上
+    public bool Shows(int x, int y) => Surface.View.Contains(new Point(x, y));
+
+    public MapView(IFont font, Layout layout, Action onHover, Action<int, int, bool, bool> onLeft, Action<int, int, bool, bool> onRight, Action<int> onZoom) : base(layout.ViewCols, Zone.Height, Zone.Width, Zone.Height)
     {
         Font = font;
-        FontSize = fontSize;
+        this.layout = layout;
+        this.onZoom = onZoom;
+        FontSize = Cell;
         this.onHover = onHover;
         this.onLeft = onLeft;
         this.onRight = onRight;
     }
 
+    // 放大（by 是正的）或縮小一段；回傳有沒有變
+    public bool ZoomBy(int by)
+    {
+        var next = Math.Clamp(zoom + by, 0, layout.Zooms.Count - 1);
+        if (next == zoom) return false;
+        zoom = next;
+        // 放大後地圖用滿上下的空白；放不滿整格的零頭留在兩邊
+        int w = layout.MapW, h = layout.BottomY - layout.PanelY;
+        int cols = Math.Min(Zone.Width, w / Cell.X), rows = Math.Min(Zone.Height, h / Cell.Y);
+        Font = GameHost.Instance.Fonts[Layout.FontOf(Cell)];
+        FontSize = Cell;
+        Surface.View = new Rectangle(0, 0, cols, rows);
+        Position = zoom == 0 ? new Point(layout.MapX, layout.MapY) : new Point(layout.MapX + (w - cols * Cell.X) / 2, layout.PanelY + (h - rows * Cell.Y) / 2);
+        return true;
+    }
+
     // 跟著瞄準、查看、打斷自動動作的那一格，都沒有就跟著冒險者
     private void Follow(GameState game)
     {
-        var x = (AimCell ?? LookCell ?? AlertCell)?.x ?? game.Player.X;
-        var left = Math.Clamp(x - (Surface.ViewWidth - 1 - FollowMargin), 0, Zone.Width - Surface.ViewWidth);
-        if (left != OffsetX) Surface.ViewPosition = new Point(left, 0);
+        var view = Surface.View;
+        var special = AimCell ?? LookCell ?? AlertCell;
+        var (x, y) = special ?? (game.Player.X, game.Player.Y);
+        int left, top = 0;
+        if (zoom == 0) left = x - (view.Width - 1 - FollowMargin);
+        // 放大時跟著冒險者就擺正中間；看別格時離邊緣太近才移，選單與滑鼠指的格子才不會跳掉
+        else if (special == null) (left, top) = (x - view.Width / 2, y - view.Height / 2);
+        else (left, top) = (Near(x, view.X, view.Width), Near(y, view.Y, view.Height));
+        var at = new Point(Math.Clamp(left, 0, Zone.Width - view.Width), Math.Clamp(top, 0, Zone.Height - view.Height));
+        if (at != view.Position) Surface.ViewPosition = at;
+
+        static int Near(int at, int start, int size)
+        {
+            var margin = Math.Min(3, (size - 1) / 2);
+            return Math.Clamp(start, at - (size - 1 - margin), at - margin);
+        }
     }
 
     public void Draw(GameState game)
@@ -192,6 +234,8 @@ internal sealed class MapView : Console
         var keys = GameHost.Instance.Keyboard;
         var ctrl = keys.IsKeyDown(Keys.LeftControl) || keys.IsKeyDown(Keys.RightControl);
         var shift = keys.IsKeyDown(Keys.LeftShift) || keys.IsKeyDown(Keys.RightShift);
+        // 滾輪往前放大、往後縮小（往前時 ScrollWheelValueChange 是負的）
+        if (next != null && state.Mouse.ScrollWheelValueChange != 0) onZoom(-Math.Sign(state.Mouse.ScrollWheelValueChange));
         if (next is { } c && state.Mouse.LeftClicked) onLeft(c.x, c.y, ctrl, shift);
         if (next is { } d && state.Mouse.RightClicked) onRight(d.x, d.y, ctrl, shift);
         return base.ProcessMouse(state);

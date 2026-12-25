@@ -41,6 +41,13 @@ internal sealed partial class GameScreen
         AfterAction();
     }
 
+    // 地圖上滾輪放大縮小；開著選單或視窗時不動（查看時可以）
+    private void Zoom(int by)
+    {
+        if (Building || (map.LookCell == null && (menu != null || AnyWindow))) return;
+        if (map.ZoomBy(by)) Redraw();
+    }
+
     private void RightClickMap(int x, int y, bool ctrl, bool shift)
     {
         if (game.PlayerDead || Building) return;

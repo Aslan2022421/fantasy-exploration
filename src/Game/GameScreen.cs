@@ -76,8 +76,8 @@ internal sealed partial class GameScreen : ScreenObject
         places = new PlaceMenus(host, StartWalk, LookAt, OpenActions, StartPick);
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, mapFont, l), 0, 0);
-        map = Add(new MapView(bigMapFont, l.MapCell, l.ViewCols, DrawBottom, ClickMap, RightClickMap), l.MapX, l.MapY);
-        floats = new FloatingNumbers(uiFont, l, () => map.OffsetX);
+        map = Add(new MapView(bigMapFont, l, DrawBottom, ClickMap, RightClickMap, Zoom), l.MapX, l.MapY);
+        floats = new FloatingNumbers(uiFont, l, map);
         Children.Add(floats);
         bottom = Add(new BottomBar(uiFont, l, FromButton(() => places.ShowEffects(game.Player)), FromButton(() => Run("Target")), id => KeyOf(id)()), 0, l.BottomY);
         side = Add(new SidePanel(uiFont, mapFont, l, o => FromButton(() => OpenActions(places.ActionsOf(o)))()), l.PanelX, l.PanelY);

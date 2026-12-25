@@ -33,7 +33,7 @@ internal sealed partial class GameScreen
         RemoveWindows();
         list = new ListWindow(uiFont, mapFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
         var y = spec.Away is { } a
-            ? a.y >= Zone.Height / 2 ? 0 : layout.MapH - list.Height * layout.Row
+            ? map.PixelOf(a.x, a.y).Y + map.Cell.Y / 2 >= layout.MapY + layout.MapH / 2 ? 0 : layout.MapH - list.Height * layout.Row
             : (layout.MapH - list.Height * layout.Row) / 2;
         Add(list, (layout.MapW - ListWindow.Cols * layout.TextCell.X) / 2, layout.MapY + Math.Max(0, y));
     }
@@ -44,13 +44,14 @@ internal sealed partial class GameScreen
         RemoveWindows();
         menu = new ActionMenu(uiFont, mapFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
         int w = menu.Width * layout.TextCell.X, h = menu.Height * layout.Row;
-        int cx = layout.MapX + (spec.At.x - map.OffsetX) * layout.MapCell.X, cy = layout.MapY + spec.At.y * layout.MapCell.Y;
-        int left = Math.Clamp(cx - w, 0, layout.MapW - w), right = Math.Clamp(cx + layout.MapCell.X, 0, layout.MapW - w);
-        var y = Math.Clamp(spec.At.y < Zone.Height / 2 ? cy : cy + layout.MapCell.Y - h, layout.PanelY, layout.BottomY - h);
+        var cell = map.Cell;
+        var (cx, cy) = map.PixelOf(spec.At.x, spec.At.y);
+        int left = Math.Clamp(cx - w, 0, layout.MapW - w), right = Math.Clamp(cx + cell.X, 0, layout.MapW - w);
+        var y = Math.Clamp(cy + cell.Y / 2 < (layout.PanelY + layout.BottomY) / 2 ? cy : cy + cell.Y - h, layout.PanelY, layout.BottomY - h);
         // 會蓋到冒險者就換到另一邊；兩邊都會蓋到就照原本的
-        int px = layout.MapX + (game.Player.X - map.OffsetX) * layout.MapCell.X, py = layout.MapY + game.Player.Y * layout.MapCell.Y;
-        bool Covers(int x) => px + layout.MapCell.X > x && px < x + w && py + layout.MapCell.Y > y && py < y + h;
-        var (first, other) = spec.At.x < Zone.Width / 2 ? (right, left) : (left, right);
+        var (px, py) = map.PixelOf(game.Player.X, game.Player.Y);
+        bool Covers(int x) => px + cell.X > x && px < x + w && py + cell.Y > y && py < y + h;
+        var (first, other) = cx + cell.X / 2 < layout.MapW / 2 ? (right, left) : (left, right);
         Add(menu, Covers(first) && !Covers(other) ? other : first, y);
     }
 

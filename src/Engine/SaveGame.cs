@@ -33,10 +33,10 @@ public static partial class SaveGame
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
-    // 存檔放在 exe 旁邊的 saves 資料夾；存檔、讀檔與死亡時刪檔都用同一個路徑
-    public static string DefaultPath => Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "saves", "save.json");
+    // 存檔放在 exe 旁邊的 saves 資料夾，一個角色一個子資料夾（見 SaveGame.Slots.cs）
+    public static string DefaultFolder => Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "saves");
 
-    public static void Save(GameState g, string path)
+    public static void Save(GameState g, string path, bool ended = false)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         var tmp = path + ".tmp";
@@ -45,6 +45,7 @@ public static partial class SaveGame
         {
             w.WriteStartObject();
             w.WriteNumber("FormatVersion", FormatVersion);
+            WriteInfo(w, g, ended);
             w.WriteNumber("WorldSeed", g.World.WorldSeed);
             w.WriteNumber("Segments", g.Actions.Segments);
             w.WriteString("Gait", g.Gait.Name);
@@ -75,6 +76,7 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.Deeds);
             w.WritePropertyName("KnownFacts");
             JsonSerializer.Serialize(w, g.KnownFacts);
+            WriteJournal(w, g);
             w.WritePropertyName("AutoPickOverrides");
             JsonSerializer.Serialize(w, g.AutoPickOverrides);
             w.WritePropertyName("Loadouts");
@@ -231,6 +233,7 @@ public static partial class SaveGame
         if (root.TryGetProperty("KnownRuins", out var known)) game.KnownRuins.UnionWith(known.Deserialize<List<string>>()!);
         if (root.TryGetProperty("Deeds", out var deeds)) game.Deeds.AddRange(deeds.Deserialize<List<Deed>>()!);
         if (root.TryGetProperty("KnownFacts", out var facts)) game.KnownFacts.UnionWith(facts.Deserialize<List<string>>()!);
+        ReadJournal(root, game);
         // 站在世界地圖上存的檔：後來才有的路這時候就畫出來
         if (game.OnWorldMap) game.RefreshWorldMap();
         return game;

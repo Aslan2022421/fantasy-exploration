@@ -63,6 +63,12 @@ public sealed class GameOptions
     public bool ShowMiniMap { get; set; } = true;
     public bool ShowNearby { get; set; } = true;
 
+    // 記日誌時跳視窗（Qud 的 OptionPopupJournalNote）
+    public bool PopupJournal { get; set; } = true;
+
+    // 裝備那一欄用清單，不用人形圖（Qud 的 EquipmentScreenListMode，預設人形）；在裝備頁按 Tab 換
+    public bool EquipmentAsList { get; set; }
+
     // 換區幾次自動存檔（0 是不自動存）、開遊戲時留幾份備份
     public int ZonesPerAutoSave { get; set; } = 5;
     public int Backups { get; set; } = 3;

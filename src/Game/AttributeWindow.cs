@@ -7,7 +7,7 @@ using Console = SadConsole.Console;
 namespace FantasyExploration.Game;
 
 // 開局配點：一項一行，上下選、左右加減，也能用滑鼠點；R 隨機、Delete 重設（照 Qud）、Enter 開始。
-// 點數沒用完先問一次。關不掉，選好才開始玩
+// 點數沒用完先問一次。Esc 不玩了，回主選單（照 Qud 的建角畫面）
 internal sealed class AttributeWindow : Console
 {
     public const int Cols = 72;
@@ -15,18 +15,20 @@ internal sealed class AttributeWindow : Console
     private const int FirstRow = 7, MinusX = 16, ValueX = 20, PlusX = 23;
     private static readonly Color ChosenBg = new(0, 60, 110);
 
-    private static readonly string[] Effects = { "穿透護甲、負重上限", "命中率、閃避值", "生命上限、回復速度", "目前沒有作用", "回復速度", "交易價格" };
+    private static readonly string[] Effects = { "穿透護甲、負重上限", "命中率、閃避值", "生命上限、回復速度", "檢查不認得的東西", "回復速度", "交易價格" };
 
     private readonly AttributeBuild build = new();
     private readonly Action<AttributeBuild> begin;
+    private readonly Action leave;
     private int chosen;
     private bool asking;
 
-    public AttributeWindow(IFont font, Point fontSize, Action<AttributeBuild> begin) : base(Cols, Rows)
+    public AttributeWindow(IFont font, Point fontSize, Action<AttributeBuild> begin, Action leave) : base(Cols, Rows)
     {
         Font = font;
         FontSize = fontSize;
         this.begin = begin;
+        this.leave = leave;
         Surface.DefaultBackground = Color.Black;
         Draw();
     }
@@ -34,7 +36,7 @@ internal sealed class AttributeWindow : Console
     private static int ButtonY => Rows - 4;
     private (int X, string Text, Action Press)[] Buttons => asking
         ? new (int, string, Action)[] { (2, "是 Enter", () => begin(build)), (18, "否 Esc", () => Asking(false)) }
-        : new (int, string, Action)[] { (2, "開始 Enter", Start), (18, "隨機 R", Randomize), (30, "重設 Delete", Reset) };
+        : new (int, string, Action)[] { (2, "開始 Enter", Start), (18, "隨機 R", Randomize), (30, "重設 Delete", Reset), (46, "回主選單 Esc", leave) };
 
     private void Draw()
     {
@@ -109,6 +111,7 @@ internal sealed class AttributeWindow : Console
         }
         var count = GameState.Attributes.Length;
         if (k.IsKeyPressed(Keys.Enter)) Start();
+        else if (k.IsKeyPressed(Keys.Escape)) leave();
         else if (k.IsKeyPressed(Keys.R)) Randomize();
         else if (k.IsKeyPressed(Keys.Delete)) Reset();
         else if (k.IsKeyPressed(Keys.Up) || k.IsKeyPressed(Keys.W) || NumPadKeys.Pressed(k, Keys.NumPad8)) Change((chosen + count - 1) % count, 0);

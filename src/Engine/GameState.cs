@@ -31,9 +31,8 @@ public sealed partial class GameState
     public string DeathCause => Damage.DeathCause(Player.LastDamageTags, Player.LastDamageAttacker);
     public long TurnsSurvived => Actions.Segments / ActionManager.SegmentsPerTurn;
 
-    // 現在的日期與時刻：開局是某一天的早上 6 點半，哪一天由世界種子決定
-    public Calendar Now => new((long)new Random(World.WorldSeed ^ 0x5EED).Next(Calendar.DaysPerYear) * Calendar.TurnsPerDay
-        + Calendar.StartTurnOfDay + TurnsSurvived);
+    // 現在的日期與時刻
+    public Calendar Now => Calendar.At(World.WorldSeed, TurnsSurvived);
 
     // 冒險者現在的移動速度（100 為一般人）：移動速度數值 × 步態；會加速的步態朝同一方向連走時逐步提高
     public int PlayerMoveSpeed

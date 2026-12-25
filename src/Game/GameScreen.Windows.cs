@@ -11,7 +11,7 @@ internal sealed partial class GameScreen
 {
     // ---- 視窗 ----
 
-    private bool AnyWindow => building != null || list != null || menu != null || number != null || text != null || trade != null || gaitWindow.IsVisible;
+    private bool AnyWindow => building != null || list != null || menu != null || number != null || text != null || trade != null || gear != null || gaitWindow.IsVisible;
 
     // 交易畫面（V4）：跟對話一樣放在地圖中間
     private void OpenTrade(GameObject trader)
@@ -20,6 +20,24 @@ internal sealed partial class GameScreen
         trade = new TradeWindow(uiFont, layout.TextCell, game, trader, () => { CloseTrade(); if (trader.IsCompanion) { game.FinishGiving(trader); AfterAction(); } }, Redraw);
         Add(trade, (layout.MapW - TradeWindow.Cols * layout.TextCell.X) / 2, layout.MapY + Math.Max(0, (layout.MapH - TradeWindow.Rows * layout.Row) / 2));
     }
+
+    // 裝備與物品欄合成的一頁
+    private void OpenGear(int tab)
+    {
+        RemoveWindows();
+        gear = Add(new GearWindow(uiFont, mapFont, layout.TextCell, sheetSize, sheet.Items, CharacterSheet.Pages, tab, sheet.Open, CloseWindows), SheetX, SheetY);
+    }
+
+    // 角色面板放在地圖中間；螢幕小、比地圖寬時蓋到右欄，放在整個視窗中間
+    private int SheetX
+    {
+        get
+        {
+            var w = sheetSize.X * layout.TextCell.X;
+            return ((w <= layout.MapW ? layout.MapW : layout.Window.X) - w) / 2;
+        }
+    }
+    private int SheetY => layout.PanelY + (layout.BottomY - layout.PanelY - sheetSize.Y * layout.Row) / 2;
 
     private void CloseTrade()
     {
@@ -32,6 +50,7 @@ internal sealed partial class GameScreen
     {
         RemoveWindows();
         list = new ListWindow(uiFont, mapFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
+        if (spec.Size != null) { Add(list, SheetX, SheetY); return; }
         var y = spec.Away is { } a
             ? map.PixelOf(a.x, a.y).Y + map.Cell.Y / 2 >= layout.MapY + layout.MapH / 2 ? 0 : layout.MapH - list.Height * layout.Row
             : (layout.MapH - list.Height * layout.Row) / 2;
@@ -67,6 +86,7 @@ internal sealed partial class GameScreen
         RemoveWindows();
         text = new TextWindow(uiFont, layout.TextCell, spec, spec.Back ?? CloseWindows);
         Add(text, (layout.MapW - TextWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - TextWindow.Rows * layout.Row) / 2);
+        text.Begin();
     }
 
     private void RemoveWindows()
@@ -79,6 +99,9 @@ internal sealed partial class GameScreen
         menu = null;
         if (list != null) Children.Remove(list);
         list = null;
+        TextInput.Stop();
+        if (gear != null) Children.Remove(gear);
+        gear = null;
         if (trade != null) Children.Remove(trade);
         trade = null;
     }
@@ -106,17 +129,18 @@ internal sealed partial class GameScreen
         map.Marks = new();
         var rows = new List<ListRow>
         {
-            new(null, "開始新的世界", "Enter、R", StartNewWorld),
-            new(null, "離開遊戲", "Esc", ExitGame),
+            new(null, "開始新的世界", "R", app.NewGame),
+            new(null, "回主選單", "Esc", app.Leave),
             new(null, "", "", null),
-            new(null, "最後的訊息（新的在上）", "", null, Tint: Palette.Of(DfColor.Yellow)),
         };
-        for (var i = game.Log.Count - 1; i >= Math.Max(0, game.Log.Count - LastMessages); i--)
+        rows.AddRange(Summaries.Chronicle(game.Chronicle().Select(e => e.Text).ToList()));
+        rows.Add(new ListRow(null, "最後的訊息（新的在上）", "", null, Tint: Palette.Of(DfColor.Yellow)));
+        for (var i = game.Log.Count - 1; i >= Math.Max(0, game.Log.Count - SaveGame.LastMessages); i--)
             rows.AddRange(UiText.WrapLog(game.Log[i], game.ColorsOf(i), ListWindow.Cols - 4).Select(l => new ListRow(null, l.Text, "", null, Colors: l.Colors)));
         OpenList(new WindowSpec("你死了", rows)
         {
             Text = $"{game.DeathCause}\n{game.Now.Year} 年 {game.Now.DateText} {game.Now.TimeText}，等級 {game.Level}，活了 {game.TurnsSurvived} 回合",
-            Back = ExitGame,
+            Back = app.Leave,
         });
     }
 
@@ -150,25 +174,6 @@ internal sealed partial class GameScreen
         OpenList(new WindowSpec("同伴", new List<ListRow> { new(null, "繼續", "空白鍵、Enter", CloseWindows) }) { Text = text, Confirm = CloseWindows });
     }
 
-    private void StartNewWorld()
-    {
-        var savePath = game.SavePath;
-        deathOpen = false;
-        RemoveWindows();
-        forcePending = false;
-        pickCell = null;
-        if (aim != null) EndAim();
-        map.LookCell = null;
-        map.Overlay = false;
-        map.Marks = new();
-        floats.Clear();
-        game = new GameState(Environment.TickCount) { SavePath = savePath, Options = settings.Options };
-        Redraw();
-        ChooseAttributes();
-    }
-
-    private static void ExitGame() => GameHost.Instance.Stop();
-
     // 停下自動動作（滑鼠操作或按鈕時）；正在做的話寫停下與原因
     private void StopAuto()
     {
@@ -185,30 +190,22 @@ internal sealed partial class GameScreen
         act();
     };
 
-    // 離開時自動存檔（見 Program）；先問一次
     private void OpenMenu() => OpenList(new WindowSpec("選單", new List<ListRow>
     {
         new(null, "繼續", "Esc", CloseWindows),
-        new(null, "選項", "", OpenOptions),
-        new(null, "改按鍵", "", OpenKeys),
+        new(null, "選項", "", menus.OpenOptions),
+        new(null, "改按鍵", "", menus.OpenKeys),
         new(null, "遊戲資訊", "", OpenInfo),
-        new(null, "存檔並離開遊戲", "", ConfirmExit),
+        new(null, "存檔並回主選單", "", ConfirmExit),
         new(null, "放棄這個角色", "", ConfirmAbandon),
     }));
 
-    // 放棄這個角色（照 Qud 的系統選單）：先問一次，答是就開新的世界、重新配點
-    private void ConfirmAbandon() => OpenList(new WindowSpec("放棄這個角色", new List<ListRow>
-    {
-        new(null, "是", "", () => { game.Abandon(); StartNewWorld(); }),
-        new(null, "否", "Esc", CloseWindows),
-    }) { Text = "真的要放棄這個角色嗎？這個角色不能再接著玩，會直接開始新的世界。", Back = CloseWindows });
+    // 放棄這個角色（照 Qud 的系統選單）：先問一次，答是就記進紀錄、回主選單
+    private void ConfirmAbandon() => AskYesNo("放棄這個角色", "真的要放棄這個角色嗎？這個角色不能再接著玩。",
+        () => { game.Abandon(); Ended = true; app.Leave(); }, CloseWindows, dangerous: true);
 
-    // 存檔並離開遊戲前先問一次
-    private void ConfirmExit() => OpenList(new WindowSpec("離開遊戲", new List<ListRow>
-    {
-        new(null, "是", "", ExitGame),
-        new(null, "否", "Esc", CloseWindows),
-    }) { Text = "要存檔並離開遊戲嗎？", Back = CloseWindows });
+    // 存檔並回主選單（照 Qud 的 Save and Quit）：先問一次
+    private void ConfirmExit() => AskYesNo("回主選單", "要存檔並回主選單嗎？", () => { CloseWindows(); app.Leave(); }, CloseWindows);
 
     private void MapButton()
     {
@@ -234,18 +231,12 @@ internal sealed partial class GameScreen
     }) { Text = $"你發現了一{(game.Discovery is not { } d ? "個地方" : game.World.IsVillage(d.wx, d.wy) ? "座村莊" : game.World.Ruins.At(d.wx, d.wy) != null ? "座遺跡" : "處據點")}。要去看看嗎？", Back = () => { CloseWindows(); game.AnswerDiscovery(false); } });
 
     // 走向別人的牆：先問要不要挖
-    private void AskDig() => OpenList(new WindowSpec("挖牆", new List<ListRow>
-    {
-        new(null, "是", "", () => { CloseWindows(); game.AnswerDig(true); AfterAction(); }),
-        new(null, "否", "Esc", () => { CloseWindows(); game.AnswerDig(false); }),
-    }) { Text = "這是別人的牆，被看到會惹上麻煩。真的要挖嗎？", Back = () => { CloseWindows(); game.AnswerDig(false); } });
+    private void AskDig() => AskYesNo("挖牆", "這是別人的牆，被看到會惹上麻煩。真的要挖嗎？",
+        () => { CloseWindows(); game.AnswerDig(true); AfterAction(); }, () => { CloseWindows(); game.AnswerDig(false); }, dangerous: true);
 
     // 走進會掉很深的坑洞：先問
-    private void AskJump() => OpenList(new WindowSpec("坑洞", new List<ListRow>
-    {
-        new(null, "是", "", () => { CloseWindows(); game.AnswerJump(true); AfterAction(); }),
-        new(null, "否", "Esc", () => { CloseWindows(); game.AnswerJump(false); }),
-    }) { Text = "看起來會掉很深。真的要跳下去嗎？", Back = () => { CloseWindows(); game.AnswerJump(false); } });
+    private void AskJump() => AskYesNo("坑洞", "看起來會掉很深。真的要跳下去嗎？",
+        () => { CloseWindows(); game.AnswerJump(true); AfterAction(); }, () => { CloseWindows(); game.AnswerJump(false); }, dangerous: true);
 
     private void OpenGait()
     {

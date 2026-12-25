@@ -55,6 +55,10 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     public WornItems Equipped { get; }
     public Body() => Equipped = new WornItems(this);
 
+    // 冒險者選的主手；那隻手空著時換另一隻當主手
+    public string MainHand { get; set; } = "RightHand";
+    public string MainSlot => In(MainHand) != null ? MainHand : OtherSlot(MainHand)!;
+
     // 裝備給的堅韌已經換算進生命上限的有幾點；跟著存檔，讀檔重算時才不會再加一次
     public int ToughnessApplied { get; set; }
 

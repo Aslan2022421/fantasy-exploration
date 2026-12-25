@@ -7,7 +7,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 問一段文字（寫筆記用，T6）：英數與標點，Ctrl＋V 貼上（只留看得出來的 ASCII），Enter 確定，Esc 取消
+// 問一段文字（寫筆記用，T6）：可以用中文輸入法，Ctrl＋V 貼上（只留畫得出來的字），Enter 確定，Esc 取消
 internal sealed record TextSpec(string Title, string Start, int MaxLength, Action<string> Done, Action? Back = null);
 
 internal sealed class TextWindow : Console
@@ -53,8 +53,8 @@ internal sealed class TextWindow : Console
 
     private void Append(string text)
     {
-        foreach (var ch in text)
-            if (ch is >= ' ' and <= '~' && value.Length < spec.MaxLength) value += ch;
+        value += UiText.Printable(text);
+        if (value.Length > spec.MaxLength) value = value[..spec.MaxLength];
         Draw();
     }
 
@@ -77,8 +77,14 @@ internal sealed class TextWindow : Console
         catch { return ""; }
     }
 
+    // 放好位置之後叫：候選字開在輸入框下面
+    public void Begin() => TextInput.Start(Position.X + 2 * FontSize.X, Position.Y + 3 * FontSize.Y, FontSize.Y);
+
     public void Press(Keyboard k)
     {
+        var typed = TextInput.Take(out var busy);
+        if (typed != "") Append(typed);
+        if (busy) return;
         if (k.IsKeyPressed(Keys.Escape)) { cancel(); return; }
         if (k.IsKeyPressed(Keys.Enter)) { spec.Done(value.Trim()); return; }
         if (k.IsKeyPressed(Keys.Back) && value.Length > 0)
@@ -88,8 +94,6 @@ internal sealed class TextWindow : Console
             return;
         }
         var ctrl = k.IsKeyDown(Keys.LeftControl) || k.IsKeyDown(Keys.RightControl);
-        if (ctrl && k.IsKeyPressed(Keys.V)) { Append(ClipboardText()); return; }
-        foreach (var key in k.KeysPressed)
-            if (key.Character is >= ' ' and <= '~') Append(key.Character.ToString());
+        if (ctrl && k.IsKeyPressed(Keys.V)) Append(ClipboardText());
     }
 }

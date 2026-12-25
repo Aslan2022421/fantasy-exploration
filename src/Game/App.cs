@@ -1,0 +1,78 @@
+using FantasyExploration.Engine;
+using SadConsole;
+using Settings = FantasyExploration.Engine.Settings;
+
+namespace FantasyExploration.Game;
+
+// 畫面用的字型：Icons 給圖示與小地圖，Map 給主地圖，Ui 是中文介面，Buttons 是按鈕的圖示，Title 是主選單的大字
+internal sealed record Fonts(IFont Icons, IFont Map, IFont Ui, IFont Buttons, IFont Title);
+
+// 主選單與遊戲畫面之間怎麼換；玩的是哪一局、存在哪裡
+internal sealed class App(Fonts fonts, Layout layout, Settings settings, string settingsPath, string saves)
+{
+    // 正在玩的那一局；在主選單時是 null
+    private GameScreen? playing;
+
+    public Fonts Fonts => fonts;
+    public Layout Layout => layout;
+    public Settings Settings => settings;
+    public string SettingsPath => settingsPath;
+    public string Saves => saves;
+
+    public IScreenObject Title() => Show(new TitleScreen(this));
+
+    // 開新的世界，先配點；另開一份存檔，不動別的角色
+    public void NewGame()
+    {
+        playing = new GameScreen(this, new GameState(Environment.TickCount) { SavePath = SaveGame.NewSlot(saves, DateTime.Now) }, fresh: true);
+        Show(playing);
+    }
+
+    // 接著玩那一份；讀不了就回傳原因
+    public string? Continue(string path)
+    {
+        GameState? game;
+        try { game = SaveGame.Load(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or KeyNotFoundException or FormatException or InvalidOperationException) { game = null; }
+        if (game == null) return "這份存檔讀不了。檔案還在，沒有動它。";
+        game.SavePath = path;
+        // 先留備份；備份不成（磁碟滿了、檔案被佔住）照樣開始玩
+        try { SaveGame.RollBackups(path, settings.Options.Backups); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { game.SaveFailed = true; }
+        playing = new GameScreen(this, game, fresh: false);
+        Show(playing);
+        return null;
+    }
+
+    // 離開這一局，回主選單。死了的、還沒配好點的不存；存不成就留在遊戲裡（畫面會跳存檔失敗）
+    public void Leave()
+    {
+        if (!SaveCurrent()) return;
+        playing = null;
+        Title();
+    }
+
+    public bool SaveCurrent()
+    {
+        if (playing is not { Building: false, Game: { PlayerDead: false, SavePath: { } path } game } || playing.Ended) return true;
+        try
+        {
+            SaveGame.Save(game, path);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            game.SaveFailed = true;
+            return false;
+        }
+    }
+
+    public static void Quit() => GameHost.Instance.Stop();
+
+    private static IScreenObject Show(IScreenObject screen)
+    {
+        GameHost.Instance.Screen = screen;
+        screen.IsFocused = true;
+        return screen;
+    }
+}

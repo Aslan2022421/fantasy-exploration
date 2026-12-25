@@ -52,6 +52,17 @@ public class TakeAllTests
     }
 
     [Fact]
+    public void 只拿平常會自動撿的_其他留著()
+    {
+        var g = Quiet();
+        foreach (var b in new[] { "Coin", "Club", "LeatherCap" }) Drop(g, b);
+        Assert.Equal("Coin", Assert.Single(g.TakeAllOf(null, auto: true)).Blueprint);
+        g.SetAutoPick(g.TakeableHere.First(o => o.Blueprint == "Club"), true);
+        g.TakeAll(null, auto: true);
+        Assert.Equal("LeatherCap", Assert.Single(g.TakeableHere).Blueprint);
+    }
+
+    [Fact]
     public void 箱子裡全部拿走_一樣也花一個動作()
     {
         var g = Quiet();

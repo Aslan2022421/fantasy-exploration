@@ -6,25 +6,19 @@ namespace FantasyExploration.Game;
 // 鍵盤：開著的視窗、選格子、瞄準先處理；走在地圖上時照按鍵表（KeyBindings，玩家可以改）找是哪個指令
 internal sealed partial class GameScreen
 {
-    // 改按鍵時等著收下一個按法；Esc 取消
-    private Action<KeyChord?>? captureKey;
-
     public override bool ProcessKeyboard(Keyboard k)
     {
         if (building is { } attributes) { attributes.Press(k); return true; }
-        if (captureKey is { } capture)
+        if (menus.Capturing)
         {
-            if (ChordOf(k) is not { } chord) return true;
-            captureKey = null;
-            capture(chord.Key == nameof(Keys.Escape) ? null : chord);
+            if (ChordOf(k) is { } chord) menus.Capture(chord);
             return true;
         }
         // 一幀只處理一個動作，按太快多的不排隊
         if (k.KeysPressed.Count > 0 && game.AutoRunning) game.InterruptAuto("你按了鍵");
         if (deathOpen)
         {
-            if (k.IsKeyPressed(Keys.R) || k.IsKeyPressed(Keys.Enter)) { StartNewWorld(); return true; }
-            if (k.IsKeyPressed(Keys.Escape)) { ExitGame(); return true; }
+            if (k.IsKeyPressed(Keys.R)) { app.NewGame(); return true; }
             list?.Press(k);
             return true;
         }
@@ -40,6 +34,7 @@ internal sealed partial class GameScreen
         if (number is { } ask) { ask.Press(k); return true; }
         if (menu is { } actions) { actions.Press(k); return true; }
         if (trade is { } shop) { shop.Press(k); return true; }
+        if (gear is { } worn) { worn.Press(k); return true; }
         if (list is { } open) { open.Press(k); return true; }
         if (aim is { } at) { PressAiming(k, at); return true; }
         if (pickCell is { } fc) { PressPick(k, fc); return true; }
@@ -123,11 +118,12 @@ internal sealed partial class GameScreen
             case "RestParty": game.StartRestParty(); Redraw(); break;
             case "WaitMenu": OpenWaitMenu(); break;
             case "Character": sheet.Open(CharacterSheet.StatusPage); break;
-            case "Equipment": sheet.Open(CharacterSheet.EquipmentPage); break;
-            case "Inventory": sheet.Open(CharacterSheet.InventoryPage); break;
+            case "Equipment": sheet.OpenGear(onEquipment: true); break;
+            case "Inventory": sheet.OpenGear(onEquipment: false); break;
             case "Journal": sheet.Open(CharacterSheet.JournalPage); break;
             case "Quests": sheet.Open(CharacterSheet.QuestPage); break;
             case "Reputation": sheet.Open(CharacterSheet.ReputationPage); break;
+            case "Messages": sheet.Open(CharacterSheet.MessagePage); break;
             case "Effects": places.ShowEffects(game.Player); break;
             case "Menu": OpenMenu(); break;
             case "Quit": ConfirmExit(); break;
@@ -142,7 +138,7 @@ internal sealed partial class GameScreen
           Keys.Decimal, Keys.Add, Keys.Subtract, Keys.Multiply, Keys.Divide };
 
     // 這一幀按了什麼。數字鍵區的先看：NumLock 開著時，它們也會被當成打字區的數字
-    private static KeyChord? ChordOf(Keyboard k)
+    public static KeyChord? ChordOf(Keyboard k)
     {
         bool Down(Keys left, Keys right) => k.IsKeyDown(left) || k.IsKeyDown(right);
         Keys? key = null;

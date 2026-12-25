@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 攻擊（照 Qud 的 GetMeleeAttackChanceEvent、BodyPart.GetFirstValidWeapon）：主手（右手，右手空著就是左手）
+// 攻擊（照 Qud 的 GetMeleeAttackChanceEvent、BodyPart.GetFirstValidWeapon）：主手（Body.MainSlot，沒選過是右手，那隻手空著就是另一隻）
 // 每次都打；其他每隻手各有 15% 打一次，那隻手有武器用武器，空手就用天生武器。沒有 Body 的生物（狼這類）只打一次
 public sealed partial class GameState
 {
@@ -20,7 +20,7 @@ public sealed partial class GameState
 
     private void Swing(GameObject attacker, GameObject target)
     {
-        // 打牆時挖掘工具拿在哪隻手都算主手（自訂：Qud 可以自己選主手，我們沒有）
+        // 打牆時挖掘工具拿在哪隻手都算主手（自訂）
         if (attacker == Player && IsDiggable(target) && DigTool is { } tool)
         {
             Strike(attacker, target, tool, "");
@@ -31,7 +31,7 @@ public sealed partial class GameState
             Strike(attacker, target, attacker, "");
             return;
         }
-        var mainSlot = body.In("RightHand") != null ? "RightHand" : "LeftHand";
+        var mainSlot = body.MainSlot;
         Strike(attacker, target, body.In(mainSlot) ?? attacker, "");
         foreach (var (slot, label) in Hands)
         {

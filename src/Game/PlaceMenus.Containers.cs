@@ -39,6 +39,8 @@ internal sealed partial class PlaceMenus
         host.Refresh();
     }
 
+    private readonly PickList picks = new(host);
+
     private void OpenContainer(GameObject box)
     {
         var items = box.GetPart<Inventory>()!.Objects;
@@ -53,10 +55,7 @@ internal sealed partial class PlaceMenus
         }
         // 拿走最後一樣就關掉，不接著問要不要放東西進去
         void Taken() => Again(() => { if (items.Count == 0) host.Close(); else OpenContainer(box); });
-        var rows = ItemMenus.TakeAllRow(host, box, () => OpenContainer(box)).ToList();
-        rows.AddRange(items.Select(o => host.Row(o, () => { Game.TakeFrom(box, o); Taken(); })));
-        rows.Add(new ListRow(null, "放東西進去", "", () => PutInto(box)));
-        host.Open(new WindowSpec(box.Name, rows));
+        picks.Open(box.Name, () => items, box, o => { Game.TakeFrom(box, o); Taken(); }, () => PutInto(box));
     }
 
     private void PutInto(GameObject box)
@@ -75,11 +74,7 @@ internal sealed partial class PlaceMenus
             Again(() => PutInto(box));
         }, () => PutInto(box));
         if (!o.IsImportant) { Ask(); return; }
-        host.Open(new WindowSpec("確定嗎", new List<ListRow>
-        {
-            new(null, "是", "", Ask),
-            new(null, "否", "Esc", () => PutInto(box)),
-        }) { Text = $"{o.BaseName}很重要。真的要放進{box.Name}嗎？", Back = () => PutInto(box) });
+        host.Open(WindowSpec.YesNo("確定嗎", $"{o.BaseName}很重要。真的要放進{box.Name}嗎？", Ask, () => PutInto(box), no: true));
     }
 
     private void Again(Action next)

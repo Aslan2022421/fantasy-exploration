@@ -6,7 +6,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 動作選單的一項：固定的字母、動作名稱、選了做什麼
+// 動作選單的一項：固定的字母（沒有就是空白）、動作名稱、選了做什麼
 internal sealed record ActionItem(char Key, string Text, Action Choose);
 
 // 動作選單的內容。At 是目標那一格，選單開在它旁邊；Selected 是一開始亮著的那一項；
@@ -23,7 +23,7 @@ internal sealed record ActionSpec(string Title, Render? Icon, List<ActionItem> I
 internal sealed class ActionMenu : Console
 {
     private const int MinCols = 18, MaxCols = 44;
-    private static readonly Color SelectedBg = new(0, 70, 110);
+    public static readonly Color SelectedBg = new(0, 70, 110);
 
     private readonly ActionSpec spec;
     private readonly Action close;
@@ -98,7 +98,7 @@ internal sealed class ActionMenu : Console
         if (k.IsKeyPressed(Keys.Up) || NumPadKeys.Pressed(k, Keys.NumPad8)) { Select(selected - 1); return; }
         if (k.IsKeyPressed(Keys.Down) || NumPadKeys.Pressed(k, Keys.NumPad2)) { Select(selected + 1); return; }
         foreach (var item in spec.Items)
-            if (k.IsKeyPressed(Keys.A + (item.Key - 'A'))) { item.Choose(); return; }
+            if (char.IsAsciiLetterUpper(item.Key) && k.IsKeyPressed(Keys.A + (item.Key - 'A'))) { item.Choose(); return; }
     }
 
     public override bool ProcessMouse(MouseScreenObjectState state)

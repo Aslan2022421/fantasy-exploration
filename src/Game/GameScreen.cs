@@ -7,7 +7,7 @@ using Settings = FantasyExploration.Engine.Settings;
 namespace FantasyExploration.Game;
 
 // 整個畫面（版面見 Layout）：視窗疊在地圖上，一次只開一個。
-// 按鍵在 GameScreen.Keys.cs，查看與選格子在 GameScreen.Picking.cs，選項與改按鍵在 GameScreen.Settings.cs。
+// 按鍵在 GameScreen.Keys.cs，查看與選格子在 GameScreen.Picking.cs，選項與改按鍵在 SettingsMenus.cs。
 // 滑鼠照 Qud 的預設綁定：左鍵是智慧使用（點自己等一回合、點旁邊攻擊或使用、點別處走過去），
 // 右鍵開動作選單，Ctrl＋右鍵先選那一格的哪一樣東西，Shift＋右鍵查看，Ctrl＋左鍵強制攻擊（旁邊直接打，遠的走過去），
 // Shift＋左鍵強制移動。瞄準時左鍵射擊、右鍵取消。T 投擲裝備在投擲武器格的東西（瞄準畫面跟弓箭共用）
@@ -29,6 +29,8 @@ internal sealed partial class GameScreen : ScreenObject
     private readonly Layout layout;
     private ListWindow? list;
     private TradeWindow? trade;
+    private GearWindow? gear;
+    private readonly Point sheetSize;
     private ActionMenu? menu;
     private NumberWindow? number;
     private TextWindow? text;
@@ -54,35 +56,39 @@ internal sealed partial class GameScreen : ScreenObject
     private bool forcePending;
     private bool deathOpen;
 
-    // 死亡視窗列最後幾則訊息
-    private const int LastMessages = 30;
-    private GameState game;
+    private readonly App app;
+    private readonly Settings settings;
+    private readonly SettingsMenus menus;
+    private readonly GameState game;
     // 按住方向鍵會連發：走一步之後有新的敵人出現，就不再理會這次按住的，放開再按才走
     private bool holdStopped;
 
-    // 關遊戲時存這一局
+    // 關遊戲、回主選單時存這一局；放棄了的不存
     public GameState Game => game;
+    public bool Ended { get; private set; }
 
-    // mapFont 給圖示與小地圖，bigMapFont 給主地圖，buttonFont 是按鈕的圖示
-    public GameScreen(IFont mapFont, IFont bigMapFont, IFont uiFont, IFont buttonFont, Layout l, GameState start, bool fresh, Settings settings)
+    public GameScreen(App app, GameState start, bool fresh)
     {
+        this.app = app;
         game = start;
-        this.settings = settings;
+        settings = app.Settings;
         game.Options = settings.Options;
-        this.mapFont = mapFont;
-        this.uiFont = uiFont;
-        layout = l;
-        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade);
+        var l = layout = app.Layout;
+        (mapFont, uiFont) = (app.Fonts.Icons, app.Fonts.Ui);
+        menus = new SettingsMenus(settings, app.SettingsPath, OpenList, OpenMenu, Redraw, () => game.Log.Add("設定沒有存成。"));
+        var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade, OpenGear, menus.Save,
+            new Point(Math.Min(150, l.Window.X / l.TextCell.X), Math.Min(36, (l.BottomY - l.PanelY) / l.Row)));
+        sheetSize = host.SheetSize;
         places = new PlaceMenus(host, StartWalk, LookAt, OpenActions, StartPick) { PickFrom = (prompt, x, y, done) => StartPickAt(prompt, x, y, done, PickLimit.Explored) };
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, mapFont, l), 0, 0);
-        map = Add(new MapView(bigMapFont, l, DrawBottom, ClickMap, RightClickMap, Zoom), l.MapX, l.MapY);
+        map = Add(new MapView(app.Fonts.Map, l, DrawBottom, ClickMap, RightClickMap, Zoom), l.MapX, l.MapY);
         floats = new FloatingNumbers(uiFont, l, map);
         Children.Add(floats);
         bottom = Add(new BottomBar(uiFont, l, FromButton(() => places.ShowEffects(game.Player)), FromButton(() => Run("Target")), id => KeyOf(id)()), 0, l.BottomY);
         side = Add(new SidePanel(uiFont, mapFont, l, o => FromButton(() => OpenActions(places.ActionsOf(o)))()), l.PanelX, l.PanelY);
         // 按鈕一排圖示（照 Qud 的 PlayerStatusBar.ClickButton），順序跟 buttons_36x44 一樣
-        buttons = Add(new ButtonBar(buttonFont, uiFont, l,
+        buttons = Add(new ButtonBar(app.Fonts.Buttons, uiFont, l,
             new("選單", KeyOf("Menu"), FromButton(OpenMenu)),
             new("小地圖", null, FromButton(() => Toggle(o => o.ShowMiniMap = !o.ShowMiniMap)), () => game.Options.ShowMiniMap),
             new("附近物品", null, FromButton(() => Toggle(o => o.ShowNearby = !o.ShowNearby)), () => game.Options.ShowNearby),
@@ -99,6 +105,7 @@ internal sealed partial class GameScreen : ScreenObject
             (l.MapW - GaitWindow.Cols * l.TextCell.X) / 2, l.MapY + (l.MapH - GaitWindow.Rows * l.Row) / 2);
         gaitWindow.IsVisible = false;
         UseKeyboard = true;
+        game.NewJournalEntries();
         Redraw();
         if (fresh) ChooseAttributes();
     }
@@ -112,14 +119,14 @@ internal sealed partial class GameScreen : ScreenObject
             building = null;
             game.Begin(build);
             Redraw();
-        }), (layout.MapW - AttributeWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - AttributeWindow.Rows * layout.Row) / 2);
+        }, app.Leave), (layout.MapW - AttributeWindow.Cols * layout.TextCell.X) / 2, layout.MapY + (layout.MapH - AttributeWindow.Rows * layout.Row) / 2);
     }
 
     // 右欄的小地圖、附近物品開關：跟選項是同一個，一起存起來
     private void Toggle(Action<GameOptions> change)
     {
         change(settings.Options);
-        SaveSettings();
+        menus.Save();
         Redraw();
     }
 
@@ -193,6 +200,14 @@ internal sealed partial class GameScreen : ScreenObject
         if (game.LevelUps.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowLevelUps();
         if (game.ReputationNotes.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowReputation();
         if (game.CompanionDeaths.Count > 0 && !AnyWindow && !deathOpen && aim == null && !forcePending) ShowCompanionDeaths();
+        // 日誌多記了東西：寫記在哪一頁
+        if (!AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending && game.NewJournalEntries() is { Count: > 0 } learned && game.Options.PopupJournal)
+        {
+            StopAuto();
+            OpenList(new WindowSpec("日誌", new List<ListRow> { new(null, "繼續", "空白鍵、Enter", CloseWindows), new(null, "看日誌", "", () => sheet.Open(CharacterSheet.JournalPage)) })
+                { Text = string.Join("\n", learned), Confirm = CloseWindows });
+            Redraw();
+        }
         // 生命掉到門檻以下：跳警告視窗（有選項就跳的現在跳）
         if (game.LowHpWarningPending && !game.PlayerDead && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
         {

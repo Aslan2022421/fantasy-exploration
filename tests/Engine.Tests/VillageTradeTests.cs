@@ -205,7 +205,6 @@ public class VillageTradeTests
             var zone = new GameState(seed).Zone;
             var smith = Assert.Single(Folk(zone), o => o.Blueprint == "Blacksmith");
             var healer = Assert.Single(Folk(zone), o => o.Blueprint == "Apothecary");
-            Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "Workbench"), 2, 3);
             Assert.Single(zone.AllObjects(), o => o.Blueprint == "Anvil");
             Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "AlchemistTable"), 0, 1);
             Assert.All(zone.AllObjects().Where(o => o.Blueprint is "Workbench" or "Basket"), o => Assert.Equal(Factions.OfVillage(zone.WX, zone.WY), o.Owner));
@@ -214,8 +213,8 @@ public class VillageTradeTests
             if (a < 0 || b < 0) { outside++; continue; }
             if (rooms.Count >= 4) Assert.NotEqual(a, b);
             Assert.InRange(rooms[b].SelectMany(p => zone.ObjectsAt(p.x, p.y)).Count(o => o.Blueprint == "Basket"), 2, 7);
-            // 工作台跟鐵匠在同一間
-            Assert.All(zone.AllObjects().Where(o => o.Blueprint == "Workbench"), o => Assert.Contains((o.X, o.Y), rooms[a]));
+            // 鐵匠那一間有他的工作台（跟木匠擠在一起時還有木匠的）
+            Assert.InRange(rooms[a].SelectMany(p => zone.ObjectsAt(p.x, p.y)).Count(o => o.Blueprint == "Workbench"), 2, 5);
         }
         Assert.InRange(outside, 0, 4);
     }
@@ -304,7 +303,8 @@ public class VillageTradeTests
         foreach (var back in new[] { old, Reload(old) })
         {
             Assert.All(new[] { "Blacksmith", "Apothecary" }, b => Assert.True(Assert.Single(Folk(back.Zone), o => o.Blueprint == b).HasPart<Species>()));
-            Assert.InRange(back.Zone.AllObjects().Count(o => o.Blueprint == "Workbench"), 2, 3);
+            // 鐵匠 2～3 張、木匠 1～2 張；木匠留在存檔裡，不會再來一個
+            Assert.InRange(back.Zone.AllObjects().Count(o => o.Blueprint == "Workbench"), 3, 5);
         }
         Assert.NotEqual("", Person.Of(Folk(old.Zone).Single(o => o.Blueprint == "Blacksmith")).Name);
     }

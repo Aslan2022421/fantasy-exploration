@@ -25,7 +25,7 @@ public sealed partial class Conversation
     private bool IsElder => who.GetPart<Talker>() is { QuestGiver: true };
     private bool IsMerchant => who.IsTrader;
     // 開店的是哪一種：商人、鐵匠、藥師各有自己的幾句話，寫在台詞編號後面
-    private string Trade => who.Blueprint switch { "Blacksmith" => "smith", "Apothecary" => "apothecary", "Butcher" => "butcher", "Tanner" => "tanner", _ => "merchant" };
+    private string Trade => who.Blueprint switch { "Blacksmith" => "smith", "Apothecary" => "apothecary", "Butcher" => "butcher", "Tanner" => "tanner", "Carpenter" => "carpenter", _ => "merchant" };
     private bool IsNight => !game.Now.IsDay;
 
     public Conversation(GameState game, GameObject who)

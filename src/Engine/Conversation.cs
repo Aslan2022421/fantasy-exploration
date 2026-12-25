@@ -24,6 +24,8 @@ public sealed class Conversation
 
     private bool IsElder => who.GetPart<Talker>() is { QuestGiver: true };
     private bool IsMerchant => who.IsTrader;
+    // 開店的是哪一種：商人、鐵匠、藥師各有自己的幾句話，寫在台詞編號後面
+    private string Trade => who.Blueprint switch { "Blacksmith" => "smith", "Apothecary" => "apothecary", _ => "merchant" };
     private bool IsNight => !game.Now.IsDay;
 
     public Conversation(GameState game, GameObject who)
@@ -73,7 +75,7 @@ public sealed class Conversation
             Say(Line(game.World.IsVillage(game.Zone.WX, game.Zone.WY) ? "lost" : "lost.wild", ("nation", Here.Name)));
         }));
         if (game.CanTrade(who, out _)) rows.Add(new TalkOption(You("you.trade"), TalkAct.Trade, () => { }));
-        if (IsMerchant) rows.Add(Topic("you.goods", () => Say(Line("goods"))));
+        if (IsMerchant) rows.Add(Topic("you.goods", () => Say(Line(Trade == "merchant" ? "goods" : $"goods.{Trade}"))));
         rows.Add(Topic("you.trouble", Trouble));
         rows.Add(Topic("you.news", News));
         rows.Add(Topic("you.howareyou", HowAreYou));
@@ -99,7 +101,7 @@ public sealed class Conversation
             : GameState.ReputationLevel(game.ReputationWith(who.GetPart<Brain>()?.Faction ?? "")) switch { > 0 => "greet.liked", < 0 => "greet.disliked", _ => "" };
         var name = ("name", me.Name);
         if (me.Met) return special != "" ? Line(special) : Line("greet.again");
-        return special != "" ? Line(special) + Line("greet.name", name) : Line(IsElder ? "greet.first.elder" : IsMerchant ? "greet.first.merchant" : "greet.first", name);
+        return special != "" ? Line(special) + Line("greet.name", name) : Line(IsElder ? "greet.first.elder" : IsMerchant ? $"greet.first.{Trade}" : "greet.first", name);
     }
 
     // ---- 各個話題 ----
@@ -141,7 +143,7 @@ public sealed class Conversation
 
     private void HowAreYou()
     {
-        if (IsMerchant || IsElder) { Say(Line(IsMerchant ? "how.merchant" : "how.elder")); return; }
+        if (IsMerchant || IsElder) { Say(Line(IsMerchant ? $"how.{Trade}" : "how.elder")); return; }
         var lair = game.NearbyLair() is { } near && !game.IsCleared(near) ? near : null;
         var can = new List<string> { "how.walk", "how.dust" };
         if (game.Zone.Creatures.Any(o => o.Blueprint == "Goat")) can.Add("how.goat");
@@ -156,7 +158,7 @@ public sealed class Conversation
     {
         var species = who.GetPart<Species>();
         var nation = ("nation", Here.Name);
-        var text = IsMerchant ? Line("from.merchant", nation)
+        var text = IsMerchant && Trade == "merchant" ? Line("from.merchant", nation)
             : species is { Race2.Length: > 0 } ? Line("from.mixed", nation, ("a", Races.Get(species.Race).Name), ("b", Races.Get(species.Race2).Name))
             : Line("from", nation);
         var more = new List<(string, Func<string>)>();

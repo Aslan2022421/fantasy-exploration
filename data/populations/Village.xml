@@ -40,4 +40,99 @@
       <object Blueprint="BoarMeat" Number="2d4+10" />
     </group>
   </population>
+
+  <!-- 鐵匠自己帶的照 Qud 的 Armorer：Leather Boots、Junk 1 擲 1～3 次。
+       護甲照 ArmorerInventory：1 階 5～6 件、2 階 3～4 件、3 階 1 件（Qud 只抽身體護甲，我們同一階的身體護甲只有一兩種，所以用整張護甲表）；
+       武器照 Tier1Wares 的 Dagger、Hand Axe、Long Sword 各 1；錢幣跟商人一樣 -->
+  <population Name="Blacksmith 1">
+    <group>
+      <object Blueprint="LeatherBoots" />
+      <table Name="Loot 1" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="Smith Wares 1">
+    <group>
+      <table Name="Armor 1C" Number="5-6" />
+      <table Name="Armor 2C" Number="3-4" />
+      <table Name="Armor 3C" />
+      <object Blueprint="CopperDagger" />
+      <object Blueprint="CopperBattleAxe" />
+      <object Blueprint="CopperLongSword" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <!-- 藥師自己帶的照 Qud 的 HumanApothecary：Leather Boots、Waterskin 1～2。
+       貨照 Village Apothecary 1～5：Vinewafer、Bandage、Witchwood Bark（我們的草藥照它定價）、SalveTonic、Injectors（藥水）；數字是村子的階級 -->
+  <population Name="Apothecary 1">
+    <group>
+      <object Blueprint="LeatherBoots" />
+      <object Blueprint="Waterskin" Number="1-2" />
+    </group>
+  </population>
+
+  <population Name="Herbs">
+    <group Style="pickone">
+      <object Blueprint="Yarrow" />
+      <object Blueprint="Mint" />
+      <object Blueprint="Aloe" />
+      <object Blueprint="Lemongrass" />
+    </group>
+  </population>
+
+  <population Name="Apothecary Basics">
+    <group>
+      <object Blueprint="Bandage" Number="9-11" />
+      <table Name="Herbs" Number="2-5" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <population Name="Apothecary Wares 1">
+    <group>
+      <table Name="Apothecary Basics" />
+      <object Blueprint="ReedRoot" Number="2-3" />
+    </group>
+  </population>
+
+  <population Name="Apothecary Wares 2">
+    <group>
+      <table Name="Apothecary Basics" />
+      <object Blueprint="ReedRoot" Number="3-5" />
+      <table Name="Potion Wares 1" Chance="20" />
+      <object Blueprint="SalvePotion" Number="1-2" Chance="20" />
+    </group>
+  </population>
+
+  <population Name="Apothecary Wares 3">
+    <group>
+      <table Name="Apothecary Basics" />
+      <object Blueprint="ReedRoot" Number="3-5" />
+      <table Name="Potion Wares 1" Chance="30" />
+      <object Blueprint="SalvePotion" Number="1-2" Chance="30" />
+    </group>
+  </population>
+
+  <population Name="Apothecary Wares 4">
+    <group>
+      <table Name="Apothecary Basics" />
+      <object Blueprint="ReedRoot" Number="3-5" />
+      <table Name="Potion Wares 1" Chance="50" />
+      <table Name="Potion Wares 1" Chance="25" />
+      <table Name="Potion Wares 1" Chance="25" />
+      <object Blueprint="SalvePotion" Number="1-2" Chance="50" />
+    </group>
+  </population>
+
+  <population Name="Apothecary Wares 5">
+    <group>
+      <table Name="Apothecary Basics" />
+      <object Blueprint="ReedRoot" Number="3-5" />
+      <table Name="Potion Wares 1" Chance="75" />
+      <table Name="Potion Wares 1" Chance="50" />
+      <table Name="Potion Wares 1" Chance="25" />
+      <object Blueprint="SalvePotion" Number="1-2" Chance="75" />
+    </group>
+  </population>
 </populations>

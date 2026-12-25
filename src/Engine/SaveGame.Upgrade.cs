@@ -126,14 +126,13 @@ public static partial class SaveGame
             world.Zones.GetValueOrDefault(ZoneManager.MakeId(cave.x, cave.y, z)) is { } zone && !zone.AllObjects().Any(o => o.HasPart<T>());
     }
 
-    // 村民身上本來沒有東西（沒有 Inventory 零件）的存檔：村子裡的人照新的村莊補上。有沒有這個零件就看得出來，不必看版本
+    // 村民身上本來沒有東西（沒有 Inventory 零件）的存檔：村子裡的人照新的村莊補上，也補上鐵匠與藥師。有沒有這個零件就看得出來，不必看版本
     private static void AdoptGoods(ZoneManager world)
     {
         foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.IsVillage(z.WX, z.WY)).ToList())
         {
             if (village.AllObjects().All(o => !o.HasPart<Talker>() || o.HasPart<Inventory>())) continue;
-            int Seed(int salt) => world.ZoneSeed(village.WX, village.WY, village.Z, salt);
-            VillageTrades.GiveGoods(village, world.TerrainAt(village.WX, village.WY), new Random(Seed(VillageTrades.GoodsSalt)));
+            VillageTrades.Fill(world, village, world.TerrainAt(village.WX, village.WY));
         }
     }
 

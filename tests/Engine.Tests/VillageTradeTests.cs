@@ -11,12 +11,12 @@ public class VillageTradeTests
     private static List<GameObject> Folk(Zone z) => z.AllObjects().Where(o => o.HasPart<Talker>()).ToList();
     private static List<GameObject> BagOf(GameObject o) => o.GetPart<Inventory>()!.Objects;
 
-    // 幾個世界的每一個村莊
-    private static IEnumerable<(Zone Zone, string Land)> Villages(int seeds) => Enumerable.Range(1, seeds).SelectMany(seed =>
+    // 六個世界的每一個村莊，只生成一次；測試只看不改
+    private static readonly Lazy<List<(Zone Zone, string Land, bool First)>> Villages = new(() => Enumerable.Range(1, 6).AsParallel().AsOrdered().SelectMany(seed =>
     {
         var zm = new ZoneManager(seed);
-        return zm.Villages.Select(v => (zm.GetZone(v.x, v.y, Zone.SurfaceZ), zm.TerrainAt(v.x, v.y)));
-    });
+        return zm.Villages.Select((v, i) => (zm.GetZone(v.x, v.y, Zone.SurfaceZ), zm.TerrainAt(v.x, v.y), i == 0)).ToList();
+    }).ToList());
 
     private static void Beside(GameState g, GameObject o)
     {
@@ -69,7 +69,7 @@ public class VillageTradeTests
     public void 丘陵與峽谷是果農或牧人_其他地方種蘆葦()
     {
         int fruit = 0, herd = 0, reed = 0;
-        foreach (var (zone, land) in Villages(4))
+        foreach (var (zone, land, _) in Villages.Value)
             foreach (var o in Folk(zone).Where(o => !o.IsTrader))
             {
                 var bag = BagOf(o);
@@ -139,5 +139,99 @@ public class VillageTradeTests
                 }
         });
         Assert.All(Folk(old.Zone), o => Assert.NotEmpty(BagOf(o)));
+    }
+
+    // ---- 行業 ----
+
+    [Fact]
+    public void 開局村一定有鐵匠與藥師_各在一間_屋裡有那一行的東西()
+    {
+        var outside = 0;
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            var zone = new GameState(seed).Zone;
+            var smith = Assert.Single(Folk(zone), o => o.Blueprint == "Blacksmith");
+            var healer = Assert.Single(Folk(zone), o => o.Blueprint == "Apothecary");
+            Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "Workbench"), 2, 3);
+            Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "Basket"), 2, 7);
+            Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "AlchemistTable"), 0, 1);
+            Assert.All(zone.AllObjects().Where(o => o.Blueprint is "Workbench" or "Basket"), o => Assert.Equal(Factions.OfVillage(zone.WX, zone.WY), o.Owner));
+            var rooms = VillageBuilder.Rooms(zone, elders: true);
+            var (a, b) = (rooms.FindIndex(r => r.Contains((smith.X, smith.Y))), rooms.FindIndex(r => r.Contains((healer.X, healer.Y))));
+            if (a < 0 || b < 0) { outside++; continue; }
+            if (rooms.Count >= 4) Assert.NotEqual(a, b);
+            // 工作台跟鐵匠在同一間
+            Assert.All(zone.AllObjects().Where(o => o.Blueprint == "Workbench"), o => Assert.Contains((o.X, o.Y), rooms[a]));
+        }
+        Assert.InRange(outside, 0, 4);
+    }
+
+    [Fact]
+    public void 其他村的鐵匠與藥師各約兩成五()
+    {
+        var others = Villages.Value.Where(v => !v.First).Select(v => Folk(v.Zone)).ToList();
+        int villages = others.Count, smiths = others.Count(f => f.Any(o => o.Blueprint == "Blacksmith")), healers = others.Count(f => f.Any(o => o.Blueprint == "Apothecary"));
+        Assert.True(villages > 100, $"{villages}");
+        Assert.InRange(smiths / (double)villages, 0.17, 0.33);
+        Assert.InRange(healers / (double)villages, 0.17, 0.33);
+    }
+
+    [Fact]
+    public void 鐵匠賣護甲武器_藥師賣繃帶草藥()
+    {
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            var smith = BagOf(GameObjectFactory.Create("Blacksmith", new Random(seed)));
+            Assert.InRange(smith.Where(o => o.HasPart<Armor>() || o.HasPart<Shield>()).Sum(o => o.Count), 9, 11);
+            Assert.All(new[] { "CopperDagger", "CopperBattleAxe", "CopperLongSword" }, b => Assert.Contains(smith, o => o.Blueprint == b));
+            var healer = BagOf(GameObjectFactory.Create("Apothecary", new Random(seed)));
+            Assert.InRange(healer.Single(o => o.Blueprint == "Bandage").Count, 9, 11);
+            Assert.InRange(healer.Where(o => o.Category == "草藥").Sum(o => o.Count), 2, 5);
+            Assert.DoesNotContain(healer, o => o.HasPart<Tonic>());
+        }
+        // 階級高的村子才有藥水
+        Assert.Contains(Enumerable.Range(1, 40), s => BagOf(GameObjectFactory.Create("Apothecary", new Random(s), 3)).Any(o => o.HasPart<Tonic>()));
+    }
+
+    [Theory]
+    [InlineData("Blacksmith", "鐵匠")]
+    [InlineData("Apothecary", "藥師")]
+    public void 鐵匠與藥師有自己的話(string blueprint, string job)
+    {
+        var g = new GameState(5);
+        var o = Folk(g.Zone).Single(o => o.Blueprint == blueprint);
+        Beside(g, o);
+        var talk = new Conversation(g, o);
+        Assert.EndsWith(job + "）", talk.Title);
+        Assert.Contains(Person.Of(o).Name, talk.Text);
+        talk.Options.Single(p => p.Label == "這些東西是哪裡來的？").Do();
+        Assert.DoesNotContain("到處收的", talk.Text);
+        talk.Options.Single(p => p.Label == "你是哪裡人？").Do();
+        Assert.DoesNotContain("四處跑", talk.Text);
+    }
+
+    [Fact]
+    public void 舊存檔的開局村補上鐵匠與藥師_有種族有名字_再存一次不會變多()
+    {
+        var g = new GameState(4);
+        var old = Reload(g, root =>
+        {
+            foreach (var zone in root["Zones"]!.AsArray())
+            {
+                var objects = zone!["Objects"]!.AsArray();
+                foreach (var o in objects.Where(o => (string?)o!["Blueprint"] is "Blacksmith" or "Apothecary" or "Workbench").ToList()) objects.Remove(o);
+                foreach (var o in objects.Where(o => (string?)o!["Blueprint"] is "Villager" or "VillageElder"))
+                {
+                    var parts = o!["Parts"]!.AsArray();
+                    parts.Remove(parts.Single(p => (string?)p!["Type"] == "Inventory"));
+                }
+            }
+        });
+        foreach (var back in new[] { old, Reload(old) })
+        {
+            Assert.All(new[] { "Blacksmith", "Apothecary" }, b => Assert.True(Assert.Single(Folk(back.Zone), o => o.Blueprint == b).HasPart<Species>()));
+            Assert.InRange(back.Zone.AllObjects().Count(o => o.Blueprint == "Workbench"), 2, 3);
+        }
+        Assert.NotEqual("", Person.Of(Folk(old.Zone).Single(o => o.Blueprint == "Blacksmith")).Name);
     }
 }

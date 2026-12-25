@@ -51,21 +51,36 @@ public static class VillageBuilder
     // 用門和箱子認房子：有箱子的那一間是村長家。舊存檔補商人時也用這個，所以只看已經在區裡的門、地板和箱子
     public static void AddMerchant(Zone zone, Random rng)
     {
-        bool Floor(int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
-        var chest = zone.AllObjects().FirstOrDefault(o => o.Blueprint == "Chest");
-        var rooms = zone.AllObjects().Where(o => o.HasPart<Door>() && Floor(o.X, o.Y)).OrderBy(o => o.X).ThenBy(o => o.Y)
-            .Select(d => Room(zone, d.X, d.Y)).Where(r => chest == null || !r.Contains((chest.X, chest.Y))).ToList();
+        var rooms = Rooms(zone, elders: false);
         if (rooms.Count == 0) return;
         var room = rooms[rng.Next(rooms.Count)];
-        var around = room.SelectMany(p => GameState.Neighbors(p.x, p.y)).Distinct().Where(p => !room.Contains(p));
         // 屋裡只剩地板的格子；屋外是貼著牆、什麼都沒有的格子
         var inside = room.Where(p => zone.ObjectsAt(p.x, p.y).Count == 1).ToList();
-        var outside = around.Where(p => zone.ObjectsAt(p.x, p.y).All(o => o.HasTag("Floor"))).ToList();
+        var outside = OutsideWalls(zone, room);
         var spots = (rng.Next(100) == 0 ? outside : inside) is { Count: > 0 } wanted ? wanted : inside.Count > 0 ? inside : outside;
         if (spots.Count == 0) return;
         var (x, y) = spots.OrderBy(p => p).ElementAt(rng.Next(spots.Count));
         Place(zone, "Merchant", x, y, rng);
     }
+
+    // 每一間屋子的格子（連牆和門），照門的位置排；elders 是要不要算村長家
+    public static List<HashSet<(int x, int y)>> Rooms(Zone zone, bool elders)
+    {
+        var chest = zone.AllObjects().FirstOrDefault(o => o.Blueprint == "Chest");
+        return zone.AllObjects().Where(o => o.HasPart<Door>() && zone.ObjectsAt(o.X, o.Y).Any(f => f.Blueprint == "WoodFloor")).OrderBy(o => o.X).ThenBy(o => o.Y)
+            .Select(d => Room(zone, d.X, d.Y)).Where(r => elders || chest == null || !r.Contains((chest.X, chest.Y))).ToList();
+    }
+
+    // 屋裡靠牆的空格，門口那一格留著走路
+    public static List<(int x, int y)> AlongWalls(Zone zone, HashSet<(int x, int y)> room)
+    {
+        bool Near(int x, int y, Func<GameObject, bool> what) => new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) }.Any(p => zone.ObjectsAt(p.Item1, p.Item2).Any(what));
+        return room.Where(p => zone.ObjectsAt(p.x, p.y).Count == 1 && Near(p.x, p.y, o => o.HasTag("Wall")) && !Near(p.x, p.y, o => o.HasPart<Door>())).OrderBy(p => p).ToList();
+    }
+
+    // 貼著牆外面、什麼都沒有的格子
+    public static List<(int x, int y)> OutsideWalls(Zone zone, HashSet<(int x, int y)> room) =>
+        room.SelectMany(p => GameState.Neighbors(p.x, p.y)).Distinct().Where(p => !room.Contains(p) && zone.ObjectsAt(p.x, p.y).All(o => o.HasTag("Floor"))).OrderBy(p => p).ToList();
 
     // 開局村的商人固定賣一把鎬（Qud 只有 MafeoWares 那一位商人賣；放在開局村是自訂）。now 是現在就擺一把，不然等下次補貨
     public static void SellPickaxe(Zone zone, bool now)
@@ -105,11 +120,11 @@ public static class VillageBuilder
     // 決定每個人是兩國裡哪一國的人用的 salt（中立地帶的村子）
     public const int SideSalt = 40;
 
-    // 村民、村長、商人各是哪一族，照所在國家的比例。整個村子都放好了才套，用自己的亂數，房子、位置、物品不受影響。
+    // 還沒有種族的村民、村長、商人各是哪一族，照所在國家的比例。整個村子都放好了才套，用自己的亂數，房子、位置、物品不受影響。
     // other 是中立地帶的另一國：每個人先一半一半決定是哪一國的人，再照那一國的比例；sideRng 只用來決定是哪一國
     public static void AssignRaces(Zone zone, Nation nation, Random rng, Nation? other = null, Random? sideRng = null)
     {
-        foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>()).ToList())
+        foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>() && !o.HasPart<Species>()).ToList())
         {
             var home = other != null && sideRng!.Next(2) == 0 ? other : nation;
             var (one, two) = home.PickParents(rng);
@@ -206,17 +221,17 @@ public static class VillageBuilder
     }
 
     // 屋裡的東西都是這個村子那一派的，連裡面裝的一起；牆也是，挖了算動別人的東西
-    private static void Put(Zone zone, string blueprint, int x, int y, Random rng)
+    internal static void Put(Zone zone, string blueprint, int x, int y, Random rng)
     {
         var o = GameObjectFactory.Create(blueprint, rng, zone.Tier);
         foreach (var owned in (o.GetPart<Inventory>()?.Objects ?? new()).Append(o)) owned.GetPart<Physics>()!.Owner = Factions.OfVillage(zone.WX, zone.WY);
         zone.Add(o, x, y);
     }
 
-    // 生物放在指定的格子，進不去就放旁邊
-    private static void Place(Zone zone, string blueprint, int x, int y, Random rng)
+    // 生物放在指定的格子，進不去就放旁邊；tier 是身上的貨照第幾階
+    internal static GameObject Place(Zone zone, string blueprint, int x, int y, Random rng, int tier = 1)
     {
-        var c = GameObjectFactory.Create(blueprint, rng);
+        var c = GameObjectFactory.Create(blueprint, rng, tier);
         // 村民、村長、商人是這個村子的人
         if (c.HasPart<Talker>()) c.GetPart<Brain>()!.Faction = Factions.OfVillage(zone.WX, zone.WY);
         for (var r = 0; r < 5; r++)
@@ -226,7 +241,8 @@ public static class VillageBuilder
                     {
                         zone.Add(c, x + dx, y + dy);
                         c.GetStat(Stats.Energy)!.BaseValue = rng.Next(1000);
-                        return;
+                        return c;
                     }
+        return c;
     }
 }

@@ -39,7 +39,10 @@ public sealed partial class GameObject
     // 壞掉或生鏽：不能裝備、功能停掉，要修（Repair）才會好
     public bool IsBusted => HasEffect<BustedEffect>();
     public string BustedText => IsBroken ? "壞了" : "生鏽了";
-    public string BaseName => FullName + (IsBroken ? "（壞了）" : "") + (IsRusted ? "（生鏽）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "");
+    public string BaseName => FullName + (IsBroken ? "（壞了）" : "") + (IsRusted ? "（生鏽）" : "") + (HasEffect<ShatteredArmorEffect>() ? "（破甲）" : "") + LiquidText;
+
+    // 東西沾了、染了什麼，寫在名字後面；生物的寫在狀態裡，名字不變
+    private string LiquidText => IsCreature ? "" : string.Concat(Effects.OfType<LiquidEffect>().Select(e => e.Name).Where(n => n != "").Select(n => $"（{n}）"));
 
     // 這件護甲現在的護甲值：破甲扣掉幾點，最少 0
     public int WornArmorValue => GetPart<Armor>() is { } a ? a.AV - (GetEffect<ShatteredArmorEffect>()?.Amount ?? 0) : 0;

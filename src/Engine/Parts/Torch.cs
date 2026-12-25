@@ -20,9 +20,20 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
     // 在地上、那一格的水到了要涉水的深度（Qud 的 IsUnlightableBecauseOfSubmersion）；拿在手上走進水裡不算
     private bool Submerged => Parent.Zone?.WaterDepth(Parent.X, Parent.Y) >= LiquidVolume.WadingDepth;
 
+    // 沾著不易燃的液體點不著（Qud 的 IsUnlightableBecauseOfLiquidCovering）：易燃不到 30
+    private bool Drenched => Parent.GetEffect<LiquidCoveredEffect>() is { } wet && wet.Liquid.Mean(l => l.Combustibility) < 30;
+
+    // 剛沾到液體：點著的會熄
+    internal void GotWet()
+    {
+        if (!Lit || !Drenched) return;
+        Set(false);
+        if (Parent.FindGame() is { } game && HeldBy == game.Player) game.Log.Add($"{Parent.PlainName}溼了，熄掉了。");
+    }
+
     public void Set(bool lit)
     {
-        if (Parent.GetPart<LightSource>() is { } light) light.Lit = lit && Fuel > 0;
+        if (Parent.GetPart<LightSource>() is { } light) light.Lit = lit && Fuel > 0 && !Drenched;
     }
 
     // 裝上、放進背包、卸下之後：在手上就點著，不然就熄
@@ -76,6 +87,11 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
     public bool HandleEvent(PerformActionEvent e)
     {
         if (e.Command is not (LightIt or PutOut)) return true;
+        if (e.Command == LightIt && Drenched)
+        {
+            e.Game.Log.Add($"{Parent.PlainName}溼了，點不著。");
+            return true;
+        }
         Set(e.Command == LightIt);
         e.Game.Log.Add($"你{(Lit ? "點著" : "熄滅")}了{Parent.BaseName}。");
         e.Energy = ActionManager.ActionCost;

@@ -89,6 +89,7 @@ public sealed partial class GameObject
         var taken = Copy();
         taken.GetPart<Stacker>()!.Count = Math.Max(1, count);
         pile.Count -= Math.Max(1, count);
+        LiquidEffect.Divide(taken, this);
         return taken;
     }
 

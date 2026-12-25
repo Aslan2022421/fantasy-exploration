@@ -32,8 +32,9 @@ public static class Pathfinder
     public static bool CompanionYields(Zone zone, GameObject mover, int x, int y) => mover.HasTag("Player")
         && zone.CreatureAt(x, y) is { IsCompanion: true, IsMobile: true } mate && zone.CanEnter(mover, x, y, mate);
 
-    // 不是深水，或已經在游泳：自動動作不會自己從岸上走進深水
-    public static bool StaysAshore(Zone zone, GameObject mover, int x, int y) => mover.Swims || !zone.IsDeep(x, y) || mover.HasEffect<SwimmingEffect>();
+    // 自動動作不會自己從岸上走進深水，也不走進黏人的樹液（Qud 的 InterruptAutowalk）；已經在裡面的可以走
+    public static bool StaysAshore(Zone zone, GameObject mover, int x, int y) => (mover.Swims || !zone.IsDeep(x, y) || mover.HasEffect<SwimmingEffect>())
+        && (!zone.StopsAutoWalk(x, y) || zone.StopsAutoWalk(mover.X, mover.Y));
 
     // 生物追人：繞過牆、樹和其他生物走到目標旁邊；opensDoors 時沒鎖的關著的門（那格沒有別的生物）算走得過去；
     // canUnlock 對鎖著的門回傳 true（身上有鑰匙）才算走得過去；沒給就一律把鎖著的門當成走不過去（T7）

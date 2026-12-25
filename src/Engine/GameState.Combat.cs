@@ -74,6 +74,7 @@ public sealed partial class GameState
             SendHit(attacker, target, weaponObject, 0);
             return;
         }
+        if (hit.Critical) Splatter(target);
         Damage.Deal(target, hit.Damage, attacker, null, weaponObject,
             dealt => Tell(LogColor.Mark(attacker == Player ? dealt > 0 ? 'g' : 'r' : target == Player && dealt > 0 ? 'R' : LogColor.Default,
                 $"{blow}，{LogColor.Mark(LogColor.OfPenetrations(hit.Penetrations), $"穿透 {hit.Penetrations} 次")}，造成 {dealt} 點傷害。{check}")));

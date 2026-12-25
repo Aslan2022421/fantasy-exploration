@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 液體，格式見 src/Engine/Liquids.cs。水的揮發照本機 Qud 2.0.213 的 Liquids.xml；一份值 1 枚錢幣是自訂（Qud 拿水當錢） -->
+<!-- 液體，格式見 src/Engine/Liquids.cs。水的數字照本機 Qud 2.0.213 的 Liquids.xml；一份值 1 枚錢幣是自訂（Qud 拿水當錢）。
+     水結冰才會滑，遊戲裡還沒有結冰 -->
 <liquids>
-  <liquid Name="Water" DisplayName="水" Adjective="摻水" Color="Blue" Weight="0.25" Evaporativity="2" Value="1" />
+  <liquid Name="Water" DisplayName="水" Adjective="摻水" Smeared="溼了" Color="Blue" Weight="0.25" Evaporativity="2" Value="1"
+    Fluidity="30" Cleansing="5" Cleans="true" Combustibility="-50" />
 </liquids>

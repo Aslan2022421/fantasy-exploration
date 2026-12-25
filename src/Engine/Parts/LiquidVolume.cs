@@ -2,8 +2,9 @@ namespace FantasyExploration.Engine;
 
 // 裝著液體的東西（照 Qud 的 LiquidVolume）：容器，或地上的一灘（MaxVolume 是 -1，沒有上限）。
 // Volume 是幾份；Contents 是成分與千分比（「Water:750;Salt:250」），加起來一定是 1000。
-// StartVolume 是生出來時擲的份數；CanSeal 的容器可以封口，封起來就不能喝、倒、裝
-public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTurnEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
+// StartVolume 是生出來時擲的份數；CanSeal 的容器可以封口，封起來就不能喝、倒、裝。
+// 碰到身體時怎麼滑、怎麼沾在 LiquidVolume.Contact.cs
+public sealed partial class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTurnEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const int Open = -1;
     private const int Whole = 1000;
@@ -18,13 +19,28 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
     // 用不完的（井）：不會少、不會乾，也倒不進去，名字不跟著液體改
     public bool Endless { get; set; }
 
+    // 濺出來就留著的一灘（血跡、黏怪死後的）：只有一種成分時不會乾，混了別的才會。
+    // Qud 倒在地上的會混進地面的鹽所以會乾，生成的一灘是純的、CanEvaporate 就不讓它乾；我們的地面沒有鹽，改用這個分開
+    public bool Lasting { get; set; }
+
     public bool IsPool => MaxVolume == Open;
     public bool Empty => Volume <= 0;
     public int Room => IsPool ? int.MaxValue : MaxVolume - Volume;
 
-    // 成分，多的在前
-    public List<(Liquid Liquid, int Permille)> Parts => Empty ? new() : Parse()
-        .Select(kv => (Engine.Liquid.Get(kv.Key), kv.Value)).OrderByDescending(p => p.Value).ToList();
+    // 成分，多的在前。尋路每一格都要問，Contents 沒變就用上次拆好的
+    private static readonly List<(Liquid Liquid, int Permille)> None = new();
+    private List<(Liquid Liquid, int Permille)> known = None;
+    private string knownFrom = "";
+    public IReadOnlyList<(Liquid Liquid, int Permille)> Parts
+    {
+        get
+        {
+            if (Empty) return None;
+            if (!ReferenceEquals(knownFrom, Contents))
+                (known, knownFrom) = (Parse().Select(kv => (Engine.Liquid.Get(kv.Key), kv.Value)).OrderByDescending(p => p.Value).ToList(), Contents);
+            return known;
+        }
+    }
 
     public Liquid? Primary => Parts is { Count: > 0 } p ? p[0].Liquid : null;
     public bool IsPure(string liquid) => !Empty && Parse() is { Count: 1 } only && only.ContainsKey(liquid);
@@ -68,6 +84,27 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
         return amount;
     }
 
+    // 少掉 gone 份，每種成分照 weight 分攤（容易乾的先少）；回傳少掉的那些，一灘用光就消失
+    internal LiquidVolume Lose(int gone, Func<Liquid, int> weight)
+    {
+        gone = Math.Min(gone, Volume);
+        var lost = new LiquidVolume { MaxVolume = int.MaxValue };
+        var parts = Parts;
+        var total = parts.Sum(p => (double)weight(p.Liquid) * p.Permille);
+        if (gone <= 0 || total <= 0) return lost;
+        var taken = parts.ToDictionary(p => p.Liquid.Name, p => Math.Min((long)p.Permille * Volume, (long)(gone * (double)Whole * weight(p.Liquid) * p.Permille / total)));
+        var left = parts.ToDictionary(p => p.Liquid.Name, p => (int)((long)p.Permille * Volume - taken[p.Liquid.Name]));
+        if (taken.Values.Any(v => v > 0))
+        {
+            lost.SetContents(taken.Where(p => p.Value > 0).ToDictionary(p => p.Key, p => (int)p.Value));
+            lost.Volume = gone;
+        }
+        foreach (var name in left.Where(p => p.Value <= 0).Select(p => p.Key).ToList()) left.Remove(name);
+        if (gone < Volume && left.Count > 0) SetContents(left);
+        Use(gone);
+        return lost;
+    }
+
     // 用掉幾份；用光就清掉成分，地上的那一灘就消失
     public void Use(int amount)
     {
@@ -88,12 +125,16 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
         Contents = string.Join(';', scaled.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}:{p.Value}"));
     }
 
+    public void Refresh() => Changed();
+
     // 地上的一灘照裡面最多的那種液體取名字、顏色
     private void Changed()
     {
         if (!IsPool || Endless || Primary is not { } p || Parent.GetPart<Render>() is not { } r) return;
         r.DisplayName = $"一灘{LiquidName}";
         r.Color = p.Color;
+        // 夠深要涉水的畫 ≈（跟水塘、河水一樣）
+        r.RenderString = Volume >= WadingDepth ? "≈" : "~";
     }
 
     public bool HandleEvent(ObjectCreatedEvent e)
@@ -113,34 +154,14 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
         if (Endless) return true;
         if (!IsPool)
         {
-            if (Parent.IsBroken && !Empty && Parent.GroundSpot() is { } at)
-            {
-                // 在世界地圖上趕路：漏掉就沒了，不在地圖上留一灘
-                if (at.zone.IsWorldMap) { Use(1); return true; }
-                var pool = at.zone.ObjectsAt(at.x, at.y).Select(o => o.GetPart<LiquidVolume>()).FirstOrDefault(v => v is { IsPool: true });
-                if (pool == null)
-                {
-                    var made = GameObjectFactory.Create("Pool");
-                    pool = made.GetPart<LiquidVolume>()!;
-                    at.zone.Add(made, at.x, at.y);
-                }
-                pool.Take(this, 1);
-            }
+            if (Parent.IsBroken && !Empty && Parent.GroundSpot() is { } at) at.zone.Spill(this, 1, at.x, at.y);
             return true;
         }
+        TouchHere(e.Rng);
         // 蒸發（照 Qud 的 ProcessTurns）：只有地上、還沒到涉水深度的；每一份各自擲一次，容易乾的成分先少
-        if (Volume >= WadingDepth || Empty) return true;
-        var parts = Parts;
-        double drying = parts.Sum(p => (double)p.Liquid.Evaporativity * p.Permille);
-        if (drying == 0) return true;
-        var percent = Math.Max(1, (int)(drying / Whole));
-        var gone = Enumerable.Range(0, Volume).Count(_ => e.Rng.Next(100) < percent);
-        if (gone == 0) return true;
-        var left = parts.ToDictionary(p => p.Liquid.Name, p =>
-            (int)Math.Max(0, (long)p.Permille * Volume - (long)(gone * (double)Whole * p.Liquid.Evaporativity * p.Permille / drying)));
-        foreach (var name in left.Where(p => p.Value == 0).Select(p => p.Key).ToList()) left.Remove(name);
-        if (gone < Volume && left.Count > 0) SetContents(left);
-        Use(gone);
+        if (Volume >= WadingDepth || Empty || (Lasting && Parts.Count == 1)) return true;
+        var percent = Mean(l => l.Evaporativity);
+        if (percent > 0) Lose(Enumerable.Range(0, Volume).Count(_ => e.Rng.Next(100) < percent), l => l.Evaporativity);
         return true;
     }
 
@@ -148,7 +169,7 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
 
     // ---- 動作 ----
 
-    public const string Drink = "Drink", Pour = "Pour", Fill = "Fill", Collect = "CollectLiquid", Seal = "Seal", Drain = "Drain";
+    public const string Drink = "Drink", Pour = "Pour", Fill = "Fill", Collect = "CollectLiquid", Seal = "Seal", Drain = "Drain", Clean = "CleanWithLiquid";
 
     public bool HandleEvent(GetActionsEvent e)
     {
@@ -156,10 +177,11 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
         if (Sealed) return true;
         if (!Empty)
         {
-            e.Add(new ObjectAction(Drink, 'D', "喝") { TouchesOwned = true, Warning = Dangerous ? $"真的要喝{LiquidName}嗎？"
+            e.Add(new ObjectAction(Drink, 'D', "喝") { TouchesOwned = true, Warning = Dangerous && e.Game.Options.AskBeforeDangerousLiquid ? $"真的要喝{LiquidName}嗎？"
                 : e.Game.Player.GetPart<Stomach>()?.NearlyFull == true ? "再喝會喝過頭，可能會吐。還要喝嗎？" : "" });
             if (IsPool) e.Add(new ObjectAction(Collect, 'C', "裝起來") { TouchesOwned = true, Use = Endless });
             else e.Add(new ObjectAction(Pour, 'P', "倒"));
+            if (CanClean && e.Game.AnythingToClean) e.Add(new ObjectAction(Clean, 'N', "清潔") { TouchesOwned = true });
         }
         if (!IsPool && Room > 0) e.Add(new ObjectAction(Fill, 'F', "裝"));
         if (!Empty && !IsPool && Parent.HasTag("Drain")) e.Add(new ObjectAction(Drain, 'R', "放掉") { Warning = "真的要把裡面的液體全部放掉嗎？" });
@@ -181,6 +203,9 @@ public sealed class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IHandle<En
                 break;
             case Collect:
                 e.Game.CollectFrom(this);
+                break;
+            case Clean:
+                e.Game.CleanWith(this);
                 break;
             case Drain:
                 e.Game.PourOnGround(this, Volume, Parent.Zone != null ? (Parent.X, Parent.Y) : (e.Game.Player.X, e.Game.Player.Y));

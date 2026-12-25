@@ -65,6 +65,7 @@ public sealed record OptionRow(string Category, string Name, string[] Choices, F
         Switch(Auto, "走去樓梯前先問", o => o.AskBeforeStairs, (o, v) => o.AskBeforeStairs = v),
         Switch(Auto, "去世界地圖前先問", o => o.AskBeforeWorldMap, (o, v) => o.AskBeforeWorldMap = v),
         Switch(Auto, "下水游泳前先問", o => o.AskBeforeSwimming, (o, v) => o.AskBeforeSwimming = v),
+        Switch(Auto, "碰、喝危險的液體前先問", o => o.AskBeforeDangerousLiquid, (o, v) => o.AskBeforeDangerousLiquid = v),
         Switch(Auto, "全部拿走時拿屍體", o => o.TakeAllCorpses, (o, v) => o.TakeAllCorpses = v),
 
         Number(Fight, "生命警告門檻", [0, 20, 30, 40, 50, 60, 80], v => v == 0 ? "不警告" : $"{v}%", o => o.LowHpWarningPercent ?? 0, (o, v) => o.LowHpWarningPercent = v == 0 ? null : v),

@@ -72,6 +72,7 @@ public sealed partial class GameState
             e.Permille = permille;
             Player.FireEvent(e);
             e.Return();
+            DrankEffect(liquid);
         }
         Spend(ActionManager.ActionCost);
     }
@@ -92,19 +93,16 @@ public sealed partial class GameState
         if (poured > 0) Log.Add($"你把 {poured} 份{what}倒進{to.Parent.PlainName}。");
     }
 
-    // 倒在地上：那一格有一灘就混進去，沒有就多一灘；不花時間
+    // 倒在一格：先淋到那裡的生物與東西（自己不算），其他的有一灘就混進去，沒有就多一灘；不花時間
     public void PourOnGround(LiquidVolume from, int amount, (int x, int y) at)
     {
         if (PlayerDead || from.Sealed || from.Empty) return;
-        var pool = Zone.ObjectsAt(at.x, at.y).Select(o => o.GetPart<LiquidVolume>()).FirstOrDefault(v => v is { IsPool: true, Endless: false });
-        if (pool == null)
-        {
-            var made = GameObjectFactory.Create("Pool", rng);
-            pool = made.GetPart<LiquidVolume>()!;
-            Zone.Add(made, at.x, at.y);
-        }
-        var what = from.LiquidName;
-        Log.Add($"你把 {pool.Take(from, amount)} 份{what}倒在地上。");
+        amount = Math.Min(amount, from.Volume);
+        var there = Zone.ObjectsAt(at.x, at.y).Where(o => o != Player && LiquidVolume.Wets(o)).ToList();
+        Log.Add($"你把 {amount} 份{from.LiquidName}倒在{Zone.CreatureAt(at.x, at.y) switch { { } c when c != Player => $"{c.Name}身上", _ => "地上" }}。");
+        foreach (var o in there)
+            if (amount > 0) amount -= from.Contact(o, rng, poured: true, amount: amount);
+        Zone.Spill(from, amount, at.x, at.y);
     }
 
     // 從地上那一灘裝進身上的容器：先裝已經有同樣液體的，再裝空的；花一個動作

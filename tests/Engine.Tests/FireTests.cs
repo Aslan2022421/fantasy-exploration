@@ -329,7 +329,8 @@ public class FireTests
         var g2 = Field();
         Rig(g2, high: false);
         var foe = Put(g2, "Goblin", 1, 0, hostile: true);
-        SetTemp(foe, 400);
+        // 擲最小時牠反擊一定打中要害，濺到的血會讓牠降幾十度，所以燒旺一點
+        SetTemp(foe, 800);
         g2.Perform(foe, BurningEffect.BeatFire);
         Assert.True(foe.HasEffect<BurningEffect>());
         Rig(g2, high: true);

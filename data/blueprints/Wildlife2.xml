@@ -3,6 +3,7 @@
   其餘 11 種地形的生物。等級、生命、護甲、閃避、傷害、留下屍體的機率照本機 Qud 2.0.213 的 Creatures.xml（物件寫在各自前面）；
   屬性 Qud 是擲的，這裡用平均，再照 Boost 加減。屍體重量是自訂。中毒、反彈以外的特殊能力還沒有。
   食人魔、蜥蜴人、九頭蛇、紫晶人照矮人要塞與 Dungeon World 挑，字與顏色照矮人要塞。
+  BleedLiquid 是流出來的液體（沒寫是血），Slimewalking 是不會滑也不會黏住，NoSplatter 是打中要害也不濺：都照借數值的那一種 Qud 生物（BaseOoze、BasePlant、Bleeds）。
   標籤：WaterOnly 只待在有水的格子，Swims 水陸都行，Solitary 是據點只有自己、沒有手下（矮人要塞的 LAIR:SIMPLE_BURROW），Immobile 從不離開那一格（src/Engine/Core/GameObject.Habitat.cs）。
 -->
 <objects>
@@ -185,6 +186,7 @@
     <stat Name="Level" Value="23" />
     <tag Name="Immobile" />
     <tag Name="NoProne" />
+    <tag Name="NoSplatter" />
     <description>圓鼓鼓的菌傘一脹一縮，像在呼吸。</description>
   </object>
 
@@ -201,6 +203,7 @@
     <stat Name="Hitpoints" Value="150" />
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="23" />
+    <tag Name="NoSplatter" />
     <description>菌傘底下長著兩條短腿，走得很慢。</description>
   </object>
 
@@ -238,6 +241,7 @@
     <tag Name="Immobile" />
     <tag Name="NoProne" />
     <tag Name="Role" Value="Lurker" />
+    <tag Name="BleedLiquid" Value="Sap" />
     <description>花瓣厚得像舌頭，中間是一圈細牙。</description>
   </object>
 
@@ -311,6 +315,8 @@
     <stat Name="Level" Value="34" />
     <tag Name="WaterOnly" />
     <tag Name="Role" Value="Controller" />
+    <tag Name="Slimewalking" />
+    <tag Name="BleedLiquid" Value="Slime" />
     <description>半透明的傘蓋底下垂著長長的鬚。</description>
   </object>
 

@@ -58,9 +58,10 @@ public sealed partial class GameState
         jumping = false;
     }
 
-    // 剛走進、剛落在坑洞那一格的東西都往下掉。冒險者與生物做完動作之後呼叫；沒有坑洞的區不花時間
+    // 剛走進、剛落在坑洞那一格的東西都往下掉，踩滑的滑一格。冒險者與生物做完動作之後呼叫；沒有坑洞的區不花時間
     private void SettleFalls()
     {
+        while (slipping.TryDequeue(out var slipped)) Slide(slipped);
         while (World.Falling.TryDequeue(out var o))
             if (o.Zone is { } zone && CanFall(o) && FallFrom(zone, o.X, o.Y) is { } bottom) Fall(o, bottom.Zone, bottom.Levels);
     }

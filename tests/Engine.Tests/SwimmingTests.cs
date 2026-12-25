@@ -30,13 +30,13 @@ public class SwimmingTests
         var dry = Speed();
         g.Zone.TryMove(g.Player, 43, 12);
         Assert.Equal(dry - 20, Speed());
-        Assert.Equal("涉水", Assert.Single(g.Player.Effects).Name);
+        Assert.Equal("涉水", Assert.Single(g.Player.Effects.OfType<WaterEffect>()).Name);
         g.Zone.TryMove(g.Player, 46, 12);
         Assert.Equal(dry - 50, Speed());
-        Assert.Equal("游泳", Assert.Single(g.Player.Effects).Name);
+        Assert.Equal("游泳", Assert.Single(g.Player.Effects.OfType<WaterEffect>()).Name);
         g.Zone.TryMove(g.Player, 50, 12);
         Assert.Equal(before, ConditionTests.Numbers(g.Player));
-        Assert.Empty(g.Player.Effects);
+        Assert.Empty(g.Player.Effects.OfType<WaterEffect>());
     }
 
     [Theory]
@@ -152,7 +152,7 @@ public class SwimmingTests
         g.Zone.TryMove(g.Player, 46, 12);
         var back = ConditionTests.Reload(g);
         Assert.Equal(g.Player.Stat(Stats.MoveSpeed), back.Player.Stat(Stats.MoveSpeed));
-        Assert.Single(back.Player.Effects);
+        Assert.Single(back.Player.Effects.OfType<WaterEffect>());
     }
 
     [Fact]

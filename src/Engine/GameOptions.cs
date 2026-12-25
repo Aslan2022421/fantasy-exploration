@@ -47,6 +47,9 @@ public sealed class GameOptions
     // 從岸上走進深水前先問（Qud 的 OptionConfirmSwimming）
     public bool AskBeforeSwimming { get; set; } = true;
 
+    // 走進、喝下危險的液體前先問（Qud 的 OptionConfirmDangerousLiquid）
+    public bool AskBeforeDangerousLiquid { get; set; } = true;
+
     // 全部拿走時連屍體一起
     public bool TakeAllCorpses { get; set; }
 

@@ -292,6 +292,8 @@
     <stat Name="AV" Value="4" />
     <stat Name="Level" Value="13" />
     <tag Name="Role" Value="Tank" />
+    <tag Name="Slimewalking" />
+    <tag Name="BleedLiquid" Value="Slime" />
     <description>半透明的一團，裡面浮著小骨頭。</description>
   </object>
 

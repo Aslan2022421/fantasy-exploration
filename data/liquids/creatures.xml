@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 生物流出來、死了濺出來的液體，格式見 src/Engine/Liquids.cs。數字照本機 Qud 2.0.213 的 Liquids.xml，每種寫在前面；
+     來源與沒有加的種類見 design/liquids.md。黏液、樹液、污泥、軟泥是暫名，顏色：血、黏液照矮人要塞的 BLOOD_TEMPLATE（4:0:0）、
+     SLIME_TEMPLATE（2:0:0）；軟泥照它的 GOO_TEMPLATE 是黑的，黑底看不到，改用亮一階的深灰；樹液、污泥矮人要塞沒有，照 Qud 的 W、w -->
+<liquids>
+  <!-- Blood -->
+  <liquid Name="Blood" DisplayName="血" Adjective="帶血" Color="Red" Weight="0.25" Evaporativity="1" Value="0.25"
+    Fluidity="5" Staining="2" Combustibility="2" ThermalConductivity="35" DrinkText="嘴裡都是鐵味。" />
+  <!-- Slime -->
+  <liquid Name="Slime" DisplayName="黏液" Adjective="黏滑" Color="Green" Weight="0.25" Evaporativity="1" Value="0.1"
+    Fluidity="10" Staining="1" Combustibility="8" ThermalConductivity="35" Slippery="true" SlipBase="5" SlipScale="0.3"
+    DrinkText="又滑又噁心！" Drink="Confuse" />
+  <!-- Sap -->
+  <liquid Name="Sap" DisplayName="樹液" Adjective="帶樹液" Color="Yellow" Weight="0.5" Evaporativity="1" Value="2"
+    Fluidity="3" Staining="2" Adsorbence="25" Combustibility="70" ThermalConductivity="40" Sticky="true" StickBase="1" StickScale="0.1" StickTurns="12"
+    StopsAutoWalk="true" DrinkText="嚐起來甜甜的。" Drink="Snack" />
+  <!-- Sludge：倒在裡面會讓金屬生鏽（RustOnGoingProne） -->
+  <liquid Name="Sludge" DisplayName="污泥" Adjective="混濁" Color="Brown" Weight="0.25" Evaporativity="1"
+    Fluidity="10" Staining="1" Combustibility="7" ThermalConductivity="30" Filthy="true"
+    DrinkText="太可怕了！" Drink="Poison" FallText="污泥濺進嘴裡，滿嘴鐵鏽味。" Fall="Rust" />
+  <!-- Ooze：喝了、倒在裡面會得病的部分沒有做，疾病沒有開放 -->
+  <liquid Name="Ooze" DisplayName="軟泥" Adjective="滲黑" Color="DarkGray" Weight="0.25" Evaporativity="1"
+    Fluidity="10" Staining="1" Combustibility="15" ThermalConductivity="30" DrinkText="噁心得要命！" />
+</liquids>

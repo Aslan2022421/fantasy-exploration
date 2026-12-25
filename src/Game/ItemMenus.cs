@@ -75,8 +75,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         var list = host.Game.TakeAllOf(box);
         if (list.Count == 0) yield break;
         void Take() { host.Close(); host.Game.TakeAll(box); host.Refresh(); }
-        void Ask(string text, Action yes) => host.Open(new WindowSpec("確定嗎", new List<ListRow> { new(null, "是", "", yes), new(null, "否", "Esc", back) })
-            { Text = text, Back = back });
+        void Ask(string text, Action yes) => host.Open(WindowSpec.YesNo("確定嗎", text, yes, back, no: true));
         void AskWeight()
         {
             if (host.Game.TakeAllOverloads(box)) Ask("全部拿走會超過負重上限。真的要拿嗎？", Take);
@@ -171,11 +170,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         else DoDrop();
     }
 
-    private void Confirm(string text, Action yes, Action no) => host.Open(new WindowSpec("確定嗎", new List<ListRow>
-    {
-        new(null, "是", "", yes),
-        new(null, "否", "Esc", no),
-    }) { Text = text, Back = no });
+    private void Confirm(string text, Action yes, Action no) => host.Open(WindowSpec.YesNo("確定嗎", text, yes, no, no: true));
 
     // 零件加的動作（喝、倒、封口、看狀態、標記重要、筆記……）；裝備在哪個部位物品欄自己列，這裡不重複
     private IEnumerable<ListRow> PartActions(GameObject o) =>

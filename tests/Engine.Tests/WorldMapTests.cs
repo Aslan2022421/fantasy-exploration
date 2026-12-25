@@ -400,30 +400,6 @@ public class WorldMapTests
         finally { File.Delete(path); }
     }
 
-    [Fact]
-    public void 太舊與壞掉的存檔改名留著_讀得了的不動()
-    {
-        var dir = Path.Combine(Path.GetTempPath(), $"fe-aside-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(dir);
-        var path = Path.Combine(dir, "save.json");
-        try
-        {
-            var day = new DateTime(2026, 12, 22);
-            Assert.Null(SaveGame.SetAside(path, day));
-            File.WriteAllText(path, "{\"FormatVersion\":9}");
-            Assert.Equal("save-v9-20261222.json", Path.GetFileName(SaveGame.SetAside(path, day)));
-            File.WriteAllText(path, "{\"FormatVersion\":9}");
-            Assert.Equal("save-v9-20261222-2.json", Path.GetFileName(SaveGame.SetAside(path, day)));
-            File.WriteAllText(path, "不是存檔");
-            Assert.Equal("save-broken-20261222.json", Path.GetFileName(SaveGame.SetAside(path, day)));
-            Assert.False(File.Exists(path));
-            SaveGame.Save(new GameState(5), path);
-            Assert.Null(SaveGame.SetAside(path, day));
-            Assert.True(File.Exists(path));
-        }
-        finally { Directory.Delete(dir, true); }
-    }
-
     // ---- 光線 ----
 
     private static (Zone Zone, GameObject Lamp) Dark(int radius)

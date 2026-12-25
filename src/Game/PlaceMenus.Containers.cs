@@ -75,11 +75,7 @@ internal sealed partial class PlaceMenus
             Again(() => PutInto(box));
         }, () => PutInto(box));
         if (!o.IsImportant) { Ask(); return; }
-        host.Open(new WindowSpec("確定嗎", new List<ListRow>
-        {
-            new(null, "是", "", Ask),
-            new(null, "否", "Esc", () => PutInto(box)),
-        }) { Text = $"{o.BaseName}很重要。真的要放進{box.Name}嗎？", Back = () => PutInto(box) });
+        host.Open(WindowSpec.YesNo("確定嗎", $"{o.BaseName}很重要。真的要放進{box.Name}嗎？", Ask, () => PutInto(box), no: true));
     }
 
     private void Again(Action next)

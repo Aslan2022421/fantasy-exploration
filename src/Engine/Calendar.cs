@@ -13,6 +13,9 @@ public readonly record struct Calendar(long Ticks)
     // 開局是早上 6 點半（Qud 的 XRLGame：某一天的第 325 回合）
     public const int StartTurnOfDay = 325;
 
+    // 那個世界過了幾回合是什麼時候：開局是某一天的早上 6 點半，哪一天由世界種子決定
+    public static Calendar At(int seed, long turns) => new((long)new Random(seed ^ 0x5EED).Next(DaysPerYear) * TurnsPerDay + StartTurnOfDay + turns);
+
     private const int DaysPerMonth = 30, FestivalStart = 180, FestivalDays = 5;
 
     // 一天 11 個時段的起點（回合）

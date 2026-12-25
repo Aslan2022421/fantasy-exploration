@@ -6,25 +6,19 @@ namespace FantasyExploration.Game;
 // 鍵盤：開著的視窗、選格子、瞄準先處理；走在地圖上時照按鍵表（KeyBindings，玩家可以改）找是哪個指令
 internal sealed partial class GameScreen
 {
-    // 改按鍵時等著收下一個按法；Esc 取消
-    private Action<KeyChord?>? captureKey;
-
     public override bool ProcessKeyboard(Keyboard k)
     {
         if (building is { } attributes) { attributes.Press(k); return true; }
-        if (captureKey is { } capture)
+        if (menus.Capturing)
         {
-            if (ChordOf(k) is not { } chord) return true;
-            captureKey = null;
-            capture(chord.Key == nameof(Keys.Escape) ? null : chord);
+            if (ChordOf(k) is { } chord) menus.Capture(chord);
             return true;
         }
         // 一幀只處理一個動作，按太快多的不排隊
         if (k.KeysPressed.Count > 0 && game.AutoRunning) game.InterruptAuto("你按了鍵");
         if (deathOpen)
         {
-            if (k.IsKeyPressed(Keys.R) || k.IsKeyPressed(Keys.Enter)) { StartNewWorld(); return true; }
-            if (k.IsKeyPressed(Keys.Escape)) { ExitGame(); return true; }
+            if (k.IsKeyPressed(Keys.R)) { app.NewGame(); return true; }
             list?.Press(k);
             return true;
         }
@@ -140,7 +134,7 @@ internal sealed partial class GameScreen
           Keys.Decimal, Keys.Add, Keys.Subtract, Keys.Multiply, Keys.Divide };
 
     // 這一幀按了什麼。數字鍵區的先看：NumLock 開著時，它們也會被當成打字區的數字
-    private static KeyChord? ChordOf(Keyboard k)
+    public static KeyChord? ChordOf(Keyboard k)
     {
         bool Down(Keys left, Keys right) => k.IsKeyDown(left) || k.IsKeyDown(right);
         Keys? key = null;

@@ -90,7 +90,7 @@ public sealed class KeyBindings
         new("Effects", "生效中的效果", Pages, ["Ctrl+E"]),
 
         new("Menu", "選單", System, ["Escape"], true),
-        new("Quit", "離開遊戲", System, ["Ctrl+Q"]),
+        new("Quit", "存檔並回主選單", System, ["Ctrl+Q"]),
     };
 
     // 方向指令往哪裡

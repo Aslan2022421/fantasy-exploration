@@ -11,7 +11,8 @@ internal sealed class CharacterSheet
 
     private readonly MenuHost host;
     private readonly ItemMenus items;
-    private int inventoryScroll, reputationScroll, historyScroll;
+    // 每一頁停在哪裡
+    private readonly ListPlace[] places = Pages.Select(_ => new ListPlace()).ToArray();
 
     public CharacterSheet(MenuHost host, Action<GameObject, ObjectAction> startAction)
     {
@@ -38,13 +39,12 @@ internal sealed class CharacterSheet
             // 物品欄：S 切換照分類或照名稱排；做完一件事回來停在原本捲到的地方
             TitleKey = Keys.S, TitleAction = page switch
             {
-                InventoryPage => () => { items.ToggleSort(); inventoryScroll = 0; Open(page); },
-                JournalPage => () => { historyOpen = !historyOpen; historyScroll = 0; Open(page); },
-                ReputationPage => () => { reputationSort = (reputationSort + 1) % SortNames.Length; reputationScroll = 0; Open(page); },
+                InventoryPage => () => { items.ToggleSort(); places[page] = new(); Open(page); },
+                JournalPage => () => { historyOpen = !historyOpen; places[page] = new(); Open(page); },
+                ReputationPage => () => { reputationSort = (reputationSort + 1) % SortNames.Length; places[page] = new(); Open(page); },
                 _ => null,
             },
-            StartScroll = page switch { InventoryPage => inventoryScroll, JournalPage => historyScroll, ReputationPage => reputationScroll, _ => 0 },
-            OnScroll = page switch { InventoryPage => at => inventoryScroll = at, JournalPage => at => historyScroll = at, ReputationPage => at => reputationScroll = at, _ => null },
+            Place = places[page],
         });
     }
 

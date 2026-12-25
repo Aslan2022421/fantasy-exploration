@@ -25,6 +25,7 @@
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="3" />
     <tag Name="Humanoid" />
+    <tag Name="Role" Value="Brute" />
     <description>只到你的腰那麼高，兩隻黃眼睛在暗處發亮。</description>
   </object>
 
@@ -48,6 +49,7 @@
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="8" />
     <tag Name="Humanoid" />
+    <tag Name="HeroIntelligenceBoost" Value="2" />
     <description>眉骨很高，身上抹著洞裡的泥。</description>
   </object>
 
@@ -153,6 +155,8 @@
     <stat Name="Level" Value="15" />
     <tag Name="Humanoid" />
     <tag Name="Pack" />
+    <tag Name="Role" Value="Brute" />
+    <tag Name="HeroPercent" Value="5" />
     <description>肩膀寬得擋住半條路，下排牙齒露在外面。</description>
   </object>
 
@@ -175,6 +179,8 @@
     <stat Name="Level" Value="21" />
     <tag Name="Humanoid" />
     <tag Name="Solitary" />
+    <tag Name="Role" Value="Lurker" />
+    <tag Name="HeroStrengthBoost" Value="2" />
     <description>比樹還高，一隻手就抓得起一塊大石。</description>
   </object>
 

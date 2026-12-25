@@ -30,18 +30,26 @@ public static class LairBuilder
         AddGroup(zone, lair, lair.Outside, rng, reach);
     }
 
-    // 地下的一層：手下一群一群放；最底層先放主人與寶箱，洞穴很小時才不會被手下擠到沒地方放
-    public static void Fill(Zone zone, Lair lair, bool[,] reach, (int x, int y) stairs, Random rng)
+    // 地下的一層：手下一群一群放；最底層先放主人與寶箱，洞穴很小時才不會被手下擠到沒地方放。
+    // heroRng 是主人變成英雄用的亂數，舊存檔的世界沒有英雄，是 null
+    public static void Fill(Zone zone, Lair lair, bool[,] reach, (int x, int y) stairs, Random rng, Random? heroRng)
     {
-        if (zone.Z == lair.Bottom) AddOwner(zone, lair, reach, stairs, rng);
+        if (zone.Z == lair.Bottom) AddOwner(zone, lair, reach, stairs, rng, heroRng);
         foreach (var count in lair.Below[zone.Depth - 1]) AddGroup(zone, lair, count, rng, reach);
     }
 
-    private static void AddOwner(Zone zone, Lair lair, bool[,] reach, (int x, int y) stairs, Random rng)
+    private static void AddOwner(Zone zone, Lair lair, bool[,] reach, (int x, int y) stairs, Random rng, Random? heroRng)
     {
-        if (ZoneBuilder.AddPack(zone, lair.Owner, 1, rng, reach) is [var owner]) owner.Tags[Tag] = owner.Tags[OwnerTag] = lair.Id;
+        var level = GameObjectFactory.Template(lair.Owner)!.Stat(Stats.Level, 1);
+        if (ZoneBuilder.AddPack(zone, lair.Owner, 1, rng, reach) is [var owner])
+        {
+            owner.Tags[Tag] = owner.Tags[OwnerTag] = lair.Id;
+            // 有手下的主人是英雄；身上的東西照地表的階級（GenerateLairOwner 的 ZoneTier）
+            if (heroRng != null && !lair.Solitary) Heroes.Make(owner, heroRng, zone.SurfaceTier, lairOwner: true);
+            level = owner.Stat(Stats.Level, 1);
+        }
         // 寶箱照主人的等級（AddLairAt 的 Chest）：等級 ÷ 5 ＋ 1，2～8 階
-        ZoneBuilder.AddChest(zone, stairs.x, stairs.y, reach, rng, Math.Clamp(GameObjectFactory.Template(lair.Owner)!.Stat(Stats.Level, 1) / 5 + 1, 2, 8), anywhere: true);
+        ZoneBuilder.AddChest(zone, stairs.x, stairs.y, reach, rng, Math.Clamp(level / 5 + 1, 2, 8), anywhere: true);
     }
 
     private static void AddGroup(Zone zone, Lair lair, int count, Random rng, bool[,] reach)

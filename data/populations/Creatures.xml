@@ -135,4 +135,45 @@
       <table Name="Goblin Party" Chance="10" />
     </group>
   </population>
+
+  <!-- 洞穴頭目是哪一種，生出來就是英雄（HeroParties）：Tier1BossEncounter～Tier4BossEncounter。
+       狒狒英雄、第 5 階的一群怪物我們沒有對應的，抽到就沒有（Number 0） -->
+  <population Name="Boss 1">
+    <group Style="pickone">
+      <object Blueprint="Goblin" Weight="10" />
+      <object Blueprint="Goblin" Weight="10" Number="0" />
+      <object Blueprint="Orc" Weight="10" />
+      <table Name="Boss 2" Weight="2" />
+    </group>
+  </population>
+
+  <population Name="Boss 2">
+    <group>
+      <group Style="pickone" Chance="50">
+        <object Blueprint="GiantCrab" Weight="10" />
+        <table Name="Boss 1" Weight="2" />
+        <table Name="Boss 3" Weight="2" />
+      </group>
+    </group>
+  </population>
+
+  <population Name="Boss 3">
+    <group>
+      <group Style="pickone" Chance="50">
+        <object Blueprint="GiantCrab" Weight="10" />
+        <table Name="Boss 2" Weight="2" />
+        <table Name="Boss 4" Weight="2" />
+      </group>
+    </group>
+  </population>
+
+  <population Name="Boss 4">
+    <group>
+      <group Style="pickone" Chance="50">
+        <object Blueprint="GiantCrab" Weight="10" />
+        <table Name="Boss 3" Weight="2" />
+        <object Blueprint="GiantCrab" Weight="2" Number="0" />
+      </group>
+    </group>
+  </population>
 </populations>

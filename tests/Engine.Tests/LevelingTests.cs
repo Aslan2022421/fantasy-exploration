@@ -37,15 +37,17 @@ public class LevelingTests
     [Fact]
     public void 打倒生物給的經驗看等級與身分()
     {
-        var wolf = GameObjectFactory.Create("Wolf");
-        Assert.Equal(25, GameState.XpValue(wolf));
+        var deer = GameObjectFactory.Create("Deer");
+        Assert.Equal(25, GameState.XpValue(deer));
         Assert.Equal(10, GameState.XpValue(GameObjectFactory.Create("Goblin")));
-        wolf.Tags["Role"] = "Minion";
-        Assert.Equal(10, GameState.XpValue(wolf));
-        wolf.Tags["Role"] = "Hero";
-        Assert.Equal(100, GameState.XpValue(wolf));
-        Assert.Equal(25, Kill(new GameState(3), "Wolf"));
+        deer.Tags["Role"] = "Minion";
+        Assert.Equal(10, GameState.XpValue(deer));
+        deer.Tags["Role"] = "Hero";
+        Assert.Equal(100, GameState.XpValue(deer));
+        Assert.Equal(25, Kill(new GameState(3), "Deer"));
         Assert.Equal(10, Kill(new GameState(3), "Goblin"));
+        // 狼照 Qud 的 Dog 是雜兵
+        Assert.Equal(10, Kill(new GameState(3), "Wolf"));
     }
 
     [Theory]
@@ -60,7 +62,7 @@ public class LevelingTests
         var g = new GameState(3);
         g.Player.GetStat(Stats.Level)!.BaseValue = mine;
         g.Player.GetStat(Stats.XP)!.BaseValue = GameState.XpForLevel(mine);
-        Assert.Equal(expected, Kill(g, "Wolf", theirs));
+        Assert.Equal(expected, Kill(g, "Deer", theirs));
     }
 
     [Fact]

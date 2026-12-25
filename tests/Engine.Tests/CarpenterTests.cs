@@ -43,8 +43,9 @@ public class CarpenterTests
     }
 
     [Fact]
-    public void 賣弓_木箭_木盾()
+    public void 賣弓_木箭_木盾_一種木材兩到四段()
     {
+        var kinds = new HashSet<string>();
         for (var seed = 1; seed <= 20; seed++)
         {
             var bag = GameObjectFactory.Create("Carpenter", new Random(seed)).GetPart<Inventory>()!.Objects;
@@ -53,7 +54,11 @@ public class CarpenterTests
             Assert.Equal(1, Count("CompoundBow"));
             Assert.InRange(Count("WoodenArrow"), 30, 50);
             Assert.Equal(1, Count("WoodenShield"));
+            var wood = Assert.Single(bag, o => o.Tags.GetValueOrDefault("Material") == "Wood");
+            Assert.InRange(wood.Count, 2, 4);
+            kinds.Add(wood.Blueprint);
         }
+        Assert.True(kinds.Count >= 4);
     }
 
     [Fact]

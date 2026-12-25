@@ -200,7 +200,8 @@
 
   <!-- 木匠：Qud 沒有專賣弓的人，數量照賣槍的 GunsmithInventory，槍換成同一階的弓、鉛彈換成木箭：
        Guns 1 是 3～4（短弓，1 階）、Guns 3 是 1（複合弓，3 階）、Lead Slug 30～50。Guns 2 我們沒有 2 階的弓；另外 3～4 份霰彈、電池這類的彈藥不放。
-       木盾 1 面照 Tier1Wares 的 Wooden Buckler。自己帶的照 Gunsmith 的 Leather Boots、Leather Cloak、Junk 1 擲 1～3 次；錢幣跟商人一樣 -->
+       木盾 1 面照 Tier1Wares 的 Wooden Buckler。自己帶的照 Gunsmith 的 Leather Boots、Leather Cloak、Junk 1 擲 1～3 次；錢幣跟商人一樣。
+       木材挑一種賣 2～4 段：比照 ArmorerInventory 賣的 Bronze Ingot（工匠順便賣自己用的材料），也是砍一棵樹的量 -->
   <population Name="Carpenter 1">
     <group>
       <object Blueprint="LeatherBoots" />
@@ -216,6 +217,15 @@
       <object Blueprint="WoodenArrow" Number="30-50" />
       <object Blueprint="WoodenShield" />
       <object Blueprint="Coin" Number="4d65-4" />
+      <group Style="pickone">
+        <object Blueprint="OakWood" Number="2-4" />
+        <object Blueprint="PineWood" Number="2-4" />
+        <object Blueprint="BanyanWood" Number="2-4" />
+        <object Blueprint="AcaciaWood" Number="2-4" />
+        <object Blueprint="MahoganyWood" Number="2-4" />
+        <object Blueprint="PalmWood" Number="2-4" />
+        <object Blueprint="DatePalmWood" Number="2-4" />
+      </group>
     </group>
   </population>
 </populations>

@@ -51,7 +51,7 @@ Qud 另有一處市集（Six Day Stilt），帳篷的比重是有的：蘋果、
 
 | 行業 | 缺什麼 | 出處 |
 |---|---|---|
-| 木匠 | 木製家具不能買賣，也還沒有木材 | 紫色晶石 `Carpenter's Workshop`；DF `Carpenter's shop` |
+| 木匠賣家具（弓、箭、木盾、木材已經在賣，見 `PLAN.md`） | 木製家具不能買賣 | 紫色晶石 `Carpenter's Workshop`；DF `Carpenter's shop` |
 | 旅店老闆、酒館 | 借宿、酒 | 紫色晶石 `Innkeeper`；DF `Tavern`、`Mead Hall` |
 | 賣酒的、釀酒的 | 酒 | 紫色晶石 `npc_wine_trader`、`Brewery`；DF `BREWER`；Qud `VintnerInventory` |
 | 賣乳酪的 | 乳酪、奶 | 紫色晶石 `npc_cheese_trader`、`npc_dairytrader`；DF `Cheese market` |

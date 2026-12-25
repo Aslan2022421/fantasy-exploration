@@ -39,8 +39,8 @@
 
 - 檔案：`data/world/Card.xml`
 - 來源：《奇幻探索物語 Quest》中文翻譯的「構築一個世界」，<https://hazmole.github.io/quest-zh-release/guide/build-a-world/>
-- 授權：還沒查原書與譯本的授權，上架前要查
-- 修改：只參考空格的分法與選項的方向，句子都是自己寫的；`From` 屬性留著書裡的說法當對照
+- 授權：原書只有「Quest Creators Resource」部分是 CC BY 4.0，「構築一個世界」在不在裡面、譯本的授權，上架前要確認
+- 修改：只參考空格的分法與選項的方向，句子都是自己寫的，不收書裡的文字
 
 ## Dungeon World 的人名
 

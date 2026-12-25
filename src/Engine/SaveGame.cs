@@ -27,7 +27,7 @@ public static partial class SaveGame
     // 第 37 版起村民有種族（Species；更舊的，已經生成過的村莊維持原樣）
     // 第 38 版起村民有混血（Species 的 Race2；更舊的當成不是混血）
     // 第 39 版起村民有名字與脾氣（Person；更舊的說話時當場取）、冒險者做過的事（Deeds）
-    public const int FormatVersion = 39;
+    public const int FormatVersion = 40;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 

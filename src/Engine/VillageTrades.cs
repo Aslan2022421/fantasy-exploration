@@ -29,7 +29,7 @@ public static class VillageTrades
     }
 
     // 這一村開店的人。屋裡擺的照 Village.BuildZone：
-    // 鐵匠工作台 2～3、桌子 0～2；藥師桌子 1～2、煉藥桌 0～1、藤籃 2～3；肉販與皮匠的屋子照原本的住家
+    // 鐵匠鐵砧 1（使用者定，數量照 v0.1 的鐵匠舖）、工作台 2～3、桌子 0～2；藥師桌子 1～2、煉藥桌 0～1、藤籃 2～3；肉販與皮匠的屋子照原本的住家
     private static void AddTradesmen(ZoneManager zm, Zone zone)
     {
         void Come(string who, int salt, int percent, bool always, params (string Blueprint, int Min, int Max)[] things)
@@ -38,7 +38,7 @@ public static class VillageTrades
             if (!(always && (zone.WX, zone.WY) == zm.Villages[0]) && rng.Next(100) >= percent) return;
             AddTradesman(zone, who, things, rng);
         }
-        Come("Blacksmith", SmithSalt, SmithPercent, true, ("Workbench", 2, 3), ("Table", 0, 2));
+        Come("Blacksmith", SmithSalt, SmithPercent, true, ("Anvil", 1, 1), ("Workbench", 2, 3), ("Table", 0, 2));
         Come("Apothecary", ApothecarySalt, ApothecaryPercent, true, ("Table", 1, 2), ("AlchemistTable", 0, 1), ("Basket", 2, 3));
         Come("Butcher", ButcherSalt, ButcherPercent, false);
         Come("Tanner", TannerSalt, TannerPercent, false);

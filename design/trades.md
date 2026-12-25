@@ -16,7 +16,7 @@
 | 村民、村長（丘陵、峽谷，另一半） | 每個人 | 皮靴、蘆葦根 0～2、雜貨 1～4 次；另外賣野豬肉 2d4+10，補貨同上 | 照住家 | Qud `PigFarmer`、`PigFarmerInventory` |
 | 村民、村長（其他地方） | 每個人 | 蘆葦根 2～3 | 照住家 | Qud `BaseWatervineFarmer` 的 Vinewafer Sheaf |
 | 商人 | 30%，開局村與做買賣的村子一定有 | 雜貨、箭、基本武器護甲、火把、水袋、食物，兩成有藥水或繃帶 | 照住家 | Qud `Village.BuildZone` 的 `If.Chance(30)`、`Tier1Wares`、`GeneralMerchantWares` |
-| 鐵匠 | 25%，開局村一定有 | 1 階護甲 5～6 件、2 階 3～4 件、3 階 1 件；銅匕首、銅戰斧、銅長劍各 1；會修東西 | 工作台 2～3、桌子 0～2 | 機率、屋裡、修理照 Qud 的工匠（`generateTinker`、`HumanTinker`）；護甲照 `ArmorerInventory`；武器照 `Tier1Wares` |
+| 鐵匠 | 25%，開局村一定有 | 1 階護甲 5～6 件、2 階 3～4 件、3 階 1 件；銅匕首、銅戰斧、銅長劍各 1；會修東西 | 鐵砧 1、工作台 2～3、桌子 0～2 | 機率、屋裡、修理照 Qud 的工匠（`generateTinker`、`HumanTinker`）；護甲照 `ArmorerInventory`；武器照 `Tier1Wares`；鐵砧是使用者定的，樣子照 Qud 的 `Anvil`，數量照 v0.1 的鐵匠舖 |
 | 藥師 | 25%，開局村一定有 | 繃帶 9～11、草藥 2～5、蘆葦根；2 階以上的村子有機會賣藥水 | 桌子 1～2、煉藥桌 0～1、藤籃 2～3 | Qud `generateApothecary`、`Village Apothecary 1`～`5` |
 | 肉販 | 25%，包括開局村（使用者定跟鐵匠一樣；Qud 的村莊沒有） | 山豬肉、羊肉，生的或烤過的，一共 2d4+10 份 | 照住家 | 行業：紫色晶石 `npc_butcher`、DF `Butcher's Shop`；數量：Qud `PigFarmerInventory` |
 | 皮匠 | 同肉販 | 皮做的衣物 1 階 5～6 件、2 階 3～4 件 | 照住家 | 行業：紫色晶石 `Tanner`、DF `Tanner's Shop`、`Leather clothing shop`；數量：Qud `ShoemakerInventory`、`GloverInventory`、`HaberdasherInventory` |

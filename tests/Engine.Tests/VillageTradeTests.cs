@@ -206,6 +206,7 @@ public class VillageTradeTests
             var smith = Assert.Single(Folk(zone), o => o.Blueprint == "Blacksmith");
             var healer = Assert.Single(Folk(zone), o => o.Blueprint == "Apothecary");
             Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "Workbench"), 2, 3);
+            Assert.Single(zone.AllObjects(), o => o.Blueprint == "Anvil");
             Assert.InRange(zone.AllObjects().Count(o => o.Blueprint == "AlchemistTable"), 0, 1);
             Assert.All(zone.AllObjects().Where(o => o.Blueprint is "Workbench" or "Basket"), o => Assert.Equal(Factions.OfVillage(zone.WX, zone.WY), o.Owner));
             var rooms = VillageBuilder.Rooms(zone, elders: true);

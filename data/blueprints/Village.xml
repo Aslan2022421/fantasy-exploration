@@ -47,6 +47,15 @@
     <description>厚木板釘的，上面全是燒過和敲過的痕跡。</description>
   </object>
 
+  <!-- 鐵砧：字與重量照 Qud 的 Anvil；只是擺設 -->
+  <object Name="Anvil" Inherits="Object">
+    <part Name="Render" DisplayName="鐵砧" RenderString="╓" Color="LightGray" RenderLayer="3" />
+    <part Name="Physics" Weight="2500" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
+    <description>中間敲得發亮，邊上缺了一角。</description>
+  </object>
+
   <object Name="AlchemistTable" Inherits="Table">
     <part Name="Render" DisplayName="煉藥桌" Color="Green" />
     <description>擺著研缽和小瓶子，桌面染成一塊一塊的。</description>

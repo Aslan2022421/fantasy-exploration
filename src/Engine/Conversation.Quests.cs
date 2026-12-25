@@ -66,7 +66,9 @@ public sealed partial class Conversation
 
     // ---- 找地點：怎麼走 ----
 
-    private string MarkName(Site mark) => (mark.WX, mark.WY) == (game.Zone.WX, game.Zone.WY) ? Line("site.home") : game.SiteName(mark);
+    // 據點跟村莊同名的很多，說清楚是哪一邊那個
+    private string MarkName(Site mark) => (mark.WX, mark.WY) == (game.Zone.WX, game.Zone.WY) ? Line("site.home")
+        : mark.Kind == Site.Ruin ? game.SiteName(mark) : Line("site.that", ("way", Way(mark.WX, mark.WY)), ("place", game.SiteName(mark)));
 
     private string WayTo(Quest q)
     {

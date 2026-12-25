@@ -175,6 +175,7 @@
   <say Id="site.beside">只知道就在{mark}旁邊。</say>
   <say Id="site.within">只知道離{mark}不遠。</say>
   <say Id="site.home">我們村子</say>
+  <say Id="site.that">{way}那個{place}</say>
   <say Id="site.marked">{mark}在哪裡，我幫你在地圖上點出來了。</say>
   <say Id="you.site.why">為什麼想知道那裡？</say>
   <say Id="site.why">總有一天會有人往那邊走。那裡有什麼、住了誰，先弄清楚比較安心。</say>

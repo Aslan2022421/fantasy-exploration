@@ -59,13 +59,16 @@ public sealed partial class GameState
         var used = Quests.Where(o => o.Kind == QuestKind.Site && o.GiverZone == Zone.Id).Select(o => o.Target).ToHashSet();
         var places = new Landmarks(World, Knows, s => World.SurfaceTierAt(s.WX, s.WY) <= cap && !used.Contains(ZoneManager.MakeId(s.WX, s.WY, Zone.SurfaceZ)), rng);
         if (places.Target(village) is not { } target || places.RouteTo(target) is not { } route) return null;
+        // 回哪裡、找誰（b_return 那一步的字）
+        var elder = Zone.Creatures.FirstOrDefault(o => !o.IsDead && o.GetPart<Talker>() is { QuestGiver: true });
+        var back = VillageName(Zone.WX, Zone.WY) + (elder == null ? "告訴村長" : $"告訴村長{Person.Of(elder).Name}");
         var name = SiteName(target);
         return new Quest
         {
             Kind = QuestKind.Site, GiverZone = Zone.Id, Target = ZoneManager.MakeId(target.WX, target.WY, Zone.SurfaceZ), TargetName = name, SiteId = target.Id, Route = route,
             // 兩種來由機會一樣（QuestStoryType_FindASite：Travelers、Records）
             Story = rng.Next(2) == 0 ? "travelers" : "records",
-            Title = $"找到{name}", Text = $"找到{name}。{RouteText(route)}。找到以後，回村子告訴村長。",
+            Title = $"找到{name}", Text = $"找到{name}。{RouteText(route)}。找到以後，回{back}。",
         };
     }
 
@@ -73,7 +76,6 @@ public sealed partial class GameState
     private string RouteText(Route r)
     {
         var mark = r.Mark.Kind == Site.Village ? VillageName(r.Mark.WX, r.Mark.WY) : $"{SiteName(r.Mark)}（村子{Compass(r.Mark.WX - Zone.WX, r.Mark.WY - Zone.WY)}邊）";
-        if ((r.Mark.WX, r.Mark.WY) == (Zone.WX, Zone.WY)) mark = "村子";
         return r.Kind switch
         {
             WayKind.Road => $"有一條路穿過{mark}，沿路往{r.Dir}走就會到",

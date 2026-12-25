@@ -81,7 +81,8 @@ public class MerchantTests
         for (var seed = 0; seed < 10; seed++)
         {
             var zm = new ZoneManager(seed);
-            foreach (var (wx, wy) in zm.Villages.Skip(1))
+            // 做買賣的村子一定有商人，另外測（CardEffectTests）
+            foreach (var (wx, wy) in zm.Villages.Skip(1).Where(v => zm.Cards!.Village(v.x, v.y)!.Place.Id != "market"))
             {
                 var z = zm.GetZone(wx, wy, Zone.SurfaceZ);
                 villages++;

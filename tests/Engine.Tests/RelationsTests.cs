@@ -75,16 +75,21 @@ public class RelationsTests
             var (family, others) = (all.Where(r => r.IsFamily).ToList(), all.Where(r => !r.IsFamily).ToList());
             Assert.All(others, r => Assert.Contains(r.Kind, new[] { Relations.FriendKind, Relations.RivalKind }));
 
-            // 家人只講配偶、戀人、搬走的家人；朋友與對頭是另一個話題，沒有就不列
+            // 家人只講配偶、戀人、搬走的家人；朋友與對頭不講
             talk.Options.Single(o => o.Label == You("you.family")).Do();
             Check(talk.Text, family, others);
             if (family.Count == 0) Assert.Equal(Speech.Say("family.none", who.GetPart<Person>()), talk.Text);
-            Assert.Equal(others.Count > 0, talk.Options.Any(o => o.Label == You("you.friends")));
-            if (others.Count == 0) continue;
-            talk.Options.Single(o => o.Label == You("you.friends")).Do();
-            Check(talk.Text, others, family);
+            foreach (var r in others) CheckPlace(r);
         }
         Assert.Equal(5, seen.Count);
+
+        void CheckPlace(Relative r)
+        {
+            seen.Add(r.Kind);
+            Assert.Matches(r.Kind == Relations.KinKind ? "^[東西南北]{1,2}邊的村子$" : "^村裡(中央|[東西南北]{1,2}邊)$", r.Where);
+            // 查看視窗的那一行只有一層括號
+            Assert.Equal((1, 1), (r.Text.Count(c => c == '（'), r.Text.Count(c => c == '）')));
+        }
 
         void Check(string text, List<Relative> told, List<Relative> kept)
         {
@@ -92,12 +97,9 @@ public class RelationsTests
             Assert.DoesNotMatch(@"[{}（）]|\d|格", text);
             foreach (var r in told)
             {
-                seen.Add(r.Kind);
                 Assert.Contains(r.Name, text);
                 Assert.Contains(r.Where, text);
-                Assert.Matches(r.Kind == Relations.KinKind ? "^[東西南北]{1,2}邊的村子$" : "^村裡(中央|[東西南北]{1,2}邊)$", r.Where);
-                // 查看視窗的那一行只有一層括號
-                Assert.Equal((1, 1), (r.Text.Count(c => c == '（'), r.Text.Count(c => c == '）')));
+                CheckPlace(r);
             }
             Assert.All(kept.Where(k => told.All(t => t.Name != k.Name)), r => Assert.DoesNotContain(r.Name, text));
         }

@@ -117,7 +117,7 @@ public sealed class Relations : Part
 // 一個關係：配偶、戀人、朋友、對頭，或搬去別村的家人
 public sealed record Relative(string Kind, string Name, string Where)
 {
-    // 配偶、戀人、搬走的家人算家裡的人；朋友與對頭是另一個話題
+    // 配偶、戀人、搬走的家人算家裡的人；朋友與對頭只在查看時看得到
     public bool IsFamily => Kind is Relations.SpouseKind or Relations.LoverKind or Relations.KinKind;
 
     // 查看視窗寫的：「朋友艾達（村裡西邊）」「家人艾達（搬去西邊的村子）」

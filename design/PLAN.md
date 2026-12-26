@@ -2285,6 +2285,7 @@ DF 沒有蓍草、薄荷、蘆薈、香茅、蘆葦根：野生的採完 30 天�
 
 - [ ] 產地：聚落靠什麼維生（見「聚落大小與市集」），那種貨在當地就是原價；其他地方照離最近產地的路程加價。
 - [ ] 路程：世界地圖平地一格 +2%，難走的地形照花的時間加（沙漠一格 +5%）。中世紀英格蘭的小麥陸運每 10 英里貴 4%，一天的路程算 20 英里；平地一格花四分之一天，就是 5 英里。沒有船，不算河運與海運。
+- [ ] 雜費：外地來的貨除了路程，再加原價的一成（裝卸、攤位、稅、商人的賺頭）；當地產的不加。冒險者自己當商人，這一成就是平常的小賺。
 - [ ] 消息：缺貨的聚落漲價，村民會講出來，只講真的有的事；麻煩解決了價錢就回來。缺貨照國家「眼前的麻煩」（`Card.xml` 的 `but`），落在那個村子，一律算少兩成、漲 80%。
 - [ ] 賣多跌價：每個聚落對每種貨只收一定的量，收滿了改照 V3 的賣價收，6000 回合後恢復（跟商人補貨一樣）。收多少照紫色晶石各城的需求量，小麥最小的鎮 20、最大的城 75。
 - 買進與賣出同一個價。商人該賺幾成查不到。
@@ -2324,7 +2325,7 @@ DF 沒有蓍草、薄荷、蘆薈、香茅、蘆葦根：野生的採完 30 天�
 - 查不到原價的：麵粉、餅乾、煤、藥草、銀礦。
 - 還沒定：中型聚落收多少；沒有聚落產的貨怎麼算。
 - 之後再加：過路費與關稅、食物會壞、護衛。
-- 出處：運費是 Söderberg〈Grain Prices in Cairo and Europe in the Middle Ages〉引 Masschaele 1993（二手，<https://www.diva-portal.org/smash/get/diva2:346017/FULLTEXT01.pdf>）；一天 20 英里是 Bracton（只看到搜尋摘要）；漲幅是 1699 年的 King–Davenant 歉收表（二手，<https://www.hetwebsite.net/het/essays/theorem/kingdavenant.htm>）；需求量是紫色晶石的 `Wheat_Demand`；起司與劍的中世紀價錢是 Hodges 的價目表引 Dyer（三手，<https://medieval.ucdavis.edu/120D/Money.html>），鐵只看到搜尋摘要，麥子由 Masschaele 的運費（每英里 0.35 便士、占價錢 0.4%）反推；DF 的價值是 `inorganic_metal.txt`、`inorganic_stone_mineral.txt`、`plant_crops.txt`、`material_template_default.txt`，酒與住宿是遊玩紀錄 299580 行。
+- 出處：雜費是 Munro 引 Sapori，十四世紀初的 Caen 毛料一匹 11.5 弗羅林，運費 1.01、全部費用 2.20，扣掉運費約占一成（二手，第 11 頁註 20，<https://mpra.ub.uni-muenchen.de/10924/1/MPRA_paper_10924.pdf>），套到日常的貨是簡化；運費是 Söderberg〈Grain Prices in Cairo and Europe in the Middle Ages〉引 Masschaele 1993（二手，<https://www.diva-portal.org/smash/get/diva2:346017/FULLTEXT01.pdf>）；一天 20 英里是 Bracton（只看到搜尋摘要）；漲幅是 1699 年的 King–Davenant 歉收表（二手，<https://www.hetwebsite.net/het/essays/theorem/kingdavenant.htm>）；需求量是紫色晶石的 `Wheat_Demand`；起司與劍的中世紀價錢是 Hodges 的價目表引 Dyer（三手，<https://medieval.ucdavis.edu/120D/Money.html>），鐵只看到搜尋摘要，麥子由 Masschaele 的運費（每英里 0.35 便士、占價錢 0.4%）反推；DF 的價值是 `inorganic_metal.txt`、`inorganic_stone_mineral.txt`、`plant_crops.txt`、`material_template_default.txt`，酒與住宿是遊玩紀錄 299580 行。
 
 #### 製造（使用者定；已做，見 `crafting.md`）
 

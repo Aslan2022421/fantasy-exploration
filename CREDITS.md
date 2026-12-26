@@ -65,9 +65,9 @@
 
 ## 開發用的技能（不隨遊戲散布）
 
-- 檔案：`.claude/skills/procedural-gen/`、`.claude/skills/roguelike/`
+- 檔案：`.claude/skills/` 底下的 `procedural-gen/`、`roguelike/`、`rpg/`、`survival-crafting/`、`dialogue-systems/`
 - 來源：awesome-gamedev-agent-skills，gamedev-skills，<https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（提交 2edd54a）
-- 授權：Apache-2.0，全文在各資料夾的 `LICENSE`
+- 授權：Apache-2.0，全文在各資料夾的 `LICENSE`，聲明在 `NOTICE`
 - 修改：沒有
 
 ## 程式套件

@@ -422,8 +422,9 @@ public class FoundationTests
         var (dx, dy) = TestData.FreeDir(g);
         g.Zone.Add(villager, x + dx, y + dy);
         Assert.True(g.WouldOffend(box));
+        // 貴的東西偷一次就翻臉
+        item.GetPart<Commerce>()!.Value = 100;
         g.TakeFrom(box, item);
-        // 村民不是溫和的（照 Joppa），看到偷一次就翻臉
         g.SettleTheft();
         Assert.True(villager.GetPart<Brain>()!.HasOpinion(g.Player, OpinionKind.Theft));
         Assert.True(g.IsHostile(villager));

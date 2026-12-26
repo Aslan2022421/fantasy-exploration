@@ -28,9 +28,13 @@ public sealed partial class GameState
         var feeling = brain.OpinionOf(other, TurnNow) + towards;
         // 好戰的：不到 50 一律最多 −50；溫和的：−50～−1 當 0
         if (brain.Aggressive && feeling < FriendlyFrom) feeling = Math.Min(feeling, -50);
-        if (brain.Calm && feeling is >= -50 and < 0) feeling = 0;
+        if ((other == Player ? CalmToPlayer(brain) : brain.Calm) && feeling is >= -50 and < 0) feeling = 0;
         return feeling;
     }
+
+    // 對冒險者溫不溫和。村莊的人都是（Qud 的 VillageBase.setVillagerProperties）：開箱子、偷便宜的東西不計較。
+    // 他們對野獸與獸人的 −50 要算數才會去打，所以不直接設 Calm
+    private static bool CalmToPlayer(Brain brain) => brain.Calm || Factions.VillageOf(brain.Faction) != null;
 
     // 冒險者怎麼看牠（只有同伴拿來用）：正在打冒險者或同伴的算敵人，其他看那一派的聲望
     private int FeelingOfPlayer(GameObject other)

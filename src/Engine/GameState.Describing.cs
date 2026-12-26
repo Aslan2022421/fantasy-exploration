@@ -10,7 +10,7 @@ public sealed partial class GameState
     }
 
     // 查看時描述下面的一行（照 Qud 的 Brain，Calm 寫 docile）：溫和的生物不會為小事翻臉。其他是空的
-    public static string DemeanorOf(GameObject o) => o.GetPart<Brain>() is { Calm: true } ? "性情：溫順" : "";
+    public static string DemeanorOf(GameObject o) => o.GetPart<Brain>() is { } brain && CalmToPlayer(brain) ? "性情：溫順" : "";
 
     // 查看時寫會不會圍攻、現在加多少（照 Qud 的 Swarmer）：對牠正在打的，沒有就對冒險者。不會的是空的
     public string SwarmTextOf(GameObject o)

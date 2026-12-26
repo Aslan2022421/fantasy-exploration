@@ -54,5 +54,9 @@ public class DescribeTests
         foreach (var id in new[] { "Wolf", "Goblin", "Goat", "OakTree", "Villager", "Merchant" })
             Assert.Equal("", GameState.DemeanorOf(GameObjectFactory.Create(id)));
         Assert.Equal("", GameState.DemeanorOf(g.Player));
+        // 村莊的人對冒險者是溫和的
+        var villager = GameObjectFactory.Create("Villager");
+        villager.GetPart<Brain>()!.Faction = "Village:1.1";
+        Assert.Equal("性情：溫順", GameState.DemeanorOf(villager));
     }
 }

@@ -14,7 +14,7 @@ public class ReputationTests
     {
         var g = ConditionTests.Field();
         var v = ConditionTests.Put(g, "Villager", 3, 0, hostile: false);
-        (v.GetPart<Brain>()!.Faction, v.GetPart<Brain>()!.Calm) = (Home, true);
+        v.GetPart<Brain>()!.Faction = Home;
         var box = GameObjectFactory.Create("Chest");
         var items = box.GetPart<Inventory>()!.Objects;
         items.Clear();
@@ -79,6 +79,36 @@ public class ReputationTests
         g.TakeFrom(box, box.GetPart<Inventory>()!.Objects[0]);
         g.SettleTheft();
         Assert.False(witness.HasOpinion(g.Player, OpinionKind.Theft));
+    }
+
+    // 開箱 −25，拿走 −20 ×（總價值 ÷ 20，至少 1）；加起來低於 −50 才翻臉
+    [Theory]
+    [InlineData(false, new double[] { })]
+    [InlineData(false, new double[] { 5 })]
+    [InlineData(false, new double[] { 25 })]
+    [InlineData(false, new double[] { 10, 15 })]
+    [InlineData(true, new double[] { 26 })]
+    [InlineData(true, new double[] { 10, 16 })]
+    public void 開箱再拿_總價值超過二十五才翻臉(bool angry, double[] values)
+    {
+        var (g, box, witness) = Robbery(values);
+        g.OpenedContainer(box);
+        Assert.False(g.IsHostile(witness.Parent));
+        foreach (var o in box.GetPart<Inventory>()!.Objects.ToList()) g.TakeFrom(box, o);
+        g.SettleTheft();
+        Assert.Equal(angry, g.IsHostile(witness.Parent));
+    }
+
+    [Fact]
+    public void 一直偷便宜的東西會累加到翻臉()
+    {
+        var (g, box, witness) = Robbery(5, 5, 5);
+        foreach (var angry in new[] { false, false, true })
+        {
+            g.TakeFrom(box, box.GetPart<Inventory>()!.Objects[0]);
+            g.SettleTheft();
+            Assert.Equal(angry, g.IsHostile(witness.Parent));
+        }
     }
 
     [Theory]

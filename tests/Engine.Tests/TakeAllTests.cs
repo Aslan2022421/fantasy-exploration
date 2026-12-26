@@ -97,9 +97,11 @@ public class TakeAllTests
         foreach (var b in new[] { "BronzeBattleAxe", "Club", "LeatherCap", "LeatherBoots" }) Drop(g, b).GetPart<Physics>()!.Owner = "Village:1.1";
         var (dx, dy) = TestData.FreeDir(g);
         var villager = GameObjectFactory.Create("Villager");
-        // 不是溫和的，闖入一次就會翻臉
-        (villager.GetPart<Brain>()!.Faction, villager.GetPart<Brain>()!.Calm) = ("Village:1.1", false);
+        // 之前偷過（−30），再闖入一次（−25）就超過 −50
+        villager.GetPart<Brain>()!.Faction = "Village:1.1";
+        villager.GetPart<Brain>()!.AddOpinion(g.Player, OpinionKind.Theft, g.TurnsSurvived, 1.5);
         g.Zone.Add(villager, g.Player.X + dx, g.Player.Y + dy);
+        Assert.False(g.IsHostile(villager));
         g.TakeAll(null);
         // 看到的村民翻臉：拿了第一樣就停
         Assert.Equal(3, g.TakeableHere.Count);

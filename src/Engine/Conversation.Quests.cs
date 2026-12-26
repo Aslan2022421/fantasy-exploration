@@ -11,12 +11,19 @@ public sealed partial class Conversation
         {
             QuestKind.Fetch => Line("progress.fetch", ("thing", q.TargetName)),
             QuestKind.Site => Line("progress.site", ("place", q.TargetName)) + WayTo(q),
+            _ when IsGreat(q) => Line("progress.great", ("foe", q.TargetName)),
             _ => q.Progress == 0 ? Line("progress.slay.none", ("foe", q.TargetName)) : Line("progress.slay.some", ("count", q.Progress.ToString())),
         }));
     }
 
-    // 台詞編號後面的字：slay、fetch、site
-    private static string WordOf(Quest q) => q.Kind.ToString().ToLowerInvariant();
+    // 打倒有名字的巨獸的任務：Kind 還是 Slay，SiteId 記著牠的據點
+    private static bool IsGreat(Quest q) => q.Kind == QuestKind.Slay && q.SiteId.Length > 0;
+
+    private int KillsOf(Quest q) => game.World.Lairs.All.FirstOrDefault(l => l.Id == q.SiteId) is { } lair
+        ? GreatBeasts.Find(game.World, lair.Id)?.Kills ?? 0 : 0;
+
+    // 台詞編號後面的字：slay、fetch、site；有名字的巨獸是 great
+    private static string WordOf(Quest q) => IsGreat(q) ? "great" : q.Kind.ToString().ToLowerInvariant();
 
     // 說完就挑報酬
     private TalkOption Finish(string you, Quest q, Func<string> answer) =>
@@ -28,6 +35,7 @@ public sealed partial class Conversation
         var last = game.Quests.LastOrDefault(o => o.TurnedIn && o.GiverZone == game.Zone.Id);
         var ask = q.Kind switch
         {
+            QuestKind.Slay when IsGreat(q) => Line("quest.great", ("place", q.Place), ("foe", q.TargetName), ("kills", KillsOf(q).ToString())),
             QuestKind.Slay => Line("quest.slay", ("place", q.Place), ("foe", q.TargetName), ("count", q.Need.ToString())),
             QuestKind.Site => Line($"quest.site.{q.Story}", ("place", q.TargetName)) + WayTo(q),
             _ => Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place)),
@@ -49,8 +57,9 @@ public sealed partial class Conversation
             : Topic("you.accept", () => Say(Accept(q))),
             Topic("you.refuse", () => Say(Line(me.Refused++ == 0 ? "refuse" : "refuse.again"))),
         };
-        var (you, answer) = q.Kind switch { QuestKind.Slay => ("you.harm", "harm"), QuestKind.Site => ("you.site.why", "site.why"), _ => ("you.matter", $"matter.{q.TargetName}") };
-        if (!asked) rows.Insert(0, Topic(you, () => Consider(q, Line(answer), asked: true)));
+        var great = IsGreat(q);
+        var (you, answer) = great ? ("you.harm.great", "harm.great") : q.Kind switch { QuestKind.Slay => ("you.harm", "harm"), QuestKind.Site => ("you.site.why", "site.why"), _ => ("you.matter", $"matter.{q.TargetName}") };
+        if (!asked) rows.Insert(0, Topic(you, () => Consider(q, great ? Line(answer, ("kills", KillsOf(q).ToString())) : Line(answer), asked: true)));
         (Text, Options) = (text, rows);
     }
 

@@ -21,7 +21,8 @@ public sealed partial class Conversation
     private void Lair(string none)
     {
         if (game.NearbyLair() is not { } lair) { Say(Line(none)); return; }
-        var (way, foe) = (("way", Way(lair.WX, lair.WY)), ("foe", GameObjectFactory.NameOf(lair.Owner)));
+        var beast = GreatBeasts.Find(game.World, lair.Id);
+        var (way, foe) = (("way", Way(lair.WX, lair.WY)), ("foe", beast?.Name ?? GameObjectFactory.NameOf(lair.Owner)));
         if (game.IsCleared(lair))
         {
             var mine = new List<(string, Func<string>)>();
@@ -29,7 +30,9 @@ public sealed partial class Conversation
             Say(Line("trouble.cleared", way), mine);
             return;
         }
-        Say(Line(lair.Solitary ? "trouble.alone" : $"trouble.{lair.Strength}", way, foe) + Line("trouble.tail"), new()
+        Say(Line(lair.Solitary ? "trouble.alone" : $"trouble.{lair.Strength}", way, foe)
+            + (beast == null ? "" : Line("trouble.beast", ("foe", foe.Item2), ("kills", beast.Kills.ToString())))
+            + Line("trouble.tail"), new()
         {
             (You("you.where"), () =>
             {

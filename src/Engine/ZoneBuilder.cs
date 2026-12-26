@@ -31,7 +31,7 @@ public static partial class ZoneBuilder
         var reach = Reachable(zone, ux, uy);
         if (zm.Lairs.At(wx, wy) is { } lair && z <= lair.Bottom)
         {
-            LairBuilder.Fill(zone, lair, reach, (ux, uy), rng, zm.Plain ? null : new Random(zm.ZoneSeed(wx, wy, z, HeroParties.LairSalt)));
+            LairBuilder.Fill(zone, lair, reach, (ux, uy), rng, zm.Plain ? null : new Random(zm.ZoneSeed(wx, wy, z, HeroParties.LairSalt)), zm);
             ScatterItems(zone, rng, reach);
             WebBuilder.Place(zm, zone, reach);
             return zone;

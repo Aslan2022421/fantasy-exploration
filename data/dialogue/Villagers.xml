@@ -36,6 +36,7 @@
   <say Id="trouble.壯大">{way}那個洞全是{foe}。</say>
   <say Id="trouble.氾濫">{way}那個洞的{foe}多到數不清。</say>
   <say Id="trouble.alone">{way}那個洞裡有一隻{foe}。</say>
+  <say Id="trouble.beast">那隻{foe}已經殺過 {kills} 個人了。</say>
   <say Id="trouble.tail" Temper="Warm">你要往那邊走的話，多帶點繃帶。</say>
   <say Id="trouble.tail" Temper="Timid">我晚上都把門閂上，閂兩次。</say>
   <say Id="trouble.tail" Temper="Cool">各過各的，別去惹就沒事。</say>
@@ -177,6 +178,7 @@
   <say Id="you.help">有什麼要幫忙的嗎？</say>
   <say Id="quest.again">上次{thing}的事多虧你了。這次又要麻煩你。</say>
   <say Id="quest.slay">有。{place}最近有{foe}，放羊的人都不敢過去。你打得過的話，幫我們除掉 {count} 隻就好。</say>
+  <say Id="quest.great">有。{place}住著{foe}，已經殺過 {kills} 個人了，村裡沒有人敢往那邊去。你打得過的話，幫我們把牠除掉。</say>
   <say Id="quest.fetch">有件事不太好意思開口。哥布林半夜溜進來，把我家的{thing}拿走了，躲進{place}。你能不能幫我找回來？</say>
   <say Id="quest.site.travelers">上次有幾個過路的在這裡住了一晚，喝多了，說起{place}。問在哪裡，又沒有人肯講清楚。我一直想知道，你能不能幫我去找？</say>
   <say Id="quest.site.records">我整理以前的紀錄，翻到有人寫過{place}，怎麼走卻只寫了一半。那裡現在變成什麼樣子，沒有人知道。你能不能幫我去找？</say>
@@ -193,6 +195,8 @@
   <say Id="site.known">你知道？那太好了，慢慢講，我記下來。……好，寫好了。來，這幾樣你挑一樣。</say>
   <say Id="you.harm">牠們傷到人了嗎？</say>
   <say Id="harm">還沒。我就是不想等到那時候。</say>
+  <say Id="you.harm.great">牠殺過很多人嗎？</say>
+  <say Id="harm.great">是啊，我聽到的就有 {kills} 個。再這樣下去，總有一天會輪到村裡的人。</say>
   <say Id="you.matter">那東西很重要嗎？</say>
   <say Id="matter.銀戒指">是我結婚那天戴的。</say>
   <say Id="matter.舊族譜">我們家幾代人的名字都在上面，沒有第二本。</say>
@@ -207,12 +211,15 @@
   <say Id="you.progress">你託我的事……</say>
   <say Id="progress.slay.none">{foe}還在那邊。不急，你小心一點。</say>
   <say Id="progress.slay.some">聽說少了 {count} 隻？我就知道找對人了。</say>
+  <say Id="progress.great">{foe}還在那邊。大家都在等你消息，你小心一點。</say>
   <say Id="progress.fetch">{thing}有消息嗎？……沒關係，慢慢找。</say>
   <say Id="progress.site">{place}還沒找到？沒關係，慢慢找，別走丟了。</say>
   <say Id="you.done.site">{place}我找到了。</say>
   <say Id="done.site">真的有這個地方啊！你等等，我把怎麼走記下來。……好了，謝謝你。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.done.slay">那些{foe}都解決了。</say>
   <say Id="done.slay">真的？太好了，明天可以放羊了。來，這幾樣你挑一樣，別跟我客氣。</say>
+  <say Id="you.done.great">我把{foe}除掉了。</say>
+  <say Id="done.great">真的？……太好了，我這就去告訴大家。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.done.fetch">你看，是不是這個？</say>
   <say Id="done.fetch">就是它！……謝謝你。來，這幾樣你挑一樣帶走。</say>
   <say Id="rewarded">好好用。</say>

@@ -18,6 +18,8 @@ public sealed partial class GameState
     {
         var done = Quests.Count(q => q.GiverZone == Zone.Id);
         if (OfferSite(done) is { } site) return site;
+        // 託過一次事以後，偶爾會講起世界裡有名字的巨獸（G17）：三分之一機會，挑最近還沒被打倒的
+        if (done >= 1 && OfferGreatBeast(done) is { } beast) return beast;
         var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 100 + done));
         var q = new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 };
         if (r.Next(2) == 0)
@@ -54,6 +56,29 @@ public sealed partial class GameState
         return q;
     }
 
+    // 有名字的巨獸任務：沿用打倒的任務，SiteId 記著是哪一處據點的巨獸，TargetName 是牠的名字
+    private const int GreatBeastQuestSalt = 108, GreatBeastOffers = 3;
+
+    private Quest? OfferGreatBeast(int done)
+    {
+        var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, GreatBeastQuestSalt + done));
+        if (r.Next(GreatBeastOffers) != 0) return null;
+        var prey = GreatBeasts.Of(World)
+            .Where(b => !Deeds.Any(d => d.Kind == DeedKind.Big && (d.WX, d.WY) == (b.Lair.WX, b.Lair.WY)))
+            .Where(b => !Quests.Any(q => q.SiteId == b.Lair.Id))
+            .OrderBy(b => Math.Max(Math.Abs(b.Lair.WX - Zone.WX), Math.Abs(b.Lair.WY - Zone.WY))) 
+            .ThenBy(b => (b.Lair.WX, b.Lair.WY)).FirstOrDefault();
+        if (prey == null) return null;
+        var dir = Compass(prey.Lair.WX - Zone.WX, prey.Lair.WY - Zone.WY);
+        var place = $"村子{dir}邊的{prey.Name}的巢穴";
+        return new Quest
+        {
+            GiverZone = Zone.Id, Id = Quests.Count + 1, Kind = QuestKind.Slay, Target = prey.Blueprint, TargetName = prey.Name, Need = 1,
+            SiteId = prey.Lair.Id, Place = place, Title = $"打倒{prey.Name}",
+            Text = $"{prey.Name}住在{place}，已經殺過 {prey.Kills} 個人。去把牠除掉。",
+        };
+    }
+
     private static readonly (int dx, int dy)[] Neighbors8 = { (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1) };
 
     // 說好的那一區不夠數就補上，任務才做得完
@@ -69,7 +94,8 @@ public sealed partial class GameState
     {
         Quests.Add(q);
         Log.Add($"你接下了任務「{q.Title}」。");
-        FillHunt(q);
+        // 有名字的巨獸只在牠的巢穴裡，不用另外補
+        if (q.Kind == QuestKind.Slay && q.SiteId.Length == 0) FillHunt(q);
         if (q.Kind == QuestKind.Site) StartSite(q);
         Remark($"mate.quest.{q.Kind.ToString().ToLowerInvariant()}", ("foe", q.TargetName), ("place", q.TargetName));
         if (q.Kind != QuestKind.Fetch) return;
@@ -128,8 +154,10 @@ public sealed partial class GameState
     {
         AwardKillXp(dead, killer);
         KillDeeds(dead);
-        foreach (var q in Quests.Where(q => q is { Kind: QuestKind.Slay, TurnedIn: false } && q.Target == dead.Blueprint && q.Progress < q.Need))
+        foreach (var q in Quests.Where(q => q is { Kind: QuestKind.Slay, TurnedIn: false } && q.Progress < q.Need))
         {
+            // 有名字的巨獸要打到那一隻才算（據點標籤對得上）
+            if (q.SiteId.Length > 0 ? dead.Tags.GetValueOrDefault(LairBuilder.Tag) != q.SiteId : q.Target != dead.Blueprint) continue;
             q.Progress++;
             Log.Add($"任務「{q.Title}」：{q.Status}。");
         }

@@ -36,7 +36,9 @@ public sealed partial class GameState
     private void KillDeeds(GameObject dead)
     {
         var lair = dead.Tags.GetValueOrDefault(LairBuilder.Tag) is { } id ? World.Lairs.All.FirstOrDefault(l => l.Id == id) : null;
-        if (dead.HasTag("Solitary")) AddDeed(DeedKind.Big, lair?.WX ?? Zone.WX, lair?.WY ?? Zone.WY, GameObjectFactory.NameOf(dead.Blueprint));
+        if (dead.HasTag("Solitary"))
+            AddDeed(DeedKind.Big, lair?.WX ?? Zone.WX, lair?.WY ?? Zone.WY,
+                lair != null && GreatBeasts.Find(World, lair.Id) is { } beast ? beast.Name : GameObjectFactory.NameOf(dead.Blueprint));
         else if (lair != null && !ClearedByMe(lair) && IsCleared(lair))
         {
             AddDeed(DeedKind.Lair, lair.WX, lair.WY, GameObjectFactory.NameOf(lair.Owner));

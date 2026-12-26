@@ -20,23 +20,26 @@ public static partial class VillageBuilder
     // 村長在屋裡，1% 在屋外（BuildZone 的 If.OneIn(100)）
     private const int ElderOutsidePercent = 1;
 
-    // 開局村以外，沒有鐵匠多 1 人，沒有藥師也多 1 人（BuildZone 的 flag5、flag6）
+    // 開局村與大聚落多出來的區（home）以外，沒有鐵匠多 1 人，沒有藥師也多 1 人（BuildZone 的 flag5、flag6）
     public static int CountFolk(bool home, bool smith, bool apothecary, Random rng) =>
         rng.Next(FewestFolk, MostFolk + 1) + (home || smith ? 0 : 1) + (home || apothecary ? 0 : 1);
 
-    // merchantRng 不是 null 時再放一位商人（V2）；folkRng 決定村民站在哪
-    public static void Build(Zone zone, VillagePlan plan, int folk, Random rng, Random folkRng, Random? merchantRng = null)
+    // merchantRng 不是 null 時再放一位商人（V2）；folkRng 決定村民站在哪；elder 是有沒有村長，沒有的話第一間也是一般住家
+    public static void Build(Zone zone, VillagePlan plan, int folk, Random rng, Random folkRng, Random? merchantRng = null, bool elder = true)
     {
         foreach (var house in plan.Houses) Raise(zone, house, plan, rng);
         // 床與桌子靠牆（Villages_BuildingContents_Dwelling_House 的 *Sleep、*Storage：AlongInsideWall），村長家多一個箱子
         for (var i = 0; i < plan.Houses.Count; i++)
         {
             var spots = FreeSpots(zone, plan.Houses[i].Cells);
-            foreach (var thing in i == 0 ? new[] { "Bed", "Table", "Chest" } : new[] { "Bed", "Table" })
+            foreach (var thing in i == 0 && elder ? new[] { "Bed", "Table", "Chest" } : new[] { "Bed", "Table" })
                 if (PickSpot(spots, rng) is { } at) Put(zone, thing, at.x, at.y, rng);
         }
-        var home = plan.Houses[0].Cells.ToHashSet();
-        Stand(zone, "VillageElder", rng.Next(100) < ElderOutsidePercent ? OutsideWalls(zone, home) : Empty(zone, home), rng);
+        if (elder)
+        {
+            var home = plan.Houses[0].Cells.ToHashSet();
+            Stand(zone, "VillageElder", rng.Next(100) < ElderOutsidePercent ? OutsideWalls(zone, home) : Empty(zone, home), rng);
+        }
         // 每個人隨機挑一塊地、再挑裡面一格空的（ZoneBuilderSandbox.PlaceObject），屋裡屋外都有
         for (; folk > 0; folk--) Stand(zone, "Villager", Empty(zone, plan.Regions[folkRng.Next(plan.Regions.Count)]), folkRng);
         for (var i = 0; i < 3; i++) Stand(zone, "Goat", Empty(zone, plan.Regions[plan.SquareRegion]), rng);

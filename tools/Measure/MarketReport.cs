@@ -11,7 +11,7 @@ internal static class MarketReport
         var found = Enumerable.Range(seed, worlds).AsParallel().AsOrdered().Select(s =>
         {
             var zm = new ZoneManager(s);
-            return (All: zm.Villages.Count, Markets: zm.Villages.Where(v => zm.HoldsMarket(v.x, v.y)).Select(v => ZonesOf(zm, v)).ToList());
+            return (All: zm.Villages.Count, Markets: zm.Villages.Select(v => ZonesOf(zm, v)).Where(zones => zones.Count > 0).ToList());
         }).ToList();
         var markets = found.SelectMany(f => f.Markets).ToList();
         var zones = markets.SelectMany(m => m).ToList();

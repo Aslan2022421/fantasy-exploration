@@ -36,7 +36,8 @@ public static partial class SaveGame
     // 第 46 版起有學會的配方，樹砍得倒、鐵砧能用（更舊的照藍圖補零件，配方當成都還沒學會）
     // 第 47 版起做買賣的村莊外圍有市集（更舊的，已經生成過的區維持原樣）
     // 第 48 版起記著哪些外圍區是有市集以前生成的（OldWilds；更舊的在 AdoptMarkets 找出來）
-    public const int FormatVersion = 48;
+    // 第 49 版起聚落分大中小，占哪幾區由種子決定；據點避開每個聚落的郊外（更舊的在 AdoptSettlements：已經生成過的區維持原樣，據點照舊的規則）
+    public const int FormatVersion = 49;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -83,6 +84,9 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.World.OldVillages);
             w.WritePropertyName("OldWilds");
             JsonSerializer.Serialize(w, g.World.OldWilds);
+            w.WritePropertyName("OldMarkets");
+            JsonSerializer.Serialize(w, g.World.OldMarkets);
+            w.WriteBoolean("OldLairSpots", g.World.OldLairSpots);
             w.WritePropertyName("Deeds");
             JsonSerializer.Serialize(w, g.Deeds);
             w.WritePropertyName("KnownFacts");
@@ -184,7 +188,9 @@ public static partial class SaveGame
         var root = doc.RootElement;
         var version = root.GetProperty("FormatVersion").GetInt32();
         if (version is < OldestReadable or > FormatVersion) return null;
-        var world = new ZoneManager(root.GetProperty("WorldSeed").GetInt32()) { Plain = version < 41 || root.GetProperty("Plain").GetBoolean() };
+        var world = new ZoneManager(root.GetProperty("WorldSeed").GetInt32()) { Plain = version < 41 || root.GetProperty("Plain").GetBoolean(), OldLairSpots = version < 49 || root.GetProperty("OldLairSpots").GetBoolean() };
+        // 舊存檔先當成每個聚落都只有中心一區，洞口挑好了才排（AdoptSettlements）
+        if (version < 49) BlockOutskirts(world);
         GameObject? player = null;
         var angry = new List<GameObject>();
         foreach (var ze in root.GetProperty("Zones").EnumerateArray())
@@ -226,8 +232,12 @@ public static partial class SaveGame
         AdoptRuins(world, version >= 33 && root.TryGetProperty("LostRuins", out var gone) ? gone.Deserialize<List<string>>()! : null);
         if (version < 34) AdoptVillages(world);
         else if (root.TryGetProperty("OldVillages", out var oldVillages)) world.OldVillages.UnionWith(oldVillages.Deserialize<List<string>>()!);
-        if (version < 48) AdoptMarkets(world);
-        else world.OldWilds.UnionWith(root.GetProperty("OldWilds").Deserialize<List<string>>()!);
+        if (version < 49) AdoptSettlements(world, version == 48 ? root.GetProperty("OldWilds").Deserialize<HashSet<string>>()! : null);
+        else
+        {
+            world.OldWilds.UnionWith(root.GetProperty("OldWilds").Deserialize<List<string>>()!);
+            world.OldMarkets.UnionWith(root.GetProperty("OldMarkets").Deserialize<List<string>>()!);
+        }
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;

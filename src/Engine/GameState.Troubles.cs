@@ -6,8 +6,8 @@ namespace FantasyExploration.Engine;
 // 原因跟怪物無關的麻煩（vault、canal、keeper）還沒有辦法解決
 public sealed partial class GameState
 {
-    // 這一區的村莊碰上的麻煩；不是落在這裡、舊存檔的世界是 null
-    public NationCard? TroubleHere => World.Cards?.Village(Zone.WX, Zone.WY) is { } v && v.Nation.Village == v.At ? v.Nation : null;
+    // 這一區的聚落碰上的麻煩；不是落在這裡、舊存檔的世界是 null
+    public NationCard? TroubleHere => World.Cards?.Village(HomeHere.x, HomeHere.y) is { } v && v.Nation.Village == v.At ? v.Nation : null;
 
     // 佔著那裡的怪物清光了
     public bool IsSolved(NationCard c) => SiteOf(c) is { } lair && IsCleared(lair);

@@ -22,7 +22,13 @@ public sealed partial class GameState
 
     public bool VisitedZone(int wx, int wy) => World.Zones.ContainsKey(ZoneManager.MakeId(wx, wy, Zone.SurfaceZ));
 
-    public bool KnowsVillage(int wx, int wy) => World.IsVillage(wx, wy) && (VisitedZone(wx, wy) || KnownVillages.Contains($"{wx}.{wy}"));
+    // 聚落有建築的區去過任何一區都算去過
+    public bool VisitedVillage(int wx, int wy) => World.SettlementAt(wx, wy) is { } s && s.Zones.Any(z => VisitedZone(z.x, z.y));
+
+    // 這一區算哪個聚落的（中心那一區）；野外就是這一區自己
+    private (int x, int y) HomeHere => World.HomeOf(Zone.WX, Zone.WY) ?? (Zone.WX, Zone.WY);
+
+    public bool KnowsVillage(int wx, int wy) => World.IsVillage(wx, wy) && (VisitedVillage(wx, wy) || KnownVillages.Contains($"{wx}.{wy}"));
 
     // 從地表上到世界地圖：附近不能有敵人、不能太重、不能迷路
     public bool EnterWorldMap()
@@ -185,7 +191,7 @@ public sealed partial class GameState
             .Where(z => z.Been).Select(z => Cell(z.z.WX, z.z.WY)).ToHashSet();
         var quests = Quests.Where(q => !q.TurnedIn && (q.Ready || q.Kind == QuestKind.Fetch))
             .Select(q => (q.Ready ? q.GiverZone : q.Target).Split('.')).Select(p => Cell(int.Parse(p[0]), int.Parse(p[1]))).ToHashSet();
-        var villages = World.Villages.Where(v => KnowsVillage(v.x, v.y) && IsMarked("Village", v.x, v.y)).ToDictionary(v => Cell(v.x, v.y), v => VisitedZone(v.x, v.y));
+        var villages = World.Villages.Where(v => KnowsVillage(v.x, v.y) && IsMarked("Village", v.x, v.y)).ToDictionary(v => Cell(v.x, v.y), v => VisitedVillage(v.x, v.y));
         // 同一格有好幾處時寫去過的那一處
         var lairs = World.Lairs.All.Where(l => KnowsLair(l.WX, l.WY) && IsMarked("Lair", l.WX, l.WY)).OrderBy(l => VisitedZone(l.WX, l.WY)).GroupBy(l => Cell(l.WX, l.WY)).ToDictionary(g => g.Key, g => g.Last());
         var ruins = World.Ruins.All.Where(r => KnowsRuin(r.WX, r.WY) && IsMarked("Ruin", r.WX, r.WY)).ToDictionary(r => Cell(r.WX, r.WY));

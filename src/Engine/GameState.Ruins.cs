@@ -47,7 +47,7 @@ public sealed partial class GameState
     {
         if (NearestRuin is not { } ruin) return null;
         KnownRuins.Add(ruin.Id);
-        return (ruin, ruin.Facts[new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 26)).Next(100) < DestroyedPercent ? Ruin.DestroyedFact : Ruin.FoundedFact]);
+        return (ruin, ruin.Facts[new Random(World.ZoneSeed(HomeHere.x, HomeHere.y, Zone.Z, 26)).Next(100) < DestroyedPercent ? Ruin.DestroyedFact : Ruin.FoundedFact]);
     }
 
     // 村民講得到的遺跡裡最近的

@@ -5,10 +5,12 @@ public static partial class ZoneBuilder
 {
     public static Zone Surface(ZoneManager zm, int wx, int wy, Random rng)
     {
-        if (zm.MarketHome(wx, wy) is { } home) return MarketBuilder.Build(zm, home, wx, wy);
-        var village = zm.IsVillage(wx, wy);
+        if (zm.MarketHome(wx, wy) is { } owner) return MarketBuilder.Build(zm, owner, wx, wy);
+        // 有房子的區：聚落中心，以及大聚落多出來的
+        var home = zm.HomeOf(wx, wy);
+        var village = home != null;
         var land = zm.TerrainAt(wx, wy);
-        var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Name = zm.PlaceName(wx, wy), SurfaceTier = zm.SurfaceTierAt(wx, wy) };
+        var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Home = home, Name = zm.PlaceName(wx, wy), SurfaceTier = zm.SurfaceTierAt(wx, wy) };
         // 往下的樓梯在哪一格由區的編號決定
         var (sx, sy) = zm.StairsDownPosition(wx, wy, zone.Z);
         var stairs = zm.HasStairsDown(wx, wy, zone.Z);
@@ -29,16 +31,18 @@ public static partial class ZoneBuilder
 
         if (village)
         {
-            // 這個村莊開局前抽到的（WorldCards）；舊存檔的世界是 null
-            var card = zm.Cards?.Village(wx, wy);
+            // 這個聚落開局前抽到的（WorldCards）；舊存檔的世界是 null
+            var card = zm.Cards?.Village(home!.Value.x, home.Value.y);
+            // 村長、商人與開店的人一個聚落只有一批，都在中心；多出來的區只有住家、村民與山羊
+            var center = home == (wx, wy);
             // 商人（V2）：開局村與做買賣的村子一定有，其他村照 ZoneSeed 的 salt 7 擲 30%；位置用另一個 salt 的亂數，不動村子的
             Random? merchantRng = null;
-            if ((wx, wy) == zm.Villages[0] || zm.HoldsMarket(wx, wy) || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent)
+            if (center && ((wx, wy) == zm.Villages[0] || card?.Place.Id == "market" || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent))
                 merchantRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1));
             var plan = VillagePlan.Of(zm, wx, wy);
             var folkRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.FolkSalt));
-            var folk = VillageBuilder.CountFolk((wx, wy) == zm.Villages[0], VillageTrades.HasSmith(zm, wx, wy), VillageTrades.HasApothecary(zm, wx, wy), folkRng);
-            VillageBuilder.Build(zone, plan, folk, rng, folkRng, merchantRng);
+            var folk = VillageBuilder.CountFolk(!center || (wx, wy) == zm.Villages[0], VillageTrades.HasSmith(zm, wx, wy), VillageTrades.HasApothecary(zm, wx, wy), folkRng);
+            VillageBuilder.Build(zone, plan, folk, rng, folkRng, merchantRng, elder: center);
             if ((wx, wy) == zm.Villages[0]) VillageBuilder.SellPickaxe(zone, now: true);
             VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
             VillageBuilder.AddChairs(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.ChairSalt)));
@@ -49,7 +53,7 @@ public static partial class ZoneBuilder
                 card?.Place.Id == "between" ? card.Nation.Neighbor : null, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.SideSalt)));
             Person.NamePeople(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Names.PeopleSalt)),
                 Person.LeanOf(card?.Nation.Life.Id), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Person.TemperSalt)));
-            VillageTrades.Fill(zm, zone, land);
+            VillageTrades.Fill(zm, zone, land, trades: center);
             RoadShape.IntoVillage(zm, zone, plan.Square.Center);
             return zone;
         }

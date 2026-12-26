@@ -64,6 +64,8 @@ public sealed partial class GameState
             var away = Math.Max(Math.Abs(d.WX - Zone.WX), Math.Abs(d.WY - Zone.WY));
             if (away > NewsZones || Actions.Turns < d.Turn + Math.Max(1, away) * NewsTurnsPerZone) continue;
             var chore = IsChore(d.Kind);
+            // 替這個聚落做的事，在它的每一區都算親眼看到
+            if (chore && (d.WX, d.WY) == HomeHere) away = 0;
             // 村長不會說「村長最近心情很好」
             if (chore && away == 0 && who.Parent.GetPart<Talker>() is { QuestGiver: true }) continue;
             var how = chore ? (away == 0 ? "seen" : "heard") : away <= 1 ? "seen" : Percent(who.Voice, i) < NewsWrongPercent ? "wrong" : "heard";

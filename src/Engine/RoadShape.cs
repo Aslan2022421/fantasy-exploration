@@ -20,10 +20,10 @@ public static class RoadShape
 
     private static Random Dice(ZoneManager zm, int wx, int wy) => new(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, 21));
 
-    // 這一區的路口，以及那一頭的路多寬：兩區取寬的那一邊
+    // 這一區的路口，以及那一頭的路多寬：兩區取寬的那一邊。世界的路之外，同一個聚落有建築的區之間也有路
     public static List<(int x, int y, bool wide)> Mouths(ZoneManager zm, int wx, int wy)
     {
-        var sides = zm.Roads.At(wx, wy);
+        var sides = zm.Roads.At(wx, wy) | zm.StreetsAt(wx, wy);
         var mouths = new List<(int x, int y, bool wide)>();
         int MouthX(int y) => new Random(zm.ZoneSeed(wx, y, Zone.SurfaceZ, 22)).Next(Range, Zone.Width - Range);
         int MouthY(int x) => new Random(zm.ZoneSeed(x, wy, Zone.SurfaceZ, 23)).Next(Range, Zone.Height - Range);

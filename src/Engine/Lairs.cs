@@ -38,10 +38,10 @@ public sealed class Lairs
             var land = zm.TerrainAt(x, y);
             return owners.TryGetValue(land, out var known) ? known : owners[land] = OwnersIn(land);
         }
-        // 開局村那一格世界地圖不放（舊版是離起點至少 40 格）；湖裡只放在岸邊的區
+        // 聚落那一格世界地圖都不放（Qud 的 JoppaWorldBuilder.AddVillages 把整格鎖住；舊存檔只避開開局村那一格）；湖裡只放在岸邊的區
         const int size = ZoneManager.ZonesPerCell;
         var home = zm.Villages[0];
-        bool Fits((int x, int y) p) => !zm.IsVillage(p.x, p.y) && (p.x / size, p.y / size) != (home.x / size, home.y / size) && OwnersAt(p.x, p.y).Count > 0
+        bool Fits((int x, int y) p) => (zm.OldLairSpots ? !zm.IsVillage(p.x, p.y) && (p.x / size, p.y / size) != (home.x / size, home.y / size) : zm.SettlementAt(p.x, p.y) == null) && OwnersAt(p.x, p.y).Count > 0
             && (zm.TerrainAt(p.x, p.y) != TerrainFeatures.Lake || Roads.Ways.Any(w => ZoneManager.Exists(p.x + w.DX, p.y + w.DY, Zone.SurfaceZ) && zm.TerrainAt(p.x + w.DX, p.y + w.DY) != TerrainFeatures.Lake));
 
         // 國家抽到的：和平或危險很少的地方少，成群的怪物或到處危險的地方多

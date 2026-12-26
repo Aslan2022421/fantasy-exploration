@@ -49,6 +49,9 @@ internal sealed partial class PlaceMenus
         rows.Add(new ListRow(null, "     " + Game.ConditionOf(o), "", null, Dim: true));
         var effects = string.Join("、", o.Effects.Select(e => e.Name).Where(n => n != ""));
         if (effects != "") Dim("狀態：" + effects, 5);
+        // 聊過天的人才看得到他的關係（G7）
+        if (o.GetPart<Person>() is { Met: true } && Relations.Of(Game, o) is { Count: > 0 } kin)
+            Dim("關係：" + string.Join("、", kin.Select(r => $"{r.Kind}{r.Name}（{r.Where}）")), 5);
         return rows;
     }
 

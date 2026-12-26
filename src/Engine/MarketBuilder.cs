@@ -35,6 +35,7 @@ public static class MarketBuilder
         if (Unreached(zone).Count > 0) foreach (var tree in zone.AllObjects().Where(o => o.HasTag("Tree")).ToList()) zone.Remove(tree);
         VillageBuilder.AssignRaces(zone, zm.NationAt(wx, wy), Rng(FolkSalt));
         Person.NamePeople(zone, Rng(NameSalt));
+        Relations.Assign(zone, zm, Rng(Relations.MarketSalt));
         return zone;
     }
 

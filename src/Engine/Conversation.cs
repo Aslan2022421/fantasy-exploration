@@ -86,6 +86,7 @@ public sealed partial class Conversation
         if (game.CanTrade(who, out _)) rows.Add(new TalkOption(You("you.trade"), TalkAct.Trade, () => { }));
         if (IsMerchant) rows.Add(Topic("you.goods", () => Say(Line(Goods))));
         AddKnown(rows);
+        rows.Add(Topic("you.family", Family));
         if (known)
         {
             rows.Add(Topic("you.joke", () => Say(Line("joke"))));
@@ -93,6 +94,22 @@ public sealed partial class Conversation
         }
         rows.Add(Leave());
         return rows;
+    }
+
+    // 問家人：講得出名字與現在在哪（同村的講村裡哪一邊，搬走的講去哪個村子）
+    private void Family()
+    {
+        var kin = Relations.Of(game, who);
+        if (kin.Count == 0) { Say(Line("family.none")); return; }
+        var lines = kin.Select(r => r.Kind switch
+        {
+            Relations.KinKind => Line("family.kin", ("name", r.Name), ("place", r.Where)),
+            Relations.SpouseKind => Line("family.spouse", ("name", r.Name), ("side", r.Where)),
+            Relations.LoverKind => Line("family.lover", ("name", r.Name), ("side", r.Where)),
+            Relations.FriendKind => Line("family.friend", ("name", r.Name), ("side", r.Where)),
+            _ => Line("family.rival", ("name", r.Name), ("side", r.Where)),
+        }).ToList();
+        Say(string.Join("\n", lines));
     }
 
     // ---- 地方與人 ----

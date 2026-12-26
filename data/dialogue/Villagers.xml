@@ -270,6 +270,15 @@
   <say Id="compliment" Temper="Timid">是、是嗎？……你這樣盯著我看，我反而不好意思了。</say>
   <say Id="compliment" Temper="Cool">少灌迷湯了，有事就直說吧。</say>
 
+  <!-- 問家人：關係是同村的講哪一邊，搬走的講去哪個村子 -->
+  <say Id="you.family">家裡還有什麼人？</say>
+  <say Id="family.spouse">配偶是{name}，在{side}。</say>
+  <say Id="family.lover">戀人是{name}，在{side}。</say>
+  <say Id="family.friend">朋友{name}，在{side}。</say>
+  <say Id="family.rival">對頭是{name}，在{side}。</say>
+  <say Id="family.kin">家人{name}搬去{place}了。</say>
+  <say Id="family.none">家裡就我一個。</say>
+
   <!-- 換話題、道別 -->
   <say Id="you.change">我想問別的。</say>
   <say Id="change">你說。</say>

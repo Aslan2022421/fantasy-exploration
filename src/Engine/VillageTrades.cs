@@ -30,6 +30,7 @@ public static class VillageTrades
         var card = zm.Cards?.Village(home.x, home.y);
         if (races) VillageBuilder.AssignRaces(zone, zm.NationAt(zone.WX, zone.WY), Rng(FolkSalt), card?.Place.Id == "between" ? card.Nation.Neighbor : null, Rng(SideSalt));
         Person.NamePeople(zone, Rng(NameSalt), Person.LeanOf(card?.Nation.Life.Id), Rng(TemperSalt));
+        if (!zone.AllObjects().Any(o => o.HasPart<Relations>())) Relations.Assign(zone, zm, Rng(Relations.Salt));
         GiveGoods(zone, land, Rng(GoodsSalt));
     }
 

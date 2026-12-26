@@ -33,8 +33,8 @@ public static class Pathfinder
     public static bool CompanionYields(Zone zone, GameObject mover, int x, int y) => mover.HasTag("Player")
         && zone.CreatureAt(x, y) is { IsCompanion: true, IsMobile: true } mate && zone.CanEnter(mover, x, y, mate);
 
-    // 自動動作不會自己從岸上走進深水，也不走進黏人的樹液（Qud 的 InterruptAutowalk）；已經在裡面的可以走
-    public static bool StaysAshore(Zone zone, GameObject mover, int x, int y) => (mover.Swims || !zone.IsDeep(x, y) || mover.HasEffect<SwimmingEffect>())
+    // 不會游泳的不走進深水（G13：會溺死），也不走進黏人的樹液（Qud 的 InterruptAutowalk）；會游泳的不受限
+    public static bool StaysAshore(Zone zone, GameObject mover, int x, int y) => (mover.Swims || !zone.IsDeep(x, y))
         && (!zone.StopsAutoWalk(x, y) || zone.StopsAutoWalk(mover.X, mover.Y));
 
     // 生物追人：繞過牆、樹和其他生物走到目標旁邊；opensDoors 時沒鎖的關著的門（那格沒有別的生物）算走得過去；
@@ -44,16 +44,16 @@ public static class Pathfinder
 
     // 同一種走法，目的地是一格
     public static (int dx, int dy)? Toward(Zone zone, GameObject mover, int tx, int ty, bool opensDoors = false, Func<Door, bool>? canUnlock = null) =>
-        Step(zone, mover, tx, ty, (x, y) => zone.PitAt(x, y) == null && (zone.CanEnter(mover, x, y) ||
+        Step(zone, mover, tx, ty, (x, y) => zone.PitAt(x, y) == null && StaysAshore(zone, mover, x, y) && (zone.CanEnter(mover, x, y) ||
             (opensDoors && OpenableDoorAt(zone, x, y, canUnlock))));
 
     // 那一格有開得了的關著的門：沒鎖，或鎖著但 canUnlock 說有鑰匙
     public static bool OpenableDoorAt(Zone zone, int x, int y, Func<Door, bool>? canUnlock = null) =>
         zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { Open: false } d && (!d.Locked || canUnlock?.Invoke(d) == true));
 
-    // 生物自己走（閒晃）：只走 CanEnter 的格子，不開門，不看有沒有看過
+    // 生物自己走（閒晃）：只走 CanEnter 的格子，不開門，不看有沒有看過；不會游泳的不走進深水（G13）
     public static (int dx, int dy)? To(Zone zone, GameObject mover, int tx, int ty) =>
-        Step(zone, mover, tx, ty, (x, y) => zone.PitAt(x, y) == null && zone.CanEnter(mover, x, y));
+        Step(zone, mover, tx, ty, (x, y) => zone.PitAt(x, y) == null && StaysAshore(zone, mover, x, y) && zone.CanEnter(mover, x, y));
 
     // 起點和終點不管走不走得進去都當成可以，所以終點是人或箱子時，路會停在它面前。
     // 走一格的代價是 1 加那一格的難走程度（Qud 的 GridNode.Cost），能繞就不下水、不進孢子；knownOnly 是沒看過的格子不洩漏有什麼

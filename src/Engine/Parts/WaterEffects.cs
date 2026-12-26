@@ -18,7 +18,8 @@ public abstract class WaterEffect : Effect, IHandle<EndTurnEvent>
         return true;
     }
 
-    // 照腳下的水深換成該有的那一種；生物到了新的一格、放進世界、每回合結束時呼叫
+    // 照腳下的水深換成該有的那一種；生物到了新的一格、放進世界、每回合結束時呼叫。
+    // 不會游泳的生物在深水裡另外掛溺水倒數（G13），離開深水就解除、下次重新算
     internal static void Sync(GameObject o)
     {
         if (o.Zone is not { } zone) return;
@@ -28,6 +29,8 @@ public abstract class WaterEffect : Effect, IHandle<EndTurnEvent>
         if (!wade && o.GetEffect<WadingEffect>() is { } wading) o.RemoveEffect(wading);
         if (swim && !o.HasEffect<SwimmingEffect>()) o.ApplyEffect(new SwimmingEffect());
         if (wade && !o.HasEffect<WadingEffect>()) o.ApplyEffect(new WadingEffect());
+        if (swim && !o.Swims && !o.HasEffect<DrowningEffect>()) o.ApplyEffect(new DrowningEffect());
+        if ((!swim || o.Swims) && o.GetEffect<DrowningEffect>() is { } drowning) o.RemoveEffect(drowning);
     }
 }
 
@@ -46,4 +49,40 @@ public sealed class SwimmingEffect : WaterEffect
     public override string Name => "游泳";
     public override string StartText => Parent.HasTag("Player") ? "開始游泳。" : "";
     public override EffectMark? Mark => new("α", DfColor.LightBlue);
+}
+
+// 溺水（G13）：不會游泳的生物在深水裡連續待滿 10 回合就溺死；離開深水就解除、重新計算。
+// 開始時（冒險者）說還剩幾回合，剩 3 回合時警告；掉進深水會停下自動走路。
+public sealed class DrowningEffect : Effect, IHandle<EndTurnEvent>
+{
+    public const int Turns = 10, WarnAt = 3;
+
+    public int TurnsLeft { get; set; } = Turns;
+
+    public override string Name => "溺水";
+    public override string Details => $"在深水裡待滿 {Turns} 回合會溺死；還剩 {TurnsLeft} 回合。";
+    public override EffectKind Kind => EffectKind.Respiratory | EffectKind.Negative;
+    public override bool CountsDown => false;
+
+    public override void OnApply()
+    {
+        if (!Parent.HasTag("Player")) return;
+        Parent.FindGame()?.Log.Add($"水深過頂，還剩 {TurnsLeft} 回合就會溺死。");
+        if (Parent.FindGame() is { AutoRunning: true } game) game.InterruptAuto("你掉進深水");
+    }
+
+    public bool HandleEvent(EndTurnEvent e)
+    {
+        var game = Parent.FindGame();
+        if (Parent.IsDead || Parent.Swims || Parent.Zone is not { } zone || !zone.IsDeep(Parent.X, Parent.Y)) return true;
+        if (--TurnsLeft > 0)
+        {
+            if (Parent.HasTag("Player") && TurnsLeft == WarnAt) game?.Warn("快要溺水", $"還剩 {TurnsLeft} 回合就會溺死！");
+            return true;
+        }
+        if (Parent.HasTag("Player")) game?.Log.Add("你沉進水裡，溺死了。");
+        else if (game != null && game.Zone == zone && game.Visible[Parent.X, Parent.Y]) game.Log.Add($"{Parent.Name}在水裡溺死了。");
+        Damage.Deal(Parent, 1_000_000, null, new[] { DamageTags.Unavoidable });
+        return true;
+    }
 }

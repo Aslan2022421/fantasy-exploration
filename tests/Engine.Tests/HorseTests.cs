@@ -72,6 +72,89 @@ public class HorseTests
         Assert.Equal(speed, g.PlayerMoveSpeed);
     }
 
+    private static GameObject Ride(GameState g)
+    {
+        var at = FreeCells(g).First();
+        var horse = GameObjectFactory.Create("Horse");
+        g.Zone.Add(horse, at.x, at.y);
+        g.Perform(horse, Steed.Mount);
+        Assert.True(g.Player.HasEffect<RidingEffect>());
+        return horse;
+    }
+
+    private static void RidingBeside(GameState g, GameObject horse)
+    {
+        Assert.False(g.OnWorldMap);
+        Assert.Same(horse, g.MountedHorse);
+        Assert.Equal(g.Zone, horse.Zone);
+        Assert.Equal(1, Math.Max(Math.Abs(horse.X - g.Player.X), Math.Abs(horse.Y - g.Player.Y)));
+        Assert.True(g.Player.HasEffect<RidingEffect>());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void 上世界地圖馬不出現在上面_下來時在旁邊還騎著(bool walks)
+    {
+        var g = Quiet();
+        g.CanGetLost = false;
+        var horse = Ride(g);
+        Assert.True(g.EnterWorldMap());
+        Assert.DoesNotContain(g.Zone.AllObjects(), o => o.HasPart<Steed>());
+        Assert.True(g.Player.HasEffect<RidingEffect>());
+        // 馬不在這裡，不能下馬
+        Assert.DoesNotContain(g.ActionsFor(g.Player), a => a.Command == Steed.Dismount);
+        Assert.False(g.Dismount());
+        if (walks) g.PlayerStep(1, 0);
+        Assert.DoesNotContain(g.Zone.AllObjects(), o => o.HasPart<Steed>());
+        Assert.True(g.LeaveWorldMap());
+        RidingBeside(g, horse);
+        Assert.True(g.Dismount());
+        Assert.False(horse.GetPart<Steed>()!.Mounted);
+    }
+
+    [Fact]
+    public void 世界地圖上騎馬不會比較快()
+    {
+        long Cross(bool riding)
+        {
+            var g = Quiet();
+            g.CanGetLost = false;
+            if (riding) Ride(g);
+            Assert.True(g.EnterWorldMap());
+            Assert.Equal(100, g.PlayerMoveSpeed);
+            var start = g.Actions.Segments;
+            g.PlayerStep(1, 0);
+            return g.Actions.Segments - start;
+        }
+        Assert.Equal(Cross(false), Cross(true));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void 騎著馬存檔讀檔_在世界地圖上存的下來也還騎著(bool onMap)
+    {
+        var g = Quiet();
+        g.CanGetLost = false;
+        Ride(g);
+        if (onMap)
+        {
+            Assert.True(g.EnterWorldMap());
+            g.PlayerStep(1, 0);
+        }
+        var back = ConditionTests.Reload(g);
+        Assert.Equal(onMap, back.OnWorldMap);
+        if (onMap)
+        {
+            Assert.DoesNotContain(back.Zone.AllObjects(), o => o.HasPart<Steed>());
+            Assert.True(back.LeaveWorldMap());
+            Assert.True(g.LeaveWorldMap());
+        }
+        RidingBeside(back, back.MountedHorse!);
+        Assert.Equal(g.PlayerMoveSpeed, back.PlayerMoveSpeed);
+    }
+
     [Fact]
     public void 跨區時馬跟過來_馬死掉人摔下來()
     {

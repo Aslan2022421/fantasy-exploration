@@ -500,6 +500,7 @@
       <table Name="Loot 2" Weight="95" Number="2-4" />
       <table Name="Special Chest 2" Weight="5" />
     </group>
+    <table Name="Gems" Chance="5" />
   </population>
 
   <population Name="Special Chest 2">
@@ -516,6 +517,7 @@
       <table Name="Loot 3" Weight="95" Number="2-4" />
       <table Name="Special Chest 3" Weight="5" />
     </group>
+    <table Name="Gems" Chance="5" />
   </population>
 
   <population Name="Special Chest 3">
@@ -532,6 +534,7 @@
       <table Name="Loot 4" Weight="95" Number="2-4" />
       <table Name="Special Chest 4" Weight="5" />
     </group>
+    <table Name="Gems" Chance="5" />
   </population>
 
   <population Name="Special Chest 4">
@@ -548,6 +551,7 @@
       <table Name="Loot 5" Weight="95" Number="2-4" />
       <table Name="Special Chest 5" Weight="5" />
     </group>
+    <table Name="Gems" Chance="5" />
   </population>
 
   <population Name="Special Chest 5">

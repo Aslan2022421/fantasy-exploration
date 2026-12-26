@@ -41,6 +41,63 @@
     <description>圓潤的白珠子，在掌心裡發亮。</description>
   </object>
 
+  <!-- 寶石原石（G2）：名字、價格與比重照本機 Qud 2.0.213 的 Gemstone 與 Gemstones 表（只取原石，不取切好的）；字與重量照珍珠 -->
+  <object Name="Agate" Inherits="Equipment">
+    <part Name="Render" DisplayName="瑪瑙" RenderString="°" Color="Brown" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="100" />
+    <tag Name="Category" Value="寶石" />
+    <description>半透明的石頭，裡面有一圈一圈的紋路。</description>
+  </object>
+
+  <object Name="Topaz" Inherits="Equipment">
+    <part Name="Render" DisplayName="黃玉" RenderString="°" Color="Yellow" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="150" />
+    <tag Name="Category" Value="寶石" />
+    <description>蜜黃色的原石，表面還沾著一點砂。</description>
+  </object>
+
+  <object Name="Jasper" Inherits="Equipment">
+    <part Name="Render" DisplayName="碧玉" RenderString="°" Color="Green" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="200" />
+    <tag Name="Category" Value="寶石" />
+    <description>暗綠色的石頭，摸起來像蠟一樣滑。</description>
+  </object>
+
+  <object Name="Amethyst" Inherits="Equipment">
+    <part Name="Render" DisplayName="紫水晶" RenderString="°" Color="Magenta" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="250" />
+    <tag Name="Category" Value="寶石" />
+    <description>切面還沒磨過，透著淡淡的紫光。</description>
+  </object>
+
+  <object Name="Sapphire" Inherits="Equipment">
+    <part Name="Render" DisplayName="藍寶石" RenderString="°" Color="Blue" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="300" />
+    <tag Name="Category" Value="寶石" />
+    <description>深藍色的原石，轉到亮處才看得到裡面的光。</description>
+  </object>
+
+  <object Name="Emerald" Inherits="Equipment">
+    <part Name="Render" DisplayName="祖母綠" RenderString="°" Color="LightGreen" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="350" />
+    <tag Name="Category" Value="寶石" />
+    <description>翠綠的石頭，外皮底下透出鮮亮的顏色。</description>
+  </object>
+
+  <object Name="Peridot" Inherits="Equipment">
+    <part Name="Render" DisplayName="橄欖石" RenderString="°" Color="Yellow" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="350" />
+    <tag Name="Category" Value="寶石" />
+    <description>黃綠色的晶石，在陽光下像橄欖油一樣透亮。</description>
+  </object>
+
   <!-- 自訂：Qud 的珊瑚是拿不起來的地形，價格照 Copper Nugget -->
   <object Name="CoralPiece" Inherits="Equipment">
     <part Name="Render" DisplayName="珊瑚" RenderString="Y" Color="LightRed" />

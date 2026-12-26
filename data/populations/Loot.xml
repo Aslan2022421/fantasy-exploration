@@ -46,6 +46,20 @@
       <table Name="Loot 1" Weight="95" Number="2-4" />
       <table Name="Special Chest 1" Weight="5" />
     </group>
+    <!-- G2：5% 開得到一顆寶石原石（少見）；權重照 Qud 的 Gemstones 表 -->
+    <table Name="Gems" Chance="5" />
+  </population>
+
+  <population Name="Gems">
+    <group Style="pickone">
+      <object Blueprint="Agate" Weight="800" />
+      <object Blueprint="Topaz" Weight="600" />
+      <object Blueprint="Jasper" Weight="400" />
+      <object Blueprint="Amethyst" Weight="200" />
+      <object Blueprint="Sapphire" Weight="100" />
+      <object Blueprint="Emerald" Weight="40" />
+      <object Blueprint="Peridot" Weight="20" />
+    </group>
   </population>
 
   <population Name="Special Chest 1">

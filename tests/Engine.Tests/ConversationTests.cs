@@ -227,6 +227,37 @@ public class ConversationTests
         Assert.Equal(Speech.Raw($"matter.{g.OfferQuest().TargetName}").Single(), Choose(c, You("you.matter")).Text);
     }
 
+    // ---- 說笑、稱讚（G1） ----
+
+    [Fact]
+    public void 見過面才有說笑與稱讚_照脾氣回話_不影響好感()
+    {
+        var g = new GameState(3);
+        var o = Plain(g);
+        var me = o.GetPart<Person>()!;
+        Assert.False(me.Met);
+        var first = new Conversation(g, o);
+        Assert.True(me.Met);
+        Assert.False(Has(first, You("you.joke")));
+        Assert.False(Has(first, You("you.compliment")));
+        var faction = o.GetPart<Brain>()!.Faction;
+        var before = g.ReputationWith(faction);
+        var jokes = new HashSet<string>();
+        var compliments = new HashSet<string>();
+        foreach (var t in Enum.GetValues<Temper>())
+        {
+            me.Temper = t;
+            var second = new Conversation(g, o);
+            Assert.True(Has(second, You("you.joke")));
+            Assert.True(Has(second, You("you.compliment")));
+            jokes.Add(Choose(second, You("you.joke")).Text);
+            compliments.Add(Choose(new Conversation(g, o), You("you.compliment")).Text);
+        }
+        Assert.Equal(Speech.Raw("joke").ToHashSet(), jokes);
+        Assert.Equal(Speech.Raw("compliment").ToHashSet(), compliments);
+        Assert.Equal(before, g.ReputationWith(faction));
+    }
+
     // ---- 問路、遺跡 ----
 
     [Fact]

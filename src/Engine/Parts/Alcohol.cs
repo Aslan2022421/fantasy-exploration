@@ -14,7 +14,7 @@ public sealed class Alcohol : Part
     public void Sip(GameState game)
     {
         var turn = (int)game.Actions.Turns;
-        Servings = turn - LastTurn <= Window ? Servings + 1 : 1;
+        Servings = turn - LastTurn < Window ? Servings + 1 : 1;
         LastTurn = turn;
         if (Servings <= Limit) return;
         Servings = 0;

@@ -279,12 +279,13 @@
 
   <!-- 問家人：關係是同村的講哪一邊，搬走的講去哪個村子 -->
   <say Id="you.family">家裡還有什麼人？</say>
-  <say Id="family.spouse">配偶是{name}，在{side}。</say>
-  <say Id="family.lover">戀人是{name}，在{side}。</say>
-  <say Id="family.friend">朋友{name}，在{side}。</say>
-  <say Id="family.rival">對頭是{name}，在{side}。</say>
+  <say Id="family.spouse">配偶是{name}，在{place}。</say>
+  <say Id="family.lover">戀人是{name}，在{place}。</say>
   <say Id="family.kin">家人{name}搬去{place}了。</say>
   <say Id="family.none">家裡就我一個。</say>
+  <say Id="you.friends">你跟村裡的人處得怎麼樣？</say>
+  <say Id="friends.friend">我最要好的是{name}，在{place}。</say>
+  <say Id="friends.rival">跟我合不來的是{name}，在{place}。</say>
 
   <!-- 看到有人死（G8）：在場看得到的村民各說一句，配偶、戀人、朋友另有說法 -->
   <say Id="death.see" Temper="Warm">啊……{dead}死了！怎麼會這樣。</say>

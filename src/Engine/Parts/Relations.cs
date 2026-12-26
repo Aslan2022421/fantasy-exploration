@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 村裡的人跟誰有關係（G7）：配偶、戀人、朋友、對頭都是兩邊互相的，存對方編號；家人是搬去別村的親人，記名字與村莊座標。
-// 只給對話與查看用，不影響好感與打鬥
+// 兩個人之間最多一種關係，有配偶的人沒有戀人。只給對話與查看用，不影響好感與打鬥
 public sealed class Relations : Part
 {
     public string Spouse { get; set; } = "";
@@ -26,14 +26,12 @@ public sealed class Relations : Part
         var n = people.Count;
         if (n >= 2)
         {
-            // 每一種至少一對、大約每五到六個人多一對；四種各從不同的位置開始配，才不會全是同一對
+            // 每一種至少一對、大約每五到六個人多一對；人太少配不出來就少一種
             var pairs = Math.Max(1, n / 5);
-            Pair(people, rng, 0, pairs, "Spouse");
-            Pair(people, rng, 1, pairs, "Lover");
-            Pair(people, rng, 2, pairs, "Friend");
-            Pair(people, rng, 3, pairs, "Rival");
+            foreach (var kind in new[] { "Spouse", "Lover", "Friend", "Rival" }) Pair(people, rng, pairs, kind);
         }
-        var home = zm.HomeOf(zone.WX, zone.WY) ?? (zone.WX, zone.WY);
+        // 市集的人是中間那個聚落的，家人不會是搬去自己的村子
+        var home = zone.Home ?? zm.HomeOf(zone.WX, zone.WY) ?? (zone.WX, zone.WY);
         var others = zm.Villages.Where(v => v != home).ToList();
         if (others.Count == 0) return;
         foreach (var o in people)
@@ -50,19 +48,24 @@ public sealed class Relations : Part
         }
     }
 
-    private static void Pair(List<GameObject> people, Random rng, int shift, int pairs, string kind)
+    // 打亂順序，前面的先挑後面第一個配得上的
+    private static void Pair(List<GameObject> people, Random rng, int pairs, string kind)
     {
-        var order = people.OrderBy(_ => rng.Next()).ToList();
-        for (var i = 0; i < pairs && i * 2 + 1 < order.Count; i++)
+        var free = people.OrderBy(_ => rng.Next()).Where(o => kind != "Lover" || Get(o, "Spouse").Length == 0).ToList();
+        while (pairs > 0 && free.Count > 1)
         {
-            var a = order[(i * 2 + shift) % order.Count];
-            var b = order[(i * 2 + 1 + shift) % order.Count];
-            if (a == b) continue;
-            if (Get(a, kind).Length > 0 || Get(b, kind).Length > 0) continue;
+            var a = free[0];
+            free.RemoveAt(0);
+            if (free.FirstOrDefault(o => !Related(a, o)) is not { } b) continue;
+            free.Remove(b);
             Set(a, kind, b.Id.ToString());
             Set(b, kind, a.Id.ToString());
+            pairs--;
         }
     }
+
+    private static bool Related(GameObject a, GameObject b) =>
+        a.GetPart<Relations>() is { } r && new[] { r.Spouse, r.Lover, r.Friend, r.Rival }.Contains(b.Id.ToString());
 
     private static string Get(GameObject o, string kind) => o.GetPart<Relations>() is not { } r ? "" : kind switch
     {
@@ -81,8 +84,8 @@ public sealed class Relations : Part
         }
     }
 
-    // 這個人的關係：種類、名字、在哪（村裡哪一邊，或搬去哪裡）。查不到對方就不列
-    public static List<Relative> Of(GameState game, GameObject who)
+    // 這個人的關係：種類、名字、在哪（「村裡西邊」，搬走的是「西邊的村子」）。查不到對方就不列
+    public static List<Relative> Of(GameObject who)
     {
         var list = new List<Relative>();
         if (who.GetPart<Relations>() is not { } r) return list;
@@ -99,7 +102,7 @@ public sealed class Relations : Part
         Add(LoverKind, r.Lover);
         Add(FriendKind, r.Friend);
         Add(RivalKind, r.Rival);
-        if (r.KinName.Length > 0 && r.KinX >= 0) list.Add(new Relative(KinKind, r.KinName, game.VillageName(r.KinX, r.KinY)));
+        if (r.KinName.Length > 0 && r.KinX >= 0) list.Add(new Relative(KinKind, r.KinName, $"{GameState.Compass(r.KinX - who.Zone!.WX, r.KinY - who.Zone.WY)}邊的村子"));
         return list;
     }
 
@@ -112,4 +115,11 @@ public sealed class Relations : Part
 }
 
 // 一個關係：配偶、戀人、朋友、對頭，或搬去別村的家人
-public sealed record Relative(string Kind, string Name, string Where);
+public sealed record Relative(string Kind, string Name, string Where)
+{
+    // 配偶、戀人、搬走的家人算家裡的人；朋友與對頭是另一個話題
+    public bool IsFamily => Kind is Relations.SpouseKind or Relations.LoverKind or Relations.KinKind;
+
+    // 查看視窗寫的：「朋友艾達（村裡西邊）」「家人艾達（搬去西邊的村子）」
+    public string Text => $"{Kind}{Name}（{(Kind == Relations.KinKind ? "搬去" : "")}{Where}）";
+}

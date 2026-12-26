@@ -2249,7 +2249,9 @@ DF 沒有蓍草、薄荷、蘆薈、香茅、蘆葦根：野生的採完 30 天�
 
 - 做法照 Qud 的 `Campfire`（`CookFromIngredients`、`CookFromRecipe`、`Preserve`、`CookPresetMeal`）；廚房照 DF 要塞的 `Kitchen`。
 - 不能煮的情形、效果到變餓為止，跟「隨便煮一餐」一樣。
-- 還沒定：廚房能不能也做營火那三項；固定菜色有哪幾道；食譜從哪裡學；除了種麥的村子，哪些聚落有廚房；冒險者能不能自己用磨坊。
+- [ ] 廚房是住家裡的一角，擺一個灶、一張桌子，不另外蓋房子。每一區有房子的放一個，隨機挑一間屋（Qud 一村一個爐子，`Village` 的 `generateVillageOven`）。
+- 灶跟村裡的井、營火一樣，大家都能用，不算動村民的東西；屋裡箱子的東西照「動村民的東西」。
+- 還沒定：廚房能不能也做營火那三項；固定菜色有哪幾道；食譜從哪裡學；冒險者能不能自己用磨坊。
 
 每種食物醃一次變幾份、當材料煮的效果（Qud `Foods.xml` 的 `PreservableItem`、`PreparedCookingIngredient`；效果數字在 `CookingDomain*` 各類別）：
 

@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// S3 涉水與游泳：變慢、下水前先問、自動走路不下水、敵人追得過來、火把進水會熄
+// S3 涉水與游泳：變慢、下水前先問、自動走路不下水、不會游泳的敵人不下水、火把進水會熄
 public class SwimmingTests
 {
     public SwimmingTests() => TestData.Load();
@@ -102,19 +102,18 @@ public class SwimmingTests
     }
 
     [Fact]
-    public void 敵人會游過深水來追_繞路比較近就繞()
+    public void 不會游泳的敵人不下深水來追_有路就繞過來()
     {
+        // 會溺死（G13），所以隔著一整條河追不過來
         var g = Shore();
         var wolf = PotionHelp.Put(g, "Wolf", 12, 0, hostile: true);
-        var swam = false;
-        for (var i = 0; i < 60 && Math.Abs(wolf.X - g.Player.X) > 1; i++)
+        for (var i = 0; i < 60; i++)
         {
             g.Wait();
-            swam |= wolf.HasEffect<SwimmingEffect>();
+            Assert.False(wolf.HasEffect<SwimmingEffect>());
         }
-        Assert.True(swam);
-        Assert.True(Math.Abs(wolf.X - g.Player.X) <= 1);
-        // 深水一格算 6、淺水算 2：旁邊兩列就是陸地時不下水
+        Assert.True(wolf.X >= 50);
+        // 旁邊就是陸地時繞過來
         var near = Shore(bottom: 13);
         var other = PotionHelp.Put(near, "Wolf", 12, 0, hostile: true);
         for (var i = 0; i < 60 && Math.Abs(other.X - near.Player.X) > 1; i++)
@@ -122,6 +121,7 @@ public class SwimmingTests
             near.Wait();
             Assert.False(other.HasEffect<SwimmingEffect>());
         }
+        Assert.True(Math.Abs(other.X - near.Player.X) <= 1);
     }
 
     [Fact]

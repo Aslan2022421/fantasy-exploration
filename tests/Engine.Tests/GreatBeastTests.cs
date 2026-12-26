@@ -50,6 +50,8 @@ public class GreatBeastTests
         {
             var zm = new ZoneManager(seed);
             var g = new GameState(seed);
+            // 打得過的人才會被託
+            g.Player.GetStat(Stats.Level)!.BaseValue = 30;
             g.Quests.Add(new Quest { Id = 1, GiverZone = g.Zone.Id, Kind = QuestKind.Site, TargetName = "某地", SiteId = "0.0", Need = 1, Progress = 1, TurnedIn = true });
             var q = g.OfferQuest();
             if (q.Kind != QuestKind.Slay || q.SiteId.Length == 0) continue;
@@ -58,6 +60,55 @@ public class GreatBeastTests
             return (g, q, b);
         }
         throw new InvalidOperationException("找不到村長托巨獸任務的世界");
+    }
+
+    // 有名字的巨獸難度「難」以上不託：1 級的冒險者一直遇不到，等級夠了才有
+    [Fact]
+    public void 打不過的巨獸不託()
+    {
+        int Offered(int level)
+        {
+            var beasts = 0;
+            for (var seed = 0; seed < 25; seed++)
+            {
+                var g = new GameState(seed);
+                g.Player.GetStat(Stats.Level)!.BaseValue = level;
+                for (var i = 0; i < 8; i++)
+                {
+                    var q = g.OfferQuest();
+                    if (q is { Kind: QuestKind.Slay, SiteId.Length: > 0 })
+                    {
+                        beasts++;
+                        Assert.True(Difficulty.Value(g.Player, GameObjectFactory.Create(q.Target)) < Difficulty.Hard);
+                    }
+                    q.TurnedIn = true;
+                    g.Quests.Add(q);
+                }
+            }
+            return beasts;
+        }
+        Assert.Equal(0, Offered(1));
+        Assert.True(Offered(30) > 0);
+    }
+
+    [Fact]
+    public void 拒絕過巨獸_下次改託別的事()
+    {
+        var (g, q, _) = GreatOffer(needNearVillage: false);
+        var elder = Elder(g);
+        void Pick(Conversation c, string id) => c.Options.Single(o => o.Label == You(id)).Do();
+        var talk = new Conversation(g, elder);
+        Pick(talk, "you.help");
+        Assert.Contains(q.TargetName, talk.Text);
+        Pick(talk, "you.refuse");
+        Pick(talk, "you.help");
+        Assert.DoesNotContain(q.TargetName, talk.Text);
+        var other = g.OfferQuest();
+        Assert.False(other is { Kind: QuestKind.Slay, SiteId.Length: > 0 });
+        // 存檔讀檔也記得，問幾次都一樣
+        Assert.Equal(other.Text, ConditionTests.Reload(g).OfferQuest().Text);
+        Pick(talk, "you.accept");
+        Assert.Equal(other.Title, g.CurrentQuest!.Title);
     }
 
     [Fact]

@@ -70,7 +70,7 @@ public sealed partial class Conversation
         me.Refused = 0;
         // 要對付的怪物難度在「難」以上就擔心你（照 Difficulty）；找地點的看那裡住著誰
         var foe = q.Kind switch { QuestKind.Slay => q.Target, QuestKind.Site => game.OwnerOf(Site.Parse(q.SiteId)), _ => "Goblin" };
-        return Line(foe == "" || Difficulty.Value(game.Player, GameObjectFactory.Template(foe)!) < 5 ? "accept.able" : "accept.weak") + mark;
+        return Line(foe == "" || Difficulty.Value(game.Player, GameObjectFactory.Template(foe)!) < Difficulty.Hard ? "accept.able" : "accept.weak") + mark;
     }
 
     // ---- 找地點：怎麼走 ----

@@ -32,6 +32,18 @@
     <description>鋪著乾草的木床。</description>
   </object>
 
+  <!-- G4 鋪蓋（自訂）：捲起來帶著走，丟在地上就能睡；跟床一樣用 Bed 零件，丟下時記 DroppedByPlayer，村民不會來睡 -->
+  <object Name="Bedroll" Inherits="Item">
+    <part Name="Render" DisplayName="鋪蓋" RenderString="≡" Color="Brown" RenderLayer="3" />
+    <part Name="Physics" Takeable="true" Weight="4" />
+    <part Name="Bed" />
+    <part Name="Commerce" Value="20" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
+    <tag Name="Furniture" />
+    <description>捲起來的厚布墊，攤開就能睡。</description>
+  </object>
+
   <object Name="Table" Inherits="Object">
     <part Name="Render" DisplayName="桌子" RenderString="π" Color="Brown" RenderLayer="3" />
     <part Name="Inventory" />

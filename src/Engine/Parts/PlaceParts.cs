@@ -61,7 +61,8 @@ public sealed class Bed : Part, IHandle<GetActionsEvent>
 
     public bool HandleEvent(GetActionsEvent e)
     {
-        e.Add(new ObjectAction(SleepOn, 'S', "睡覺") { Default = 10, Use = true, TouchesOwned = true });
+        // 收在背包或身上的鋪蓋不能直接睡，要先丟在地上
+        if (!e.Game.Holds(Parent)) e.Add(new ObjectAction(SleepOn, 'S', "睡覺") { Default = 10, Use = true, TouchesOwned = true });
         return true;
     }
 }

@@ -13,6 +13,8 @@
       <object Blueprint="CopperLongSword" />
       <object Blueprint="CopperSpear" />
       <object Blueprint="LeatherArmor" />
+      <!-- G4：商人有賣鋪蓋 -->
+      <object Blueprint="Bedroll" />
       <object Blueprint="Torch" Number="4" />
       <object Blueprint="Waterskin" Number="4" />
       <object Blueprint="EmptyWaterskin" Number="4" />

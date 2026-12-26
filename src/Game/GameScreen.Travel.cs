@@ -26,6 +26,8 @@ internal sealed partial class GameScreen
         new(null, "休息到回滿", "", () => { CloseWindows(); game.StartRest(); Redraw(); }),
         new(null, "休息到同伴也回滿", "", () => { CloseWindows(); game.StartRestParty(); Redraw(); }),
         new(null, "休息到天亮", "", () => { CloseWindows(); game.StartRestToDay(); Redraw(); }),
+        new(null, "寫詩", "花半天", () => { CloseWindows(); game.StartWriting(WritingKind.Poem); Redraw(); }),
+        new(null, "作曲", "花半天", () => { CloseWindows(); game.StartWriting(WritingKind.Song); Redraw(); }),
         game.CanResume
             ? new(null, "繼續剛才的事", game.ResumeText, () =>
             {

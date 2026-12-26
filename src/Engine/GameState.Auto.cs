@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 自動動作（等待、休息；S2 起中斷規則讓自動走路、探索、攻擊共用）。一次只跑一回合：
 // 畫面每隔一段時間呼叫 TickAuto，跑完一回合就重畫，途中可以被打斷。
 // 看得到敵人就不讓開始，訊息寫看到誰；進行的進度寫在 AutoProgress，做完在訊息寫結束
-public enum AutoKind { None, Wait, Rest, RestToDay, Walk, Explore, AutoAttack, Sleep, Dig, RestParty }
+public enum AutoKind { None, Wait, Rest, RestToDay, Walk, Explore, AutoAttack, Sleep, Dig, RestParty, Write }
 
 public sealed partial class GameState
 {
@@ -42,6 +42,7 @@ public sealed partial class GameState
         AutoKind.AutoAttack => "攻擊",
         AutoKind.Sleep => "睡覺",
         AutoKind.Dig => "挖掘",
+        AutoKind.Write => writing == WritingKind.Poem ? "寫詩" : "作曲",
         _ => "",
     };
 
@@ -63,6 +64,7 @@ public sealed partial class GameState
         AutoKind.Dig => $"挖掘中：還剩 {digLine.Count} 格",
         AutoKind.Sleep => $"睡覺中：還剩 {VoluntarySleep?.Duration ?? 0} 回合",
         AutoKind.AutoAttack => Target != null ? $"攻擊中：還剩 {Math.Max(Math.Abs(Target.X - Player.X), Math.Abs(Target.Y - Player.Y))} 格" : "攻擊中",
+        AutoKind.Write => $"{AutoName}中：還剩 {Math.Max(0, autoTotal - autoDone)} 回合",
         _ => "",
     };
 
@@ -242,7 +244,7 @@ public sealed partial class GameState
         Actions.PlayerSkipped = false;
         switch (kind)
         {
-            case AutoKind.Wait or AutoKind.Rest or AutoKind.RestToDay or AutoKind.RestParty or AutoKind.Sleep:
+            case AutoKind.Wait or AutoKind.Rest or AutoKind.RestToDay or AutoKind.RestParty or AutoKind.Sleep or AutoKind.Write:
                 Wait();
                 break;
             case AutoKind.Walk:
@@ -288,6 +290,9 @@ public sealed partial class GameState
             case AutoKind.RestToDay when Now.IsDay:
             case AutoKind.RestParty when !PartyHeals:
                 FinishAuto("你結束休息。");
+                return false;
+            case AutoKind.Write when autoDone >= autoTotal:
+                FinishWriting();
                 return false;
             default:
                 return true;

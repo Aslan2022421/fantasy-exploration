@@ -56,6 +56,7 @@
   <!-- ==== 人 ==== -->
 
   <object Name="MarketFruit" Inherits="Merchant">
+    <part Name="Hawker" />
     <part Name="Render" DisplayName="水果販" Color="LightRed" />
     <part Name="SelfPreservation" Threshold="50" />
     <part Name="Restocker" Table="Market Fruit" Chance="71" />
@@ -63,6 +64,7 @@
   </object>
 
   <object Name="MarketBooks" Inherits="Merchant">
+    <part Name="Hawker" />
     <part Name="Render" DisplayName="書販" Color="LightGray" />
     <part Name="SelfPreservation" Threshold="50" />
     <part Name="Restocker" Table="Market Books" Chance="71" />
@@ -70,11 +72,13 @@
   </object>
 
   <object Name="MarketApothecary" Inherits="Apothecary">
+    <part Name="Hawker" />
     <part Name="SelfPreservation" Threshold="50" />
     <part Name="Restocker" Table="Market Apothecary" Chance="71" />
   </object>
 
   <object Name="MarketFish" Inherits="Merchant">
+    <part Name="Hawker" />
     <part Name="Render" DisplayName="魚販" Color="Cyan" />
     <part Name="SelfPreservation" Threshold="50" />
     <part Name="Restocker" Table="Market Fish" Chance="71" />
@@ -82,6 +86,7 @@
   </object>
 
   <object Name="MarketShoes" Inherits="Merchant">
+    <part Name="Hawker" />
     <part Name="Render" DisplayName="鞋匠" Color="Brown" />
     <part Name="SelfPreservation" Threshold="50" />
     <part Name="Restocker" Table="Market Shoes" Chance="71" />
@@ -89,6 +94,7 @@
   </object>
 
   <object Name="MarketHats" Inherits="Merchant">
+    <part Name="Hawker" />
     <part Name="Render" DisplayName="帽匠" Color="LightBlue" />
     <part Name="SelfPreservation" Threshold="50" />
     <part Name="Restocker" Table="Market Hats" Chance="71" />
@@ -96,6 +102,7 @@
   </object>
 
   <object Name="MarketGloves" Inherits="Merchant">
+    <part Name="Hawker" />
     <part Name="Render" DisplayName="手套匠" Color="Yellow" />
     <part Name="SelfPreservation" Threshold="50" />
     <part Name="Restocker" Table="Market Gloves" Chance="71" />
@@ -104,6 +111,7 @@
 
   <!-- Qud 的 Haberdasher：賣披在背上的 -->
   <object Name="MarketCloaks" Inherits="Merchant">
+    <part Name="Hawker" />
     <part Name="Render" DisplayName="雜貨商" Color="Magenta" />
     <part Name="SelfPreservation" Threshold="50" />
     <part Name="Restocker" Table="Market Cloaks" Chance="71" />
@@ -111,6 +119,7 @@
   </object>
 
   <object Name="MarketArmor" Inherits="Merchant">
+    <part Name="Hawker" />
     <part Name="Render" DisplayName="護甲匠" Color="White" />
     <part Name="SelfPreservation" Threshold="30" />
     <part Name="Restocker" Table="Market Armor" Chance="71" />
@@ -118,6 +127,7 @@
   </object>
 
   <object Name="MarketHerder" Inherits="Merchant">
+    <part Name="Hawker" />
     <part Name="Render" DisplayName="牧人" Color="Brown" />
     <part Name="SelfPreservation" Threshold="50" />
     <part Name="Restocker" Table="Market Herder" Chance="71" />

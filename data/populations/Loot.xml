@@ -64,13 +64,12 @@
     </group>
   </population>
 
-  <!-- 食物：權重前兩項照 Qud 的 Food 1（Vinewafer、Starapple），後三項自訂 -->
+  <!-- 食物：權重前兩項照 Qud 的 Food 1（Vinewafer、Starapple），後兩項自訂 -->
   <population Name="Food 1">
     <group Style="pickone">
       <object Blueprint="ReedRoot" Weight="50" Number="1d2" />
       <object Blueprint="ColdBerry" Weight="10" />
       <object Blueprint="Banana" Weight="10" />
-      <object Blueprint="GlowMushroom" Weight="5" />
       <object Blueprint="FishMeat" Weight="5" />
     </group>
   </population>

@@ -117,8 +117,6 @@
     <tag Name="Trees" Value="GiantMushroom" />
     <tag Name="Creatures" Value="FungalForest" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Plant" Value="GlowMushroomPlant" />
-    <tag Name="PlantCount" Value="15-40" />
   </object>
 
   <!-- TerrainDeepJungle（DeepJungleZoneGlobals-Vegetation 約 1000 棵，格子放不下，取 480） -->

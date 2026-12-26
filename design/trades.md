@@ -39,7 +39,7 @@
 |---|---|---|
 | 賣魚的 | 魚肉、烤魚肉 | 紫色晶石 `npc_fish_trader`、`npc_fisher` |
 | 賣水果的 | 香蕉、寒地漿果 | 紫色晶石 `npc_fruit_trader`；DF `Fruit and vegetable market`；Qud `AppleMerchant`、`BananaRancher` |
-| 賣蔬菜的 | 蘆葦根、發光菇 | 紫色晶石 `npc_vegetable_trader` |
+| 賣蔬菜的 | 蘆葦根 | 紫色晶石 `npc_vegetable_trader` |
 | 裁縫 | 布做的衣物 | 紫色晶石 `npc_tailor`；Qud 的 `HatterInventory`、`HaberdasherInventory` |
 | 做弓的 | 短弓、複合弓、箭 | DF `Bowyer's shop` |
 | 賣書的 | 舊書 | Qud `BookBinderInventory` |

@@ -206,7 +206,7 @@ public static partial class SaveGame
             if (zone.IsWorldMap) zone.SightRadius = ZoneManager.WorldMapSight;
             var seen = ze.GetProperty("Seen").GetString()!;
             for (var i = 0; i < seen.Length; i++) zone.Seen[i % Zone.Width, i / Zone.Width] = seen[i] == '1';
-            foreach (var oe in ze.GetProperty("Objects").EnumerateArray())
+            foreach (var oe in ze.GetProperty("Objects").EnumerateArray().Where(e => !IsGone(e)))
             {
                 var o = ReadObject(oe, version, angry);
                 zone.Add(o, oe.GetProperty("X").GetInt32(), oe.GetProperty("Y").GetInt32());
@@ -287,13 +287,13 @@ public static partial class SaveGame
                 if (known.Contains(key)) full[key] = key is nameof(MissileWeapon.LoadedAmmo) or nameof(Door.Key) or nameof(FleeEffect.SourceBlueprint) ? NewName(value, version) : value;
             var part = o.AddPart(GameObjectFactory.CreatePart(type, full));
             if (part is Inventory bag)
-                foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Select(e => ReadObject(e, version)))
+                foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Where(e => !IsGone(e)).Select(e => ReadObject(e, version)))
                 {
                     item.Holder = o;
                     bag.Objects.Add(item);
                 }
             if (part is Body body)
-                foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject())
+                foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject().Where(s => !IsGone(s.Value)))
                 {
                     var item = ReadObject(slot.Value, version);
                     item.Holder = o;

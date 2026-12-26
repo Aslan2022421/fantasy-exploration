@@ -46,7 +46,6 @@ public class HarvestTests
     [InlineData("AloePlant", "Aloe", "蘆薈")]
     [InlineData("LemongrassPlant", "Lemongrass", "香茅")]
     [InlineData("ReedRootPlant", "ReedRoot", "蘆葦根")]
-    [InlineData("GlowMushroomPlant", "GlowMushroom", "發光菇")]
     [InlineData("BananaTree", "Banana", "香蕉")]
     public void 熟的採得到一到兩個_花一個動作_採完留著變沒熟(string plant, string product, string name)
     {
@@ -173,6 +172,27 @@ public class HarvestTests
     }
 
     [Fact]
+    public void 舊存檔裡的發光菇讀到就略過_其他東西都在()
+    {
+        var g = Quiet();
+        g.Bag.Add(GameObjectFactory.Create("Mint"));
+        g.Bag.Add(GameObjectFactory.Create("Aloe"));
+        var (plant, _) = Beside(g, "LemongrassPlant");
+        var path = Path.Combine(Path.GetTempPath(), $"fe-glow-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            // 借薄荷與香茅的位置，換成那時候的藍圖名
+            File.WriteAllText(path, File.ReadAllText(path).Replace("\"Blueprint\":\"Mint\"", "\"Blueprint\":\"GlowMushroom\"").Replace("\"Blueprint\":\"LemongrassPlant\"", "\"Blueprint\":\"GlowMushroomPlant\""));
+            var back = SaveGame.Load(path)!;
+            Assert.Equal((0, 1), (Have(back, "Mint"), Have(back, "Aloe")));
+            Assert.DoesNotContain(back.World.Zones.Values.SelectMany(z => z.AllObjects()), o => o.Blueprint.StartsWith("GlowMushroom"));
+            Assert.NotEmpty(back.Zone.ObjectsAt(plant.X, plant.Y));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void 存檔讀回來_熟不熟與哪時候採的都在()
     {
         var g = Quiet();
@@ -202,7 +222,6 @@ public class HarvestTests
     [InlineData("WorldDesert", "AloePlant", 1, 4, 100)]
     [InlineData("WorldJungle", "LemongrassPlant", 2, 5, 100)]
     [InlineData("WorldReedMarsh", "ReedRootPlant", 160, 200, 5)]
-    [InlineData("WorldFungalForest", "GlowMushroomPlant", 15, 40, 25)]
     [InlineData("WorldBananaGrove", "BananaTree", 1, 2000, 2)]
     public void 各地形長出該有的植株_熟的比例差不多_不長在路上與別的東西上(string land, string plant, int min, int max, int percent)
     {

@@ -122,11 +122,36 @@ public sealed partial class GameState
         if (killer != null && where != null) Avenge(target, killer, where);
         if (target.IsCompanion) { CompanionDied(target, killer); return; }
         if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target, killer);
+        WitnessesReact(target, where);
         // 同伴打倒的也算冒險者的
         if (killer == null || !SameParty(killer, Player)) return;
         if (!target.IsCreature) return;
         CountKill(target, killer);
         NotableDied(target);
+    }
+
+    // 看到村民死掉：看得到的村民當場說一句話，一次最多三個人；死的是配偶、戀人、朋友時說那一句，
+    // 有的話優先開口。只看、不影響好感，也不做哀悼
+    private const int DeathWitnesses = 3;
+
+    private void WitnessesReact(GameObject dead, Zone? where)
+    {
+        if (where == null || where != Zone || !Visible[dead.X, dead.Y] || !dead.HasPart<Person>()) return;
+        int Rank(GameObject o)
+        {
+            if (o.GetPart<Relations>() is not { } r || dead.Id == 0) return 0;
+            var id = dead.Id.ToString();
+            return r.Spouse == id ? 3 : r.Lover == id ? 2 : r.Friend == id ? 1 : 0;
+        }
+        var speakers = Zone.Creatures.Where(o => o != Player && o != dead && !o.IsDead && o.HasPart<Talker>() && o.HasPart<Person>() && Visible[o.X, o.Y])
+            .OrderByDescending(Rank).ThenBy(_ => rng.Next()).Take(DeathWitnesses).ToList();
+        var name = dead.GetPart<Person>()?.Name ?? dead.Name;
+        foreach (var o in speakers)
+        {
+            var person = o.GetPart<Person>()!;
+            var id = Rank(o) switch { 3 => "death.spouse", 2 => "death.lover", 1 => "death.friend", _ => "death.see" };
+            Log.Add($"{person.Name}：「{Speech.Say(id, person, ("dead", name))}」");
+        }
     }
 
     // 生物打死的是灰的，其他的看對誰不利

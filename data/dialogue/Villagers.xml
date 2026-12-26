@@ -279,6 +279,20 @@
   <say Id="family.kin">家人{name}搬去{place}了。</say>
   <say Id="family.none">家裡就我一個。</say>
 
+  <!-- 看到有人死（G8）：在場看得到的村民各說一句，配偶、戀人、朋友另有說法 -->
+  <say Id="death.see" Temper="Warm">啊……{dead}死了！怎麼會這樣。</say>
+  <say Id="death.see" Temper="Timid">不、不要過來！……{dead}死了。</say>
+  <say Id="death.see" Temper="Cool">……{dead}死了。大家都看到了。</say>
+  <say Id="death.spouse" Temper="Warm">……{dead}，你怎麼先走了。</say>
+  <say Id="death.spouse" Temper="Timid">不要……{dead}是我的配偶，誰來告訴我這不是真的。</say>
+  <say Id="death.spouse" Temper="Cool">……{dead}是我的配偶。</say>
+  <say Id="death.lover" Temper="Warm">{dead}是我的戀人……不會吧。</say>
+  <say Id="death.lover" Temper="Timid">我、我的戀人{dead}……誰來幫幫我。</say>
+  <say Id="death.lover" Temper="Cool">{dead}是我的戀人。現在別跟我說話。</say>
+  <say Id="death.friend" Temper="Warm">朋友{dead}……我還欠你一頓飯。</say>
+  <say Id="death.friend" Temper="Timid">{dead}是我朋友……以後怎麼辦。</say>
+  <say Id="death.friend" Temper="Cool">{dead}是我朋友。可惜。</say>
+
   <!-- 換話題、道別 -->
   <say Id="you.change">我想問別的。</say>
   <say Id="change">你說。</say>

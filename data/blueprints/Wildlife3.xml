@@ -207,4 +207,29 @@
     <tag Name="BleedLiquid" Value="Sap" />
     <description>樹皮上有一張臉，根從土裡一條一條拔出來。</description>
   </object>
+  <!-- 吸血鬼（G12）：自訂。一般人的力量、敏捷、堅韌 16 的兩倍是 32；不吃、不喝、不睡，流吸血鬼的血；深處的遺跡裡很稀有（RuinBuilder） -->
+  <object Name="Vampire" Inherits="Creature">
+    <part Name="Render" DisplayName="吸血鬼" RenderString="V" Color="LightRed" />
+    <part Name="Brain" Faction="Undead" SightRadius="12" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="6" />
+    <part Name="BleedingOnHit" Chance="50" />
+    <part Name="Inventory" />
+    <part Name="RandomItem" Table="Loot" />
+    <part Name="Corpse" Weight="80" Chance="90" />
+    <stat Name="Strength" Value="32" />
+    <stat Name="Agility" Value="32" />
+    <stat Name="Toughness" Value="32" />
+    <stat Name="Intelligence" Value="16" />
+    <stat Name="Willpower" Value="18" />
+    <stat Name="Ego" Value="18" />
+    <stat Name="Hitpoints" Value="45" />
+    <stat Name="AV" Value="3" />
+    <stat Name="Level" Value="8" />
+    <tag Name="Humanoid" />
+    <tag Name="BleedLiquid" Value="VampireBlood" />
+    <tag Name="NoMetabolism" />
+    <tag Name="NoSleep" />
+    <tag Name="Vampire" />
+    <description>臉色蒼白，嘴唇是乾掉的血色，眼睛在暗處發亮。</description>
+  </object>
 </objects>

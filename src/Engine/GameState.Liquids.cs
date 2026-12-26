@@ -74,6 +74,10 @@ public sealed partial class GameState
             case "Wine":
                 (Player.GetPart<Alcohol>() ?? Player.AddPart(new Alcohol())).Sip(this);
                 break;
+            case "Vampire":
+                if (Player.HasEffect<VampireEffect>()) Log.Add("你已經是吸血鬼了。");
+                else Player.ApplyEffect(new VampireEffect { Duration = Effect.Indefinite });
+                break;
         }
     }
 
@@ -81,6 +85,17 @@ public sealed partial class GameState
 
     // 流出來的是什麼：藍圖標籤 BleedLiquid，沒寫是血
     private static string BloodOf(GameObject o) => $"{o.BlueprintTag("BleedLiquid") ?? "Blood"}:1000";
+
+    // 吸血鬼死了留下一灘自己的血（G12）：讓冒險者拿得到，不用剛好打出要害
+    internal void SpillVampireBlood(GameObject o, Zone? where)
+    {
+        if (where is not { IsWorldMap: false } zone || o.BlueprintTag("BleedLiquid") != "VampireBlood") return;
+        var splash = GameObjectFactory.Create("BloodSplash", rng);
+        var volume = splash.GetPart<LiquidVolume>()!;
+        (volume.Contents, volume.Volume) = ("VampireBlood:1000", rng.Next(2, 5));
+        volume.Refresh();
+        zone.PutPool(splash, o.X, o.Y, rng);
+    }
 
     // 每回合流血（Bleeding.ProcessBleeding）：一半的機率弄髒腳下的東西與自己；沒流進一灘裡就再有 5% 留下一灘
     internal void Bled(GameObject o)

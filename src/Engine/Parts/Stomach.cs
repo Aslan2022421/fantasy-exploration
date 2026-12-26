@@ -38,6 +38,8 @@ public sealed class Stomach : Part, IHandle<EndTurnEvent>, IHandle<DrankLiquidEv
     public bool HandleEvent(EndTurnEvent e)
     {
         if (Parent.IsDead || Parent.FindGame() is not { } game || game.Player != Parent) return true;
+        // 吸血鬼不會餓也不會渴（G12）
+        if (Parent.HasEffect<VampireEffect>()) return true;
         var decay = 20 * Parent.Stat(Stats.Speed, 100) / 100;
         if (!game.OnWorldMap) AddFood(-decay);
         var wasDry = Dehydrated;

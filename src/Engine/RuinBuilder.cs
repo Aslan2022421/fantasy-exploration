@@ -10,6 +10,9 @@ public static class RuinBuilder
     // 上下樓梯至少隔幾格（橫的），才要走過大半層；自訂
     private const int StairsApart = 25;
 
+    // 吸血鬼（G12）：地下第 4 層起，每層 5% 有一隻；用自己的鹽，不影響其他生成
+    private const int VampireSalt = 105, VampireDepth = 4, VampirePercent = 5;
+
     // 往下的樓梯在哪：地表在建築中間，底下每一層離上面那一座夠遠
     public static (int x, int y) StairsAt(ZoneManager zm, Ruin ruin, int z)
     {
@@ -143,6 +146,11 @@ public static class RuinBuilder
         foreach (var hole in zone.AllObjects().Where(o => o.HasPart<Pit>())) reach[hole.X, hole.Y] = false;
         foreach (var count in ruin.Below[zone.Depth - 1]) AddGroup(zone, ruin, count, rng, reach);
         AddWild(zone, plan, ruin, reach, rng);
+        if (zone.Depth >= VampireDepth)
+        {
+            var vrng = new Random(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, VampireSalt));
+            if (vrng.Next(100) < VampirePercent) ZoneBuilder.AddPack(zone, "Vampire", 1, vrng, reach);
+        }
         RuinFurnisher.AddKey(zone, locked, rng);
         RuinFurnisher.AddMonuments(zone, ruin, RuinFurnisher.FactsOn(zm, ruin, zone.Z), reach, rng);
         RuinFurnisher.AddTrap(zone, ruin, reach, rng);

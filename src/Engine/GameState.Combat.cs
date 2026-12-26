@@ -118,6 +118,7 @@ public sealed partial class GameState
     internal void Died(GameObject target, GameObject? killer, Zone? where)
     {
         if (target == Player) return;
+        if (target.IsCreature) SpillVampireBlood(target, where);
         if (where != null && target.HasTag("Wall")) ExposeFloor(where, target.X, target.Y);
         if (killer != null && where != null) Avenge(target, killer, where);
         if (target.IsCompanion) { CompanionDied(target, killer); return; }

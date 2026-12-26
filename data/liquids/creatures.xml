@@ -6,6 +6,10 @@
   <!-- Blood -->
   <liquid Name="Blood" DisplayName="血" Adjective="帶血" Color="Red" Weight="0.25" Evaporativity="1" Value="0.25"
     Fluidity="5" Staining="2" Combustibility="2" ThermalConductivity="35" DrinkText="嘴裡都是鐵味。" />
+  <!-- 吸血鬼的血（G12）：自訂；危險，喝之前會先問，喝了變成吸血鬼（GameState.DrankEffect） -->
+  <liquid Name="VampireBlood" DisplayName="吸血鬼的血" Adjective="帶血" Color="Red" Weight="0.25" Evaporativity="0" Value="5"
+    Fluidity="5" Staining="2" Combustibility="0" ThermalConductivity="35" Dangerous="true"
+    DrinkText="血又冷又腥，滑下喉嚨。" Drink="Vampire" />
   <!-- Slime -->
   <liquid Name="Slime" DisplayName="黏液" Adjective="黏滑" Color="Green" Weight="0.25" Evaporativity="1" Value="0.1"
     Fluidity="10" Staining="1" Combustibility="8" ThermalConductivity="35" Slippery="true" SlipBase="5" SlipScale="0.3"

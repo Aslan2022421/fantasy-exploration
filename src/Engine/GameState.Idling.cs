@@ -13,6 +13,7 @@ public sealed partial class GameState
     {
         if (c.GetPart<Companion>() is { } mate) { Accompany(c, brain, mate); return; }
         if (TryHawker(c)) return;
+        if (FollowYoung(c)) return;
         if (FollowLeader(c, brain)) return;
         if (brain.WanderX >= 0) { KeepWandering(c, brain); return; }
         if (brain.StrollSteps > 0) { Stroll(c, brain); return; }
@@ -35,6 +36,20 @@ public sealed partial class GameState
         if (FindErrand(c, brain)) return;
         // 等 1～10 回合，這一次也算
         brain.WaitTurns = rng.Next(1, 11) - 1;
+    }
+
+    // 幼崽（G15）：沒事時往 12 格內最近的成年同一種走過去，到了就待在旁邊；沒有成年獸就照平常
+    private const int YoungSight = 12;
+
+    private bool FollowYoung(GameObject c)
+    {
+        if (c.GetPart<BeastLife>() is not { Young: true } || c.Zone is not { } zone) return false;
+        int Far(GameObject o) => Math.Max(Math.Abs(o.X - c.X), Math.Abs(o.Y - c.Y));
+        var adult = zone.Creatures.Where(o => o != c && o.Blueprint == c.Blueprint && !o.IsDead && o.GetPart<BeastLife>() is { Young: false })
+            .Where(o => Far(o) <= YoungSight).OrderBy(Far).FirstOrDefault();
+        if (adult == null) return false;
+        if (Far(adult) <= 1) return true;
+        return Pathfinder.To(zone, c, adult.X, adult.Y) is { } step && CreatureStep(c, zone, c.X + step.dx, c.Y + step.dy);
     }
 
     // 找同伴時看幾格（方形範圍）

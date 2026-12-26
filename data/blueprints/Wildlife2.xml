@@ -44,6 +44,7 @@
 
   <!-- Salamander，不含噴火 -->
   <object Name="Salamander" Inherits="Animal">
+    <part Name="BeastLife" />
     <part Name="Render" DisplayName="火蜥蜴" RenderString="r" Color="LightRed" />
     <part Name="Brain" Faction="Reptiles" SightRadius="10" Calm="true" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
@@ -84,6 +85,7 @@
 
   <!-- Croc -->
   <object Name="Croc" Inherits="Animal">
+    <part Name="BeastLife" />
     <part Name="Render" DisplayName="鱷魚" RenderString="r" Color="Green" />
     <part Name="Brain" Faction="Reptiles" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="4" />
@@ -138,6 +140,7 @@
 
   <!-- Albino ape，不含它拿的技能 -->
   <object Name="Ape" Inherits="Animal">
+    <part Name="BeastLife" />
     <part Name="Render" DisplayName="猿" RenderString="a" Color="White" />
     <part Name="Brain" Faction="Apes" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="捶" MinDamage="2" MaxDamage="4" />
@@ -214,6 +217,7 @@
 
   <!-- Astral Tabby，挑的：Qud 階級高的大貓、毛色黑；不含相位與圍攻以外的能力 -->
   <object Name="BlackPanther" Inherits="Animal">
+    <part Name="BeastLife" />
     <part Name="Render" DisplayName="黑豹" RenderString="c" Color="DarkGray" />
     <part Name="Brain" Faction="Beasts" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="抓" MinDamage="6" MaxDamage="12" />

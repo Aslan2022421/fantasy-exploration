@@ -49,6 +49,9 @@ public sealed class Butcherable : Part, IHandle<GetActionsEvent>, IHandle<Perfor
 
     public string Meat { get; set; } = "";
 
+    // 一次切下幾份（成年的野獸 2 份、幼崽 1 份；其他屍體 1 份）
+    public int Amount { get; set; } = 1;
+
     public bool HandleEvent(GetActionsEvent e)
     {
         e.Add(new ObjectAction(Butcher, 'B', "切肉") { Default = 20, Consumes = true, TouchesOwned = true });
@@ -59,6 +62,7 @@ public sealed class Butcherable : Part, IHandle<GetActionsEvent>, IHandle<Perfor
     {
         if (e.Command != Butcher) return true;
         var meat = GameObjectFactory.Create(Meat, e.Game.Actions.Rng);
+        if (meat.GetPart<Stacker>() is { } stack) stack.Count = Math.Max(1, Amount);
         e.Game.Log.Add($"你從{Parent.BaseName}切下{meat.BaseName}。");
         GameState.RemoveOne(Parent);
         e.Game.Stow(meat);

@@ -218,6 +218,7 @@
   </object>
 
   <object Name="Goat" Inherits="Animal">
+    <part Name="BeastLife" />
     <part Name="Render" DisplayName="山羊" RenderString="g" Color="Brown" />
     <part Name="Brain" Faction="Prey" />
     <part Name="Corpse" Meat="GoatMeat" Chance="10" />

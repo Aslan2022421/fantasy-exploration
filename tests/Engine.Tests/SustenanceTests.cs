@@ -164,12 +164,12 @@ public class SustenanceTests
             Assert.Null(wolf.Zone);
         }
         var raw = g.Bag.Objects.Single(o => o.Blueprint == "WolfMeat");
-        Assert.Equal(("狼肉", 2, 2L), (raw.BaseName, raw.Count, g.TurnsSurvived));
+        Assert.Equal(("狼肉", 4, 2L), (raw.BaseName, raw.Count, g.TurnsSurvived));
         var fire = GameObjectFactory.Create("Campfire");
         g.Zone.Add(fire, g.Player.X, g.Player.Y);
         g.Perform(fire, Campfire.Roast);
         var cooked = g.Bag.Objects.Single(o => o.HasPart<Food>());
-        Assert.Equal(("烤狼肉", 2, 3L), (cooked.BaseName, cooked.Count, g.TurnsSurvived));
+        Assert.Equal(("烤狼肉", 4, 3L), (cooked.BaseName, cooked.Count, g.TurnsSurvived));
         s.Food = 100;
         g.Perform(cooked, Food.Eat);
         Assert.False(g.Player.HasEffect<IllEffect>());

@@ -86,7 +86,18 @@ public static partial class ZoneBuilder
         }
         for (var i = 0; i < count; i++)
             if (Place(zone, blueprint, rng, reach, near ?? pack.FirstOrDefault()) is { } c) pack.Add(c);
+        MakeYoung(pack, rng);
         return pack;
+    }
+
+    // 一群野獸有 25% 會有幼崽（G15）：兩隻以上才有，大的群最多兩隻，至少留一隻成年的
+    private const int YoungPackPercent = 25;
+
+    private static void MakeYoung(List<GameObject> pack, Random rng)
+    {
+        if (pack.Count < 2 || pack[0].GetPart<BeastLife>() == null || rng.Next(100) >= YoungPackPercent) return;
+        var count = Math.Min(pack.Count >= 4 ? rng.Next(1, 3) : 1, pack.Count - 1);
+        foreach (var c in pack.OrderBy(_ => rng.Next()).Take(count)) c.GetPart<BeastLife>()!.MakeYoung();
     }
 
     // 生成表裡的一灘一灘（黏怪窩的黏液）：從一隻黏怪腳邊開始，往旁邊一格一格長出去；沒有黏怪、沒地方了就不放

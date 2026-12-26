@@ -223,8 +223,9 @@ public sealed class Corpse : Part, IHandle<DeathEvent>
             r.DisplayName = Parent.Name + "的屍體";
             r.Color = Parent.GetPart<Render>()?.Color ?? r.Color;
         }
-        if (corpse.GetPart<Physics>() is { } body) body.Weight = Weight;
-        if (Meat != "") corpse.AddPart(new Butcherable { Meat = Meat });
+        var beast = Parent.GetPart<BeastLife>();
+        if (corpse.GetPart<Physics>() is { } body) body.Weight = beast is { Young: true } ? Math.Max(1, Weight / 2) : Weight;
+        if (Meat != "") corpse.AddPart(new Butcherable { Meat = Meat, Amount = beast is { Young: true } ? 1 : beast != null ? 2 : 1 });
         zone.Drop(corpse, Parent.X, Parent.Y);
         return true;
     }

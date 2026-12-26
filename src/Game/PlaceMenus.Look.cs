@@ -38,6 +38,7 @@ internal sealed partial class PlaceMenus
         if (o.Description.Length > 0) Dim(o.Description, 5);
         if (GameState.DemeanorOf(o) is { Length: > 0 } demeanor) rows.Add(new ListRow(null, "     " + demeanor, "", null, Tint: Palette.OfQud('g')));
         if (Game.SwarmTextOf(o) is { Length: > 0 } swarm) rows.Add(new ListRow(null, "     " + swarm, "", null, Tint: Palette.OfQud('C')));
+        if (o.GetPart<BeastLife>() is { } life) Dim(life.Text, 1);
         if (!o.IsCreature)
         {
             foreach (var line in MenuHost.ModLines(o)) rows.Add(new ListRow(null, "     " + line, "", null, Tint: Palette.OfQud('C')));

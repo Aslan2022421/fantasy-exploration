@@ -304,9 +304,9 @@
   <!-- 市集叫賣（G9）：只喊攤上真的有的東西 -->
   <say Id="cry">來看看{thing}喔！剛補的貨。</say>
   <say Id="cry">{thing}，便宜賣！錯過就沒有了。</say>
-  <say Id="cry">新鮮的{thing}！走過路過別錯過。</say>
   <say Id="cry">喂，這位客人，{thing}要不要看一看？</say>
   <say Id="cry">今天有{thing}，只剩這幾樣了。</say>
+  <say Id="cry.fresh">新鮮的{thing}！走過路過別錯過。</say>
 
   <!-- 換話題、道別 -->
   <say Id="you.change">我想問別的。</say>

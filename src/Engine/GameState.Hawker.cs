@@ -14,10 +14,13 @@ public sealed partial class GameState
         }
         if (now < hawker.NextTurn) return false;
         if (Math.Max(Math.Abs(c.X - Player.X), Math.Abs(c.Y - Player.Y)) > Hawker.HearRadius) return false;
-        var things = c.GetPart<Inventory>()?.Objects.Where(o => !o.HasTag("Currency")).ToList();
+        // 只喊補貨補來要賣的，不喊身上自己帶的
+        var things = c.GetPart<Inventory>()?.Objects.Where(o => o.HasTag(Restocker.StockTag) && !o.HasTag("Currency")).ToList();
         if (things == null || things.Count == 0) return false;
         var thing = things[rng.Next(things.Count)];
-        Log.Add($"{c.Name}：「{Speech.Say("cry", c.GetPart<Person>(), ("thing", thing.Name))}」");
+        // 吃的一半的時候喊新鮮；名字不帶數量、水量這些
+        var cry = thing.HasPart<Food>() && rng.Next(2) == 0 ? "cry.fresh" : "cry";
+        Log.Add($"{c.Name}：「{Speech.Say(cry, c.GetPart<Person>(), ("thing", thing.FullName))}」");
         hawker.NextTurn = now + rng.Next(Hawker.MinGap, Hawker.MaxGap + 1);
         return true;
     }

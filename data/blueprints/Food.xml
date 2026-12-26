@@ -37,6 +37,7 @@
   <object Name="Banana" Inherits="Food">
     <part Name="Render" DisplayName="香蕉" Color="Yellow" />
     <part Name="Food" Thirst="250" />
+    <part Name="Preservable" Result="DriedBanana" Number="1" />
     <part Name="Commerce" Value="8" />
     <tag Name="Cap" Value="30" />
     <description>熟透的香蕉，皮上有幾個黑點。</description>
@@ -45,6 +46,7 @@
   <object Name="ColdBerry" Inherits="Food">
     <part Name="Render" DisplayName="寒地漿果" Color="LightRed" />
     <part Name="Food" Thirst="1500" />
+    <part Name="Preservable" Result="ColdBerryJam" Number="5" />
     <part Name="Commerce" Value="0.1" />
     <description>又酸又多汁的小紅果。</description>
   </object>
@@ -53,6 +55,7 @@
     <part Name="Render" DisplayName="蘆葦根" Color="Cyan" />
     <part Name="Physics" Weight="0" />
     <part Name="Food" Satiation="None" Thirst="500" />
+    <part Name="Preservable" Result="ReedRootSheaf" Number="3" />
     <tag Name="Cap" Value="30" />
     <description>咬開來有水，沒什麼味道。</description>
   </object>
@@ -61,6 +64,7 @@
     <part Name="Render" DisplayName="魚肉" Color="LightGray" />
     <part Name="Physics" Weight="3" />
     <part Name="Food" Satiation="Meal" IllOnEat="true" Roasted="RoastFishMeat" />
+    <part Name="Preservable" Result="PickledFish" Number="3" />
     <part Name="Commerce" Value="2" />
     <description>還是生的，聞起來很腥。</description>
   </object>
@@ -68,6 +72,7 @@
   <object Name="RoastFishMeat" Inherits="FishMeat">
     <part Name="Render" DisplayName="烤魚肉" Color="Brown" />
     <part Name="Food" IllOnEat="false" Roasted="" />
+    <part Name="Preservable" Result="" />
     <description>烤到皮都捲起來了。</description>
   </object>
 

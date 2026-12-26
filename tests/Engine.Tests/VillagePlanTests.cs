@@ -111,10 +111,10 @@ public class VillagePlanTests
     }
 
     [Fact]
-    public void 屋裡的東西和牆都有主人()
+    public void 屋裡的東西和牆都有主人_灶大家都能用()
     {
         foreach (var v in Villages.Value)
-            Assert.All(v.Plan.Houses.SelectMany(h => h.Cells).SelectMany(p => v.Zone.ObjectsAt(p.x, p.y)).Where(o => !o.IsCreature && !o.HasTag("Floor") && !o.HasPart<Door>()),
+            Assert.All(v.Plan.Houses.SelectMany(h => h.Cells).SelectMany(p => v.Zone.ObjectsAt(p.x, p.y)).Where(o => !o.IsCreature && !o.HasTag("Floor") && !o.HasPart<Door>() && !o.HasPart<Oven>()),
                 o => Assert.Equal(Factions.OfVillage(v.At.x, v.At.y), o.Owner));
     }
 

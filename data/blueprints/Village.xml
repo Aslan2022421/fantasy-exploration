@@ -57,6 +57,17 @@
     <description>中間敲得發亮，邊上缺了一角。</description>
   </object>
 
+  <!-- 灶：字、顏色、重量、生命、擋路照 Qud 的 Oven；它自己不發光，記得的時候照樣畫。護甲照其他家具 -->
+  <object Name="Oven" Inherits="Object">
+    <part Name="Render" DisplayName="灶" RenderString="Ω" Color="Brown" RenderLayer="4" />
+    <part Name="Physics" Weight="1000" Solid="true" />
+    <part Name="Oven" />
+    <stat Name="Hitpoints" Value="1200" Min="0" />
+    <stat Name="AV" Value="2" />
+    <tag Name="Furniture" />
+    <description>黏土砌的灶，裡面的火還燒著，靠近就覺得暖。</description>
+  </object>
+
   <object Name="AlchemistTable" Inherits="Table">
     <part Name="Render" DisplayName="煉藥桌" Color="Green" />
     <description>擺著研缽和小瓶子，桌面染成一塊一塊的。</description>

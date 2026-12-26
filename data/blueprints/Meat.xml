@@ -32,6 +32,7 @@
   <object Name="GoatMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="山羊肉" />
     <part Name="Food" Roasted="RoastGoatMeat" />
+    <part Name="Preservable" Result="GoatJerky" Number="3" />
     <tag Name="Pelt" Value="GoatPelt" />
   </object>
 
@@ -72,6 +73,7 @@
   <object Name="BoarMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="野豬肉" />
     <part Name="Food" Roasted="RoastBoarMeat" />
+    <part Name="Preservable" Result="BoarJerky" Number="3" />
     <tag Name="Pelt" Value="BoarPelt" />
   </object>
 
@@ -82,6 +84,7 @@
   <object Name="BrownBearMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="棕熊肉" />
     <part Name="Food" Roasted="RoastBrownBearMeat" />
+    <part Name="Preservable" Result="BrownBearJerky" Number="5" />
     <part Name="Physics" Weight="5" />
     <part Name="Commerce" Value="4" />
     <tag Name="Pelt" Value="BrownBearPelt" />
@@ -106,6 +109,7 @@
   <object Name="GiantFrogMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="巨蛙肉" />
     <part Name="Food" Roasted="RoastGiantFrogMeat" />
+    <part Name="Preservable" Result="GiantFrogJerky" Number="3" />
     <tag Name="Pelt" Value="GiantFrogPelt" />
   </object>
 
@@ -126,6 +130,7 @@
   <object Name="GiantScorpionMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="巨蠍肉" />
     <part Name="Food" Roasted="RoastGiantScorpionMeat" />
+    <part Name="Preservable" Result="GiantScorpionJerky" Number="3" />
     <tag Name="Pelt" Value="GiantScorpionPelt" />
   </object>
 
@@ -156,6 +161,7 @@
   <object Name="CrocMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="鱷魚肉" />
     <part Name="Food" Roasted="RoastCrocMeat" />
+    <part Name="Preservable" Result="CrocJerky" Number="3" />
     <tag Name="Pelt" Value="CrocPelt" />
   </object>
 

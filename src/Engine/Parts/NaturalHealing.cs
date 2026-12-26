@@ -22,8 +22,8 @@ public sealed class NaturalHealing : Part, IHandle<BeginTakeActionEvent>, IHandl
         if (HitCounter > 0) HitCounter--;
         if (HitCounter > 0 || !Parent.HealsNaturally || Parent.GetPart<Stomach>() is { Dehydrated: true }) return true;
         var gain = Math.Max(0, 20 + 2 * Parent.StatMod(Stats.Toughness) + 2 * Parent.StatMod(Stats.Willpower));
-        // 好吃的一餐
-        RegenCounter += Parent.GetEffect<MealEffect>()?.Which == MealBonus.Healing ? (int)Math.Round(gain * 1.1) : gain;
+        foreach (var meal in Parent.Effects.OfType<CookedEffect>()) gain = meal.Healed(gain);
+        RegenCounter += gain;
         if (RegenCounter <= 100) return true;
         var heal = RegenCounter / 100;
         RegenCounter %= 100;

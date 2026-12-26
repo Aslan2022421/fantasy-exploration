@@ -24,6 +24,17 @@
     <part Name="LiquidVolume" StartVolume="32" />
   </object>
 
+  <!-- G3：裝酒的皮袋，裝多少跟水袋一樣擲 1d65-1；名稱仍用「水袋」，後面接［葡萄酒 32 份］ -->
+  <object Name="WineWaterskin" Inherits="Waterskin">
+    <part Name="LiquidVolume" Contents="Wine:1000" StartVolume="1d65-1" />
+    <description>獸皮縫的袋子，裡頭裝著葡萄酒，搖起來有聲音。</description>
+  </object>
+
+  <object Name="CiderWaterskin" Inherits="Waterskin">
+    <part Name="LiquidVolume" Contents="Cider:1000" StartVolume="1d65-1" />
+    <description>獸皮縫的袋子，裡頭裝著蘋果酒，散著淡淡的果香。</description>
+  </object>
+
   <object Name="Food" Inherits="Item">
     <part Name="Render" DisplayName="食物" RenderString="%" Color="Brown" RenderLayer="4" />
     <part Name="Physics" Takeable="true" Weight="1" />

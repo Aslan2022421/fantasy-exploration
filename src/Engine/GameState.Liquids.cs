@@ -71,6 +71,9 @@ public sealed partial class GameState
             case "Snack":
                 Player.GetPart<Stomach>()?.AddFood(Stomach.SnackFood);
                 break;
+            case "Wine":
+                (Player.GetPart<Alcohol>() ?? Player.AddPart(new Alcohol())).Sip(this);
+                break;
         }
     }
 

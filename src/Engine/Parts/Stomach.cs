@@ -49,10 +49,10 @@ public sealed class Stomach : Part, IHandle<EndTurnEvent>, IHandle<DrankLiquidEv
         return true;
     }
 
-    // 每種成分各送一次；只有水解渴，摻了別的照比例
+    // 每種成分各送一次；水、葡萄酒、蘋果酒解渴（G3），摻了別的照比例
     public bool HandleEvent(DrankLiquidEvent e)
     {
-        if (e.Liquid != "Water") return true;
+        if (e.Liquid is not ("Water" or "Wine" or "Cider")) return true;
         if (Water + Sip * e.Permille / 1000 > Max) Parent.FindGame()?.Log.Add("你喝太多，吐了出來！");
         AddWater(Sip * e.Permille / 1000);
         return true;

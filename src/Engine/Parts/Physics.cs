@@ -53,7 +53,7 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
     }
 
     // 沒有生命的東西生命從上限四分之一以上掉到四分之一以下、還大於 0 就壞掉（D7-3）。
-    // 不會壞的：生物（那是死）、牆、樹、樓梯、NoDamage（任務物品）、屍體、NoBreak（魕網）
+    // 不會壞的：生物（那是死）、牆、樹、樓梯、NoDamage（任務物品）、屍體、NoBreak（蛛網）
     private void BreakIfNeeded(int before)
     {
         if (Parent.IsCreature || Parent.TakesNoDamage || Parent.IsBroken || Parent.HasTag("Wall") || Parent.HasTag("Tree")

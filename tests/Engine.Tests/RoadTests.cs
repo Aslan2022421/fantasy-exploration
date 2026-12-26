@@ -52,7 +52,7 @@ public class RoadTests
         {
             var zone = zm.GetZone(wx, wy, Zone.SurfaceZ);
             var mouths = RoadShape.Mouths(zm, wx, wy);
-            Assert.Equal(Roads.Ways.Count(w => zm.Roads.At(wx, wy).HasFlag(w.Side)), mouths.Count);
+            Assert.Equal(Roads.Ways.Count(w => (zm.Roads.At(wx, wy) | zm.StreetsAt(wx, wy)).HasFlag(w.Side)), mouths.Count);
             var seen = new HashSet<(int x, int y)> { (mouths[0].x, mouths[0].y) };
             var queue = new Queue<(int x, int y)>(seen);
             while (queue.TryDequeue(out var at))

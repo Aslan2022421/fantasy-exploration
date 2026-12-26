@@ -12,7 +12,7 @@ public static class Provisions
     public static void Place(ZoneManager zm, Zone zone)
     {
         var rng = new Random(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, Salt));
-        if (zone.Z == Zone.SurfaceZ && zm.IsVillage(zone.WX, zone.WY))
+        if (zone.Z == Zone.SurfaceZ && zm.HasHouses(zone.WX, zone.WY))
         {
             // 中央兩側各 5 格，廣場小就靠近一點
             var square = VillagePlan.Of(zm, zone.WX, zone.WY).Square;

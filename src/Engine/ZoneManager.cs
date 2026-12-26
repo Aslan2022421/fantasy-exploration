@@ -135,10 +135,9 @@ public sealed partial class ZoneManager
         var rng = new Random(ZoneSeed(wx, wy, z, 0));
         zone = z == Zone.SurfaceZ ? ZoneBuilder.Surface(this, wx, wy, rng) : ZoneBuilder.Cave(this, wx, wy, z, rng);
         zone.TierOverride = RuinLevel(wx, wy, z)?.Tier;
-        // 市集沒有水池，也不長水邊的植物
-        var market = z == Zone.SurfaceZ && MarketHome(wx, wy) != null;
-        if (!market) Provisions.Place(this, zone);
-        if (z == Zone.SurfaceZ && !market && !IsVillage(wx, wy)) PlantBuilder.PlaceBank(zone, TerrainAt(wx, wy), new Random(ZoneSeed(wx, wy, z, PlantBuilder.BankSalt)));
+        // 市集沒有井與水池；有建築的區都不長水邊的植物
+        if (z != Zone.SurfaceZ || MarketHome(wx, wy) == null) Provisions.Place(this, zone);
+        if (z == Zone.SurfaceZ && HomeOf(wx, wy) == null) PlantBuilder.PlaceBank(zone, TerrainAt(wx, wy), new Random(ZoneSeed(wx, wy, z, PlantBuilder.BankSalt)));
         Restore(zone);
         return zone;
     }
@@ -168,25 +167,6 @@ public sealed partial class ZoneManager
             }
     }
 
-    // 村莊數量照 Qud：地表約 28 個，上下浮動兩成；一塊地形最多一個，在正中央那一區。
-    // 自訂：開局的村莊在世界正中央；其他的不管地形平均撒
-    private List<(int x, int y)> PlaceVillages()
-    {
-        var rng = new Random(ZoneSeed(0, 0, 0, 2));
-        var cells = new List<(int x, int y)> { (MapWidth / 2, MapHeight / 2) };
-        var count = (int)Math.Round(28 * rng.Next(80, 121) / 100.0);
-        while (cells.Count <= count)
-        {
-            var cell = (rng.Next(MapWidth), rng.Next(MapHeight));
-            if (!cells.Contains(cell)) cells.Add(cell);
-        }
-        return cells.Select(c => (c.x * ZonesPerCell + 1, c.y * ZonesPerCell + 1)).ToList();
-    }
-
-    public bool IsVillage(int wx, int wy) => villages.Contains((wx, wy));
-
-    public string PlaceName(int wx, int wy, int z = Zone.SurfaceZ) => IsVillage(wx, wy) ? "村莊" : z == Zone.SurfaceZ && MarketHome(wx, wy) != null ? MarketName : RuinLevel(wx, wy, z)?.Name ?? GameObjectFactory.NameOf(TerrainAt(wx, wy));
-
     // 收進一區（剛生成的，或讀檔放回來的）
     public void Restore(Zone zone)
     {
@@ -197,10 +177,10 @@ public sealed partial class ZoneManager
 
     // ---- 上下與隔壁怎麼通 ----
 
-    // 據點與遺跡一路通到最底層。市集沒有往下的樓梯。地表的樓梯：舊存檔的村莊維持在村子底下，其他村莊的洞口在自己那一區，其他區照機率
+    // 據點與遺跡一路通到最底層。聚落有建築的區沒有往下的樓梯。地表的樓梯：舊存檔的村莊維持在村子底下，其他村莊的洞口在自己那一區，其他區照機率
     public bool HasStairsDown(int wx, int wy, int z) => Exists(wx, wy, z) && z < MaxZ && (z < Zone.SurfaceZ + Lairs.MostBelow && z < Lairs.At(wx, wy)?.Bottom || z < RuinLevel(wx, wy, z)?.Bottom || (z == Zone.SurfaceZ
         ? forcedStairs == (wx, wy) || IsOldVillage(wx, wy) || IsVillageCave(wx, wy)
-          || (!IsVillage(wx, wy) && new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent && MarketHome(wx, wy) == null)
+          || (HomeOf(wx, wy) == null && new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent)
         : CaveExits(wx, wy, z).HasFlag(CaveMaze.Exits.Down)));
 
     public bool IsOldVillage(int wx, int wy) => OldVillages.Contains($"{wx}.{wy}");
@@ -242,7 +222,7 @@ public sealed partial class ZoneManager
         finally { pickingCaves = false; }
     }
 
-    // 避開據點、遺跡、別的村莊、世界外面；河湖珊瑚礁、洞口走不到邊緣、別的村莊挑過的排後面。
+    // 避開聚落有建築的區、據點、遺跡、世界外面；河湖珊瑚礁、洞口走不到邊緣、別的村莊挑過的排後面。
     // 8 區都不行時往外再找（整圈都是據點、遺跡或村莊幾乎不會發生，還是要永遠找得到）
     private (int x, int y) PickVillageCave((int x, int y) v)
     {
@@ -253,7 +233,7 @@ public sealed partial class ZoneManager
             var ring = (from dx in Enumerable.Range(-r, 2 * r + 1) from dy in Enumerable.Range(-r, 2 * r + 1)
                 where Math.Max(Math.Abs(dx), Math.Abs(dy)) == r select (x: v.x + dx, y: v.y + dy))
                 .Where(p => !IsVillage(p.x, p.y)).OrderBy(_ => rng.Next()).ToList();
-            var valid = ring.Where(p => Exists(p.x, p.y, Zone.SurfaceZ) && Lairs.At(p.x, p.y) == null && Ruins.At(p.x, p.y) == null).ToList();
+            var valid = ring.Where(p => Exists(p.x, p.y, Zone.SurfaceZ) && HomeOf(p.x, p.y) == null && Lairs.At(p.x, p.y) == null && Ruins.At(p.x, p.y) == null).ToList();
             foreach (var p in valid.OrderBy(p => (WetLand(p.x, p.y) ? 1 : 0) + (taken.Contains(p) ? 1 : 0)))
                 if (StairsReachEdge(p.x, p.y)) return p;
             if (valid.Count > 0) return valid[0];

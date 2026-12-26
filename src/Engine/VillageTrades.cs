@@ -20,12 +20,14 @@ public static class VillageTrades
 
     // 村子原本的人都定好種族與名字之後才來：開店的人進村，再給每個人身上的東西。
     // 種族與名字的抽法跟其他村民一樣；村民沒有種族的村莊（很舊的存檔）新來的人也沒有
-    public static void Fill(ZoneManager zm, Zone zone, string land)
+    // trades 是開店的人來不來：大聚落多出來的區不來，都在中心
+    public static void Fill(ZoneManager zm, Zone zone, string land, bool trades = true)
     {
         Random Rng(int salt) => new(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, salt));
         var races = zone.AllObjects().Any(o => o.HasPart<Species>());
-        AddTradesmen(zm, zone);
-        var card = zm.Cards?.Village(zone.WX, zone.WY);
+        if (trades) AddTradesmen(zm, zone);
+        var home = zm.HomeOf(zone.WX, zone.WY) ?? (zone.WX, zone.WY);
+        var card = zm.Cards?.Village(home.x, home.y);
         if (races) VillageBuilder.AssignRaces(zone, zm.NationAt(zone.WX, zone.WY), Rng(FolkSalt), card?.Place.Id == "between" ? card.Nation.Neighbor : null, Rng(SideSalt));
         Person.NamePeople(zone, Rng(NameSalt), Person.LeanOf(card?.Nation.Life.Id), Rng(TemperSalt));
         GiveGoods(zone, land, Rng(GoodsSalt));

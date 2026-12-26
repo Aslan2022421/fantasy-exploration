@@ -33,11 +33,34 @@ public static partial class SaveGame
         return version < 30 ? OldCreatures.GetValueOrDefault(blueprint, blueprint) : blueprint;
     }
 
-    // 第 48 版以前生成過、裡面沒有帳篷的外圍區是野外，不改成市集
-    private static void AdoptMarkets(ZoneManager world)
+    // 每個聚落中心以外的 8 區
+    private static IEnumerable<(int x, int y)> Outskirts(ZoneManager world) =>
+        from v in world.Villages from dx in new[] { -1, 0, 1 } from dy in new[] { -1, 0, 1 } where (dx, dy) != (0, 0) select (v.x + dx, v.y + dy);
+
+    private static void BlockOutskirts(ZoneManager world) => world.OldWilds.UnionWith(Outskirts(world).Select(p => $"{p.x}.{p.y}"));
+
+    // 第 48 版以前的聚落只有中心一區，做買賣的（WorldCards 的 market）外圍各區是市集。已經生成過的照舊：
+    // 有帳篷的還是市集，其他的是野外；據點、遺跡、洞口那幾區也是野外。只去過地下的，照那時候是不是市集，地表的樓梯才對得起來。
+    // 剩下沒去過的才照大小蓋。oldWilds 是第 48 版記著的野外，更舊的沒有市集是 null
+    private static void AdoptSettlements(ZoneManager world, HashSet<string>? oldWilds)
     {
-        foreach (var z in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.MarketHome(z.WX, z.WY) != null && z.AllObjects().All(o => o.Blueprint != MarketBuilder.Canvas)).ToList())
-            world.OldWilds.Add($"{z.WX}.{z.WY}");
+        var (wilds, markets) = (new List<string>(), new List<string>());
+        foreach (var (x, y) in Outskirts(world))
+        {
+            var id = $"{x}.{y}";
+            var taken = world.Lairs.At(x, y) != null || world.Ruins.At(x, y) != null || world.IsVillageCave(x, y);
+            var center = (x: x / ZoneManager.ZonesPerCell * ZoneManager.ZonesPerCell + 1, y: y / ZoneManager.ZonesPerCell * ZoneManager.ZonesPerCell + 1);
+            var surface = world.Zones.GetValueOrDefault(ZoneManager.MakeId(x, y, Zone.SurfaceZ));
+            var below = world.Zones.ContainsKey(ZoneManager.MakeId(x, y, Zone.SurfaceZ + 1));
+            var market = surface != null ? surface.AllObjects().Any(o => o.Blueprint == MarketBuilder.Canvas)
+                : below && !taken && oldWilds?.Contains(id) == false && world.Cards?.Village(center.x, center.y)?.Place.Id == "market";
+            if (market) markets.Add(id);
+            else if (taken || surface != null || below) wilds.Add(id);
+        }
+        world.OldWilds.Clear();
+        world.OldWilds.UnionWith(wilds);
+        world.OldMarkets.UnionWith(markets);
+        world.ForgetSettlements();
     }
 
     // 第 29 版以前的屍體：名字、顏色、重量、切得到的肉都換成新的那一種

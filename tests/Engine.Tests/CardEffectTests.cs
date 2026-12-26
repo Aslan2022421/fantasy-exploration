@@ -11,11 +11,12 @@ public class CardEffectTests
 
     private static readonly Lazy<List<ZoneManager>> Worlds = new(() => Enumerable.Range(1, 12).Select(s => new ZoneManager(s)).ToList());
 
-    // 舊存檔的世界：沒有設定值（Plain 只有引擎內部能設）
+    // 舊存檔的世界：沒有設定值、據點照舊的規則（這兩樣只有引擎內部能設）
     internal static ZoneManager Old(int seed)
     {
         var zm = new ZoneManager(seed);
         typeof(ZoneManager).GetProperty("Plain")!.SetValue(zm, true);
+        typeof(ZoneManager).GetProperty("OldLairSpots")!.SetValue(zm, true);
         return zm;
     }
 

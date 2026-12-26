@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 市集的一區（照 Qud 的 XRL.World.ZoneBuilders.SixDayTents）：先畫路，路以外的地分成一塊一塊，
-// 每一塊抽成帳篷、牲口欄或空地。沒有野外的生物、水池、樓梯。人、牆與東西都是中間那個聚落的（Zone.Home）
+// 每一塊抽成帳篷、牲口欄或空地。沒有野外的生物、水池、樓梯。人、牆與東西都是那個聚落的（Zone.Home）
 public static class MarketBuilder
 {
     // 亂數編號：各區怎麼排、種族、名字
@@ -10,29 +10,16 @@ public static class MarketBuilder
     // 帳篷、牲口欄每邊至少幾格；牲口欄的機率
     public const int LeastSide = 6, PenPercent = 15;
 
-    // 一區 3～4 頂帳篷，東南那一區至少 4 頂
-    public const int LeastTents = 3, MostTents = 4, SoutheastTents = 4;
+    // 一區 3～4 頂帳篷
+    public const int LeastTents = 3, MostTents = 4;
 
-    // 一塊地最多幾格；東南那一區放不下 4 頂時每次加 100 重分，加到 2000 為止
-    private const int PlotSize = 300, PlotStep = 100, PlotMost = 2000;
+    // 一塊地最多幾格
+    private const int PlotSize = 300;
 
     public const string Canvas = "CanvasWall", Fence = "Fence", Gate = "FenceGate", HutWall = "PlankWall";
 
     // 每一區的路都經過這一格，世界的路也接到這裡
     private static readonly (int x, int y) Hub = (38, 12);
-
-    // 各區的路從哪裡到哪裡，照 (x, y) 是九區裡的第幾區；外圍八區連成一圈
-    private static readonly Dictionary<(int x, int y), ((int x, int y) From, (int x, int y) To)[]> Paths = new()
-    {
-        [(0, 0)] = new[] { (Hub, (79, 12)), (Hub, (38, 24)) },
-        [(1, 0)] = new[] { (Hub, (0, 12)), (Hub, (79, 12)) },
-        [(2, 0)] = new[] { (Hub, (0, 12)), (Hub, (38, 24)) },
-        [(0, 1)] = new[] { (Hub, (38, 0)), (Hub, (38, 24)) },
-        [(2, 1)] = new[] { (Hub, (38, 0)), (Hub, (38, 24)) },
-        [(0, 2)] = new[] { (Hub, (79, 12)), (Hub, (38, 0)) },
-        [(1, 2)] = new[] { (Hub, (38, 0)), (Hub, (38, 24)), (Hub, (0, 12)), (Hub, (79, 12)), ((22, 0), (38, 24)), ((23, 0), (38, 24)), ((40, 0), (40, 24)) },
-        [(2, 2)] = new[] { (Hub, (0, 12)), (Hub, (38, 0)) },
-    };
 
     public static Zone Build(ZoneManager zm, (int x, int y) home, int wx, int wy)
     {
@@ -40,7 +27,8 @@ public static class MarketBuilder
         var rng = Rng(ZoneSalt);
         var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Home = home, Name = zm.PlaceName(wx, wy), SurfaceTier = zm.SurfaceTierAt(wx, wy) };
         var at = (wx - home.x + 1, wy - home.y + 1);
-        var road = LayPaths(Paths[at].Concat(RoadShape.Mouths(zm, wx, wy).Select(m => (Hub, (m.x, m.y)))), rng);
+        // 往聚落其他區的路與世界的路都從中間接出去
+        var road = LayPaths(RoadShape.Mouths(zm, wx, wy).Select(m => (m.x, m.y)).DefaultIfEmpty(Hub), rng);
         LayGround(zone, zm.TerrainAt(wx, wy), road, rng);
         BuildPlots(zone, road, at, rng);
         // 每個口都要從路上走得到：樹剛好圍住的（很少）就把這一區的樹拿掉
@@ -51,10 +39,10 @@ public static class MarketBuilder
     }
 
     // 路都是寬的，走過的每一格連周圍一圈（BuildSimplePathWithObject）
-    private static bool[,] LayPaths(IEnumerable<((int x, int y) From, (int x, int y) To)> segments, Random rng)
+    private static bool[,] LayPaths(IEnumerable<(int x, int y)> ends, Random rng)
     {
         var road = new bool[Zone.Width, Zone.Height];
-        foreach (var (from, to) in segments) RoadShape.Draw((from.x, from.y, true), (to.x, to.y, true), (_, _) => 0, (x, y, _) => road[x, y] = true, rng);
+        foreach (var (x, y) in ends) RoadShape.Draw((Hub.x, Hub.y, true), (x, y, true), (_, _) => 0, (rx, ry, _) => road[rx, ry] = true, rng);
         return road;
     }
 
@@ -68,29 +56,21 @@ public static class MarketBuilder
 
     private static void BuildPlots(Zone zone, bool[,] road, (int x, int y) at, Random rng)
     {
-        var southeast = at == (2, 2);
-        var least = southeast ? SoutheastTents : 0;
         static bool Fits(Rect p) => p.Width >= LeastSide && p.Height >= LeastSide;
         // 每一塊裡最大的長方形，四邊各縮一格留著走路
-        List<(List<(int x, int y)> Cells, Rect Plot)> Split(int most)
-        {
-            var map = RegionMap.Around(road, most, rng);
-            return map.Regions.Select((cells, i) => (cells, map.Largest(i).Shrink(1))).ToList();
-        }
-        var plots = Split(PlotSize);
-        for (var size = PlotSize + PlotStep; size <= PlotMost && plots.Count(p => Fits(p.Plot)) < least; size += PlotStep) plots = Split(size);
-
-        var (left, built) = (Math.Max(rng.Next(LeastTents, MostTents + 1), least), 0);
+        var map = RegionMap.Around(road, PlotSize, rng);
+        var plots = map.Regions.Select((cells, i) => (cells, map.Largest(i).Shrink(1))).ToList();
+        var left = rng.Next(LeastTents, MostTents + 1);
         foreach (var (cells, plot) in plots)
         {
-            if (Fits(plot) && rng.Next(100) < PenPercent && built >= least) AddPen(zone, plot, rng);
+            if (Fits(plot) && rng.Next(100) < PenPercent) AddPen(zone, plot, rng);
             else if (Fits(plot) && left > 0)
             {
                 var tent = new MarketTent(plot, Facing(plot.Center, at), rng);
                 var frame = tent.Walls.Append(tent.Door).ToHashSet();
                 foreach (var (x, y) in tent.Walls) AddWall(zone, Canvas, x, y, Glyph(frame, x, y), rng);
-                MarketStalls.Furnish(zone, tent, MarketStalls.Pick(southeast, built, rng), rng);
-                (left, built) = (left - 1, built + 1);
+                MarketStalls.Furnish(zone, tent, MarketStalls.Pick(rng), rng);
+                left--;
             }
             else Scatter(zone, cells, Populations.Roll("Market Field", rng), rng);
         }

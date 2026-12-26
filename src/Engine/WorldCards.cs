@@ -85,11 +85,11 @@ public sealed class WorldCards
         return new NationCard(nation, found, danger, life, hope, trouble, why, foe, neighbor, village, foe == "" ? null : PickSite(village!.Value, why.Id == "fort", rng));
     }
 
-    // 怪物佔的那一區：離村莊不遠、不在村莊那一格世界地圖、不在水上；near 是要挨著路。四周全是水的村莊沒有
+    // 怪物佔的那一區：離村莊不遠、不在任何聚落那一格世界地圖、不在水上；near 是要挨著路。四周全是水的村莊沒有
     private (int x, int y)? PickSite((int x, int y) v, bool near, Random rng)
     {
         var around = (from dx in Enumerable.Range(-SiteZones, 2 * SiteZones + 1) from dy in Enumerable.Range(-SiteZones, 2 * SiteZones + 1) select (x: v.x + dx, y: v.y + dy))
-            .Where(p => ZoneManager.Exists(p.x, p.y, Zone.SurfaceZ) && !zm.IsVillage(p.x, p.y) && Cell(p) != Cell(v) && zm.TerrainAt(p.x, p.y) is not (TerrainFeatures.Lake or TerrainFeatures.Reef or TerrainFeatures.River)).ToList();
+            .Where(p => ZoneManager.Exists(p.x, p.y, Zone.SurfaceZ) && (zm.OldLairSpots ? !zm.IsVillage(p.x, p.y) && Cell(p) != Cell(v) : zm.SettlementAt(p.x, p.y) == null) && zm.TerrainAt(p.x, p.y) is not (TerrainFeatures.Lake or TerrainFeatures.Reef or TerrainFeatures.River)).ToList();
         if (near && around.Where(OnRoad).ToList() is { Count: > 0 } beside) around = beside;
         return around.Count == 0 ? null : around[rng.Next(around.Count)];
     }

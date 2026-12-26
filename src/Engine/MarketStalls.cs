@@ -9,13 +9,7 @@ public static class MarketStalls
 
     public const string Apothecary = "MarketApothecary", Fish = "MarketFish";
 
-    // 東南那一區前四頂是固定的（StiltTents_SE#0～#3）：第 1 頂藥師、第 3 頂醃魚。第 2 頂墨水、第 4 頂義肢我們沒有，照平常抽
-    public static string Pick(bool southeast, int index, Random rng) => (southeast, index) switch
-    {
-        (true, 0) => Apothecary,
-        (true, 2) => Fish,
-        _ => Populations.Roll(Table, rng).Single().Blueprint,
-    };
+    public static string Pick(Random rng) => Populations.Roll(Table, rng).Single().Blueprint;
 
     private sealed record Thing(string Blueprint, int Min, int Max, TentSpot Where, int Chance = 100);
 

@@ -77,7 +77,7 @@ public sealed partial class Conversation
         if (game.IsLost) rows.Add(Topic("you.lost", () =>
         {
             game.AskWhereIAm();
-            Say(Line(game.World.IsVillage(game.Zone.WX, game.Zone.WY) ? "lost" : "lost.wild", ("nation", Here.Name)));
+            Say(Line(game.World.HomeOf(game.Zone.WX, game.Zone.WY) != null ? "lost" : "lost.wild", ("nation", Here.Name)));
         }));
         if (game.CanTrade(who, out _)) rows.Add(new TalkOption(You("you.trade"), TalkAct.Trade, () => { }));
         if (IsMerchant) rows.Add(Topic("you.goods", () => Say(Line(Goods))));

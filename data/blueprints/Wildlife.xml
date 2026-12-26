@@ -241,6 +241,24 @@
     <description>嚼著東西，不太想理你。</description>
   </object>
 
+  <!-- 馬（G14）：自訂；字 H 淺灰照矮人要塞。數值同駱駝，性情溫和，草原上才有；可以騎（Steed） -->
+  <object Name="Horse" Inherits="Animal">
+    <part Name="Render" DisplayName="馬" RenderString="H" Color="LightGray" />
+    <part Name="Brain" Faction="Prey" SightRadius="10" Calm="true" />
+    <part Name="MeleeWeapon" Verb="踢" MinDamage="2" MaxDamage="4" />
+    <part Name="Corpse" Weight="200" Chance="10" />
+    <part Name="Steed" />
+    <stat Name="Strength" Value="20" />
+    <stat Name="Agility" Value="17" />
+    <stat Name="Toughness" Value="20" />
+    <stat Name="Intelligence" Value="8" />
+    <stat Name="Hitpoints" Value="40" />
+    <stat Name="AV" Value="5" />
+    <stat Name="Level" Value="14" />
+    <tag Name="Role" Value="Brute" />
+    <description>鬃毛垂在頸邊，蹄在地上輕輕刨著。</description>
+  </object>
+
   <!-- Dawnglider，不含火與飛行 -->
   <object Name="GiantEagle" Inherits="Animal">
     <part Name="Render" DisplayName="巨鷹" RenderString="E" Color="Brown" />

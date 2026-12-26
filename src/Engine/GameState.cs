@@ -42,7 +42,9 @@ public sealed partial class GameState
             var gait = Gait.Accelerates
                 ? Gait.Start + (Gait.Max - Gait.Start) * Math.Min(straightSteps, Gait.StepsToMax) / Gait.StepsToMax
                 : Gait.Start;
-            return Player.Stat(Stats.MoveSpeed, 100) * gait / 100;
+            var speed = Player.Stat(Stats.MoveSpeed, 100) * gait / 100;
+            // 騎馬（G14）：移動速度 ×2.25
+            return Player.HasEffect<RidingEffect>() ? speed * 225 / 100 : speed;
         }
     }
 
@@ -156,6 +158,7 @@ public sealed partial class GameState
             Log.Add("你打開了門。");
         }
         else if (Zone.CanEnter(Player, tx, ty) && !PlayerCanLeave()) return;
+        var (oldX, oldY) = (Player.X, Player.Y);
         if (!Zone.TryMove(Player, tx, ty))
         {
             if (TryDig(dx, dy)) return;
@@ -164,6 +167,7 @@ public sealed partial class GameState
             BumpInto(blocker);
             return;
         }
+        CarryMount(oldX, oldY);
         straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (dx, dy);
         if (StairsHere is { } s) Log.Add($"你經過了{s.Name}。");
@@ -186,6 +190,7 @@ public sealed partial class GameState
         Zone.Remove(target);
         Zone.Add(target, ox, oy);
         Zone.Add(Player, tx, ty);
+        CarryMount(ox, oy);
         straightSteps = (tx - ox, ty - oy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (tx - ox, ty - oy);
         if (StairsHere is { } s) Log.Add($"你經過了{s.Name}。");

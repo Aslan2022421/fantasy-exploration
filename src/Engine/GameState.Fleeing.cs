@@ -56,7 +56,9 @@ public sealed partial class GameState
         if (Player.IsOverburdened || InsideEnclosure != null || AwayFrom(Player, from.x, from.y, panicked: true) is not { } to || !TryLeave(Player))
             return ActionManager.ActionCost;
         var cost = ActionManager.MoveCost(PlayerMoveSpeed);
+        var (oldX, oldY) = (Player.X, Player.Y);
         Zone.TryMove(Player, to.x, to.y);
+        CarryMount(oldX, oldY);
         UpdateFov();
         return cost;
     }

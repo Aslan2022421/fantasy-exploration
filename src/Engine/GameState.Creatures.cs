@@ -21,6 +21,8 @@ public sealed partial class GameState
     {
         var brain = c.GetPart<Brain>();
         if (brain == null) return;
+        // 被騎著的馬由冒險者帶著走，不自己行動（G14）
+        if (c.GetPart<Steed>() is { Mounted: true }) return;
         // 噴孢菇只會噴，做法在 SporePuffer；這次行動照樣用掉
         if (c.HasPart<SporePuffer>()) return;
         var mate = c.GetPart<Companion>();

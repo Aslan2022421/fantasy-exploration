@@ -11,6 +11,8 @@
     <group Chance="95">
       <object Blueprint="Deer" Chance="50" Number="2d6" />
       <object Blueprint="Wolf" Chance="25" Number="1d4" />
+      <!-- 馬（G14）：草原上少見 -->
+      <object Blueprint="Horse" Chance="15" Number="1d2" />
     </group>
   </population>
 

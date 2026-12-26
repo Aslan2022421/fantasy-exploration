@@ -77,6 +77,8 @@
     <stat Name="Level" Value="5" />
     <tag Name="Role" Value="Minion" />
     <tag Name="HeroAgilityBoost" Value="2" />
+    <!-- G6：蜘蛛自己不會被蛛網黏住 -->
+    <tag Name="WebWalker" />
     <description>八條毛腿撐起半個人高的身子。</description>
   </object>
 

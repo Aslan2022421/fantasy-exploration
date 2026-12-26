@@ -33,6 +33,7 @@ public static partial class ZoneBuilder
         {
             LairBuilder.Fill(zone, lair, reach, (ux, uy), rng, zm.Plain ? null : new Random(zm.ZoneSeed(wx, wy, z, HeroParties.LairSalt)));
             ScatterItems(zone, rng, reach);
+            WebBuilder.Place(zm, zone, reach);
             return zone;
         }
         // 越深換越強的生物；沒有那一階的表就用淺一點的
@@ -53,6 +54,7 @@ public static partial class ZoneBuilder
         var sparse = new Random(zm.ZoneSeed(wx, wy, z, CaveGlobalsSalt));
         foreach (var (blueprint, count) in Populations.Roll("Cave Globals", sparse))
             for (var i = 0; i < count; i++) Place(zone, blueprint, sparse, reach, null);
+        WebBuilder.Place(zm, zone, reach);
         return zone;
     }
 

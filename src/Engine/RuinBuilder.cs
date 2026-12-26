@@ -154,6 +154,7 @@ public static class RuinBuilder
         }
         if (ruin.Kind == RuinKind.Mine) AddOre(zone, plan, ruin, reach, rng);
         ZoneBuilder.ScatterItems(zone, rng, reach);
+        WebBuilder.Place(zm, zone, reach);
     }
 
     // 死者爬起來的地方：幾具從裡面推開的棺木，多寡自訂

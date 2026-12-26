@@ -7,7 +7,7 @@ namespace FantasyExploration.Engine;
 // 尋路（坑洞一律當成走不過去）：用 GoRogue 的 A*，直走斜走都算一步。只回傳第一步，每走一步重算，路上有東西擋住就會改道
 public static class Pathfinder
 {
-    // 冒險者自動走路：只走看過的格子，關著的門算走得過去（走到時會打開），鎖著的要身上有鑰匙；
+    // 冒險者自動走路：只走看過的格子，關著的門算走得過去（走到時會打開），鎖著的要身上有鑰匙；蛛網也會繞開（G6）；
     // 目的地本身走不進去（人、箱子、樹）時，走到它旁邊為止。已經到了或走不到就是 null。
     // unseenPassable：沒看過的格子也當成走得過去（左鍵點沒看過的格子）；blocked 是撞到過、要避開的格子
     public static (int dx, int dy)? FirstStep(Zone zone, GameObject mover, int tx, int ty) =>
@@ -23,8 +23,9 @@ public static class Pathfinder
         return Step(zone, mover, tx, ty, (x, y) =>
             (unseenPassable && !zone.Seen[x, y] ? blocked == null || !blocked.Contains((x, y)) : zone.Seen[x, y] && Passable(x, y)), knownOnly: true);
 
-        // 同伴會跟冒險者換位，不算擋路
-        bool Passable(int x, int y) => zone.PitAt(x, y) == null && StaysAshore(zone, mover, x, y) &&
+        // 同伴會跟冒險者換位，不算擋路；冒險者不自己走進蛛網
+        bool Passable(int x, int y) => zone.PitAt(x, y) == null && StaysAshore(zone, mover, x, y)
+            && !(mover.HasTag("Player") && zone.WebAt(x, y)) &&
             (zone.CanEnter(mover, x, y) || CompanionYields(zone, mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { } d && (!d.Locked || zone.World?.Game?.KeyFor(mover, d) != null))));
     }
 

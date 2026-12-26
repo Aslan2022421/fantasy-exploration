@@ -83,4 +83,15 @@
     <stat Name="AV" Value="8" />
     <description>沙粒壓成的岩石，摸起來粗粗的。</description>
   </object>
+
+  <!-- G6 蛛網：不擋路、不擋視線、拿不起來；踩到黏住（Web 零件與 GameState.SteppedOnWeb），生命 50，打壞就消失，不會變成壞掉的網 -->
+  <object Name="Web" Inherits="Object">
+    <part Name="Render" DisplayName="蛛網" RenderString="≡" Color="LightGray" RenderLayer="3" />
+    <part Name="Physics" Takeable="false" Solid="false" Weight="0" />
+    <part Name="Web" />
+    <stat Name="Hitpoints" Value="50" Min="0" />
+    <stat Name="AV" Value="0" />
+    <tag Name="NoBreak" />
+    <description>黏在石壁和地面之間的白色絲網。</description>
+  </object>
 </objects>

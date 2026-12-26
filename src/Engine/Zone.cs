@@ -96,6 +96,7 @@ public sealed partial class Zone
         if (obj.IsCreature && World != null) WaterEffect.Sync(obj);
         if (obj.IsCreature) EnterGas(obj);
         if (obj.IsCreature) World?.Game?.SteppedInLiquid(obj);
+        if (obj.IsCreature) World?.Game?.SteppedOnWeb(obj);
         if (pits.Count == 0) return;
         if (obj.HasPart<Pit>())
             foreach (var o in cells[obj.X, obj.Y]) World?.Falling.Enqueue(o);
@@ -179,6 +180,9 @@ public sealed partial class Zone
         Arrived(obj);
         return true;
     }
+
+    // 那一格有沒有蛛網（G6）：自動走路與自動探索要繞開
+    public bool WebAt(int x, int y) => Inside(x, y) && cells[x, y].Any(o => o.HasPart<Web>());
 
     public GameObject? CreatureAt(int x, int y)
     {

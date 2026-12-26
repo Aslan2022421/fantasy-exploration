@@ -40,6 +40,15 @@ public sealed class StuckEffect : Effect, IHandle<LeavingCellEvent>, IHandle<Sta
             return false;
         }
         Parent.RemoveEffect(this);
+        // 掙脫後網就破了（G6）：把黏住自己的那張蛛網從那一區拿掉
+        if (HeldBy != 0 && Parent.Zone is { } zone)
+            foreach (var c in GameState.Neighbors(Parent.X, Parent.Y).Append((Parent.X, Parent.Y)))
+                if (zone.ObjectsAt(c.Item1, c.Item2).FirstOrDefault(o => o.Id == HeldBy && o.HasPart<Web>()) is { } web)
+                {
+                    zone.Remove(web);
+                    if (Parent == Parent.FindGame()?.Player) Parent.FindGame()!.Log.Add("網破了。");
+                    break;
+                }
         return true;
     }
 }

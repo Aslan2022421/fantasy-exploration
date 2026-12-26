@@ -137,13 +137,20 @@ public class DiggingTests
     {
         var rng = new Random(3);
         var counts = new Dictionary<int, int>();
+        var gems = 0;
         const int n = 4000;
         for (var i = 0; i < n; i++)
         {
             // 一次擲表是一樣東西（箭、錢幣、火把一次好幾個）；數擲了幾次
-            var rolled = Populations.Roll("Chest 1", rng).Count;
+            var things = Populations.Roll("Chest 1", rng);
+            // 寶石是另外擲的（G2），不算在件數裡
+            var gem = things.Count(t => t.Blueprint is "Agate" or "Topaz" or "Jasper" or "Amethyst" or "Sapphire" or "Emerald" or "Peridot");
+            Assert.InRange(gem, 0, 1);
+            gems += gem;
+            var rolled = things.Count - gem;
             counts[rolled] = counts.GetValueOrDefault(rolled) + 1;
         }
+        Assert.InRange(gems / (double)n, 0.035, 0.065);
         Assert.Equal((2, 6), (counts.Keys.Min(), counts.Keys.Max()));
         Assert.InRange(counts[2] / (double)n, 0.28, 0.36);
         // 5 件以上只有特別的一箱：5% 的一半

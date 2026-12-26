@@ -196,7 +196,7 @@ public class ExamineTests
     }
 
     [Fact]
-    public void 別人的東西檢查前先問_弄壞才惹到人()
+    public void 別人的東西檢查前先問_弄壞算闖入一次_之前偷過才翻臉()
     {
         LoadRelic();
         var g = Field();
@@ -213,10 +213,25 @@ public class ExamineTests
         relic.GetPart<Physics>()!.Owner = village;
         g.Zone.Add(relic, 41, 12);
         g.SettleExamine(relic, 1, sips: false);
-        Assert.False(g.IsHostile(keeper));
+        var brain = keeper.GetPart<Brain>()!;
+        Assert.False(brain.HasOpinion(g.Player, OpinionKind.Trespass));
         g.SettleExamine(relic, 0, sips: false);
         Assert.True(relic.IsBroken);
-        Assert.True(g.IsHostile(keeper));
+        // 記一筆闖入（−25），小事不計較（W4「動村民的東西」）
+        Assert.True(brain.HasOpinion(g.Player, OpinionKind.Trespass));
+        Assert.False(g.IsHostile(keeper));
+
+        // 之前偷過（−30）的，加起來低於 −50 就翻臉
+        var other = Field();
+        var angry = Put(other, "Villager", 0, 2);
+        angry.GetPart<Brain>()!.Faction = village;
+        angry.GetPart<Brain>()!.AddOpinion(other.Player, OpinionKind.Theft, other.TurnsSurvived, 1.5);
+        Assert.False(other.IsHostile(angry));
+        var second = GameObjectFactory.Create("TestRelic");
+        second.GetPart<Physics>()!.Owner = village;
+        other.Zone.Add(second, 41, 12);
+        other.SettleExamine(second, 0, sips: false);
+        Assert.True(other.IsHostile(angry));
     }
 
     [Fact]

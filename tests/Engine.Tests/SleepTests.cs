@@ -268,17 +268,26 @@ public class SleepTests
         Assert.False(g.Player.ApplyEffect(new AsleepEffect { Duration = 20 }));
     }
 
-    [Fact]
-    public void 睡別人的床_看到的人翻臉_就不能睡()
+    // 睡別人的床記一筆闖入（−25），小事不計較；之前偷過（−30）的加起來低於 −50 才翻臉（W4「動村民的東西」）
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void 睡別人的床_平常不計較_之前偷過的翻臉就不能睡(bool stole)
     {
         var (g, bed) = Bedroom();
         bed.GetPart<Physics>()!.Owner = "Village:1.1";
-        ConditionTests.Put(g, "Villager", 5, 0, hostile: false).GetPart<Brain>()!.Faction = "Village:1.1";
+        var villager = ConditionTests.Put(g, "Villager", 5, 0, hostile: false);
+        var brain = villager.GetPart<Brain>()!;
+        brain.Faction = "Village:1.1";
+        if (stole) brain.AddOpinion(g.Player, OpinionKind.Theft, g.TurnsSurvived, 1.5);
         g.Wait();
+        Assert.False(g.IsHostile(villager));
         Assert.True(g.WouldOffend(bed));
         Assert.True(g.UseOf(bed) is { Command: Bed.SleepOn, TouchesOwned: true });
-        Assert.False(g.Sleep(bed, 150));
-        Assert.Contains("看到村民，不能睡覺。", g.Log);
+        Assert.Equal(!stole, g.Sleep(bed, 150));
+        Assert.True(brain.HasOpinion(g.Player, OpinionKind.Trespass));
+        Assert.Equal(stole, g.IsHostile(villager));
+        Assert.Equal(stole, g.Log.Contains("看到村民，不能睡覺。"));
     }
 
     [Fact]

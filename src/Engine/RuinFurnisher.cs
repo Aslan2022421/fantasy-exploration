@@ -10,6 +10,10 @@ public static class RuinFurnisher
     // 箱子那一間上鎖的機率、有坑洞的機率是自訂（Qud 的 Halls 每條走道約二十分之一是坑洞，一層約十條）
     private const int ChestPercent = 80, TrapPercent = 32, LockPercent = 50, PitPercent = 40;
 
+    // 展示櫃（G10）：每層 20% 有一個，裡面擺一件那一階的稀有近戰武器；用自己的亂數，不動其他擺設
+    public const int DisplayCaseSalt = 104;
+    private const int DisplayCasePercent = 20;
+
     // ---- 坑洞：上下兩層都要知道在哪，所以位置只看種子 ----
 
     // 坑洞離樓梯、離上面掉下來的地方至少幾格
@@ -192,6 +196,16 @@ public static class RuinFurnisher
         if (free.Count == 0) return;
         var (x0, y0) = free.MinBy(p => Math.Abs(p.x - ax) + Math.Abs(p.y - ay));
         zone.Add(GameObjectFactory.Create("Altar", rng), x0, y0);
+    }
+
+    // 展示櫃（G10）：走得到、不堵路的空地上，裡面放一件那一階的稀有近戰武器
+    public static void AddDisplayCase(Zone zone, Ruin ruin, bool[,] reach, Random rng)
+    {
+        if (rng.Next(100) >= DisplayCasePercent || Spare(zone, reach, 4) is not { Count: > 0 } spots) return;
+        var (x, y) = spots[rng.Next(spots.Count)];
+        var display = GameObjectFactory.Create("DisplayCase", rng, ruin.Tier);
+        if (Populations.Create("Melee", ruin.Tier, rng, "R").FirstOrDefault() is { } weapon) display.GetPart<Inventory>()!.Add(weapon);
+        zone.Add(display, x, y);
     }
 
     // ---- 哪裡放得下 ----

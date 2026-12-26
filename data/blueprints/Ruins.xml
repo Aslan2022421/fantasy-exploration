@@ -112,6 +112,19 @@
     <description>石桌的四角刻著花紋，桌面積了厚厚的灰。</description>
   </object>
 
+  <!-- 展示櫃（G10）：像箱子一樣有 Container 與 Inventory，裡面擺一件武器，查看時看得到 -->
+  <object Name="DisplayCase" Inherits="Object">
+    <part Name="Render" DisplayName="展示櫃" RenderString="▄" Color="LightCyan" RenderLayer="3" />
+    <part Name="Physics" Takeable="false" Weight="100" />
+    <part Name="Inventory" />
+    <part Name="Container" />
+    <stat Name="Hitpoints" Value="60" Min="0" />
+    <stat Name="AV" Value="2" />
+    <tag Name="Furniture" />
+    <tag Name="ShowContents" />
+    <description>玻璃罩上積著灰，裡面靜靜躺著一件武器。</description>
+  </object>
+
   <object Name="RelicChest" Inherits="Chest">
     <part Name="Render" DisplayName="鑲金的箱子" Color="LightMagenta" />
     <part Name="Physics" Takeable="false" Weight="100" />

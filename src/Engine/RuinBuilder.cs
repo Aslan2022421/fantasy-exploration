@@ -152,6 +152,7 @@ public static class RuinBuilder
             RuinFurnisher.AddFurniture(zone, plan, ruin, reach, rng);
             if (ruin.Fate == RuinFate.Risen) OpenGraves(zone, reach, rng);
         }
+        RuinFurnisher.AddDisplayCase(zone, ruin, reach, new Random(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, RuinFurnisher.DisplayCaseSalt)));
         if (ruin.Kind == RuinKind.Mine) AddOre(zone, plan, ruin, reach, rng);
         ZoneBuilder.ScatterItems(zone, rng, reach);
         WebBuilder.Place(zm, zone, reach);

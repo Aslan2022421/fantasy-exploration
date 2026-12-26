@@ -13,6 +13,7 @@ public sealed partial class GameState
     {
         if (c.GetPart<Companion>() is { } mate) { Accompany(c, brain, mate); return; }
         if (TryHawker(c)) return;
+        if (TryPeck(c)) return;
         if (FollowYoung(c)) return;
         if (FollowLeader(c, brain)) return;
         if (brain.WanderX >= 0) { KeepWandering(c, brain); return; }

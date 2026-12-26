@@ -43,16 +43,39 @@ public static partial class VillageBuilder
         // 每個人隨機挑一塊地、再挑裡面一格空的（ZoneBuilderSandbox.PlaceObject），屋裡屋外都有
         for (; folk > 0; folk--) Stand(zone, "Villager", Empty(zone, plan.Regions[folkRng.Next(plan.Regions.Count)]), folkRng);
         for (var i = 0; i < 3; i++) Stand(zone, "Goat", Empty(zone, plan.Regions[plan.SquareRegion]), rng);
+        // 村子養的雞（G16）：屬於這個村子，2～4 隻在廣場附近
+        for (var i = rng.Next(2, 5); i > 0; i--)
+        {
+            var chicken = Stand(zone, "Chicken", Empty(zone, plan.Regions[plan.SquareRegion]), rng);
+            chicken.GetPart<Brain>()!.Faction = zone.VillageFaction;
+            chicken.GetPart<Physics>()!.Owner = zone.VillageFaction;
+        }
         if (merchantRng != null) AddMerchant(zone, merchantRng);
     }
 
     private static List<(int x, int y)> Empty(Zone zone, IEnumerable<(int x, int y)> cells) => cells.Where(p => zone.ObjectsAt(p.x, p.y).Count == 1).OrderBy(p => p).ToList();
 
     // 站在其中一格；都滿了就站在村子中央附近
-    private static void Stand(Zone zone, string blueprint, List<(int x, int y)> spots, Random rng)
+    private static GameObject Stand(Zone zone, string blueprint, List<(int x, int y)> spots, Random rng)
     {
         var (x, y) = spots.Count > 0 ? spots[rng.Next(spots.Count)] : (Zone.Width / 2, Zone.Height / 2);
-        Place(zone, blueprint, x, y, rng);
+        return Place(zone, blueprint, x, y, rng);
+    }
+
+    // 小甲蟲（G16）：村莊與地表空地偶爾有一兩隻；用自己的亂數，不動其他的生成
+    public const int BeetleSalt = 106;
+
+    public static void ScatterBeetles(Zone zone, Random rng, bool village)
+    {
+        var count = village ? rng.Next(1, 4) : rng.Next(100) < 35 ? rng.Next(1, 4) : 0;
+        for (var tries = 0; count > 0 && tries < 200; tries++)
+        {
+            int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
+            var cell = zone.ObjectsAt(x, y).ToList();
+            if (cell.Count != 1 || cell[0].GetPart<Render>() is not { RenderLayer: 0 } || cell[0].HasTag("Stairs")) continue;
+            zone.Add(GameObjectFactory.Create("GroundBeetle", rng), x, y);
+            count--;
+        }
     }
 
     // 商人在一間不是村長家的屋子裡，1% 在屋外牆邊（照 Qud 的 Village：PlaceObjectInBuilding，If.OneIn(100) 是 Outside）。

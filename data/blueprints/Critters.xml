@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- G16：村莊養的雞與地上的小甲蟲（自訂）。雞字 c 棕色照矮人要塞；小甲蟲只是地上的小東西，不是生物、不擋路、不會打人也不算敵人 -->
+<objects>
+  <object Name="Chicken" Inherits="Animal">
+    <part Name="BeastLife" />
+    <part Name="Render" DisplayName="雞" RenderString="c" Color="Brown" />
+    <part Name="Brain" Faction="Prey" SightRadius="6" Calm="true" />
+    <part Name="Pecker" />
+    <part Name="Corpse" Weight="4" Chance="50" />
+    <removepart Name="MeleeWeapon" />
+    <stat Name="Strength" Value="6" />
+    <stat Name="Agility" Value="14" />
+    <stat Name="Toughness" Value="8" />
+    <stat Name="Intelligence" Value="3" />
+    <stat Name="Hitpoints" Value="4" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Level" Value="1" />
+    <tag Name="Chicken" />
+    <description>在村子裡走來走去，不時低頭啄地。</description>
+  </object>
+
+  <object Name="GroundBeetle" Inherits="Item">
+    <part Name="Render" DisplayName="小甲蟲" RenderString="b" Color="Brown" RenderLayer="1" />
+    <part Name="Physics" Solid="false" Takeable="false" Weight="0" />
+    <tag Name="Beetle" />
+    <tag Name="NoDamage" />
+    <tag Name="NotableScenery" />
+    <description>米粒大小的小甲蟲，慢慢爬著。</description>
+  </object>
+</objects>

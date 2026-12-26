@@ -22,7 +22,7 @@
     <tag Name="CoverPercent" Value="20" />
     <tag Name="Groves" Value="9" />
     <tag Name="Loose" Value="40" />
-    <tag Name="Trees" Value="PineTree,OakTree" />
+    <tag Name="Trees" Value="PineTree,OakTree,BirchTree,MapleTree,ChestnutTree,AshTree" />
     <tag Name="Creatures" Value="Grassland" />
     <tag Name="PoolPercent" Value="30" />
     <tag Name="PoolKind" Value="WaterPool300" />
@@ -60,7 +60,7 @@
     <tag Name="CoverPercent" Value="30" />
     <tag Name="Groves" Value="2" />
     <tag Name="Loose" Value="11" />
-    <tag Name="Trees" Value="BanyanTree" />
+    <tag Name="Trees" Value="BanyanTree,WillowTree,AlderTree" />
     <tag Name="Creatures" Value="Marsh" />
     <tag Name="PoolPercent" Value="100" />
     <tag Name="PoolKind" Value="WaterPool500" />
@@ -80,7 +80,7 @@
     <tag Name="CoverPercent" Value="16" />
     <tag Name="Groves" Value="4" />
     <tag Name="Loose" Value="30" />
-    <tag Name="Trees" Value="OakTree,PineTree" />
+    <tag Name="Trees" Value="OakTree,PineTree,BirchTree,MapleTree,ChestnutTree,AshTree" />
     <tag Name="Rock" Value="Limestone" />
     <tag Name="RockPercent" Value="8" />
     <tag Name="Creatures" Value="Hills" />
@@ -118,7 +118,7 @@
     <tag Name="CoverPercent" Value="40" />
     <tag Name="Groves" Value="14" />
     <tag Name="Loose" Value="300" />
-    <tag Name="Trees" Value="BanyanTree,MahoganyTree,PalmTree" />
+    <tag Name="Trees" Value="BanyanTree,MahoganyTree,PalmTree,KapokTree" />
     <tag Name="Creatures" Value="Jungle" />
     <tag Name="PoolPercent" Value="30" />
     <tag Name="PoolKind" Value="WaterPool300" />
@@ -137,7 +137,7 @@
     <tag Name="CoverPercent" Value="6" />
     <tag Name="Groves" Value="3" />
     <tag Name="Loose" Value="20" />
-    <tag Name="Trees" Value="PineTree" />
+    <tag Name="Trees" Value="PineTree,LarchTree,CedarTree" />
     <tag Name="Rock" Value="Shale" />
     <tag Name="RockPercent" Value="42" />
     <tag Name="Creatures" Value="Mountains" />
@@ -207,5 +207,60 @@
     <part Name="Render" DisplayName="棗椰" RenderString="♠" Color="Green" />
     <part Name="Choppable" Wood="DatePalmWood" />
     <description>沙地裡少見的樹，樹皮一圈一圈的。</description>
+  </object>
+
+  <!-- G5：九種新樹（自訂），字照 DF 的 TREE_TILE（闊葉 ♣、針葉 ↑），生命、護甲、砍下的木材數照橡樹 -->
+  <object Name="BirchTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="樺樹" RenderString="♣" Color="White" />
+    <part Name="Choppable" Wood="BirchWood" />
+    <description>樹皮白得像紙，一片一片剝落。</description>
+  </object>
+
+  <object Name="MapleTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="楓樹" RenderString="♣" Color="LightRed" />
+    <part Name="Choppable" Wood="MapleWood" />
+    <description>葉子到了秋天會轉紅。</description>
+  </object>
+
+  <object Name="ChestnutTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="栗樹" RenderString="♣" Color="Brown" />
+    <part Name="Choppable" Wood="ChestnutWood" />
+    <description>樹幹粗壯，秋天會結帶刺的栗子。</description>
+  </object>
+
+  <object Name="AshTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="梣樹" RenderString="♣" Color="LightGray" />
+    <part Name="Choppable" Wood="AshWood" />
+    <description>樹皮灰白，木頭很有彈性。</description>
+  </object>
+
+  <object Name="WillowTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="柳樹" RenderString="♣" Color="Green" />
+    <part Name="Choppable" Wood="WillowWood" />
+    <description>枝條垂到水面上，風一吹就輕輕掃過。</description>
+  </object>
+
+  <object Name="AlderTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="赤楊" RenderString="♣" Color="LightGreen" />
+    <part Name="Choppable" Wood="AlderWood" />
+    <description>長在水邊，樹皮粗糙。</description>
+  </object>
+
+  <object Name="LarchTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="落葉松" RenderString="↑" Color="Yellow" />
+    <part Name="Choppable" Wood="LarchWood" />
+    <description>針葉到了秋天會變黃，然後落光。</description>
+  </object>
+
+  <object Name="CedarTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="雪松" RenderString="↑" Color="LightGreen" />
+    <part Name="Choppable" Wood="CedarWood" />
+    <description>枝葉一層一層平展開來。</description>
+  </object>
+
+  <object Name="KapokTree" Inherits="OakTree">
+    <part Name="Render" DisplayName="木棉" RenderString="♣" Color="Red" />
+    <part Name="Choppable" Wood="KapokWood" />
+    <description>樹幹筆直，枝頭頂著一團紅花。</description>
   </object>
 </objects>

@@ -72,6 +72,43 @@
     <part Name="Render" DisplayName="棗椰木" />
   </object>
 
+  <!-- G5：以下九種木材自訂，價格、重量、上限都照 Wood -->
+  <object Name="BirchWood" Inherits="Wood">
+    <part Name="Render" DisplayName="樺木" />
+  </object>
+
+  <object Name="MapleWood" Inherits="Wood">
+    <part Name="Render" DisplayName="楓木" />
+  </object>
+
+  <object Name="ChestnutWood" Inherits="Wood">
+    <part Name="Render" DisplayName="栗木" />
+  </object>
+
+  <object Name="AshWood" Inherits="Wood">
+    <part Name="Render" DisplayName="梣木" />
+  </object>
+
+  <object Name="WillowWood" Inherits="Wood">
+    <part Name="Render" DisplayName="柳木" />
+  </object>
+
+  <object Name="AlderWood" Inherits="Wood">
+    <part Name="Render" DisplayName="赤楊木" />
+  </object>
+
+  <object Name="LarchWood" Inherits="Wood">
+    <part Name="Render" DisplayName="落葉松木" />
+  </object>
+
+  <object Name="CedarWood" Inherits="Wood">
+    <part Name="Render" DisplayName="雪松木" />
+  </object>
+
+  <object Name="KapokWood" Inherits="Wood">
+    <part Name="Render" DisplayName="木棉木" />
+  </object>
+
   <!-- 樹砍倒剩下的：字照 v0.1.7 的 stump，可以走過去 -->
   <object Name="Stump" Inherits="Object">
     <part Name="Render" DisplayName="樹樁" RenderString="φ" Color="Brown" RenderLayer="3" />

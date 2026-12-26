@@ -20,7 +20,7 @@
     <tag Name="CoverPercent" Value="45" />
     <tag Name="Groves" Value="1" />
     <tag Name="Loose" Value="7" />
-    <tag Name="Trees" Value="BanyanTree" />
+    <tag Name="Trees" Value="BanyanTree,WillowTree,AlderTree" />
     <tag Name="WaterPercent" Value="38" />
     <tag Name="Creatures" Value="ReedMarsh" />
     <tag Name="PartyPercent" Value="0" />
@@ -57,7 +57,7 @@
     <tag Name="CoverPercent" Value="14" />
     <tag Name="Groves" Value="8" />
     <tag Name="Loose" Value="200" />
-    <tag Name="Trees" Value="BanyanTree,PalmTree" />
+    <tag Name="Trees" Value="BanyanTree,PalmTree,WillowTree,AlderTree" />
     <tag Name="River" Value="1" />
     <tag Name="BankPlant" Value="FlaxPlant" />
     <tag Name="Creatures" Value="River" />
@@ -132,7 +132,7 @@
     <tag Name="CoverPercent" Value="50" />
     <tag Name="Groves" Value="16" />
     <tag Name="Loose" Value="480" />
-    <tag Name="Trees" Value="BanyanTree,MahoganyTree,PalmTree" />
+    <tag Name="Trees" Value="BanyanTree,MahoganyTree,PalmTree,KapokTree" />
     <tag Name="Creatures" Value="DeepJungle" />
     <tag Name="PartyPercent" Value="0" />
     <tag Name="Special" Value="VenomGland" />

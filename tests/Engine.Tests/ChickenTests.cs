@@ -26,6 +26,47 @@ public class ChickenTests
         });
     }
 
+    // 雞與小甲蟲最後才放：拿掉牠們，剩下的跟沒放之前一格不差
+    [Fact]
+    public void 雞與小甲蟲不影響村莊與野外其他東西的位置()
+    {
+        static bool Critter(GameObject o) => o.Blueprint is "Chicken" or "GroundBeetle";
+        static List<string> Look(Zone z) => z.AllObjects().Where(o => !Critter(o))
+            .Select(o => $"{o.Blueprint} {o.X} {o.Y} {o.Owner} {o.GetPart<Person>()?.Name} {o.Stat(Stats.Energy)}").Order(StringComparer.Ordinal).ToList();
+        foreach (var seed in new[] { 4, 5, 9 })
+        {
+            var (a, b) = (new ZoneManager(seed), new ZoneManager(seed));
+            var home = a.Villages[0];
+            foreach (var (x, y) in a.Villages.Take(6).Append((x: home.x + 2, y: home.y)))
+            {
+                var bare = ZoneBuilder.Surface(b, x, y, new Random(b.ZoneSeed(x, y, Zone.SurfaceZ, 0)));
+                Provisions.Place(b, bare);
+                if (b.HomeOf(x, y) == null) PlantBuilder.PlaceBank(bare, b.TerrainAt(x, y), new Random(b.ZoneSeed(x, y, Zone.SurfaceZ, PlantBuilder.BankSalt)));
+                Assert.DoesNotContain(bare.AllObjects(), Critter);
+                Assert.Equal(Look(bare), Look(a.GetZone(x, y, Zone.SurfaceZ)));
+            }
+        }
+    }
+
+    [Fact]
+    public void 小甲蟲不在屋裡_門口_門前與路上()
+    {
+        var beetles = 0;
+        foreach (var seed in new[] { 21, 22 })
+        {
+            var zm = new ZoneManager(seed);
+            // 村莊，和村莊旁邊有路經過的野外
+            foreach (var z in zm.Villages.SelectMany(v => new[] { v, (x: v.x + 1, v.y), (x: v.x, y: v.y + 1) }).Where(p => ZoneManager.Exists(p.x, p.y, Zone.SurfaceZ)).Select(p => zm.GetZone(p.x, p.y, Zone.SurfaceZ)))
+                foreach (var bug in z.AllObjects().Where(o => o.Blueprint == "GroundBeetle"))
+                {
+                    beetles++;
+                    Assert.DoesNotContain(z.ObjectsAt(bug.X, bug.Y), o => o.Blueprint == "WoodFloor" || o.HasPart<Door>() || o.HasTag("Road"));
+                    Assert.DoesNotContain(Roads.Ways.Where(w => Zone.Inside(bug.X + w.DX, bug.Y + w.DY)).SelectMany(w => z.ObjectsAt(bug.X + w.DX, bug.Y + w.DY)), o => o.HasPart<Door>());
+                }
+        }
+        Assert.True(beetles > 60, $"{beetles}");
+    }
+
     [Fact]
     public void 小甲蟲不擋路不打人不算敵人_雞會走過去啄掉()
     {

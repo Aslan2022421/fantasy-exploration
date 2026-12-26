@@ -1823,7 +1823,11 @@ W10 做完後的現況：
 做法（使用者選「會打也會撤退」，照 Qud 的 Joppa 村）：
 
 - 村莊對野獸 −50、對獸人 −50（Joppa 對 Beasts、Goatfolk；獸人的數值借自 Goatfolk），看得到就主動去打；對哥布林是 0，被打才還手。
-- 村民、村長、商人不再是溫和的（Joppa 的人都沒寫 Calm，溫和會把 −50 當 0）。連帶：看到冒險者動別人的東西或偷竊，一次就翻臉，以前要累積。
+- 村民、村長、商人不再是溫和的（Joppa 的人都沒寫 Calm，溫和會把 −50 當 0）。連帶：看到冒險者動別人的東西或偷竊，一次就翻臉。這個連帶要改掉，見下一項。
+- [ ] 偷東西改回 Qud 一般村莊的寬鬆版（使用者定；程式還沒換）：村民對冒險者是溫和的，−50～−1 當 0；對野獸、獸人的 −50 照算，看到還是會去打。出處是 `VillageBase.setVillagerProperties` 的 `Allegiance.Calm = true`，Joppa 是例外。
+  - 聲望普通時：只開箱子（−25）不會翻臉；開了箱再拿（−20 × 總價值 ÷ 20，至少 1 倍），總價值超過 25 才翻臉；繼續偷會累加（`Container`、`OpinionThief`、`OpinionTrespass`）。
+  - 採作物不看主人，不算偷（`Harvestable`；FE 現在就是這樣），村裡的麥田可以直接收。
+  - 改的地方：`GameState.FeelingOf`。舊存檔不用轉。會跟著改的測試：`TakeAllTests`、`FoundationTests` 裡一次就翻臉的那兩個。
 - 生命剩這麼多就撤退 30～50 回合：村民 30%（`BaseFarmer`）、村長 40%（`ElderBob`）、商人 40%（`DromadMerchant`）。舊存檔補上。
 
 **S5 村民的種族**（使用者核可）

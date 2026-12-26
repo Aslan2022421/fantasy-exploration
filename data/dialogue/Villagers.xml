@@ -260,6 +260,16 @@
   <say Id="me" Temper="Timid">……是你啊。我剛剛沒說什麼不好聽的吧？</say>
   <say Id="me" Temper="Cool">喔。看起來不像。</say>
 
+  <!-- 說笑、稱讚：聊過天以後才出現，照脾氣回話，不影響好感 -->
+  <say Id="you.joke">說個笑話給你聽？</say>
+  <say Id="joke" Temper="Warm">哈哈哈！……哎喲，笑到肚子痛。這個我要學起來，晚上講給家裡的人聽。</say>
+  <say Id="joke" Temper="Timid">噗……對不起，我不是在笑你。……好啦，是有一點好笑。</say>
+  <say Id="joke" Temper="Cool">這種時候講笑話？我手上還有事要做。</say>
+  <say Id="you.compliment">你今天氣色真好。</say>
+  <say Id="compliment" Temper="Warm">謝謝你，聽你這麼一說，我整天都會很開心。</say>
+  <say Id="compliment" Temper="Timid">是、是嗎？……你這樣盯著我看，我反而不好意思了。</say>
+  <say Id="compliment" Temper="Cool">少灌迷湯了，有事就直說吧。</say>
+
   <!-- 換話題、道別 -->
   <say Id="you.change">我想問別的。</say>
   <say Id="change">你說。</say>

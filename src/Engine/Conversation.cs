@@ -22,6 +22,9 @@ public sealed partial class Conversation
     // 選了 Reward 時要領哪一個任務的報酬
     public Quest? Finishing { get; private set; }
 
+    // 這次說話之前就見過面了：說笑與稱讚只在聊過天以後才出現（第一次見面不出現）
+    private readonly bool known;
+
     private bool IsElder => who.GetPart<Talker>() is { QuestGiver: true };
     private bool IsMerchant => who.IsTrader;
     // 開店的是哪一種：商人、鐵匠、藥師各有自己的幾句話，寫在台詞編號後面
@@ -35,6 +38,7 @@ public sealed partial class Conversation
     {
         (this.game, this.who, me) = (game, who, Person.Of(who));
         Title = $"{me.Name}（{(who.GetPart<Companion>() is { OldName.Length: > 0 } mate ? mate.OldName : who.Name)}）";
+        known = me.Met;
         Say(Greeting());
         me.Met = true;
     }
@@ -82,6 +86,11 @@ public sealed partial class Conversation
         if (game.CanTrade(who, out _)) rows.Add(new TalkOption(You("you.trade"), TalkAct.Trade, () => { }));
         if (IsMerchant) rows.Add(Topic("you.goods", () => Say(Line(Goods))));
         AddKnown(rows);
+        if (known)
+        {
+            rows.Add(Topic("you.joke", () => Say(Line("joke"))));
+            rows.Add(Topic("you.compliment", () => Say(Line("compliment"))));
+        }
         rows.Add(Leave());
         return rows;
     }

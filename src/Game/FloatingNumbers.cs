@@ -7,8 +7,8 @@ namespace FantasyExploration.Game;
 
 // 飄在地圖上的傷害數字與文字（照 Qud 的 CombatJuice.floatingText、CombatJuiceEntryText、Physics.ProcessTakeDamage）：
 // 紅色的「-5」，從那一格的上緣 1.5 秒內往上飄一格，到了就消失；同一個生物的下一個隔 0.6 秒才出來；傷害佔生命上限越多字越大。
-// 要害、格擋、狀態名（R7）用同一套，不隔 0.6 秒；跟同一格正在飄的會疊到時往上讓開，照每一個的高度算。
-// 用介面的字（比地圖一格窄），站在隔壁的兩個數字才不會疊在一起
+// 要害、格擋、狀態名（R7）用同一套，不隔 0.6 秒；跟正在飄的會疊到時往上讓開，照每一個的寬高算。
+// 用介面的字：數字比地圖一格窄，站在隔壁的兩個才不會疊在一起；中文比一格寬，會碰到隔壁格的也要讓開
 internal sealed class FloatingNumbers : ScreenObject
 {
     private const long FloatTime = 1500, Spacing = 600;
@@ -39,11 +39,12 @@ internal sealed class FloatingNumbers : ScreenObject
         var from = damage && last.TryGetValue(who, out var before) ? Math.Max(now, before + Spacing) : now;
         if (damage) last[who] = from;
         var cell = new Point((int)(layout.TextCell.X * scale), (int)(layout.TextCell.Y * scale));
-        // 同一格飄著的那些，在這一個出來時各自飄到多高（一樣快，之後高低差不變）；會疊到就讓到它上面。
+        var width = UiText.Width(text) * cell.X;
+        // 左右會碰到的那些，在這一個出來時各自比這一格高多少（一樣快，之後高低差不變）；會疊到就讓到它上面。
         // 傷害數字之間已經隔 0.6 秒，不另外讓開，不然連續受傷時會愈疊愈高
         var lift = 0;
-        foreach (var (at, size) in numbers.Where(n => n.X == x && n.Y == y && !(damage && n.Damage) && from < n.From + FloatTime && n.From < from + FloatTime)
-                     .Select(n => (At: n.Lift + (int)(map.Cell.Y * (from - n.From) / FloatTime), n.Size)).OrderBy(n => n.At))
+        foreach (var (at, size) in numbers.Where(n => Math.Abs(n.X - x) * map.Cell.X < (n.Text.Width * n.Size.X + width) / 2 && !(damage && n.Damage) && from < n.From + FloatTime && n.From < from + FloatTime)
+                     .Select(n => (At: (y - n.Y) * map.Cell.Y + n.Lift + (int)(map.Cell.Y * (from - n.From) / FloatTime), n.Size)).OrderBy(n => n.At))
             if (Math.Abs(lift - at) < (size.Y + cell.Y) / 2) lift = at + (size.Y + cell.Y + 1) / 2;
         var c = new Console(UiText.Width(text), 1) { Font = font, FontSize = cell, UsePixelPositioning = true, UseMouse = false, IsVisible = false };
         UiText.Print(c, 0, 0, text, color);

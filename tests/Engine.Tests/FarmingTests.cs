@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
@@ -86,26 +87,61 @@ public class FarmingTests
         Assert.Contains(new Conversation(g, o).Options, t => t.Act == TalkAct.Trade);
     }
 
-    // 農夫採過的照原本的規則：隔三十天再熟
+    // 田裡的二十五天再熟，野生的三十天
     [Fact]
-    public void 農夫採過的三十天後再熟()
+    public void 田二十五天再熟_野生三十天()
     {
-        var (g, o) = One("Farmer");
-        var plant = Plant(g, "ReedRootPlant", 12, 1);
-        for (var i = 0; i < 100 && Ripe(plant); i++) g.Wait();
-        Assert.False(Ripe(plant));
-        g.Zone.Remove(o);
-        void NextDay()
+        var (g, zone, plants, who) = Outskirt();
+        Assert.All(plants, p => Assert.Equal(25, p.GetPart<Harvestable>()!.RegrowDays));
+        g.GoTo(zone.WX, zone.WY);
+        zone.Remove(who);
+        var field = plants[0].GetPart<Harvestable>()!;
+        var wild = Plant(g, plants[0].Blueprint, 0, 0, owner: "").GetPart<Harvestable>()!;
+        Assert.Equal(30, wild.RegrowDays);
+        // 隔 days 天那時候熟了沒有
+        bool Grown(Harvestable h, int days)
         {
+            (h.Ripe, h.PickedTurn) = (false, (int)g.TurnsSurvived - (days - 1) * Day);
             g.Actions.Segments += (long)Day * ActionManager.SegmentsPerTurn;
             g.Wait();
+            return h.Ripe;
         }
-        var h = plant.GetPart<Harvestable>()!;
-        h.PickedTurn = (int)g.TurnsSurvived - 28 * Day;
-        NextDay();
-        Assert.False(h.Ripe);
-        NextDay();
-        Assert.True(h.Ripe);
+        g.Wait();
+        // 等的那一回合也算進去，所以少一天才是還沒到
+        Assert.Equal((false, true), (Grown(field, 24), Grown(field, 25)));
+        Assert.Equal((false, true), (Grown(wild, 29), Grown(wild, 30)));
+    }
+
+    // 第 51 版以前沒採過的存成 -1：讀進來還是沒採過，不會自己變熟；田改成二十五天
+    [Fact]
+    public void 舊存檔沒採過的不會自己變熟()
+    {
+        var (g, zone, plants, _) = Outskirt();
+        var wild = GameObjectFactory.Create("YarrowPlant");
+        wild.GetPart<Harvestable>()!.Ripe = false;
+        g.Zone.Add(wild, g.Player.X, g.Player.Y);
+        var path = Path.Combine(Path.GetTempPath(), $"fe-unpicked-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            root["FormatVersion"] = 51;
+            foreach (var o in root["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()))
+                foreach (var part in o!["Parts"]!.AsArray().Where(p => (string?)p!["Type"] == "Harvestable"))
+                {
+                    if ((string?)o["Blueprint"] == "YarrowPlant") part!["PickedTurn"] = "-1";
+                    part!.AsObject().Remove("RegrowDays");
+                }
+            File.WriteAllText(path, root.ToJsonString());
+            var back = SaveGame.Load(path)!;
+            var old = back.Zone.ObjectsAt(wild.X, wild.Y).Single(o => o.Blueprint == "YarrowPlant").GetPart<Harvestable>()!;
+            Assert.Equal((Harvestable.NeverPicked, 30), (old.PickedTurn, old.RegrowDays));
+            back.Actions.Segments += 60L * Day * ActionManager.SegmentsPerTurn;
+            back.Wait();
+            Assert.False(old.Ripe);
+            Assert.All(back.World.Zones[zone.Id].AllObjects().Where(o => o.Tags.ContainsKey("Field")), o => Assert.Equal(25, o.GetPart<Harvestable>()!.RegrowDays));
+        }
+        finally { File.Delete(path); }
     }
 
     // 找一區有田的郊外，連採那塊田的人
@@ -148,7 +184,7 @@ public class FarmingTests
         Assert.InRange(plants.Count(Ripe) / (double)plants.Count, 0.03, 0.4);
         Assert.Equal(GameState.MostCarried, who.GetPart<Inventory>()!.Objects.Where(o => o.Blueprint == plants[0].GetPart<Harvestable>()!.Product).Sum(o => o.Count));
         // 沒熟的還會再熟
-        Assert.All(plants.Where(p => !Ripe(p)), p => Assert.InRange(g.TurnsSurvived - p.GetPart<Harvestable>()!.PickedTurn, 0, 30 * Day));
+        Assert.All(plants.Where(p => !Ripe(p)), p => Assert.InRange(g.TurnsSurvived - p.GetPart<Harvestable>()!.PickedTurn, 0, 25 * Day));
     }
 
     // 剛離開馬上回來，剛採過的不會變熟

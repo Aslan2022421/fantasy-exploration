@@ -178,7 +178,7 @@
   <say Id="you.help">有什麼要幫忙的嗎？</say>
   <say Id="quest.again">上次{thing}的事多虧你了。這次又要麻煩你。</say>
   <say Id="quest.slay">這幾天有{count}隻{foe}跑進來，在{place}晃來晃去，放羊的人都不敢過去。你打得過的話，幫我們處理掉。</say>
-  <say Id="quest.scout">這兩天有{count}隻{foe}躲在{place}，一直往村裡看，好像在數我們有幾個人。我怕牠們回去帶一大群過來。你打得過的話，幫我們處理掉。</say>
+  <say Id="quest.scout">這兩天有{count}隻{foe}躲在{place}，一直往村裡看，好像在數我們有幾個人。要是跑回去報信，下次來的就是一大群了。你打得過的話，幫我們處理掉。</say>
   <say Id="quest.none">現在沒有。有事我再找你。</say>
   <say Id="quest.great">有。{place}住著{foe}，已經殺過 {kills} 個人了，村裡沒有人敢往那邊去。你打得過的話，幫我們把牠除掉。</say>
   <say Id="quest.fetch">有件事不太好意思開口。哥布林半夜溜進來，把我家的{thing}拿走了。有人看到{count}隻還在{place}鬼鬼祟祟的，東西八成帶在身上。你能不能幫我拿回來？</say>
@@ -195,7 +195,7 @@
   <say Id="site.why">總有一天會有人往那邊走。那裡有什麼、住了誰，先弄清楚比較安心。</say>
   <say Id="you.site.known">那個地方我知道在哪。</say>
   <say Id="site.known">你知道？那太好了，慢慢講，我記下來。……好，寫好了。來，這幾樣你挑一樣。</say>
-  <say Id="you.harm">牠們傷到人了嗎？</say>
+  <say Id="you.harm">有人受傷了嗎？</say>
   <say Id="harm">還沒。我就是不想等到那時候。</say>
   <say Id="you.harm.great">牠殺過很多人嗎？</say>
   <say Id="harm.great">是啊，我聽到的就有 {kills} 個。再這樣下去，總有一天會輪到村裡的人。</say>

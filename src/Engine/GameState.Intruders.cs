@@ -65,7 +65,7 @@ public sealed partial class GameState
         {
             q.Story = Quest.Scouting;
             q.Title = "處理來打探的哥布林";
-            q.Text = $"{CountWord(count)}隻哥布林躲在{q.Place}，打探村裡有多少人、路怎麼走。趁牠們回去報信以前處理掉。";
+            q.Text = $"{CountWord(count)}隻哥布林躲在{q.Place}，打探村裡有多少人、路怎麼走。趁還沒回去報信，先處理掉。";
             return q;
         }
         // 世界地圖標在牠們那一區

@@ -39,7 +39,7 @@ public static partial class SaveGame
     // 第 49 版起聚落分大中小，占哪幾區由種子決定；據點避開每個聚落的郊外（更舊的在 AdoptSettlements：已經生成過的區維持原樣，據點照舊的規則）
     // 第 50 版起有房子的區有一個灶台或鍋爐、有些食物能醃（更舊的，已經生成過的村莊補一個，食物照藍圖補零件）
     // 第 51 版起有學會的菜（KnownDishes）與食譜書（Cookbook 零件記哪幾道菜；更舊的沒有，當成還沒學會任何菜）
-    // 第 52 版起田有農夫與藥師在採、哥布林的任務在郊外（Quest.Thieves；更舊的，已經生成過的郊外照舊）
+    // 第 52 版起田有農夫與藥師在採、哥布林的任務在郊外（Quest.Thieves；更舊的，已經生成過的郊外沒有補人，田改成 25 天再長）
     public const int FormatVersion = 52;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
@@ -293,7 +293,9 @@ public static partial class SaveGame
             var full = GameObjectFactory.Has(o.Blueprint)
                 ? new Dictionary<string, string>(GameObjectFactory.Get(o.Blueprint).Parts.FirstOrDefault(p => p.Name == type).Attrs ?? new()) : new();
             foreach (var (key, value) in attrs)
-                if (known.Contains(key)) full[key] = key is nameof(MissileWeapon.LoadedAmmo) or nameof(Door.Key) or nameof(FleeEffect.SourceBlueprint) ? NewName(value, version) : value;
+                if (known.Contains(key)) full[key] = key is nameof(MissileWeapon.LoadedAmmo) or nameof(Door.Key) or nameof(FleeEffect.SourceBlueprint) ? NewName(value, version)
+                    // 第 51 版以前沒採過的植株是 -1
+                    : version < 52 && key == nameof(Harvestable.PickedTurn) && value == "-1" ? Harvestable.NeverPicked.ToString(CultureInfo.InvariantCulture) : value;
             var part = o.AddPart(GameObjectFactory.CreatePart(type, full));
             if (part is Inventory bag)
                 foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Where(e => !IsGone(e)).Select(e => ReadObject(e, version)))
@@ -322,6 +324,8 @@ public static partial class SaveGame
             foreach (var te in tags.EnumerateObject()) o.Tags[te.Name] = te.Value.GetString()!;
         else
             foreach (var kv in fresh?.Tags ?? new()) o.Tags[kv.Key] = kv.Value;
+        // 第 51 版以前田裡的跟野生的一樣 30 天再長
+        if (version < 52 && o.Tags.ContainsKey("Field") && o.GetPart<Harvestable>() is { } crop) crop.RegrowDays = VillageOutskirts.FieldRegrowDays;
         // 第 28 版以前沒有這兩個標籤；補上才能跟新的併成一疊
         if (version < 29)
             foreach (var tag in new[] { "Tier", "Mods" })

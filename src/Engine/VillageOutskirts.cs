@@ -11,6 +11,9 @@ public static class VillageOutskirts
 
     public const int MostFields = 2, MostVillagers = 4, HousesPerZone = 6;
 
+    // 種在田裡的採完幾天再長（使用者定；野生的 30 天寫在藍圖），跟 DF 的 GROWDUR 300 一樣
+    public const int FieldRegrowDays = 25;
+
     // 一塊田多大；放不下就照這個比例一欄一欄縮，縮到剩最窄還放不下才不放
     public const int FieldWidth = 10, FieldHeight = 6, NarrowestField = 3;
 
@@ -65,7 +68,9 @@ public static class VillageOutskirts
                 plant.GetPart<Physics>()!.Owner = owner;
                 plant.Tags["Field"] = patch.ToString();
                 // 一直有人在收，有熟有沒熟
-                plant.GetPart<Harvestable>()!.StartTended(turn, tending);
+                var growth = plant.GetPart<Harvestable>()!;
+                growth.RegrowDays = FieldRegrowDays;
+                growth.StartTended(turn, tending);
                 zone.Add(plant, x, y);
                 if ((x, y) == (field.X1, field.Y1)) fields.Add(plant);
             }

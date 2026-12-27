@@ -7,7 +7,7 @@ namespace FantasyExploration.Game;
 internal sealed partial class CharacterSheet
 {
     private const int CraftCols = 72;
-    private static readonly string[] CraftGroups = { "熔煉", "補給", "武器", "護甲" };
+    private static readonly string[] CraftGroups = { "熔煉", "補給", "武器", "護甲", "工具" };
 
     private void OpenCrafting(string result)
     {

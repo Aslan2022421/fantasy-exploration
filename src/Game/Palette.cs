@@ -3,33 +3,45 @@ using SadRogue.Primitives;
 
 namespace FantasyExploration.Game;
 
-// DF 的 16 色：數值照本機 DF（Steam 53.x）的 data/init/colors.txt，順序照 DF 的色號
+// Qud 的 16 色（R8）：數值照 Qud 的 Display.txt，順序照 DfColor 的色號。
+// DarkGray 在介面變暗的字用 K（21, 83, 82）；地圖上的東西改用 OfMap，當作 Qud 的 y。
+// 色號：Blue b、LightBlue B、Green g、LightGreen G、Cyan c、LightCyan C、Red r、LightRed R、
+// Magenta m、LightMagenta M、Brown w、Yellow W、LightGray y、White Y、DarkGray K
 internal static class Palette
 {
     private static readonly Color[] Colors =
     {
-        new(0, 0, 0), new(32, 125, 241), new(162, 220, 52), new(113, 187, 176),
-        new(255, 17, 58), new(167, 60, 213), new(215, 155, 45), new(192, 192, 192),
-        new(160, 160, 160), new(140, 102, 255), new(19, 253, 101), new(18, 254, 207),
-        new(255, 113, 17), new(232, 17, 255), new(255, 225, 17), new(255, 255, 255),
+        new(0, 0, 0), new(0, 72, 189), new(0, 148, 3), new(64, 164, 185),
+        new(166, 74, 46), new(177, 84, 207), new(152, 135, 95), new(177, 201, 195),
+        new(21, 83, 82), new(0, 150, 255), new(0, 196, 32), new(119, 191, 207),
+        new(215, 66, 0), new(218, 91, 214), new(207, 192, 65), new(255, 255, 255),
     };
 
-    // 去過但現在看不到的地形用的暗色（DF 沒有記憶地圖，這是自己定的）
-    public static readonly Color Remembered = new(70, 70, 70);
+    // 去過但現在看不到的地形：Qud 的 K
+    public static readonly Color Remembered = new(21, 83, 82);
 
-    // 訊息的顏色：Qud 的色碼（見 LogColor）
+    // Qud 的色碼（訊息、飄字與色盤共用）
     public static Color OfQud(char code) => code switch
     {
+        'b' => new(0, 72, 189),
+        'B' => new(0, 150, 255),
         'g' => new(0, 148, 3),
         'G' => new(0, 196, 32),
+        'c' => new(64, 164, 185),
+        'C' => new(119, 191, 207),
         'r' => new(166, 74, 46),
         'R' => new(215, 66, 0),
+        'm' => new(177, 84, 207),
+        'M' => new(218, 91, 214),
         'w' => new(152, 135, 95),
         'W' => new(207, 192, 65),
-        'C' => new(119, 191, 207),
-        'M' => new(218, 91, 214),
+        'K' => new(21, 83, 82),
         _ => new(177, 201, 195),
     };
 
+    // 介面用：DarkGray 是變暗的字（K）
     public static Color Of(DfColor c) => Colors[(int)c];
+
+    // 地圖上的東西用：DarkGray 當 Qud 的 y，不然鐵器、石塊會跟看過的格子同色
+    public static Color OfMap(DfColor c) => c == DfColor.DarkGray ? OfQud('y') : Colors[(int)c];
 }

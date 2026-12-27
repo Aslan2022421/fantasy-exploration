@@ -154,7 +154,7 @@ internal sealed class MiniMap : Console
                 if (!game.Seen[x, y]) continue;
                 var r = game.Visible[x, y] ? game.Zone.TopRender(x, y) : game.Zone.TopRender(x, y, below: 10);
                 if (r == null || r.RenderString is " " or "·") continue;
-                var c = Palette.Of(r.ShownColor);
+                var c = Palette.OfMap(r.ShownColor);
                 this.SetGlyph(x, y, 219, game.Visible[x, y] ? c : c.GetDarker().GetDarker());
             }
         this.SetGlyph(game.Player.X, game.Player.Y, 219, Color.White);

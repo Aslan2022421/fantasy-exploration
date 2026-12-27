@@ -113,7 +113,7 @@ internal sealed class MapView : Console
                 for (var y = 0; y < Zone.Height; y++)
                 {
                     if (!game.Seen[x, y] || OverlayPick(game, x, y, game.Visible[x, y]) is not { } pick) continue;
-                    this.SetGlyph(x, y, Cp437.Of(pick.Object.GetPart<Render>()!), Palette.Of(pick.Color), Color.Black);
+                    this.SetGlyph(x, y, Cp437.Of(pick.Object.GetPart<Render>()!), Palette.OfMap(pick.Color), Color.Black);
                 }
         }
         else
@@ -126,7 +126,7 @@ internal sealed class MapView : Console
                     var o = Top(game, x, y, visible);
                     if (o?.GetPart<Render>() is not { } r) continue;
                     var (glyph, color) = visible ? WithEffects(o, r) : (r.RenderString, r.ShownColor);
-                    this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.Of(color) : Palette.Remembered, Color.Black);
+                    this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.OfMap(color) : Palette.Remembered, Color.Black);
                     // 冒險者的字照剩下的生命變色（Qud 的 HPColor）；有效果記號時照記號
                     if (o == game.Player && game.Options.HpColor && color == r.Color && glyph == r.RenderString)
                     {
@@ -167,7 +167,7 @@ internal sealed class MapView : Console
                     _ => DfColor.LightMagenta,
                 },
             };
-            this.SetGlyph(m.X, m.Y, glyph, Palette.Of(color), Color.Black);
+            this.SetGlyph(m.X, m.Y, glyph, Palette.OfMap(color), Color.Black);
         }
     }
 

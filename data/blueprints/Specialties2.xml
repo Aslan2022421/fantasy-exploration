@@ -24,6 +24,16 @@
   </object>
 
   <!-- PoisonBreatherGland -->
+  <!-- 食譜書（R18）：一本 2～4 道菜，一頁一道，翻到就學會，書留著；價錢 50（照 PLAN，食材沒有階級資料，每階加 10 先不做） -->
+  <object Name="Cookbook" Inherits="Equipment">
+    <part Name="Render" DisplayName="食譜書" RenderString="≡" Color="Brown" />
+    <part Name="Physics" Takeable="true" Weight="1" />
+    <part Name="Commerce" Value="50" />
+    <part Name="Cookbook" />
+    <tag Name="Category" Value="書" />
+    <description>手抄的食譜，每一頁一道菜，邊角沾著湯汁。</description>
+  </object>
+
   <object Name="VenomGland" Inherits="Equipment">
     <part Name="Render" DisplayName="毒腺" RenderString="%" Color="Magenta" />
     <part Name="Physics" Weight="1" />

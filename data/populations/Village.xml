@@ -105,6 +105,8 @@
       <object Blueprint="ReedRoot" Number="3-5" />
       <table Name="Potion Wares 1" Chance="20" />
       <object Blueprint="SalvePotion" Number="1-2" Chance="20" />
+      <!-- R18：藥師 2 階村 10%、3 階 20%、4 階 30%、5 階 35% 有食譜書 -->
+      <object Blueprint="Cookbook" Chance="10" />
     </group>
   </population>
 
@@ -114,6 +116,7 @@
       <object Blueprint="ReedRoot" Number="3-5" />
       <table Name="Potion Wares 1" Chance="30" />
       <object Blueprint="SalvePotion" Number="1-2" Chance="30" />
+      <object Blueprint="Cookbook" Chance="20" />
     </group>
   </population>
 
@@ -125,6 +128,7 @@
       <table Name="Potion Wares 1" Chance="25" />
       <table Name="Potion Wares 1" Chance="25" />
       <object Blueprint="SalvePotion" Number="1-2" Chance="50" />
+      <object Blueprint="Cookbook" Chance="30" />
     </group>
   </population>
 
@@ -136,6 +140,7 @@
       <table Name="Potion Wares 1" Chance="50" />
       <table Name="Potion Wares 1" Chance="25" />
       <object Blueprint="SalvePotion" Number="1-2" Chance="75" />
+      <object Blueprint="Cookbook" Chance="35" />
     </group>
   </population>
   <!-- 肉販：一共 2d4+10 份照 PigFarmerInventory 的 Raw Pig Meat；山豬與山羊、生的與烤的機會一樣。自己帶的照 Armorer -->

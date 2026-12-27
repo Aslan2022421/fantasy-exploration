@@ -38,7 +38,8 @@ public static partial class SaveGame
     // 第 48 版起記著哪些外圍區是有市集以前生成的（OldWilds；更舊的在 AdoptMarkets 找出來）
     // 第 49 版起聚落分大中小，占哪幾區由種子決定；據點避開每個聚落的郊外（更舊的在 AdoptSettlements：已經生成過的區維持原樣，據點照舊的規則）
     // 第 50 版起有房子的區有一個灶、有些食物能醃（更舊的，已經生成過的村莊補一個灶，食物照藍圖補零件）
-    public const int FormatVersion = 50;
+    // 第 51 版起有學會的菜（KnownDishes）與食譜書（Cookbook 零件記哪幾道菜；更舊的沒有，當成還沒學會任何菜）
+    public const int FormatVersion = 51;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -94,6 +95,8 @@ public static partial class SaveGame
             JsonSerializer.Serialize(w, g.KnownFacts);
             w.WritePropertyName("KnownRecipes");
             JsonSerializer.Serialize(w, g.KnownRecipes);
+            w.WritePropertyName("KnownDishes");
+            JsonSerializer.Serialize(w, g.KnownDishes);
             WriteJournal(w, g);
             w.WritePropertyName("AutoPickOverrides");
             JsonSerializer.Serialize(w, g.AutoPickOverrides);
@@ -264,6 +267,7 @@ public static partial class SaveGame
         if (root.TryGetProperty("KnownFacts", out var facts)) game.KnownFacts.UnionWith(facts.Deserialize<List<string>>()!);
         if (root.TryGetProperty("SiteOffers", out var offers)) game.SiteOffers.AddRange(offers.Deserialize<List<Quest>>()!);
         if (root.TryGetProperty("KnownRecipes", out var recipes)) game.KnownRecipes.UnionWith(recipes.Deserialize<List<string>>()!);
+        if (root.TryGetProperty("KnownDishes", out var dishes)) game.KnownDishes.UnionWith(dishes.Deserialize<List<string>>()!);
         ReadJournal(root, game);
         // 站在世界地圖上存的檔：後來才有的路這時候就畫出來
         if (game.OnWorldMap) game.RefreshWorldMap();

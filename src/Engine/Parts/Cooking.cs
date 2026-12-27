@@ -9,7 +9,9 @@ public sealed class Ingredient : Part
     public string Kind { get; set; } = "";
 
     // 選材料時寫的字；數字煮的時候才抽
-    public string Promise => Kind switch
+    public string Promise => PromiseOf(Kind);
+
+    public static string PromiseOf(string kind) => kind switch
     {
         HP => "生命上限 +10～15%",
         Regen => "自然回血 +10～15%，或抵抗流血 +8～12",
@@ -43,6 +45,10 @@ public static class Cooking
     // 背包裡的材料，照名字排；重要的不拿來煮
     public static List<GameObject> IngredientsOf(GameState game) =>
         game.Bag.Objects.Where(o => o.HasPart<Ingredient>() && !o.IsImportant).OrderBy(o => o.BaseName, StringComparer.Ordinal).ToList();
+
+    // 背包裡這種材料有幾份（照 IngredientsOf 的取法；食譜書的菜用）
+    public static int HaveIngredient(GameState game, string blueprint) =>
+        IngredientsOf(game).Where(o => o.Blueprint == blueprint).Sum(o => o.Count);
 
     // 材料各用掉一份；不放材料就是隨便煮一餐
     public static void Cook(GameState game, IReadOnlyCollection<GameObject> ingredients)

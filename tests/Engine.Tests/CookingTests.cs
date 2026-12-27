@@ -194,4 +194,109 @@ public class CookingTests
         }
         finally { File.Delete(path); }
     }
+
+    // R18：食譜書的菜由一種或兩種現有材料組成，效果用材料的種類，菜名照材料拼
+    [Fact]
+    public void 食譜書的菜由一種或兩種現有材料組成_效果用材料的()
+    {
+        var all = CookbookRecipes.All;
+        Assert.NotEmpty(all);
+        foreach (var d in all)
+        {
+            Assert.InRange(d.Ingredients.Count, 1, 2);
+            Assert.All(d.Ingredients, bp => Assert.True(GameObjectFactory.Create(bp, new Random(0), mods: false).HasPart<Ingredient>(), bp));
+            Assert.NotEmpty(d.Kinds);
+            Assert.All(d.Kinds, k => Assert.NotEqual("沒有效果", Ingredient.PromiseOf(k)));
+            Assert.Equal(string.Concat(d.Ingredients.Select(GameObjectFactory.NameOf)) + "燉菜", d.Name);
+        }
+    }
+
+    // R18：食譜書 2～4 道，翻到哪一頁學會哪一道，學會只寫一句，學過不再寫，書留著
+    [Fact]
+    public void 食譜書二到四道_翻到哪頁學會哪道_只寫一次_書留著()
+    {
+        var g = ConditionTests.Field();
+        g.Bag.Objects.Clear();
+        var book = GameObjectFactory.Create("Cookbook");
+        Assert.InRange(book.GetPart<Cookbook>()!.Pages.Count, 2, 4);
+        Assert.Equal("食譜書", book.BaseName);
+        Assert.Equal(50, book.GetPart<Commerce>()!.Value);
+        g.Bag.Add(book);
+        var pages = book.GetPart<Cookbook>()!.Pages;
+        Assert.Empty(g.KnownDishes);
+        g.Log.Clear();
+        var p = g.ReadCookPage(book, 0)!;
+        Assert.Equal((0, pages.Count, true), (p.Page, p.Pages, p.New));
+        Assert.Same(CookbookRecipes.Find(pages[0]), p.Dish);
+        Assert.True(g.KnowsDish(p.Dish));
+        Assert.Equal($"你學會了做{p.Dish.Name}。", Assert.Single(g.Log));
+        g.Log.Clear();
+        Assert.False(g.ReadCookPage(book, 0)!.New);
+        Assert.Empty(g.Log);
+        for (var i = 0; i < pages.Count; i++) g.ReadCookPage(book, i);
+        Assert.Equal(pages.Count, g.KnownDishes.Count);
+        Assert.Contains(book, g.Bag.Objects);
+        Assert.Equal(1, book.Count);
+    }
+
+    // R18：照食譜煮要學會、用掉材料各一份、補滿飽食，給那道菜的材料效果到變餓為止
+    [Fact]
+    public void 照食譜煮_要學會_用掉材料各一份_補滿飽食_給那道菜的效果()
+    {
+        var (g, _, s) = ByFire();
+        var dish = CookbookRecipes.Find("BoarJerky_ColdBerryJam")!;
+        Assert.Contains("還沒學會", g.WhyNotDish(dish));
+        Assert.False(g.CookFromDish(dish));
+        g.LearnDish(dish);
+        Assert.Contains("材料不夠", g.WhyNotDish(dish));
+        Give(g, "BoarJerky", 2);
+        Give(g, "ColdBerryJam", 2);
+        Give(g, "GoatJerky", 1);
+        Assert.Empty(g.WhyNotDish(dish));
+        s.Food = 100;
+        s.CookCount = 0;
+        g.Log.Clear();
+        Assert.True(g.CookFromDish(dish));
+        Assert.Equal((Stomach.Max, 1), (s.Food, s.CookCount));
+        Assert.Equal(1, g.Bag.Objects.Single(o => o.Blueprint == "BoarJerky").Count);
+        Assert.Equal(1, g.Bag.Objects.Single(o => o.Blueprint == "ColdBerryJam").Count);
+        Assert.Equal(1, g.Bag.Objects.Single(o => o.Blueprint == "GoatJerky").Count);
+        var meal = Meal(g);
+        Assert.InRange(meal.HitpointsPercent, 10, 15);
+        Assert.True(meal.Healing > 0 != meal.BleedingSave > 0);
+        Assert.Contains($"你照食譜煮了{dish.Name}", g.Log[^1]);
+        Assert.Contains("生命上限", g.Log[^1]);
+        s.AddFood(-30000);
+        Assert.False(g.Player.HasEffect<IngredientMealEffect>());
+    }
+
+    // R18：學會的菜與食譜書的菜都存讀檔；第 50 版的舊存檔讀得進來
+    [Fact]
+    public void 食譜書與學會的菜存讀檔_舊版讀得進來()
+    {
+        var g = ConditionTests.Field();
+        g.Bag.Objects.Clear();
+        var book = GameObjectFactory.Create("Cookbook");
+        g.Bag.Add(book);
+        var pages = book.GetPart<Cookbook>()!.Pages.ToList();
+        g.ReadCookPage(book, 0);
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"fe-cook-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            var back = SaveGame.Load(path)!;
+            Assert.Equal(g.KnownDishes.OrderBy(x => x), back.KnownDishes.OrderBy(x => x));
+            var backBook = back.Bag.Objects.Single(o => o.Blueprint == "Cookbook");
+            Assert.Equal(pages, backBook.GetPart<Cookbook>()!.Pages);
+            // 第 50 版沒有 KnownDishes
+            var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            root["FormatVersion"] = 50;
+            root.Remove("KnownDishes");
+            File.WriteAllText(path, root.ToJsonString());
+            var old = SaveGame.Load(path)!;
+            Assert.Empty(old.KnownDishes);
+            Assert.Equal(pages, old.Bag.Objects.Single(o => o.Blueprint == "Cookbook").GetPart<Cookbook>()!.Pages);
+        }
+        finally { File.Delete(path); }
+    }
 }

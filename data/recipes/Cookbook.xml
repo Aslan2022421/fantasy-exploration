@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  食譜書上的菜（R18）：由 1～2 種現有的煮食材料（有 Ingredient 零件的東西，現在都是醃好的食物）組成。
+  效果就是那些材料本身的種類（HP、Regen、Thirst，照 Preserved.xml 的 Ingredient）；不另外發明效果。
+  菜名由程式照材料名字拼：材料名接起來加「燉菜」。
+  這個檔案的根是 cooking，Recipes.LoadDirectory 只讀 recipe，這裡只讀 dish。
+-->
+<cooking>
+  <dish Id="BoarJerky"><need Of="BoarJerky" /></dish>
+  <dish Id="ColdBerryJam"><need Of="ColdBerryJam" /></dish>
+  <dish Id="ReedRootSheaf"><need Of="ReedRootSheaf" /></dish>
+  <dish Id="BoarJerky_ColdBerryJam"><need Of="BoarJerky" /><need Of="ColdBerryJam" /></dish>
+  <dish Id="BoarJerky_ReedRootSheaf"><need Of="BoarJerky" /><need Of="ReedRootSheaf" /></dish>
+  <dish Id="ColdBerryJam_ReedRootSheaf"><need Of="ColdBerryJam" /><need Of="ReedRootSheaf" /></dish>
+  <dish Id="PickledFish_ColdBerryJam"><need Of="PickledFish" /><need Of="ColdBerryJam" /></dish>
+  <dish Id="GoatJerky_ReedRootSheaf"><need Of="GoatJerky" /><need Of="ReedRootSheaf" /></dish>
+</cooking>

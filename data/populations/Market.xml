@@ -60,6 +60,8 @@
     <group>
       <object Blueprint="ColdBerry" Number="2-3" />
       <object Blueprint="Banana" Number="1-2" />
+      <!-- R18：水果商 10% 有食譜書 -->
+      <object Blueprint="Cookbook" Chance="10" />
       <object Blueprint="Coin" Number="4d65-4" />
     </group>
   </population>
@@ -256,6 +258,8 @@
       <table Name="Potion Wares 1" Chance="50" />
       <table Name="Potion Wares 1" Chance="25" />
       <object Blueprint="SalvePotion" Number="1-2" />
+      <!-- R18：市場藥師 10% 有食譜書（市場沒有分階資料，先用最低階的 10%） -->
+      <object Blueprint="Cookbook" Chance="10" />
       <object Blueprint="Coin" Number="4d65-4" />
     </group>
   </population>

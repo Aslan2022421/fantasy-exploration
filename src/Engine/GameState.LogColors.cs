@@ -57,6 +57,11 @@ public sealed partial class GameState
     // 這個動作裡要飄的字；畫面拿走就清掉
     public List<FloatMark> Floats { get; } = new();
 
+    // 飄字的顏色（照 Qud 實玩看到的）：盾擋下綠、壞的狀態橘紅；要害打在冒險者身上橘紅、打在別人身上灰白
+    public const char BlockFloat = 'G', BadFloat = 'R', CriticalFloat = 'y';
+
+    private void FloatCritical(GameObject target) => FloatAt(target, "要害", target == Player ? BadFloat : CriticalFloat);
+
     // 看得到的格子才飄字（R7）
     internal void FloatAt(GameObject who, string text, char color)
     {
@@ -75,7 +80,7 @@ public sealed partial class GameState
             ParalyzedEffect => "麻痺",
             _ => "",
         };
-        if (text != "") FloatAt(who, text, 'C');
+        if (text != "") FloatAt(who, text, BadFloat);
     }
 
     // 第幾行每個字的顏色，長度跟那一行一樣

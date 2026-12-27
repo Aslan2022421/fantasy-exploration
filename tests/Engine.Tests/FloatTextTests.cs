@@ -35,9 +35,30 @@ public class FloatTextTests
         {
             g.Floats.Clear();
             g.ForceAttackCell(target.X, target.Y);
-            found = g.Floats.Any(f => f.Text == "要害" && f.Who == target);
+            found = g.Floats.Any(f => f.Text == "要害" && f.Who == target && f.Color == 'y');
         }
         Assert.True(found);
+    }
+
+    // R32：打在冒險者身上的要害是橘紅
+    [Fact]
+    public void 冒險者被打中要害飄橘紅()
+    {
+        var g = Quiet();
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100000;
+        var (dx, dy) = FreeDir(g);
+        var foe = GameObjectFactory.Create("Wolf");
+        TestData.SetHostile(foe, true);
+        g.Zone.Add(foe, g.Player.X + dx, g.Player.Y + dy);
+        TestData.Look(g);
+        FloatMark? mark = null;
+        for (var i = 0; i < 500 && mark == null; i++)
+        {
+            g.Floats.Clear();
+            g.Wait();
+            mark = g.Floats.Where(f => f.Text == "要害" && f.Who == g.Player).Cast<FloatMark?>().FirstOrDefault();
+        }
+        Assert.Equal('R', mark!.Value.Color);
     }
 
     // 冒險者戴盾挨打，擋到的那一下飄「格擋」
@@ -59,7 +80,7 @@ public class FloatTextTests
         {
             g.Floats.Clear();
             g.Wait();
-            found = g.Floats.Any(f => f.Text == "格擋" && f.Who == g.Player);
+            found = g.Floats.Any(f => f.Text == "格擋" && f.Who == g.Player && f.Color == 'G');
         }
         Assert.True(found);
     }
@@ -88,7 +109,7 @@ public class FloatTextTests
             _ => new ParalyzedEffect { Duration = 3 },
         };
         Assert.True(target.ApplyEffect(effect));
-        Assert.Contains(g.Floats, f => f.Text == name && f.Who == target);
+        Assert.Contains(g.Floats, f => f.Text == name && f.Who == target && f.Color == 'R');
     }
 
     // 自願躺下不是倒地

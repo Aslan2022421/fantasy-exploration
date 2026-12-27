@@ -68,9 +68,9 @@ public sealed partial class GameState
         if (hit.Blocked > 0)
         {
             Tell(LogColor.Mark(target == Player ? 'g' : LogColor.Default, $"{target.Name}用盾擋了一下，護甲值 +{hit.Blocked}。"));
-            FloatAt(target, "格擋", 'C');
+            FloatAt(target, "格擋", BlockFloat);
         }
-        if (hit.Critical) FloatAt(target, "要害", 'R');
+        if (hit.Critical) FloatCritical(target);
         var check = $"[命中率 {hit.HitPercent}%，穿透率 {hit.PenetrationPercent}%]";
         var blow = $"{who}{weapon.Verb}中{target.Name}{(hit.Critical ? "要害" : "")}";
         if (hit.Penetrations == 0)

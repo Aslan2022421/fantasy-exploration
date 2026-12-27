@@ -9,7 +9,7 @@ public class ForceAttackTests
 
     private static GameState Field(int seed = 5)
     {
-        var g = new GameState(seed);
+        var g = new GameState(seed, openField: true);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList())
             g.Zone.Remove(o);
         g.Zone.Remove(g.Player);

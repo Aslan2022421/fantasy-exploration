@@ -32,6 +32,7 @@ public class SicknessTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 流血止住的比例跟難度一致()
     {
         // 體質 16 對難度 15：30%

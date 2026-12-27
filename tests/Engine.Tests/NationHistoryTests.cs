@@ -8,6 +8,7 @@ public class NationHistoryTests
     public NationHistoryTests() => TestData.Load();
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 一國三段_年份照先後_在古國滅亡之後_不說出原因()
     {
         for (var seed = 1; seed <= 40; seed++)

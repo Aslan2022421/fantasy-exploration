@@ -118,6 +118,7 @@ public class TerrainTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 地下越深生物越強()
     {
         var world = new ZoneManager(4);

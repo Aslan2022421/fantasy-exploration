@@ -158,6 +158,7 @@ public class DiggingTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 只有開局村的商人固定賣鎬_舊存檔等下次補貨()
     {
         var g = new GameState(3);

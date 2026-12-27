@@ -375,6 +375,7 @@ public class FireTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 第四階以上才有噴火機關()
     {
         var flames = 0;

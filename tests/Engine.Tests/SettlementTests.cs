@@ -97,6 +97,7 @@ public class SettlementTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 郊外沒有據點與遺跡_國家的麻煩也不在裡面_洞口在郊外()
     {
         foreach (var zm in Worlds.Value.Take(12))
@@ -127,6 +128,7 @@ public class SettlementTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 大聚落多出來的區有房子與村民_都是同一個聚落的_村長與開店的只在中心()
     {
         string[] onlyCenter = { "VillageElder", "Merchant", "Blacksmith", "Apothecary", "Butcher", "Tanner", "Carpenter", "Chest" };
@@ -246,6 +248,7 @@ public class SettlementTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 舊存檔_去過的區不變_據點與洞口還在原位_沒去過的照大小蓋()
     {
         const int seed = 3;
@@ -297,6 +300,7 @@ public class SettlementTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 舊存檔沒去過的市集外圍_只去過地下的還是市集()
     {
         var (seed, trader, spot) = Enumerable.Range(1, 40).SelectMany(n =>

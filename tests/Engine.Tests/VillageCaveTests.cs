@@ -10,6 +10,7 @@ public class VillageCaveTests
     public VillageCaveTests() => TestData.Load();
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 沒有村莊有往下的樓梯_每個村莊的洞口在村外而且走得到()
     {
         for (var seed = 0; seed < 8; seed++)
@@ -40,6 +41,7 @@ public class VillageCaveTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 同一個種子洞口每次都一樣()
     {
         for (var seed = 0; seed < 5; seed++)
@@ -60,6 +62,7 @@ public class VillageCaveTests
 
     // 舊存檔：村莊還沒去過，但挑中的洞口區已經去過而且沒有樓梯，樓梯就照舊在村子底下，不會變成沒有洞口
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 舊存檔洞口區已經去過的村莊_樓梯留在村子底下()
     {
         var g = new GameState(4242);

@@ -141,6 +141,7 @@ public class MaterialTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 亞麻長在離水兩格內的泥土上_開局那一帶的河邊與草原水池旁找得到()
     {
         var world = new ZoneManager(11);

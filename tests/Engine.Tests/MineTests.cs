@@ -56,6 +56,7 @@ public class MineTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 真的地表_九格在空地上_外圍走得過去_不把區切斷()
     {
         var zones = Surface(Lands, 60);
@@ -145,6 +146,7 @@ public class MineTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 組成第一次挖就固定_金屬礦兩種都有_晶礦一到兩種_丘陵只出石塊與煤()
     {
         var kinds = new HashSet<string>();

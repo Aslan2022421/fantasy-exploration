@@ -36,6 +36,7 @@ public class ChaseTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 追八次以內不放棄_之後每次放棄的比例跟公式一致()
     {
         var g = ConditionTests.Field();

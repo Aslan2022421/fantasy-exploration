@@ -38,6 +38,7 @@ public class RelationsTests
 
     // 市集與村莊都一樣：兩個人之間最多一種關係，有配偶的沒有戀人
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 同一個人不會又是朋友又是對頭_有配偶的不配戀人()
     {
         var checkedPeople = 0;

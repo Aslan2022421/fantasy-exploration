@@ -35,6 +35,7 @@ public class MerchantTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 開局村一定有商人而且帶貨()
     {
         for (var seed = 0; seed < 20; seed++)
@@ -75,6 +76,7 @@ public class MerchantTests
     private static bool Wood(Zone z, int x, int y) => Zone.Inside(x, y) && z.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 其他村的商人比例約三成()
     {
         int villages = 0, withMerchant = 0;

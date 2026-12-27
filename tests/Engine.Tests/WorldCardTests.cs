@@ -56,6 +56,7 @@ public class WorldCardTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 村莊的條件真的有_每個選項都抽得到()
     {
         foreach (var w in Worlds.Value)

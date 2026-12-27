@@ -120,6 +120,7 @@ public class HarvestTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 一直待在同一區也會長()
     {
         var g = Quiet();
@@ -314,6 +315,7 @@ public class HarvestTests
     [InlineData("WorldJungle", "LemongrassPlant", 2, 5, 100)]
     [InlineData("WorldReedMarsh", "ReedRootPlant", 160, 200, 5)]
     [InlineData("WorldBananaGrove", "BananaTree", 1, 2000, 2)]
+    [Trait("Speed", "Slow")]
     public void 各地形長出該有的植株_熟的比例差不多_不長在路上與別的東西上(string land, string plant, int min, int max, int percent)
     {
         var world = new ZoneManager(11);

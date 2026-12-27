@@ -44,6 +44,7 @@ public class RoadTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 路口兩邊同一格_區裡的路口互相走得到_路上不長東西()
     {
         var zm = new ZoneManager(3);

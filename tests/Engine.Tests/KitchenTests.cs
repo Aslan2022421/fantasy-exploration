@@ -54,6 +54,7 @@ public class KitchenTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 放了廚房_屋裡每個人與每樣東西從門口照樣走得到()
     {
         foreach (var z in Built.Value)

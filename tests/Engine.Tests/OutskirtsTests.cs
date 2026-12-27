@@ -25,6 +25,7 @@ public class OutskirtsTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 郊外田一到兩塊_用那個地形的作物_屬於村子且分散()
     {
         var zones = Sample();
@@ -83,6 +84,7 @@ public class OutskirtsTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 郊外村民零到四個_沒有商人與村長_都是村子的人()
     {
         var zones = Sample();
@@ -109,6 +111,7 @@ public class OutskirtsTests
 
     // R33：聚落那 9 區生成時沒有會攻擊人的生物；溫和的動物照舊
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 聚落九區都沒有敵人_溫和的動物還在()
     {
         var animals = 0;
@@ -132,6 +135,7 @@ public class OutskirtsTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 郊外房子大約六區一間_門走得到_東西都是村子的()
     {
         var zones = Sample(worlds: 8);

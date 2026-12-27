@@ -53,6 +53,7 @@ public class GoblinErrandTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 哥布林的事都在地表的郊外_沒有巢穴就不託()
     {
         var (theft, scouting) = (0, 0);

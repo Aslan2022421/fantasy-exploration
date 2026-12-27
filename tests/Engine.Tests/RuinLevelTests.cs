@@ -107,6 +107,7 @@ public class RuinLevelTests
     // ---- 放成物件之後 ----
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 一路走到最底層_每層不太擠_都是佔著的那一種與洞穴生物_遺物有一隻守著()
     {
         foreach (var seed in new[] { 1, 6 })
@@ -160,6 +161,7 @@ public class RuinLevelTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 礦坑的牆邊有礦_最底層值錢的比較多()
     {
         double shallow = 0, deep = 0;

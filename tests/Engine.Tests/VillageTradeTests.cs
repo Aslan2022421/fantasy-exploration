@@ -197,6 +197,7 @@ public class VillageTradeTests
     // ---- 行業 ----
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 開局村一定有鐵匠與藥師_各在一間_屋裡有那一行的東西()
     {
         var outside = 0;
@@ -250,6 +251,7 @@ public class VillageTradeTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 肉販賣肉_皮匠賣皮件_各約兩成五()
     {
         for (var seed = 1; seed <= 20; seed++)

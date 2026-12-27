@@ -133,6 +133,7 @@ public class HeroTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 洞穴約一成多有頭目_同一區每次一樣_舊存檔的世界沒有英雄()
     {
         int zones = 0, bosses = 0;

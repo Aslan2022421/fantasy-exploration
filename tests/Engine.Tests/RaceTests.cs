@@ -42,6 +42,7 @@ public class RaceTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 地精與龍裔有些世界有有些沒有_人類每個世界都有()
     {
         var worlds = Enumerable.Range(1, 60).Select(s => World(s).All.SelectMany(a => a.Land.Keys).ToHashSet()).ToList();

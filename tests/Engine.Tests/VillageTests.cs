@@ -29,6 +29,7 @@ public class VillageTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 每個世界開局都在村莊_有村長村民和箱子_沒有敵人_每間房子都走得進去()
     {
         for (var seed = 0; seed < 40; seed++)
@@ -200,6 +201,7 @@ public class VillageTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 自動走路會走到_包含開門進屋找村長()
     {
         var g = new GameState(3);
@@ -278,6 +280,7 @@ public class VillageTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 從世界地圖過去_不會落在敵人旁邊()
     {
         var g = new GameState(21);

@@ -149,6 +149,7 @@ public class BookTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 一百個種子都讀得到_三種都會出現()
     {
         var kinds = new HashSet<string>();

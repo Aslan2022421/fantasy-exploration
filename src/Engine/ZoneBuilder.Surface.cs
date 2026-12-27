@@ -3,6 +3,16 @@ namespace FantasyExploration.Engine;
 // 地表的一區：地面、植物、岩石、水照地形的標籤（data/blueprints/WorldTerrain*.xml），形狀在 SurfaceShapes 與 RiverShape，走不走得通在 SurfacePaths
 public static partial class ZoneBuilder
 {
+    // 只鋪地面的一區，收進世界裡（GameState 的 openField）
+    internal static Zone OpenField(ZoneManager zm, int wx, int wy)
+    {
+        var land = zm.TerrainAt(wx, wy);
+        var zone = new Zone { WX = wx, WY = wy, Z = Zone.SurfaceZ, Home = zm.HomeOf(wx, wy), Name = zm.PlaceName(wx, wy), SurfaceTier = zm.SurfaceTierAt(wx, wy) };
+        LayGround(zone, land, new string?[Zone.Width, Zone.Height], new bool[Zone.Width, Zone.Height], null, null, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, 0)));
+        zm.Restore(zone);
+        return zone;
+    }
+
     public static Zone Surface(ZoneManager zm, int wx, int wy, Random rng)
     {
         if (zm.MarketHome(wx, wy) is { } owner) return MarketBuilder.Build(zm, owner, wx, wy);

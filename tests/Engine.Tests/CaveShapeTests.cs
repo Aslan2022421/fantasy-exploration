@@ -21,6 +21,7 @@ public class CaveShapeTests
     private static bool Solid(Zone z, int x, int y) => z.ObjectsAt(x, y).Any(o => o.GetPart<Physics>()?.Solid == true);
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 兩百個區每個出入口互通_邊緣只有洞口是開的_東西都走得到()
     {
         foreach (var (world, z) in Caves(200))
@@ -37,6 +38,7 @@ public class CaveShapeTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 同一個種子結果一樣_兩種岩石混在一起()
     {
         static string Dump(Zone z) => string.Concat(from y in Enumerable.Range(0, Zone.Height) from x in Enumerable.Range(0, Zone.Width)

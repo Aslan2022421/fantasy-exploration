@@ -10,7 +10,7 @@ public class HabitatTests
     // 空的一區，左半邊是陸地，x 30 以右是淺水，50 以右是深水；冒險者站在 (10, 12)
     private static GameState Shore()
     {
-        var g = new GameState(5);
+        var g = new GameState(5, openField: true);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player).ToList()) g.Zone.Remove(o);
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++) g.Zone.Add(GameObjectFactory.Create(x < 30 ? "Dirt" : x < 50 ? "ShallowWater" : "Water"), x, y);
@@ -43,6 +43,7 @@ public class HabitatTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 魚游來游去都不上岸_深水看得過去也射得過去()
     {
         var g = Shore();
@@ -143,6 +144,7 @@ public class HabitatTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 水裡的生物生成時都在水裡()
     {
         var world = new ZoneManager(11);

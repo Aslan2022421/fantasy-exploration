@@ -49,6 +49,7 @@ public class ChickenTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 小甲蟲不在屋裡_門口_門前與路上()
     {
         var beetles = 0;

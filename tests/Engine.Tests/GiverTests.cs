@@ -28,6 +28,7 @@ public class GiverTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 照表由碰到事情的人開口_同時最多兩件_不同人不同種()
     {
         var seen = new Dictionary<string, HashSet<string>>();
@@ -181,6 +182,7 @@ public class GiverTests
     [InlineData(QuestKind.Slay)]
     [InlineData(QuestKind.Gather)]
     [InlineData(QuestKind.Letter)]
+    [Trait("Speed", "Slow")]
     public void 託的人不在了_改找村長(QuestKind kind)
     {
         var (g, q) = ErrandTests.Offered(kind, q => q.Word != "scout" && q.SiteId == "");

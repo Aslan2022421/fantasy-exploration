@@ -27,7 +27,7 @@ public class RuinThingsTests
     // 空的一局，冒險者站在正中間，周圍 10 格是空地，沒有別的東西
     private static GameState Arena(int seed = 3)
     {
-        var g = new GameState(seed) { UseLight = false };
+        var g = new GameState(seed, openField: true) { UseLight = false };
         g.Actions.VaryEnergy = false;
         TestData.NeverThirsty(g);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList()) g.Zone.Remove(o);
@@ -191,6 +191,7 @@ public class RuinThingsTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 坑洞掉到下一層_落在走得出來的地方_周圍繞得過去()
     {
         var found = 0;
@@ -214,6 +215,7 @@ public class RuinThingsTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 陵墓有棺材_死者爬起來的都推開了_其他的一半有陪葬品_打開不會跑出怪()
     {
         int full = 0, all = 0;
@@ -232,6 +234,7 @@ public class RuinThingsTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 家具看得出以前是做什麼的_神殿每層一座祭壇()
     {
         for (var seed = 0; seed < 4; seed++)
@@ -302,6 +305,7 @@ public class RuinThingsTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 機關放的是合那一階的蟲()
     {
         var count = 0;

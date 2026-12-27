@@ -54,6 +54,7 @@ public class CardEffectTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 那群怪物的據點每一層都有主人那一種_最底層有主人與寶箱()
     {
         // 每一種怪物各看一處
@@ -101,6 +102,7 @@ public class CardEffectTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 同一個種子兩次一樣()
     {
         var (a, b) = (new ZoneManager(3), new ZoneManager(3));
@@ -119,6 +121,7 @@ public class CardEffectTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 中立地帶的村子有兩國的人()
     {
         // 只看鄰國有、自己國家沒有的種族，才分得出是哪一國的人
@@ -137,6 +140,7 @@ public class CardEffectTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 抄書的村子每間屋子有一本書_是村子的()
     {
         var all = VillagesOf(c => c.Place.Id == "books");
@@ -151,6 +155,7 @@ public class CardEffectTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 燒掉過的村子地上有碎石堆_不在屋裡()
     {
         var all = VillagesOf(c => c.Place.Id == "burnt");
@@ -167,6 +172,7 @@ public class CardEffectTests
     [InlineData(Temper.Warm, "kind", "fun")]
     [InlineData(Temper.Timid, "hard", "risky")]
     [InlineData(Temper.Cool, "busy", "tired")]
+    [Trait("Speed", "Slow")]
     public void 日子過得怎樣_那種脾氣的村民比較多_村長一定熱心(Temper temper, string one, string two)
     {
         var folk = VillagesOf(c => c.Nation.Life.Id == one || c.Nation.Life.Id == two, 14).SelectMany(t => Folk(t.Zone)).ToList();

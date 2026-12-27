@@ -183,6 +183,7 @@ public class MarketTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 打怪的任務在聚落範圍裡_市集的人不把自己的村子當成別的村子()
     {
         var hunts = 0;

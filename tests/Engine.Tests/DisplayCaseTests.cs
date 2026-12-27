@@ -8,6 +8,7 @@ public class DisplayCaseTests
     public DisplayCaseTests() => TestData.Load();
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 遺跡地下有展示櫃_少見_裡面只有一件武器()
     {
         var zm = new ZoneManager(1);
@@ -38,7 +39,7 @@ public class DisplayCaseTests
     [Fact]
     public void 查看寫得出裡面的武器_拿走後就沒有了()
     {
-        var g = new GameState(3) { UseLight = false };
+        var g = new GameState(3, openField: true) { UseLight = false };
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList()) g.Zone.Remove(o);
         g.Zone.Remove(g.Player);
         g.Zone.Add(g.Player, 10, 12);

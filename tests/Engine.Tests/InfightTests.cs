@@ -86,6 +86,7 @@ public class InfightTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 冒險者排在最前面_就算別人比較近()
     {
         var player = 0;

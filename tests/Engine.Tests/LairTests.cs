@@ -82,6 +82,7 @@ public class LairTests
     // ---- 每一層 ----
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 地面只有洞口與外面一群_往下每層是同類_最底層有主人與一個寶箱_一路走得到()
     {
         var zm = new ZoneManager(2);
@@ -135,6 +136,7 @@ public class LairTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 九頭蛇的洞口在湖邊的區_是乾的()
     {
         var found = 0;
@@ -187,6 +189,7 @@ public class LairTests
     // ---- 村民 ----
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 村民知道附近最近的據點_講過就標在地圖上_沒有就沒有()
     {
         int told = 0, calm = 0;

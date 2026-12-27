@@ -17,6 +17,7 @@ public class PopulationTests
     private static int Count(Zone z, string blueprint) => z.Creatures.Count(o => o.Blueprint == blueprint);
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 地表的數量照生成表_每區不一樣()
     {
         var zones = new[] { 17, 34, 51, 68 }.SelectMany(seed => Zones(Zone.SurfaceZ, 50, seed)).ToList();
@@ -41,6 +42,7 @@ public class PopulationTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 打倒的任務_說好的那一區有足夠的數量()
     {
         var tested = 0;
@@ -58,6 +60,7 @@ public class PopulationTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 報酬是三樣不同的_再看一次還是一樣_挑哪樣拿哪樣()
     {
         for (var seed = 0; seed < 20; seed++)

@@ -19,6 +19,7 @@ public class IntruderTests
 
     // 每個聚落都問一次：有來源才列，列出來的跟附近的巢穴、地形對得上
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 附近有巢穴或會出現狼群的地形才有()
     {
         var (some, none) = (0, 0);

@@ -10,7 +10,7 @@ public class ConditionTests
     // 整區只留冒險者（連地面都拿掉，跑很多回合才快），站在 (40, 12)，時間不浮動
     internal static GameState Field(int seed = 5)
     {
-        var g = new GameState(seed);
+        var g = new GameState(seed, openField: true);
         TestData.NeverThirsty(g);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player).ToList())
             g.Zone.Remove(o);
@@ -129,6 +129,7 @@ public class ConditionTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 昏迷的人每次輪到自己擲體質_比例跟難度一致()
     {
         // 體質 16（修正 0）對難度 15：擲出 15 以上，30%

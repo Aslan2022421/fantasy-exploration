@@ -10,7 +10,7 @@ public class ThrownTests
 
     private static GameState Field(int seed = 5)
     {
-        var g = new GameState(seed);
+        var g = new GameState(seed, openField: true);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList())
             g.Zone.Remove(o);
         g.Zone.Remove(g.Player);
@@ -245,6 +245,7 @@ public class ThrownTests
     [InlineData(20, 12, false)]
     [InlineData(16, 15, false)]
     [InlineData(17, 12, true)]
+    [Trait("Speed", "Slow")]
     public void 瞄準寫的命中率跟實際丟中的比例一致(int x, int y, bool other)
     {
         var g = Field();

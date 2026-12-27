@@ -65,6 +65,7 @@ public class GreatBeastTests
 
     // 有名字的巨獸難度「難」以上不託：1 級的冒險者一直遇不到，等級夠了才有
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 打不過的巨獸不託()
     {
         int Offered(int level)

@@ -131,6 +131,7 @@ public class FactionTests
 
     // 第 22 版：Brain 存的是 Hostile、Friendly、Group，東西的主人是「村民」
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 舊存檔翻臉的村民讀進來仍敵對_其他人照派系()
     {
         var g = new GameState(3);

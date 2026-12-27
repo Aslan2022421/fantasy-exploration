@@ -45,8 +45,9 @@ public sealed partial class GameState
     // 腳下的樓梯物件（沒有就是 null）
     public GameObject? StairsHere => Zone.ObjectsAt(Player.X, Player.Y).FirstOrDefault(o => o.HasTag("Stairs"));
 
-    // 開新的一局：冒險者站在世界中央那個村莊的街上
-    public GameState(int seed)
+    // 開新的一局：冒險者站在世界中央那個村莊的街上。
+    // openField 是同一個地方只鋪地面，沒有村子、沒有人（測試用：不用生成整個村莊再清掉，快好幾倍）
+    public GameState(int seed, bool openField = false)
     {
         rng = new Random(seed);
         World = new ZoneManager(seed) { Game = this };
@@ -55,11 +56,11 @@ public sealed partial class GameState
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;
         Actions.ReturnEachTurn = () => VoluntarySleep != null;
         var (wx, wy) = World.Villages[0];
-        Zone = World.GetZone(wx, wy, Zone.SurfaceZ);
+        Zone = openField ? ZoneBuilder.OpenField(World, wx, wy) : World.GetZone(wx, wy, Zone.SurfaceZ);
         Player = GameObjectFactory.Create("Adventurer", rng);
         Player.GetStat(Stats.Energy)!.BaseValue = ActionManager.ActionCost;
         // 從廣場中央開始
-        var square = VillagePlan.Of(World, wx, wy).Square.Center;
+        var square = openField ? (x: Zone.Width / 2, y: Zone.Height / 2) : VillagePlan.Of(World, wx, wy).Square.Center;
         var spot = Around(square.x, square.y).First(p => Zone.CanEnter(Player, p.x, p.y));
         Zone.Add(Player, spot.x, spot.y);
         UpdateFov();

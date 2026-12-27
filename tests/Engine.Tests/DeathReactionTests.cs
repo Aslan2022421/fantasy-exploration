@@ -9,7 +9,7 @@ public class DeathReactionTests
 
     private static GameState EmptyField(int seed = 5)
     {
-        var g = new GameState(seed) { UseLight = false };
+        var g = new GameState(seed, openField: true) { UseLight = false };
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList()) g.Zone.Remove(o);
         g.Zone.Remove(g.Player);
         g.Zone.Add(g.Player, 10, 12);

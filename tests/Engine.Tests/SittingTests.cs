@@ -100,6 +100,7 @@ public class SittingTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 村莊每間住家最多一張_不擋路()
     {
         var world = new ZoneManager(7);

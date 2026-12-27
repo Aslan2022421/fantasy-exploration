@@ -124,6 +124,7 @@ public class ErrandTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 產物送到不產的地方_貨箱不能吃賣煮_也不會壓得走不動()
     {
         foreach (var seed in new[] { 1, 2 })
@@ -216,6 +217,7 @@ public class ErrandTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 問幾次_拒絕後_讀檔後都是同一件()
     {
         foreach (var kind in new[] { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel, QuestKind.Gather })
@@ -353,6 +355,7 @@ public class ErrandTests
     // ---- 採藥、採礦 ----
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 只託附近採得到_當地不產的藥草與礦石()
     {
         var (herbs, ores) = (0, 0);

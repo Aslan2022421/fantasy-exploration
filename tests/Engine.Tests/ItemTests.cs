@@ -123,6 +123,7 @@ public class ItemTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 兩手都有武器_大約一成五會用左手追加()
     {
         var g = Quiet(3);
@@ -139,6 +140,7 @@ public class ItemTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 只拿一把劍時_空著的左手約一成五會揮拳()
     {
         var g = Quiet(3);

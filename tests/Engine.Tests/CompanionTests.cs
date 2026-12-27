@@ -157,6 +157,7 @@ public class CompanionTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 在世界地圖上時留在原地_那一區照常跑_下來就到身邊()
     {
         var g = new GameState(4);

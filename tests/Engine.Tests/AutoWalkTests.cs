@@ -10,7 +10,7 @@ public class AutoWalkTests
     // 一片空地：清掉生物、擋路的東西與門，冒險者站在 (10, 12)
     private static GameState Field(int seed = 5)
     {
-        var g = new GameState(seed);
+        var g = new GameState(seed, openField: true);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList())
             g.Zone.Remove(o);
         g.Zone.Remove(g.Player);

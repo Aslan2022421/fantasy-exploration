@@ -88,6 +88,7 @@ public class ConversationTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 每一個人的每一條話題都說得完_沒有漏代入的字()
     {
         for (var seed = 0; seed < 6; seed++)
@@ -125,6 +126,7 @@ public class ConversationTests
     // ---- 誰聊得到什麼 ----
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 每個人聊的不一樣_答不出來的不列_整村問得到每一件()
     {
         var ids = new[] { "trouble", "howareyou", "village", "news", "ruin" };
@@ -148,6 +150,7 @@ public class ConversationTests
     // ---- 麻煩 ----
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 問麻煩講得出最近的據點_問在哪裡才標上地圖_沒有就不列()
     {
         int told = 0, calm = 0;

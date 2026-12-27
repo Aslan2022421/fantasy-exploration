@@ -10,6 +10,7 @@ public class CarpenterTests
     private static List<GameObject> Carpenters(Zone z) => z.Creatures.Where(o => o.Blueprint == "Carpenter").ToList();
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 開局村一定有一個木匠_在有工作台的屋子裡_沒有多的鐵砧()
     {
         var outside = 0;
@@ -30,6 +31,7 @@ public class CarpenterTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 其他村的木匠約兩成五()
     {
         var found = Enumerable.Range(1, 6).AsParallel().SelectMany(seed =>

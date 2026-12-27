@@ -47,6 +47,7 @@ public class VillagePlanTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 廣場長寬至少六格_沒有房子()
     {
         foreach (var v in Villages.Value)
@@ -149,6 +150,7 @@ public class VillagePlanTests
 
     // 生成的村子晚上照樣有人走去床上睡，白天照樣有人去坐椅子或逛店
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 生成的村子晚上有人睡在床上()
     {
         var asleep = 0;

@@ -9,6 +9,7 @@ public class StingerTests
     public StingerTests() => TestData.Load();
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 每次攻擊兩成機率再螫一下_被螫中會麻痺()
     {
         var g = ConditionTests.Field();

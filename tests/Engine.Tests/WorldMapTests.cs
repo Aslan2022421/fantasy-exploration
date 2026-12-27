@@ -49,6 +49,7 @@ public class WorldMapTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 地表約百分之五的區有樓梯_村莊的洞口在村外()
     {
         var zm = new ZoneManager(4);
@@ -91,6 +92,7 @@ public class WorldMapTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [Trait("Speed", "Slow")]
     public void 每一區的樓梯與洞口互相走得到_跟隔壁與上下對得上(int seed)
     {
         var zm = new ZoneManager(seed);
@@ -279,6 +281,7 @@ public class WorldMapTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 每離開一格約一成二會迷路_掉到那一格的某一區()
     {
         int steps = 0, lost = 0;
@@ -316,6 +319,7 @@ public class WorldMapTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 每走進一個新的地表區約兩成弄清楚方向_地下不會()
     {
         var zones = 0;

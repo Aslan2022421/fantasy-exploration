@@ -35,6 +35,7 @@ public class VillagerRaceTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 每個人都有種族_字名稱描述照那一族_顏色與數值照職業_山羊不套()
     {
         for (var seed = 1; seed <= 8; seed++)
@@ -75,6 +76,7 @@ public class VillagerRaceTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 村裡的人都是所在國家有的種族_合起來接近各國的比例()
     {
         var (seen, expected) = (new Dictionary<string, double>(), new Dictionary<string, double>());

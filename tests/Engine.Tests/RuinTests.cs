@@ -42,6 +42,7 @@ public class RuinTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 年份前後合理_首都跟古國同一年建立與滅亡_句子不用他她_人名不重複()
     {
         for (var seed = 0; seed < 40; seed++)
@@ -68,6 +69,7 @@ public class RuinTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 往下一路有樓梯_每一層都是遺跡的階級與名字()
     {
         var zm = new ZoneManager(3);

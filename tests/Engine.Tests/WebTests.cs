@@ -91,7 +91,7 @@ public class WebTests
     [Fact]
     public void 自動走路會繞開蛛網_不踩上去()
     {
-        var g = new GameState(5);
+        var g = new GameState(5, openField: true);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList()) g.Zone.Remove(o);
         g.Zone.Remove(g.Player);
         g.Zone.Add(g.Player, 10, 12);

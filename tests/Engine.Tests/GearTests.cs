@@ -171,6 +171,7 @@ public class GearTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 抗性_穿上加_每一種拿下來的方法都退回()
     {
         void Check(Action<GameState, GameObject> takeOff)

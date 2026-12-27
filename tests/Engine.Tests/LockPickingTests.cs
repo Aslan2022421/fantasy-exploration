@@ -49,6 +49,7 @@ public class LockPickingTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 真的照成功率成功()
     {
         var (g, door) = AtDoor(1);
@@ -66,6 +67,7 @@ public class LockPickingTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 第一次失敗才中箭_傷害三到八_之後不再射_花一個動作()
     {
         var tested = 0;
@@ -96,6 +98,7 @@ public class LockPickingTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(5)]
+    [Trait("Speed", "Slow")]
     public void 中箭生命至少剩一(int left)
     {
         for (var seed = 0; seed < 25; seed++)

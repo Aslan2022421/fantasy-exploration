@@ -28,6 +28,8 @@ public class SettlementTests
             Assert.Equal(large.Count, large.Select(s => zm.NationAt(s.Home.x, s.Home.y).Id).Distinct().Count());
             Assert.Equal((int)Math.Round(all.Count * 0.15), all.Count(s => s.Size == SettlementSize.Medium));
             Assert.Equal(SettlementSize.Small, all[0].Size);
+            // R28：開局村只有中心那一區有建築
+            Assert.Equal(zm.Villages[0], Assert.Single(all[0].Zones));
         }
         Assert.Equal(2, Worlds.Value.Select(zm => AllOf(zm).Count(s => s.Size == SettlementSize.Large)).Distinct().Count());
     }

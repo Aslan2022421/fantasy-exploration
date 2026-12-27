@@ -12,7 +12,7 @@ public sealed record Settlement((int x, int y) Home, SettlementSize Size, IReadO
 }
 
 // 每個聚落多大、建築占哪幾區（design/PLAN.md 的「聚落大小與市集」）。由世界種子決定，不用存檔。
-// R21：有建築的區數改成範圍：小 1～2、中 2～4、大 4～9；市集中 1 區、大 1～2 區，占在非中心的建築區裡。
+// R21：有建築的區數改成範圍：小 1～2（開局的聚落固定 1）、中 2～4、大 4～9；市集中 1 區、大 1～2 區，占在非中心的建築區裡。
 // 從中心那一區開始，一區一區往上、下、左、右接（不斜接），不排固定正方形
 public sealed class Settlements
 {
@@ -33,12 +33,13 @@ public sealed class Settlements
     public Settlements(ZoneManager zm, Func<(int x, int y), bool> blocked)
     {
         var rng = new Random(zm.ZoneSeed(0, 0, 0, SizeSalt));
-        // 開局的聚落是小的，不參加
+        // 開局的聚落是小的，不參加；固定 1 區有建築（R28）
+        all[zm.Villages[0]] = Settlement.Small(zm.Villages[0]);
         var order = Ruins.Shuffled(zm.Villages.Skip(1), rng);
         // 大的各在不同的國家
         var large = order.DistinctBy(v => zm.NationAt(v.x, v.y).Id).Take(rng.Next(FewestLarge, MostLarge + 1)).ToHashSet();
         var medium = order.Where(v => !large.Contains(v)).Take((int)Math.Round(zm.Villages.Count * MediumPercent / 100.0)).ToHashSet();
-        foreach (var v in zm.Villages)
+        foreach (var v in order)
             all[v] = large.Contains(v) || medium.Contains(v)
                 ? LayOut(v, large.Contains(v) ? SettlementSize.Large : SettlementSize.Medium, new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt)), blocked)
                 : LayOut(v, SettlementSize.Small, new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt)), blocked);

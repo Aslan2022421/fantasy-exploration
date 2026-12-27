@@ -20,7 +20,7 @@ internal sealed class GearPlace
 
 // 裝備與物品欄合成的一頁（照 Qud 的 InventoryAndEquipmentStatusScreen）：左邊部位（人形或清單，Tab 換），右邊物品，
 // 上面一排分類。上下左右移動，Enter 或空白鍵看能做什麼，字母直接選那一樣；Ctrl＋F 搜尋，S 換排法，＋－全部展開或收合，
-// Delete 裝備組，Ctrl＋D 丟、Ctrl＋A 吃、Ctrl＋Q 喝、Ctrl＋P 用（鍵都是 Qud 的，S 是我們原本的）。
+// Ctrl＋D 丟、Ctrl＋A 吃、Ctrl＋Q 喝、Ctrl＋P 用（鍵都是 Qud 的，S 是我們原本的）。
 // 用滑鼠把東西拖到部位就裝備，部位拖到部位就換過去，拖到右邊就卸下
 internal sealed partial class GearWindow : Console
 {
@@ -48,8 +48,7 @@ internal sealed partial class GearWindow : Console
     private int DetailY => Height - 4;
     private GameState Game => items.Game;
     private bool AsList => Game.Options.EquipmentAsList;
-    // 部位之後的最後一格是裝備組
-    private int SlotCount => Body.Slots.Length + 1;
+    private int SlotCount => Body.Slots.Length;
 
     public GearWindow(IFont uiFont, IFont mapFont, Point cell, Point size, ItemMenus items, string[] tabs, int tab, Action<int> onTab, Action close) : base(size.X, size.Y)
     {
@@ -104,14 +103,13 @@ internal sealed partial class GearWindow : Console
         DrawBar();
         DrawItems();
         DrawDetail();
-        var hints = $" [Ctrl+F]搜尋 [S]排序：{(place.ByName ? "名稱" : "分類")} [Tab]{(AsList ? "人形" : "清單")} [Delete]裝備組 ";
+        var hints = $" [Ctrl+F]搜尋 [S]排序：{(place.ByName ? "名稱" : "分類")} [Tab]{(AsList ? "人形" : "清單")} ";
         UiText.Print(this, Width - UiText.Width(hints) - 2, Height - 1, hints, Gray);
     }
 
     // 部位名稱；主手前面加星號（照 Qud 的 EquipmentLine）
     private void SlotName(int x, int y, int i)
     {
-        if (i == Body.Slots.Length) { UiText.Print(this, x, y, "裝備組", Yellow); return; }
         var slot = Body.Slots[i];
         if (slot.Type == "Hand" && slot.Id == Game.Body.MainSlot) x += UiText.Print(this, x, y, "*", Palette.OfQud('G'));
         UiText.Print(this, x, y, slot.Name, Gray);
@@ -122,7 +120,6 @@ internal sealed partial class GearWindow : Console
 
     private void SlotThing(int x, int y, int room, int i)
     {
-        if (i == Body.Slots.Length) { UiText.Print(this, x, y, Game.Loadouts.Count == 0 ? "還沒有存的組" : $"有 {Game.Loadouts.Count} 組", Color.White, room); return; }
         if (Game.Body.In(Body.Slots[i].Id) is not { } o) { UiText.Print(this, x, y, "—", Palette.Dimmed(Lit(i))); return; }
         Icon(x, y, o);
         UiText.PrintName(this, x + 3, y, MenuHost.Fit(Game.ShownName(o), o, room - 3), MenuHost.TintOf(o) ?? Color.White, room - 3);
@@ -152,7 +149,7 @@ internal sealed partial class GearWindow : Console
     private (int X, int Y, int W, int H) SlotBox(int i)
     {
         if (AsList) return (1, BarY + i, Divider - 1, 1);
-        var (col, row) = i == Body.Slots.Length ? (1, Body.Slots.Max(s => PaperdollAt(s).Row) + 1) : PaperdollAt(Body.Slots[i]);
+        var (col, row) = PaperdollAt(Body.Slots[i]);
         return (1 + col * CellW, BarY + row * CellH, CellW, CellH - 1);
     }
 

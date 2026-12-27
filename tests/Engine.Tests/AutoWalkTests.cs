@@ -192,6 +192,28 @@ public class AutoWalkTests
         Assert.Equal((15, 12), (villager.X, villager.Y));
     }
 
+    // R2：睡著的人換不動；叫醒後當下就能換位，牠還躺著也可以
+    [Fact]
+    public void 睡著換不動_叫醒後當下就能換位()
+    {
+        var g = Field();
+        var villager = GameObjectFactory.Create("Villager");
+        g.Zone.Add(villager, 11, 12);
+        villager.ApplyEffect(new AsleepEffect { Duration = 100, Voluntary = true });
+        TestData.Look(g);
+        g.PlayerStep(1, 0);
+        Assert.Equal("村民動不了。", g.Log[^1]);
+        Assert.Equal((10, 12), (g.Player.X, g.Player.Y));
+        Assert.Equal((11, 12), (villager.X, villager.Y));
+
+        g.Perform(villager, AsleepEffect.Wake);
+        Assert.False(villager.HasEffect<AsleepEffect>());
+        Assert.True(villager.HasEffect<ProneEffect>());
+        g.PlayerStep(1, 0);
+        Assert.Equal((11, 12), (g.Player.X, g.Player.Y));
+        Assert.Equal((10, 12), (villager.X, villager.Y));
+    }
+
     [Fact]
     public void 已經在要到的格子_不花時間也不開始()
     {

@@ -189,6 +189,21 @@ public class MerchantTests
         finally { File.Delete(path); }
     }
 
+    // R4：重要地點寫的「賣什麼」：商人、工匠、市集攤販都有一句；一般村民不是開店的人
+    [Fact]
+    public void 開店的人名字後面寫賣什麼()
+    {
+        foreach (var name in new[] { "Merchant", "Blacksmith", "Apothecary", "Butcher", "Tanner", "Carpenter",
+                     "MarketFruit", "MarketBooks", "MarketFish", "MarketShoes", "MarketHats", "MarketGloves", "MarketCloaks", "MarketArmor", "MarketHerder" })
+        {
+            var o = GameObjectFactory.Create(name);
+            Assert.True(o.IsTrader, name);
+            Assert.NotEqual("", VillageTrades.SellsOf(o));
+        }
+        Assert.False(GameObjectFactory.Create("Villager").IsTrader);
+        Assert.Contains("藥草", VillageTrades.SellsOf(GameObjectFactory.Create("Apothecary")));
+    }
+
     [Fact]
     public void 商人與貨存檔讀檔原樣回來()
     {

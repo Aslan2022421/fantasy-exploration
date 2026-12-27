@@ -144,10 +144,10 @@ public sealed partial class GameObject
     }
     public int MentalArmor => 4 + StatMod(Stats.Perception) + Stat(Stats.MA);
 
-    // 負重：背包加裝備的重量（浮在身邊的不算）；上限是力量 × 15（Qud 的 MAXIMUM_CARRIED_WEIGHT_PER_STRENGTH）再乘裝備給的倍數，超過就走不動
+    // 負重：背包加裝備的重量；上限是力量 × 15（Qud 的 MAXIMUM_CARRIED_WEIGHT_PER_STRENGTH）再乘裝備給的倍數，超過就走不動
     public int CarriedWeight =>
         (GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>())
-        .Concat(GetPart<Body>()?.Equipped.Where(kv => kv.Key != Body.FloatingSlot).Select(kv => kv.Value) ?? Enumerable.Empty<GameObject>())
+        .Concat(GetPart<Body>()?.Equipped.Select(kv => kv.Value) ?? Enumerable.Empty<GameObject>())
         .Sum(o => o.Weight);
     public int MaxCarriedWeight => (int)(Stat(Stats.Strength) * 15 * (GetPart<Body>()?.CarryFactor ?? 1));
     public bool IsOverburdened => CarriedWeight > MaxCarriedWeight;

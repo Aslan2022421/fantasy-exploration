@@ -90,7 +90,7 @@ public static partial class SaveGame
     private static readonly HashSet<string> GoneParts = new() { "ProneOnHit" };
 
     // 存檔裡有、現在已經沒有的東西：讀到就略過，地上、背包、身上的都一樣（第 49 版以前有發光菇）
-    private static readonly HashSet<string> GoneBlueprints = new() { "GlowMushroom", "GlowMushroomPlant" };
+    private static readonly HashSet<string> GoneBlueprints = new() { "GlowMushroom", "GlowMushroomPlant", "ShadeLens" };
     private static bool IsGone(JsonElement oe) => GoneBlueprints.Contains(oe.GetProperty("Blueprint").GetString()!);
 
     // 自動撿的開關：兩種併成一種時，任何一種開著就算開
@@ -99,7 +99,7 @@ public static partial class SaveGame
 
     private static List<Loadout> AdoptLoadouts(List<Loadout> loadouts, int version)
     {
-        foreach (var l in loadouts) l.Slots = l.Slots.ToDictionary(kv => kv.Key, kv => NewName(kv.Value, version));
+        foreach (var l in loadouts) l.Slots = l.Slots.Where(kv => kv.Key != "Floating" && !GoneBlueprints.Contains(kv.Value)).ToDictionary(kv => kv.Key, kv => NewName(kv.Value, version));
         return loadouts;
     }
 

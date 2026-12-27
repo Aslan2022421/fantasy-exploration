@@ -167,7 +167,6 @@
       <object Blueprint="SilkCap" Weight="20" />
       <object Blueprint="SnakeskinArmlet" Weight="20" />
       <object Blueprint="ShellHelmet" Weight="5" />
-      <object Blueprint="ShadeLens" Weight="5" />
       <object Blueprint="MinerHelmet" Weight="20" />
       <object Blueprint="StormMageRobe" Weight="10" />
       <object Blueprint="DuelistBoots" Weight="10" />

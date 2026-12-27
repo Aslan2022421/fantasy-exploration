@@ -8,7 +8,7 @@ public sealed partial class LiquidVolume
 
     // 身體算幾個部位：沾得住多少、怎麼分到各部位用。遠程、投擲、身邊那幾格不是身體
     private static readonly string[] BodyParts = Body.Slots
-        .Where(s => s.Type != "Missile" && s.Id is not (Body.ThrownSlot or Body.FloatingSlot)).Select(s => s.Id).ToArray();
+        .Where(s => s.Type != "Missile" && s.Id != Body.ThrownSlot).Select(s => s.Id).ToArray();
 
     // 沾得到的：生物與拿得起來的東西；牆、家具、地面不沾
     internal static bool Wets(GameObject o) => o.IsCreature ? !o.IsDead : o.GetPart<Physics>()?.Takeable == true;

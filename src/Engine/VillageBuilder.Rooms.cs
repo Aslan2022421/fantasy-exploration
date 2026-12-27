@@ -55,27 +55,22 @@ public static partial class VillageBuilder
         room.SelectMany(p => GameState.Neighbors(p.x, p.y)).Distinct()
             .Where(p => !room.Contains(p) && !Indoors(zone, p.x, p.y) && !ByDoor(zone, p.x, p.y) && zone.ObjectsAt(p.x, p.y).All(o => o.HasTag("Floor"))).OrderBy(p => p).ToList();
 
-    // 火把架：每間屋子門外兩格內 1～2 盞、屋內角落 1～2 盞（Qud 的 PopulationTables：Torchpost，OutsideDoor:2 與 InsideCorner；
-    // 每間都放是自訂）。舊存檔補燈也用這個
+    // 火把架只放屋內角落，照 Qud 的 Torchpost InsideCorner。
     public static void AddLamps(Zone zone, Random rng)
     {
         foreach (var room in Rooms(zone, elders: true))
         {
-            var outside = new List<(int x, int y)>();
-            foreach (var (x, y) in room.Where(p => HasDoor(zone, p.x, p.y)).OrderBy(p => p))
-                foreach (var w in Roads.Ways.Where(w => Zone.Inside(x + w.DX, y + w.DY) && !Indoors(zone, x + w.DX, y + w.DY)))
-                    // 門前那一格的左右兩側
-                    outside.AddRange(new[] { -2, -1, 1, 2 }.Select(i => (x: x + w.DX + i * w.DY, y: y + w.DY + i * w.DX)));
-            outside = outside.Distinct().Where(p => Bare(zone, p.x, p.y) && !Indoors(zone, p.x, p.y) && !ByDoor(zone, p.x, p.y)).ToList();
-            var corners = room.Where(p => Bare(zone, p.x, p.y) && !ByDoor(zone, p.x, p.y) && (Walled(zone, p.x - 1, p.y) || Walled(zone, p.x + 1, p.y))
-                && (Walled(zone, p.x, p.y - 1) || Walled(zone, p.x, p.y + 1))).OrderBy(p => p).ToList();
-            foreach (var spots in new[] { outside, corners })
-                for (var left = rng.Next(1, 3); left > 0 && spots.Count > 0; left--)
-                {
-                    var i = rng.Next(spots.Count);
-                    Put(zone, "TorchSconce", spots[i].x, spots[i].y, rng);
-                    spots.RemoveAt(i);
-                }
+            var corners = room.Where(p => !ByDoor(zone, p.x, p.y) && (Walled(zone, p.x - 1, p.y) || Walled(zone, p.x + 1, p.y))
+                && (Walled(zone, p.x, p.y - 1) || Walled(zone, p.x, p.y + 1))).OrderBy(p => p).ToArray();
+            // 先依房間形狀排出順序，再跳過被家具占用的角落，讀舊檔補燈也能沿用同一順序。
+            var left = rng.Next(1, 3);
+            rng.Shuffle(corners);
+            foreach (var (x, y) in corners)
+            {
+                if (!Bare(zone, x, y)) continue;
+                Put(zone, "TorchSconce", x, y, rng);
+                if (--left == 0) break;
+            }
         }
     }
 

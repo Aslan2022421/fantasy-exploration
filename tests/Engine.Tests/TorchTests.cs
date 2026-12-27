@@ -128,17 +128,17 @@ public class TorchTests
     }
 
     [Fact]
-    public void 每間屋子門外與屋裡各一到兩盞_不擋路()
+    public void 只在屋裡放一到兩盞_不擋路()
     {
         foreach (var seed in new[] { 3, 4, 5 })
         {
             var g = new GameState(seed);
             var lamps = g.Zone.AllObjects().Where(o => o.Blueprint == "TorchSconce").ToList();
             var houses = g.Zone.AllObjects().Count(o => o.HasPart<Door>());
-            Assert.InRange(lamps.Count, houses * 2, houses * 4);
+            Assert.InRange(lamps.Count, houses, houses * 2);
             Assert.All(lamps, l => Assert.False(l.GetPart<Physics>()!.Solid || l.GetPart<Physics>()!.Takeable));
             var indoors = lamps.Count(l => g.Zone.ObjectsAt(l.X, l.Y).Any(o => o.Blueprint == "WoodFloor"));
-            Assert.InRange(indoors, houses, houses * 2);
+            Assert.Equal(lamps.Count, indoors);
         }
     }
 
@@ -153,7 +153,6 @@ public class TorchTests
     [Fact]
     public void 舊存檔的村莊補上燈()
     {
-        // 種子挑一個鐵匠、藥師後來擺的家具沒有佔到燈的候選角落的，補的位置才會一模一樣（箱子的掉落表改了，村莊的家具會跟著換，種子要重挑；R23 加了小聚落的商人後重挑成 1）
         var g = new GameState(1);
         var before = g.Zone.AllObjects().Where(o => o.Blueprint == "TorchSconce").Select(o => (o.X, o.Y)).Order().ToList();
         foreach (var o in g.Zone.AllObjects().Where(o => o.Blueprint == "TorchSconce").ToList()) g.Zone.Remove(o);

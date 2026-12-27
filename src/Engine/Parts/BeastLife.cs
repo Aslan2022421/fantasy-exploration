@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 public enum BeastSex { Male, Female }
 
 // 野獸的公母與幼崽（G15）：掛在野獸藍圖上。生出來時擲公母；一群裡偶爾有幼崽（ZoneBuilder.AddPack），
-// 幼崽名稱前面加「幼」，力量、堅韌、生命、傷害、護甲都減半左右，屍體較輕、肉少一份，沒事跟著成年的同一種走（GameState.FollowYoung）。
+// 幼崽名稱前面加「幼」，力量、堅韌、生命、傷害、護甲都減半左右，屍體較輕，切肉跟成年的一樣一份（R25），沒事跟著成年的同一種走（GameState.FollowYoung）。
 // 人、怪物、蟲、不死族不掛。下蛋、擠奶、長大不做
 public sealed class BeastLife : Part, IHandle<ObjectCreatedEvent>
 {

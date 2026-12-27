@@ -113,21 +113,32 @@ public class HorseTests
         Assert.False(horse.GetPart<Steed>()!.Mounted);
     }
 
+    // R25：世界地圖上騎馬快 2.25 倍；帶著沒有坐騎的同伴時不加快
     [Fact]
-    public void 世界地圖上騎馬不會比較快()
+    public void 世界地圖上騎馬快2_25倍_帶著沒有坐騎的同伴不加快()
     {
-        long Cross(bool riding)
+        long Cross(bool riding, bool company = false)
         {
             var g = Quiet();
             g.CanGetLost = false;
             if (riding) Ride(g);
+            if (company)
+            {
+                var mate = GameObjectFactory.Create("Villager");
+                g.Zone.Add(mate, g.Player.X, g.Player.Y);
+                g.Join(mate);
+            }
             Assert.True(g.EnterWorldMap());
             Assert.Equal(100, g.PlayerMoveSpeed);
             var start = g.Actions.Segments;
             g.PlayerStep(1, 0);
             return g.Actions.Segments - start;
         }
-        Assert.Equal(Cross(false), Cross(true));
+        var walk = Cross(false);
+        Assert.True(walk >= 20, $"走一格 {walk} 段");
+        Assert.Equal(Math.Max(1, (int)Math.Round(walk / 10.0 / 2.25)) * 10, Cross(true));
+        Assert.True(Cross(true) < walk);
+        Assert.Equal(walk, Cross(true, company: true));
     }
 
     [Theory]

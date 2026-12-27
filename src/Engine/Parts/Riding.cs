@@ -24,7 +24,7 @@ public sealed class Steed : Part, IHandle<GetActionsEvent>, IHandle<PerformActio
     }
 }
 
-// 冒險者正在騎馬：移動速度 2.25 倍（GameState.PlayerMoveSpeed），戰鬥沒有加成。馬死掉或下來就解除
+// 冒險者正在騎馬：移動速度 2.25 倍（GameState.PlayerMoveSpeed；R25 世界地圖上也快 2.25 倍，帶著沒有坐騎的同伴時不加快），戰鬥沒有加成。馬死掉或下來就解除
 public sealed class RidingEffect : Effect, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const string Dismount = Steed.Dismount;
@@ -32,7 +32,7 @@ public sealed class RidingEffect : Effect, IHandle<GetActionsEvent>, IHandle<Per
     public RidingEffect() => Duration = Indefinite;
 
     public override string Name => "騎馬";
-    public override string Details => "移動速度 2.25 倍。戰鬥沒有加成，也不能載東西。";
+    public override string Details => "移動速度 2.25 倍；世界地圖上也快 2.25 倍，帶著沒有坐騎的同伴時不加快。戰鬥沒有加成，也不能載東西。";
     public override bool CountsDown => false;
 
     public bool HandleEvent(GetActionsEvent e)

@@ -76,8 +76,11 @@ public sealed partial class GameState
         }
         if (level % 6 == 0)
         {
-            foreach (var (stat, _) in Attributes) o.ChangeBase(stat, 1);
-            gains.Add("每項屬性 +1");
+            // R25：吸血鬼的力量、敏捷、堅韌不再成長
+            var vampire = o.HasEffect<VampireEffect>();
+            foreach (var (stat, _) in Attributes)
+                if (!vampire || !IsPhysical(stat)) o.ChangeBase(stat, 1);
+            gains.Add(vampire ? "其餘屬性 +1" : "每項屬性 +1");
         }
         if (o != Player)
         {
@@ -88,7 +91,11 @@ public sealed partial class GameState
         LevelUps.Add(new LevelUpNote(level, gains));
     }
 
-    public bool CanRaise(string stat) => !PlayerDead && AttributePoints > 0 && Player.GetStat(stat) is { BaseValue: < MaxAttribute };
+    // 吸血鬼不能再加力量、敏捷、堅韌
+    private static bool IsPhysical(string stat) => stat is Stats.Strength or Stats.Agility or Stats.Toughness;
+
+    public bool CanRaise(string stat) => !PlayerDead && AttributePoints > 0 && Player.GetStat(stat) is { BaseValue: < MaxAttribute }
+        && !(Player.HasEffect<VampireEffect>() && IsPhysical(stat));
 
     // 花 1 點屬性點，把一項屬性加 1；不花時間
     public bool RaiseAttribute(string stat)

@@ -60,6 +60,21 @@ public class VampireTests
         Assert.Equal((Stomach.Max, Stomach.Max), (food.Food, food.Water));
         Assert.True(normalFood.Food < food.Food);
         Assert.True(normal.Player.Stat(Stats.Strength) < g.Player.Stat(Stats.Strength));
+
+        // R25：變成吸血鬼之後力量、敏捷、堅韌不能再成長（屬性點與升級都不加），其他屬性照樣成長
+        g.Player.GetStat(Stats.AP)!.BaseValue = 1;
+        Assert.False(g.CanRaise(Stats.Strength));
+        Assert.False(g.RaiseAttribute(Stats.Agility));
+        Assert.False(g.RaiseAttribute(Stats.Toughness));
+        Assert.True(g.RaiseAttribute(Stats.Ego));
+        var physical = new[] { Stats.Strength, Stats.Agility, Stats.Toughness }.ToDictionary(s => s, s => g.Player.GetStat(s)!.BaseValue);
+        var other = new[] { Stats.Intelligence, Stats.Willpower }.ToDictionary(s => s, s => g.Player.GetStat(s)!.BaseValue);
+        g.Player.GetStat(Stats.Level)!.BaseValue = 5;
+        typeof(GameState).GetMethod("AwardXp", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(g, new object[] { GameState.XpForLevel(6) - g.Xp });
+        Assert.Equal(6, g.Level);
+        Assert.Contains(g.LevelUps, u => u.Level == 6 && u.Gains.Contains("其餘屬性 +1"));
+        foreach (var (stat, value) in physical) Assert.Equal(value, g.Player.GetStat(stat)!.BaseValue);
+        foreach (var (stat, value) in other) Assert.Equal(value + 1, g.Player.GetStat(stat)!.BaseValue);
     }
 
     [Fact]

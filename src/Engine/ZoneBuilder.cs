@@ -93,7 +93,7 @@ public static partial class ZoneBuilder
     // 一群野獸有 25% 會有幼崽（G15）：兩隻以上才有，大的群最多兩隻，至少留一隻成年的
     private const int YoungPackPercent = 25;
 
-    private static void MakeYoung(List<GameObject> pack, Random rng)
+    internal static void MakeYoung(List<GameObject> pack, Random rng)
     {
         if (pack.Count < 2 || pack[0].GetPart<BeastLife>() == null || rng.Next(100) >= YoungPackPercent) return;
         var count = Math.Min(pack.Count >= 4 ? rng.Next(1, 3) : 1, pack.Count - 1);

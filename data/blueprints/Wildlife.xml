@@ -256,7 +256,7 @@
     <part Name="Render" DisplayName="馬" RenderString="H" Color="LightGray" />
     <part Name="Brain" Faction="Prey" SightRadius="10" Calm="true" />
     <part Name="MeleeWeapon" Verb="踢" MinDamage="2" MaxDamage="4" />
-    <part Name="Corpse" Weight="200" Chance="10" />
+    <part Name="Corpse" Meat="HorseMeat" Weight="200" Chance="10" />
     <part Name="Steed" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="17" />

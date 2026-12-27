@@ -132,7 +132,14 @@ public static partial class ZoneBuilder
         {
             // 標籤 Pack 的一群放在一起，其他的散著放
             if (GameObjectFactory.Get(blueprint).Tags.ContainsKey("Pack")) packs.Add(AddPack(zone, blueprint, count, rng));
-            else for (var i = 0; i < count; i++) Place(zone, blueprint, rng, null, null);
+            else
+            {
+                // R25：散著放的同一種兩隻以上，也照樣有機會帶幼崽
+                var group = new List<GameObject>();
+                for (var i = 0; i < count; i++)
+                    if (Place(zone, blueprint, rng, null, null) is { } c) group.Add(c);
+                MakeYoung(group, rng);
+            }
         }
         for (var i = 0; i < SurfaceBlocks; i++)
             if (rng.Next(100) < Terrains.Number(land, "PartyPercent")) packs.Add(AddPack(zone, "Goblin", Populations.Roll("Goblin Party", rng).Sum(p => p.Count), rng));

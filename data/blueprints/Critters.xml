@@ -6,7 +6,7 @@
     <part Name="Render" DisplayName="雞" RenderString="c" Color="Brown" />
     <part Name="Brain" Faction="Prey" SightRadius="6" Calm="true" />
     <part Name="Pecker" />
-    <part Name="Corpse" Weight="4" Chance="50" />
+    <part Name="Corpse" Meat="ChickenMeat" Weight="4" Chance="50" />
     <removepart Name="MeleeWeapon" />
     <stat Name="Strength" Value="6" />
     <stat Name="Agility" Value="14" />

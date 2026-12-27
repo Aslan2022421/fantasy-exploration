@@ -196,4 +196,23 @@
   <object Name="RoastCaveSpiderMeat" Inherits="RoastMeat">
     <part Name="Render" DisplayName="烤巨蜘蛛肉" />
   </object>
+
+  <!-- R25：雞與馬的肉，價錢與飽食照生肉（RawMeat） -->
+  <object Name="ChickenMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="雞肉" />
+    <part Name="Food" Roasted="RoastChickenMeat" />
+  </object>
+
+  <object Name="RoastChickenMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤雞肉" />
+  </object>
+
+  <object Name="HorseMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="馬肉" />
+    <part Name="Food" Roasted="RoastHorseMeat" />
+  </object>
+
+  <object Name="RoastHorseMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤馬肉" />
+  </object>
 </objects>

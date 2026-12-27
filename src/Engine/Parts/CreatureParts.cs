@@ -225,7 +225,7 @@ public sealed class Corpse : Part, IHandle<DeathEvent>
         }
         var beast = Parent.GetPart<BeastLife>();
         if (corpse.GetPart<Physics>() is { } body) body.Weight = beast is { Young: true } ? Math.Max(1, Weight / 2) : Weight;
-        if (Meat != "") corpse.AddPart(new Butcherable { Meat = Meat, Amount = beast is { Young: true } ? 1 : beast != null ? 2 : 1 });
+        if (Meat != "") corpse.AddPart(new Butcherable { Meat = Meat, Amount = 1 }); // R25：成年的野獸切肉也改回一份，幼崽一樣一份
         zone.Drop(corpse, Parent.X, Parent.Y);
         return true;
     }

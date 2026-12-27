@@ -43,7 +43,7 @@ public sealed partial class GameState
                 ? Gait.Start + (Gait.Max - Gait.Start) * Math.Min(straightSteps, Gait.StepsToMax) / Gait.StepsToMax
                 : Gait.Start;
             var speed = Player.Stat(Stats.MoveSpeed, 100) * gait / 100;
-            // 騎馬（G14）：移動速度 ×2.25；世界地圖上馬不在，走一格也不看移動速度
+            // 騎馬（G14）：Ground 移動速度 ×2.25；世界地圖上馬不在，走一格的快慢由 GameState.WorldStep 另算（R25）
             return Player.HasEffect<RidingEffect>() && !OnWorldMap ? speed * 225 / 100 : speed;
         }
     }

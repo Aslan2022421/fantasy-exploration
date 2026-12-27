@@ -88,9 +88,11 @@ public sealed partial class GameState
         if (CanGetLost && rng.Next(100) < terrain.LostPercent && GetLost()) return;
 
         // 一格＝300 ÷（迅捷 ÷ 100）× 地形的 Segments ÷ 1000 回合（TerrainTravel.GetTravelSegments）。
-        // PassAlone 的 cost 傳 10×迅捷，一個動作剛好過一回合
+        // PassAlone 的 cost 傳 10×迅捷，一個動作剛好過一回合。
+        // R25：騎馬時世界地圖也快 2.25 倍，但帶著沒有坐騎的同伴時不加快
         var quickness = Player.Stat(Stats.Speed, 100);
-        var turns = Math.Max(1, (int)Math.Round(300.0 * 100 / quickness * terrain.Segments / 1000));
+        var pace = Player.HasEffect<RidingEffect>() && Companions.All(c => c.GetPart<Steed>() is { Mounted: true }) ? 225 : 100;
+        var turns = Math.Max(1, (int)Math.Round(300.0 * 100 / quickness * terrain.Segments / 1000 * 100 / pace));
         var left = Companions.Select(o => o.Zone!).Distinct().ToList();
         var behind = World.Zones.Values.Where(z => !z.IsWorldMap && IsRunning(z) && !left.Contains(z)).ToList();
         Actions.PassAlone(Player, turns, ActionManager.SegmentsPerTurn * quickness,

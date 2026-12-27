@@ -113,6 +113,8 @@ public sealed class WorldCards
             "hills" => around.Any(c => Land(c) == "WorldHills"),
             "river" => around.Any(c => Land(c) == TerrainFeatures.River),
             "lake" => around.Any(c => Land(c) == TerrainFeatures.Lake),
+            // R23：珊瑚礁也算靠水
+            "reef" => around.Any(c => Land(c) == TerrainFeatures.Reef),
             "oldcity" => around.Any(c => IsOldCity(Land(c))),
             "road" => OnRoad((wx, wy)),
             "lair" => lairs.Count > 0,

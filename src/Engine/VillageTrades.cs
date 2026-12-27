@@ -18,6 +18,63 @@ public static class VillageTrades
     // 種東西與養牲口的村民補貨的機率（Qud 的 AppleFarmer、PigFarmer 的 GenericInventoryRestocker Chance）
     public const int FarmerRestockPercent = 71;
 
+    // R23：小聚落照維生方式抽一種配商人，用自己的亂數，不動村子的
+    public const int LivelihoodSalt = 120;
+
+    private static readonly string[] WaterTerrains = { TerrainFeatures.River, TerrainFeatures.Lake, TerrainFeatures.Reef };
+
+    // 靠水：自己或周圍 8 格（世界地圖的格）有河流、大湖、珊瑚礁
+    private static bool Watered(ZoneManager zm, int wx, int wy)
+    {
+        var (cx, cy) = (wx / ZoneManager.ZonesPerCell, wy / ZoneManager.ZonesPerCell);
+        return (from dx in Enumerable.Range(-1, 3) from dy in Enumerable.Range(-1, 3)
+            let x = cx + dx
+            let y = cy + dy
+            where x >= 0 && y >= 0 && x < ZoneManager.MapWidth && y < ZoneManager.MapHeight
+            select zm.TerrainAt(x * ZoneManager.ZonesPerCell, y * ZoneManager.ZonesPerCell)).Any(t => WaterTerrains.Contains(t));
+    }
+
+    // 小聚落靠什麼維生（PLAN 的表）；地形不在表上就是空的。種麥先不做（沒有麵粉、餅乾），草原只抽種藥草。
+    // 靠水多一種捕魚；聚落本身在河、大湖、珊瑚礁上就固定捕魚
+    public static List<string> Livelihoods(ZoneManager zm, int wx, int wy)
+    {
+        var land = zm.TerrainAt(wx, wy);
+        if (WaterTerrains.Contains(land)) return new() { "捕魚" };
+        var list = land switch
+        {
+            "WorldGrassland" or "WorldMarsh" or "WorldDesert" or "WorldJungle" => new List<string> { "種藥草" },
+            "WorldDeepJungle" => new() { "採毒腺" },
+            "WorldReedMarsh" => new() { "種菜" },
+            "WorldBananaGrove" => new() { "種水果" },
+            "WorldHills" => new() { "養豬" },
+            "WorldCanyon" or "WorldCraters" or "WorldMountains" => new() { "採礦" },
+            _ => new List<string>(),
+        };
+        if (list.Count > 0 && Watered(zm, wx, wy)) list.Add("捕魚");
+        return list;
+    }
+
+    // 維生方式對應的商人（貨只用已有的東西；賣菜的「菜販」賣蘆葦根）
+    public static string TraderOf(string livelihood) => livelihood switch
+    {
+        "種藥草" or "採毒腺" => "Apothecary",
+        "種菜" => "Greengrocer",
+        "種水果" => "MarketFruit",
+        "捕魚" => "MarketFish",
+        "養豬" => "Butcher",
+        "採礦" => "Blacksmith",
+        _ => "",
+    };
+
+    // 這一村照維生方式配的商人；沒有對應的是 null
+    public static string? LivelihoodTrader(ZoneManager zm, int wx, int wy)
+    {
+        var kinds = Livelihoods(zm, wx, wy);
+        if (kinds.Count == 0) return null;
+        var trader = TraderOf(kinds[new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, LivelihoodSalt)).Next(kinds.Count)]);
+        return trader == "" ? null : trader;
+    }
+
     // 村子原本的人都定好種族與名字之後才來：開店的人進村，再給每個人身上的東西。
     // 種族與名字的抽法跟其他村民一樣；村民沒有種族的村莊（很舊的存檔）新來的人也沒有
     // trades 是開店的人來不來：大聚落多出來的區不來，都在中心
@@ -25,7 +82,14 @@ public static class VillageTrades
     {
         Random Rng(int salt) => new(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, salt));
         var races = zone.AllObjects().Any(o => o.HasPart<Species>());
-        if (trades) AddTradesmen(zm, zone);
+        if (trades)
+        {
+            AddTradesmen(zm, zone);
+            // R23：小聚落照維生方式再放一位對應的商人；已經有那一種就不重複
+            if (zm.SettlementAt(zone.WX, zone.WY) is { Size: SettlementSize.Small }
+                && LivelihoodTrader(zm, zone.WX, zone.WY) is { } who && !zone.AllObjects().Any(o => o.Blueprint == who))
+                AddTradesman(zone, who, Array.Empty<(string, int, int)>(), new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, LivelihoodSalt + 1)));
+        }
         var home = zm.HomeOf(zone.WX, zone.WY) ?? (zone.WX, zone.WY);
         var card = zm.Cards?.Village(home.x, home.y);
         if (races) VillageBuilder.AssignRaces(zone, zm.NationAt(zone.WX, zone.WY), Rng(FolkSalt), card?.Place.Id == "between" ? card.Nation.Neighbor : null, Rng(SideSalt));

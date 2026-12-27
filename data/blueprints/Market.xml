@@ -77,6 +77,13 @@
     <part Name="Restocker" Table="Market Apothecary" Chance="71" />
   </object>
 
+  <!-- R23：小聚落種菜維生的菜販，賣現有的蘆葦根 -->
+  <object Name="Greengrocer" Inherits="Merchant">
+    <part Name="Render" DisplayName="菜販" Color="Green" />
+    <part Name="Restocker" Table="Veg Wares" />
+    <description>攤子上堆著一把一把的蘆葦根，還帶著濕泥。</description>
+  </object>
+
   <object Name="MarketFish" Inherits="Merchant">
     <part Name="Hawker" />
     <part Name="Render" DisplayName="魚販" Color="Cyan" />

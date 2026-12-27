@@ -7,6 +7,9 @@ public sealed partial class ZoneManager
 
     // 村莊數量照 Qud：地表約 28 個，上下浮動兩成；一塊地形最多一個，在正中央那一區。
     // 自訂：開局的村莊在世界正中央；其他的不管地形平均撒
+    // R23：廢墟、蘑菇林、古城、水晶地不放聚落（總數不變，抽到這些地形就重抽；開局村照舊固定在正中央）
+    private static readonly string[] NoVillages = { "WorldRuins", "WorldFungalForest", "WorldAncientCity", "WorldCrystalLand" };
+
     private List<(int x, int y)> PlaceVillages()
     {
         var rng = new Random(ZoneSeed(0, 0, 0, 2));
@@ -14,8 +17,10 @@ public sealed partial class ZoneManager
         var count = (int)Math.Round(28 * rng.Next(80, 121) / 100.0);
         while (cells.Count <= count)
         {
-            var cell = (rng.Next(MapWidth), rng.Next(MapHeight));
-            if (!cells.Contains(cell)) cells.Add(cell);
+            var cell = (x: rng.Next(MapWidth), y: rng.Next(MapHeight));
+            if (cells.Contains(cell)) continue;
+            if (NoVillages.Contains(TerrainAt(cell.x * ZonesPerCell + 1, cell.y * ZonesPerCell + 1))) continue;
+            cells.Add(cell);
         }
         return cells.Select(c => (c.x * ZonesPerCell + 1, c.y * ZonesPerCell + 1)).ToList();
     }

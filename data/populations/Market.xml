@@ -89,6 +89,21 @@
     </group>
   </population>
 
+  <!-- R23：菜販賣的菜，用現有的蘆葦根 -->
+  <population Name="Veg Wares 1">
+    <group>
+      <object Blueprint="ReedRoot" Number="3-5" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
+  <population Name="Greengrocer 1">
+    <group>
+      <object Blueprint="LeatherApron" />
+      <table Name="Loot 1" Number="1-3" />
+    </group>
+  </population>
+
   <!-- IngredientsBasket：2～3 份 -->
   <population Name="Fish Basket 1">
     <group>

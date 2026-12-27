@@ -40,9 +40,8 @@ public sealed class Settlements
         var large = order.DistinctBy(v => zm.NationAt(v.x, v.y).Id).Take(rng.Next(FewestLarge, MostLarge + 1)).ToHashSet();
         var medium = order.Where(v => !large.Contains(v)).Take((int)Math.Round(zm.Villages.Count * MediumPercent / 100.0)).ToHashSet();
         foreach (var v in order)
-            all[v] = large.Contains(v) || medium.Contains(v)
-                ? LayOut(v, large.Contains(v) ? SettlementSize.Large : SettlementSize.Medium, new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt)), blocked)
-                : LayOut(v, SettlementSize.Small, new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt)), blocked);
+            all[v] = LayOut(v, large.Contains(v) ? SettlementSize.Large : medium.Contains(v) ? SettlementSize.Medium : SettlementSize.Small,
+                new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt)), blocked);
     }
 
     // 從中心一區一區往上下左右長到這一種大小的範圍裡抽的數目；長不到最少的（被不能蓋的區擋住）維持小的 1 區。

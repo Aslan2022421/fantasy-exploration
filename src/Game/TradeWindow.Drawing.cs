@@ -39,7 +39,8 @@ internal sealed partial class TradeWindow
             var index = scroll + i;
             var entry = entries[index];
             var y = RowTop + i;
-            if (!entry.Header && side == active && index == sel) UiText.FillRow(this, y, x0, x0 + HalfW, SelectedBg);
+            var lit = !entry.Header && side == active && index == sel;
+            if (lit) UiText.FillRow(this, y, x0, x0 + HalfW, SelectedBg);
             // 分類，或那一邊什麼都沒有
             if (entry.Item == null)
             {
@@ -49,13 +50,14 @@ internal sealed partial class TradeWindow
             var item = entry.Item!;
             var n = Chosen(side).GetValueOrDefault(item);
             var price = side == 0 ? game.BuyPrice(item, trader) : game.SellPrice(item, trader);
-            var fg = entry.Selectable ? Color.White : Palette.Of(DfColor.DarkGray);
+            var dim = Palette.Dimmed(lit);
+            var fg = entry.Selectable ? Color.White : dim;
             UiText.PrintName(this, x0 + NameRel, y, MenuHost.Fit(game.ShownName(item), item, NameWidth), fg, NameWidth);
             PrintRight(x0 + PriceEndRel, y, Money(price), fg);
             PrintRight(x0 + WeightEndRel, y, item.Weight.ToString(), fg);
-            UiText.Print(this, x0 + MinusRel, y, "-", Palette.Of(entry.Selectable && n > 0 ? DfColor.LightGreen : DfColor.DarkGray));
-            PrintRight(x0 + CountEndRel, y, n.ToString(), n > 0 ? Palette.Of(DfColor.Yellow) : Palette.Of(DfColor.DarkGray));
-            UiText.Print(this, x0 + PlusRel, y, "+", Palette.Of(entry.Selectable && n < item.Count ? DfColor.LightGreen : DfColor.DarkGray));
+            UiText.Print(this, x0 + MinusRel, y, "-", entry.Selectable && n > 0 ? Palette.Of(DfColor.LightGreen) : dim);
+            PrintRight(x0 + CountEndRel, y, n.ToString(), n > 0 ? Palette.Of(DfColor.Yellow) : dim);
+            UiText.Print(this, x0 + PlusRel, y, "+", entry.Selectable && n < item.Count ? Palette.Of(DfColor.LightGreen) : dim);
         }
     }
 

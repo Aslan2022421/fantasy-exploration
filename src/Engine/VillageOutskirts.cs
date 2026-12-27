@@ -27,8 +27,8 @@ public static class VillageOutskirts
         Zone.Inside(x, y) && zone.ObjectsAt(x, y).All(o => o.HasTag("Floor") && !o.HasTag("Road"));
 
     // 種得了田的格子：空地，或零星長著的野生植株（開田時拔掉）；長在水裡的作物才種在水裡
-    private static bool Arable(Zone zone, int x, int y, bool inWater) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).All(o =>
-        o.HasTag("Floor") ? !o.HasTag("Road") && (inWater || !o.IsWater) && o.GetPart<Physics>()?.Solid != true : o.HasPart<Harvestable>() && o.Owner == "" && o.GetPart<Physics>()?.Solid != true);
+    private static bool Arable(Zone zone, int x, int y, bool inWater) => zone.ObjectsAt(x, y).All(o =>
+        PlantBuilder.IsSoil(o, inWater) || o.HasPart<Harvestable>() && o.Owner == "" && o.GetPart<Physics>()?.Solid != true);
 
     // 田：這個地形有 Plant 才放。1～2 塊，分散在整區的不同三分之一；作物用這個地形已經有的那一種
     private static void AddFields(Zone zone, string land, string owner, Random rng)
@@ -44,46 +44,34 @@ public static class VillageOutskirts
             // R22：無條件進位切三份，田才不會壓到別的三分之一（Min X × 3 ÷ 寬 要還在同一份）
             var x0 = (col * Zone.Width + 2) / 3;
             var x1 = ((col + 1) * Zone.Width + 2) / 3;
-            var inWater = GameObjectFactory.Get(crop).Tags.ContainsKey(PlantBuilder.InWater);
-            for (var w = FieldWidth; w >= NarrowestField; w--)
+            if (FindField(zone, x0, x1, GameObjectFactory.Get(crop).Tags.ContainsKey(PlantBuilder.InWater), rng) is not { } field) continue;
+            foreach (var (x, y) in field.Cells)
             {
-                var h = Math.Max(2, w * FieldHeight / FieldWidth);
-                var spots = Spots(zone, x0, x1, w, h, inWater);
-                if (spots.Count == 0) continue;
-                var (cx, cy) = spots[rng.Next(spots.Count)];
-                for (var x = cx; x < cx + w; x++)
-                    for (var y = cy; y < cy + h; y++)
-                    {
-                        foreach (var wild in zone.ObjectsAt(x, y).Where(o => o.HasPart<Harvestable>()).ToList()) zone.Remove(wild);
-                        var plant = GameObjectFactory.Create(crop, rng, zone.Tier);
-                        plant.GetPart<Physics>()!.Owner = owner;
-                        plant.Tags["Field"] = patch.ToString();
-                        plant.GetPart<Harvestable>()!.SetRipe(true);
-                        zone.Add(plant, x, y);
-                    }
-                break;
+                foreach (var wild in zone.ObjectsAt(x, y).Where(o => o.HasPart<Harvestable>()).ToList()) zone.Remove(wild);
+                var plant = GameObjectFactory.Create(crop, rng, zone.Tier);
+                plant.GetPart<Physics>()!.Owner = owner;
+                plant.Tags["Field"] = patch.ToString();
+                plant.GetPart<Harvestable>()!.SetRipe(true);
+                zone.Add(plant, x, y);
             }
         }
     }
 
-    // x0～x1 這一段裡放得下 w×h 的左上角；不貼上下邊
-    private static List<(int x, int y)> Spots(Zone zone, int x0, int x1, int w, int h, bool inWater)
+    // x0～x1 這一段裡放得下的最大一塊，不貼上下邊；最窄的也放不下是 null
+    private static Rect? FindField(Zone zone, int x0, int x1, bool inWater, Random rng)
     {
-        // 每一格往左上角累加有幾格種不了，長方形裡有沒有就不用一格一格數
-        var bad = new int[Zone.Width + 1, Zone.Height + 1];
-        for (var x = 0; x < Zone.Width; x++)
-            for (var y = 0; y < Zone.Height; y++)
-                bad[x + 1, y + 1] = bad[x, y + 1] + bad[x + 1, y] - bad[x, y] + (Arable(zone, x, y, inWater) ? 0 : 1);
-        return (from x in Enumerable.Range(x0, Math.Max(0, x1 - w - x0 + 1)) from y in Enumerable.Range(1, Zone.Height - h - 1)
-            where bad[x + w, y + h] - bad[x, y + h] - bad[x + w, y] + bad[x, y] == 0 select (x, y)).ToList();
-    }
-
-    private static bool AllBare(Zone zone, int x0, int y0, int w, int h)
-    {
-        for (var x = x0; x < x0 + w; x++)
-            for (var y = y0; y < y0 + h; y++)
-                if (!Bare(zone, x, y)) return false;
-        return true;
+        var arable = new bool[Zone.Width, Zone.Height];
+        for (var x = x0; x < x1; x++)
+            for (var y = 0; y < Zone.Height; y++) arable[x, y] = Arable(zone, x, y, inWater);
+        for (var w = FieldWidth; w >= NarrowestField; w--)
+        {
+            var h = Math.Max(2, w * FieldHeight / FieldWidth);
+            var spots = (from x in Enumerable.Range(x0, x1 - w - x0 + 1) from y in Enumerable.Range(1, Zone.Height - h - 1)
+                let field = new Rect(x, y, x + w - 1, y + h - 1)
+                where field.Cells.All(p => arable[p.x, p.y]) select field).ToList();
+            if (spots.Count > 0) return spots[rng.Next(spots.Count)];
+        }
+        return null;
     }
 
     // 村民 0～4 個，站在空地上；種族與名字照村里的做法，只有一般村民
@@ -115,40 +103,30 @@ public static class VillageOutskirts
         {
             var x0 = rng.Next(2, Zone.Width - W - 2);
             var y0 = rng.Next(2, Zone.Height - H - 2);
-            if (!AllBare(zone, x0 - 1, y0 - 1, W + 2, H + 2)) continue;
+            var house = new Rect(x0, y0, x0 + W - 1, y0 + H - 1);
+            if (!house.Shrink(-1).Cells.All(p => Bare(zone, p.x, p.y))) continue;
             var door = (x: x0 + W / 2, y: y0 + H - 1);
-            // 房子外面的格子不算牆，四個角才接得對
-            bool Wall(int x, int y) => x >= x0 && x < x0 + W && y >= y0 && y < y0 + H && (x == x0 || x == x0 + W - 1 || y == y0 || y == y0 + H - 1);
-            for (var x = x0; x < x0 + W; x++)
-                for (var y = y0; y < y0 + H; y++)
+            foreach (var (x, y) in house.Cells)
+            {
+                foreach (var old in zone.ObjectsAt(x, y).ToList()) zone.Remove(old);
+                var floor = GameObjectFactory.Create("WoodFloor", rng);
+                floor.Tags["House"] = "1";
+                zone.Add(floor, x, y);
+                if ((x, y) == door)
                 {
-                    foreach (var old in zone.ObjectsAt(x, y).ToList()) zone.Remove(old);
-                    var floor = GameObjectFactory.Create("WoodFloor", rng);
-                    floor.Tags["House"] = "1";
-                    zone.Add(floor, x, y);
-                    if ((x, y) == door)
-                    {
-                        var d = GameObjectFactory.Create("Door", rng);
-                        d.GetPart<Physics>()!.Owner = owner;
-                        d.Tags["House"] = "1";
-                        zone.Add(d, x, y);
-                        continue;
-                    }
-                    if (!Wall(x, y)) continue;
-                    var wall = GameObjectFactory.Create("HouseWall", rng);
-                    wall.GetPart<Render>()!.RenderString = (Wall(x, y - 1), Wall(x, y + 1), Wall(x - 1, y), Wall(x + 1, y)) switch
-                    {
-                        (false, true, false, true) => "╔",
-                        (false, true, true, false) => "╗",
-                        (true, false, false, true) => "╚",
-                        (true, false, true, false) => "╝",
-                        (true, true, _, _) => "║",
-                        _ => "═",
-                    };
-                    wall.GetPart<Physics>()!.Owner = owner;
-                    wall.Tags["House"] = "1";
-                    zone.Add(wall, x, y);
+                    var d = GameObjectFactory.Create("Door", rng);
+                    d.GetPart<Physics>()!.Owner = owner;
+                    d.Tags["House"] = "1";
+                    zone.Add(d, x, y);
+                    continue;
                 }
+                if (!house.OnEdge(x, y)) continue;
+                var wall = GameObjectFactory.Create("HouseWall", rng);
+                wall.GetPart<Render>()!.RenderString = SurfaceShapes.Joint((dx, dy) => house.OnEdge(x + dx, y + dy));
+                wall.GetPart<Physics>()!.Owner = owner;
+                wall.Tags["House"] = "1";
+                zone.Add(wall, x, y);
+            }
             foreach (var (thing, tx, ty) in new[] { ("Bed", x0 + 1, y0 + 1), ("Table", x0 + 3, y0 + 1) })
             {
                 var o = GameObjectFactory.Create(thing, rng, zone.Tier);

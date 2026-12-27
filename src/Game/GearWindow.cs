@@ -117,10 +117,13 @@ internal sealed partial class GearWindow : Console
         UiText.Print(this, x, y, slot.Name, Gray);
     }
 
+    // 這一格部位亮著：選到，或東西正拖到上面
+    private bool Lit(int slot) => place.OnEquipment && slot == place.Slot || slot == dragOver;
+
     private void SlotThing(int x, int y, int room, int i)
     {
         if (i == Body.Slots.Length) { UiText.Print(this, x, y, Game.Loadouts.Count == 0 ? "還沒有存的組" : $"有 {Game.Loadouts.Count} 組", Color.White, room); return; }
-        if (Game.Body.In(Body.Slots[i].Id) is not { } o) { UiText.Print(this, x, y, "—", Palette.Dimmed(place.OnEquipment && i == place.Slot || i == dragOver)); return; }
+        if (Game.Body.In(Body.Slots[i].Id) is not { } o) { UiText.Print(this, x, y, "—", Palette.Dimmed(Lit(i))); return; }
         Icon(x, y, o);
         UiText.PrintName(this, x + 3, y, MenuHost.Fit(Game.ShownName(o), o, room - 3), MenuHost.TintOf(o) ?? Color.White, room - 3);
     }
@@ -137,7 +140,7 @@ internal sealed partial class GearWindow : Console
         {
             var (x, y, w, h) = SlotBox(i);
             if (y + h > DetailY - 1) continue;
-            if (place.OnEquipment && i == place.Slot || i == dragOver)
+            if (Lit(i))
                 for (var j = 0; j < h; j++) UiText.FillRow(this, y + j, x, x + w, ActionMenu.SelectedBg);
             SlotName(x + 1, y, i);
             if (AsList) SlotThing(x + 13, y, w - 14, i);

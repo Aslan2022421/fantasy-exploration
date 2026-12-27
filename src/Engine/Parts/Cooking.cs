@@ -11,21 +11,19 @@ public sealed class Ingredient : Part
     // 選材料時寫的字；數字煮的時候才抽
     public string Promise => PromiseOf(Kind);
 
-    // 照食譜煮給的：固定是最高值
-    public static string BestOf(string kind) => kind switch
+    // best 是照食譜煮的：固定拿最高值
+    public static string PromiseOf(string kind, bool best = false)
     {
-        HP => $"生命上限 +{IngredientMealEffect.MostPercent}%",
-        Regen => $"自然回血 +{IngredientMealEffect.MostPercent}%，或抵抗流血 +{IngredientMealEffect.MostBleedingSave}",
-        _ => PromiseOf(kind),
-    };
-
-    public static string PromiseOf(string kind) => kind switch
-    {
-        HP => "生命上限 +10～15%",
-        Regen => "自然回血 +10～15%，或抵抗流血 +8～12",
-        Thirst => "口渴速度減半",
-        _ => "沒有效果",
-    };
+        string Range(int least, int most) => best ? $"{most}" : $"{least}～{most}";
+        var percent = Range(IngredientMealEffect.LeastPercent, IngredientMealEffect.MostPercent);
+        return kind switch
+        {
+            HP => $"生命上限 +{percent}%",
+            Regen => $"自然回血 +{percent}%，或抵抗流血 +{Range(IngredientMealEffect.LeastBleedingSave, IngredientMealEffect.MostBleedingSave)}",
+            Thirst => "口渴速度減半",
+            _ => "沒有效果",
+        };
+    }
 }
 
 // 煮一餐（照 Qud 的 Campfire.CookFromIngredients）：不用技能、不花時間，補滿飽食；一成特別好吃，多一種加成
@@ -42,7 +40,7 @@ public static class Cooking
         : game.ThreatNear ? "附近有敵人，不能煮東西。"
         : stomach.FoodStage == FoodStage.Sated && stomach.CookCount >= MealsWhileSated ? "你不餓，只是烤火休息。" : null;
 
-    // 照食譜煮（R17：食譜書與食譜 R18 才做；現在還沒有學會的食譜，選了就說還不會）
+    // 照食譜煮：畫面會先開視窗選食譜（GameState.CookFromDish），沒有選就做的只說不會
     public static void TryCookRecipe(GameState game)
     {
         if (game.PlayerDead) return;
@@ -60,7 +58,7 @@ public static class Cooking
         stomach.AddFood(Stomach.Max);
         game.Player.RemoveEffects(e => e is CookedEffect);
         stomach.CookCount += 1;
-        var effect = new IngredientMealEffect { Healing = game.Actions.Rng.Next(10, 16), LessThirst = true, Duration = Effect.Indefinite };
+        var effect = new IngredientMealEffect { Healing = IngredientMealEffect.RollPercent(game.Actions.Rng), LessThirst = true, Duration = Effect.Indefinite };
         game.Player.ApplyEffect(effect);
         game.AddLine(LogColor.Mark('G', $"你吃了{CookbookRecipes.PresetName}，吃飽了。{effect.Details}"));
         return true;

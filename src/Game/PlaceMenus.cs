@@ -20,7 +20,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
             host.Refresh();
         }
         else if (near.Count == 1) UseOne(near[0]);
-        else host.Open(new WindowSpec("使用什麼？", near.Select(o => new ListRow(o.GetPart<Render>(), o.Name, $"{Verb(o)}　{Direction(o)}", () =>
+        else host.Open(new WindowSpec("使用什麼？", near.Select(o => new ListRow(o.GetPart<Render>(), o.Name, $"{Game.UseText(o)}　{Direction(o)}", () =>
         {
             host.Close();
             UseOne(o);
@@ -46,8 +46,6 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
     {
         if (!o.IsDead && Game.UseOf(o) is { } a && Game.InReach(o, a)) UseOne(o);
     }
-
-    private string Verb(GameObject o) => Game.UseText(o);
 
     private string Direction(GameObject o)
     {

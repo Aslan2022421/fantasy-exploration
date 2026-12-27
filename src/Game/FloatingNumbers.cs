@@ -28,26 +28,26 @@ internal sealed class FloatingNumbers : ScreenObject
         this.map = map;
     }
 
-    public void Add(HurtMark h) => AddText(h.Who, h.X, h.Y, $"-{h.Amount}", Palette.OfQud('R'), ScaleOf(h), delay: true);
+    public void Add(HurtMark h) => AddText(h.Who, h.X, h.Y, $"-{h.Amount}", Palette.OfQud('R'), ScaleOf(h), damage: true);
 
     // 要害、格擋、狀態名：照傳進來的 Qud 色碼上色，字的大小跟小傷害一樣
-    public void AddFloat(FloatMark f) => AddText(f.Who, f.X, f.Y, f.Text, Palette.OfQud(f.Color), 1, delay: false);
+    public void AddFloat(FloatMark f) => AddText(f.Who, f.X, f.Y, f.Text, Palette.OfQud(f.Color), 1, damage: false);
 
-    private void AddText(GameObject who, int x, int y, string text, Color color, double scale, bool delay)
+    private void AddText(GameObject who, int x, int y, string text, Color color, double scale, bool damage)
     {
         var now = Environment.TickCount64;
-        var from = delay && last.TryGetValue(who, out var before) ? Math.Max(now, before + Spacing) : now;
-        if (delay) last[who] = from;
+        var from = damage && last.TryGetValue(who, out var before) ? Math.Max(now, before + Spacing) : now;
+        if (damage) last[who] = from;
         var cell = new Point((int)(layout.TextCell.X * scale), (int)(layout.TextCell.Y * scale));
         // 同一格飄著的那些，在這一個出來時各自飄到多高（一樣快，之後高低差不變）；會疊到就讓到它上面。
         // 傷害數字之間已經隔 0.6 秒，不另外讓開，不然連續受傷時會愈疊愈高
         var lift = 0;
-        foreach (var (at, size) in numbers.Where(n => n.X == x && n.Y == y && !(delay && n.Damage) && from < n.From + FloatTime && n.From < from + FloatTime)
+        foreach (var (at, size) in numbers.Where(n => n.X == x && n.Y == y && !(damage && n.Damage) && from < n.From + FloatTime && n.From < from + FloatTime)
                      .Select(n => (At: n.Lift + (int)(map.Cell.Y * (from - n.From) / FloatTime), n.Size)).OrderBy(n => n.At))
             if (Math.Abs(lift - at) < (size.Y + cell.Y) / 2) lift = at + (size.Y + cell.Y + 1) / 2;
         var c = new Console(UiText.Width(text), 1) { Font = font, FontSize = cell, UsePixelPositioning = true, UseMouse = false, IsVisible = false };
         UiText.Print(c, 0, 0, text, color);
-        numbers.Add(new Number(c, x, y, cell, from, lift, delay));
+        numbers.Add(new Number(c, x, y, cell, from, lift, damage));
         Children.Add(c);
     }
 
@@ -62,8 +62,6 @@ internal sealed class FloatingNumbers : ScreenObject
         numbers.Clear();
         last.Clear();
     }
-
-    // 現在還飄著的數量（測試用不到，畫面自己看）
 
     public override void Update(TimeSpan delta)
     {

@@ -7,7 +7,7 @@ namespace FantasyExploration.Engine;
 public sealed record Dish(string Id, string Name, IReadOnlyList<string> Ingredients, IReadOnlyList<string> Kinds)
 {
     public string IngredientText => string.Join("、", Ingredients.Select(GameObjectFactory.NameOf));
-    public string EffectText => string.Join("、", Kinds.Select(Ingredient.BestOf).Where(s => s != "沒有效果"));
+    public string EffectText => string.Join("、", Kinds.Select(k => Ingredient.PromiseOf(k, best: true)).Where(s => s != "沒有效果"));
 }
 
 // 所有的菜：data/recipes/Cookbook.xml 的 dish。要在藍圖之後讀（Recipes.LoadDirectory 會略過 dish）

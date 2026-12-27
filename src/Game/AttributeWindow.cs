@@ -52,10 +52,11 @@ internal sealed class AttributeWindow : Console
             var (stat, name) = GameState.Attributes[i];
             var y = FirstRow + i - 1;
             if (i == chosen) UiText.FillRow(this, y, 1, Cols - 1, ChosenBg);
+            var dim = Palette.Dimmed(i == chosen);
             UiText.Print(this, 4, y, name, Color.White);
-            UiText.Print(this, MinusX, y, "-", Palette.Of(build.CanTake(stat) ? DfColor.LightGreen : DfColor.DarkGray));
+            UiText.Print(this, MinusX, y, "-", build.CanTake(stat) ? Palette.Of(DfColor.LightGreen) : dim);
             UiText.Print(this, ValueX - 1, y, build[stat].ToString(), Color.White);
-            UiText.Print(this, PlusX, y, "+", Palette.Of(build.CanAdd(stat) ? DfColor.LightGreen : DfColor.DarkGray));
+            UiText.Print(this, PlusX, y, "+", build.CanAdd(stat) ? Palette.Of(DfColor.LightGreen) : dim);
             UiText.Print(this, 28, y, $"{(int)Math.Floor((build[stat] - 16) / 2.0):+0;-0;0}", Color.White);
             UiText.Print(this, 35, y, build[stat] >= AttributeBuild.Max ? "最高了" : $"{AttributeBuild.NextCost(build[stat])} 點", Palette.Of(DfColor.LightGray));
             UiText.Print(this, 45, y, Effects[i], Palette.Of(DfColor.LightGray));

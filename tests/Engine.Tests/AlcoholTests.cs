@@ -69,7 +69,7 @@ public class AlcoholTests
         foreach (var o in g.Zone.Creatures.Where(o => o != g.Player).ToList()) g.Zone.Remove(o);
         g.Actions.VaryEnergy = false;
         g.Options.AutoDrink = false;
-        var skin = g.Bag.Add(GameObjectFactory.Create(blueprint));
+        var skin = g.Bag.Add(GameObjectFactory.Create(blueprint, new Random(1)));
         var v = skin.GetPart<LiquidVolume>()!;
         Assert.Equal($"{liquid}:1000", v.Contents);
         v.Volume = 10;

@@ -4,7 +4,7 @@
 
 ## 開工前
 
-- 讀 `design/PLAN.md` 裡使用者指定的那一節；改程式或資料之前讀 `.claude/skills/fe-recipes/SKILL.md`。
+- 讀 `design/PLAN.md`（目錄與待辦），再讀 `design/plan/` 裡使用者指定的那一節；改程式或資料之前讀 `.claude/skills/fe-recipes/SKILL.md`。
 - 使用者定過的事與談法在 `C:\Users\User\.claude\projects\C--Users-User--claude\memory\` 的 `project-fantasy-exploration.md`、`feedback-fantasy-exploration.md`；本機參考遊戲的資料位置在 `reference-fe-local-games.md`。只讀不改；讀不到就告訴使用者，不要猜。
 - 用 `git status` 看有沒有別人還沒提交的改動；有就先問，不要覆蓋。
 

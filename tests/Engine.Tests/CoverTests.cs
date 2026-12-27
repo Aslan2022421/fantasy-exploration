@@ -38,6 +38,11 @@ public class CoverTests
         return o;
     }
 
+    // R13：桌子有 10% 掩護
+    [Fact]
+    public void 桌子有百分之十掩護() =>
+        Assert.Equal(10, GameObjectFactory.Create("Table").GetPart<MissileCover>()!.Percent);
+
     [Fact]
     public void 掩護機率_沒擋到的機率相乘()
     {

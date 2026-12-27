@@ -48,6 +48,8 @@
     <part Name="Render" DisplayName="桌子" RenderString="π" Color="Brown" RenderLayer="3" />
     <part Name="Inventory" />
     <part Name="Container" />
+    <!-- 掩護 10%：照 Qud 的 Furniture.xml Table（R13） -->
+    <part Name="MissileCover" Percent="10" />
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <description>桌面被刀劃過很多次。</description>

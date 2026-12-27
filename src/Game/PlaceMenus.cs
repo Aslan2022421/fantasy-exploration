@@ -129,6 +129,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
             case Bed.SleepOn: AskSleep(o); return;
             case Anvil.Craft: OpenCrafting(); return;
             case Campfire.CookWith: ChooseIngredients(); return;
+            case Campfire.CookRecipe: host.Close(); Game.Perform(o, Campfire.CookRecipe); host.Refresh(); return;
             case Monument.Read: host.Close(); Game.Read(o); lookAt(o.X, o.Y); host.Refresh(); return;
             case Book.Read: ReadBook(o); return;
             case DiggingTool.DigTo: host.Close(); pickCell("挖到哪一格？", (x, y) => { Game.StartDigTo(x, y); host.Refresh(); }); return;

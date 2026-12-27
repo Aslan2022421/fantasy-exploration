@@ -32,6 +32,14 @@ public static class Cooking
         : game.ThreatNear ? "附近有敵人，不能煮東西。"
         : stomach.FoodStage == FoodStage.Sated && stomach.CookCount >= MealsWhileSated ? "你不餓，只是烤火休息。" : null;
 
+    // 照食譜煮（R17：食譜書與食譜 R18 才做；現在還沒有學會的食譜，選了就說還不會）
+    public static void TryCookRecipe(GameState game)
+    {
+        if (game.PlayerDead) return;
+        if (Cannot(game) is { } why) { game.Log.Add(why); return; }
+        game.Log.Add("你還不會煮任何食譜。");
+    }
+
     // 背包裡的材料，照名字排；重要的不拿來煮
     public static List<GameObject> IngredientsOf(GameState game) =>
         game.Bag.Objects.Where(o => o.HasPart<Ingredient>() && !o.IsImportant).OrderBy(o => o.BaseName, StringComparer.Ordinal).ToList();

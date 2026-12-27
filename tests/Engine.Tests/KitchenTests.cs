@@ -133,7 +133,13 @@ public class KitchenTests
         g.Zone.Remove(wolf);
         g.Perform(oven, Oven.Preserve);
         Assert.Equal((0, 6, 3, 1, 1, 1), (Have(g, "BoarMeat"), Have(g, "BoarJerky"), Have(g, "ReedRootSheaf"), Have(g, "WolfMeat"), Have(g, "RoastFishMeat"), Have(g, "GoatMeat")));
-        Assert.DoesNotContain(g.ActionsFor(oven), a => a.Command is Campfire.Cook or Campfire.Roast);
+        // R17：灶也能煮（隨便煮、選材料煮、照食譜煮），但沒有烤肉（要會吃東西的人才列煮食）
+        if (g.Player.GetPart<Stomach>() is null) g.Player.AddPart(new Stomach());
+        var commands = g.ActionsFor(oven).Select(a => a.Command).ToList();
+        Assert.Contains(Campfire.Cook, commands);
+        Assert.Contains(Campfire.CookWith, commands);
+        Assert.Contains(Campfire.CookRecipe, commands);
+        Assert.DoesNotContain(Campfire.Roast, commands);
     }
 
     [Fact]
@@ -159,5 +165,26 @@ public class KitchenTests
             }
         }
         finally { File.Delete(path); }
+    }
+
+    // R17：灶的隨便煮與選材料煮跟營火一樣有效果；照食譜煮目前說還不會；灶的預設使用仍是醃製
+    [Fact]
+    public void 灶也能隨便煮與選材料煮_預設使用仍是醃製()
+    {
+        var (g, oven) = ByOven();
+        var s = g.Player.GetPart<Stomach>() ?? g.Player.AddPart(new Stomach());
+        s.Food = 100;
+        Assert.Equal(Oven.Preserve, g.UseOf(oven)!.Command);
+        var shift = g.TurnsSurvived;
+        g.Perform(oven, Campfire.Cook);
+        Assert.Equal((Stomach.Max, shift), (s.Food, g.TurnsSurvived));
+        s.AddFood(-30000);
+        Give(g, "BoarJerky", 2);
+        g.Log.Clear();
+        g.Perform(oven, Campfire.CookRecipe);
+        Assert.Contains("你還不會煮任何食譜。", g.Log);
+        Assert.Equal(2, Have(g, "BoarJerky"));
+        Assert.Contains(g.ActionsFor(oven), a => a.Command == Campfire.CookWith);
+        Assert.Equal(Oven.Preserve, g.UseOf(oven)!.Command);
     }
 }

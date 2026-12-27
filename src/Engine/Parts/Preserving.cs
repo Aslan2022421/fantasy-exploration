@@ -14,10 +14,13 @@ public sealed class Oven : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
 
     public bool HandleEvent(GetActionsEvent e)
     {
+        // R17：灶也能煮（隨便煮、選材料煮、照食譜煮），三項與營火共用；醃製只在灶
+        Campfire.AddCookingActions(e.Game, e);
         var fresh = FreshIn(e.Game);
+        // 走到灶旁邊用時以醃製為主，所以預設值比煮食高
         e.Add(new ObjectAction(Preserve, 'P', "醃起來保存")
         {
-            Use = true, Default = 10,
+            Use = true, Default = 40,
             Warning = fresh.Count == 0 || e.Game.ThreatNear ? "" : $"要把背包裡的{string.Join("、", fresh.Select(Turn))}嗎？",
         });
         return true;
@@ -32,6 +35,7 @@ public sealed class Oven : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
 
     public bool HandleEvent(PerformActionEvent e)
     {
+        if (Campfire.PerformCooking(e)) return true;
         if (e.Command != Preserve) return true;
         var game = e.Game;
         if (game.ThreatNear) { game.Log.Add("附近有敵人，不能醃東西。"); return true; }

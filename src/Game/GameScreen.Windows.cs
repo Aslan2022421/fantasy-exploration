@@ -151,7 +151,7 @@ internal sealed partial class GameScreen
         var text = string.Join("\n", game.LevelUps.Select(u => $"升到 {u.Level} 級：{string.Join("、", u.Gains)}"));
         game.LevelUps.Clear();
         var rows = new List<ListRow>();
-        if (game.AttributePoints > 0) rows.Add(new ListRow(null, "去花屬性點", "", () => sheet.Open(CharacterSheet.StatusPage)));
+        if (game.AttributePoints > 0) rows.Add(new ListRow(null, "分配屬性點", "", () => sheet.Open(CharacterSheet.StatusPage)));
         rows.Add(new ListRow(null, "繼續", "空白鍵、Enter", CloseWindows));
         OpenList(new WindowSpec("你升級了！", rows) { Text = text, Confirm = CloseWindows });
     }

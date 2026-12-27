@@ -137,6 +137,61 @@ public class AutoWalkTests
         Assert.Equal((0, 0), (g.Player.X, g.Player.Y));
     }
 
+    // 在 x=15 築一道樹牆，只留 holes 那幾個 y 當門口
+    private static void Wall(GameState g, params int[] holes)
+    {
+        for (var y = 0; y < Zone.Height; y++)
+            if (!holes.Contains(y)) g.Zone.Add(GameObjectFactory.Create("OakTree"), 15, y);
+    }
+
+    // R1：唯一的門口站著村民，自動走路走到時換位，走得過去
+    [Fact]
+    public void 唯一的門口站著村民_走得過去()
+    {
+        var g = Field();
+        Wall(g, 12);
+        var villager = GameObjectFactory.Create("Villager");
+        villager.GetPart<Brain>()!.Wanders = false;
+        g.Zone.Add(villager, 15, 12);
+        TestData.Look(g);
+        Assert.True(g.StartWalkTo(20, 12));
+        Run(g);
+        Assert.Equal((20, 12), (g.Player.X, g.Player.Y));
+        Assert.NotEqual((20, 12), (villager.X, villager.Y));
+    }
+
+    // R1：有別的路時不去擠人（加權重，繞開站著的人）
+    [Fact]
+    public void 有別的路時不去擠人()
+    {
+        var g = Field();
+        Wall(g, 11, 12);
+        var villager = GameObjectFactory.Create("Villager");
+        villager.GetPart<Brain>()!.Wanders = false;
+        g.Zone.Add(villager, 15, 12);
+        TestData.Look(g);
+        Assert.True(g.StartWalkTo(20, 12));
+        Run(g);
+        Assert.Equal((20, 12), (g.Player.X, g.Player.Y));
+        Assert.Equal((15, 12), (villager.X, villager.Y));
+    }
+
+    // R1：門口的人睡著時走不過去
+    [Fact]
+    public void 門口的人睡著時走不過去()
+    {
+        var g = Field();
+        Wall(g, 12);
+        var villager = GameObjectFactory.Create("Villager");
+        g.Zone.Add(villager, 15, 12);
+        villager.ApplyEffect(new AsleepEffect { Duration = 100, Voluntary = true });
+        TestData.Look(g);
+        Assert.False(g.StartWalkTo(20, 12));
+        Assert.False(g.AutoRunning);
+        Assert.Equal((10, 12), (g.Player.X, g.Player.Y));
+        Assert.Equal((15, 12), (villager.X, villager.Y));
+    }
+
     [Fact]
     public void 已經在要到的格子_不花時間也不開始()
     {

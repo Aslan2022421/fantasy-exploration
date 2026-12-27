@@ -28,11 +28,18 @@ public static class Pathfinder
             && Ashore(zone, mover, Open, tx, ty) is { } shore) return shore;
         return First(mover, path);
 
-        // 同伴會跟冒險者換位，不算擋路；冒險者不自己走進蛛網
+        // 不敵對、能換位的生物會跟冒險者換位，不算擋路（R1）；冒險者不自己走進蛛網
         bool Passable(int x, int y) => zone.PitAt(x, y) == null && StaysAshore(zone, mover, x, y)
             && !(mover.HasTag("Player") && zone.WebAt(x, y)) &&
-            (zone.CanEnter(mover, x, y) || CompanionYields(zone, mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { } d && (!d.Locked || zone.World?.Game?.KeyFor(mover, d) != null))));
+            (zone.CanEnter(mover, x, y) || PlayerYields(zone, mover, x, y) || (zone.CreatureAt(x, y) == null && zone.ObjectsAt(x, y).Any(o => o.GetPart<Door>() is { } d && (!d.Locked || zone.World?.Game?.KeyFor(mover, d) != null))));
     }
+
+    // 那一格只有不敵對、願意換位的生物擋著（R1）：冒險者走得到那一格，牠也走得回冒險者那一格。
+    // 睡著、卡住、不能換位的 IsMobile 是 false，照舊擋路
+    public static bool PlayerYields(Zone zone, GameObject mover, int x, int y) => mover.HasTag("Player")
+        && zone.CreatureAt(x, y) is { } other && !other.HasTag("NoSwap") && other.IsMobile
+        && zone.World?.Game is { } game && !game.IsHostile(other)
+        && zone.CanEnter(mover, x, y, other) && zone.CanEnter(other, mover.X, mover.Y, mover);
 
     // 那一格只有願意換位的同伴擋著
     public static bool CompanionYields(Zone zone, GameObject mover, int x, int y) => mover.HasTag("Player")

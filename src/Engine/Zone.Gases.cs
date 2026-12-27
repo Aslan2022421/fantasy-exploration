@@ -39,6 +39,9 @@ public sealed partial class Zone
         foreach (var o in puffers)
             if (weight < SporePuffer.WeightBeside && Math.Max(Math.Abs(o.X - x), Math.Abs(o.Y - y)) == 1 && World?.Game?.AttitudeOf(o, mover) is not Attitude.Friendly)
                 weight = SporePuffer.WeightBeside;
+        // 冒險者自動走路碰到不敵對的生物：加權重，有別的路就繞開（R1）
+        if (World?.Game is { } game && mover.HasTag("Player") && CreatureAt(x, y) is { } other && other != mover)
+            weight = Math.Max(weight, game.SwapWeight(mover, other));
         return weight;
     }
 }

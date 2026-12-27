@@ -67,4 +67,17 @@ public sealed partial class GameState
 
     // 跟 o 換位置（照 Qud 的 CanBePositionSwapped）：NoSwap 標籤、走不動的都不行
     private static bool CanSwap(GameObject o) => !o.HasTag("NoSwap") && o.IsMobile;
+
+    // 冒險者自動走路時，繞過那一格不敵對生物的權重（照 Qud 的 Combat.HandleEvent(GetNavigationWeightEvent)）：
+    // 正貼著牠的目標打、或跟冒險者打同一個目標的 95；有目標但還沒貼上的 3；沒有目標（或沒腦）的 2。
+    // 敵對的不會走到那一格，回傳 0
+    internal int SwapWeight(GameObject mover, GameObject c)
+    {
+        if (mover != Player || c == Player || IsHostile(c)) return 0;
+        if (c.GetPart<Brain>() is not { } brain || brain.TargetId == 0) return 2;
+        if (brain.TargetId == Brain.PlayerTarget) return 95;
+        var target = Find(brain.TargetId);
+        if (target != null && (target == Target || Steps(c, target) <= 1)) return 95;
+        return 3;
+    }
 }

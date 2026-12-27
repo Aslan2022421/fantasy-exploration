@@ -4,7 +4,7 @@ using SadRogue.Primitives;
 namespace FantasyExploration.Game;
 
 // Qud 的 16 色（R8）：數值照 Qud 的 Display.txt，順序照 DfColor 的色號。
-// DarkGray 在介面變暗的字用 K（21, 83, 82）；地圖上的東西改用 OfMap，當作 Qud 的 y。
+// DarkGray 在介面變暗的字用 K（21, 83, 82）；地圖上的東西與圖示改用 OfMap，當作 Qud 的 y。
 // 色號：Blue b、LightBlue B、Green g、LightGreen G、Cyan c、LightCyan C、Red r、LightRed R、
 // Magenta m、LightMagenta M、Brown w、Yellow W、LightGray y、White Y、DarkGray K
 internal static class Palette
@@ -42,6 +42,9 @@ internal static class Palette
     // 介面用：DarkGray 是變暗的字（K）
     public static Color Of(DfColor c) => Colors[(int)c];
 
-    // 地圖上的東西用：DarkGray 當 Qud 的 y，不然鐵器、石塊會跟看過的格子同色
+    // 變暗的字：亮著的那一列底色是藍的，K 會看不見，改用灰（y），還是比沒變暗的白字暗
+    public static Color Dimmed(bool selected) => selected ? OfQud('y') : Of(DfColor.DarkGray);
+
+    // 地圖上的東西與各視窗的圖示用：DarkGray 當 Qud 的 y，不然鐵器、石塊會跟看過的格子同色，在黑底上也看不見
     public static Color OfMap(DfColor c) => c == DfColor.DarkGray ? OfQud('y') : Colors[(int)c];
 }

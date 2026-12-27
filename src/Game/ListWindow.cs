@@ -168,13 +168,14 @@ internal sealed class ListWindow : Console
         {
             var r = spec.Rows[scroll + i];
             var y = rowTop + i;
-            if (scroll + i == place.Selected && CanSelect(place.Selected)) UiText.FillRow(this, y, 1, ListCols - 1, ActionMenu.SelectedBg);
+            var lit = scroll + i == place.Selected && CanSelect(place.Selected);
+            if (lit) UiText.FillRow(this, y, 1, ListCols - 1, ActionMenu.SelectedBg);
             if (r.Choose != null && i < letters.Length) UiText.Print(this, 2, y, letters[i].ToString(), Palette.Of(DfColor.LightGreen));
-            if (r.Icon != null) icons.SetGlyph(0, i, Cp437.Of(r.Icon), Palette.Of(r.Icon.ShownColor));
+            if (r.Icon != null) icons.SetGlyph(0, i, Cp437.Of(r.Icon), Palette.OfMap(r.Icon.ShownColor));
             var textX = r.Icon != null ? 7 : r.Choose != null ? 4 : 2;
             var detailX = ListCols - 2 - UiText.Width(r.Detail);
-            if (r.Colors is { } colors) UiText.PrintColored(this, textX, y, r.Text, colors, r.Dim ? Palette.Of(DfColor.DarkGray) : r.Tint ?? Color.White);
-            else UiText.Print(this, textX, y, r.Text, r.Dim ? Palette.Of(DfColor.DarkGray) : r.Tint ?? Color.White, detailX - textX - (r.Detail == "" ? 0 : 1));
+            if (r.Colors is { } colors) UiText.PrintColored(this, textX, y, r.Text, colors, r.Dim ? Palette.Dimmed(lit) : r.Tint ?? Color.White);
+            else UiText.Print(this, textX, y, r.Text, r.Dim ? Palette.Dimmed(lit) : r.Tint ?? Color.White, detailX - textX - (r.Detail == "" ? 0 : 1));
             UiText.Print(this, detailX, y, r.Detail, Palette.Of(DfColor.LightGray));
         }
         if (spec.HelpAt > 0)

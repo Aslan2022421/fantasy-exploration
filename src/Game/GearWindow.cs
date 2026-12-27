@@ -120,7 +120,7 @@ internal sealed partial class GearWindow : Console
     private void SlotThing(int x, int y, int room, int i)
     {
         if (i == Body.Slots.Length) { UiText.Print(this, x, y, Game.Loadouts.Count == 0 ? "還沒有存的組" : $"有 {Game.Loadouts.Count} 組", Color.White, room); return; }
-        if (Game.Body.In(Body.Slots[i].Id) is not { } o) { UiText.Print(this, x, y, "—", Dark); return; }
+        if (Game.Body.In(Body.Slots[i].Id) is not { } o) { UiText.Print(this, x, y, "—", Palette.Dimmed(place.OnEquipment && i == place.Slot || i == dragOver)); return; }
         Icon(x, y, o);
         UiText.PrintName(this, x + 3, y, MenuHost.Fit(Game.ShownName(o), o, room - 3), MenuHost.TintOf(o) ?? Color.White, room - 3);
     }
@@ -128,7 +128,7 @@ internal sealed partial class GearWindow : Console
     // 圖示佔兩個半格，只能放在偶數欄
     private void Icon(int x, int y, GameObject o)
     {
-        if (o.GetPart<Render>() is { } r) icons.SetGlyph((x + 1) / 2, y, Cp437.Of(r), Palette.Of(r.ShownColor));
+        if (o.GetPart<Render>() is { } r) icons.SetGlyph((x + 1) / 2, y, Cp437.Of(r), Palette.OfMap(r.ShownColor));
     }
 
     private void DrawEquipment()

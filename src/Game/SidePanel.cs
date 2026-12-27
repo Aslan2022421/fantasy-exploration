@@ -84,7 +84,7 @@ internal sealed class SidePanel : Console
         {
             var o = things[i];
             var r = o.GetPart<Render>()!;
-            glyphs.SetGlyph(0, i, Cp437.Of(r), Palette.Of(r.ShownColor));
+            glyphs.SetGlyph(0, i, Cp437.Of(r), Palette.OfMap(r.ShownColor));
             var y = header + 1 + i;
             var here = o.X == p.X && o.Y == p.Y;
             if (!here) UiText.Print(this, 4, y, Arrow(o.X - p.X, o.Y - p.Y), Palette.Of(DfColor.LightGray));

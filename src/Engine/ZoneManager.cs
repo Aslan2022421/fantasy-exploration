@@ -75,9 +75,10 @@ public sealed partial class ZoneManager
     // 算過的村莊格局（VillagePlan.Of），不用存檔
     internal Dictionary<(int x, int y, bool plain), VillagePlan> VillagePlans { get; } = new();
 
-    // 每個村莊的洞口在哪一區（照 Villages 的順序算，同一個種子每次一樣；問到才開始算，算過就留著）
-    private readonly Dictionary<(int x, int y), (int x, int y)> villageCaves = new();
-    private int villageCavesDone;
+    // 每個村莊的洞口在哪一區（同一個種子每次一樣，跟先問哪個村莊無關）；沒有洞口的記 null。
+    // 挑一個要把候選的區整個生成一次，所以問到哪個村莊才算哪個，算過就留著
+    private readonly Dictionary<(int x, int y), (int x, int y)?> villageCaves = new();
+    private bool? cavesApart;
     private bool pickingCaves;
 
     // 正在試算洞口那一區的樓梯時，把那一區當成有樓梯（生成地表時開路要用）
@@ -195,40 +196,53 @@ public sealed partial class ZoneManager
     // 村莊的洞口在哪一區：相鄰 8 區裡由世界種子挑一區。不是村莊、舊存檔維持原樣的村莊、或世界外是 null
     public (int x, int y)? VillageCave(int wx, int wy)
     {
-        EnsureVillageCaves();
-        return villageCaves.TryGetValue((wx, wy), out var cave) ? cave : null;
+        if (!IsVillage(wx, wy)) return null;
+        EnsureVillageCave((wx, wy));
+        return villageCaves.GetValueOrDefault((wx, wy));
     }
 
     // 這一區是不是某個村莊的洞口
     public bool IsVillageCave(int wx, int wy)
     {
-        EnsureVillageCaves();
-        return villageCaves.ContainsValue((wx, wy));
+        if (!CavesApart)
+        {
+            foreach (var v in Villages) EnsureVillageCave(v);
+            return villageCaves.ContainsValue((wx, wy));
+        }
+        // 只可能是自己這一格聚落的；有建築的區不會有洞口
+        return SettlementAt(wx, wy) is { } s && HomeOf(wx, wy) == null && VillageCave(s.Home.x, s.Home.y) == (wx, wy);
     }
 
     // OldVillages 改了之後，洞口要重挑
     internal void ForgetVillageCaves()
     {
         villageCaves.Clear();
-        villageCavesDone = 0;
+        cavesApart = null;
     }
 
-    private void EnsureVillageCaves()
+    // 每個村莊都在自己那一格（3×3 區）裡挑得到洞口，互不影響，可以分開算。
+    // 舊存檔的聚落四周可能全是據點或遺跡，要往外找，會跟別的村莊挑到一起，那種世界照 Villages 的順序全部算
+    private bool CavesApart => cavesApart ??= Villages.All(v => IsOldVillage(v.x, v.y) || SettlementAt(v.x, v.y) is { Zones.Count: 9 } || Around(v, 1).Any(FitsCave));
+
+    private void EnsureVillageCave((int x, int y) village)
     {
-        if (pickingCaves) return;
+        if (pickingCaves || villageCaves.ContainsKey(village)) return;
         pickingCaves = true;
         try
         {
-            while (villageCavesDone < Villages.Count)
-            {
-                var v = Villages[villageCavesDone];
+            foreach (var v in CavesApart ? new[] { village } : Villages)
                 // R21：9 區都有建築的大聚落沒有洞口（PickVillageCave 回 null）
-                if (!IsOldVillage(v.x, v.y) && PickVillageCave(v) is { } cave) villageCaves[v] = cave;
-                villageCavesDone++;
-            }
+                if (!villageCaves.ContainsKey(v)) villageCaves[v] = IsOldVillage(v.x, v.y) ? null : PickVillageCave(v);
         }
         finally { pickingCaves = false; }
     }
+
+    // 離村莊剛好 r 區的一圈
+    private static IEnumerable<(int x, int y)> Around((int x, int y) v, int r) =>
+        from dx in Enumerable.Range(-r, 2 * r + 1) from dy in Enumerable.Range(-r, 2 * r + 1)
+        where Math.Max(Math.Abs(dx), Math.Abs(dy)) == r select (x: v.x + dx, y: v.y + dy);
+
+    private bool FitsCave((int x, int y) p) => Exists(p.x, p.y, Zone.SurfaceZ) && !IsVillage(p.x, p.y) && HomeOf(p.x, p.y) == null && Lairs.At(p.x, p.y) == null && Ruins.At(p.x, p.y) == null;
 
     // 避開聚落有建築的區、據點、遺跡、世界外面；河湖珊瑚礁、洞口走不到邊緣、別的村莊挑過的排後面。
     // 8 區都不行時往外再找（整圈都是據點、遺跡或村莊幾乎不會發生，還是要永遠找得到）
@@ -240,10 +254,7 @@ public sealed partial class ZoneManager
         var taken = villageCaves.Values.ToHashSet();
         for (var r = 1; ; r++)
         {
-            var ring = (from dx in Enumerable.Range(-r, 2 * r + 1) from dy in Enumerable.Range(-r, 2 * r + 1)
-                where Math.Max(Math.Abs(dx), Math.Abs(dy)) == r select (x: v.x + dx, y: v.y + dy))
-                .Where(p => !IsVillage(p.x, p.y)).OrderBy(_ => rng.Next()).ToList();
-            var valid = ring.Where(p => Exists(p.x, p.y, Zone.SurfaceZ) && HomeOf(p.x, p.y) == null && Lairs.At(p.x, p.y) == null && Ruins.At(p.x, p.y) == null).ToList();
+            var valid = Around(v, r).Where(p => !IsVillage(p.x, p.y)).OrderBy(_ => rng.Next()).ToList().Where(FitsCave).ToList();
             foreach (var p in valid.OrderBy(p => (WetLand(p.x, p.y) ? 1 : 0) + (taken.Contains(p) ? 1 : 0)))
                 if (StairsReachEdge(p.x, p.y)) return p;
             if (valid.Count > 0) return valid[0];

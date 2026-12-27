@@ -122,7 +122,7 @@ internal sealed partial class GearWindow : Console
         if (i == Body.Slots.Length) { UiText.Print(this, x, y, Game.Loadouts.Count == 0 ? "還沒有存的組" : $"有 {Game.Loadouts.Count} 組", Color.White, room); return; }
         if (Game.Body.In(Body.Slots[i].Id) is not { } o) { UiText.Print(this, x, y, "—", Dark); return; }
         Icon(x, y, o);
-        UiText.Print(this, x + 3, y, MenuHost.Fit(Game.ShownName(o), o, room - 3), MenuHost.TintOf(o) ?? Color.White, room - 3);
+        UiText.PrintName(this, x + 3, y, MenuHost.Fit(Game.ShownName(o), o, room - 3), MenuHost.TintOf(o) ?? Color.White, room - 3);
     }
 
     // 圖示佔兩個半格，只能放在偶數欄
@@ -192,7 +192,7 @@ internal sealed partial class GearWindow : Console
             UiText.Print(this, end, y, detail, Gray);
             if (line.Item is not { } o) { UiText.Print(this, RightX + 2, y, $"{(place.Collapsed.Contains(line.Category) ? "[+]" : "[-]")} {line.Category}", Yellow); continue; }
             Icon(RightX + 3, y, o);
-            UiText.Print(this, RightX + 6, y, MenuHost.Fit(Game.ShownName(o), o, end - RightX - 7), MenuHost.TintOf(o) ?? Color.White, end - RightX - 7);
+            UiText.PrintName(this, RightX + 6, y, MenuHost.Fit(Game.ShownName(o), o, end - RightX - 7), MenuHost.TintOf(o) ?? Color.White, end - RightX - 7);
         }
         int above = place.Scroll, below = lines.Count - place.Scroll - Capacity;
         if (above > 0 || below > 0) UiText.Print(this, RightX, DetailY - 1, $" {(above > 0 ? $"↑{above} " : "")}{(below > 0 ? $"↓{below} " : "")}", Yellow);

@@ -95,7 +95,7 @@ internal sealed class SidePanel : Console
             var nameX = here ? 4 : 7;
             var room = weightX - nameX - 1;
             var name = game.ShownName(o.Name);
-            UiText.Print(this, nameX, y, MenuHost.Fit(here ? $"{name}（腳下）" : name, o, room), Color.White, room);
+            UiText.PrintName(this, nameX, y, MenuHost.Fit(here ? $"{name}（腳下）" : name, o, room), Color.White, room);
             UiText.Print(this, weightX, y, weight, Palette.Of(DfColor.LightGray));
         }
     }

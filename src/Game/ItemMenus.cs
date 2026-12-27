@@ -17,7 +17,7 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
     // 不寫數量的名字
     public static string PlainName(GameObject o) => o.BaseName;
 
-    public ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), Game.ShownName(o), Describe(o), choose, Tint: TintOf(o));
+    public ListRow Row(GameObject o, Action choose) { var name = Game.ShownName(o); return new(o.GetPart<Render>(), name, Describe(o), choose, Tint: TintOf(o), Colors: UiText.BadSuffix(name)); }
 
     // 遺物的名字是洋紅色（Qud 的 M），其他照平常
     public static SadRogue.Primitives.Color? TintOf(GameObject o) => o.HasPart<Relic>() ? Palette.OfQud('M') : null;

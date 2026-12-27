@@ -36,6 +36,39 @@ internal static class UiText
         Put(s, x + w - 1, y + h - 1, 8, c);
     }
 
+    // （壞了）（生鏽）用紅字（R12）：回傳每個字的顏色（普通是 LogColor.Default，後綴是 R）；沒有後綴是 null
+    private static readonly string[] BadSuffixes = { "（壞了）", "（生鏽）" };
+    private static readonly Color BadColor = Palette.OfQud('R');
+
+    public static string? BadSuffix(string text)
+    {
+        if (!BadSuffixes.Any(text.Contains)) return null;
+        var colors = new string(LogColor.Default, text.Length).ToCharArray();
+        foreach (var suffix in BadSuffixes)
+            for (var at = text.IndexOf(suffix, StringComparison.Ordinal); at >= 0; at = text.IndexOf(suffix, at + suffix.Length, StringComparison.Ordinal))
+                for (var i = at; i < at + suffix.Length; i++) colors[i] = 'R';
+        return new string(colors);
+    }
+
+    // 畫名字，後綴用紅字；回傳寫了幾格
+    public static int PrintName(ISurface s, int x, int y, string name, Color fg, int maxWidth = int.MaxValue)
+    {
+        if (!BadSuffixes.Any(name.Contains)) return Print(s, x, y, name, fg, maxWidth);
+        var used = 0;
+        var start = 0;
+        foreach (var suffix in BadSuffixes.OrderBy(s => name.IndexOf(s, StringComparison.Ordinal)))
+        {
+            for (var at = name.IndexOf(suffix, start, StringComparison.Ordinal); at >= 0; at = name.IndexOf(suffix, start, StringComparison.Ordinal))
+            {
+                if (at > start) used += Print(s, x + used, y, name[start..at], fg, maxWidth - used);
+                used += Print(s, x + used, y, suffix, BadColor, maxWidth - used);
+                start = at + suffix.Length;
+            }
+        }
+        if (start < name.Length) used += Print(s, x + used, y, name[start..], fg, maxWidth - used);
+        return used;
+    }
+
     // 只留畫得出來的字（打字用）
     public static string Printable(string s) => string.Concat(s.Where(c => c is >= ' ' and <= '~' || wide.ContainsKey(c)));
 

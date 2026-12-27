@@ -34,8 +34,9 @@ public static class VillageOutskirts
         {
             var crop = crops[rng.Next(crops.Count)];
             var col = columns[patch % 3];
-            var x0 = col * Zone.Width / 3;
-            var x1 = (col + 1) * Zone.Width / 3;
+            // R22：無條件進位切三份，田才不會壓到別的三分之一（Min X × 3 ÷ 寬 要還在同一份）
+            var x0 = (col * Zone.Width + 2) / 3;
+            var x1 = ((col + 1) * Zone.Width + 2) / 3;
             var w = Math.Min(3 + rng.Next(2), x1 - x0);
             var h = 2 + rng.Next(2);
             for (var tries = 0; tries < 100; tries++)

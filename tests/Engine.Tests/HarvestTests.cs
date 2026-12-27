@@ -318,7 +318,7 @@ public class HarvestTests
     {
         var world = new ZoneManager(11);
         var zones = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
-            where world.TerrainAt(x, y) == land && !world.IsVillage(x, y) select (x, y)).Take(40).Select(p => world.GetZone(p.x, p.y, Zone.SurfaceZ)).ToList();
+            where world.TerrainAt(x, y) == land && !world.IsVillage(x, y) && world.SettlementAt(x, y) == null select (x, y)).Take(40).Select(p => world.GetZone(p.x, p.y, Zone.SurfaceZ)).ToList();
         var all = new List<GameObject>();
         foreach (var z in zones)
         {

@@ -230,5 +230,6 @@ public static class RuinFurnisher
     // 看得到、走得到旁邊的一面牆：剛好一邊是空地
     private static List<(int x, int y)> WallSpots(Zone zone, bool[,] reach) => RuinPlan.All.Where(p => p.x is > 0 and < Zone.Width - 1 && p.y is > 0 and < Zone.Height - 1
         && zone.ObjectsAt(p.x, p.y).Any(o => o.HasTag("Wall") && !o.HasPart<Monument>() && !o.HasPart<WallTrap>())
-        && RuinPlan.Sides.Where(s => !IsWall(zone, p.x + s.dx, p.y + s.dy)).ToList() is [var side] && reach[p.x + side.dx, p.y + side.dy] && !ByDoor(zone, p.x, p.y)).ToList();
+        && RuinPlan.Sides.Where(s => !IsWall(zone, p.x + s.dx, p.y + s.dy)).ToList() is [var side] && reach[p.x + side.dx, p.y + side.dy]
+        && zone.ObjectsAt(p.x + side.dx, p.y + side.dy).All(o => o.GetPart<Physics>()?.Solid != true) && !ByDoor(zone, p.x, p.y)).ToList();
 }

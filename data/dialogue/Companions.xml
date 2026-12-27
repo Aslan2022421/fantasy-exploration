@@ -58,6 +58,11 @@
   <say Id="mate.deed.Site" Temper="Warm">原來真的找得到！下次再有這種事，記得叫我。</say>
   <say Id="mate.deed.Site" Temper="Timid">總算回來了……腳好痠。</say>
   <say Id="mate.deed.Site" Temper="Cool">路是走了不少。下一件呢？</say>
+
+  <!-- R24：第一次到某個村子 -->
+  <say Id="mate.deed.Visit" Temper="Warm">第一次來這裡！挺熱鬧的。</say>
+  <say Id="mate.deed.Visit" Temper="Timid">這地方我們也是第一次來吧？……別走散了。</say>
+  <say Id="mate.deed.Visit" Temper="Cool">第一次到這裡。記下來了。</say>
   <say Id="mate.deed.Lair" Temper="Warm">全清掉了！以後這條路誰都能走。</say>
   <say Id="mate.deed.Lair" Temper="Timid">真的都沒有了嗎？……你再看一次好不好。</say>
   <say Id="mate.deed.Lair" Temper="Cool">吵的都沒了。走吧。</say>

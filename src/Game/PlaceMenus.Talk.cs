@@ -71,7 +71,7 @@ internal sealed partial class PlaceMenus
         var q = talk.Finishing!;
         host.Open(new WindowSpec(talk.Title, Game.RewardsOf(q).Select((r, i) => new ListRow(r[0].GetPart<Render>(), string.Join("、", r.Select(o => o.Name)), MenuHost.Describe(r[0]), () =>
         {
-            Game.TurnInQuest(q, i);
+            Game.TurnInQuest(q, i, talk.Handing);
             talk.Rewarded();
             host.Refresh();
             Show(talk, who);

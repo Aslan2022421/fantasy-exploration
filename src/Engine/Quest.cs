@@ -1,9 +1,9 @@
 namespace FantasyExploration.Engine;
 
 // 存檔寫的是第幾個，新的加在後面
-public enum QuestKind { Slay, Fetch, Site, Letter, Goods, Parcel }
+public enum QuestKind { Slay, Fetch, Site, Letter, Goods, Parcel, Gather }
 
-// 一個任務：打倒幾隻某種生物、把某樣東西找回來、找到一個地點，或把東西送去給人（GameState.Errands）。屬性都可公開讀寫，存檔直接序列化
+// 一個任務：打倒幾隻某種生物、把某樣東西找回來、找到一個地點，把東西送去給人，或採東西回來（GameState.Errands）。屬性都可公開讀寫，存檔直接序列化
 public sealed class Quest
 {
     public int Id { get; set; }
@@ -32,10 +32,13 @@ public sealed class Quest
     public int Progress { get; set; }
     public bool TurnedIn { get; set; }
 
-    // 送東西的任務：送的是哪一種（藍圖名）、收件人的編號與名字；Target 是他那一區，Place 是那個聚落
+    // 送東西、採東西的任務：是哪一種（藍圖名）、收件人的編號與名字；Target 是他那一區，Place 是那個聚落
     public string Item { get; set; } = "";
     public int ReceiverId { get; set; }
     public string Receiver { get; set; } = "";
+
+    // 採東西的：最多收幾份（最少是 Need）
+    public int Most { get; set; }
 
     // 送一件物品的：抽到哪一件用的亂數、第幾回合以前要送到（接下時才算）
     public int Seed { get; set; }
@@ -52,9 +55,9 @@ public sealed class Quest
     // 要送到別人手上的；交給收件人，不是回去找託的人
     public bool IsDelivery => Kind is QuestKind.Letter or QuestKind.Goods or QuestKind.Parcel;
 
-    // 台詞編號後面的字：slay、fetch、site、letter、goods、parcel；偵查地形的是 scout，有名字的巨獸是 great
+    // 台詞編號後面的字：slay、fetch、site、letter、goods、parcel、gather；偵查地形的是 scout，有名字的巨獸是 great
     public string Word => Kind != QuestKind.Slay ? Kind.ToString().ToLowerInvariant() : SiteId.Length > 0 ? "great" : Story == Scouting ? Scouting : "slay";
 
     public bool Ready => !TurnedIn && !IsDelivery && Progress >= Need;
-    public string Status => Done ? "完成" : TurnedIn ? Outcome : Ready ? "可以回報" : Kind == QuestKind.Slay ? $"{Progress}/{Need}" : "還沒找到";
+    public string Status => Done ? "完成" : TurnedIn ? Outcome : Ready ? "可以回報" : Kind is QuestKind.Slay or QuestKind.Gather ? $"{Progress}/{Need}" : "還沒找到";
 }

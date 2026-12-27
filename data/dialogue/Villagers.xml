@@ -228,6 +228,16 @@
   <say Id="you.parcel.why">要是晚到了呢？</say>
   <say Id="parcel.why">路上的時間不算，我再等你兩天。再晚，那邊就自己想辦法了。東西你留著，不過我跟那邊都不會太高興。</say>
   <say Id="quest.late">上次託你送的{thing}一直沒有到，我跟那邊都很難交代。這次真的要拜託你了。</say>
+  <say Id="quest.gather">我們這裡{thing}快用完了，附近又找不到。聽說{place}有，你去的話，能不能幫我帶一些回來？</say>
+  <say Id="you.gather.why">要多少？</say>
+  <say Id="gather.why">有{least}就夠我們撐一陣子，多帶更好，我照價錢跟你算。不過超過{most}就放不下了。</say>
+  <say Id="progress.gather.none">還沒找到{thing}？沒關係，慢慢來。</say>
+  <say Id="progress.gather.some">已經有一些了？太好了，再多一點就夠用了。</say>
+  <say Id="you.done.gather">你要的{thing}，我帶回來了。</say>
+  <say Id="done.gather">真的找到了！我看看……你要給我多少？</say>
+  <say Id="you.gather.later">我再多找一些。</say>
+  <say Id="gather.later">好啊，不急，我還撐得住。</say>
+  <say Id="done.gather.all">太好了，這下可以放心了。錢你收好，這幾樣也挑一樣帶走。</say>
   <say Id="accept.carry">東西拿好，路上小心。</say>
   <say Id="progress.delivery">還沒送到？沒關係，{name}就在{way}那個村子，不會跑掉。</say>
   <say Id="progress.parcel">還沒送過去？{name}在等呢，快一點。</say>
@@ -300,6 +310,8 @@
   <say Id="news.Goods.heard">你就是幫{way}那個村子送{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.Parcel.seen">{elder}最近心情很好，逢人就說你的事。</say>
   <say Id="news.Parcel.heard">你就是幫{way}那個村子送{thing}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Gather.seen">{elder}最近心情很好，逢人就說你的事。</say>
+  <say Id="news.Gather.heard">你就是幫{way}那個村子找{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.tail" Temper="Warm">哪天見到，我一定要請那個人喝一杯。</say>
   <say Id="news.tail" Temper="Timid">會做這種事的人，也挺可怕的吧。</say>
   <say Id="news.tail" Temper="Cool">跟我沒什麼關係就是了。</say>

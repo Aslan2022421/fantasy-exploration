@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 沒有狼與哥布林時村長託的事（GameState.Errands）：送信、送產物、送一件物品
+// 沒有狼與哥布林時村長託的事（GameState.Errands）：送信、送產物、送一件物品、採藥採礦
 public class ErrandTests
 {
     public ErrandTests() => TestData.Load();
@@ -191,7 +191,7 @@ public class ErrandTests
     [Fact]
     public void 問幾次_拒絕後_讀檔後都是同一件()
     {
-        foreach (var kind in new[] { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel })
+        foreach (var kind in new[] { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel, QuestKind.Gather })
         {
             var (g, q) = Offered(kind);
             Assert.Same(q, g.OfferQuest());
@@ -200,6 +200,7 @@ public class ErrandTests
             var back = ConditionTests.Reload(g);
             var again = back.OfferQuest()!;
             Assert.Equal((q.Kind, q.Text, q.ReceiverId, q.Item), (again.Kind, again.Text, again.ReceiverId, again.Item));
+            if (kind == QuestKind.Gather) continue;
             back.GoTo(At(q.Target).x, At(q.Target).y);
             Assert.Contains(back.Zone.Creatures, o => o.Id == q.ReceiverId && Person.Of(o).Name == q.Receiver);
         }
@@ -304,6 +305,99 @@ public class ErrandTests
         Pick(Pick(new Conversation(g, Elder(g)), "you.giveup"), "you.giveup.yes");
         Assert.Equal(Quest.Dropped, q.Outcome);
         Assert.DoesNotContain(item, g.Bag.Objects);
+        Assert.Equal(0, Rep(g, q.GiverZone));
+    }
+
+    // ---- 採藥、採礦 ----
+
+    [Fact]
+    public void 只託附近採得到_當地不產的藥草與礦石()
+    {
+        var (herbs, ores) = (0, 0);
+        for (var seed = 1; seed <= 3; seed++)
+        {
+            var g = new GameState(seed);
+            foreach (var v in g.World.Villages.ToList())
+            {
+                g.GoTo(v.x, v.y);
+                // 只留採東西的
+                foreach (var kind in new[] { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel })
+                    g.Quests.Add(new Quest { GiverZone = g.Zone.Id, Kind = kind, TurnedIn = true, EndTurn = (int)g.Actions.Turns });
+                if (g.OfferQuest() is not { Kind: QuestKind.Gather } q) continue;
+                var ore = GameState.IsOre(q.Item);
+                if (ore) ores++; else herbs++;
+                Assert.Equal(ore ? (3, 6) : (5, 10), (q.Need, q.Most));
+                bool Grows(string land) => ore ? Mine.ParseWeights(Terrains.Tag(land, "Mine")).ContainsKey(q.Item)
+                    : Terrains.Tag(land, "Plant") is { Length: > 0 } plant && GameObjectFactory.Create(plant).GetPart<Harvestable>()!.Product == q.Item;
+                Assert.False(Grows(g.World.TerrainAt(v.x, v.y)));
+                Assert.DoesNotContain(q.Item, VillageTrades.ProductsOf(g.World, v.x, v.y));
+                Assert.Contains(from dx in Enumerable.Range(-6, 13) from dy in Enumerable.Range(-6, 13)
+                    where ZoneManager.Exists(v.x + dx * 3, v.y + dy * 3, Zone.SurfaceZ) select g.World.TerrainAt(v.x + dx * 3, v.y + dy * 3), Grows);
+                Assert.Contains(q.Place, q.Text);
+            }
+        }
+        Assert.True(herbs > 3 && ores > 3, $"{herbs}、{ores}");
+    }
+
+    private static void Give(GameState g, Quest q, int count, bool important = false)
+    {
+        var o = GameObjectFactory.Create(q.Item);
+        o.GetPart<Stacker>()!.Count = count;
+        if (important) o.Tags["Important"] = "1";
+        g.Bag.Add(o);
+    }
+
+    private static int Coins(GameState g) => GameState.CoinsOf(g.Player);
+
+    [Fact]
+    public void 交幾份自己選_交越多拿越多_重要的先問()
+    {
+        var (g, q) = Offered(QuestKind.Gather, q => !GameState.IsOre(q.Item));
+        g.Bag.Objects.RemoveAll(o => o.Blueprint == q.Item);
+        var talk = Pick(new Conversation(g, Elder(g)), "you.help");
+        Assert.Contains(q.TargetName, talk.Text);
+        Assert.Contains("五份", Pick(talk, "you.gather.why").Text);
+        Pick(talk, "you.accept");
+        Assert.Equal("0/5", g.StatusOf(q));
+        Give(g, q, 4);
+        Pick(new Conversation(g, Elder(g)), "you.progress");
+        Assert.Equal("4/5", g.StatusOf(q));
+        Give(g, q, 3);
+        Give(g, q, 5, important: true);
+        g = ConditionTests.Reload(g);
+        q = g.CurrentQuest!;
+        talk = Pick(new Conversation(g, Elder(g)), "you.done.gather", ("thing", q.TargetName));
+        Assert.Equal("可以回報，有 12 份", g.StatusOf(q));
+        // 5～10 份六列，再加「再多找一些」；7 份以內不用動到重要的
+        Assert.Equal(7, talk.Options.Count);
+        Assert.Equal(3, talk.Options.Count(o => o.Act == TalkAct.Reward));
+        Assert.True(GameState.GatherPay(q, 10) > GameState.GatherPay(q, 5) && GameState.GatherXp(10) > GameState.GatherXp(5));
+        talk.Options[4].Do();
+        Assert.Contains("重要", talk.Text);
+        talk.Options[1].Do();
+        Assert.Equal(7, talk.Options.Count);
+        talk.Options[4].Do();
+        talk.Options[0].Do();
+        Assert.Equal((q, 9), (talk.Finishing, talk.Handing));
+        var (coins, xp) = (Coins(g), g.Xp);
+        var choice = g.RewardsOf(q).FindIndex(r => r[0].Blueprint != "Coin");
+        Assert.NotEqual("", g.TurnInQuest(q, choice, talk.Handing));
+        Assert.Equal((GameState.GatherPay(q, 9), 109), (Coins(g) - coins, g.Xp - xp));
+        // 剩下的 3 份都是標成重要的
+        Assert.Equal((0, 3), (g.GatheredFor(q, important: false), g.GatheredFor(q, important: true)));
+        Assert.Contains(g.Chronicle(), e => e.Text.EndsWith($"找來了{q.TargetName}。"));
+        Assert.NotEqual(QuestKind.Gather, g.OfferQuest()?.Kind);
+    }
+
+    [Fact]
+    public void 採東西可以放棄_自己的東西留著()
+    {
+        var (g, q) = Offered(QuestKind.Gather);
+        Accept(g);
+        Give(g, q, 2);
+        Pick(Pick(new Conversation(g, Elder(g)), "you.giveup"), "you.giveup.yes");
+        Assert.Equal(Quest.Dropped, q.Outcome);
+        Assert.True(g.GatheredFor(q, important: true) >= 2);
         Assert.Equal(0, Rep(g, q.GiverZone));
     }
 }

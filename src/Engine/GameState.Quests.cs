@@ -82,18 +82,27 @@ public sealed partial class GameState
     }
 
     // 回報：交出東西、拿挑好的那一樣報酬；回傳報酬的名字
-    public string TurnInQuest(Quest q, int choice = 0)
+    // count 是採東西的交幾份
+    public string TurnInQuest(Quest q, int choice = 0, int count = 0)
     {
         if (!q.Ready && (!q.IsDelivery || q.TurnedIn || HeldFor(q) == null)) return "";
         var rewards = RewardsOf(q)[choice];
         if (q.IsDelivery) HandIn(HeldFor(q)!);
+        if (q.Kind == QuestKind.Gather)
+        {
+            count = Math.Clamp(count, q.Need, Math.Min(q.Most, GatheredFor(q, important: true)));
+            TakeGathered(q, count);
+            var pay = GameObjectFactory.Create("Coin", rng);
+            pay.GetPart<Stacker>()!.Count = GatherPay(q, count);
+            rewards.Insert(0, pay);
+        }
         if (q.Kind == QuestKind.Fetch) Bag.Objects.RemoveAll(o => IsQuestItem(o, q));
         var reputation = ReputationFor(q);
         Close(q, "");
         var names = string.Join("、", rewards.Select(o => o.Name));
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
         foreach (var o in rewards) Stow(o);
-        AwardXp(QuestXp);
+        AwardXp(q.Kind == QuestKind.Gather ? GatherXp(count) : QuestXp);
         var (wx, wy) = ZoneOf(q.GiverZone);
         AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, q.Kind == QuestKind.Slay ? q.TargetName : "",
             q.Kind == QuestKind.Site ? q.TargetName : q.IsDelivery ? q.Place : "", q.Kind is QuestKind.Slay or QuestKind.Site ? "" : q.TargetName);
@@ -128,8 +137,9 @@ public sealed partial class GameState
     }
 
     // 撿起或丟掉任務物品時，進度跟著變
-    private void CheckQuestItems()
+    internal void CheckQuestItems()
     {
+        foreach (var q in Quests.Where(q => q is { Kind: QuestKind.Gather, TurnedIn: false })) q.Progress = Math.Min(q.Need, GatheredFor(q, important: true));
         foreach (var q in Quests.Where(q => !q.TurnedIn && (q.Kind == QuestKind.Fetch || q.IsDelivery)))
             q.Progress = HeldFor(q) != null ? 1 : 0;
     }

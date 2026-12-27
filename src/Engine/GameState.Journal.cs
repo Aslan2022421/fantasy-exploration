@@ -67,6 +67,7 @@ public sealed partial class GameState
         DeedKind.Letter => $"替{VillageName(d.WX, d.WY)}把信送到了{d.Place}。",
         DeedKind.Goods => $"替{VillageName(d.WX, d.WY)}把一箱{d.Thing}送到了{d.Place}。",
         DeedKind.Parcel => $"替{VillageName(d.WX, d.WY)}把{d.Thing}送到了{d.Place}。",
+        DeedKind.Gather => $"替{VillageName(d.WX, d.WY)}找來了{d.Thing}。",
         DeedKind.Visit => $"第一次來到{d.Place}。",
         _ => $"替{VillageName(d.WX, d.WY)}找回了{d.Thing}。",
     };

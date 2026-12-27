@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
-// 沒有狼與哥布林要處理時，村長改託的事（使用者定）：送信、送產物、送一件物品（GameState.Parcels）。
-// 送到收件人手上就當場結清、由對方拿報酬出來（v0.1.7 的 villager-quest），不用再回來。
+// 沒有狼與哥布林要處理時，村長改託的事（使用者定）：送信、送產物、送一件物品（GameState.Parcels）、採藥採礦（GameState.GatherQuests）。
+// 送的到收件人手上就當場結清、由對方拿報酬出來（v0.1.7 的 villager-quest），不用再回來。
 // 託過的同一種，結束後隔 30 天才會再有，跟狼與哥布林一樣
 public sealed partial class GameState
 {
@@ -13,7 +13,7 @@ public sealed partial class GameState
 
     private const int ErrandSalt = 124;
 
-    private static readonly QuestKind[] Errands = { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel };
+    private static readonly QuestKind[] Errands = { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel, QuestKind.Gather };
 
     // 各村開過口、還沒接的。跟找地點的一樣存著，之後再問還是同一件
     public List<Quest> ErrandOffers { get; } = new();
@@ -42,6 +42,7 @@ public sealed partial class GameState
     {
         QuestKind.Letter => SendTo(NearVillages, r, new Quest { Kind = kind, TargetName = "送信" }),
         QuestKind.Parcel => ParcelQuest(r),
+        QuestKind.Gather => GatherQuest(r),
         _ => GoodsQuest(r),
     };
 
@@ -81,7 +82,8 @@ public sealed partial class GameState
     private void StartErrand(Quest q)
     {
         ErrandOffers.Remove(q);
-        if (!q.IsDelivery) return;
+        // 本來就帶著的也算
+        if (!q.IsDelivery) { CheckQuestItems(); return; }
         var at = ZoneOf(q.Target);
         Reveal(new Site(Site.Village, at.WX, at.WY));
         var item = Stow(q.Kind switch { QuestKind.Letter => MakeLetter(q), QuestKind.Parcel => StartParcel(q), _ => MakeCargo(q) });
@@ -137,7 +139,7 @@ public sealed partial class GameState
     // ---- 放棄 ----
 
     // 託你的事可以說不做了的；物品不在身上就不能說，等逾期一起算
-    public bool CanGiveUp(Quest q) => !q.TurnedIn && q.IsDelivery && (q.Kind != QuestKind.Parcel || HeldFor(q) != null);
+    public bool CanGiveUp(Quest q) => !q.TurnedIn && (q.Kind == QuestKind.Gather || q.IsDelivery && (q.Kind != QuestKind.Parcel || HeldFor(q) != null));
 
     // 跟託的村長說不做了：東西還回去，信與貨箱掉在別處的也不留
     public void GiveUp(Quest q)
@@ -168,7 +170,8 @@ public sealed partial class GameState
     }
 
     // 任務頁右邊寫的：做到哪裡
-    public string StatusOf(Quest q) => !q.IsDelivery || q.TurnedIn ? q.Status
+    public string StatusOf(Quest q) => q is { Kind: QuestKind.Gather, Ready: true } ? $"可以回報，有 {GatheredFor(q, important: true)} {UnitOf(q)}"
+        : !q.IsDelivery || q.TurnedIn ? q.Status
         : (HeldFor(q) == null ? "東西不在身上" : "還沒送到") + (q.Kind == QuestKind.Parcel ? "，" + TimeLeft(q) : "");
 
     private static (int WX, int WY) ZoneOf(string id)

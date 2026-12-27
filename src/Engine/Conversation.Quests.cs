@@ -5,11 +5,14 @@ public sealed partial class Conversation
 {
     private TalkOption Errand()
     {
+        game.CheckQuestItems();
         if (game.CurrentQuest is not { } q) return Topic("you.help", Offer);
+        if (q is { Ready: true, Kind: QuestKind.Gather }) return Topic("you.done.gather", () => AskHowMany(q), ("thing", q.TargetName));
         if (q.Ready) return Finish($"you.done.{q.Word}", q, () => Line($"done.{q.Word}"));
         return Topic("you.progress", () => Say(q.Kind switch
         {
             QuestKind.Parcel => Line(game.HeldFor(q) == null ? "progress.parcel.lost" : "progress.parcel", ("thing", q.TargetName), ("name", q.Receiver)),
+            QuestKind.Gather => Line(q.Progress == 0 ? "progress.gather.none" : "progress.gather.some", ("thing", q.TargetName)),
             _ when q.IsDelivery => game.HeldFor(q) == null ? Line("progress.lost") : Line("progress.delivery", ("name", q.Receiver), ("way", WayOf(q))),
             QuestKind.Fetch => Line("progress.fetch", ("thing", q.TargetName)),
             QuestKind.Site => Line("progress.site", ("place", q.TargetName)) + WayTo(q),
@@ -40,6 +43,26 @@ public sealed partial class Conversation
         return new(You(mine ? "you.deliver" : "you.deliver.other", with), TalkAct.Reward, () => (Finishing, Text) = (q, Line(mine ? $"receive.{q.Word}" : "receive.other", with)));
     }
 
+    // ---- 採藥、採礦（GameState.GatherQuests） ----
+
+    // 交幾份，每一列寫拿多少；要動到標成重要的先問
+    private void AskHowMany(Quest q)
+    {
+        var (plain, all) = (game.GatheredFor(q, important: false), game.GatheredFor(q, important: true));
+        var rows = Enumerable.Range(q.Need, Math.Max(0, Math.Min(q.Most, all) - q.Need + 1)).Select(n =>
+        {
+            var label = $"交 {n} {GameState.UnitOf(q)}：{GameState.GatherPay(q, n)} 枚錢幣、{GameState.GatherXp(n)} 點經驗";
+            var hand = new TalkOption(label, TalkAct.Reward, () => (Finishing, Handing, Text) = (q, n, Line("done.gather.all")));
+            return n <= plain ? hand : new TalkOption(label + "（有標成重要的）", TalkAct.Say, () =>
+                (Text, Options) = ($"裡面有 {n - plain} {GameState.UnitOf(q)}{q.TargetName}標成重要。真的要交出去嗎？", new List<TalkOption> { hand with { Label = "交出去" }, new("換一個數量", TalkAct.Say, () => AskHowMany(q)) }));
+        }).ToList();
+        rows.Add(Topic("you.gather.later", () => Say(Line("gather.later"))));
+        (Text, Options) = (Line("done.gather"), rows);
+    }
+
+    // 「五份」「三顆」
+    private static string Amount(Quest q, int count) => q.Kind != QuestKind.Gather ? "" : count switch { 3 => "三", 5 => "五", 6 => "六", 10 => "十", _ => count.ToString() } + GameState.UnitOf(q);
+
     // 狼、哥布林與找地點的照舊不能說不做
     private Quest? CanGiveUp => game.CurrentQuest is { } q && game.CanGiveUp(q) ? q : null;
 
@@ -66,6 +89,7 @@ public sealed partial class Conversation
             QuestKind.Slay when IsGreat(q) => Line("quest.great", ("place", q.Place), ("foe", q.TargetName), ("kills", KillsOf(q).ToString())),
             QuestKind.Slay => Line($"quest.{q.Word}", ("place", q.Place), ("foe", q.TargetName), ("count", GameState.CountWord(q.Need))),
             QuestKind.Site => Line($"quest.site.{q.Story}", ("place", q.TargetName)) + WayTo(q),
+            QuestKind.Gather => Line("quest.gather", ("thing", q.TargetName), ("place", q.Place)),
             _ when q.IsDelivery => Line($"quest.{q.Word}", ("thing", q.TargetName), ("way", WayOf(q)), ("name", q.Receiver)),
             _ => Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place), ("count", GameState.CountWord(q.Thieves))),
         };
@@ -90,7 +114,7 @@ public sealed partial class Conversation
         };
         var great = IsGreat(q);
         var (you, answer) = great ? ("you.harm.great", "harm.great") : q.Kind switch { QuestKind.Slay => ("you.harm", "harm"), QuestKind.Site => ("you.site.why", "site.why"), QuestKind.Fetch => ("you.matter", $"matter.{q.TargetName}"), _ => ($"you.{q.Word}.why", $"{q.Word}.why") };
-        if (!asked) rows.Insert(0, Topic(you, () => Consider(q, great ? Line(answer, ("kills", KillsOf(q).ToString())) : Line(answer), asked: true)));
+        if (!asked) rows.Insert(0, Topic(you, () => Consider(q, Line(answer, ("kills", KillsOf(q).ToString()), ("least", Amount(q, q.Need)), ("most", Amount(q, q.Most))), asked: true)));
         (Text, Options) = (text, rows);
     }
 

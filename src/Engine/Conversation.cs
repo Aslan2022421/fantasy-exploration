@@ -22,6 +22,9 @@ public sealed partial class Conversation
     // 選了 Reward 時要領哪一個任務的報酬
     public Quest? Finishing { get; private set; }
 
+    // 採東西的要交幾份
+    public int Handing { get; private set; }
+
     // 這次說話之前就見過面了：說笑與稱讚只在聊過天以後才出現（第一次見面不出現）
     private readonly bool known;
 

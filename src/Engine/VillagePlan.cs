@@ -75,7 +75,14 @@ public sealed class VillagePlan
         SquareRegion = squares.MinBy(i => (int)Math.Sqrt((map.Seeds[i].x - CenterX) * (map.Seeds[i].x - CenterX) + (map.Seeds[i].y - CenterY) * (map.Seeds[i].y - CenterY)));
         Square = lots[SquareRegion];
         for (var i = 0; i < lots.Count && Houses.Count < wanted; i++)
-            if (i != SquareRegion && lots[i].Width >= LotSide && lots[i].Height >= LotSide) Build(lots[i], keep, rng, styleRng);
+        {
+            if (i == SquareRegion || lots[i].Width < LotSide || lots[i].Height < LotSide) continue;
+            // Qud Village.BuildZone：內側只有一個相鄰分區且至少九格的地，不蓋一般住宅。
+            var region = map.Regions[i];
+            if (region.Count >= 9 && !region.Any(p => p.x == 0 || p.y == 0 || p.x == Zone.Width - 1 || p.y == Zone.Height - 1)
+                && map.Touching(i) <= 1) continue;
+            Build(lots[i], keep, rng, styleRng);
+        }
         if (Houses.Count < FewestHouses) return null;
 
         // 每一塊的起點移到長方形的中央（PopulationLayout），房子的就在屋裡

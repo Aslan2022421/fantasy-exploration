@@ -32,9 +32,10 @@ public sealed class GameOptions
     public bool AutoPickCoins { get; set; } = true;
     public bool AutoPickWeightless { get; set; } = true;
 
-    // 另外會自動撿的分類（物品的 Category 標籤）：預設有任務物品與食物（Qud 的 OptionAutogetFood），其他要用動作選單逐種打開
+    // 另外會自動撿的分類（物品的 Category 標籤）：預設有任務物品、食物（Qud 的 OptionAutogetFood）與寶石（R14，Qud 的 OptionAutogetTradeGoods 預設打開，
+    // 拿來賣錢的寶石原石），其他要用動作選單逐種打開
     [JsonIgnore]
-    public HashSet<string> AutoPickCategories { get; } = new() { "任務物品", "食物" };
+    public HashSet<string> AutoPickCategories { get; } = new() { "任務物品", "食物", "寶石" };
 
     // 自動探索時開看得到、沒主人的箱子
     public bool ExploreOpensChests { get; set; } = true;

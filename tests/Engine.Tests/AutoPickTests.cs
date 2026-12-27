@@ -42,6 +42,18 @@ public class AutoPickTests
         Assert.Equal(ActionManager.SegmentsPerTurn, g.Actions.Segments);
     }
 
+    // R14：寶石那一類（寶石原石）預設自動撿
+    [Theory]
+    [InlineData("Agate")]
+    [InlineData("Sapphire")]
+    [InlineData("Emerald")]
+    public void 寶石預設自動撿(string blueprint)
+    {
+        var g = Field();
+        var gem = StepOnto(g, blueprint);
+        Assert.Contains(gem, g.Bag.Objects);
+    }
+
     [Theory]
     [InlineData("Club")]
     [InlineData("LeatherCap")]

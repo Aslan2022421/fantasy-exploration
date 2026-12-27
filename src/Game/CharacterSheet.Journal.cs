@@ -3,18 +3,19 @@ using Page = FantasyExploration.Engine.JournalPage;
 
 namespace FantasyExploration.Game;
 
-// 日誌（照 Qud 的 JournalStatusScreen）：地點、史事、年表、筆記四小頁，左右鍵換。
-// 分類選了收合或展開；地點選了切換世界地圖上標不標；自己寫的按 Insert 新增、Delete 刪除，自動記下的不能刪
+// 日誌（照 Qud 的 JournalStatusScreen）：地點、史事、年表、筆記、食譜五小頁，左右鍵換。
+// 分類選了收合或展開；地點選了切換世界地圖上標不標；自己寫的按 Insert 新增、Delete 刪除，自動記下的不能刪。
+// 食譜頁（R20）列學會的菜：菜名、材料、效果
 internal sealed partial class CharacterSheet
 {
-    private static readonly string[] JournalPages = { "地點", "史事", "年表", "筆記" };
+    private static readonly string[] JournalPages = { "地點", "史事", "年表", "筆記", "食譜" };
     private readonly ListPlace[] journalPlaces = JournalPages.Select(_ => new ListPlace()).ToArray();
     private int journalPage;
     private readonly HashSet<string> closedJournal = new();
 
     private void OpenJournal() => host.Open(new WindowSpec("", journalPage switch
     {
-        0 => PlaceRows(), 1 => HistoryRows(), 2 => ChronicleRows(), _ => NoteRows(),
+        0 => PlaceRows(), 1 => HistoryRows(), 2 => ChronicleRows(), 3 => NoteRows(), _ => DishRows(),
     })
     {
         Tabs = Pages, Tab = JournalPage, OnTab = Open, Size = host.SheetSize, Place = journalPlaces[journalPage],
@@ -93,6 +94,20 @@ internal sealed partial class CharacterSheet
     {
         var rows = host.Game.OwnNotes().SelectMany(n => Entry(n.Text, n)).ToList();
         if (rows.Count == 0) rows.Add(Nothing("還沒有寫過筆記"));
+        return rows;
+    }
+
+    // 食譜頁（R20）：學會的菜，一道一段寫菜名、材料、效果
+    private List<ListRow> DishRows()
+    {
+        var rows = new List<ListRow>();
+        foreach (var dish in host.Game.KnownDishList())
+        {
+            rows.Add(new ListRow(null, dish.Name, "", null, Tint: Palette.Of(DfColor.Yellow)));
+            rows.AddRange(UiText.Wrap("   材料：" + dish.IngredientText, Wide - 2, 4).Select(l => new ListRow(null, l, "", null)));
+            rows.AddRange(UiText.Wrap("   效果：" + dish.EffectText + "，到變餓為止。", Wide - 2, 4).Select(l => new ListRow(null, l, "", null)));
+        }
+        if (rows.Count == 0) rows.Add(Nothing("還沒有學會任何食譜"));
         return rows;
     }
 

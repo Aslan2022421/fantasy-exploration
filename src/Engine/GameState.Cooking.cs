@@ -8,6 +8,10 @@ public sealed partial class GameState
 
     public bool KnowsDish(Dish d) => KnownDishes.Contains(d.Id);
 
+    // 日誌食譜頁用（R20）：學會的菜，照菜名排
+    public List<Dish> KnownDishList() =>
+        CookbookRecipes.All.Where(KnowsDish).OrderBy(d => d.Name, StringComparer.Ordinal).ToList();
+
     // 學會一道菜；本來就會是 false。這次學會時寫一句，學過的不再寫
     public bool LearnDish(Dish d)
     {

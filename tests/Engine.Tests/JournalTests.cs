@@ -93,4 +93,24 @@ public class JournalTests
         }
         finally { File.Delete(path); }
     }
+
+    // R20：日誌食譜頁用清單列出學會的菜（菜名、材料、效果），沒學會的不列
+    [Fact]
+    public void 日誌的食譜頁列學會的菜()
+    {
+        var g = ConditionTests.Field();
+        Assert.Empty(g.KnownDishList());
+        var a = CookbookRecipes.Find("BoarJerky_ColdBerryJam")!;
+        var b = CookbookRecipes.Find("ReedRootSheaf")!;
+        g.KnownDishes.Add(a.Id);
+        var list = g.KnownDishList();
+        Assert.Equal(a.Id, Assert.Single(list).Id);
+        Assert.Equal("野豬肉乾寒地漿果醬燉菜", a.Name);
+        Assert.Equal("野豬肉乾、寒地漿果醬", a.IngredientText);
+        Assert.Contains("生命上限", a.EffectText);
+        Assert.Contains("自然回血", a.EffectText);
+        Assert.Equal("口渴速度減半", b.EffectText);
+        g.KnownDishes.Add("NotADish");
+        Assert.Single(g.KnownDishList());
+    }
 }

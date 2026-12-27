@@ -8,13 +8,13 @@ namespace FantasyExploration.Game;
 // 裝備頁的鍵盤與滑鼠，以及人形上每個部位的位置
 internal sealed partial class GearWindow
 {
-    // 人形：三欄，照身體左右擺（畫面左邊是右手）。沒有寫位置的部位從下面空的格子依序補
+    // 畫面左右對應角色的左右側。
     private static readonly Dictionary<string, (int Col, int Row)> Paperdoll = new()
     {
         ["Face"] = (0, 0), ["Head"] = (1, 0), ["Back"] = (2, 0),
-        ["RightArm"] = (0, 1), ["Body"] = (1, 1), ["LeftArm"] = (2, 1),
-        ["RightHand"] = (0, 2), ["Hands"] = (1, 2), ["LeftHand"] = (2, 2),
-        [Body.RightMissileSlot] = (0, 3), ["Feet"] = (1, 3), [Body.LeftMissileSlot] = (2, 3),
+        ["RightArm"] = (2, 1), ["Body"] = (1, 1), ["LeftArm"] = (0, 1),
+        ["RightHand"] = (2, 2), ["Hands"] = (1, 2), ["LeftHand"] = (0, 2),
+        [Body.RightMissileSlot] = (2, 3), ["Feet"] = (1, 3), [Body.LeftMissileSlot] = (0, 3),
         [Body.ThrownSlot] = (0, 4),
     };
 

@@ -13,7 +13,7 @@
 dotnet 在 `C:\Program Files\dotnet\dotnet.exe`（.NET 10 SDK）。
 
 - `dotnet build FantasyExploration.sln`：建置。
-- `dotnet test FantasyExploration.sln -c Release`：全部測試，約 4 分半（1631 個）；不用拆成好幾份同時跑，不會比較快。改到一半只跑相關的（`--filter "FullyQualifiedName~類別名"`）。交出前必須通過（看它自己的結束代碼）。
+- `dotnet test FantasyExploration.sln -c Release`：全部測試，約 5 分鐘（1780 多個）；不用拆成好幾份同時跑，不會比較快。改到一半只跑相關的（`--filter "FullyQualifiedName~類別名"`）。交出前必須通過（看它自己的結束代碼）。
 - `dotnet run --project src/Game`：開遊戲視窗試跑。
 - `dotnet publish src/Game/Game.csproj -c Release -o <暫存資料夾>`：打包成單一個 `FantasyExploration.exe`（執行環境與 MonoGame 的系統函式庫都包在裡面，約 80 MB），再複製到專案根目錄改名 `Fantasy Exploration.exe`。使用者雙擊這個檔玩；改完程式要給使用者玩時重新打包，回報時寫明打包的是哪個提交。
 - 用之前先讀已裝套件實際提供的功能（NuGet 快取 `~/.nuget/packages/<套件>/<版本>/lib/net10.0/*.xml` 的文件註解），有現成的就不自己寫。
@@ -24,7 +24,7 @@ dotnet 在 `C:\Program Files\dotnet\dotnet.exe`（.NET 10 SDK）。
 - 資料夾：`src/Engine`（引擎核心：物件與零件、事件、藍圖、區與層、時間、存檔；不碰畫面）、`src/Game`（SadConsole 的畫面與按鍵，入口 `Program.cs`）、`tests/Engine.Tests`、`data/`（資料，一類型一資料夾，條目帶 `id`）、`assets/`（隨遊戲帶走的檔案）、`tools/`（原料）。
 - 依賴只往下走：`Game` 可以讀 `Engine`，`Engine` 不讀 `Game`。規則要能不開視窗測。
 - 一個檔案管一件事，超過 300 行就拆。
-- 地圖照 DF 冒險模式：一格一個字，CP437 字集（`assets/glyphs/cp437/cp437.txt` 是從 PxPlus IBM BIOS 轉出的 8×8 點陣，不要手改），字的選法照 DF，顏色用 Qud 的 16 色，地面底色跟著時刻與深度變（見 PLAN「重核遊戲基礎」；還沒做之前是 DF 的 16 色、底色黑）；冒險者畫 `@`，生物與村民照 DF raws 的字，顏色照 PLAN 的對照換成 Qud 的。
+- 地圖照 DF 冒險模式：一格一個字，CP437 字集（`assets/glyphs/cp437/cp437.txt` 是從 PxPlus IBM BIOS 轉出的 8×8 點陣，不要手改），字的選法照 DF，顏色用 Qud 的 16 色，地面底色跟著時刻與深度變（`Palette`、`MapBackground`，規格見 PLAN「重核遊戲基礎」）；冒險者畫 `@`，生物與村民照 DF raws 的字，顏色照 PLAN 的對照換成 Qud 的。
 - 註解用繁體中文，寫現在怎麼運作、為什麼；試過什麼、原本怎樣寫進提交訊息。
 - 不使用區塊鏈、挖礦、虛擬貨幣的概念與用語。
 

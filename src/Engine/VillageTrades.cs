@@ -106,6 +106,7 @@ public static class VillageTrades
         "Butcher" => "肉",
         "Tanner" => "皮做的衣鞋",
         "Carpenter" => "弓、箭、木盾、木材",
+        "Greengrocer" => "蘆葦根",
         "MarketFruit" => "水果",
         "MarketBooks" => "書",
         "MarketFish" => "魚肉",

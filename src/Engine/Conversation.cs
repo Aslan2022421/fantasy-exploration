@@ -30,7 +30,7 @@ public sealed partial class Conversation
     // 開店的是哪一種：商人、鐵匠、藥師各有自己的幾句話，寫在台詞編號後面
     private string Trade => who.Blueprint switch { "MarketApothecary" => "apothecary", "Blacksmith" => "smith", "Apothecary" => "apothecary", "Butcher" => "butcher", "Tanner" => "tanner", "Carpenter" => "carpenter", _ => "merchant" };
     // 吃的另外有一句是哪裡來的
-    private string Goods => who.Blueprint switch { "MarketFruit" => "goods.fruit", "MarketFish" => "goods.fish", _ => Trade == "merchant" ? "goods" : $"goods.{Trade}" };
+    private string Goods => who.Blueprint switch { "MarketFruit" => "goods.fruit", "MarketFish" => "goods.fish", "Greengrocer" => "goods.veg", _ => Trade == "merchant" ? "goods" : $"goods.{Trade}" };
     private bool AtMarket => who.Blueprint.StartsWith("Market");
     private bool IsNight => !game.Now.IsDay;
 

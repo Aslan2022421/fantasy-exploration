@@ -235,6 +235,7 @@
 
   <say Id="goods.fruit">路上都用濕布蓋著，不會乾掉。壞掉的我自己先吃了。</say>
   <say Id="goods.fish">河裡抓的。生的要煮過再吃，怕麻煩就買烤好的。</say>
+  <say Id="goods.veg">村邊水裡種的，早上才拔。泥還沒洗掉，這樣放得比較久。</say>
   <say Id="goods.butcher">山豬是獵人賣給我的，羊是村裡的。你放心，沒有怪東西。</say>
   <say Id="goods.tanner">跟肉販收皮，自己泡、自己縫。一張皮要泡上半個月。</say>
   <say Id="goods.carpenter">木頭是我自己挑、自己刨的。弓弦用的是獸筋。</say>

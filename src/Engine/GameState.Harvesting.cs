@@ -25,6 +25,19 @@ public sealed partial class GameState
         return true;
     }
 
+    // 走上去就採（R6）：熟的、沒主人的植株，踩進那一格就採，每株花一個動作。
+    // 附近有敵人（HarvestFrom 自己會擋）、設定關掉、自動走路與探索經過時都不採
+    internal void AutoHarvestHere()
+    {
+        if (!Options.AutoHarvest || AutoRunning || PlayerDead || ThreatNear) return;
+        foreach (var o in Zone.ObjectsAt(Player.X, Player.Y).ToList())
+        {
+            if (PlayerDead) return;
+            if (o.GetPart<Harvestable>() is not { Ripe: true } plant || o.Owner.Length > 0) continue;
+            if (HarvestFrom(plant)) Spend(ActionManager.ActionCost);
+        }
+    }
+
     // 採過的植株時間到了就再熟。掃一整區，所以只在停過的區又開始跑時、以及在跑的區每過一天看一次；
     // last 是這一區上次跑到哪一段
     private void RegrowPlants(Zone zone, long last, bool wasFrozen)

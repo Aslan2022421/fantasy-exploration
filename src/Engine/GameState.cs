@@ -172,6 +172,7 @@ public sealed partial class GameState
         lastDir = (dx, dy);
         AutoPickHere();
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
+        AutoHarvestHere();
     }
 
     // 撞到不敵對的生物（照 Qud 的 GameObject.Move、CanBePositionSwapped）：跟牠換位置，花一步的時間；
@@ -194,6 +195,7 @@ public sealed partial class GameState
         lastDir = (tx - ox, ty - oy);
         AutoPickHere();
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
+        AutoHarvestHere();
     }
 
     // 撞到走不過去的東西：寫「被{名字}擋住了。」不花時間；同一樣東西連續撞只寫一次；自動動作撞到的不寫（T9）

@@ -171,6 +171,97 @@ public class HarvestTests
         Assert.True(h.PickedTurn >= 0);
     }
 
+    // 在冒險者旁邊那格放一株，回傳走的方面與植株
+    private static ((int dx, int dy) dir, GameObject plant) BesideToStep(GameState g, string blueprint, bool ripe = true)
+    {
+        var (dx, dy) = TestData.FreeDir(g);
+        var o = Make(blueprint, ripe);
+        g.Zone.Add(o, g.Player.X + dx, g.Player.Y + dy);
+        return ((dx, dy), o);
+    }
+
+    // R6：走上去就採熟的植株，每株花一個動作
+    [Fact]
+    public void 走上去就採_每株花一個動作()
+    {
+        var g = Quiet();
+        var ((dx, dy), o) = BesideToStep(g, "MintPlant");
+        var before = g.Actions.Segments;
+        g.PlayerStep(dx, dy);
+        Assert.Equal((o.X, o.Y), (g.Player.X, g.Player.Y));
+        Assert.InRange(Have(g, "Mint"), 1, 2);
+        Assert.False(o.GetPart<Harvestable>()!.Ripe);
+        Assert.Equal(2 * ActionManager.SegmentsPerTurn, g.Actions.Segments - before);
+    }
+
+    // R6：自動走路經過時不採
+    [Fact]
+    public void 自動走路經過時不採()
+    {
+        var g = Quiet();
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList()) g.Zone.Remove(o);
+        g.Zone.Remove(g.Player);
+        g.Zone.Add(g.Player, 10, 12);
+        TestData.Look(g);
+        var plant = Make("MintPlant", true);
+        g.Zone.Add(plant, 12, 12);
+        Assert.True(g.StartWalkTo(15, 12));
+        while (g.TickAuto()) { }
+        Assert.Equal((15, 12), (g.Player.X, g.Player.Y));
+        Assert.True(plant.GetPart<Harvestable>()!.Ripe);
+        Assert.Equal(0, Have(g, "Mint"));
+    }
+
+    // R6：附近有敵人時走上去不採
+    [Fact]
+    public void 附近有敵人走上去不採()
+    {
+        var g = Quiet();
+        var ((dx, dy), o) = BesideToStep(g, "MintPlant");
+        var foe = GameObjectFactory.Create("Goblin");
+        TestData.SetHostile(foe, true);
+        var at = (from ax in new[] { -1, 0, 1 } from ay in new[] { -1, 0, 1 } select (x: g.Player.X + ax, y: g.Player.Y + ay))
+            .First(p => p != (g.Player.X, g.Player.Y) && p != (o.X, o.Y) && g.Zone.CanEnter(foe, p.x, p.y));
+        g.Zone.Add(foe, at.x, at.y);
+        g.PlayerStep(dx, dy);
+        Assert.True(o.GetPart<Harvestable>()!.Ripe);
+        Assert.Equal(0, Have(g, "Mint"));
+    }
+
+    // R6：有主人、沒熟、設定關掉時走上去不採
+    [Fact]
+    public void 有主人的植株走上去不採()
+    {
+        var g = Quiet();
+        var ((dx, dy), o) = BesideToStep(g, "MintPlant");
+        o.GetPart<Physics>()!.Owner = "SomeoneElse";
+        g.PlayerStep(dx, dy);
+        Assert.True(o.GetPart<Harvestable>()!.Ripe);
+        Assert.Equal(0, Have(g, "Mint"));
+    }
+
+    [Fact]
+    public void 沒熟的植株走上去不採()
+    {
+        var g = Quiet();
+        var ((dx, dy), o) = BesideToStep(g, "YarrowPlant", ripe: false);
+        g.PlayerStep(dx, dy);
+        Assert.False(o.GetPart<Harvestable>()!.Ripe);
+        Assert.Equal(0, Have(g, "Mint"));
+    }
+
+    [Fact]
+    public void 設定關掉走上去不採()
+    {
+        var g = Quiet();
+        g.Options.AutoHarvest = false;
+        var ((dx, dy), o) = BesideToStep(g, "MintPlant");
+        g.PlayerStep(dx, dy);
+        Assert.True(o.GetPart<Harvestable>()!.Ripe);
+        Assert.Equal(0, Have(g, "Mint"));
+        Assert.True(new GameOptions().AutoHarvest);
+    }
+
     [Fact]
     public void 舊存檔裡的發光菇讀到就略過_其他東西都在()
     {

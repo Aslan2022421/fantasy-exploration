@@ -25,6 +25,9 @@ public sealed class GameOptions
     // 手上拿著挖掘工具走向牆就挖（Qud 的 OptionDigOnMove）
     public bool DigOnMove { get; set; } = true;
 
+    // 走上去就採熟的、沒主人的植株（R6）；自動走路經過時不採
+    public bool AutoHarvest { get; set; } = true;
+
     // 自動撿錢幣、沒有重量的東西（Qud 的 OptionAutogetNuggets、OptionAutogetZeroWeight）
     public bool AutoPickCoins { get; set; } = true;
     public bool AutoPickWeightless { get; set; } = true;

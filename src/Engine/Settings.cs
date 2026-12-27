@@ -54,6 +54,7 @@ public sealed record OptionRow(string Category, string Name, string[] Choices, F
         Switch(Auto, "自動喝水", o => o.AutoDrink, (o, v) => o.AutoDrink = v),
         Number(Auto, "什麼時候自動喝水", [1000, 10000, 20000, 30000], v => v <= 1000 ? "快脫水" : Stomach.NameOf(new Stomach { Water = v }.WaterStage), o => o.AutoDrinkLevel, (o, v) => o.AutoDrinkLevel = v),
         Switch(Auto, "拿著挖掘工具走向牆就挖", o => o.DigOnMove, (o, v) => o.DigOnMove = v),
+        Switch(Auto, "走上去就採熟的植株", o => o.AutoHarvest, (o, v) => o.AutoHarvest = v),
         Switch(Auto, "自動撿錢幣", o => o.AutoPickCoins, (o, v) => o.AutoPickCoins = v),
         Switch(Auto, "自動撿沒有重量的東西", o => o.AutoPickWeightless, (o, v) => o.AutoPickWeightless = v),
         Switch(Auto, "自動探索時開箱子", o => o.ExploreOpensChests, (o, v) => o.ExploreOpensChests = v),

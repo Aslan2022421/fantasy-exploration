@@ -65,7 +65,12 @@ public sealed partial class GameState
             return;
         }
         ReachedTarget(attacker, target);
-        if (hit.Blocked > 0) Tell(LogColor.Mark(target == Player ? 'g' : LogColor.Default, $"{target.Name}用盾擋了一下，護甲值 +{hit.Blocked}。"));
+        if (hit.Blocked > 0)
+        {
+            Tell(LogColor.Mark(target == Player ? 'g' : LogColor.Default, $"{target.Name}用盾擋了一下，護甲值 +{hit.Blocked}。"));
+            FloatAt(target, "格擋", 'C');
+        }
+        if (hit.Critical) FloatAt(target, "要害", 'R');
         var check = $"[命中率 {hit.HitPercent}%，穿透率 {hit.PenetrationPercent}%]";
         var blow = $"{who}{weapon.Verb}中{target.Name}{(hit.Critical ? "要害" : "")}";
         if (hit.Penetrations == 0)

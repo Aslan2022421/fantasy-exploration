@@ -93,6 +93,7 @@ public sealed partial class GameState
         Zone = next;
         zonesSinceSave++;
         Hurts.Clear();
+        Floats.Clear();
         Log.Add(Zone.Location);
         if (!visitedBefore && World.RuinLevel(next.WX, next.WY, next.Z) is { } ruin && KnownRuins.Add(ruin.Id)) Log.Add($"你發現了{ruin.Name}的遺跡。");
         if (discovered) AwardXp(VillageXp * next.Tier);

@@ -20,6 +20,7 @@ public sealed partial class GameObject
         if (!effect.Merge(this)) return true;
         AddPart(effect);
         effect.OnApply();
+        FindGame()?.EffectApplied(this, effect);
         if (effect.StartText != "") Say(Name + effect.StartText, badFor: effect.Kind.HasFlag(EffectKind.Negative));
         if (effect.Kind.HasFlag(EffectKind.Negative)) FindGame()?.InterruptedBy(this, effect);
         return true;

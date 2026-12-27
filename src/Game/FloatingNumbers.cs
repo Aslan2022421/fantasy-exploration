@@ -5,14 +5,15 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 飄在地圖上的傷害數字（照 Qud 的 CombatJuice.floatingText、CombatJuiceEntryText、Physics.ProcessTakeDamage）：
-// 紅色的「-5」，從那一格的上緣1.5 秒內往上飄一格，到了就消失；同一個生物的下一個隔 0.6 秒才出來；傷害佔生命上限越多字越大。
+// 飄在地圖上的傷害數字與文字（照 Qud 的 CombatJuice.floatingText、CombatJuiceEntryText、Physics.ProcessTakeDamage）：
+// 紅色的「-5」，從那一格的上緣 1.5 秒內往上飄一格，到了就消失；同一個生物的下一個隔 0.6 秒才出來；傷害佔生命上限越多字越大。
+// 要害、格擋、狀態名（R7）用同一套，不隔 0.6 秒；同一格同一時間有兩個以上時往上一層層疊開，不疊在同一個位置。
 // 用介面的字（比地圖一格窄），站在隔壁的兩個數字才不會疊在一起
 internal sealed class FloatingNumbers : ScreenObject
 {
     private const long FloatTime = 1500, Spacing = 600;
 
-    private sealed record Number(Console Text, int X, int Y, Point Size, long From);
+    private sealed record Number(Console Text, int X, int Y, Point Size, long From, int Lift);
 
     private readonly IFont font;
     private readonly Layout layout;
@@ -27,17 +28,22 @@ internal sealed class FloatingNumbers : ScreenObject
         this.map = map;
     }
 
-    public void Add(HurtMark h)
+    public void Add(HurtMark h) => AddText(h.Who, h.X, h.Y, $"-{h.Amount}", Palette.OfQud('R'), ScaleOf(h), delay: true);
+
+    // 要害、格擋、狀態名：照傳進來的 Qud 色碼上色，字的大小跟小傷害一樣
+    public void AddFloat(FloatMark f) => AddText(f.Who, f.X, f.Y, f.Text, Palette.OfQud(f.Color), 1, delay: false);
+
+    private void AddText(GameObject who, int x, int y, string text, Color color, double scale, bool delay)
     {
         var now = Environment.TickCount64;
-        var from = last.TryGetValue(h.Who, out var before) ? Math.Max(now, before + Spacing) : now;
-        last[h.Who] = from;
-        var text = $"-{h.Amount}";
-        var scale = ScaleOf(h);
+        var from = delay && last.TryGetValue(who, out var before) ? Math.Max(now, before + Spacing) : now;
+        if (delay) last[who] = from;
         var cell = new Point((int)(layout.TextCell.X * scale), (int)(layout.TextCell.Y * scale));
+        // 同一格還有飄著的就往上一層
+        var lift = numbers.Count(n => n.X == x && n.Y == y && from < n.From + FloatTime && n.From < from + FloatTime) * cell.Y;
         var c = new Console(text.Length, 1) { Font = font, FontSize = cell, UsePixelPositioning = true, UseMouse = false, IsVisible = false };
-        for (var i = 0; i < text.Length; i++) c.SetGlyph(i, 0, text[i], Palette.OfQud('R'));
-        numbers.Add(new Number(c, h.X, h.Y, cell, from));
+        for (var i = 0; i < text.Length; i++) c.SetGlyph(i, 0, text[i], color);
+        numbers.Add(new Number(c, x, y, cell, from, lift));
         Children.Add(c);
     }
 
@@ -52,6 +58,8 @@ internal sealed class FloatingNumbers : ScreenObject
         numbers.Clear();
         last.Clear();
     }
+
+    // 現在還飄著的數量（測試用不到，畫面自己看）
 
     public override void Update(TimeSpan delta)
     {
@@ -69,7 +77,7 @@ internal sealed class FloatingNumbers : ScreenObject
             }
             // 字的正中央對著那一格上緣的正中央
             var at = map.PixelOf(n.X, n.Y);
-            n.Text.Position = new Point(at.X + (map.Cell.X - n.Size.X * n.Text.Width) / 2, at.Y - n.Size.Y / 2 - (int)(map.Cell.Y * t));
+            n.Text.Position = new Point(at.X + (map.Cell.X - n.Size.X * n.Text.Width) / 2, at.Y - n.Size.Y / 2 - n.Lift - (int)(map.Cell.Y * t));
             n.Text.IsVisible = map.Shows(n.X, n.Y) && n.Text.Position.X >= layout.MapX && n.Text.Position.X + n.Size.X * n.Text.Width <= layout.MapX + layout.MapW;
         }
         if (numbers.Count == 0) last.Clear();

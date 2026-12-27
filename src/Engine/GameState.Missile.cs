@@ -202,6 +202,7 @@ public sealed partial class GameState
         var blow = shot.Cover
             ? $"{shooter.Name}用{bowObject.Name}{bow.Verb}在擋路的{victim.Name}上"
             : $"{shooter.Name}用{bowObject.Name}{bow.Verb}中{victim.Name}{(shot.Critical ? "要害" : "")}";
+        if (shot.Critical && !shot.Cover) FloatAt(victim, "要害", 'R');
         if (shot.Penetrations == 0)
         {
             if (shooter.Zone == Zone) Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));
@@ -219,6 +220,7 @@ public sealed partial class GameState
         var blow = shot.Cover
             ? $"你用{bowObject.Name}{bow.Verb}在擋路的{victim.Name}上"
             : $"你用{bowObject.Name}{bow.Verb}中{victim.Name}{(shot.Critical ? "要害" : "")}";
+        if (shot.Critical && !shot.Cover) FloatAt(victim, "要害", 'R');
         if (shot.Penetrations == 0)
         {
             Marks.Add(new HitMark(victim.X, victim.Y, HitKind.NoPenetration));

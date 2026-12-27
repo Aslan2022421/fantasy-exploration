@@ -166,8 +166,13 @@ internal sealed partial class GameScreen : ScreenObject
             marksUntil = Environment.TickCount64 + MarkTime;
         }
         if (floatZone != game.Zone.Id) { floats.Clear(); floatZone = game.Zone.Id; }
-        if (game.Options.FloatingDamage) foreach (var h in game.Hurts) floats.Add(h);
+        if (game.Options.FloatingDamage)
+        {
+            foreach (var h in game.Hurts) floats.Add(h);
+            foreach (var f in game.Floats) floats.AddFloat(f);
+        }
         game.Hurts.Clear();
+        game.Floats.Clear();
         map.Draw(game);
         top.Draw(game);
         side.Draw(game);

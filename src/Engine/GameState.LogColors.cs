@@ -43,6 +43,9 @@ public static class LogColor
 // 受傷時飄的數字：誰、在哪一格、多少、牠的生命上限（傷害佔得越多字越大）
 public readonly record struct HurtMark(GameObject Who, int X, int Y, int Amount, int MaxHp);
 
+// 飄字（R7）：要害、格擋、狀態名；誰、在哪一格、寫什麼、Qud 色碼
+public readonly record struct FloatMark(GameObject Who, int X, int Y, string Text, char Color);
+
 public sealed partial class GameState
 {
     // 每一行每個字的顏色，跟 Log 同一個順序；空字串、或比 Log 短沒記到的，整行都是一般的灰
@@ -50,6 +53,30 @@ public sealed partial class GameState
 
     // 這個動作裡誰受了傷；畫面拿走就清掉
     public List<HurtMark> Hurts { get; } = new();
+
+    // 這個動作裡要飄的字；畫面拿走就清掉
+    public List<FloatMark> Floats { get; } = new();
+
+    // 看得到的格子才飄字（R7）
+    internal void FloatAt(GameObject who, string text, char color)
+    {
+        if (who.Zone is { } zone && zone == Zone && Visible[who.X, who.Y]) Floats.Add(new FloatMark(who, who.X, who.Y, text, color));
+    }
+
+    // 剛掛上一個效果（R7）：暈眩、昏迷、倒地、卡住、麻痺那一刻飄它們的名字
+    internal void EffectApplied(GameObject who, Effect effect)
+    {
+        var text = effect switch
+        {
+            DazedEffect => "暈眩",
+            StunEffect => "昏迷",
+            ProneEffect prone when !prone.Voluntary => "倒地",
+            StuckEffect => "卡住",
+            ParalyzedEffect => "麻痺",
+            _ => "",
+        };
+        if (text != "") FloatAt(who, text, 'C');
+    }
 
     // 第幾行每個字的顏色，長度跟那一行一樣
     public string ColorsOf(int line) => line < colors.Count && colors[line].Length == Log[line].Length ? colors[line] : new string(LogColor.Default, Log[line].Length);

@@ -85,6 +85,30 @@ public class OutskirtsTests
         Assert.True(seen > 0);
     }
 
+    // R33：聚落那 9 區生成時沒有會攻擊人的生物；溫和的動物照舊
+    [Fact]
+    public void 聚落九區都沒有敵人_溫和的動物還在()
+    {
+        var animals = 0;
+        for (var seed = 1; seed <= 3; seed++)
+        {
+            var g = new GameState(seed);
+            foreach (var v in g.World.Villages)
+                for (var dx = -1; dx <= 1; dx++)
+                    for (var dy = -1; dy <= 1; dy++)
+                    {
+                        var z = g.World.GetZone(v.x + dx, v.y + dy, Zone.SurfaceZ);
+                        Assert.DoesNotContain(z.Creatures, g.IsHostile);
+                        if (g.World.HomeOf(z.WX, z.WY) == null) animals += z.Creatures.Count(o => !o.HasPart<Talker>() && o.Blueprint != "GroundBeetle");
+                    }
+        }
+        Assert.True(animals > 0);
+        Assert.True(GameState.StartsHostile("Wolf"));
+        Assert.True(GameState.StartsHostile("Goblin"));
+        Assert.False(GameState.StartsHostile("Deer"));
+        Assert.False(GameState.StartsHostile("Villager"));
+    }
+
     [Fact]
     public void 郊外房子大約六區一間_門走得到_東西都是村子的()
     {

@@ -26,11 +26,19 @@ public sealed partial class GameState
         var faction = Factions.Get(brain.Faction);
         var towards = faction == null ? 0 : other == Player ? FeelingAtReputation(ReputationWith(faction.Id)) : faction.FeelingTowards(theirs!);
         var feeling = brain.OpinionOf(other, TurnNow) + towards;
-        // 好戰的：不到 50 一律最多 −50；溫和的：−50～−1 當 0
-        if (brain.Aggressive && feeling < FriendlyFrom) feeling = Math.Min(feeling, -50);
-        if ((other == Player ? CalmToPlayer(brain) : brain.Calm) && feeling is >= -50 and < 0) feeling = 0;
-        return feeling;
+        return Tempered(brain, feeling, other == Player ? CalmToPlayer(brain) : brain.Calm);
     }
+
+    // 好戰的：不到 50 一律最多 −50；溫和的：−50～−1 當 0
+    private static int Tempered(Brain brain, int feeling, bool calm)
+    {
+        if (brain.Aggressive && feeling < FriendlyFrom) feeling = Math.Min(feeling, -50);
+        return calm && feeling is >= -50 and < 0 ? 0 : feeling;
+    }
+
+    // 這種生物照開局的聲望會不會攻擊冒險者；生成一區時還沒有冒險者，問這個
+    public static bool StartsHostile(string blueprint) => GameObjectFactory.Template(blueprint)?.GetPart<Brain>() is { } brain
+        && AttitudeOf(Tempered(brain, FeelingAtReputation(Factions.Get(brain.Faction)?.StartReputation ?? 0), CalmToPlayer(brain))) == Attitude.Hostile;
 
     // 對冒險者溫不溫和。村莊的人都是（Qud 的 VillageBase.setVillagerProperties）：開箱子、偷便宜的東西不計較。
     // 他們對野獸與獸人的 −50 要算數才會去打，所以不直接設 Calm

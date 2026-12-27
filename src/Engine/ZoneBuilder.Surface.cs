@@ -58,16 +58,18 @@ public static partial class ZoneBuilder
             VillageBuilder.AddKitchen(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.KitchenSalt)));
             return zone;
         }
-        var packs = PopulateSurface(zone, land, rng);
+        // R22：聚落範圍裡沒有建築的區是郊外；R33：郊外不放會攻擊人的生物與隊伍（Qud 的 VillageOutskirts.BuildZone 也先清掉原本的生物）
+        var outskirts = zm.SettlementAt(wx, wy) != null;
+        var packs = PopulateSurface(zone, land, rng, peaceful: outskirts);
         if (lair != null) LairBuilder.AddOutside(zone, lair, (sx, sy), rng);
         if (ruin != null) RuinBuilder.AddOutside(zm, zone, ruin, (sx, sy), rng);
         foreach (var o in Enumerable.Range(0, Dice.Roll(Terrains.Tag(land, "SpecialCount", "0"), rng)).Select(_ => GameObjectFactory.Create(Terrains.Tag(land, "Special"), rng))) DropSomewhere(zone, o, rng);
         ScatterItems(zone, rng);
         MineBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, MineBuilder.Salt)));
         PlantBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, PlantBuilder.Salt)));
-        if (ruin == null) HeroParties.Place(zm, zone, packs);
-        // R22：聚落範圍裡沒有建築的區是郊外，再照地形放田、村民與零星的房子
-        if (home == null && zm.SettlementAt(wx, wy) != null) VillageOutskirts.Add(zone, land, zm, rng);
+        if (ruin == null && !outskirts) HeroParties.Place(zm, zone, packs);
+        // 再照地形放田、村民與零星的房子
+        if (outskirts) VillageOutskirts.Add(zone, land, zm, rng);
         return zone;
     }
 
@@ -124,14 +126,15 @@ public static partial class ZoneBuilder
     // 地表一區當成幾塊，每一塊照地形的 PartyPercent 有沒有一隊哥布林（Qud 的地表樣板一塊最多 200 格；算 10 塊是推算的）
     private const int SurfaceBlocks = 10;
 
-    // 回傳放在一起的那幾群
-    private static List<List<GameObject>> PopulateSurface(Zone zone, string land, Random rng)
+    // 回傳放在一起的那幾群；peaceful 是只放不會攻擊人的
+    private static List<List<GameObject>> PopulateSurface(Zone zone, string land, Random rng, bool peaceful)
     {
         var packs = new List<List<GameObject>>();
         // R25：散著放的同一種兩隻以上也照樣有機會帶幼崽；等哥布林隊伍抽完再抽，免得動到原本的亂數順序
         var loose = new List<List<GameObject>>();
         foreach (var (blueprint, count) in Populations.Roll(Terrains.Tag(land, "Creatures"), rng))
         {
+            if (peaceful && GameState.StartsHostile(blueprint)) continue;
             // 標籤 Pack 的一群放在一起，其他的散著放
             if (GameObjectFactory.Get(blueprint).Tags.ContainsKey("Pack")) packs.Add(AddPack(zone, blueprint, count, rng));
             else
@@ -142,7 +145,7 @@ public static partial class ZoneBuilder
                 loose.Add(group);
             }
         }
-        for (var i = 0; i < SurfaceBlocks; i++)
+        for (var i = 0; i < SurfaceBlocks && !peaceful; i++)
             if (rng.Next(100) < Terrains.Number(land, "PartyPercent")) packs.Add(AddPack(zone, "Goblin", Populations.Roll("Goblin Party", rng).Sum(p => p.Count), rng));
         foreach (var group in loose) MakeYoung(group, rng);
         return packs;

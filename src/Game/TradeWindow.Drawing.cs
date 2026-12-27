@@ -50,7 +50,7 @@ internal sealed partial class TradeWindow
             var n = Chosen(side).GetValueOrDefault(item);
             var price = side == 0 ? game.BuyPrice(item, trader) : game.SellPrice(item, trader);
             var fg = entry.Selectable ? Color.White : Palette.Of(DfColor.DarkGray);
-            UiText.Print(this, x0 + NameRel, y, MenuHost.Fit(game.DisplayName(item), item, NameWidth), fg, NameWidth);
+            UiText.Print(this, x0 + NameRel, y, MenuHost.Fit(game.ShownName(item), item, NameWidth), fg, NameWidth);
             PrintRight(x0 + PriceEndRel, y, Money(price), fg);
             PrintRight(x0 + WeightEndRel, y, item.Weight.ToString(), fg);
             UiText.Print(this, x0 + MinusRel, y, "-", Palette.Of(entry.Selectable && n > 0 ? DfColor.LightGreen : DfColor.DarkGray));

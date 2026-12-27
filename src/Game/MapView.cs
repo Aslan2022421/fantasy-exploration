@@ -126,14 +126,18 @@ internal sealed class MapView : Console
         }
         else
         {
+            // 混亂（R11）：每一格畫成同一區別格的地形、水、植物；冒險者自己與 ? 輪流出現
+            var confused = !game.OnWorldMap && game.Confused;
             for (var x = 0; x < Zone.Width; x++)
                 for (var y = 0; y < Zone.Height; y++)
                 {
                     if (!game.Seen[x, y]) continue;
                     var visible = game.Visible[x, y];
-                    var o = Top(game, x, y, visible);
+                    var real = Top(game, x, y, visible);
+                    var o = confused && real != game.Player ? TerrainOf(game, x, y) ?? real : real;
                     if (o?.GetPart<Render>() is not { } r) continue;
                     var (glyph, color) = visible ? WithEffects(o, r) : (r.RenderString, r.ShownColor);
+                    if (o == game.Player && confused && EffectPhase % 2 == 0) glyph = "?";
                     this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.OfMap(color) : Palette.Remembered, bg);
                     // 冒險者的字照剩下的生命變色（Qud 的 HPColor）；有效果記號時照記號
                     if (o == game.Player && game.Options.HpColor && color == r.Color && glyph == r.RenderString)
@@ -197,6 +201,16 @@ internal sealed class MapView : Console
     // 看得到的東西裡有沒有會閃的記號（有才需要一直重畫）
     public static bool HasEffectMarks(GameState game) =>
         game.Zone.AllObjects().Any(o => game.Visible[o.X, o.Y] && o.Effects.Any(e => e.Mark is { Always: false }));
+
+    // 混亂時那一格要畫的地形：同一區別格（Zone.ScrambledCell）最上層的地形、水或植物（生物與圖層 4 以上的東西不算）
+    private static GameObject? TerrainOf(GameState game, int x, int y)
+    {
+        var (sx, sy) = game.Zone.ScrambledCell(x, y);
+        GameObject? best = null;
+        foreach (var o in game.Zone.ObjectsAt(sx, sy))
+            if (!o.IsCreature && o.GetPart<Render>() is { } r && r.RenderLayer <= 3 && (best == null || r.RenderLayer >= best.GetPart<Render>()!.RenderLayer)) best = o;
+        return best;
+    }
 
     private static GameObject? Top(GameState game, int x, int y, bool visible)
     {

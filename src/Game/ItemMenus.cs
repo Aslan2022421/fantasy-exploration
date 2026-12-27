@@ -17,7 +17,7 @@ internal sealed record MenuHost(Func<GameState> State, Action<WindowSpec> Open, 
     // 不寫數量的名字
     public static string PlainName(GameObject o) => o.BaseName;
 
-    public ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), Game.DisplayName(o), Describe(o), choose, Tint: TintOf(o));
+    public ListRow Row(GameObject o, Action choose) => new(o.GetPart<Render>(), Game.ShownName(o), Describe(o), choose, Tint: TintOf(o));
 
     // 遺物的名字是洋紅色（Qud 的 M），其他照平常
     public static SadRogue.Primitives.Color? TintOf(GameObject o) => o.HasPart<Relic>() ? Palette.OfQud('M') : null;
@@ -139,7 +139,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         rows.AddRange(PartActions(o));
         rows.AddRange(slots[false].SelectMany(s => EquipRows(s, o)));
         rows.Add(new ListRow(null, "丟下", "", () => DropItem(o, CharacterSheet.EquipmentPage, () => OpenItem(o))));
-        host.Open(new WindowSpec(Game.DisplayName(o), rows) { Text = About(o), Back = () => openSheet(CharacterSheet.EquipmentPage) });
+        host.Open(new WindowSpec(Game.ShownName(o), rows) { Text = About(o), Back = () => openSheet(CharacterSheet.EquipmentPage) });
     }
 
     // 「裝備在哪裡」一列，右邊寫換下誰、差在哪；一行放不下就寫在下面幾行
@@ -225,7 +225,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         new(null, "刪除", "", () => { Game.DeleteLoadout(loadout); OpenLoadouts(); }),
     }) { Text = LoadoutSummary(loadout), Back = OpenLoadouts });
 
-    private void OpenWorn(BodySlot s, GameObject o) => host.Open(new WindowSpec(Game.DisplayName(o), new List<ListRow>
+    private void OpenWorn(BodySlot s, GameObject o) => host.Open(new WindowSpec(Game.ShownName(o), new List<ListRow>
     {
         new(null, "卸下", "", () => { Game.Unequip(s); Done(CharacterSheet.EquipmentPage); }),
         new(null, "換下", "卸下後選別的裝上", () => UnequipAndChoose(s, o)),

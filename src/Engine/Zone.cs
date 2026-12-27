@@ -181,6 +181,21 @@ public sealed partial class Zone
         return true;
     }
 
+    // 混亂時畫面畫哪一格的地形（R11）：同一區另一格的座標，由格子與區決定，每次一樣；地圖只拿它畫地形與植物
+    public (int x, int y) ScrambledCell(int x, int y)
+    {
+        var h = (uint)(x * 73856093) ^ (uint)(y * 19349663) ^ (uint)(WX * 83492791) ^ (uint)(WY * 297121507) ^ (uint)(Z * 1299721);
+        h ^= h >> 15;
+        h *= 0x2c1b3c6d;
+        h ^= h >> 12;
+        h *= 0x297a2d39;
+        h ^= h >> 15;
+        var sx = (int)(h % Width);
+        var sy = (int)(h / Width % Height);
+        if (sx == x && sy == y) sx = (sx + 1) % Width;
+        return (sx, sy);
+    }
+
     // 那一格有沒有蛛網（G6）：自動走路與自動探索要繞開
     public bool WebAt(int x, int y) => Inside(x, y) && cells[x, y].Any(o => o.HasPart<Web>());
 

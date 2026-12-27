@@ -73,7 +73,7 @@ internal sealed partial class GearWindow : Console
         var bag = Game.Bag.Objects;
         categories = ItemSorting.ByCategory(bag).Select(g => g.Category).ToList();
         if (place.Category != null && !categories.Contains(place.Category)) place.Category = null;
-        var shown = bag.Where(o => (place.Category == null || CategoryOf(o) == place.Category) && ItemSorting.Matches(Game.DisplayName(o), place.Search));
+        var shown = bag.Where(o => (place.Category == null || CategoryOf(o) == place.Category) && ItemSorting.Matches(Game.ShownName(o), place.Search));
         Line Row(GameObject o) => new(CategoryOf(o), o, o.Count, o.Weight);
         lines = place.ByName ? ItemSorting.ByName(shown).Select(Row).ToList()
             : ItemSorting.ByCategory(shown).SelectMany(g => (place.Collapsed.Contains(g.Category) ? Enumerable.Empty<Line>() : g.Items.Select(Row))
@@ -122,7 +122,7 @@ internal sealed partial class GearWindow : Console
         if (i == Body.Slots.Length) { UiText.Print(this, x, y, Game.Loadouts.Count == 0 ? "還沒有存的組" : $"有 {Game.Loadouts.Count} 組", Color.White, room); return; }
         if (Game.Body.In(Body.Slots[i].Id) is not { } o) { UiText.Print(this, x, y, "—", Dark); return; }
         Icon(x, y, o);
-        UiText.Print(this, x + 3, y, MenuHost.Fit(Game.DisplayName(o), o, room - 3), MenuHost.TintOf(o) ?? Color.White, room - 3);
+        UiText.Print(this, x + 3, y, MenuHost.Fit(Game.ShownName(o), o, room - 3), MenuHost.TintOf(o) ?? Color.White, room - 3);
     }
 
     // 圖示佔兩個半格，只能放在偶數欄
@@ -192,7 +192,7 @@ internal sealed partial class GearWindow : Console
             UiText.Print(this, end, y, detail, Gray);
             if (line.Item is not { } o) { UiText.Print(this, RightX + 2, y, $"{(place.Collapsed.Contains(line.Category) ? "[+]" : "[-]")} {line.Category}", Yellow); continue; }
             Icon(RightX + 3, y, o);
-            UiText.Print(this, RightX + 6, y, MenuHost.Fit(Game.DisplayName(o), o, end - RightX - 7), MenuHost.TintOf(o) ?? Color.White, end - RightX - 7);
+            UiText.Print(this, RightX + 6, y, MenuHost.Fit(Game.ShownName(o), o, end - RightX - 7), MenuHost.TintOf(o) ?? Color.White, end - RightX - 7);
         }
         int above = place.Scroll, below = lines.Count - place.Scroll - Capacity;
         if (above > 0 || below > 0) UiText.Print(this, RightX, DetailY - 1, $" {(above > 0 ? $"↑{above} " : "")}{(below > 0 ? $"↓{below} " : "")}", Yellow);
@@ -202,7 +202,7 @@ internal sealed partial class GearWindow : Console
     private void DrawDetail()
     {
         if (Selected is not { } o) return;
-        var text = $"{Game.DisplayName(o)}　{MenuHost.Describe(o, Game.Player)}{string.Concat(MenuHost.ModLines(o).Select(l => "　" + l))}{(SelectedItem != null ? items.ChangeText(o) : "")}";
+        var text = $"{Game.ShownName(o)}　{MenuHost.Describe(o, Game.Player)}{string.Concat(MenuHost.ModLines(o).Select(l => "　" + l))}{(SelectedItem != null ? items.ChangeText(o) : "")}";
         var rows = UiText.Wrap(text, Width - 4);
         for (var i = 0; i < Math.Min(3, rows.Count); i++) UiText.Print(this, 2, DetailY + i, rows[i], Color.White);
     }

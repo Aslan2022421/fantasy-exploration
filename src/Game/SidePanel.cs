@@ -94,7 +94,8 @@ internal sealed class SidePanel : Console
             // 腳下的沒有箭頭，從箭頭那一欄寫起，後面的字才放得下
             var nameX = here ? 4 : 7;
             var room = weightX - nameX - 1;
-            UiText.Print(this, nameX, y, MenuHost.Fit(here ? $"{o.Name}（腳下）" : o.Name, o, room), Color.White, room);
+            var name = game.ShownName(o.Name);
+            UiText.Print(this, nameX, y, MenuHost.Fit(here ? $"{name}（腳下）" : name, o, room), Color.White, room);
             UiText.Print(this, weightX, y, weight, Palette.Of(DfColor.LightGray));
         }
     }

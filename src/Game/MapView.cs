@@ -208,7 +208,7 @@ internal sealed class MapView : Console
     }
 
     // 疊加資訊時那一格畫什麼：只畫生物（自己亮藍、敵對紅、友好綠、中立黃）、
-    // 可以撿的東西黃、箱子白、樓梯洋紅；其他的東西（地形、樹、牆、門、屍體等）都不畫
+    // 箱子黃、可以撿的東西白（R10）、樓梯洋紅；其他的東西（地形、樹、牆、門、屍體等）都不畫
     private static (GameObject Object, DfColor Color)? OverlayPick(GameState game, int x, int y, bool visible)
     {
         GameObject? best = null;
@@ -220,8 +220,8 @@ internal sealed class MapView : Console
             DfColor? c = o == game.Player ? DfColor.LightBlue
                 : o.IsCreature ? game.IsHostile(o) ? DfColor.Red : game.IsFriendly(o) ? DfColor.Green : DfColor.Yellow
                 : o.HasTag("Stairs") ? DfColor.LightMagenta
-                : o.HasPart<Container>() ? DfColor.White
-                : o.GetPart<Physics>()?.Takeable == true ? DfColor.Yellow
+                : o.HasPart<Container>() ? DfColor.Yellow
+                : o.GetPart<Physics>()?.Takeable == true ? DfColor.White
                 : null;
             if (c is not { } col) continue;
             best = o;

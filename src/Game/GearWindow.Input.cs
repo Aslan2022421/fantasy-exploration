@@ -54,7 +54,6 @@ internal sealed partial class GearWindow
         else if (k.IsKeyPressed(Keys.PageDown)) ScrollBy(Capacity);
         else if (k.IsKeyPressed(Keys.Tab)) items.ToggleEquipmentView();
         else if (k.IsKeyPressed(Keys.S)) { place.ByName = !place.ByName; (place.Item, place.Scroll) = (0, 0); Draw(); }
-        else if (k.IsKeyPressed(Keys.Insert)) { if (SelectedSlot is { } slot) { Game.SetMainHand(slot.Id); items.Refresh(); Draw(); } }
         else if (k.IsKeyPressed(Keys.Delete) || k.IsKeyPressed(Keys.Back)) items.OpenLoadouts();
         else if (k.IsKeyPressed(Keys.OemPlus) || NumPadKeys.Pressed(k, Keys.Add)) { place.Collapsed.Clear(); Draw(); }
         else if (k.IsKeyPressed(Keys.OemMinus) || NumPadKeys.Pressed(k, Keys.Subtract)) { place.Collapsed.UnionWith(categories); Draw(); }

@@ -15,6 +15,22 @@ public class SustenanceTests
         return (g, g.Player.GetPart<Stomach>()!);
     }
 
+    [Fact]
+    public void 身邊空地可以直接生營火_不能重疊或隔空放()
+    {
+        var (g, _) = Quiet();
+        int x = g.Player.X, y = g.Player.Y;
+        Assert.False(g.MakeCamp(x + 2, y));
+        Assert.False(g.MakeCamp(x, y));
+        var at = (from dx in Enumerable.Range(-1, 3)
+                  from dy in Enumerable.Range(-1, 3)
+                  where g.CanCampAt(x + dx, y + dy)
+                  select (X: x + dx, Y: y + dy)).First();
+        Assert.True(g.MakeCamp(at.X, at.Y));
+        Assert.False(g.MakeCamp(at.X, at.Y));
+        Assert.Single(g.Zone.ObjectsAt(at.X, at.Y), o => o.HasPart<Campfire>());
+    }
+
     private static void Turns(GameState g, int n) { for (var i = 0; i < n; i++) g.Wait(); }
 
     private static GameObject Give(GameState g, string blueprint) => g.Bag.Add(GameObjectFactory.Create(blueprint));

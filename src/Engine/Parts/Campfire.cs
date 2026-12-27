@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 營火（照 Qud 的 Campfire）：隨便煮一餐、選材料煮（怎麼煮在 Cooking）、照食譜煮、把生肉烤熟。冒險者不能自己生。
+// 營火（照 Qud 的 Campfire）：隨便煮一餐、選材料煮（怎麼煮在 Cooking）、照食譜煮、把生肉烤熟。
 // 灶台與鍋爐（Oven）也共用這三項煮食動作（R17），烤肉與醃製分開：烤肉只在營火、醃製只在灶台與鍋爐
 public sealed class Campfire : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>, IHandle<EndTurnEvent>
 {

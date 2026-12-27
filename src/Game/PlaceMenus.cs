@@ -61,8 +61,15 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
     }
 
     // 動作選單（照 Qud 的 AdventureMouseInteract、EquipmentAPI.TwiddleObject）：列出那一格最上面的東西能做的事。
-    // 沒看過的格子、只有地面的格子沒有選單，回傳 null
-    public ActionSpec? Actions(int x, int y) => ThingsAt(x, y).FirstOrDefault() is { } top ? ActionsOf(top) : null;
+    public ActionSpec? Actions(int x, int y)
+    {
+        if (!Game.Seen[x, y]) return null;
+        if (ThingsAt(x, y).FirstOrDefault() is { } top) return ActionsOf(top);
+        var rows = new List<ActionItem> { new('L', "查看", () => { host.Close(); lookAt(x, y); }) };
+        if (Game.CanCampAt(x, y))
+            rows.Add(new('C', "營火", () => { host.Close(); Game.MakeCamp(x, y); host.Refresh(); }));
+        return new ActionSpec("地面", null, rows, (x, y));
+    }
 
     // 那一格不只一樣東西時，先選要對哪一樣（Qud 的 AdventureMouseInteractAll）
     public ActionSpec? Everything(int x, int y)

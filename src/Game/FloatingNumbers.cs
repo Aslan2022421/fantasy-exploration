@@ -7,7 +7,7 @@ namespace FantasyExploration.Game;
 
 // 飄在地圖上的傷害數字與文字（照 Qud 的 CombatJuice.floatingText、CombatJuiceEntryText、Physics.ProcessTakeDamage）：
 // 紅色的「-5」，從那一格的上緣 1.5 秒內往上飄一格，到了就消失；同一個生物的下一個隔 0.6 秒才出來；傷害佔生命上限越多字越大。
-// 要害、格擋、狀態名（R7）用同一套，不隔 0.6 秒；同一格同一時間有兩個以上時往上一層層疊開，不疊在同一個位置。
+// 要害、格擋、狀態名（R7）用同一套，不隔 0.6 秒；同一格同一時間有兩個以上時往上一層層疊開，照每一個的高度算，不疊在同一個位置。
 // 用介面的字（比地圖一格窄），站在隔壁的兩個數字才不會疊在一起
 internal sealed class FloatingNumbers : ScreenObject
 {
@@ -39,10 +39,12 @@ internal sealed class FloatingNumbers : ScreenObject
         var from = delay && last.TryGetValue(who, out var before) ? Math.Max(now, before + Spacing) : now;
         if (delay) last[who] = from;
         var cell = new Point((int)(layout.TextCell.X * scale), (int)(layout.TextCell.Y * scale));
-        // 同一格還有飄著的就往上一層
-        var lift = numbers.Count(n => n.X == x && n.Y == y && from < n.From + FloatTime && n.From < from + FloatTime) * cell.Y;
-        var c = new Console(text.Length, 1) { Font = font, FontSize = cell, UsePixelPositioning = true, UseMouse = false, IsVisible = false };
-        for (var i = 0; i < text.Length; i++) c.SetGlyph(i, 0, text[i], color);
+        // 同一格還有飄著的，就疊在最高那一個的上面；先飄的已經往上走了一段，也算進去
+        var lift = 0;
+        foreach (var n in numbers.Where(n => n.X == x && n.Y == y && from < n.From + FloatTime && n.From < from + FloatTime))
+            lift = Math.Max(lift, n.Lift + (n.Size.Y + cell.Y + 1) / 2 + (int)(map.Cell.Y * Math.Max(0, from - n.From) / FloatTime));
+        var c = new Console(UiText.Width(text), 1) { Font = font, FontSize = cell, UsePixelPositioning = true, UseMouse = false, IsVisible = false };
+        UiText.Print(c, 0, 0, text, color);
         numbers.Add(new Number(c, x, y, cell, from, lift));
         Children.Add(c);
     }

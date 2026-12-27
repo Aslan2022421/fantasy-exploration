@@ -7,9 +7,9 @@ public class IntruderTests
 {
     public IntruderTests() => TestData.Load();
 
-    private static bool IsIntruders(Quest? q) => q is { Kind: QuestKind.Slay, SiteId: "" };
+    private static bool IsIntruders(Quest? q) => q is { Kind: QuestKind.Slay or QuestKind.Fetch, SiteId: "" };
 
-    private static (GameState g, Quest q) Offered() => Enumerable.Range(0, 80).Select(s => new GameState(s)).Select(g => (g, q: g.OfferQuest())).First(t => IsIntruders(t.q))!;
+    private static (GameState g, Quest q) Offered() => Enumerable.Range(0, 80).Select(s => new GameState(s)).Select(g => (g, q: g.OfferQuest())).First(t => IsIntruders(t.q) && t.q!.Target == "Wolf")!;
 
     private static Zone Hunted(GameState g, Quest q)
     {

@@ -191,7 +191,7 @@ public class ConversationTests
     [Fact]
     public void 村長託事_追問_拒絕兩次不同_答應後別人也知道_做完挑報酬_下次提到上次()
     {
-        var g = With(x => x.OfferQuest()!.Kind == QuestKind.Slay);
+        var g = With(x => x.OfferQuest() is { Kind: QuestKind.Slay, Target: "Wolf", Need: 2 });
         var (elder, name) = (Elder(g), Elder(g).GetPart<Person>()!.Name);
         var c = Choose(new Conversation(g, elder), You("you.help"));
         Assert.Contains("跑進來", c.Text);
@@ -215,13 +215,15 @@ public class ConversationTests
         Assert.Same(q, c.Finishing);
         g.TurnInQuest(c.Finishing!);
         c.Rewarded();
+        // 隔三十天才會再有事
+        g.Deeds.Last().Turn -= GameState.IntruderDays * Calendar.TurnsPerDay;
         Assert.Contains("上次" + q.TargetName, Choose(c, You("you.help")).Text);
     }
 
     [Fact]
     public void 找東西的任務問得出為什麼重要()
     {
-        var g = With(x => x.OfferQuest()!.Kind == QuestKind.Fetch);
+        var g = With(x => x.OfferQuest() is { Kind: QuestKind.Fetch });
         var c = Choose(new Conversation(g, Elder(g)), You("you.help"));
         Assert.Contains(g.OfferQuest()!.TargetName, c.Text);
         Assert.Equal(Speech.Raw($"matter.{g.OfferQuest()!.TargetName}").Single(), Choose(c, You("you.matter")).Text);
@@ -359,7 +361,7 @@ public class ConversationTests
         Take(Relics.Create(ruin, new Random(1)));
         Assert.Equal(ruin.RelicName, Assert.Single(g.Deeds, d => d.Kind == DeedKind.Relic).Thing);
 
-        var q = g.OfferQuest()!;
+        var q = TestData.AnyQuest(g);
         g.AcceptQuest(q);
         q.Progress = q.Need;
         g.TurnInQuest(q);

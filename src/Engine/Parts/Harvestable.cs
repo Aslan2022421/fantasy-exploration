@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 採得到東西的植株（照 Qud 的 Harvestable）：熟的才能採，不用工具、不會失敗，花一個動作；採完植株留著，變成沒熟的樣子。
 // 生成時沒熟的不會自己變熟（照 Qud），採過的才會再長：草藥隔 RegrowDays 天，果樹照矮人要塞一年一季。
-// 採與再長的檢查在 GameState.Harvesting
+// 採與再長的檢查在 GameState.Harvesting，村民採田裡的在 GameState.Farming
 public sealed class Harvestable : Part, IHandle<ObjectCreatedEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const string Harvest = "Harvest", UnripeSuffix = "（沒熟）";
@@ -23,8 +23,15 @@ public sealed class Harvestable : Part, IHandle<ObjectCreatedEvent>, IHandle<Get
 
     public bool Ripe { get; set; }
 
-    // 第幾回合採的；-1 是沒採過
-    public int PickedTurn { get; set; } = -1;
+    // 第幾回合採的；開局前採的是負的
+    public const int NeverPicked = int.MinValue;
+    public int PickedTurn { get; set; } = NeverPicked;
+
+    // 有人照顧的田平常幾成是熟的：照蓍草的 1:5（Qud 的 Lahbloom）
+    public const int TendedRipePercent = 20;
+
+    // 藍圖標籤：田裡的由哪一種村民採（藍圖名）
+    public const string HarvesterTag = "Harvester";
 
     public DfColor RipeColor { get; set; } = DfColor.LightGreen;
     public DfColor UnripeColor { get; set; } = DfColor.DarkGray;
@@ -65,9 +72,35 @@ public sealed class Harvestable : Part, IHandle<ObjectCreatedEvent>, IHandle<Get
     // 採過、時間也到了就再熟。turn 是現在第幾回合，now 是現在的日期
     internal void Regrow(long turn, Calendar now)
     {
-        if (Ripe || PickedTurn < 0 || !Due(turn, now)) return;
-        PickedTurn = -1;
+        if (Ripe || PickedTurn == NeverPicked || !Due(turn, now)) return;
+        PickedTurn = NeverPicked;
         SetRipe(true);
+    }
+
+    // ---- 有人照顧的田：長 RegrowDays 天熟，熟了再等一陣子才輪到它採，一輪一輪重複 ----
+
+    private long GrowTurns => (long)RegrowDays * Calendar.TurnsPerDay;
+    private long WaitTurns => GrowTurns * TendedRipePercent / (100 - TendedRipePercent);
+
+    // 田剛生成：每一株在一輪裡的哪個時候都有可能
+    internal void StartTended(long turn, Random rng) => Settle(rng.NextInt64(GrowTurns + WaitTurns), turn);
+
+    // 從第 since 回合到現在都有人在採：回傳這段時間採了幾次。只算隔幾天再長的
+    internal long TendSince(long since, long turn, Random rng)
+    {
+        if (RegrowDays <= 0 || (!Ripe && PickedTurn == NeverPicked)) return 0;
+        // 已經熟的不知道熟了多久
+        var age = Ripe ? GrowTurns + rng.NextInt64(WaitTurns) + turn - since : turn - PickedTurn;
+        Settle(age % (GrowTurns + WaitTurns), turn);
+        return age / (GrowTurns + WaitTurns);
+    }
+
+    // 上次採完過了 age 回合
+    private void Settle(long age, long turn)
+    {
+        var ripe = age >= GrowTurns;
+        PickedTurn = ripe ? NeverPicked : (int)(turn - age);
+        SetRipe(ripe);
     }
 
     private bool Due(long turn, Calendar now)

@@ -161,7 +161,7 @@ public class ReputationTests
         var home = Factions.OfVillage(g.Zone.WX, g.Zone.WY);
         void TurnIn(GameState x)
         {
-            var q = x.OfferQuest()!;
+            var q = TestData.AnyQuest(x);
             x.Quests.Add(q);
             q.Progress = Math.Max(1, q.Need);
             Assert.NotEqual("", x.TurnInQuest(q));

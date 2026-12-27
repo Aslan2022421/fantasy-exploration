@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 村民沒事時做的事（照 Qud 的 Bored 問 IdleQueryEvent、Bed、Chair、AIShopper、GoOnAShoppingSpree；出處見 design/trades.md）：
-// 晚上去空床睡、坐椅子、逛店。藍圖標籤 IdlesAround 的才會，有主人的床椅只給主人那一派
+// 晚上去空床睡、坐椅子、逛店；採田在 GameState.Farming。藍圖標籤 IdlesAround 的才會，有主人的床椅只給主人那一派
 public sealed partial class GameState
 {
     // 一張床、一張椅子這麼多回合內只給一個人
@@ -27,6 +27,12 @@ public sealed partial class GameState
     private void KeepErrand(GameObject c, Brain brain)
     {
         var (errand, x, y) = (brain.Errand, brain.ErrandX, brain.ErrandY);
+        if (errand == ToHarvest && Gap(c, x, y) <= 1)
+        {
+            brain.Errand = "";
+            ReapAt(c, x, y);
+            return;
+        }
         if ((c.X, c.Y) != (x, y) && WalkTo(c, x, y)) return;
         brain.Errand = "";
         if ((c.X, c.Y) != (x, y)) return;

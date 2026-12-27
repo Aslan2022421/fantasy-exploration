@@ -62,35 +62,51 @@ public class VillageCaveTests
         }
     }
 
-    [Fact]
-    public void 找東西的任務在村外的洞裡_世界地圖標在那裡()
+    // 舊版接下的「找回東西」：東西在 target 那一層，沒有 HuntZone、Thieves
+    private static (Quest q, GameObject item) OldFetch(GameState g, string target)
     {
-        var g = Enumerable.Range(0, 80).Select(s => new GameState(s)).First(x => x.OfferQuest()!.Kind == QuestKind.Fetch);
-        var village = g.Zone;
-        var (vx, vy) = (village.WX, village.WY);
-        var q = g.OfferQuest()!;
-        g.AcceptQuest(q);
-        var (cx, cy) = g.World.VillageCave(vx, vy)!.Value;
-        Assert.Equal(ZoneManager.MakeId(cx, cy, Zone.SurfaceZ + 1), q.Target);
-        Assert.Equal($"村子{GameState.Compass(cx - vx, cy - vy)}邊的洞裡", q.Place);
-        Assert.Equal($"哥布林摸進村子，偷走了{q.TargetName}，躲進村子{GameState.Compass(cx - vx, cy - vy)}邊的洞裡。把它拿回來。", q.Text);
-        g.RefreshWorldMap();
-        var mark = g.World.WorldMap.ObjectsAt(cx / ZoneManager.ZonesPerCell, cy / ZoneManager.ZonesPerCell).Single(o => o.HasPart<TerrainTravel>());
-        Assert.Equal("!", mark.GetPart<Render>()!.RenderString);
-        // 東西在那一區的地下第 1 層，從樓梯走得到
-        var cave = g.World.Zones[q.Target];
-        var item = cave.AllObjects().Single(o => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString());
-        ShowAll(cave);
+        var q = new Quest { Id = g.Quests.Count + 1, GiverZone = g.Zone.Id, Kind = QuestKind.Fetch, Target = target, TargetName = "銅鈴", Title = "找回銅鈴", Text = "哥布林摸進村子，偷走了銅鈴。" };
+        g.Quests.Add(q);
+        var at = target.Split('.').Select(int.Parse).ToArray();
+        var cave = g.World.GetZone(at[0], at[1], at[2]);
         var up = cave.AllObjects().Single(o => o.HasPart<StairsUp>());
-        foreach (var c in cave.AllObjects().Where(o => o.IsCreature).ToList()) cave.Remove(c);
-        Teleport(g, cave, up.X, up.Y);
-        Assert.NotNull(Pathfinder.FirstStep(cave, g.Player, item.X, item.Y));
-        Teleport(g, cave, item.X, item.Y);
-        g.PickUp(item);
-        Assert.True(q.Ready);
-        Teleport(g, village, 40, 12);
-        g.TurnInQuest(q);
-        Assert.True(q.TurnedIn);
+        var item = GameObjectFactory.Create("QuestItem");
+        item.GetPart<Render>()!.DisplayName = q.TargetName;
+        item.Tags["Quest"] = q.Id.ToString();
+        cave.Add(item, up.X, up.Y);
+        return (q, item);
+    }
+
+    // 第 51 版以前接下、東西在村外洞裡的任務：讀檔後地圖還標在那裡，撿得到、交得了
+    [Fact]
+    public void 舊存檔東西在洞裡的任務_讀檔後做得完()
+    {
+        var g = new GameState(3);
+        var village = g.Zone;
+        var (cx, cy) = g.World.VillageCave(village.WX, village.WY)!.Value;
+        OldFetch(g, ZoneManager.MakeId(cx, cy, Zone.SurfaceZ + 1));
+        var path = Path.Combine(Path.GetTempPath(), $"fe-oldfetch-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            root["FormatVersion"] = 51;
+            foreach (var name in new[] { "Thieves", "HuntZone" }) root["Quests"]![0]!.AsObject().Remove(name);
+            File.WriteAllText(path, root.ToJsonString());
+            var back = SaveGame.Load(path)!;
+            var q = back.CurrentQuest!;
+            back.RefreshWorldMap();
+            var mark = back.World.WorldMap.ObjectsAt(cx / ZoneManager.ZonesPerCell, cy / ZoneManager.ZonesPerCell).Single(o => o.HasPart<TerrainTravel>());
+            Assert.Equal("!", mark.GetPart<Render>()!.RenderString);
+            var cave = back.World.Zones[q.Target];
+            var item = cave.AllObjects().Single(o => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString());
+            Teleport(back, cave, item.X, item.Y);
+            back.PickUp(item);
+            Assert.True(q.Ready);
+            Teleport(back, back.World.GetZone(village.WX, village.WY, Zone.SurfaceZ), 40, 12);
+            Assert.NotEqual("", back.TurnInQuest(q));
+        }
+        finally { File.Delete(path); }
     }
 
     private static void DowngradeTo33(string path)
@@ -132,11 +148,11 @@ public class VillageCaveTests
         finally { File.Delete(path); }
     }
 
-    // 舊存檔（第 33 版）：地表已經去過的村莊樓梯還在村子底下、任務照舊去村子底下，已經接下的任務做得完；其他村莊用村外的洞口
+    // 舊存檔（第 33 版）：地表已經去過的村莊樓梯還在村子底下、已經接下的任務做得完；其他村莊用村外的洞口
     [Fact]
     public void 舊存檔去過的村莊維持原樣_其他村莊用村外的洞口()
     {
-        var g = Enumerable.Range(0, 90).Select(s => new GameState(s)).First(x => x.OfferQuest()!.Kind == QuestKind.Fetch);
+        var g = Enumerable.Range(0, 90).Select(s => new GameState(s)).First();
         var village = g.Zone;
         var (vx, vy) = (village.WX, village.WY);
         // 舊版生成的村莊地表有往下的樓梯
@@ -151,12 +167,8 @@ public class VillageCaveTests
             Assert.True(back.World.IsOldVillage(vx, vy));
             Assert.True(back.World.HasStairsDown(vx, vy, Zone.SurfaceZ));
             Assert.Contains(back.World.GetZone(vx, vy, Zone.SurfaceZ).AllObjects(), o => o.HasPart<StairsDown>());
-            // 舊村莊的任務照舊去村子底下
-            var q = back.OfferQuest()!;
-            Assert.Equal(QuestKind.Fetch, q.Kind);
-            Assert.Equal(ZoneManager.MakeId(vx, vy, Zone.SurfaceZ + 1), q.Target);
-            Assert.Equal("村子的地下第1層", q.Place);
-            back.AcceptQuest(q);
+            // 以前接下、東西在村子底下的任務
+            var (q, _) = OldFetch(back, ZoneManager.MakeId(vx, vy, Zone.SurfaceZ + 1));
             // 其他村莊沒有舊樓梯，洞口在村外
             var (wx, wy) = back.World.Villages[1];
             Assert.False(back.World.IsOldVillage(wx, wy));

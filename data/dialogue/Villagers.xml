@@ -178,9 +178,10 @@
   <say Id="you.help">有什麼要幫忙的嗎？</say>
   <say Id="quest.again">上次{thing}的事多虧你了。這次又要麻煩你。</say>
   <say Id="quest.slay">這幾天有{count}隻{foe}跑進來，在{place}晃來晃去，放羊的人都不敢過去。你打得過的話，幫我們處理掉。</say>
+  <say Id="quest.scout">這兩天有{count}隻{foe}躲在{place}，一直往村裡看，好像在數我們有幾個人。我怕牠們回去帶一大群過來。你打得過的話，幫我們處理掉。</say>
   <say Id="quest.none">現在沒有。有事我再找你。</say>
   <say Id="quest.great">有。{place}住著{foe}，已經殺過 {kills} 個人了，村裡沒有人敢往那邊去。你打得過的話，幫我們把牠除掉。</say>
-  <say Id="quest.fetch">有件事不太好意思開口。哥布林半夜溜進來，把我家的{thing}拿走了，躲進{place}。你能不能幫我找回來？</say>
+  <say Id="quest.fetch">有件事不太好意思開口。哥布林半夜溜進來，把我家的{thing}拿走了。有人看到{count}隻還在{place}鬼鬼祟祟的，東西八成帶在身上。你能不能幫我拿回來？</say>
   <say Id="quest.site.travelers">上次有幾個過路的在這裡住了一晚，喝多了，說起{place}。問在哪裡，又沒有人肯講清楚。我一直想知道，你能不能幫我去找？</say>
   <say Id="quest.site.records">我整理以前的紀錄，翻到有人寫過{place}，怎麼走卻只寫了一半。那裡現在變成什麼樣子，沒有人知道。你能不能幫我去找？</say>
   <say Id="site.path">只知道有條{path}經過{mark}，沿著往{dir}走就會到。</say>
@@ -219,6 +220,8 @@
   <say Id="done.site">真的有這個地方啊！你等等，我把怎麼走記下來。……好了，謝謝你。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.done.slay">跑進來的{foe}解決了。</say>
   <say Id="done.slay">真的？太好了，明天可以放羊了。來，這幾樣你挑一樣，別跟我客氣。</say>
+  <say Id="you.done.scout">躲在外面偷看的{foe}解決了。</say>
+  <say Id="done.scout">真的？那今天晚上大家可以好好睡了。來，這幾樣你挑一樣，別跟我客氣。</say>
   <say Id="you.done.great">我把{foe}除掉了。</say>
   <say Id="done.great">真的？……太好了，我這就去告訴大家。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.done.fetch">你看，是不是這個？</say>

@@ -164,6 +164,21 @@
     <description>穿著粗布衣服的村民，手上有繭。</description>
   </object>
 
+  <!-- 農夫、郊外的藥師：採自己村子的田（GameState.Farming），收下來的可以跟他買。不是開店的人，不補貨。
+       農夫顏色照 Qud 的 BaseFarmer（&y）；這一位藥師的顏色與撤退跟店裡的藥師一樣 -->
+  <object Name="Farmer" Inherits="Villager">
+    <part Name="Render" DisplayName="農夫" Color="LightGray" />
+    <tag Name="Harvests" />
+    <description>褲管捲到膝蓋，手上的泥還沒乾。</description>
+  </object>
+
+  <object Name="Herbalist" Inherits="Villager">
+    <part Name="Render" DisplayName="藥師" Color="Green" />
+    <part Name="SelfPreservation" Threshold="40" />
+    <tag Name="Harvests" />
+    <description>背著一個裝草藥的簍子，指甲縫是綠的。</description>
+  </object>
+
   <object Name="VillageElder" Inherits="Villager">
     <part Name="Render" DisplayName="村長" Color="LightCyan" />
     <part Name="Brain" Wanders="false" />

@@ -119,19 +119,19 @@ public class FindSiteTests
     }
 
     [Fact]
-    public void 三種任務約各三分之一_目的地的階級不超過二_問幾次都一樣()
+    public void 找地點約三分之一_目的地的階級不超過二_問幾次都一樣()
     {
-        var kinds = new List<QuestKind>();
+        var kinds = new List<QuestKind?>();
         for (var seed = 0; seed < 3; seed++)
         {
             var g = new GameState(seed);
             for (var done = 0; done < 60; done++)
             {
                 g.SiteOffers.Clear();
-                var q = g.OfferQuest()!;
-                kinds.Add(q.Kind);
+                var q = g.OfferQuest();
+                kinds.Add(q?.Kind);
                 g.Quests.Add(new Quest { GiverZone = g.Zone.Id, TurnedIn = true });
-                if (q.Kind != QuestKind.Site) continue;
+                if (q is not { Kind: QuestKind.Site }) continue;
                 var (x, y) = ZoneOf(q.Target);
                 Assert.InRange(g.World.SurfaceTierAt(x, y), 1, 2);
                 Assert.False(g.Knows(Site.Parse(q.SiteId)));
@@ -143,7 +143,7 @@ public class FindSiteTests
                 g.Quests.Add(new Quest { GiverZone = g.Zone.Id, TurnedIn = true });
             }
         }
-        foreach (var kind in Enum.GetValues<QuestKind>()) Assert.InRange(kinds.Count(k => k == kind), 42, 78);
+        Assert.InRange(kinds.Count(k => k == QuestKind.Site), 42, 78);
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public class FindSiteTests
             var g = SiteGame(i);
             for (var n = 0; n < 30; n++)
             {
-                var q = g.OfferQuest()!;
+                var q = TestData.AnyQuest(g);
                 Assert.Equal(g.Quests.Count + 1, q.Id);
                 if (q.Kind == QuestKind.Site)
                 {

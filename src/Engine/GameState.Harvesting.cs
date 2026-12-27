@@ -44,6 +44,8 @@ public sealed partial class GameState
     {
         if (!wasFrozen && last / SegmentsPerDay == Actions.Segments / SegmentsPerDay) return;
         var now = Now;
-        foreach (var o in zone.AllObjects()) o.GetPart<Harvestable>()?.Regrow(TurnsSurvived, now);
+        var workers = wasFrozen ? zone.Creatures.Where(o => o.BlueprintTag("Harvests") != null).ToList() : new();
+        foreach (var o in zone.AllObjects())
+            if (o.GetPart<Harvestable>() is { } plant && !TendedWhileAway(o, workers, last / ActionManager.SegmentsPerTurn)) plant.Regrow(TurnsSurvived, now);
     }
 }

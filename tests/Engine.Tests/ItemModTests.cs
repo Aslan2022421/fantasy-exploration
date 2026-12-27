@@ -88,7 +88,7 @@ public class ItemModRollTests : IDisposable
     {
         ItemMods.Chance = 100;
         var g = new GameState(3);
-        var q = g.OfferQuest()!;
+        var q = TestData.AnyQuest(g);
         g.Quests.Add(q);
         string Names() => string.Join("/", g.RewardsOf(q).SelectMany(r => r).Select(o => o.Name));
         Assert.Equal(Names(), Names());

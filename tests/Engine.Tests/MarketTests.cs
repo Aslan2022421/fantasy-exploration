@@ -192,8 +192,8 @@ public class MarketTests
             g.GoTo(m.Home.x, m.Home.y);
             for (var i = 0; i < 12; i++)
             {
-                if (g.OfferQuest() is not { } q) break;
-                if (q.Kind == QuestKind.Slay)
+                var q = TestData.AnyQuest(g);
+                if (q.HuntZone.Length > 0)
                 {
                     var at = q.HuntZone.Split('.').Select(int.Parse).ToArray();
                     // 有郊外就在郊外；9 區都有建築的才在裡面

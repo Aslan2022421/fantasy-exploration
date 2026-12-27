@@ -6,7 +6,7 @@ public sealed partial class Conversation
     private TalkOption Errand()
     {
         if (game.CurrentQuest is not { } q) return Topic("you.help", Offer);
-        if (q.Ready) return Finish($"you.done.{WordOf(q)}", q, () => Line($"done.{WordOf(q)}"));
+        if (q.Ready) return Finish($"you.done.{q.Word}", q, () => Line($"done.{q.Word}"));
         return Topic("you.progress", () => Say(q.Kind switch
         {
             QuestKind.Fetch => Line("progress.fetch", ("thing", q.TargetName)),
@@ -22,9 +22,6 @@ public sealed partial class Conversation
     private int KillsOf(Quest q) => game.World.Lairs.All.FirstOrDefault(l => l.Id == q.SiteId) is { } lair
         ? GreatBeasts.Find(game.World, lair.Id)?.Kills ?? 0 : 0;
 
-    // 台詞編號後面的字：slay、fetch、site；有名字的巨獸是 great
-    private static string WordOf(Quest q) => IsGreat(q) ? "great" : q.Kind.ToString().ToLowerInvariant();
-
     // 說完就挑報酬
     private TalkOption Finish(string you, Quest q, Func<string> answer) =>
         new(You(you, ("foe", q.TargetName), ("place", q.TargetName)), TalkAct.Reward, () => (Finishing, Text) = (q, answer()));
@@ -36,9 +33,9 @@ public sealed partial class Conversation
         var ask = q.Kind switch
         {
             QuestKind.Slay when IsGreat(q) => Line("quest.great", ("place", q.Place), ("foe", q.TargetName), ("kills", KillsOf(q).ToString())),
-            QuestKind.Slay => Line("quest.slay", ("place", q.Place), ("foe", q.TargetName), ("count", GameState.CountWord(q.Need))),
+            QuestKind.Slay => Line($"quest.{q.Word}", ("place", q.Place), ("foe", q.TargetName), ("count", GameState.CountWord(q.Need))),
             QuestKind.Site => Line($"quest.site.{q.Story}", ("place", q.TargetName)) + WayTo(q),
-            _ => Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place)),
+            _ => Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place), ("count", GameState.CountWord(q.Thieves))),
         };
         Consider(q, (last == null ? "" : Line("quest.again", ("thing", last.TargetName))) + ask, asked: false);
     }

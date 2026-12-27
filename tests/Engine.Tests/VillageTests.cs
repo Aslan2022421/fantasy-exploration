@@ -173,7 +173,7 @@ public class VillageTests
     [Fact]
     public void 打倒的任務_算數量_回報拿到東西_再給下一個()
     {
-        var g = Enumerable.Range(0, 50).Select(s => new GameState(s)).First(x => x.OfferQuest()!.Kind == QuestKind.Slay);
+        var g = Enumerable.Range(0, 50).Select(s => new GameState(s)).First(x => x.OfferQuest() is { Kind: QuestKind.Slay });
         var q = g.OfferQuest()!;
         g.AcceptQuest(q);
         Assert.Same(q, g.CurrentQuest);
@@ -196,45 +196,7 @@ public class VillageTests
         g.TurnInQuest(q);
         Assert.Equal(before + 1, g.Bag.Objects.Count);
         Assert.Null(g.CurrentQuest);
-        Assert.NotEqual(q.Id, g.OfferQuest()!.Id);
-    }
-
-    [Fact]
-    public void 找東西的任務_東西在說好的那一層_走得到_撿到就能回報()
-    {
-        var tested = 0;
-        for (var seed = 0; seed < 60 && tested < 12; seed++)
-        {
-            var g = new GameState(seed);
-            var village = g.Zone;
-            var q = g.OfferQuest()!;
-            if (q.Kind != QuestKind.Fetch) continue;
-            tested++;
-            g.AcceptQuest(q);
-            var (cx, cy) = g.World.VillageCave(village.WX, village.WY)!.Value;
-            Assert.Equal(ZoneManager.MakeId(cx, cy, Zone.SurfaceZ + 1), q.Target);
-            Assert.Equal($"村子{GameState.Compass(cx - village.WX, cy - village.WY)}邊的洞裡", q.Place);
-            Assert.Contains(q.Place, q.Text);
-            var cave = g.World.Zones[q.Target];
-            var item = cave.AllObjects().Single(o => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString());
-            Assert.Equal(q.TargetName, item.Name);
-            ShowAll(cave);
-            var up = cave.AllObjects().Single(o => o.HasPart<StairsUp>());
-            foreach (var c in cave.AllObjects().Where(o => o.IsCreature).ToList()) cave.Remove(c);
-            Teleport(g, cave, up.X, up.Y);
-            Assert.NotNull(Pathfinder.FirstStep(cave, g.Player, item.X, item.Y));
-            Teleport(g, cave, item.X, item.Y);
-            g.PickUp(item);
-            Assert.True(q.Ready);
-            g.Drop(item);
-            Assert.False(q.Ready);
-            g.PickUp(item);
-            Teleport(g, village, g.Zone == village ? g.Player.X : 40, 12);
-            g.TurnInQuest(q);
-            Assert.True(q.TurnedIn);
-            Assert.DoesNotContain(item, g.Bag.Objects);
-        }
-        Assert.True(tested >= 5);
+        Assert.NotEqual(q.Id, TestData.AnyQuest(g).Id);
     }
 
     [Fact]

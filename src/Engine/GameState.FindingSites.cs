@@ -37,7 +37,7 @@ public sealed partial class GameState
     };
 
     // 這一次輪到找地點的任務就給出來；不是、或沒有地方可以找是 null。
-    // Qud 三種任務機會一樣（Dynamic Village Quests），我們沒有「到遠處做一件事」，照樣是打倒、找回、找地點各三分之一
+    // Qud 三種任務機會一樣（Dynamic Village Quests），我們沒有「到遠處做一件事」，找地點照樣三分之一，其餘是狼與哥布林的事（GameState.Intruders）
     private Quest? OfferSite(int done)
     {
         var rng = new Random(unchecked(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, SiteSalt) * 31 + done * 7919));

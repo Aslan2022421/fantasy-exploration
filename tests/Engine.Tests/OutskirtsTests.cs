@@ -31,6 +31,7 @@ public class OutskirtsTests
         Assert.NotEmpty(zones);
         var farmland = 0;
         var sizes = new List<(int w, int h)>();
+        var (ripe, all) = (0, 0);
         foreach (var (zm, s, p) in zones)
         {
             var z = zm.GetZone(p.x, p.y, Zone.SurfaceZ);
@@ -40,6 +41,7 @@ public class OutskirtsTests
             var crops = Terrains.Tag(land, "Plant").Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (crops.Length == 0) { Assert.Empty(plants); continue; }
             farmland++;
+            (ripe, all) = (ripe + plants.Count(o => o.GetPart<Harvestable>()!.Ripe), all + plants.Count);
             var patches = plants.GroupBy(o => o.Tags["Field"]).ToList();
             Assert.InRange(patches.Count, 1, VillageOutskirts.MostFields);
             Assert.All(patches, g =>
@@ -48,7 +50,6 @@ public class OutskirtsTests
                 Assert.All(g, o =>
                 {
                     Assert.Equal(Factions.OfVillage(s.Home.x, s.Home.y), o.Owner);
-                    Assert.True(o.GetPart<Harvestable>()!.Ripe);
                     Assert.True(o.GetPart<Physics>()!.Takeable != true);
                 });
                 var xs = g.Select(o => o.X).ToList();
@@ -66,6 +67,8 @@ public class OutskirtsTests
             Assert.Equal(columns.Count, columns.Distinct().Count());
         }
         Assert.True(farmland > 0);
+        // 一直有人在收：大約兩成是熟的
+        Assert.InRange(ripe / (double)all, 0.17, 0.23);
         // R34：多半放得下 10×6
         Assert.Contains((VillageOutskirts.FieldWidth, VillageOutskirts.FieldHeight), sizes);
         Assert.True(sizes.Average(s => s.w * s.h) >= 30, $"平均 {sizes.Average(s => s.w * s.h):0} 格");
@@ -84,10 +87,13 @@ public class OutskirtsTests
             Assert.DoesNotContain(folks, o => o.Blueprint is "Merchant" or "VillageElder" or "Blacksmith" or "Apothecary" or "Butcher" or "Tanner" or "Carpenter");
             Assert.All(folks, o =>
             {
-                Assert.Equal("Villager", o.Blueprint);
+                Assert.Contains(o.Blueprint, new[] { "Villager", "Farmer", "Herbalist" });
                 Assert.Equal(Factions.OfVillage(s.Home.x, s.Home.y), o.GetPart<Brain>()!.Faction);
                 Assert.True(o.HasPart<Species>());
             });
+            // 有田就有採那種田的人，一種一個；沒有田就沒有
+            var jobs = z.AllObjects().Where(o => o.Tags.ContainsKey("Field")).Select(o => o.Blueprint == "ReedRootPlant" ? "Farmer" : "Herbalist").Distinct();
+            Assert.Equal(jobs.OrderBy(j => j), folks.Where(o => o.Blueprint != "Villager").Select(o => o.Blueprint).OrderBy(j => j));
             seen += folks.Count;
         }
         Assert.True(seen > 0);

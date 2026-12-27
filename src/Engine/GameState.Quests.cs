@@ -3,8 +3,6 @@ namespace FantasyExploration.Engine;
 // 任務與打聽：每個村莊的村長一次給一個任務，回報之後再給下一個
 public sealed partial class GameState
 {
-    private static readonly string[] LostThings = { "銀戒指", "舊族譜", "銅鈴", "家傳的酒杯" };
-
     public List<Quest> Quests { get; } = new();
 
     // 打聽到的村莊（世界座標），世界地圖上會標出來
@@ -13,7 +11,7 @@ public sealed partial class GameState
     // 這個村莊還沒結束的任務
     public Quest? CurrentQuest => Quests.FirstOrDefault(q => q.GiverZone == Zone.Id && !q.TurnedIn);
 
-    // 村長現在要託付的事；同一個村莊、同一個順位算出來的都一樣，問幾次都不變。沒有洞口、附近也沒有威脅時是 null
+    // 村長現在要託付的事；同一個村莊、同一個順位算出來的都一樣，問幾次都不變。附近沒有狼與哥布林、或剛解決過時是 null
     public Quest? OfferQuest()
     {
         var done = Quests.Count(q => q.GiverZone == Zone.Id);
@@ -21,29 +19,7 @@ public sealed partial class GameState
         // 託過一次事以後，偶爾會講起世界裡有名字的巨獸（G17）：三分之一機會，挑最近、還沒被打倒、冒險者打得過的
         if (done >= 1 && OfferGreatBeast(done) is { } beast) return beast;
         var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 100 + done));
-        var q = new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 };
-        // 9 區都有建築的大聚落沒有洞口，不託要進洞找東西的事；附近沒有威脅就不託打倒的事
-        var cave = World.IsOldVillage(Zone.WX, Zone.WY) ? (Zone.WX, Zone.WY) : World.VillageCave(Zone.WX, Zone.WY);
-        var slay = r.Next(2) == 0;
-        if ((slay || cave == null) && IntrudersNear() is { Count: > 0 } kinds) return IntruderQuest(q, kinds[r.Next(kinds.Count)], r);
-        if (cave == null) return null;
-        q.Kind = QuestKind.Fetch;
-        q.TargetName = LostThings[r.Next(LostThings.Length)];
-        if (World.IsOldVillage(Zone.WX, Zone.WY))
-        {
-            // 舊存檔的村莊：任務照舊去村子底下
-            q.Target = ZoneManager.MakeId(Zone.WX, Zone.WY, Zone.Z + 1);
-            q.Place = "村子的地下第1層";
-        }
-        else
-        {
-            // 洞口在村外的一區，任務去那一區的地下第 1 層
-            q.Target = ZoneManager.MakeId(cave.Value.x, cave.Value.y, Zone.Z + 1);
-            q.Place = $"村子{Compass(cave.Value.x - Zone.WX, cave.Value.y - Zone.WY)}邊的洞裡";
-        }
-        q.Title = $"找回{q.TargetName}";
-        q.Text = $"哥布林摸進村子，偷走了{q.TargetName}，躲進{q.Place}。把它拿回來。";
-        return q;
+        return IntrudersNear() is { Count: > 0 } kinds ? IntruderQuest(new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 }, kinds[r.Next(kinds.Count)], r) : null;
     }
 
     // 有名字的巨獸任務：沿用打倒的任務，SiteId 記著是哪一處據點的巨獸，TargetName 是牠的名字
@@ -79,21 +55,9 @@ public sealed partial class GameState
         Quests.Add(q);
         Log.Add($"你接下了任務「{q.Title}」。");
         // 有名字的巨獸只在牠的巢穴裡，不用另外補
-        if (q.Kind == QuestKind.Slay && q.SiteId.Length == 0) LetIn(q);
+        if (q.Kind != QuestKind.Site && q.SiteId.Length == 0) LetIn(q);
         if (q.Kind == QuestKind.Site) StartSite(q);
-        Remark($"mate.quest.{q.Kind.ToString().ToLowerInvariant()}", ("foe", q.TargetName), ("place", q.TargetName));
-        if (q.Kind != QuestKind.Fetch) return;
-        var id = q.Target.Split('.').Select(int.Parse).ToArray();
-        var cave = World.GetZone(id[0], id[1], id[2]);
-        var item = GameObjectFactory.Create("QuestItem", rng);
-        item.GetPart<Render>()!.DisplayName = q.TargetName;
-        item.Tags["Quest"] = q.Id.ToString();
-        var (sx, sy) = World.StairsDownPosition(id[0], id[1], id[2] - 1);
-        // 放在離樓梯至少 8 格、從樓梯走得到的地方
-        var reach = ZoneBuilder.Reachable(cave, sx, sy);
-        var spots = Around(sx, sy).Where(p => Math.Max(Math.Abs(p.x - sx), Math.Abs(p.y - sy)) >= 8 && reach[p.x, p.y] && cave.CanEnter(item, p.x, p.y)).Take(120).ToList();
-        var spot = spots.Count > 0 ? spots[rng.Next(spots.Count)] : (x: sx, y: sy);
-        cave.Add(item, spot.x, spot.y);
+        Remark($"mate.quest.{q.Word}", ("foe", q.TargetName), ("place", q.TargetName));
     }
 
     // 報酬可以挑幾樣（照 Qud 的 DynamicQuestRewardElement_ChoiceFromPopulation）

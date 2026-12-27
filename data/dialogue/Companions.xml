@@ -39,11 +39,14 @@
   <say Id="mate.quest.slay" Temper="Warm">當然要幫啊，放羊的人都不敢出門了。</say>
   <say Id="mate.quest.slay" Temper="Timid">{foe}會咬人的耶……你走前面好不好？</say>
   <say Id="mate.quest.slay" Temper="Cool">打幾隻{foe}而已。你說了算。</say>
+  <say Id="mate.quest.scout" Temper="Warm">讓牠們跑回去報信就麻煩了，我們快去。</say>
+  <say Id="mate.quest.scout" Temper="Timid">躲著偷看……牠們現在是不是也在看我們？</say>
+  <say Id="mate.quest.scout" Temper="Cool">愛看就讓牠們看個夠。走吧。</say>
   <say Id="mate.quest.site" Temper="Warm">{place}？走走看，找不到再問路。</say>
   <say Id="mate.quest.site" Temper="Timid">連在哪裡都不清楚……我們會不會迷路啊？</say>
   <say Id="mate.quest.site" Temper="Cool">反正都是走路。你帶路。</say>
   <say Id="mate.quest.fetch" Temper="Warm">那東西對人家很重要吧？我們去找回來。</say>
-  <say Id="mate.quest.fetch" Temper="Timid">要進洞裡喔……裡面很黑吧。</say>
+  <say Id="mate.quest.fetch" Temper="Timid">偷東西的還沒走遠吧……你走前面好不好？</say>
   <say Id="mate.quest.fetch" Temper="Cool">找東西我沒意見。你決定。</say>
 
   <!-- 做完委託 -->

@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 沒有目標時做什麼（照 Qud 的 GoalHandlers.Bored、Wander、WanderRandomly、Wait）：
 // 正在閒晃、正要去做閒事就走完；正在等就繼續等；成群的往同伴靠；離開出生點的走回去；有機率去閒晃；
-// 村民找床、椅子（GameState.VillageLife）；都沒有就等 1～10 回合再想。
+// 農夫與藥師採田（GameState.Farming）；村民找床、椅子（GameState.VillageLife）；都沒有就等 1～10 回合再想。
 // 看到冒險者（TryTrack 在這之前先問過）或被打，等待就中斷
 public sealed partial class GameState
 {
@@ -20,7 +20,7 @@ public sealed partial class GameState
         if (brain.StrollSteps > 0) { Stroll(c, brain); return; }
         if (brain.Errand.Length > 0) { KeepErrand(c, brain); return; }
         if (brain.WaitTurns > 0) { brain.WaitTurns--; return; }
-        if (Flock(c) || GoShopping(c, brain)) return;
+        if (Flock(c) || GoHarvest(c, brain) || GoShopping(c, brain)) return;
 
         var strolls = c.HasTag("Wanderer");
         if (!brain.Wanders && !strolls && brain.HomeX >= 0 && (c.X, c.Y) != (brain.HomeX, brain.HomeY)

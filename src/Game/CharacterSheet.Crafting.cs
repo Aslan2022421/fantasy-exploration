@@ -61,6 +61,21 @@ internal sealed partial class CharacterSheet
             var have = game.Have(n);
             lines.Add($"{{{{{(have >= n.Count ? 'G' : 'R')}|{n.Name}　有 {have}，要 {n.Count}}}}}");
         }
+        // R15：一直列出背包裡所有能用來製作的材料與數量；這一張要用的標出來，夠的綠、不夠的紅
+        var held = game.HeldMaterials();
+        lines.Add("");
+        lines.Add("{{W|手上的材料}}");
+        if (held.Count == 0) lines.Add("{{K|（背包裡沒有材料）}}");
+        foreach (var (blueprint, name, count) in held)
+        {
+            var need = r.Needs.FirstOrDefault(n => n.Of.Contains(blueprint));
+            if (need == null) lines.Add($"{name}　{count}");
+            else
+            {
+                var enough = need.Mix ? game.Have(need) >= need.Count : count >= need.Count;
+                lines.Add($"{{{{{(enough ? 'G' : 'R')}|{name}　{count}（要 {need.Count}）}}}}");
+            }
+        }
         lines.Add("");
         lines.Add(r.Anvil ? "要貼著鐵砧，花一個動作。" : "到哪裡都能做，花一個動作。");
         if (why.Count > 0) lines.Add($"\n{{{{R|現在做不了：{string.Join("、", why)}。}}}}");

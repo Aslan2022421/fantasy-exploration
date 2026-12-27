@@ -51,6 +51,21 @@ public class CraftingTests
         Assert.All(Recipes.All.SelectMany(r => r.Needs).SelectMany(n => n.Of), m => Assert.True(sources.Contains(m) || made.Contains(m), m));
     }
 
+    // R15：手上的材料列出每一種配方用得上的東西與總數，不是材料的不列
+    [Fact]
+    public void 手上的材料列出全部種類與數量()
+    {
+        var g = Smithy(knows: false);
+        Give(g, "IronOre", 2);
+        Give(g, "IronOre", 1);
+        Give(g, "CopperOre", 1);
+        Give(g, "Club", 1);
+        var held = g.HeldMaterials();
+        Assert.Equal(new[] { "CopperOre", "IronOre" }, held.Select(m => m.Blueprint).OrderBy(b => b).ToArray());
+        Assert.Equal(3, held.Single(m => m.Blueprint == "IronOre").Count);
+        Assert.All(held, m => Assert.Equal(GameObjectFactory.NameOf(m.Blueprint), m.Name));
+    }
+
     [Fact]
     public void 熔煉要貼著鐵砧_一次一個動作_數量照舊版()
     {

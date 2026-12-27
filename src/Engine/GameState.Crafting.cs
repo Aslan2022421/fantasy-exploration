@@ -18,6 +18,17 @@ public sealed partial class GameState
 
     private int HaveOf(string blueprint) => MaterialsOf(blueprint).Sum(o => o.Count);
 
+    // 背包裡任何一張配方用得上的材料種類與總數（R15）：製作畫面一直列出所有手上的材料與數量。
+    // 標記重要的、壞掉的、生鏽的不算材料，跟 Have 的取法一樣；照名字排
+    public List<(string Blueprint, string Name, int Count)> HeldMaterials()
+    {
+        var used = Recipes.All.SelectMany(r => r.Needs).SelectMany(n => n.Of).ToHashSet();
+        return Bag.Objects.Where(o => used.Contains(o.Blueprint) && !o.IsImportant && !o.IsBusted)
+            .GroupBy(o => o.Blueprint)
+            .Select(g => (Blueprint: g.Key, Name: GameObjectFactory.NameOf(g.Key), Count: g.Sum(o => o.Count)))
+            .OrderBy(m => m.Name, StringComparer.Ordinal).ToList();
+    }
+
     // 這種材料現在用得上幾個：能混的全部加起來，不能混的看最多的那一種
     public int Have(RecipeNeed need) => need.Mix ? need.Of.Sum(HaveOf) : need.Of.Max(HaveOf);
 

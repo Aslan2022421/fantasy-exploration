@@ -112,27 +112,21 @@ public static class MarketBuilder
         Scatter(zone, hut.Shrink(1).Cells, Populations.Roll("Market Pen Hut", rng), rng);
     }
 
-    // 把抽到的東西散在這幾格的空地上；營火放在最中間。樹與營火沒有主人
+    // 把抽到的東西散在這幾格的空地上。樹沒有主人
     private static void Scatter(Zone zone, IEnumerable<(int x, int y)> cells, List<(string Blueprint, int Count)> things, Random rng)
     {
         var free = cells.Where(p => zone.ObjectsAt(p.x, p.y).All(o => o.HasTag("Floor"))).OrderBy(p => p).ToList();
         foreach (var (blueprint, count) in things)
             for (var left = count; left > 0 && free.Count > 0; left--)
             {
-                var at = blueprint == "Campfire" ? Middle(free) : free[rng.Next(free.Count)];
+                var at = free[rng.Next(free.Count)];
                 free.Remove(at);
                 var kind = GameObjectFactory.Template(blueprint)!;
                 if (kind.HasPart<Talker>()) MarketStalls.AddPerson(zone, blueprint, at.x, at.y, rng);
                 else if (kind.IsCreature) VillageBuilder.Place(zone, blueprint, at.x, at.y, rng, zone.Tier);
-                else if (kind.HasTag("Tree") || blueprint == "Campfire") zone.Add(GameObjectFactory.Create(blueprint, rng, zone.Tier), at.x, at.y);
+                else if (kind.HasTag("Tree")) zone.Add(GameObjectFactory.Create(blueprint, rng, zone.Tier), at.x, at.y);
                 else VillageBuilder.Put(zone, blueprint, at.x, at.y, rng);
             }
-    }
-
-    private static (int x, int y) Middle(List<(int x, int y)> cells)
-    {
-        var (cx, cy) = (cells.Average(p => p.x), cells.Average(p => p.y));
-        return cells.MinBy(p => Math.Abs(p.x - cx) + Math.Abs(p.y - cy));
     }
 
     private static void AddWall(Zone zone, string blueprint, int x, int y, string? glyph, Random rng)

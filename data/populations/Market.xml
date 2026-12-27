@@ -31,9 +31,8 @@
         <object Blueprint="MarketTraveler" Number="0-2" Chance="74" />
       </group>
       <group Weight="10" />
-      <!-- 營火旁邊的客人：PilgrimsStill 1～2 -->
+      <!-- 客人：PilgrimsStill 1～2 -->
       <group>
-        <object Blueprint="Campfire" />
         <object Blueprint="MarketTraveler" Number="1-2" />
       </group>
     </group>

@@ -64,6 +64,8 @@ public sealed class GameOptions
 
     // 畫面：飄傷害數字、冒險者的字依生命變色、樓梯一直標亮、右欄的小地圖與附近物品（Qud 右欄兩樣預設關，我們開，自訂）
     public bool FloatingDamage { get; set; } = true;
+    // 地圖底色跟著時刻與深度變（R9，照 QudHack）
+    public bool MapBackground { get; set; } = true;
     public bool HpColor { get; set; } = true;
     public bool HighlightStairs { get; set; }
     public bool ShowMiniMap { get; set; } = true;

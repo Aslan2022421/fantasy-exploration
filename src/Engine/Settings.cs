@@ -75,6 +75,7 @@ public sealed record OptionRow(string Category, string Name, string[] Choices, F
         Switch(Fight, "飄傷害數字", o => o.FloatingDamage, (o, v) => o.FloatingDamage = v),
 
         Switch(Screen, "冒險者的字依生命變色", o => o.HpColor, (o, v) => o.HpColor = v),
+        Switch(Screen, "地圖底色跟著時刻與深度", o => o.MapBackground, (o, v) => o.MapBackground = v),
         Switch(Screen, "樓梯一直標亮", o => o.HighlightStairs, (o, v) => o.HighlightStairs = v),
         Switch(Screen, "右欄顯示小地圖", o => o.ShowMiniMap, (o, v) => o.ShowMiniMap = v),
         Switch(Screen, "右欄顯示附近物品", o => o.ShowNearby, (o, v) => o.ShowNearby = v),

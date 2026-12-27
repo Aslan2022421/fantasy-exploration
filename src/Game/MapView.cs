@@ -104,6 +104,14 @@ internal sealed class MapView : Console
     {
         this.Clear();
         Follow(game);
+        // 底色（R9）：地表照時刻、地下照深度；世界地圖與按住 Alt 時照舊全黑
+        var sky = game.Options.MapBackground && !game.Zone.IsWorldMap
+            ? MapBackground.At(game.Now.TurnOfDay, game.Zone.Depth) : (R: 0, G: 0, B: 0);
+        var bg = new Color(sky.R, sky.G, sky.B);
+        if (Overlay) bg = Color.Black;
+        for (var x = 0; x < Zone.Width; x++)
+            for (var y = 0; y < Zone.Height; y++)
+                this.SetBackground(x, y, bg);
         if (Overlay)
         {
             for (var x = 0; x < Zone.Width; x++)
@@ -126,7 +134,7 @@ internal sealed class MapView : Console
                     var o = Top(game, x, y, visible);
                     if (o?.GetPart<Render>() is not { } r) continue;
                     var (glyph, color) = visible ? WithEffects(o, r) : (r.RenderString, r.ShownColor);
-                    this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.OfMap(color) : Palette.Remembered, Color.Black);
+                    this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.OfMap(color) : Palette.Remembered, bg);
                     // 冒險者的字照剩下的生命變色（Qud 的 HPColor）；有效果記號時照記號
                     if (o == game.Player && game.Options.HpColor && color == r.Color && glyph == r.RenderString)
                     {
@@ -167,7 +175,7 @@ internal sealed class MapView : Console
                     _ => DfColor.LightMagenta,
                 },
             };
-            this.SetGlyph(m.X, m.Y, glyph, Palette.OfMap(color), Color.Black);
+            this.SetGlyph(m.X, m.Y, glyph, Palette.OfMap(color), bg);
         }
     }
 

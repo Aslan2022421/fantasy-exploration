@@ -92,18 +92,19 @@ internal sealed partial class PlaceMenus
         })).ToList()));
     }
 
-    // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯、會給任務的人（村長）
+    // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯、村長、有事要託或託了你的人（名字後面寫），
     // 和開店的人（商人與工匠，名字後面寫賣什麼，R4）；一般村民不列，不列箱子、地上的物品、敵對生物；
     // 照距離由近到遠排，a～z 選；站在那裡時寫已經在這裡了
     public void PointsOfInterest()
     {
         var me = Game.Player;
         int Far(GameObject o) => Math.Max(Math.Abs(o.X - me.X), Math.Abs(o.Y - me.Y));
+        string Label(GameObject o) => string.Join("，", new[] { o.Name, o.IsTrader ? "賣" + VillageTrades.SellsOf(o) : "", o.HasPart<Talker>() ? Game.MatterText(o) : "" }.Where(t => t != ""));
         var rows = Game.Zone.AllObjects()
             .Where(o => Game.Seen[o.X, o.Y] && !o.IsDead && !Game.IsHostile(o) &&
-                        (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true || o.IsTrader))
+                        (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true || o.IsTrader || o.HasPart<Talker>() && Game.MatterText(o) != ""))
             .OrderBy(Far)
-            .Select(o => new ListRow(o.GetPart<Render>(), o.IsTrader ? $"{o.Name}，賣{VillageTrades.SellsOf(o)}" : o.Name,
+            .Select(o => new ListRow(o.GetPart<Render>(), Label(o),
                 Far(o) == 0 ? "腳下" : $"{GameState.Compass(o.X - me.X, o.Y - me.Y)}　{Far(o)} 格", () =>
             {
                 host.Close();

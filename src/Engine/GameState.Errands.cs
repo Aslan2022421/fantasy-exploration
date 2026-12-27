@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 沒有狼與哥布林要處理時，村長改託的事（使用者定）：送信、送產物、送一件物品（GameState.Parcels）、採藥採礦（GameState.GatherQuests）。
+// 沒有狼與哥布林要處理時託的事（使用者定；誰來託在 GameState.Givers）：送信、送產物、送一件物品（GameState.Parcels）、採藥採礦（GameState.GatherQuests）。
 // 送的到收件人手上就當場結清、由對方拿報酬出來（v0.1.7 的 villager-quest），不用再回來。
 // 託過的同一種，結束後隔 30 天才會再有，跟狼與哥布林一樣
 public sealed partial class GameState
@@ -25,26 +25,17 @@ public sealed partial class GameState
 
     private static readonly QuestKind[] Errands = { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel, QuestKind.Gather };
 
-    // 各村開過口、還沒接的。跟找地點的一樣存著，之後再問還是同一件
-    public List<Quest> ErrandOffers { get; } = new();
-
-    private Quest? OfferErrand(int done)
+    // 現在託得出來的，順序打散；free 是這一種沒有別人在託
+    private IEnumerable<Quest?> OfferErrands(int turn, Func<string, bool> free)
     {
-        if (ErrandOffers.FirstOrDefault(o => o.GiverZone == Zone.Id) is not { } q)
-        {
-            var r = new Random(unchecked(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, ErrandSalt) * 31 + done * 7919));
-            var kinds = Errands.Where(k => !JustDone(k)).ToArray();
-            r.Shuffle(kinds);
-            if (kinds.Select(k => MakeErrand(k, r)).FirstOrDefault(made => made != null) is not { } made) return null;
-            made.GiverZone = Zone.Id;
-            ErrandOffers.Add(q = made);
-        }
-        q.Id = Quests.Count + 1;
-        return q;
+        var r = new Random(unchecked(World.ZoneSeed(Town.WX, Town.WY, Town.Z, ErrandSalt) * 31 + turn * 7919));
+        var kinds = Errands.Where(k => !JustDone(k) && free(new Quest { Kind = k }.Word)).ToArray();
+        r.Shuffle(kinds);
+        return kinds.Select(k => MakeErrand(k, r));
     }
 
     // 這個村子最近才託過這一種：做完、放棄、逾期的都算
-    private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Zone.Id
+    private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Town.Id
         && Actions.Turns < q.EndTurn + (long)IntruderDays * Calendar.TurnsPerDay);
 
     // 現在託不出這一種是 null
@@ -56,13 +47,13 @@ public sealed partial class GameState
         _ => GoodsQuest(r),
     };
 
-    private List<(int x, int y)> NearVillages => World.Villages.Where(v => v != (Zone.WX, Zone.WY))
-        .OrderBy(v => Math.Max(Math.Abs(v.x - Zone.WX), Math.Abs(v.y - Zone.WY))).ThenBy(v => v).Take(DeliveryPicks).ToList();
+    private List<(int x, int y)> NearVillages => World.Villages.Where(v => v != (Town.WX, Town.WY))
+        .OrderBy(v => Math.Max(Math.Abs(v.x - Town.WX), Math.Abs(v.y - Town.WY))).ThenBy(v => v).Take(DeliveryPicks).ToList();
 
     // 這裡產的，送到當地不產的聚落
     private Quest? GoodsQuest(Random r)
     {
-        var goods = VillageTrades.ProductsOf(World, Zone.WX, Zone.WY).Select(p => (Product: p, To: NearVillages.Where(v => !VillageTrades.ProductsOf(World, v.x, v.y).Contains(p)).ToList()))
+        var goods = VillageTrades.ProductsOf(World, Town.WX, Town.WY).Select(p => (Product: p, To: NearVillages.Where(v => !VillageTrades.ProductsOf(World, v.x, v.y).Contains(p)).ToList()))
             .Where(g => g.To.Count > 0).ToList();
         if (goods.Count == 0) return null;
         var (product, to) = goods[r.Next(goods.Count)];
@@ -81,9 +72,9 @@ public sealed partial class GameState
         var where = $"{q.Place}的{q.Receiver}（{who.Name}）";
         (q.Title, q.Text) = q.Kind switch
         {
-            QuestKind.Letter => ($"送信給{q.Receiver}", $"把信送到村子{Compass(to.x - Zone.WX, to.y - Zone.WY)}邊，交給{where}。"),
-            QuestKind.Parcel => ($"把{q.TargetName}送給{q.Receiver}", $"把{q.TargetName}送到村子{Compass(to.x - Zone.WX, to.y - Zone.WY)}邊，交給{where}。"),
-            _ => ($"把{q.TargetName}送給{q.Receiver}", $"那邊不產{q.TargetName}。把貨箱送到村子{Compass(to.x - Zone.WX, to.y - Zone.WY)}邊，交給{where}。"),
+            QuestKind.Letter => ($"送信給{q.Receiver}", $"把信送到村子{Compass(to.x - Town.WX, to.y - Town.WY)}邊，交給{where}。"),
+            QuestKind.Parcel => ($"把{q.TargetName}送給{q.Receiver}", $"把{q.TargetName}送到村子{Compass(to.x - Town.WX, to.y - Town.WY)}邊，交給{where}。"),
+            _ => ($"把{q.TargetName}送給{q.Receiver}", $"那邊不產{q.TargetName}。把貨箱送到村子{Compass(to.x - Town.WX, to.y - Town.WY)}邊，交給{where}。"),
         };
         return q;
     }
@@ -91,7 +82,6 @@ public sealed partial class GameState
     // 接下：東西交到手上，目的地標上世界地圖
     private void StartErrand(Quest q)
     {
-        ErrandOffers.Remove(q);
         // 本來就帶著的也算
         if (!q.IsDelivery) { CheckQuestItems(); return; }
         var at = ZoneOf(q.Target);
@@ -135,23 +125,15 @@ public sealed partial class GameState
     // 這個人收得下的、東西也在身上的委託
     public Quest? DeliveryFor(GameObject who) => Quests.FirstOrDefault(q => q is { IsDelivery: true, TurnedIn: false } && HeldFor(q) != null && Receives(who, q));
 
-    // 收件人本人；人不在了（死了，或成了冒險者的同伴）就由那個村子的村長代收，村長也不在就誰都行
-    private bool Receives(GameObject who, Quest q)
-    {
-        if (who.IsCompanion) return false;
-        if (who.Id == q.ReceiverId) return true;
-        if (who.Zone?.Id != q.Target || !ReceiverGone(q)) return false;
-        return who.GetPart<Talker>() is { QuestGiver: true } || !who.Zone.Creatures.Any(o => !o.IsDead && o.GetPart<Talker>() is { QuestGiver: true });
-    }
-
-    public bool ReceiverGone(Quest q) => !World.Zones.Values.Any(z => z.CreatureWithId(q.ReceiverId) is { IsDead: false, IsCompanion: false });
+    // 收件人本人；人不在了就由那個村子的村長代收，村長也不在就誰都行
+    private bool Receives(GameObject who, Quest q) => StandsFor(who, q.ReceiverId, q.Target);
 
     // ---- 放棄 ----
 
     // 託你的事可以說不做了的；物品不在身上就不能說，等逾期一起算
     public bool CanGiveUp(Quest q) => !q.TurnedIn && (q.Kind == QuestKind.Gather || q.IsDelivery && (q.Kind != QuestKind.Parcel || HeldFor(q) != null));
 
-    // 跟託的村長說不做了：東西還回去，信與貨箱掉在別處的也不留
+    // 跟託的人說不做了：東西還回去，信與貨箱掉在別處的也不留
     public void GiveUp(Quest q)
     {
         if (!CanGiveUp(q)) return;

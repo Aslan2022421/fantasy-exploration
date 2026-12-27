@@ -69,6 +69,13 @@ public static class VillageTrades
         }).ToList();
     }
 
+    // 這裡賣這種產物的是哪一種商人（藍圖名）；沒有是空的
+    public static string SellerOf(ZoneManager zm, int wx, int wy, string product)
+    {
+        var at = ProductsOf(zm, wx, wy).IndexOf(product);
+        return at < 0 ? "" : TraderOf(Livelihoods(zm, wx, wy)[at]);
+    }
+
     // 維生方式對應的商人（貨只用已有的東西；賣菜的「菜販」賣蘆葦根）
     public static string TraderOf(string livelihood) => livelihood switch
     {

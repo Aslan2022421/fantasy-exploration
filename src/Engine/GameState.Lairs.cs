@@ -21,12 +21,12 @@ public sealed partial class GameState
     // 村民講得到的最近一處據點，最遠到隔壁那一格世界地圖（舊版是離村子約一區）；附近沒有就是 null
     private const int GossipZones = ZoneManager.ZonesPerCell + 1;
 
-    public Lair? NearbyLair() => LairsAround().FirstOrDefault();
+    public Lair? NearbyLair() => LairsAround(Zone).FirstOrDefault();
 
     // 附近的每一處，由近到遠
-    private IEnumerable<Lair> LairsAround()
+    private IEnumerable<Lair> LairsAround(Zone from)
     {
-        int Away(Lair l) => Math.Max(Math.Abs(l.WX - Zone.WX), Math.Abs(l.WY - Zone.WY));
+        int Away(Lair l) => Math.Max(Math.Abs(l.WX - from.WX), Math.Abs(l.WY - from.WY));
         return World.Lairs.All.Where(l => Away(l) <= GossipZones).OrderBy(Away).ThenBy(l => (l.WX, l.WY));
     }
 

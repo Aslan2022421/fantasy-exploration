@@ -10,7 +10,7 @@ public class GoblinErrandTests
     private static bool IsTheft(Quest q) => q.Kind == QuestKind.Fetch;
     private static bool IsScouting(Quest q) => q is { Kind: QuestKind.Slay, Story: Quest.Scouting };
 
-    // 找一個村長剛好託這種事的村子，冒險者就在那裡
+    // 找一個剛好有人託這種事的村子，冒險者就在那裡
     private static (GameState g, Quest q) Offered(Func<Quest, bool> wanted)
     {
         for (var seed = 1; seed <= 20; seed++)
@@ -19,7 +19,7 @@ public class GoblinErrandTests
             foreach (var v in g.World.Villages.Where(v => g.World.Lairs.All.Any(l => l.Owner == "Goblin" && Math.Max(Math.Abs(l.WX - v.x), Math.Abs(l.WY - v.y)) <= 4)).ToList())
             {
                 g.GoTo(v.x, v.y);
-                if (g.OfferQuest() is { } q && wanted(q)) return (g, q);
+                if (g.OfferQuest(wanted) is { } q) return (g, q);
             }
         }
         throw new InvalidOperationException("找不到託這種事的村子");
@@ -33,7 +33,6 @@ public class GoblinErrandTests
 
     private static List<GameObject> Pack(GameState g, Quest q) => Hunted(g, q).Creatures.Where(o => o.Tags.GetValueOrDefault(GameState.IntruderTag) == q.Id.ToString()).ToList();
 
-    private static GameObject Elder(GameState g) => g.Zone.Creatures.Single(o => o.GetPart<Talker>() is { QuestGiver: true });
 
     private static Conversation Pick(Conversation c, string id, params (string, string)[] with)
     {
@@ -65,10 +64,12 @@ public class GoblinErrandTests
                 g.GoTo(v.x, v.y);
                 for (var i = 0; i < 6; i++)
                 {
-                    var q = g.OfferQuest();
-                    if (q != null && (IsTheft(q) || IsScouting(q)))
+                    var q = g.OfferQuest(o => IsTheft(o) || IsScouting(o));
+                    if (q != null)
                     {
                         if (IsTheft(q)) theft++; else scouting++;
+                        // 偷東西的由失主開口，偵查的由村長
+                        Assert.Equal(IsTheft(q) ? "Villager" : "VillageElder", g.GiverOf(q)!.Blueprint);
                         Assert.Contains("Goblin", g.IntrudersNear());
                         var there = q.HuntZone.Split('.').Select(int.Parse).ToArray();
                         Assert.Equal(Zone.SurfaceZ, there[2]);
@@ -78,7 +79,8 @@ public class GoblinErrandTests
                         Assert.Contains(q.Place, q.Text);
                     }
                     // 哥布林單純跑進來的那一種不再有
-                    Assert.False(q is { Kind: QuestKind.Slay, Target: "Goblin", Story: "" });
+                    Assert.DoesNotContain(g.OffersHere, o => o is { Kind: QuestKind.Slay, Target: "Goblin", Story: "" });
+                    g.Offers.Clear();
                     g.Quests.Add(new Quest { GiverZone = g.Zone.Id, TurnedIn = true });
                 }
             }
@@ -95,7 +97,7 @@ public class GoblinErrandTests
     {
         var (g, q) = Offered(IsTheft);
         var home = (g.Zone.WX, g.Zone.WY);
-        var talk = Pick(new Conversation(g, Elder(g)), "you.help");
+        var talk = Pick(new Conversation(g, g.GiverOf(q)!), "you.help");
         Assert.Contains(q.TargetName, talk.Text);
         Assert.Contains(q.Place, talk.Text);
         Assert.DoesNotMatch("[{}洞]", talk.Text);
@@ -112,7 +114,7 @@ public class GoblinErrandTests
         Fetch(g, q);
         Assert.True(q.Ready);
         g.GoTo(home.WX, home.WY);
-        talk = new Conversation(g, Elder(g));
+        talk = new Conversation(g, g.GiverOf(q)!);
         Assert.Equal(TalkAct.Reward, talk.Options[0].Act);
         Assert.NotEqual("", g.TurnInQuest(q));
         Assert.DoesNotContain(g.Bag.Objects, o => o.HasTag("Quest"));
@@ -126,7 +128,7 @@ public class GoblinErrandTests
     public void 偵查地形_處理掉就能回報(bool mine)
     {
         var (g, q) = Offered(IsScouting);
-        var talk = Pick(new Conversation(g, Elder(g)), "you.help");
+        var talk = Pick(new Conversation(g, g.GiverOf(q)!), "you.help");
         Assert.Contains(q.Place, talk.Text);
         Assert.DoesNotMatch("[{}洞]", talk.Text);
         Pick(talk, "you.accept");
@@ -137,7 +139,7 @@ public class GoblinErrandTests
         var killer = mine ? g.Player : g.Zone.Creatures.First(o => o.Blueprint == "Villager");
         foreach (var o in pack) Damage.Deal(o, 1000, killer);
         Assert.True(q.Ready);
-        talk = Pick(new Conversation(g, Elder(g)), "you.done.scout", ("foe", q.TargetName));
+        talk = Pick(new Conversation(g, g.GiverOf(q)!), "you.done.scout", ("foe", q.TargetName));
         Assert.Equal(Speech.Raw("done.scout").Single(), talk.Text);
         Assert.NotEqual("", g.TurnInQuest(q));
         CoolsDown(g);

@@ -20,6 +20,8 @@ public static class Speech
 
     public static IReadOnlyCollection<string> Ids { get { lock (Known) return Known.Keys.ToList(); } }
 
+    public static bool Has(string id) { lock (Known) return Known.ContainsKey(id); }
+
     // 每一句的原文（測試用）
     public static IEnumerable<string> Raw(string id) { lock (Known) return Known[id].Select(s => s.Text).ToList(); }
 

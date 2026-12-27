@@ -11,6 +11,10 @@ public sealed class Quest
     public string Title { get; set; } = "";
     public string Text { get; set; } = "";
     public string GiverZone { get; set; } = "";
+
+    // 是誰託的：編號與名字（GameState.Givers）。GiverZone 是他那個聚落的中心
+    public int GiverId { get; set; }
+    public string Giver { get; set; } = "";
     public string Place { get; set; } = "";
     public string Target { get; set; } = "";
     public string TargetName { get; set; } = "";

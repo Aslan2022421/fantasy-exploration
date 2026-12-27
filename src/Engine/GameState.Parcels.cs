@@ -12,7 +12,7 @@ public sealed partial class GameState
 
     private Quest? ParcelQuest(Random r)
     {
-        var q = new Quest { Kind = QuestKind.Parcel, GiverZone = Zone.Id, Seed = r.Next() };
+        var q = new Quest { Kind = QuestKind.Parcel, GiverZone = Town.Id, Seed = r.Next() };
         if (MakeParcel(q) is not { } item) return null;
         (q.Item, q.TargetName) = (item.Blueprint, item.BaseName);
         return SendTo(NearVillages, r, q);
@@ -36,8 +36,7 @@ public sealed partial class GameState
     // 接下時才開始算期限，寫進任務內容
     private GameObject StartParcel(Quest q)
     {
-        var (wx, wy) = ZoneOf(q.Target);
-        q.Due = (int)Actions.Turns + ParcelDays * Calendar.TurnsPerDay + TravelTurns(wx, wy);
+        q.Due = (int)Actions.Turns + ParcelDays * Calendar.TurnsPerDay + TravelTurns(ZoneOf(q.GiverZone), ZoneOf(q.Target));
         var due = Calendar.At(World.WorldSeed, q.Due);
         q.Text += $"{due.DateText} {due.TimeText} 以前要送到；過了就歸你，兩邊的聲望都會扣。";
         var item = MakeParcel(q)!;

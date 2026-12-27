@@ -189,11 +189,13 @@ public class ConversationTests
     // ---- 任務 ----
 
     [Fact]
-    public void 村長託事_追問_拒絕兩次不同_答應後別人也知道_做完挑報酬_下次提到上次()
+    public void 有人託事_追問_拒絕兩次不同_答應後別人也知道_做完挑報酬_下次提到上次()
     {
-        var g = With(x => x.OfferQuest() is { Kind: QuestKind.Slay, Target: "Wolf", Need: 2 });
-        var (elder, name) = (Elder(g), Elder(g).GetPart<Person>()!.Name);
-        var c = Choose(new Conversation(g, elder), You("you.help"));
+        static bool Wolves(Quest o) => o is { Kind: QuestKind.Slay, Target: "Wolf", Need: 2 };
+        var g = With(x => x.OfferQuest(Wolves) != null);
+        var giver = g.GiverOf(g.OfferQuest(Wolves)!)!;
+        var name = giver.GetPart<Person>()!.Name;
+        var c = Choose(new Conversation(g, giver), You("you.help"));
         Assert.Contains("跑進來", c.Text);
         Choose(c, You("you.harm"));
         Assert.False(Has(c, You("you.harm")));
@@ -203,30 +205,32 @@ public class ConversationTests
         Choose(Choose(c, You("you.help")), You("you.accept"));
         var q = g.CurrentQuest!;
         Assert.True(Has(c, You("you.progress")));
-        Assert.True(Has(new Conversation(g, Plain(g)), You("you.promised", ("elder", name))));
+        Assert.True(Has(new Conversation(g, Folk(g).First(o => o.Blueprint == "Villager" && o != giver)), You("you.promised", ("giver", name))));
         var before = Choose(c, You("you.progress")).Text;
         q.Progress = 1;
-        Assert.NotEqual(before, Choose(new Conversation(g, elder), You("you.progress")).Text);
+        Assert.NotEqual(before, Choose(new Conversation(g, giver), You("you.progress")).Text);
         q.Progress = q.Need;
-        c = new Conversation(g, elder);
+        c = new Conversation(g, giver);
         var done = c.Options.First();
         Assert.Equal(TalkAct.Reward, done.Act);
         done.Do();
         Assert.Same(q, c.Finishing);
         g.TurnInQuest(c.Finishing!);
         c.Rewarded();
-        // 隔三十天才會再有事
-        g.Deeds.Last().Turn -= GameState.IntruderDays * Calendar.TurnsPerDay;
-        Assert.Contains("上次" + q.TargetName, Choose(c, You("you.help")).Text);
+        // 同一個人再有事時記得上次
+        var next = g.OffersHere[0];
+        (next.GiverId, next.Giver) = (q.GiverId, q.Giver);
+        Assert.Contains("上次" + q.TargetName, Choose(new Conversation(g, giver), You("you.help")).Text);
     }
 
     [Fact]
     public void 找東西的任務問得出為什麼重要()
     {
-        var g = With(x => x.OfferQuest() is { Kind: QuestKind.Fetch });
-        var c = Choose(new Conversation(g, Elder(g)), You("you.help"));
-        Assert.Contains(g.OfferQuest()!.TargetName, c.Text);
-        Assert.Equal(Speech.Raw($"matter.{g.OfferQuest()!.TargetName}").Single(), Choose(c, You("you.matter")).Text);
+        var g = With(x => x.OfferQuest(o => o.Kind == QuestKind.Fetch) != null);
+        var q = g.OfferQuest(o => o.Kind == QuestKind.Fetch)!;
+        var c = Choose(new Conversation(g, g.GiverOf(q)!), You("you.help"));
+        Assert.Contains(q.TargetName, c.Text);
+        Assert.Equal(Speech.Raw($"matter.{q.TargetName}").Single(), Choose(c, You("you.matter")).Text);
     }
 
     // ---- 說笑、稱讚（G1） ----

@@ -13,6 +13,9 @@ public sealed class Deed
     public string Foe { get; set; } = "";
     public string Place { get; set; } = "";
     public string Thing { get; set; } = "";
+
+    // 替誰做的；舊存檔是空的，當成村長
+    public string Who { get; set; } = "";
 }
 
 // 傳聞（照 v0.1 的 rumors.js）：事情照走路的速度傳到別的村子，隔壁區以內像親眼看到，更遠是聽來的，聽來的有兩成說錯；
@@ -27,9 +30,9 @@ public sealed partial class GameState
 
     public List<Deed> Deeds { get; } = new();
 
-    private void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "")
+    private void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "", string who = "")
     {
-        Deeds.Add(new Deed { Kind = kind, WX = wx, WY = wy, Turn = (int)Actions.Turns, Foe = foe, Place = place, Thing = thing });
+        Deeds.Add(new Deed { Kind = kind, WX = wx, WY = wy, Turn = (int)Actions.Turns, Foe = foe, Place = place, Thing = thing, Who = who });
         Remark($"mate.deed.{kind}", ("foe", foe), ("thing", thing));
     }
 
@@ -71,8 +74,8 @@ public sealed partial class GameState
             var chore = IsChore(d.Kind);
             // 替這個聚落做的事，在它的每一區都算親眼看到
             if (chore && (d.WX, d.WY) == HomeHere) away = 0;
-            // 村長不會說「村長最近心情很好」
-            if (chore && away == 0 && who.Parent.GetPart<Talker>() is { QuestGiver: true }) continue;
+            // 託你的那個人不會說「我最近心情很好」
+            if (chore && away == 0 && (d.Who == "" ? who.Parent.GetPart<Talker>() is { QuestGiver: true } : who.Name == d.Who)) continue;
             var how = chore ? (away == 0 ? "seen" : "heard") : away <= 1 ? "seen" : Percent(who.Voice, i) < NewsWrongPercent ? "wrong" : "heard";
             heard.Add((d, how));
         }

@@ -80,12 +80,19 @@ public sealed partial class Conversation
         if (who.IsCompanion) return CompanionTopics();
         var rows = new List<TalkOption>();
         if (game.DeliveryFor(who) is { } parcel) rows.Add(HandOver(parcel));
-        if (IsElder)
+        game.CheckQuestItems();
+        var mine = game.MattersOf(who);
+        foreach (var q in mine)
         {
-            rows.Add(Errand());
-            if (CanGiveUp is { } dropping) rows.Add(GiveUp(dropping));
+            rows.Add(Errand(q));
+            if (game.CanGiveUp(q)) rows.Add(GiveUp(q));
         }
-        else if (game.CurrentQuest != null && Elder is { } elder) rows.Add(Topic("you.promised", () => Say(Line("promised", ("elder", elder))), ("elder", elder)));
+        // 沒有事的人不列；村長沒有事也可以問
+        var offer = game.OfferOf(who);
+        if (offer != null || IsElder && mine.Count == 0) rows.Add(Topic("you.help", () => Offer(offer)));
+        if (!IsElder && game.Quests.FirstOrDefault(q => !q.TurnedIn && !mine.Contains(q) && q.GiverZone == who.Zone?.Id && game.GiverOf(q) != null) is { } other)
+            rows.Add(Topic("you.promised", () => Say(Line("promised", ("giver", other.Giver))), ("giver", other.Giver)));
+        if (game.InSettlement) rows.Add(Topic("you.need", WhoNeeds));
         if (game.IsLost) rows.Add(Topic("you.lost", () =>
         {
             game.AskWhereIAm();
@@ -128,7 +135,7 @@ public sealed partial class Conversation
     {
         var news = game.NewsFor(me);
         if (news.Count == 0) { Say(Line("news.none")); return; }
-        var lines = news.Select(n => Line($"news.{n.Deed.Kind}.{n.How}", ("way", Way(n.Deed.WX, n.Deed.WY)), ("foe", n.Deed.Foe), ("place", n.Deed.Place), ("thing", n.Deed.Thing), ("elder", Elder ?? "村長"))).ToList();
+        var lines = news.Select(n => Line($"news.{n.Deed.Kind}.{n.How}", ("way", Way(n.Deed.WX, n.Deed.WY)), ("foe", n.Deed.Foe), ("place", n.Deed.Place), ("thing", n.Deed.Thing), ("giver", n.Deed.Who != "" ? n.Deed.Who : Elder ?? "村長"))).ToList();
         // 幫村長做的事本來就是衝著你說的，不接感想，也不用自己承認
         if (news.All(n => GameState.IsChore(n.Deed.Kind))) { Say(string.Join("\n", lines)); return; }
         Say(string.Join("\n", lines) + Line("news.tail"), new() { (You("you.me"), () => Line("me")) });

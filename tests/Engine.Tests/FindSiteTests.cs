@@ -23,7 +23,8 @@ public class FindSiteTests
         return g;
     }
 
-    private static GameObject Elder(GameState g) => g.Zone.Creatures.Single(o => o.GetPart<Talker>() is { QuestGiver: true });
+    // 託找地點的那個人，接下以後也是找他
+    private static GameObject Giver(GameState g) => g.GiverOf(g.Quests.Concat(g.Offers).First(q => q.Kind == QuestKind.Site && !q.TurnedIn && q.GiverId != 0))!;
     private static string You(string id, params (string, string)[] with) => Speech.Say(id, null, with);
 
     private static Landmarks Of(ZoneManager zm, Func<Site, bool>? known = null, Func<Site, bool>? valid = null, int seed = 1) =>
@@ -127,7 +128,7 @@ public class FindSiteTests
             var g = new GameState(seed);
             for (var done = 0; done < 60; done++)
             {
-                g.SiteOffers.Clear();
+                g.Offers.Clear();
                 var q = g.OfferQuest();
                 kinds.Add(q?.Kind);
                 g.Quests.Add(new Quest { GiverZone = g.Zone.Id, TurnedIn = true });
@@ -151,15 +152,15 @@ public class FindSiteTests
     {
         var g = SiteGame();
         var home = (g.Zone.WX, g.Zone.WY);
-        var c = new Conversation(g, Elder(g));
+        var c = new Conversation(g, Giver(g));
         c.Options.Single(o => o.Label == You("you.help")).Do();
         var q = g.OfferQuest()!;
         Assert.Contains(q.TargetName, c.Text);
-        Assert.EndsWith($"回開局村告訴村長{Person.Of(Elder(g)).Name}。", q.Text);
+        Assert.EndsWith($"回開局村告訴{Person.Of(Giver(g)).Name}（{Giver(g).Name}）。", q.Text);
         c.Options.Single(o => o.Label == You("you.site.why")).Do();
         c.Options.Single(o => o.Label == You("you.accept")).Do();
         Assert.Same(q, g.CurrentQuest);
-        Assert.Empty(g.SiteOffers);
+        Assert.DoesNotContain(q, g.Offers);
         Assert.True(g.Knows(q.Route!.Mark));
         var site = Site.Parse(q.SiteId);
         Assert.False(g.Knows(site));
@@ -184,7 +185,7 @@ public class FindSiteTests
             Assert.True(again.Ready);
             Assert.Contains(back.Log, l => l == $"你找到了{q.TargetName}。任務「{q.Title}」：可以回報。");
             back.GoTo(home.WX, home.WY);
-            var talk = new Conversation(back, Elder(back));
+            var talk = new Conversation(back, Giver(back));
             var done = talk.Options.Single(o => o.Act == TalkAct.Reward);
             Assert.Equal(You("you.done.site", ("place", q.TargetName)), done.Label);
             done.Do();
@@ -212,7 +213,7 @@ public class FindSiteTests
             back.KnownLairs.Add($"{tx}.{ty}");
             back.KnownRuins.Add($"{tx}.{ty}");
             Assert.Equal(q.SiteId, back.OfferQuest()!.SiteId);
-            var c = new Conversation(back, Elder(back));
+            var c = new Conversation(back, Giver(back));
             c.Options.Single(o => o.Label == You("you.help")).Do();
             Assert.DoesNotContain(c.Options, o => o.Label == You("you.accept"));
             var known = c.Options.Single(o => o.Label == You("you.site.known"));
@@ -229,7 +230,7 @@ public class FindSiteTests
     public void 舊存檔讀得進來()
     {
         var g = SiteGame();
-        g.SiteOffers.Clear();
+        g.Offers.Clear();
         g.Quests.Add(new Quest { Id = 1, GiverZone = g.Zone.Id, Kind = QuestKind.Slay, Target = "Wolf", TargetName = "狼", Title = "打倒狼", Need = 2, Progress = 1 });
         var path = Path.Combine(Path.GetTempPath(), $"fe-v41-{Guid.NewGuid():N}.json");
         try
@@ -237,12 +238,12 @@ public class FindSiteTests
             SaveGame.Save(g, path);
             var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
             root["FormatVersion"] = 41;
-            root.Remove("SiteOffers");
+            root.Remove("Offers");
             foreach (var name in new[] { "SiteId", "Route", "Story" }) root["Quests"]![0]!.AsObject().Remove(name);
             File.WriteAllText(path, root.ToJsonString());
             var back = SaveGame.Load(path)!;
             Assert.Equal((1, "打倒狼", ""), (back.CurrentQuest!.Progress, back.CurrentQuest.Title, back.CurrentQuest.SiteId));
-            Assert.Empty(back.SiteOffers);
+            Assert.Empty(back.Offers);
             back.Quests.Clear();
             Assert.Equal(QuestKind.Site, back.OfferQuest()!.Kind);
         }
@@ -266,16 +267,16 @@ public class FindSiteTests
                     tested++;
                 }
                 g.Quests.Add(q);
-                g.SiteOffers.Remove(q);
+                g.Offers.Remove(q);
                 (q.Progress, q.TurnedIn) = (q.Need, true);
             }
         }
         Assert.True(tested > 10);
     }
 
-    // 每一種指路、每一種來由，村長都說得出來，沒有漏代入的字
+    // 每一種指路、每一種來由，託的人都說得出來，沒有漏代入的字
     [Fact]
-    public void 村長說得出每一種指路()
+    public void 說得出每一種指路()
     {
         var g = SiteGame();
         var q = g.OfferQuest()!;
@@ -284,7 +285,7 @@ public class FindSiteTests
             foreach (var story in new[] { "travelers", "records" })
             {
                 (q.Route, q.Story) = (q.Route! with { Kind = kind, Dir = "東", Min = 1, Max = 3 }, story);
-                var c = new Conversation(g, Elder(g));
+                var c = new Conversation(g, Giver(g));
                 c.Options.Single(o => o.Label == You("you.help")).Do();
                 Assert.DoesNotMatch(@"[{}]", c.Text);
                 texts.Add(c.Text);

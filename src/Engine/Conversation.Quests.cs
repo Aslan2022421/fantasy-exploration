@@ -1,18 +1,20 @@
 namespace FantasyExploration.Engine;
 
-// 村長託付的事：開口、答應、拒絕、做到一半、做完
+// 有人託的事（誰託什麼在 GameState.Givers）：開口、答應、拒絕、做到一半、做完
 public sealed partial class Conversation
 {
-    private TalkOption Errand()
+    // 是他自己託的；不是就是替不在了的人出面。舊存檔沒有記是誰託的，都算村長自己的
+    private bool IsOwn(Quest q) => q.GiverId == 0 || q.GiverId == who.Id;
+
+    private TalkOption Errand(Quest q)
     {
-        game.CheckQuestItems();
-        if (game.CurrentQuest is not { } q) return Topic("you.help", Offer);
         if (q is { Ready: true, Kind: QuestKind.Gather }) return Topic("you.done.gather", () => AskHowMany(q), ("thing", q.TargetName));
-        if (q.Ready) return Finish($"you.done.{q.Word}", q, () => Line($"done.{q.Word}"));
+        if (q.Ready) return Finish($"you.done.{q.Word}", q, () => IsOwn(q) ? Line($"done.{q.Word}") : Line("done.for", ("giver", q.Giver)));
+        if (!IsOwn(q)) return Topic("you.progress.for", () => Say(Line("progress.for", ("giver", q.Giver))), ("giver", q.Giver));
         return Topic("you.progress", () => Say(q.Kind switch
         {
-            QuestKind.Parcel => Line(game.HeldFor(q) == null ? "progress.parcel.lost" : "progress.parcel", ("thing", q.TargetName), ("name", q.Receiver)),
             QuestKind.Gather => Line(q.Progress == 0 ? "progress.gather.none" : "progress.gather.some", ("thing", q.TargetName)),
+            QuestKind.Parcel => Line(game.HeldFor(q) == null ? "progress.parcel.lost" : "progress.parcel", ("thing", q.TargetName), ("name", q.Receiver)),
             _ when q.IsDelivery => game.HeldFor(q) == null ? Line("progress.lost") : Line("progress.delivery", ("name", q.Receiver), ("way", WayOf(q))),
             QuestKind.Fetch => Line("progress.fetch", ("thing", q.TargetName)),
             QuestKind.Site => Line("progress.site", ("place", q.TargetName)) + WayTo(q),
@@ -20,6 +22,25 @@ public sealed partial class Conversation
             _ => q.Progress == 0 ? Line("progress.slay.none", ("foe", q.TargetName)) : Line("progress.slay.some", ("count", q.Progress.ToString())),
         }));
     }
+
+    // 同一件事，不同身分的人說法不一樣：編號後面加身分的那一句有寫就用，沒有就用共同的
+    private string Suited(string id)
+    {
+        var roles = IsElder ? new[] { "elder" } : IsMerchant ? new[] { Trade, GameState.IsMaker(who) ? "maker" : "trader", "trader", "folk" } : new[] { "folk" };
+        return roles.Select(r => $"{id}.{r}").FirstOrDefault(Speech.Has) ?? id;
+    }
+
+    // 有誰需要幫忙：講名字、在哪一邊、大概什麼事。自己的不算
+    private void WhoNeeds()
+    {
+        var others = game.OffersHere.Where(q => q.GiverId != who.Id && game.GiverOf(q) != null).ToList();
+        Say(others.Count == 0 ? Line("need.none") : string.Concat(others.Select((q, i) => Line(i == 0 ? "need" : "need.also",
+            ("name", q.Giver), ("dir", DirTo(game.GiverOf(q)!)), ("about", Line($"need.{q.Word}", ("thing", q.TargetName), ("foe", q.TargetName), ("place", q.TargetName)))))));
+    }
+
+    // 從說話的人看過去；在同一個聚落的別一區也講得出方向
+    private string DirTo(GameObject o) => GameState.Compass(
+        (o.Zone!.WX - who.Zone!.WX) * Zone.Width + o.X - who.X, (o.Zone.WY - who.Zone.WY) * Zone.Height + o.Y - who.Y);
 
     // 打倒有名字的巨獸的任務：Kind 還是 Slay，SiteId 記著牠的據點
     private static bool IsGreat(Quest q) => q.Kind == QuestKind.Slay && q.SiteId.Length > 0;
@@ -69,10 +90,8 @@ public sealed partial class Conversation
     // 「五份」「三顆」
     private static string Amount(Quest q, int count) => q.Kind != QuestKind.Gather ? "" : count switch { 3 => "三", 5 => "五", 6 => "六", 10 => "十", _ => count.ToString() } + GameState.UnitOf(q);
 
-    // 狼、哥布林與找地點的照舊不能說不做
-    private Quest? CanGiveUp => game.CurrentQuest is { } q && game.CanGiveUp(q) ? q : null;
-
-    private TalkOption GiveUp(Quest q) => Topic("you.giveup", () => (Text, Options) = (Line("giveup.sure"), new List<TalkOption>
+    // 狼、哥布林與找地點的照舊不能說不做（GameState.CanGiveUp）
+    private TalkOption GiveUp(Quest q) => Topic(IsOwn(q) ? "you.giveup" : "you.giveup.for", () => (Text, Options) = (Line("giveup.sure"), new List<TalkOption>
     {
         Topic("you.giveup.yes", () =>
         {
@@ -80,27 +99,29 @@ public sealed partial class Conversation
             Say(Line("giveup"));
         }),
         Topic("you.giveup.no", () => Say(Line("giveup.no"))),
-    }));
+    }), ("giver", q.Giver));
 
     // 說完就挑報酬
     private TalkOption Finish(string you, Quest q, Func<string> answer) =>
         new(You(you, ("foe", q.TargetName), ("place", q.TargetName)), TalkAct.Reward, () => (Finishing, Text) = (q, answer()));
 
-    private void Offer()
+    private void Offer(Quest? offer)
     {
-        if (game.OfferQuest() is not { } q) { Say(Line("quest.none")); return; }
-        var last = game.Quests.LastOrDefault(o => o.Done && o.GiverZone == game.Zone.Id);
+        if (offer is not { } q) { Say(Line("quest.none")); return; }
+        // 只提他自己上次託的
+        var before = game.Quests.Where(o => o.TurnedIn && o.GiverZone == q.GiverZone && IsOwn(o)).ToList();
+        var last = before.LastOrDefault(o => o.Done);
         var ask = q.Kind switch
         {
             QuestKind.Slay when IsGreat(q) => Line("quest.great", ("place", q.Place), ("foe", q.TargetName), ("kills", KillsOf(q).ToString())),
             QuestKind.Slay => Line($"quest.{q.Word}", ("place", q.Place), ("foe", q.TargetName), ("count", GameState.CountWord(q.Need))),
-            QuestKind.Site => Line($"quest.site.{q.Story}", ("place", q.TargetName)) + WayTo(q),
-            QuestKind.Gather => Line("quest.gather", ("thing", q.TargetName), ("place", q.Place)),
-            _ when q.IsDelivery => Line($"quest.{q.Word}", ("thing", q.TargetName), ("way", WayOf(q)), ("name", q.Receiver)),
+            QuestKind.Site => Line(Suited($"quest.site.{q.Story}"), ("place", q.TargetName)) + WayTo(q),
+            QuestKind.Gather => Line(Suited("quest.gather"), ("thing", q.TargetName), ("place", q.Place)),
+            _ when q.IsDelivery => Line(Suited($"quest.{q.Word}"), ("thing", q.TargetName), ("way", WayOf(q)), ("name", q.Receiver)),
             _ => Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place), ("count", GameState.CountWord(q.Thieves))),
         };
         // 上一件託你送的逾期了，先說那一件
-        var late = game.Quests.LastOrDefault(o => o.TurnedIn && o.GiverZone == game.Zone.Id) is { Outcome: Quest.Overdue } missed ? missed : null;
+        var late = before.LastOrDefault() is { Outcome: Quest.Overdue } missed ? missed : null;
         Consider(q, (late != null ? Line("quest.late", ("thing", late.TargetName)) : last == null ? "" : Line("quest.again", ("thing", last.TargetName))) + ask, asked: false);
     }
 
@@ -119,7 +140,7 @@ public sealed partial class Conversation
             Topic("you.refuse", () => Say(Line(me.Refused++ == 0 ? "refuse" : "refuse.again"))),
         };
         var great = IsGreat(q);
-        var (you, answer) = great ? ("you.harm.great", "harm.great") : q.Kind switch { QuestKind.Slay => ("you.harm", "harm"), QuestKind.Site => ("you.site.why", "site.why"), QuestKind.Fetch => ("you.matter", $"matter.{q.TargetName}"), _ => ($"you.{q.Word}.why", $"{q.Word}.why") };
+        var (you, answer) = great ? ("you.harm.great", "harm.great") : q.Kind switch { QuestKind.Slay => ("you.harm", "harm"), QuestKind.Site => ("you.site.why", Suited("site.why")), QuestKind.Fetch => ("you.matter", $"matter.{q.TargetName}"), _ => ($"you.{q.Word}.why", $"{q.Word}.why") };
         if (!asked) rows.Insert(0, Topic(you, () => Consider(q, Line(answer, ("kills", KillsOf(q).ToString()), ("least", Amount(q, q.Need)), ("most", Amount(q, q.Most))), asked: true)));
         (Text, Options) = (text, rows);
     }

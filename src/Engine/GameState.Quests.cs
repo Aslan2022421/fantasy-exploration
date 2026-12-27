@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 任務與打聽：每個村莊的村長一次給一個任務，回報之後再給下一個
+// 任務與打聽：接下、回報、報酬。誰託什麼在 GameState.Givers
 public sealed partial class GameState
 {
     public List<Quest> Quests { get; } = new();
@@ -8,50 +8,44 @@ public sealed partial class GameState
     // 打聽到的村莊（世界座標），世界地圖上會標出來
     public HashSet<string> KnownVillages { get; } = new();
 
-    // 這個村莊還沒結束的任務
-    public Quest? CurrentQuest => Quests.FirstOrDefault(q => q.GiverZone == Zone.Id && !q.TurnedIn);
-
-    // 村長現在要託付的事；同一個村莊、同一個順位算出來的都一樣，問幾次都不變。附近沒有狼與哥布林、或剛解決過時改託跑腿的事（GameState.Errands），都託不出來才是 null
-    public Quest? OfferQuest()
-    {
-        var done = Quests.Count(q => q.GiverZone == Zone.Id);
-        if (OfferSite(done) is { } site) return site;
-        // 託過一次事以後，偶爾會講起世界裡有名字的巨獸（G17）：三分之一機會，挑最近、還沒被打倒、冒險者打得過的
-        if (done >= 1 && OfferGreatBeast(done) is { } beast) return beast;
-        var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 100 + done));
-        return IntrudersNear() is { Count: > 0 } kinds ? IntruderQuest(new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 }, kinds[r.Next(kinds.Count)], r) : OfferErrand(done);
-    }
+    // 這個聚落手上還沒結束的任務，先接的那一件
+    public Quest? CurrentQuest => ActiveHere(Town.Id).FirstOrDefault();
 
     // 有名字的巨獸任務：沿用打倒的任務，SiteId 記著是哪一處據點的巨獸，TargetName 是牠的名字
     private const int GreatBeastQuestSalt = 108, GreatBeastOffers = 3;
 
     private Quest? OfferGreatBeast(int done)
     {
-        var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, GreatBeastQuestSalt + done));
+        var r = new Random(World.ZoneSeed(Town.WX, Town.WY, Town.Z, GreatBeastQuestSalt + done));
         if (r.Next(GreatBeastOffers) != 0) return null;
-        // 這一次的託付已經拒絕過：改託別的事
-        if (Zone.Creatures.Any(o => o.GetPart<Talker>() is { QuestGiver: true } && o.GetPart<Person>() is { Refused: > 0 })) return null;
+        // 村長的這件事已經拒絕過：改託別的
+        if (ElderOf(Town)?.GetPart<Person>() is { Refused: > 0 }) return null;
         var prey = GreatBeasts.Of(World)
-            .Where(b => !Deeds.Any(d => d.Kind == DeedKind.Big && (d.WX, d.WY) == (b.Lair.WX, b.Lair.WY)))
+            .Where(b => !IsSlain(b.Lair.Id))
             .Where(b => !Quests.Any(q => q.SiteId == b.Lair.Id))
             .Where(b => Difficulty.Value(Player, GameObjectFactory.Template(b.Blueprint)!) < Difficulty.Hard)
-            .OrderBy(b => Math.Max(Math.Abs(b.Lair.WX - Zone.WX), Math.Abs(b.Lair.WY - Zone.WY))) 
+            .OrderBy(b => Math.Max(Math.Abs(b.Lair.WX - Town.WX), Math.Abs(b.Lair.WY - Town.WY))) 
             .ThenBy(b => (b.Lair.WX, b.Lair.WY)).FirstOrDefault();
         if (prey == null) return null;
-        var dir = Compass(prey.Lair.WX - Zone.WX, prey.Lair.WY - Zone.WY);
+        var dir = Compass(prey.Lair.WX - Town.WX, prey.Lair.WY - Town.WY);
         var place = $"村子{dir}邊的{prey.Name}的巢穴";
         return new Quest
         {
-            GiverZone = Zone.Id, Id = Quests.Count + 1, Kind = QuestKind.Slay, Target = prey.Blueprint, TargetName = prey.Name, Need = 1,
+            Kind = QuestKind.Slay, Target = prey.Blueprint, TargetName = prey.Name, Need = 1,
             SiteId = prey.Lair.Id, Place = place, Title = $"打倒{prey.Name}",
             Text = $"{prey.Name}住在{place}，已經殺過 {prey.Kills} 個人。去把牠除掉。",
         };
     }
 
+    // 有名字的巨獸打倒了沒有；lair 是牠的據點
+    private bool IsSlain(string lair) => World.Lairs.All.FirstOrDefault(l => l.Id == lair) is not { } l || Deeds.Any(d => d.Kind == DeedKind.Big && (d.WX, d.WY) == (l.WX, l.WY));
+
     private static readonly (int dx, int dy)[] Neighbors8 = { (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1) };
 
     public void AcceptQuest(Quest q)
     {
+        Offers.Remove(q);
+        q.Id = Quests.Count + 1;
         Quests.Add(q);
         Log.Add($"你接下了任務「{q.Title}」。");
         // 有名字的巨獸只在牠的巢穴裡，不用另外補
@@ -113,7 +107,7 @@ public sealed partial class GameState
         AwardXp(q.Kind == QuestKind.Gather ? GatherXp(count) : QuestXp);
         var (wx, wy) = ZoneOf(q.GiverZone);
         AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, q.Kind == QuestKind.Slay ? q.TargetName : "",
-            q.Kind == QuestKind.Site ? q.TargetName : q.IsDelivery ? q.Place : "", q.Kind is QuestKind.Slay or QuestKind.Site ? "" : q.TargetName);
+            q.Kind == QuestKind.Site ? q.TargetName : q.IsDelivery ? q.Place : "", q.Kind is QuestKind.Slay or QuestKind.Site ? "" : q.TargetName, q.Giver);
         // 每次交都加那一村的聲望（自訂：Qud 一村只有一兩個任務）
         ChangeReputation(Factions.OfVillage(wx, wy), reputation);
         return names;

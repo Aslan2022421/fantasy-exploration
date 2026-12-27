@@ -22,11 +22,11 @@ public sealed partial class GameState
     private Quest? GatherQuest(Random r)
     {
         const int size = ZoneManager.ZonesPerCell;
-        var here = GatheredIn(World.TerrainAt(Zone.WX, Zone.WY)).Concat(VillageTrades.ProductsOf(World, Zone.WX, Zone.WY)).ToHashSet();
+        var here = GatheredIn(World.TerrainAt(Town.WX, Town.WY)).Concat(VillageTrades.ProductsOf(World, Town.WX, Town.WY)).ToHashSet();
         // 每一種最近在哪裡，由近到遠找
         var found = new Dictionary<string, (int x, int y)>();
         foreach (var (x, y) in (from dx in Enumerable.Range(-GatherCells, 2 * GatherCells + 1) from dy in Enumerable.Range(-GatherCells, 2 * GatherCells + 1)
-            let at = (x: Zone.WX + dx * size, y: Zone.WY + dy * size)
+            let at = (x: Town.WX + dx * size, y: Town.WY + dy * size)
             where ZoneManager.Exists(at.x, at.y, Zone.SurfaceZ)
             orderby Math.Max(Math.Abs(dx), Math.Abs(dy)), Math.Abs(dx) + Math.Abs(dy), dx, dy select at))
             foreach (var b in GatheredIn(World.TerrainAt(x, y)))
@@ -37,7 +37,7 @@ public sealed partial class GameState
         var q = new Quest
         {
             Kind = QuestKind.Gather, Item = want, TargetName = name, Need = ore ? OreLeast : HerbsLeast, Most = ore ? OreMost : HerbsMost,
-            Place = $"{Compass(source.x - Zone.WX, source.y - Zone.WY)}邊的{GameObjectFactory.NameOf(World.TerrainAt(source.x, source.y))}", Title = $"找{name}回來",
+            Place = $"{Compass(source.x - Town.WX, source.y - Town.WY)}邊的{GameObjectFactory.NameOf(World.TerrainAt(source.x, source.y))}", Title = $"找{name}回來",
         };
         q.Text = $"村子缺{name}。{q.Place}{(ore ? "挖" : "採")}得到，帶 {q.Need}～{q.Most} {UnitOf(q)}回來，交越多拿越多。";
         return q;

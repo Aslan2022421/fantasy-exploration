@@ -2,12 +2,12 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 沒有狼與哥布林時村長託的事（GameState.Errands）：送信、送產物、送一件物品、採藥採礦
+// 沒有狼與哥布林時託的事（GameState.Errands）：送信、送產物、送一件物品、採藥採礦
 public class ErrandTests
 {
     public ErrandTests() => TestData.Load();
 
-    // 找一個村長剛好託這一種的村子，冒險者就在那裡
+    // 找一個剛好有人託這一種的村子，冒險者就在那裡
     internal static (GameState g, Quest q) Offered(QuestKind kind, Func<Quest, bool>? also = null)
     {
         for (var seed = 1; seed <= 12; seed++)
@@ -16,7 +16,7 @@ public class ErrandTests
             foreach (var v in g.World.Villages.ToList())
             {
                 g.GoTo(v.x, v.y);
-                if (g.OfferQuest() is { } q && q.Kind == kind && (also == null || also(q))) return (g, q);
+                if (g.OfferQuest(q => q.Kind == kind && (also == null || also(q))) is { } q) return (g, q);
             }
         }
         throw new InvalidOperationException($"找不到託 {kind} 的村子");
@@ -42,7 +42,9 @@ public class ErrandTests
 
     internal static void Go(GameState g, string zone) => g.GoTo(At(zone).x, At(zone).y);
 
-    internal static Conversation Accept(GameState g) => Pick(Pick(new Conversation(g, Elder(g)), "you.help"), "you.accept");
+    // 跟託這件事的人說話、答應他
+    internal static Conversation Talk(GameState g, Quest q) => new(g, g.GiverOf(q)!);
+    internal static Conversation Accept(GameState g, Quest q) => Pick(Pick(Talk(g, q), "you.help"), "you.accept");
 
     internal static string MapGlyph(GameState g, string zone)
     {
@@ -60,8 +62,7 @@ public class ErrandTests
     {
         var (g, q) = Offered(kind);
         var home = g.Zone.Id;
-        Assert.Empty(g.IntrudersNear());
-        var talk = Pick(new Conversation(g, Elder(g)), "you.help");
+        var talk = Pick(Talk(g, q), "you.help");
         Assert.Contains(q.Receiver, talk.Text);
         Pick(talk, $"you.{q.Word}.why");
         Pick(talk, "you.accept");
@@ -77,8 +78,8 @@ public class ErrandTests
         Assert.True(g.KnowsVillage(At(q.Target).x, At(q.Target).y));
         Assert.Equal("!", MapGlyph(g, q.Target));
         Assert.False(q.Ready);
-        Assert.True(Has(new Conversation(g, Elder(g)), "you.progress"));
-        Assert.False(Has(new Conversation(g, Elder(g)), "you.deliver", ("thing", g.HeldFor(q)!.Name)));
+        Assert.True(Has(Talk(g, q), "you.progress"));
+        Assert.False(Has(Talk(g, q), "you.deliver", ("thing", g.HeldFor(q)!.Name)));
 
         Go(g, q.Target);
         var who = g.Zone.Creatures.Single(o => o.Id == q.ReceiverId);
@@ -114,13 +115,11 @@ public class ErrandTests
         Go(g, home);
         for (var i = 0; i < 6; i++)
         {
-            var next = g.OfferQuest() ?? TestData.AnyQuest(g);
-            Assert.NotEqual(kind, next.Kind);
-            Assert.NotEqual(q.Id, next.Id);
-            (next.TurnedIn, next.EndTurn) = (true, (int)g.Actions.Turns);
-            g.Quests.Add(next);
-            g.ErrandOffers.Clear();
-            g.SiteOffers.Clear();
+            var next = g.OffersHere;
+            Assert.DoesNotContain(next, o => o.Kind == kind);
+            foreach (var o in next) (o.TurnedIn, o.EndTurn) = (true, (int)g.Actions.Turns);
+            g.Quests.AddRange(next);
+            g.Offers.Clear();
         }
     }
 
@@ -133,7 +132,7 @@ public class ErrandTests
             foreach (var v in g.World.Villages.ToList())
             {
                 g.GoTo(v.x, v.y);
-                if (g.OfferQuest() is not { Kind: QuestKind.Goods } q) continue;
+                if (g.OfferQuest(q => q.Kind == QuestKind.Goods) is not { } q) continue;
                 Assert.Contains(q.Item, VillageTrades.ProductsOf(g.World, v.x, v.y));
                 Assert.DoesNotContain(q.Item, VillageTrades.ProductsOf(g.World, At(q.Target).x, At(q.Target).y));
                 g.AcceptQuest(q);
@@ -155,10 +154,10 @@ public class ErrandTests
     {
         var (g, q) = Offered(QuestKind.Letter);
         var home = g.Zone.Id;
-        Accept(g);
+        Accept(g, q);
         g.Drop(g.HeldFor(q)!);
         Assert.Equal("東西不在身上", g.StatusOf(q));
-        var talk = new Conversation(g, Elder(g));
+        var talk = Talk(g, q);
         Assert.Equal(Speech.Raw("progress.lost").Single(), Pick(talk, "you.progress").Text);
         // 問清楚了才算，可以反悔
         Pick(Pick(talk, "you.giveup"), "you.giveup.no");
@@ -168,13 +167,11 @@ public class ErrandTests
         Assert.Equal((Quest.Dropped, false), (g.StatusOf(q), q.Done));
         Assert.DoesNotContain(g.World.Zones.Values.SelectMany(z => z.AllObjects()), o => o.Blueprint == "Letter");
         Assert.Equal(0, Rep(g, home));
-        Assert.NotEqual(QuestKind.Letter, g.OfferQuest()?.Kind);
+        Assert.DoesNotContain(g.OffersHere, o => o.Kind == QuestKind.Letter);
         // 沒做完的不算「上次」
-        g.OfferQuest();
-        if (g.OfferQuest() != null) Assert.DoesNotContain("上次", Pick(new Conversation(g, Elder(g)), "you.help").Text);
-        q.EndTurn -= GameState.IntruderDays * Calendar.TurnsPerDay;
-        g.ErrandOffers.Clear();
-        Assert.NotNull(g.OfferQuest());
+        var next = g.OffersHere[0];
+        (next.GiverId, next.Giver) = (q.GiverId, q.Giver);
+        Assert.DoesNotContain("上次", Pick(Talk(g, next), "you.help").Text);
     }
 
     // 收件人不在了由村長代收，村長也不在就誰都行；走丟的東西撿回來照樣交得了
@@ -182,7 +179,7 @@ public class ErrandTests
     public void 收件人死了還是交得了()
     {
         var (g, q) = Offered(QuestKind.Letter, q => !q.Text.Contains("村長"));
-        Accept(g);
+        Accept(g, q);
         g.Drop(g.HeldFor(q)!);
         g.PickUp(g.Zone.AllObjects().Single(o => o.Blueprint == "Letter"));
         Go(g, q.Target);
@@ -224,12 +221,14 @@ public class ErrandTests
         foreach (var kind in new[] { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel, QuestKind.Gather })
         {
             var (g, q) = Offered(kind);
-            Assert.Same(q, g.OfferQuest());
-            Pick(Pick(new Conversation(g, Elder(g)), "you.help"), "you.refuse");
-            Assert.Same(q, g.OfferQuest());
+            Assert.Contains(q, g.OffersHere);
+            Pick(Pick(Talk(g, q), "you.help"), "you.refuse");
+            Assert.Contains(q, g.OffersHere);
             var back = ConditionTests.Reload(g);
-            var again = back.OfferQuest()!;
-            Assert.Equal((q.Kind, q.Text, q.ReceiverId, q.Item), (again.Kind, again.Text, again.ReceiverId, again.Item));
+            var again = back.OfferQuest(o => o.Kind == kind)!;
+            Assert.Equal((q.Text, q.GiverId, q.Giver, q.ReceiverId, q.Item), (again.Text, again.GiverId, again.Giver, again.ReceiverId, again.Item));
+            Assert.Equal(q.Giver, Person.Of(back.GiverOf(again)!).Name);
+            Pick(Talk(back, again), "you.help");
             if (kind == QuestKind.Gather) continue;
             back.GoTo(At(q.Target).x, At(q.Target).y);
             Assert.Contains(back.Zone.Creatures, o => o.Id == q.ReceiverId && Person.Of(o).Name == q.Receiver);
@@ -243,14 +242,20 @@ public class ErrandTests
         var (g, _) = Offered(QuestKind.Letter);
         foreach (var kind in Enum.GetValues<QuestKind>().Where(k => k > QuestKind.Site))
             g.Quests.Add(new Quest { Id = g.Quests.Count + 1, GiverZone = g.Zone.Id, Kind = kind, TurnedIn = true, EndTurn = (int)g.Actions.Turns });
-        g.ErrandOffers.Clear();
+        // 狼與哥布林也才剛解決
+        g.Deeds.Add(new Deed { Kind = DeedKind.Fetch, WX = g.Zone.WX, WY = g.Zone.WY, Turn = (int)g.Actions.Turns });
+        g.Offers.Clear();
         // 三分之一會輪到找地點的，那是另一回事
         for (var i = 0; i < 20 && g.OfferQuest() is { } site; i++)
         {
-            Assert.Equal(QuestKind.Site, site.Kind);
+            Assert.Equal(QuestKind.Site, Assert.Single(g.OffersHere).Kind);
+            g.Offers.Clear();
             g.Quests.Add(new Quest { Id = g.Quests.Count + 1, GiverZone = g.Zone.Id, Kind = QuestKind.Site, TurnedIn = true });
         }
-        Assert.Null(g.OfferQuest());
+        Assert.Empty(g.OffersHere);
+        // 村長沒有事也可以問，別人沒有事就不列
+        Assert.All(g.Zone.Creatures.Where(o => o.HasPart<Talker>() && o != Elder(g)), o => Assert.False(Has(new Conversation(g, o), "you.help")));
+        Assert.Equal(Speech.Raw("need.none").Single(), Pick(new Conversation(g, Elder(g)), "you.need").Text);
         Assert.Equal(Speech.Raw("quest.none").Single(), Pick(new Conversation(g, Elder(g)), "you.help").Text);
         Assert.Null(g.CurrentQuest);
     }
@@ -261,7 +266,7 @@ public class ErrandTests
     public void 物品是真的東西_裝備著也交得了_賣掉買回來也行()
     {
         var (g, q) = Offered(QuestKind.Parcel, q => GameObjectFactory.Create(q.Item).HasPart<MeleeWeapon>());
-        Accept(g);
+        Accept(g, q);
         var item = g.HeldFor(q)!;
         Assert.Equal(q.Item, item.Blueprint);
         Assert.False(item.IsImportant);
@@ -289,7 +294,7 @@ public class ErrandTests
         var (g, q) = Offered(QuestKind.Parcel, q => At(q.GiverZone) != (121, 37));
         TestData.NeverThirsty(g);
         var home = g.Zone.Id;
-        Accept(g);
+        Accept(g, q);
         var (tx, ty) = At(q.Target);
         Assert.Equal((int)g.Actions.Turns + 2 * Calendar.TurnsPerDay + g.TravelTurns(tx, ty), q.Due);
         Assert.Contains("天", g.StatusOf(q));
@@ -317,27 +322,29 @@ public class ErrandTests
         Assert.Null(g.HeldFor(q));
         for (var i = 0; i < 5; i++) g.Wait();
         Assert.Equal((-100, -100), (Rep(g, home), Rep(g, q.Target)));
-        // 村長記得，三十天內也不再託送物品
+        // 託的人記得，三十天內也不再有人託送物品
         if (g.OnWorldMap) Assert.True(g.LeaveWorldMap());
         Go(g, home);
-        Assert.NotEqual(QuestKind.Parcel, g.OfferQuest()?.Kind);
-        if (g.OfferQuest() != null) Assert.StartsWith(Speech.Say("quest.late", null, ("thing", q.TargetName)), Pick(new Conversation(g, Elder(g)), "you.help").Text);
+        Assert.DoesNotContain(g.OffersHere, o => o.Kind == QuestKind.Parcel);
+        var next = g.OffersHere[0];
+        (next.GiverId, next.Giver) = (q.GiverId, q.Giver);
+        Assert.StartsWith(Speech.Say("quest.late", null, ("thing", q.TargetName)), Pick(Talk(g, next), "you.help").Text);
     }
 
     [Fact]
     public void 物品弄丟了不能放棄_等到逾期_還在身上可以還回去()
     {
         var (g, q) = Offered(QuestKind.Parcel);
-        Accept(g);
+        Accept(g, q);
         var item = g.HeldFor(q)!;
         g.Bag.Objects.Remove(item);
-        var talk = new Conversation(g, Elder(g));
+        var talk = Talk(g, q);
         Assert.False(Has(talk, "you.giveup"));
         Assert.Equal(Speech.Say("progress.parcel.lost", null, ("thing", q.TargetName), ("name", q.Receiver)), Pick(talk, "you.progress").Text);
         Assert.StartsWith("東西不在身上", g.StatusOf(q));
-        Assert.False(Promises(talk, g));
+        Assert.False(Promises(talk, q));
         g.Bag.Add(item);
-        Pick(Pick(new Conversation(g, Elder(g)), "you.giveup"), "you.giveup.yes");
+        Pick(Pick(Talk(g, q), "you.giveup"), "you.giveup.yes");
         Assert.Equal(Quest.Dropped, q.Outcome);
         Assert.DoesNotContain(item, g.Bag.Objects);
         Assert.Equal(0, Rep(g, q.GiverZone));
@@ -358,7 +365,7 @@ public class ErrandTests
                 // 只留採東西的
                 foreach (var kind in new[] { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel })
                     g.Quests.Add(new Quest { GiverZone = g.Zone.Id, Kind = kind, TurnedIn = true, EndTurn = (int)g.Actions.Turns });
-                if (g.OfferQuest() is not { Kind: QuestKind.Gather } q) continue;
+                if (g.OfferQuest(q => q.Kind == QuestKind.Gather) is not { } q) continue;
                 var ore = GameState.IsOre(q.Item);
                 if (ore) ores++; else herbs++;
                 Assert.Equal(ore ? (3, 6) : (5, 10), (q.Need, q.Most));
@@ -389,19 +396,19 @@ public class ErrandTests
     {
         var (g, q) = Offered(QuestKind.Gather, q => !GameState.IsOre(q.Item));
         g.Bag.Objects.RemoveAll(o => o.Blueprint == q.Item);
-        var talk = Pick(new Conversation(g, Elder(g)), "you.help");
+        var talk = Pick(Talk(g, q), "you.help");
         Assert.Contains(q.TargetName, talk.Text);
         Assert.Contains("五份", Pick(talk, "you.gather.why").Text);
         Pick(talk, "you.accept");
         Assert.Equal("0/5", g.StatusOf(q));
         Give(g, q, 4);
-        Pick(new Conversation(g, Elder(g)), "you.progress");
+        Pick(Talk(g, q), "you.progress");
         Assert.Equal("4/5", g.StatusOf(q));
         Give(g, q, 3);
         Give(g, q, 5, important: true);
         g = ConditionTests.Reload(g);
         q = g.CurrentQuest!;
-        talk = Pick(new Conversation(g, Elder(g)), "you.done.gather", ("thing", q.TargetName));
+        talk = Pick(Talk(g, q), "you.done.gather", ("thing", q.TargetName));
         Assert.Equal("可以回報，有 12 份", g.StatusOf(q));
         // 5～10 份六列，再加「再多找一些」；7 份以內不用動到重要的
         Assert.Equal(7, talk.Options.Count);
@@ -421,36 +428,37 @@ public class ErrandTests
         // 剩下的 3 份都是標成重要的
         Assert.Equal((0, 3), (g.GatheredFor(q, important: false), g.GatheredFor(q, important: true)));
         Assert.Contains(g.Chronicle(), e => e.Text.EndsWith($"找來了{q.TargetName}。"));
-        Assert.NotEqual(QuestKind.Gather, g.OfferQuest()?.Kind);
+        Assert.DoesNotContain(g.OffersHere, o => o.Kind == QuestKind.Gather);
     }
 
     [Fact]
     public void 採東西可以放棄_自己的東西留著()
     {
         var (g, q) = Offered(QuestKind.Gather);
-        Accept(g);
+        Accept(g, q);
         Give(g, q, 2);
-        Pick(Pick(new Conversation(g, Elder(g)), "you.giveup"), "you.giveup.yes");
+        Pick(Pick(Talk(g, q), "you.giveup"), "you.giveup.yes");
         Assert.Equal(Quest.Dropped, q.Outcome);
         Assert.True(g.GatheredFor(q, important: true) >= 2);
         Assert.Equal(0, Rep(g, q.GiverZone));
     }
 
-    private static bool Promises(Conversation c, GameState g) => Has(c, "you.promised", ("elder", Person.Of(Elder(g)).Name));
+    private static bool Promises(Conversation c, Quest q) => Has(c, "you.promised", ("giver", q.Giver));
 
-    // 「我答應幫村長一件事」只對別的村民說，不對村長自己說；能不能放棄都一樣
+    // 「我正在替某人做事」只對別的村民說：不對託的人自己說，也不對村長說；能不能放棄都一樣
     [Theory]
     [InlineData(QuestKind.Slay)]
     [InlineData(QuestKind.Site)]
     [InlineData(QuestKind.Letter)]
-    public void 答應村長的事_不會跟村長自己說(QuestKind kind)
+    public void 正在替誰做事_不會跟他自己說(QuestKind kind)
     {
         var (g, q) = Offered(kind);
         g.AcceptQuest(q);
         Assert.Equal(kind == QuestKind.Letter, g.CanGiveUp(q));
-        Assert.False(Promises(new Conversation(g, Elder(g)), g));
-        var other = g.Zone.Creatures.First(o => o.HasPart<Talker>() && o != Elder(g));
-        Assert.True(Promises(new Conversation(g, other), g));
+        Assert.False(Promises(Talk(g, q), q));
+        Assert.False(Promises(new Conversation(g, Elder(g)), q));
+        var other = g.Zone.Creatures.First(o => o.HasPart<Talker>() && o != Elder(g) && o.Id != q.GiverId);
+        Pick(new Conversation(g, other), "you.promised", ("giver", q.Giver));
     }
 
     [Fact]
@@ -458,7 +466,7 @@ public class ErrandTests
     {
         var (g, q) = Offered(QuestKind.Parcel);
         TestData.NeverThirsty(g);
-        Accept(g);
+        Accept(g, q);
         g.Bag.Objects.Remove(g.HeldFor(q)!);
         g.Actions.Segments = q.Due * (long)ActionManager.SegmentsPerTurn;
         for (var i = 0; i < 5; i++) g.Wait();

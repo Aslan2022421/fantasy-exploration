@@ -46,7 +46,7 @@ public class GreatBeastTests
     private static string You(string id) => Speech.Say(id, null);
 
     // 第一個任務之後才會託巨獸的事：找一局村長剛好說得出來的
-    private static (GameState Game, Quest Quest, GreatBeast Beast) GreatOffer(bool needNearVillage, bool otherwise = false)
+    private static (GameState Game, Quest Quest, GreatBeast Beast) GreatOffer(bool needNearVillage)
     {
         for (var seed = 0; seed < 400; seed++)
         {
@@ -55,8 +55,7 @@ public class GreatBeastTests
             // 打得過的人才會被託
             g.Player.GetStat(Stats.Level)!.BaseValue = 30;
             g.Quests.Add(new Quest { Id = 1, GiverZone = g.Zone.Id, Kind = QuestKind.Site, TargetName = "某地", SiteId = "0.0", Need = 1, Progress = 1, TurnedIn = true });
-            if (g.OfferQuest() is not { Kind: QuestKind.Slay, SiteId.Length: > 0 } q) continue;
-            if (otherwise && g.IntrudersNear().Count == 0) continue;
+            if (g.OfferQuest(o => o.Word == "great") is not { } q) continue;
             var b = GreatBeasts.Find(g.World, q.SiteId)!;
             if (needNearVillage && !g.World.Villages.Any(v => Math.Max(Math.Abs(v.x - b.Lair.WX), Math.Abs(v.y - b.Lair.WY)) <= GameState.NewsZones)) continue;
             return (g, q, b);
@@ -77,14 +76,13 @@ public class GreatBeastTests
                 g.Player.GetStat(Stats.Level)!.BaseValue = level;
                 for (var i = 0; i < 8; i++)
                 {
-                    var q = TestData.AnyQuest(g);
-                    if (q is { Kind: QuestKind.Slay, SiteId.Length: > 0 })
+                    if (g.OfferQuest(o => o.Word == "great") is { } q)
                     {
                         beasts++;
                         Assert.True(Difficulty.Value(g.Player, GameObjectFactory.Create(q.Target)) < Difficulty.Hard);
                     }
-                    q.TurnedIn = true;
-                    g.Quests.Add(q);
+                    g.Quests.Add(new Quest { GiverZone = g.Zone.Id, TurnedIn = true });
+                    g.Offers.Clear();
                 }
             }
             return beasts;
@@ -96,21 +94,19 @@ public class GreatBeastTests
     [Fact]
     public void 拒絕過巨獸_下次改託別的事()
     {
-        var (g, q, _) = GreatOffer(needNearVillage: false, otherwise: true);
+        var (g, q, _) = GreatOffer(needNearVillage: false);
         var elder = Elder(g);
         void Pick(Conversation c, string id) => c.Options.Single(o => o.Label == You(id)).Do();
         var talk = new Conversation(g, elder);
         Pick(talk, "you.help");
         Assert.Contains(q.TargetName, talk.Text);
         Pick(talk, "you.refuse");
+        // 村長那裡換成別的事或沒有事；存檔讀檔也記得，問幾次都一樣
         Pick(talk, "you.help");
         Assert.DoesNotContain(q.TargetName, talk.Text);
-        var other = g.OfferQuest()!;
-        Assert.False(other is { Kind: QuestKind.Slay, SiteId.Length: > 0 });
-        // 存檔讀檔也記得，問幾次都一樣
-        Assert.Equal(other.Text, ConditionTests.Reload(g).OfferQuest()!.Text);
-        Pick(talk, "you.accept");
-        Assert.Equal(other.Title, g.CurrentQuest!.Title);
+        Assert.DoesNotContain(g.OffersHere, o => o.Word == "great");
+        Assert.NotEmpty(g.OffersHere);
+        Assert.Equal(g.OffersHere.Select(o => (o.Text, o.GiverId)), ConditionTests.Reload(g).OffersHere.Select(o => (o.Text, o.GiverId)));
     }
 
     [Fact]

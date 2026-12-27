@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 一、兩隻狼或哥布林跑進聚落：附近真的有來源，村長才會託這件事（使用者定）。
+// 一、兩隻狼或哥布林跑進聚落：附近真的有來源，才會有人託這件事（使用者定）。
 // 哥布林來郊外有兩種來由（使用者定）：偷了東西，或是來偵查地形；都不用進洞。
 // 來源有兩種：附近還沒清掉的巢穴，或旁邊的地形會出現狼群。解決一次之後，同一個村子隔 30 天才會再有。接下任務才放
 public sealed partial class GameState
@@ -19,9 +19,9 @@ public sealed partial class GameState
     public List<string> IntrudersNear()
     {
         var names = Intruders.Select(GameObjectFactory.NameOf).ToHashSet();
-        if (Deeds.Any(d => (d.WX, d.WY) == (Zone.WX, Zone.WY) && (d.Kind == DeedKind.Fetch || d.Kind == DeedKind.Slay && names.Contains(d.Foe))
+        if (Deeds.Any(d => (d.WX, d.WY) == (Town.WX, Town.WY) && (d.Kind == DeedKind.Fetch || d.Kind == DeedKind.Slay && names.Contains(d.Foe))
             && Actions.Turns < d.Turn + (long)IntruderDays * Calendar.TurnsPerDay)) return new();
-        var lairs = LairsAround().Where(l => !IsCleared(l)).Select(l => l.Owner).ToHashSet();
+        var lairs = LairsAround(Town).Where(l => !IsCleared(l)).Select(l => l.Owner).ToHashSet();
         return Intruders.Where(kind => lairs.Contains(kind) || (kind == "Wolf" && WolvesRoam())).ToList();
     }
 
@@ -30,8 +30,8 @@ public sealed partial class GameState
     {
         const int size = ZoneManager.ZonesPerCell;
         return (from dx in Enumerable.Range(-1, 3) from dy in Enumerable.Range(-1, 3)
-            let x = Zone.WX + dx * size
-            let y = Zone.WY + dy * size
+            let x = Town.WX + dx * size
+            let y = Town.WY + dy * size
             where ZoneManager.Exists(x, y, Zone.SurfaceZ)
             select World.TerrainAt(x, y)).Distinct().Any(land => Populations.BlueprintsIn(Terrains.Tag(land, "Creatures")).Contains("Wolf"));
     }
@@ -39,10 +39,17 @@ public sealed partial class GameState
     // 跑進哪一區：郊外挑一區；9 區都有建築的聚落沒有郊外，挑中心以外的
     private (int dx, int dy) IntrudedSide(Random r)
     {
-        var around = Neighbors8.Where(d => ZoneManager.Exists(Zone.WX + d.dx, Zone.WY + d.dy, Zone.Z)).ToList();
-        var outskirts = around.Where(d => World.HomeOf(Zone.WX + d.dx, Zone.WY + d.dy) == null).ToList();
+        var around = Neighbors8.Where(d => ZoneManager.Exists(Town.WX + d.dx, Town.WY + d.dy, Town.Z)).ToList();
+        var outskirts = around.Where(d => World.HomeOf(Town.WX + d.dx, Town.WY + d.dy) == null).ToList();
         var ways = outskirts.Count > 0 ? outskirts : around;
         return ways[r.Next(ways.Count)];
+    }
+
+    // 第 turn 件輪到牠們時是什麼事；附近沒有來源是 null
+    private Quest? OfferIntruders(int turn)
+    {
+        var r = new Random(World.ZoneSeed(Town.WX, Town.WY, Town.Z, 100 + turn));
+        return IntrudersNear() is { Count: > 0 } kinds ? IntruderQuest(new Quest(), kinds[r.Next(kinds.Count)], r) : null;
     }
 
     private Quest IntruderQuest(Quest q, string kind, Random r)
@@ -50,7 +57,7 @@ public sealed partial class GameState
         var count = r.Next(1, MostIntruders + 1);
         (q.Kind, q.Target, q.TargetName, q.Need) = (QuestKind.Slay, kind, GameObjectFactory.NameOf(kind), count);
         var way = IntrudedSide(r);
-        q.HuntZone = ZoneManager.MakeId(Zone.WX + way.dx, Zone.WY + way.dy, Zone.Z);
+        q.HuntZone = ZoneManager.MakeId(Town.WX + way.dx, Town.WY + way.dy, Town.Z);
         q.Place = $"村子{Compass(way.dx, way.dy)}邊";
         if (kind == Goblin) return GoblinQuest(q, count, r);
         q.Title = $"打倒{q.TargetName}";

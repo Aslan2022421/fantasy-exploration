@@ -9,7 +9,7 @@ public class IntruderTests
 
     private static bool IsIntruders(Quest? q) => q is { Kind: QuestKind.Slay or QuestKind.Fetch, SiteId: "" };
 
-    private static (GameState g, Quest q) Offered() => Enumerable.Range(0, 80).Select(s => new GameState(s)).Select(g => (g, q: g.OfferQuest())).First(t => IsIntruders(t.q) && t.q!.Target == "Wolf")!;
+    private static (GameState g, Quest q) Offered() => Enumerable.Range(0, 80).Select(s => new GameState(s)).Select(g => (g, q: g.OfferQuest(q => IsIntruders(q) && q.Target == "Wolf"))).First(t => t.q != null)!;
 
     private static Zone Hunted(GameState g, Quest q)
     {
@@ -38,7 +38,7 @@ public class IntruderTests
                 else
                 {
                     none++;
-                    Assert.False(IsIntruders(g.OfferQuest()));
+                    Assert.DoesNotContain(g.OffersHere, IsIntruders);
                 }
             }
         }
@@ -72,11 +72,11 @@ public class IntruderTests
         // 一直換著託別的事，三十天內也輪不到
         for (var i = 0; i < 20; i++)
         {
-            var next = g.OfferQuest();
-            Assert.False(IsIntruders(next));
-            if (next == null) break;
-            next.TurnedIn = true;
-            g.Quests.Add(next);
+            var next = g.OffersHere;
+            Assert.DoesNotContain(next, IsIntruders);
+            foreach (var o in next) o.TurnedIn = true;
+            g.Quests.AddRange(next);
+            g.Offers.Clear();
         }
         var deed = g.Deeds.Last(d => d.Kind == DeedKind.Slay);
         deed.Turn -= GameState.IntruderDays * Calendar.TurnsPerDay - 1;

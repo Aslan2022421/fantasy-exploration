@@ -10,9 +10,6 @@ public sealed partial class GameState
     // 目的地那一區的階級最高到哪：村子的階級，至少 2；開局村一律 2（VillageDynamicQuestContext.IsValidQuestDestination）
     private const int LeastSiteTier = 2;
 
-    // 各村開過口、還沒接的找地點任務。Qud 一開局就排好、之後不換，所以跟著存檔走
-    public List<Quest> SiteOffers { get; } = new();
-
     public bool Knows(Site s) => s.Kind switch
     {
         Site.Village => KnowsVillage(s.WX, s.WY),
@@ -36,46 +33,36 @@ public sealed partial class GameState
         _ => "",
     };
 
-    // 這一次輪到找地點的任務就給出來；不是、或沒有地方可以找是 null。
-    // Qud 三種任務機會一樣（Dynamic Village Quests），我們沒有「到遠處做一件事」，找地點照樣三分之一，其餘是狼與哥布林的事（GameState.Intruders）
-    private Quest? OfferSite(int done)
+    // 第 turn 件輪到找地點的任務就給出來；不是、或沒有地方可以找是 null。
+    // Qud 三種任務機會一樣（Dynamic Village Quests），我們沒有「到遠處做一件事」，找地點照樣三分之一
+    private Quest? OfferSite(int turn)
     {
-        var rng = new Random(unchecked(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, SiteSalt) * 31 + done * 7919));
-        if (rng.Next(3) != 0) return null;
-        if (SiteOffers.FirstOrDefault(o => o.GiverZone == Zone.Id) is not { } q)
-        {
-            if (MakeSiteQuest(rng) is not { } made) return null;
-            SiteOffers.Add(q = made);
-        }
-        q.Id = Quests.Count + 1;
-        return q;
+        var rng = new Random(unchecked(World.ZoneSeed(Town.WX, Town.WY, Town.Z, SiteSalt) * 31 + turn * 7919));
+        return rng.Next(3) == 0 ? MakeSiteQuest(rng) : null;
     }
 
     private Quest? MakeSiteQuest(Random rng)
     {
-        var village = new Site(Site.Village, Zone.WX, Zone.WY);
-        var cap = village == new Site(Site.Village, World.Villages[0].x, World.Villages[0].y) ? LeastSiteTier : Math.Max(LeastSiteTier, World.SurfaceTierAt(Zone.WX, Zone.WY));
+        var village = new Site(Site.Village, Town.WX, Town.WY);
+        var cap = village == new Site(Site.Village, World.Villages[0].x, World.Villages[0].y) ? LeastSiteTier : Math.Max(LeastSiteTier, World.SurfaceTierAt(Town.WX, Town.WY));
         // 這個村子叫人找過的不再叫（usedLocations）
-        var used = Quests.Where(o => o.Kind == QuestKind.Site && o.GiverZone == Zone.Id).Select(o => o.Target).ToHashSet();
+        var used = Quests.Where(o => o.Kind == QuestKind.Site && o.GiverZone == Town.Id).Select(o => o.Target).ToHashSet();
         var places = new Landmarks(World, Knows, s => World.SurfaceTierAt(s.WX, s.WY) <= cap && !used.Contains(ZoneManager.MakeId(s.WX, s.WY, Zone.SurfaceZ)), rng);
         if (places.Target(village) is not { } target || places.RouteTo(target) is not { } route) return null;
-        // 回哪裡、找誰（b_return 那一步的字）
-        var elder = Zone.Creatures.FirstOrDefault(o => !o.IsDead && o.GetPart<Talker>() is { QuestGiver: true });
-        var back = VillageName(Zone.WX, Zone.WY) + (elder == null ? "告訴村長" : $"告訴村長{Person.Of(elder).Name}");
         var name = SiteName(target);
         return new Quest
         {
-            Kind = QuestKind.Site, GiverZone = Zone.Id, Target = ZoneManager.MakeId(target.WX, target.WY, Zone.SurfaceZ), TargetName = name, SiteId = target.Id, Route = route,
+            Kind = QuestKind.Site, Target = ZoneManager.MakeId(target.WX, target.WY, Zone.SurfaceZ), TargetName = name, SiteId = target.Id, Route = route,
             // 兩種來由機會一樣（QuestStoryType_FindASite：Travelers、Records）
             Story = rng.Next(2) == 0 ? "travelers" : "records",
-            Title = $"找到{name}", Text = $"找到{name}。{RouteText(route)}。找到以後，回{back}。",
+            Title = $"找到{name}", Text = $"找到{name}。{RouteText(route)}。",
         };
     }
 
     // 任務頁寫的方向；距離照 Qud 寫數字，單位是世界地圖的格
     private string RouteText(Route r)
     {
-        var mark = r.Mark.Kind == Site.Village ? VillageName(r.Mark.WX, r.Mark.WY) : $"{SiteName(r.Mark)}（村子{Compass(r.Mark.WX - Zone.WX, r.Mark.WY - Zone.WY)}邊）";
+        var mark = r.Mark.Kind == Site.Village ? VillageName(r.Mark.WX, r.Mark.WY) : $"{SiteName(r.Mark)}（村子{Compass(r.Mark.WX - Town.WX, r.Mark.WY - Town.WY)}邊）";
         return r.Kind switch
         {
             WayKind.Road => $"有一條路穿過{mark}，沿路往{r.Dir}走就會到",
@@ -89,7 +76,6 @@ public sealed partial class GameState
     // 接下的時候把地標標上地圖（RevealMapNote）；目的地去過了就直接算找到（AfterQuestAdded 的 CheckCompleted）
     private void StartSite(Quest q)
     {
-        SiteOffers.Remove(q);
         Reveal(q.Route!.Mark);
         CheckSites();
     }

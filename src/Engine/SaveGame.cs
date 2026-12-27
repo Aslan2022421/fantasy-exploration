@@ -39,7 +39,7 @@ public static partial class SaveGame
     // 第 49 版起聚落分大中小，占哪幾區由種子決定；據點避開每個聚落的郊外（更舊的在 AdoptSettlements：已經生成過的區維持原樣，據點照舊的規則）
     // 第 50 版起有房子的區有一個灶台或鍋爐、有些食物能醃（更舊的，已經生成過的村莊補一個，食物照藍圖補零件）
     // 第 51 版起有學會的菜（KnownDishes）與食譜書（Cookbook 零件記哪幾道菜；更舊的沒有，當成還沒學會任何菜）
-    // 第 52 版起田有農夫與藥師在採、哥布林的任務在郊外（Quest.Thieves）、村長會託跑腿的事（ErrandOffers；更舊的，已經生成過的郊外沒有補人，田改成 25 天再長）
+    // 第 52 版起田有農夫與藥師在採、哥布林的任務在郊外（Quest.Thieves）、不只村長會託事、多了跑腿的事（Offers、Quest.GiverId；更舊的，已經生成過的郊外沒有補人，田改成 25 天再長）
     public const int FormatVersion = 52;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
@@ -70,10 +70,8 @@ public static partial class SaveGame
             w.WriteEndArray();
             w.WritePropertyName("Quests");
             JsonSerializer.Serialize(w, g.Quests);
-            w.WritePropertyName("SiteOffers");
-            JsonSerializer.Serialize(w, g.SiteOffers);
-            w.WritePropertyName("ErrandOffers");
-            JsonSerializer.Serialize(w, g.ErrandOffers);
+            w.WritePropertyName("Offers");
+            JsonSerializer.Serialize(w, g.Offers);
             w.WritePropertyName("KnownVillages");
             JsonSerializer.Serialize(w, g.KnownVillages);
             w.WritePropertyName("KnownLairs");
@@ -268,8 +266,8 @@ public static partial class SaveGame
         if (root.TryGetProperty("KnownRuins", out var known)) game.KnownRuins.UnionWith(known.Deserialize<List<string>>()!);
         if (root.TryGetProperty("Deeds", out var deeds)) game.Deeds.AddRange(deeds.Deserialize<List<Deed>>()!);
         if (root.TryGetProperty("KnownFacts", out var facts)) game.KnownFacts.UnionWith(facts.Deserialize<List<string>>()!);
-        if (root.TryGetProperty("SiteOffers", out var offers)) game.SiteOffers.AddRange(offers.Deserialize<List<Quest>>()!);
-        if (root.TryGetProperty("ErrandOffers", out var errands)) game.ErrandOffers.AddRange(errands.Deserialize<List<Quest>>()!);
+        // 第 51 版以前只存找地點的，都是村長託的（GameState.StillNeeded 補上是誰）
+        if (root.TryGetProperty(version < 52 ? "SiteOffers" : "Offers", out var offers)) game.Offers.AddRange(offers.Deserialize<List<Quest>>()!);
         if (root.TryGetProperty("KnownRecipes", out var recipes)) game.KnownRecipes.UnionWith(recipes.Deserialize<List<string>>()!);
         if (root.TryGetProperty("KnownDishes", out var dishes)) game.KnownDishes.UnionWith(dishes.Deserialize<List<string>>()!);
         ReadJournal(root, game);

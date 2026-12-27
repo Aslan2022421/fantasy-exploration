@@ -39,7 +39,7 @@ public sealed partial class Conversation
                 game.HearOf(lair);
                 return Line(Math.Max(Math.Abs(lair.WX - game.Zone.WX), Math.Abs(lair.WY - game.Zone.WY)) <= NearZones ? $"where.near{(AtMarket ? ".market" : "")}" : $"where.far{(AtMarket ? ".market" : "")}", ("dir", Dir(lair.WX, lair.WY)));
             }),
-            (You("you.handled"), () => Line("handled") + (!IsElder && game.CurrentQuest == null && Elder is { } elder ? Line("handled.elder", ("elder", elder)) : "")),
+            (You("you.handled"), () => Line("handled") + (game.OffersHere.FirstOrDefault(q => q.GiverId != who.Id) is { } offer ? Line("handled.other", ("name", offer.Giver)) : "")),
         });
     }
 

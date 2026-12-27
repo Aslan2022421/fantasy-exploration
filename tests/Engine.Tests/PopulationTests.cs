@@ -47,9 +47,9 @@ public class PopulationTests
         for (var seed = 0; seed < 30; seed++)
         {
             var g = new GameState(seed);
-            if (g.OfferQuest() is not { Kind: QuestKind.Slay } q) continue;
+            if (g.OfferQuest(q => q.Kind == QuestKind.Slay) is not { } q) continue;
             tested++;
-            Assert.Equal(q.HuntZone, g.OfferQuest()!.HuntZone);
+            Assert.Contains(q, g.OffersHere);
             Assert.Contains(q.Place, q.Text);
             g.AcceptQuest(q);
             Assert.True(Count(g.World.Zones[q.HuntZone], q.Target) >= q.Need);

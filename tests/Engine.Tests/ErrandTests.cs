@@ -1,0 +1,224 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Engine.Tests;
+
+// 沒有狼與哥布林時村長託的事（GameState.Errands）：送信、送產物
+public class ErrandTests
+{
+    public ErrandTests() => TestData.Load();
+
+    // 找一個村長剛好託這一種的村子，冒險者就在那裡
+    internal static (GameState g, Quest q) Offered(QuestKind kind, Func<Quest, bool>? also = null)
+    {
+        for (var seed = 1; seed <= 12; seed++)
+        {
+            var g = new GameState(seed);
+            foreach (var v in g.World.Villages.ToList())
+            {
+                g.GoTo(v.x, v.y);
+                if (g.OfferQuest() is { } q && q.Kind == kind && (also == null || also(q))) return (g, q);
+            }
+        }
+        throw new InvalidOperationException($"找不到託 {kind} 的村子");
+    }
+
+    internal static GameObject Elder(GameState g) => g.Zone.Creatures.Single(o => !o.IsDead && o.GetPart<Talker>() is { QuestGiver: true });
+
+    internal static bool Has(Conversation c, string id, params (string, string)[] with) => c.Options.Any(o => o.Label == Speech.Say(id, null, with));
+
+    internal static Conversation Pick(Conversation c, string id, params (string, string)[] with)
+    {
+        c.Options.Single(o => o.Label == Speech.Say(id, null, with)).Do();
+        Assert.DoesNotMatch("[{}]", c.Text);
+        Assert.NotEqual("", c.Text);
+        return c;
+    }
+
+    internal static (int x, int y) At(string zone)
+    {
+        var p = zone.Split('.').Select(int.Parse).ToArray();
+        return (p[0], p[1]);
+    }
+
+    internal static void Go(GameState g, string zone) => g.GoTo(At(zone).x, At(zone).y);
+
+    internal static Conversation Accept(GameState g) => Pick(Pick(new Conversation(g, Elder(g)), "you.help"), "you.accept");
+
+    internal static string MapGlyph(GameState g, string zone)
+    {
+        g.RefreshWorldMap();
+        return g.World.WorldMap.ObjectsAt(At(zone).x / 3, At(zone).y / 3).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!.RenderString;
+    }
+
+    private static int Rep(GameState g, string zone) => g.ReputationWith(Factions.OfVillage(At(zone).x, At(zone).y));
+
+    [Theory]
+    [InlineData(QuestKind.Letter)]
+    [InlineData(QuestKind.Goods)]
+    public void 接下拿到東西_地圖標出來_讀檔後交給那個人_當場拿報酬(QuestKind kind)
+    {
+        var (g, q) = Offered(kind);
+        var home = g.Zone.Id;
+        Assert.Empty(g.IntrudersNear());
+        var talk = Pick(new Conversation(g, Elder(g)), "you.help");
+        Assert.Contains(q.Receiver, talk.Text);
+        Pick(talk, $"you.{q.Word}.why");
+        Pick(talk, "you.accept");
+        Assert.Equal(Speech.Raw("accept.carry").Single(), talk.Text);
+        Assert.Contains(q.Receiver, q.Text);
+        Assert.Contains(q.Place, q.Text);
+
+        g = ConditionTests.Reload(g);
+        q = g.CurrentQuest!;
+        Assert.NotNull(g.HeldFor(q));
+        Assert.Equal("還沒送到", g.StatusOf(q));
+        Assert.True(g.KnowsVillage(At(q.Target).x, At(q.Target).y));
+        Assert.Equal("!", MapGlyph(g, q.Target));
+        Assert.False(q.Ready);
+        Assert.True(Has(new Conversation(g, Elder(g)), "you.progress"));
+        Assert.False(Has(new Conversation(g, Elder(g)), "you.deliver", ("thing", g.HeldFor(q)!.Name)));
+
+        Go(g, q.Target);
+        var who = g.Zone.Creatures.Single(o => o.Id == q.ReceiverId);
+        Assert.Equal(q.Receiver, Person.Of(who).Name);
+        Assert.All(g.Zone.Creatures.Where(o => o != who && o.HasPart<Talker>()), o => Assert.Null(g.DeliveryFor(o)));
+        talk = Pick(new Conversation(g, who), "you.deliver", ("thing", g.HeldFor(q)!.Name));
+        Assert.Same(q, talk.Finishing);
+        Assert.Equal(3, g.RewardsOf(q).Count);
+        var xp = g.Xp;
+        Assert.NotEqual("", g.TurnInQuest(q, 1));
+        Assert.True(q.Done);
+        Assert.Equal("完成", g.StatusOf(q));
+        Assert.Null(g.HeldFor(q));
+        Assert.True(g.Xp >= xp + GameState.QuestXp);
+        Assert.True(Rep(g, home) > 0);
+        Assert.Equal(0, Rep(g, q.Target));
+        Assert.Equal("", g.TurnInQuest(q));
+        var deed = g.Deeds.Last(d => d.Kind != DeedKind.Visit);
+        Assert.Equal((kind.ToString(), At(home)), (deed.Kind.ToString(), (deed.WX, deed.WY)));
+        Assert.Contains(g.Chronicle(), e => e.Text.EndsWith($"送到了{q.Place}。"));
+
+        // 三十天內同一個村子不再託同一種
+        Go(g, home);
+        for (var i = 0; i < 6; i++)
+        {
+            var next = TestData.AnyQuest(g);
+            Assert.NotEqual(kind, next.Kind);
+            Assert.NotEqual(q.Id, next.Id);
+            (next.TurnedIn, next.EndTurn) = (true, (int)g.Actions.Turns);
+            g.Quests.Add(next);
+            g.ErrandOffers.Clear();
+            g.SiteOffers.Clear();
+        }
+    }
+
+    [Fact]
+    public void 產物送到不產的地方_貨箱不能吃賣煮_也不會壓得走不動()
+    {
+        foreach (var seed in new[] { 1, 2 })
+        {
+            var g = new GameState(seed);
+            foreach (var v in g.World.Villages.ToList())
+            {
+                g.GoTo(v.x, v.y);
+                if (g.OfferQuest() is not { Kind: QuestKind.Goods } q) continue;
+                Assert.Contains(q.Item, VillageTrades.ProductsOf(g.World, v.x, v.y));
+                Assert.DoesNotContain(q.Item, VillageTrades.ProductsOf(g.World, At(q.Target).x, At(q.Target).y));
+                g.AcceptQuest(q);
+                var cargo = g.HeldFor(q)!;
+                Assert.Contains(q.TargetName, cargo.Name);
+                Assert.InRange(cargo.GetPart<Physics>()!.Weight, 1, 30);
+                Assert.False(g.Player.IsOverburdened);
+                Assert.False(g.CanSell(cargo));
+                Assert.True(cargo.IsImportant);
+                Assert.False(cargo.HasPart<Food>() || cargo.HasPart<Ingredient>() || cargo.HasPart<Preservable>() || cargo.HasPart<Tonic>());
+                Assert.DoesNotContain(Recipes.All.SelectMany(r => r.Needs).SelectMany(n => n.Of), b => b == cargo.Blueprint);
+                g.GiveUp(q);
+            }
+        }
+    }
+
+    [Fact]
+    public void 放棄_東西收回去_掉在別處的也不留_不扣聲望_三十天內不再託()
+    {
+        var (g, q) = Offered(QuestKind.Letter);
+        var home = g.Zone.Id;
+        Accept(g);
+        g.Drop(g.HeldFor(q)!);
+        Assert.Equal("東西不在身上", g.StatusOf(q));
+        var talk = new Conversation(g, Elder(g));
+        Assert.Equal(Speech.Raw("progress.lost").Single(), Pick(talk, "you.progress").Text);
+        // 問清楚了才算，可以反悔
+        Pick(Pick(talk, "you.giveup"), "you.giveup.no");
+        Assert.Same(q, g.CurrentQuest);
+        Pick(Pick(talk, "you.giveup"), "you.giveup.yes");
+        Assert.Null(g.CurrentQuest);
+        Assert.Equal((Quest.Dropped, false), (g.StatusOf(q), q.Done));
+        Assert.DoesNotContain(g.World.Zones.Values.SelectMany(z => z.AllObjects()), o => o.Blueprint == "Letter");
+        Assert.Equal(0, Rep(g, home));
+        Assert.NotEqual(QuestKind.Letter, g.OfferQuest()?.Kind);
+        // 沒做完的不算「上次」
+        g.OfferQuest();
+        if (g.OfferQuest() != null) Assert.DoesNotContain("上次", Pick(new Conversation(g, Elder(g)), "you.help").Text);
+        q.EndTurn -= GameState.IntruderDays * Calendar.TurnsPerDay;
+        g.ErrandOffers.Clear();
+        Assert.NotNull(g.OfferQuest());
+    }
+
+    // 收件人不在了由村長代收，村長也不在就誰都行；走丟的東西撿回來照樣交得了
+    [Fact]
+    public void 收件人死了還是交得了()
+    {
+        var (g, q) = Offered(QuestKind.Letter, q => !q.Text.Contains("村長"));
+        Accept(g);
+        g.Drop(g.HeldFor(q)!);
+        g.PickUp(g.Zone.AllObjects().Single(o => o.Blueprint == "Letter"));
+        Go(g, q.Target);
+        var elder = Elder(g);
+        Assert.Null(g.DeliveryFor(elder));
+        g.Zone.Remove(g.Zone.Creatures.Single(o => o.Id == q.ReceiverId));
+        Assert.Same(q, g.DeliveryFor(elder));
+        var other = g.Zone.Creatures.First(o => o != elder && o.HasPart<Talker>());
+        Assert.Null(g.DeliveryFor(other));
+        Pick(new Conversation(g, elder), "you.deliver.other", ("thing", "信"), ("name", q.Receiver));
+        g.Zone.Remove(elder);
+        Assert.Same(q, g.DeliveryFor(other));
+        Assert.NotEqual("", g.TurnInQuest(q));
+    }
+
+    [Fact]
+    public void 問幾次_拒絕後_讀檔後都是同一件()
+    {
+        foreach (var kind in new[] { QuestKind.Letter, QuestKind.Goods })
+        {
+            var (g, q) = Offered(kind);
+            Assert.Same(q, g.OfferQuest());
+            Pick(Pick(new Conversation(g, Elder(g)), "you.help"), "you.refuse");
+            Assert.Same(q, g.OfferQuest());
+            var back = ConditionTests.Reload(g);
+            var again = back.OfferQuest()!;
+            Assert.Equal((q.Kind, q.Text, q.ReceiverId, q.Item), (again.Kind, again.Text, again.ReceiverId, again.Item));
+            back.GoTo(At(q.Target).x, At(q.Target).y);
+            Assert.Contains(back.Zone.Creatures, o => o.Id == q.ReceiverId && Person.Of(o).Name == q.Receiver);
+        }
+    }
+
+    // 附近沒有狼與哥布林、跑腿的事三十天內都託過了，才會說沒有
+    [Fact]
+    public void 都託過了村長才說沒有()
+    {
+        var (g, _) = Offered(QuestKind.Letter);
+        foreach (var kind in Enum.GetValues<QuestKind>().Where(k => k > QuestKind.Site))
+            g.Quests.Add(new Quest { Id = g.Quests.Count + 1, GiverZone = g.Zone.Id, Kind = kind, TurnedIn = true, EndTurn = (int)g.Actions.Turns });
+        g.ErrandOffers.Clear();
+        // 三分之一會輪到找地點的，那是另一回事
+        for (var i = 0; i < 20 && g.OfferQuest() is { } site; i++)
+        {
+            Assert.Equal(QuestKind.Site, site.Kind);
+            g.Quests.Add(new Quest { Id = g.Quests.Count + 1, GiverZone = g.Zone.Id, Kind = QuestKind.Site, TurnedIn = true });
+        }
+        Assert.Null(g.OfferQuest());
+        Assert.Equal(Speech.Raw("quest.none").Single(), Pick(new Conversation(g, Elder(g)), "you.help").Text);
+        Assert.Null(g.CurrentQuest);
+    }
+}

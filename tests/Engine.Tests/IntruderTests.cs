@@ -103,26 +103,4 @@ public class IntruderTests
         Damage.Deal(other, 1000, villager);
         Assert.Equal(0, q.Progress);
     }
-
-    [Fact]
-    public void 沒有事要託時村長會說沒有()
-    {
-        // 9 區都有建築的大聚落沒有洞口；附近也沒有威脅就沒有事
-        foreach (var seed in Enumerable.Range(1, 60))
-        {
-            var zm = new ZoneManager(seed);
-            foreach (var v in zm.Villages.Where(v => zm.SettlementAt(v.x, v.y)!.Zones.Count == 9))
-            {
-                var g = new GameState(seed);
-                g.GoTo(v.x, v.y);
-                if (g.OfferQuest() != null) continue;
-                var c = new Conversation(g, g.Zone.Creatures.Single(o => o.GetPart<Talker>() is { QuestGiver: true }));
-                c.Options.Single(o => o.Label == Speech.Say("you.help", null)).Do();
-                Assert.Equal(Speech.Raw("quest.none").Single(), c.Text);
-                Assert.Null(g.CurrentQuest);
-                return;
-            }
-        }
-        Assert.Fail("60 個世界都沒遇到");
-    }
 }

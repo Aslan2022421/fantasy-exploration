@@ -9,6 +9,7 @@ public sealed partial class Conversation
         if (q.Ready) return Finish($"you.done.{q.Word}", q, () => Line($"done.{q.Word}"));
         return Topic("you.progress", () => Say(q.Kind switch
         {
+            _ when q.IsDelivery => game.HeldFor(q) == null ? Line("progress.lost") : Line("progress.delivery", ("name", q.Receiver), ("way", WayOf(q))),
             QuestKind.Fetch => Line("progress.fetch", ("thing", q.TargetName)),
             QuestKind.Site => Line("progress.site", ("place", q.TargetName)) + WayTo(q),
             _ when IsGreat(q) => Line("progress.great", ("foe", q.TargetName)),
@@ -22,6 +23,35 @@ public sealed partial class Conversation
     private int KillsOf(Quest q) => game.World.Lairs.All.FirstOrDefault(l => l.Id == q.SiteId) is { } lair
         ? GreatBeasts.Find(game.World, lair.Id)?.Kills ?? 0 : 0;
 
+    // ---- 送東西（GameState.Errands） ----
+
+    private string WayOf(Quest q)
+    {
+        var at = q.Target.Split('.');
+        return Way(int.Parse(at[0]), int.Parse(at[1]));
+    }
+
+    // 交給收件人，或代收的人；當場挑報酬
+    private TalkOption HandOver(Quest q)
+    {
+        var mine = who.Id == q.ReceiverId;
+        var with = new[] { ("thing", game.HeldFor(q)!.Name), ("name", q.Receiver) };
+        return new(You(mine ? "you.deliver" : "you.deliver.other", with), TalkAct.Reward, () => (Finishing, Text) = (q, Line(mine ? $"receive.{q.Word}" : "receive.other", with)));
+    }
+
+    // 託你的事可以說不做了的；狼、哥布林與找地點的照舊不能
+    private Quest? CanGiveUp => game.CurrentQuest is { IsDelivery: true } q ? q : null;
+
+    private TalkOption GiveUp(Quest q) => Topic("you.giveup", () => (Text, Options) = (Line("giveup.sure"), new List<TalkOption>
+    {
+        Topic("you.giveup.yes", () =>
+        {
+            game.GiveUp(q);
+            Say(Line("giveup"));
+        }),
+        Topic("you.giveup.no", () => Say(Line("giveup.no"))),
+    }));
+
     // 說完就挑報酬
     private TalkOption Finish(string you, Quest q, Func<string> answer) =>
         new(You(you, ("foe", q.TargetName), ("place", q.TargetName)), TalkAct.Reward, () => (Finishing, Text) = (q, answer()));
@@ -29,12 +59,13 @@ public sealed partial class Conversation
     private void Offer()
     {
         if (game.OfferQuest() is not { } q) { Say(Line("quest.none")); return; }
-        var last = game.Quests.LastOrDefault(o => o.TurnedIn && o.GiverZone == game.Zone.Id);
+        var last = game.Quests.LastOrDefault(o => o.Done && o.GiverZone == game.Zone.Id);
         var ask = q.Kind switch
         {
             QuestKind.Slay when IsGreat(q) => Line("quest.great", ("place", q.Place), ("foe", q.TargetName), ("kills", KillsOf(q).ToString())),
             QuestKind.Slay => Line($"quest.{q.Word}", ("place", q.Place), ("foe", q.TargetName), ("count", GameState.CountWord(q.Need))),
             QuestKind.Site => Line($"quest.site.{q.Story}", ("place", q.TargetName)) + WayTo(q),
+            _ when q.IsDelivery => Line($"quest.{q.Word}", ("thing", q.TargetName), ("way", WayOf(q)), ("name", q.Receiver)),
             _ => Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place), ("count", GameState.CountWord(q.Thieves))),
         };
         Consider(q, (last == null ? "" : Line("quest.again", ("thing", last.TargetName))) + ask, asked: false);
@@ -55,7 +86,7 @@ public sealed partial class Conversation
             Topic("you.refuse", () => Say(Line(me.Refused++ == 0 ? "refuse" : "refuse.again"))),
         };
         var great = IsGreat(q);
-        var (you, answer) = great ? ("you.harm.great", "harm.great") : q.Kind switch { QuestKind.Slay => ("you.harm", "harm"), QuestKind.Site => ("you.site.why", "site.why"), _ => ("you.matter", $"matter.{q.TargetName}") };
+        var (you, answer) = great ? ("you.harm.great", "harm.great") : q.Kind switch { QuestKind.Slay => ("you.harm", "harm"), QuestKind.Site => ("you.site.why", "site.why"), QuestKind.Fetch => ("you.matter", $"matter.{q.TargetName}"), _ => ($"you.{q.Word}.why", $"{q.Word}.why") };
         if (!asked) rows.Insert(0, Topic(you, () => Consider(q, great ? Line(answer, ("kills", KillsOf(q).ToString())) : Line(answer), asked: true)));
         (Text, Options) = (text, rows);
     }
@@ -66,7 +97,8 @@ public sealed partial class Conversation
         game.AcceptQuest(q);
         me.Refused = 0;
         // 要對付的怪物難度在「難」以上就擔心你（照 Difficulty）；找地點的看那裡住著誰
-        var foe = q.Kind switch { QuestKind.Slay => q.Target, QuestKind.Site => game.OwnerOf(Site.Parse(q.SiteId)), _ => "Goblin" };
+        var foe = q.Kind switch { QuestKind.Slay => q.Target, QuestKind.Site => game.OwnerOf(Site.Parse(q.SiteId)), QuestKind.Fetch => "Goblin", _ => "" };
+        if (q.IsDelivery) return Line("accept.carry");
         return Line(foe == "" || Difficulty.Value(game.Player, GameObjectFactory.Template(foe)!) < Difficulty.Hard ? "accept.able" : "accept.weak") + mark;
     }
 

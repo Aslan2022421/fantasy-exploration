@@ -11,7 +11,7 @@ public sealed partial class GameState
     // 這個村莊還沒結束的任務
     public Quest? CurrentQuest => Quests.FirstOrDefault(q => q.GiverZone == Zone.Id && !q.TurnedIn);
 
-    // 村長現在要託付的事；同一個村莊、同一個順位算出來的都一樣，問幾次都不變。附近沒有狼與哥布林、或剛解決過時是 null
+    // 村長現在要託付的事；同一個村莊、同一個順位算出來的都一樣，問幾次都不變。附近沒有狼與哥布林、或剛解決過時改託跑腿的事（GameState.Errands），都託不出來才是 null
     public Quest? OfferQuest()
     {
         var done = Quests.Count(q => q.GiverZone == Zone.Id);
@@ -19,7 +19,7 @@ public sealed partial class GameState
         // 託過一次事以後，偶爾會講起世界裡有名字的巨獸（G17）：三分之一機會，挑最近、還沒被打倒、冒險者打得過的
         if (done >= 1 && OfferGreatBeast(done) is { } beast) return beast;
         var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 100 + done));
-        return IntrudersNear() is { Count: > 0 } kinds ? IntruderQuest(new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 }, kinds[r.Next(kinds.Count)], r) : null;
+        return IntrudersNear() is { Count: > 0 } kinds ? IntruderQuest(new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 }, kinds[r.Next(kinds.Count)], r) : OfferErrand(done);
     }
 
     // 有名字的巨獸任務：沿用打倒的任務，SiteId 記著是哪一處據點的巨獸，TargetName 是牠的名字
@@ -55,7 +55,8 @@ public sealed partial class GameState
         Quests.Add(q);
         Log.Add($"你接下了任務「{q.Title}」。");
         // 有名字的巨獸只在牠的巢穴裡，不用另外補
-        if (q.Kind != QuestKind.Site && q.SiteId.Length == 0) LetIn(q);
+        if (q.Kind is QuestKind.Slay or QuestKind.Fetch && q.SiteId.Length == 0) LetIn(q);
+        if (Errands.Contains(q.Kind)) StartErrand(q);
         if (q.Kind == QuestKind.Site) StartSite(q);
         Remark($"mate.quest.{q.Word}", ("foe", q.TargetName), ("place", q.TargetName));
     }
@@ -66,11 +67,14 @@ public sealed partial class GameState
     // 報酬有哪些可以挑：照這一區階級的 Loot 表擲出不重複的三樣。同一個任務每次看都一樣，不能反悔重擲
     public List<List<GameObject>> RewardsOf(Quest q)
     {
-        var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 5000 + q.Id));
+        // 送到別的聚落的，報酬照託的那個村子算
+        var (wx, wy) = ZoneOf(q.GiverZone);
+        var home = World.GetZone(wx, wy, Zone.SurfaceZ);
+        var r = new Random(World.ZoneSeed(wx, wy, home.Z, 5000 + q.Id));
         var choices = new List<List<GameObject>>();
         for (var tries = 0; tries < 200 && choices.Count < RewardChoices; tries++)
         {
-            var pick = Populations.Create("Loot", Zone.Tier, r);
+            var pick = Populations.Create("Loot", home.Tier, r);
             pick.ForEach(Introduce);
             if (pick.Count > 0 && choices.All(c => c[0].Blueprint != pick[0].Blueprint)) choices.Add(pick);
         }
@@ -80,18 +84,20 @@ public sealed partial class GameState
     // 回報：交出東西、拿挑好的那一樣報酬；回傳報酬的名字
     public string TurnInQuest(Quest q, int choice = 0)
     {
-        if (!q.Ready) return "";
-        if (q.Kind == QuestKind.Fetch) Bag.Objects.RemoveAll(o => IsQuestItem(o, q));
-        q.TurnedIn = true;
+        if (!q.Ready && (!q.IsDelivery || q.TurnedIn || HeldFor(q) == null)) return "";
         var rewards = RewardsOf(q)[choice];
+        if (q.Kind == QuestKind.Fetch || q.IsDelivery) Bag.Objects.RemoveAll(o => IsQuestItem(o, q));
+        Close(q, "");
         var names = string.Join("、", rewards.Select(o => o.Name));
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
         foreach (var o in rewards) Stow(o);
         AwardXp(QuestXp);
-        AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), Zone.WX, Zone.WY, q.Kind == QuestKind.Slay ? q.TargetName : "", q.Kind == QuestKind.Site ? q.TargetName : "", q.Kind == QuestKind.Fetch ? q.TargetName : "");
+        var (wx, wy) = ZoneOf(q.GiverZone);
+        AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, q.Kind == QuestKind.Slay ? q.TargetName : "",
+            q.Kind == QuestKind.Site ? q.TargetName : q.IsDelivery ? q.Place : "", q.Kind is QuestKind.Slay or QuestKind.Site ? "" : q.TargetName);
         // 每次交都加那一村的聲望（自訂：Qud 一村只有一兩個任務）
         var home = q.GiverZone == ZoneManager.MakeId(World.Villages[0].x, World.Villages[0].y, Zone.SurfaceZ);
-        ChangeReputation(Factions.OfVillage(Zone.WX, Zone.WY), home && Quests.Count(o => o.TurnedIn && o.GiverZone == q.GiverZone) == 1 ? FirstQuestReputation : QuestReputation);
+        ChangeReputation(Factions.OfVillage(wx, wy), home && Quests.Count(o => o.Done && o.GiverZone == q.GiverZone) == 1 ? FirstQuestReputation : QuestReputation);
         return names;
     }
 
@@ -119,8 +125,8 @@ public sealed partial class GameState
     // 撿起或丟掉任務物品時，進度跟著變
     private void CheckQuestItems()
     {
-        foreach (var q in Quests.Where(q => q is { Kind: QuestKind.Fetch, TurnedIn: false }))
-            q.Progress = Bag.Objects.Any(o => IsQuestItem(o, q)) ? 1 : 0;
+        foreach (var q in Quests.Where(q => !q.TurnedIn && (q.Kind == QuestKind.Fetch || q.IsDelivery)))
+            q.Progress = HeldFor(q) != null ? 1 : 0;
     }
 
     // 打聽附近：最近、還不知道的村莊，記到世界地圖上；都知道了是 null

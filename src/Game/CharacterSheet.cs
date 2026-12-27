@@ -99,7 +99,7 @@ internal sealed partial class CharacterSheet
         var rows = new List<ListRow>();
         foreach (var q in host.Game.Quests.OrderBy(q => q.TurnedIn).ThenBy(q => q.Id))
         {
-            rows.Add(new ListRow(null, q.Title, q.Status, null, Dim: q.TurnedIn));
+            rows.Add(new ListRow(null, q.Title, host.Game.StatusOf(q), null, Dim: q.TurnedIn));
             if (q.TurnedIn) continue;
             rows.AddRange(UiText.Wrap("  " + q.Text, Wide, 2).Select(l => new ListRow(null, l, "", null, Dim: true)));
             rows.Add(new ListRow(null, "", "", null));

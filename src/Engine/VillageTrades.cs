@@ -54,6 +54,21 @@ public static class VillageTrades
         return list;
     }
 
+    // 這個聚落產什麼（藍圖名），照維生方式與地形；礦石只算那種地形的主礦
+    public static List<string> ProductsOf(ZoneManager zm, int wx, int wy)
+    {
+        var land = zm.TerrainAt(wx, wy);
+        return Livelihoods(zm, wx, wy).Select(kind => kind switch
+        {
+            "種藥草" or "種菜" => GameObjectFactory.Template(Terrains.Tag(land, "Plant"))!.GetPart<Harvestable>()!.Product,
+            "種水果" => "Banana",
+            "採毒腺" => "VenomGland",
+            "捕魚" => "FishMeat",
+            "養豬" => "BoarMeat",
+            _ => Terrains.Tag(land, "Mine").Split(':')[0],
+        }).ToList();
+    }
+
     // 維生方式對應的商人（貨只用已有的東西；賣菜的「菜販」賣蘆葦根）
     public static string TraderOf(string livelihood) => livelihood switch
     {

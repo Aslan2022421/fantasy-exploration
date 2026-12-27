@@ -216,6 +216,29 @@
   <say Id="progress.great">{foe}還在那邊。大家都在等你消息，你小心一點。</say>
   <say Id="progress.fetch">{thing}有消息嗎？……沒關係，慢慢找。</say>
   <say Id="progress.site">{place}還沒找到？沒關係，慢慢找，別走丟了。</say>
+
+  <!-- 跑腿的事（GameState.Errands）：開口、多問一句、做到一半、收件人收下、不做了。thing 是要送的、name 收件人、way 那個村子在哪一邊 -->
+  <say Id="quest.letter">我有封信要給{way}那個村子的{name}，一直等不到人順路。你能不能幫我送過去？</say>
+  <say Id="you.letter.why">信裡寫什麼？</say>
+  <say Id="letter.why">沒什麼大事。就是很久沒聯絡了，想問問那邊過得好不好。</say>
+  <say Id="quest.goods">我們這裡{thing}多到用不完，{way}那個村子倒是一點都沒有。{name}託人來問好幾次了，你能不能幫我送一箱過去？</say>
+  <say Id="you.goods.why">那邊自己沒有嗎？</say>
+  <say Id="goods.why">沒有。那種地方出不了這個，只能等別人送。</say>
+  <say Id="accept.carry">東西拿好，路上小心。</say>
+  <say Id="progress.delivery">還沒送到？沒關係，{name}就在{way}那個村子，不會跑掉。</say>
+  <say Id="progress.lost">不見了？……你再回頭找找看。真的找不到，跟我說一聲就好。</say>
+  <say Id="you.deliver">有人託我把{thing}帶來給你。</say>
+  <say Id="receive.letter">給我的？……是那邊的字。謝謝你跑這一趟。來，這幾樣你挑一樣帶走。</say>
+  <say Id="receive.goods">總算來了！我們這裡一直缺這個。來，這幾樣你挑一樣，別客氣。</say>
+  <say Id="you.deliver.other">我這裡有{thing}，是要給{name}的。</say>
+  <say Id="receive.other">{name}啊……已經不在了。交給我吧，我會收好。來，這幾樣你挑一樣帶走。</say>
+  <say Id="you.giveup">你託我的事，我做不了了。</say>
+  <say Id="giveup.sure">真的不行？</say>
+  <say Id="you.giveup.yes">真的不行。</say>
+  <say Id="you.giveup.no">我再試試看。</say>
+  <say Id="giveup">好吧，我再找別人。你也別放在心上。</say>
+  <say Id="giveup.no">那就好。麻煩你了。</say>
+
   <say Id="you.done.site">{place}我找到了。</say>
   <say Id="done.site">真的有這個地方啊！你等等，我把怎麼走記下來。……好了，謝謝你。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.done.slay">跑進來的{foe}解決了。</say>
@@ -264,6 +287,10 @@
   <say Id="news.Fetch.heard">你就是幫{way}那個村子找回{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.Site.seen">{elder}一直在講你找到{place}的事，連怎麼走都寫下來了。</say>
   <say Id="news.Site.heard">你就是幫{way}那個村子找到{place}的人？那麼遠你也肯走。</say>
+  <say Id="news.Letter.seen">{elder}最近心情很好，逢人就說你的事。</say>
+  <say Id="news.Letter.heard">你就是幫{way}那個村子送信的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Goods.seen">{elder}最近心情很好，逢人就說你的事。</say>
+  <say Id="news.Goods.heard">你就是幫{way}那個村子送{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.tail" Temper="Warm">哪天見到，我一定要請那個人喝一杯。</say>
   <say Id="news.tail" Temper="Timid">會做這種事的人，也挺可怕的吧。</say>
   <say Id="news.tail" Temper="Cool">跟我沒什麼關係就是了。</say>

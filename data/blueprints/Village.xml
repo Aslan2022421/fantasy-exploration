@@ -148,6 +148,18 @@
     <description>村長託你找的東西。</description>
   </object>
 
+  <!-- 託冒險者送的信與貨箱：名字、重量、給誰的在接下時填（GameState.Errands） -->
+  <object Name="Letter" Inherits="QuestItem">
+    <part Name="Render" DisplayName="信" RenderString="≡" Color="White" />
+    <part Name="Physics" Weight="0" />
+    <description>摺得很整齊，封口滴了蠟。</description>
+  </object>
+
+  <object Name="Cargo" Inherits="QuestItem">
+    <part Name="Render" DisplayName="貨箱" RenderString="■" Color="Yellow" />
+    <description>木板釘死的箱子，外面綁了兩圈麻繩。</description>
+  </object>
+
   <!-- 看到野獸與獸人會去打（Factions.VillageFeelings），所以不設 Calm；只對冒險者溫和（GameState.CalmToPlayer）。生命剩幾 % 撤退照 Qud：
        農夫（BaseFarmer）30、Joppa 村長（ElderBob）40、商人（DromadMerchant）40 -->
   <object Name="Villager" Inherits="Creature">

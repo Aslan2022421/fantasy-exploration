@@ -184,14 +184,14 @@ public sealed partial class GameState
         DropUnseenTarget();
     }
 
-    // 照現在知道的事更新世界地圖每一格：任務要去的 !（找地點的不標，要自己找）、去過的村莊亮黃 =、聽說的村莊暗黃 =、知道的遺跡亮洋紅 ☼（去過的白）、知道的據點紅色 •（去過的亮紅）、日誌裡自己記的白色 X；日誌裡取消標記的不畫；有路的畫路、其他畫地形，走過的亮一階
+    // 照現在知道的事更新世界地圖每一格：任務要去的 !（找回東西、送東西的標目的地，做完要回報的標村子；找地點的不標，要自己找）、去過的村莊亮黃 =、聽說的村莊暗黃 =、知道的遺跡亮洋紅 ☼（去過的白）、知道的據點紅色 •（去過的亮紅）、日誌裡自己記的白色 X；日誌裡取消標記的不畫；有路的畫路、其他畫地形，走過的亮一階
     public void RefreshWorldMap()
     {
         var map = World.WorldMap;
         static (int, int) Cell(int wx, int wy) => (wx / ZoneManager.ZonesPerCell, wy / ZoneManager.ZonesPerCell);
         var visited = World.Zones.Values.Where(z => !z.IsWorldMap).Select(z => (z, Been: z.Seen.Cast<bool>().Any(s => s)))
             .Where(z => z.Been).Select(z => Cell(z.z.WX, z.z.WY)).ToHashSet();
-        var quests = Quests.Where(q => !q.TurnedIn && (q.Ready || q.Kind == QuestKind.Fetch))
+        var quests = Quests.Where(q => !q.TurnedIn && (q.Ready || q.Kind == QuestKind.Fetch || q.IsDelivery))
             .Select(q => (q.Ready ? q.GiverZone : q.Target).Split('.')).Select(p => Cell(int.Parse(p[0]), int.Parse(p[1]))).ToHashSet();
         var villages = World.Villages.Where(v => KnowsVillage(v.x, v.y) && IsMarked("Village", v.x, v.y)).ToDictionary(v => Cell(v.x, v.y), v => VisitedVillage(v.x, v.y));
         // 同一格有好幾處時寫去過的那一處

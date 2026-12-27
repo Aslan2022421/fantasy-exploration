@@ -76,7 +76,9 @@ public sealed partial class Conversation
     {
         if (who.IsCompanion) return CompanionTopics();
         var rows = new List<TalkOption>();
+        if (game.DeliveryFor(who) is { } parcel) rows.Add(HandOver(parcel));
         if (IsElder) rows.Add(Errand());
+        if (IsElder && CanGiveUp is { } dropping) rows.Add(GiveUp(dropping));
         else if (game.CurrentQuest != null && Elder is { } elder) rows.Add(Topic("you.promised", () => Say(Line("promised", ("elder", elder))), ("elder", elder)));
         if (game.IsLost) rows.Add(Topic("you.lost", () =>
         {

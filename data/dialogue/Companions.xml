@@ -45,6 +45,12 @@
   <say Id="mate.quest.site" Temper="Warm">{place}？走走看，找不到再問路。</say>
   <say Id="mate.quest.site" Temper="Timid">連在哪裡都不清楚……我們會不會迷路啊？</say>
   <say Id="mate.quest.site" Temper="Cool">反正都是走路。你帶路。</say>
+  <say Id="mate.quest.letter" Temper="Warm">送信啊，好！收到信的人一定很高興。</say>
+  <say Id="mate.quest.letter" Temper="Timid">只是送信……路上應該不會有事吧？</say>
+  <say Id="mate.quest.letter" Temper="Cool">走一趟而已。你帶路。</say>
+  <say Id="mate.quest.goods" Temper="Warm">那邊的人還在等吧？我們走快一點。</say>
+  <say Id="mate.quest.goods" Temper="Timid">帶著一箱東西走路……會不會被盯上啊？</say>
+  <say Id="mate.quest.goods" Temper="Cool">箱子你搬，我走後面。</say>
   <say Id="mate.quest.fetch" Temper="Warm">那東西對人家很重要吧？我們去找回來。</say>
   <say Id="mate.quest.fetch" Temper="Timid">偷東西的還沒走遠吧……你走前面好不好？</say>
   <say Id="mate.quest.fetch" Temper="Cool">找東西我沒意見。你決定。</say>
@@ -54,10 +60,16 @@
   <say Id="mate.deed.Slay" Temper="Timid">結束了？呼……我們都沒事就好。</say>
   <say Id="mate.deed.Slay" Temper="Cool">做完了。下一件呢？</say>
   <say Id="mate.deed.Fetch" Temper="Warm">找到了真好。換成是我，也會急得睡不著。</say>
-  <say Id="mate.deed.Fetch" Temper="Timid">以後不要再叫我們進那個洞了吧……</say>
+  <say Id="mate.deed.Fetch" Temper="Timid">東西拿回來就好……不會再來偷了吧？</say>
   <say Id="mate.deed.Fetch" Temper="Cool">做完了。下一件呢？</say>
 
   <!-- 清掉據點、打倒大傢伙、帶走遺物 -->
+  <say Id="mate.deed.Letter" Temper="Warm">你看到了嗎？拆信的時候手都在抖。</say>
+  <say Id="mate.deed.Letter" Temper="Timid">送到了……還好沒有弄丟。</say>
+  <say Id="mate.deed.Letter" Temper="Cool">送完了。下一件呢？</say>
+  <say Id="mate.deed.Goods" Temper="Warm">這下那邊有得用了。這一趟值得！</say>
+  <say Id="mate.deed.Goods" Temper="Timid">總算不用再顧著那個箱子了……</say>
+  <say Id="mate.deed.Goods" Temper="Cool">箱子沒了，走路輕鬆多了。</say>
   <say Id="mate.deed.Site" Temper="Warm">原來真的找得到！下次再有這種事，記得叫我。</say>
   <say Id="mate.deed.Site" Temper="Timid">總算回來了……腳好痠。</say>
   <say Id="mate.deed.Site" Temper="Cool">路是走了不少。下一件呢？</say>

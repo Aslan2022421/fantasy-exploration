@@ -64,6 +64,8 @@ public sealed partial class GameState
         DeedKind.Relic => $"在{d.Place}找到了{d.Thing}。",
         DeedKind.Slay => $"替{VillageName(d.WX, d.WY)}對付了{d.Foe}。",
         DeedKind.Site => $"替{VillageName(d.WX, d.WY)}找到了{d.Place}。",
+        DeedKind.Letter => $"替{VillageName(d.WX, d.WY)}把信送到了{d.Place}。",
+        DeedKind.Goods => $"替{VillageName(d.WX, d.WY)}把一箱{d.Thing}送到了{d.Place}。",
         DeedKind.Visit => $"第一次來到{d.Place}。",
         _ => $"替{VillageName(d.WX, d.WY)}找回了{d.Thing}。",
     };

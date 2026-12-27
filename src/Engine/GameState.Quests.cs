@@ -13,8 +13,8 @@ public sealed partial class GameState
     // 這個村莊還沒結束的任務
     public Quest? CurrentQuest => Quests.FirstOrDefault(q => q.GiverZone == Zone.Id && !q.TurnedIn);
 
-    // 村長現在要託付的事；同一個村莊、同一個順位算出來的都一樣，問幾次都不變
-    public Quest OfferQuest()
+    // 村長現在要託付的事；同一個村莊、同一個順位算出來的都一樣，問幾次都不變。沒有洞口、附近也沒有威脅時是 null
+    public Quest? OfferQuest()
     {
         var done = Quests.Count(q => q.GiverZone == Zone.Id);
         if (OfferSite(done) is { } site) return site;
@@ -22,22 +22,11 @@ public sealed partial class GameState
         if (done >= 1 && OfferGreatBeast(done) is { } beast) return beast;
         var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 100 + done));
         var q = new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 };
-        // R21：9 區都有建築的大聚落沒有洞口，不託要進洞找東西的事，改託打倒的事
+        // 9 區都有建築的大聚落沒有洞口，不託要進洞找東西的事；附近沒有威脅就不託打倒的事
         var cave = World.IsOldVillage(Zone.WX, Zone.WY) ? (Zone.WX, Zone.WY) : World.VillageCave(Zone.WX, Zone.WY);
-        if (r.Next(2) == 0 || cave == null)
-        {
-            (q.Target, q.TargetName, q.Need) = r.Next(2) == 0 ? ("Wolf", "狼", r.Next(2, 5)) : ("Goblin", "哥布林", r.Next(2, 4));
-            q.Kind = QuestKind.Slay;
-            q.Title = $"打倒{q.TargetName}";
-            // 不在自己的聚落裡；緊鄰的都有建築就往外一區
-            var around = new[] { 1, 2 }.Select(r => Neighbors8.Select(d => (dx: d.dx * r, dy: d.dy * r))
-                .Where(d => ZoneManager.Exists(Zone.WX + d.dx, Zone.WY + d.dy, Zone.Z) && World.HomeOf(Zone.WX + d.dx, Zone.WY + d.dy) == null).ToList()).First(ways => ways.Count > 0);
-            var way = around[r.Next(around.Count)];
-            q.HuntZone = ZoneManager.MakeId(Zone.WX + way.dx, Zone.WY + way.dy, Zone.Z);
-            q.Place = $"村子{Compass(way.dx, way.dy)}邊";
-            q.Text = $"{q.TargetName}最近一直在{q.Place}徘徊，去放羊的人都不敢走遠。幫我們打倒 {q.Need} 隻。";
-            return q;
-        }
+        var slay = r.Next(2) == 0;
+        if ((slay || cave == null) && IntrudersNear() is { Count: > 0 } kinds) return IntruderQuest(q, kinds[r.Next(kinds.Count)], r);
+        if (cave == null) return null;
         q.Kind = QuestKind.Fetch;
         q.TargetName = LostThings[r.Next(LostThings.Length)];
         if (World.IsOldVillage(Zone.WX, Zone.WY))
@@ -85,21 +74,12 @@ public sealed partial class GameState
 
     private static readonly (int dx, int dy)[] Neighbors8 = { (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1) };
 
-    // 說好的那一區不夠數就補上，任務才做得完
-    private void FillHunt(Quest q)
-    {
-        if (q.HuntZone.Length == 0) return;
-        var id = q.HuntZone.Split('.').Select(int.Parse).ToArray();
-        var there = World.GetZone(id[0], id[1], id[2]);
-        ZoneBuilder.AddPack(there, q.Target, q.Need - there.Creatures.Count(o => o.Blueprint == q.Target && !o.IsDead), rng);
-    }
-
     public void AcceptQuest(Quest q)
     {
         Quests.Add(q);
         Log.Add($"你接下了任務「{q.Title}」。");
         // 有名字的巨獸只在牠的巢穴裡，不用另外補
-        if (q.Kind == QuestKind.Slay && q.SiteId.Length == 0) FillHunt(q);
+        if (q.Kind == QuestKind.Slay && q.SiteId.Length == 0) LetIn(q);
         if (q.Kind == QuestKind.Site) StartSite(q);
         Remark($"mate.quest.{q.Kind.ToString().ToLowerInvariant()}", ("foe", q.TargetName), ("place", q.TargetName));
         if (q.Kind != QuestKind.Fetch) return;
@@ -162,9 +142,14 @@ public sealed partial class GameState
         {
             // 有名字的巨獸要打到那一隻才算（據點標籤對得上）
             if (q.SiteId.Length > 0 ? dead.Tags.GetValueOrDefault(LairBuilder.Tag) != q.SiteId : q.Target != dead.Blueprint) continue;
-            q.Progress++;
-            Log.Add($"任務「{q.Title}」：{q.Status}。");
+            Advance(q);
         }
+    }
+
+    private void Advance(Quest q)
+    {
+        q.Progress++;
+        Log.Add($"任務「{q.Title}」：{q.Status}。");
     }
 
     // 撿起或丟掉任務物品時，進度跟著變

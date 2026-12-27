@@ -128,7 +128,7 @@ public class LevelingTests
         TestData.Travel(g, home.WX, home.WY);
         TestData.Travel(g, village.x, village.y);
         Assert.Equal(found, g.Xp);
-        var q = g.OfferQuest();
+        var q = g.OfferQuest()!;
         g.AcceptQuest(q);
         q.Progress = q.Need;
         g.TurnInQuest(q);

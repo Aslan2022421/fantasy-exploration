@@ -55,7 +55,7 @@ public class GreatBeastTests
             // 打得過的人才會被託
             g.Player.GetStat(Stats.Level)!.BaseValue = 30;
             g.Quests.Add(new Quest { Id = 1, GiverZone = g.Zone.Id, Kind = QuestKind.Site, TargetName = "某地", SiteId = "0.0", Need = 1, Progress = 1, TurnedIn = true });
-            var q = g.OfferQuest();
+            var q = g.OfferQuest()!;
             if (q.Kind != QuestKind.Slay || q.SiteId.Length == 0) continue;
             var b = GreatBeasts.Find(g.World, q.SiteId)!;
             if (needNearVillage && !g.World.Villages.Any(v => Math.Max(Math.Abs(v.x - b.Lair.WX), Math.Abs(v.y - b.Lair.WY)) <= GameState.NewsZones)) continue;
@@ -77,7 +77,7 @@ public class GreatBeastTests
                 g.Player.GetStat(Stats.Level)!.BaseValue = level;
                 for (var i = 0; i < 8; i++)
                 {
-                    var q = g.OfferQuest();
+                    var q = g.OfferQuest()!;
                     if (q is { Kind: QuestKind.Slay, SiteId.Length: > 0 })
                     {
                         beasts++;
@@ -105,10 +105,10 @@ public class GreatBeastTests
         Pick(talk, "you.refuse");
         Pick(talk, "you.help");
         Assert.DoesNotContain(q.TargetName, talk.Text);
-        var other = g.OfferQuest();
+        var other = g.OfferQuest()!;
         Assert.False(other is { Kind: QuestKind.Slay, SiteId.Length: > 0 });
         // 存檔讀檔也記得，問幾次都一樣
-        Assert.Equal(other.Text, ConditionTests.Reload(g).OfferQuest().Text);
+        Assert.Equal(other.Text, ConditionTests.Reload(g).OfferQuest()!.Text);
         Pick(talk, "you.accept");
         Assert.Equal(other.Title, g.CurrentQuest!.Title);
     }

@@ -177,7 +177,8 @@
   <!-- 村長託你做事 -->
   <say Id="you.help">有什麼要幫忙的嗎？</say>
   <say Id="quest.again">上次{thing}的事多虧你了。這次又要麻煩你。</say>
-  <say Id="quest.slay">有。{place}最近有{foe}，放羊的人都不敢過去。你打得過的話，幫我們除掉 {count} 隻就好。</say>
+  <say Id="quest.slay">這幾天有{count}隻{foe}跑進來，在{place}晃來晃去，放羊的人都不敢過去。你打得過的話，幫我們處理掉。</say>
+  <say Id="quest.none">現在沒有。有事我再找你。</say>
   <say Id="quest.great">有。{place}住著{foe}，已經殺過 {kills} 個人了，村裡沒有人敢往那邊去。你打得過的話，幫我們把牠除掉。</say>
   <say Id="quest.fetch">有件事不太好意思開口。哥布林半夜溜進來，把我家的{thing}拿走了，躲進{place}。你能不能幫我找回來？</say>
   <say Id="quest.site.travelers">上次有幾個過路的在這裡住了一晚，喝多了，說起{place}。問在哪裡，又沒有人肯講清楚。我一直想知道，你能不能幫我去找？</say>
@@ -216,7 +217,7 @@
   <say Id="progress.site">{place}還沒找到？沒關係，慢慢找，別走丟了。</say>
   <say Id="you.done.site">{place}我找到了。</say>
   <say Id="done.site">真的有這個地方啊！你等等，我把怎麼走記下來。……好了，謝謝你。來，這幾樣你挑一樣帶走。</say>
-  <say Id="you.done.slay">那些{foe}都解決了。</say>
+  <say Id="you.done.slay">跑進來的{foe}解決了。</say>
   <say Id="done.slay">真的？太好了，明天可以放羊了。來，這幾樣你挑一樣，別跟我客氣。</say>
   <say Id="you.done.great">我把{foe}除掉了。</say>
   <say Id="done.great">真的？……太好了，我這就去告訴大家。來，這幾樣你挑一樣帶走。</say>

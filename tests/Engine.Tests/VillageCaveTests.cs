@@ -65,10 +65,10 @@ public class VillageCaveTests
     [Fact]
     public void 找東西的任務在村外的洞裡_世界地圖標在那裡()
     {
-        var g = Enumerable.Range(0, 80).Select(s => new GameState(s)).First(x => x.OfferQuest().Kind == QuestKind.Fetch);
+        var g = Enumerable.Range(0, 80).Select(s => new GameState(s)).First(x => x.OfferQuest()!.Kind == QuestKind.Fetch);
         var village = g.Zone;
         var (vx, vy) = (village.WX, village.WY);
-        var q = g.OfferQuest();
+        var q = g.OfferQuest()!;
         g.AcceptQuest(q);
         var (cx, cy) = g.World.VillageCave(vx, vy)!.Value;
         Assert.Equal(ZoneManager.MakeId(cx, cy, Zone.SurfaceZ + 1), q.Target);
@@ -136,7 +136,7 @@ public class VillageCaveTests
     [Fact]
     public void 舊存檔去過的村莊維持原樣_其他村莊用村外的洞口()
     {
-        var g = Enumerable.Range(0, 90).Select(s => new GameState(s)).First(x => x.OfferQuest().Kind == QuestKind.Fetch);
+        var g = Enumerable.Range(0, 90).Select(s => new GameState(s)).First(x => x.OfferQuest()!.Kind == QuestKind.Fetch);
         var village = g.Zone;
         var (vx, vy) = (village.WX, village.WY);
         // 舊版生成的村莊地表有往下的樓梯
@@ -152,7 +152,7 @@ public class VillageCaveTests
             Assert.True(back.World.HasStairsDown(vx, vy, Zone.SurfaceZ));
             Assert.Contains(back.World.GetZone(vx, vy, Zone.SurfaceZ).AllObjects(), o => o.HasPart<StairsDown>());
             // 舊村莊的任務照舊去村子底下
-            var q = back.OfferQuest();
+            var q = back.OfferQuest()!;
             Assert.Equal(QuestKind.Fetch, q.Kind);
             Assert.Equal(ZoneManager.MakeId(vx, vy, Zone.SurfaceZ + 1), q.Target);
             Assert.Equal("村子的地下第1層", q.Place);

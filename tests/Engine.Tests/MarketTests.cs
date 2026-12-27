@@ -183,7 +183,7 @@ public class MarketTests
     }
 
     [Fact]
-    public void 打怪的任務不在聚落裡_市集的人不把自己的村子當成別的村子()
+    public void 打怪的任務在聚落範圍裡_市集的人不把自己的村子當成別的村子()
     {
         var hunts = 0;
         foreach (var m in Markets.Value)
@@ -192,11 +192,14 @@ public class MarketTests
             g.GoTo(m.Home.x, m.Home.y);
             for (var i = 0; i < 12; i++)
             {
-                var q = g.OfferQuest();
+                if (g.OfferQuest() is not { } q) break;
                 if (q.Kind == QuestKind.Slay)
                 {
                     var at = q.HuntZone.Split('.').Select(int.Parse).ToArray();
-                    Assert.Null(g.World.HomeOf(at[0], at[1]));
+                    // 有郊外就在郊外；9 區都有建築的才在裡面
+                    Assert.Equal(m.Home, g.World.SettlementAt(at[0], at[1])!.Home);
+                    Assert.NotEqual(m.Home, (at[0], at[1]));
+                    if (g.World.SettlementAt(at[0], at[1])!.Zones.Count < 9) Assert.Null(g.World.HomeOf(at[0], at[1]));
                     hunts++;
                 }
                 q.TurnedIn = true;
@@ -205,7 +208,7 @@ public class MarketTests
             g.GoTo(m.Zones[0].WX, m.Zones[0].WY);
             Assert.NotEqual(m.Home, g.UnheardVillage);
         }
-        Assert.True(hunts > 20, $"{hunts}");
+        Assert.True(hunts > 5, $"{hunts}");
     }
 
     [Fact]

@@ -31,12 +31,12 @@ public sealed partial class Conversation
 
     private void Offer()
     {
-        var q = game.OfferQuest();
+        if (game.OfferQuest() is not { } q) { Say(Line("quest.none")); return; }
         var last = game.Quests.LastOrDefault(o => o.TurnedIn && o.GiverZone == game.Zone.Id);
         var ask = q.Kind switch
         {
             QuestKind.Slay when IsGreat(q) => Line("quest.great", ("place", q.Place), ("foe", q.TargetName), ("kills", KillsOf(q).ToString())),
-            QuestKind.Slay => Line("quest.slay", ("place", q.Place), ("foe", q.TargetName), ("count", q.Need.ToString())),
+            QuestKind.Slay => Line("quest.slay", ("place", q.Place), ("foe", q.TargetName), ("count", GameState.CountWord(q.Need))),
             QuestKind.Site => Line($"quest.site.{q.Story}", ("place", q.TargetName)) + WayTo(q),
             _ => Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place)),
         };

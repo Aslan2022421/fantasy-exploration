@@ -47,10 +47,10 @@ public class PopulationTests
         for (var seed = 0; seed < 30; seed++)
         {
             var g = new GameState(seed);
-            var q = g.OfferQuest();
+            var q = g.OfferQuest()!;
             if (q.Kind != QuestKind.Slay) continue;
             tested++;
-            Assert.Equal(q.HuntZone, g.OfferQuest().HuntZone);
+            Assert.Equal(q.HuntZone, g.OfferQuest()!.HuntZone);
             Assert.Contains(q.Place, q.Text);
             g.AcceptQuest(q);
             Assert.True(Count(g.World.Zones[q.HuntZone], q.Target) >= q.Need);
@@ -64,7 +64,7 @@ public class PopulationTests
         for (var seed = 0; seed < 20; seed++)
         {
             var g = new GameState(seed);
-            var q = g.OfferQuest();
+            var q = g.OfferQuest()!;
             g.Quests.Add(q);
             q.Progress = q.Need;
             string[] Names() => g.RewardsOf(q).Select(r => string.Join("、", r.Select(o => o.Name))).ToArray();

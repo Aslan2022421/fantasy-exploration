@@ -173,8 +173,8 @@ public class VillageTests
     [Fact]
     public void 打倒的任務_算數量_回報拿到東西_再給下一個()
     {
-        var g = Enumerable.Range(0, 50).Select(s => new GameState(s)).First(x => x.OfferQuest().Kind == QuestKind.Slay);
-        var q = g.OfferQuest();
+        var g = Enumerable.Range(0, 50).Select(s => new GameState(s)).First(x => x.OfferQuest()!.Kind == QuestKind.Slay);
+        var q = g.OfferQuest()!;
         g.AcceptQuest(q);
         Assert.Same(q, g.CurrentQuest);
         // 村民會幫忙打，搶走的不算冒險者的
@@ -196,7 +196,7 @@ public class VillageTests
         g.TurnInQuest(q);
         Assert.Equal(before + 1, g.Bag.Objects.Count);
         Assert.Null(g.CurrentQuest);
-        Assert.NotEqual(q.Id, g.OfferQuest().Id);
+        Assert.NotEqual(q.Id, g.OfferQuest()!.Id);
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public class VillageTests
         {
             var g = new GameState(seed);
             var village = g.Zone;
-            var q = g.OfferQuest();
+            var q = g.OfferQuest()!;
             if (q.Kind != QuestKind.Fetch) continue;
             tested++;
             g.AcceptQuest(q);
@@ -345,7 +345,7 @@ public class VillageTests
     public void 存檔留住任務_打聽到的村莊_門和箱子()
     {
         var g = new GameState(3);
-        var q = g.OfferQuest();
+        var q = g.OfferQuest()!;
         g.AcceptQuest(q);
         g.HearOfVillage();
         var door = Find(g, "Door");

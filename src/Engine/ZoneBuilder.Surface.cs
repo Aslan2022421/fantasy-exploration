@@ -66,6 +66,8 @@ public static partial class ZoneBuilder
         MineBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, MineBuilder.Salt)));
         PlantBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, PlantBuilder.Salt)));
         if (ruin == null) HeroParties.Place(zm, zone, packs);
+        // R22：聚落範圍裡沒有建築的區是郊外，再照地形放田、村民與零星的房子
+        if (home == null && zm.SettlementAt(wx, wy) != null) VillageOutskirts.Add(zone, land, zm, rng);
         return zone;
     }
 

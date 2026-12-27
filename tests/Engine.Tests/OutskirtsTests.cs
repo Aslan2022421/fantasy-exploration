@@ -1,0 +1,114 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Engine.Tests;
+
+// R22：聚落郊外放東西：田（照地形作物、屬於村子）、村民 0～4 個、大約六區一間房子；路與洞口走得到
+public class OutskirtsTests
+{
+    public OutskirtsTests() => TestData.Load();
+
+    private static List<(ZoneManager zm, Settlement s, (int x, int y) p)> Sample(int worlds = 4)
+    {
+        var list = new List<(ZoneManager, Settlement, (int, int))>();
+        foreach (var seed in Enumerable.Range(1, worlds))
+        {
+            var zm = new ZoneManager(seed);
+            foreach (var v in zm.Villages.Skip(1).Take(10))
+            {
+                var s = zm.SettlementAt(v.x, v.y)!;
+                foreach (var p in Enumerable.Range(-1, 3).SelectMany(dx => Enumerable.Range(-1, 3).Select(dy => (x: v.x + dx, y: v.y + dy))))
+                    if (zm.SettlementAt(p.x, p.y) != null && zm.HomeOf(p.x, p.y) == null && zm.MarketHome(p.x, p.y) == null)
+                        list.Add((zm, s, p));
+            }
+        }
+        return list;
+    }
+
+    [Fact]
+    public void 郊外田一到兩塊_用那個地形的作物_屬於村子且分散()
+    {
+        var zones = Sample();
+        Assert.NotEmpty(zones);
+        var farmland = 0;
+        foreach (var (zm, s, p) in zones)
+        {
+            var z = zm.GetZone(p.x, p.y, Zone.SurfaceZ);
+            Assert.Equal(ZoneManager.OutskirtsName, z.Name);
+            var plants = z.AllObjects().Where(o => o.Tags.ContainsKey("Field")).ToList();
+            var land = zm.TerrainAt(p.x, p.y);
+            var crops = Terrains.Tag(land, "Plant").Split(',', StringSplitOptions.RemoveEmptyEntries);
+            if (crops.Length == 0) { Assert.Empty(plants); continue; }
+            farmland++;
+            var patches = plants.GroupBy(o => o.Tags["Field"]).ToList();
+            Assert.InRange(patches.Count, 1, VillageOutskirts.MostFields);
+            Assert.All(patches, g =>
+            {
+                Assert.Contains(g.First().Blueprint, crops);
+                Assert.All(g, o =>
+                {
+                    Assert.Equal(Factions.OfVillage(s.Home.x, s.Home.y), o.Owner);
+                    Assert.True(o.GetPart<Harvestable>()!.Ripe);
+                    Assert.True(o.GetPart<Physics>()!.Takeable != true);
+                });
+                var xs = g.Select(o => o.X).ToList();
+                var ys = g.Select(o => o.Y).ToList();
+                Assert.InRange(xs.Max() - xs.Min() + 1, 3, 4);
+                Assert.InRange(ys.Max() - ys.Min() + 1, 2, 3);
+                Assert.Equal((xs.Max() - xs.Min() + 1) * (ys.Max() - ys.Min() + 1), g.Count());
+            });
+            // 兩塊田在不同的三分之一，不擠在同一邊
+            var columns = patches.Select(g => g.Min(o => o.X) * 3 / Zone.Width).ToList();
+            Assert.Equal(columns.Count, columns.Distinct().Count());
+        }
+        Assert.True(farmland > 0);
+    }
+
+    [Fact]
+    public void 郊外村民零到四個_沒有商人與村長_都是村子的人()
+    {
+        var zones = Sample();
+        var seen = 0;
+        foreach (var (zm, s, p) in zones)
+        {
+            var z = zm.GetZone(p.x, p.y, Zone.SurfaceZ);
+            var folks = z.Creatures.Where(o => o.HasPart<Talker>()).ToList();
+            Assert.InRange(folks.Count, 0, VillageOutskirts.MostVillagers);
+            Assert.DoesNotContain(folks, o => o.Blueprint is "Merchant" or "VillageElder" or "Blacksmith" or "Apothecary" or "Butcher" or "Tanner" or "Carpenter");
+            Assert.All(folks, o =>
+            {
+                Assert.Equal("Villager", o.Blueprint);
+                Assert.Equal(Factions.OfVillage(s.Home.x, s.Home.y), o.GetPart<Brain>()!.Faction);
+                Assert.True(o.HasPart<Species>());
+            });
+            seen += folks.Count;
+        }
+        Assert.True(seen > 0);
+    }
+
+    [Fact]
+    public void 郊外房子大約六區一間_門走得到_東西都是村子的()
+    {
+        var zones = Sample(worlds: 8);
+        var houseZones = zones.Count(t => t.zm.GetZone(t.p.x, t.p.y, Zone.SurfaceZ).AllObjects().Any(o => o.Tags.ContainsKey("House")));
+        Assert.InRange(houseZones, 1, zones.Count / 3 + 2);
+        foreach (var z in zones.Select(t => t.zm.GetZone(t.p.x, t.p.y, Zone.SurfaceZ)).Where(z => z.AllObjects().Any(o => o.Tags.ContainsKey("House"))))
+        {
+            var objects = z.AllObjects().ToList();
+            Assert.Equal(1, objects.Count(o => o.Tags.ContainsKey("House") && o.Blueprint == "Door"));
+            Assert.Single(objects, o => o.Blueprint == "Bed");
+            Assert.Single(objects, o => o.Blueprint == "Table");
+            Assert.True(objects.Count(o => o.Tags.ContainsKey("House") && o.Blueprint == "HouseWall") >= 12);
+            Assert.All(objects.Where(o => o.Tags.ContainsKey("House") && o.Blueprint is "HouseWall" or "Door" or "Bed" or "Table"), o => Assert.Equal(Factions.OfVillage((z.WX / 3 * 3 + 1), (z.WY / 3 * 3 + 1)), o.Owner));
+            // 門外面那一格是空地，走得到
+            var door = objects.Single(o => o.Tags.ContainsKey("House") && o.Blueprint == "Door");
+            var outside = z.ObjectsAt(door.X, door.Y + 1);
+            Assert.All(outside, o => Assert.True(o.HasTag("Floor")));
+        }
+    }
+}
+
+internal static class OutskirtTestTools
+{
+    // 郊外區的 Owner 是村子那一派（Zone.VillageFaction 由座標算）
+    public static string HomeOrSelf(this Zone z) => Factions.OfVillage(z.WX, z.WY);
+}

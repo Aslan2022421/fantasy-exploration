@@ -48,7 +48,7 @@ public sealed class Harvestable : Part, IHandle<ObjectCreatedEvent>, IHandle<Get
     }
 
     // 熟不熟看顏色，名稱也寫，查看時才看得出來
-    private void SetRipe(bool ripe)
+    internal void SetRipe(bool ripe)
     {
         Ripe = ripe;
         if (Parent.GetPart<Render>() is not { } r) return;

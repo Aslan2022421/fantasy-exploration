@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  在灶上醃好的食物，煮東西的材料。價錢、重量、吃了算什麼照本機 Qud 2.0.213 的 Foods.xml：
+  在灶台或鍋爐醃好的食物，煮東西的材料。價錢、重量、吃了算什麼照本機 Qud 2.0.213 的 Foods.xml：
   Preservable（重量 0、不會飽）、Jerky（點心、價錢 1）、Starapple Preserves（2）、Vinewafer Sheaf（0.01）、Sun-Dried Banana（8）。
   哪一種食物醃成哪一樣、變幾份寫在原本食物的 Preservable；Ingredient 是煮了給什麼效果（Data.xml 的 ProceduralCookingIngredient_*）：
   HP 是生命上限、Regen 是自然回血或抵抗流血、Thirst 是口渴減半。香蕉在 Qud 給的是突變，我們沒有，所以沒有效果。

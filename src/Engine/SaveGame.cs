@@ -37,7 +37,7 @@ public static partial class SaveGame
     // 第 47 版起做買賣的村莊外圍有市集（更舊的，已經生成過的區維持原樣）
     // 第 48 版起記著哪些外圍區是有市集以前生成的（OldWilds；更舊的在 AdoptMarkets 找出來）
     // 第 49 版起聚落分大中小，占哪幾區由種子決定；據點避開每個聚落的郊外（更舊的在 AdoptSettlements：已經生成過的區維持原樣，據點照舊的規則）
-    // 第 50 版起有房子的區有一個灶、有些食物能醃（更舊的，已經生成過的村莊補一個灶，食物照藍圖補零件）
+    // 第 50 版起有房子的區有一個灶台或鍋爐、有些食物能醃（更舊的，已經生成過的村莊補一個，食物照藍圖補零件）
     // 第 51 版起有學會的菜（KnownDishes）與食譜書（Cookbook 零件記哪幾道菜；更舊的沒有，當成還沒學會任何菜）
     public const int FormatVersion = 51;
     public const int OldestReadable = 10;

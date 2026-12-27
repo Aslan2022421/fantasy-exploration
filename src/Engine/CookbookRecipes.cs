@@ -25,7 +25,7 @@ public static class CookbookRecipes
         lock (Known) return Known.Find(d => d.Id == id);
     }
 
-    // 灶上固定菜色的名字（data/recipes/Cookbook.xml 的 preset Name，暫時是「漿果餅」，改資料檔就好）
+    // 灶台與鍋爐固定菜色的名字（data/recipes/Cookbook.xml 的 preset Name，暫時是「漿果餅」，改資料檔就好）
     public static string PresetName { get; private set; } = "漿果餅";
 
     public static void LoadDirectory(string dir)

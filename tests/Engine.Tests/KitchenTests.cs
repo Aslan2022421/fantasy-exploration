@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 住家裡的廚房與在灶上醃食物（VillageBuilder.Kitchen、Oven、Preservable）
+// 住家裡的廚房與在灶台、鍋爐醃食物（VillageBuilder.Kitchen、Oven、Preservable）
 public class KitchenTests
 {
     public KitchenTests() => TestData.Load();
@@ -14,14 +14,14 @@ public class KitchenTests
         return zm.Villages.SelectMany(v => zm.SettlementAt(v.x, v.y)!.Zones).Where(p => zm.HasHouses(p.x, p.y)).Select(p => zm.GetZone(p.x, p.y, Zone.SurfaceZ)).ToList();
     }).ToList());
 
-    private static GameObject OvenIn(Zone z) => z.AllObjects().Single(o => o.Blueprint == VillageBuilder.Oven);
+    private static GameObject OvenIn(Zone z) => z.AllObjects().Single(o => o.HasPart<Oven>());
 
-    // 空地上一個灶，冒險者站在旁邊，背包裡沒有食物
-    private static (GameState g, GameObject oven) ByOven()
+    // 空地上一個灶台（或鍋爐），冒險者站在旁邊，背包裡沒有食物
+    private static (GameState g, GameObject oven) ByOven(string kind = VillageBuilder.Oven)
     {
         var g = ConditionTests.Field();
         g.Bag.Objects.RemoveAll(o => o.HasPart<Food>());
-        var oven = GameObjectFactory.Create(VillageBuilder.Oven);
+        var oven = GameObjectFactory.Create(kind);
         g.Zone.Add(oven, g.Player.X + 1, g.Player.Y);
         return (g, oven);
     }
@@ -36,9 +36,11 @@ public class KitchenTests
     private static int Have(GameState g, string blueprint) => g.Bag.Objects.Where(o => o.Blueprint == blueprint).Sum(o => o.Count);
 
     [Fact]
-    public void 有房子的每一區剛好一個灶_在有床有桌子的屋裡_沒有主人()
+    public void 有房子的每一區剛好一個灶台或鍋爐_在有床有桌子的屋裡_沒有主人()
     {
         Assert.NotEmpty(Built.Value);
+        // R36：每一區抽一種，兩種都出現過
+        Assert.Equal(new[] { "灶台", "鍋爐" }, Built.Value.Select(z => OvenIn(z).Name).Distinct().Order(StringComparer.Ordinal));
         foreach (var z in Built.Value)
         {
             var oven = OvenIn(z);
@@ -52,7 +54,7 @@ public class KitchenTests
     }
 
     [Fact]
-    public void 放了灶_屋裡每個人與每樣東西從門口照樣走得到()
+    public void 放了廚房_屋裡每個人與每樣東西從門口照樣走得到()
     {
         foreach (var z in Built.Value)
         {
@@ -67,17 +69,35 @@ public class KitchenTests
                     if (Open((at.x + w.DX, at.y + w.DY)) && seen.Add((at.x + w.DX, at.y + w.DY))) queue.Enqueue((at.x + w.DX, at.y + w.DY));
             Assert.All(room.Where(Open), p => Assert.Contains(p, seen));
             Assert.All(room.SelectMany(p => z.ObjectsAt(p.x, p.y)).Where(o => o.IsCreature || o.HasPart<Bed>() || o.HasPart<Container>() || o.HasPart<Door>()), o => Assert.Contains((o.X, o.Y), seen));
-            // 灶旁邊站得到人
+            // 旁邊站得到人
             Assert.Contains(Roads.Ways, w => seen.Contains((oven.X + w.DX, oven.Y + w.DY)));
         }
     }
 
     [Fact]
-    public void 灶照Qud_擋路_重一千_生命一千二()
+    public void 灶台照Qud_擋路_重一千_生命一千二()
     {
         var oven = GameObjectFactory.Create(VillageBuilder.Oven);
         Assert.Equal(("Ω", true, 1000, 1200), (oven.GetPart<Render>()!.RenderString, oven.GetPart<Physics>()!.Solid, (int)oven.GetPart<Physics>()!.Weight, oven.Stat(Stats.Hitpoints)));
         Assert.False(oven.HasPart<LightSource>());
+    }
+
+    // R36：灶台與鍋爐做的事一樣，只有樣子不同；空白鍵開選單，不直接醃東西
+    [Fact]
+    public void 灶台與鍋爐做的事一樣_空白鍵是開選單()
+    {
+        var (g, stove) = ByOven();
+        var (h, boiler) = ByOven(VillageBuilder.Boiler);
+        foreach (var o in new[] { g, h }) if (o.Player.GetPart<Stomach>() is null) o.Player.AddPart(new Stomach());
+        Assert.Equal(("灶台", "鍋爐"), (stove.Name, boiler.Name));
+        Assert.NotEqual(stove.GetPart<Render>()!.RenderString, boiler.GetPart<Render>()!.RenderString);
+        Assert.Equal(g.ActionsFor(stove).Select(a => (a.Command, a.Key, a.Text)), h.ActionsFor(boiler).Select(a => (a.Command, a.Key, a.Text)));
+        Assert.True(boiler.GetPart<Physics>()!.Solid);
+        Assert.True(GameState.OpensMenu(stove) && GameState.OpensMenu(boiler));
+        Assert.Equal("使用", h.UseText(boiler));
+        var fire = GameObjectFactory.Create("Campfire");
+        Assert.False(GameState.OpensMenu(fire));
+        Assert.Equal("隨便煮一餐", g.UseText(fire));
     }
 
     [Theory]
@@ -133,7 +153,7 @@ public class KitchenTests
         g.Zone.Remove(wolf);
         g.Perform(oven, Oven.Preserve);
         Assert.Equal((0, 6, 3, 1, 1, 1), (Have(g, "BoarMeat"), Have(g, "BoarJerky"), Have(g, "ReedRootSheaf"), Have(g, "WolfMeat"), Have(g, "RoastFishMeat"), Have(g, "GoatMeat")));
-        // R17：灶也能煮（隨便煮、選材料煮、照食譜煮），但沒有烤肉（要會吃東西的人才列煮食）
+        // R17：灶台也能煮（隨便煮、選材料煮、照食譜煮），但沒有烤肉（要會吃東西的人才列煮食）
         if (g.Player.GetPart<Stomach>() is null) g.Player.AddPart(new Stomach());
         var commands = g.ActionsFor(oven).Select(a => a.Command).ToList();
         Assert.Contains(Campfire.Cook, commands);
@@ -143,7 +163,7 @@ public class KitchenTests
     }
 
     [Fact]
-    public void 舊存檔的村莊補一個灶_原本的魚肉也能醃()
+    public void 舊存檔的村莊補一個灶台或鍋爐_原本的魚肉也能醃()
     {
         var g = new GameState(3);
         g.Zone.Remove(OvenIn(g.Zone));
@@ -167,9 +187,9 @@ public class KitchenTests
         finally { File.Delete(path); }
     }
 
-    // R17：灶的隨便煮與選材料煮跟營火一樣有效果；照食譜煮目前說還不會；灶的預設使用仍是醃製
+    // R17：灶台的隨便煮與選材料煮跟營火一樣有效果；還沒學會食譜就說不會；選單一開始亮著醃製
     [Fact]
-    public void 灶也能隨便煮與選材料煮_預設使用仍是醃製()
+    public void 灶台也能隨便煮與選材料煮_選單一開始亮著醃製()
     {
         var (g, oven) = ByOven();
         var s = g.Player.GetPart<Stomach>() ?? g.Player.AddPart(new Stomach());
@@ -188,9 +208,9 @@ public class KitchenTests
         Assert.Equal(Oven.Preserve, g.UseOf(oven)!.Command);
     }
 
-    // R19：灶的固定菜色「漿果餅」（名字在資料檔）：不用材料、直接吃，補滿飽食，自然回血 +10～15%、口渴減半，到變餓為止；營火沒有
+    // R19：灶台的固定菜色「漿果餅」（名字在資料檔）：不用材料、直接吃，補滿飽食，自然回血 +10～15%、口渴減半，到變餓為止；營火沒有
     [Fact]
-    public void 灶的固定菜色不用材料_回血加口渴減半_到變餓為止()
+    public void 灶台的固定菜色不用材料_回血加口渴減半_到變餓為止()
     {
         var (g, oven) = ByOven();
         g.Bag.Objects.Clear();

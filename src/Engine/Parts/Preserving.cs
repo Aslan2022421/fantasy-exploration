@@ -1,26 +1,26 @@
 namespace FantasyExploration.Engine;
 
-// 能在灶上醃的食物（照 Qud 的 PreservableItem）：Result 是醃成哪一樣（藍圖名，空的不能醃），Number 是一份變幾份
+// 能在灶台與鍋爐醃的食物（照 Qud 的 PreservableItem）：Result 是醃成哪一樣（藍圖名，空的不能醃），Number 是一份變幾份
 public sealed class Preservable : Part
 {
     public string Result { get; set; } = "";
     public int Number { get; set; } = 1;
 }
 
-// 灶（照 Qud 的 Oven）：把背包裡能醃的食物一次全部醃起來（Campfire.Preserve），重要的東西不動。不花時間，不用技能
+// 灶台與鍋爐（照 Qud 的 Oven，兩種做的事一樣）：把背包裡能醃的食物一次全部醃起來（Campfire.Preserve），重要的東西不動。不花時間，不用技能
 public sealed class Oven : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const string Preserve = "Preserve", FixedMeal = "CookPreset";
 
     public bool HandleEvent(GetActionsEvent e)
     {
-        // R17：灶也能煮（隨便煮、選材料煮、照食譜煮），三項與營火共用；醃製只在灶
+        // R17：隨便煮、選材料煮、照食譜煮三項與營火共用；醃製只在這裡
         Campfire.AddCookingActions(e.Game, e);
-        // R19：固定菜色只在灶，直接吃不用材料
+        // R19：固定菜色只在這裡，直接吃不用材料
         if (e.Game.Player.HasPart<Stomach>())
             e.Add(new ObjectAction(FixedMeal, 'B', $"吃{CookbookRecipes.PresetName}") { Use = true, Default = 30 });
         var fresh = FreshIn(e.Game);
-        // 走到灶旁邊用時以醃製為主，所以預設值比煮食高
+        // 空白鍵開選單讓人挑（GameState.OpensMenu），預設值最高的一開始亮著
         e.Add(new ObjectAction(Preserve, 'P', "醃起來保存")
         {
             Use = true, Default = 40,

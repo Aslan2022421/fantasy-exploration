@@ -47,7 +47,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
         if (!o.IsDead && Game.UseOf(o) is { } a && Game.InReach(o, a)) UseOne(o);
     }
 
-    private string Verb(GameObject o) => Game.UseOf(o)?.Text ?? "";
+    private string Verb(GameObject o) => Game.UseText(o);
 
     private string Direction(GameObject o)
     {
@@ -57,8 +57,8 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
 
     private void UseOne(GameObject o)
     {
-        // 還不認得的不直接用，先看能做什麼（照 Qud 的 Examiner）
-        if (o.GetPart<Examiner>() is { Understood: false }) openActions(ActionsOf(o));
+        // 還不認得的不直接用，先看能做什麼（照 Qud 的 Examiner）；灶台與鍋爐也是先挑
+        if (o.GetPart<Examiner>() is { Understood: false } || GameState.OpensMenu(o)) openActions(ActionsOf(o));
         else if (Game.UseOf(o) is { } use) Start(o, use);
     }
 

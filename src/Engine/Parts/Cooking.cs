@@ -50,7 +50,7 @@ public static class Cooking
         game.Log.Add("你還不會煮任何食譜。");
     }
 
-    // 灶上的固定菜色（R19，Qud 的 AppleMatz）：不用材料、直接吃，補滿飽食；自然回血 +10～15%、口渴速度減半，到變餓為止。
+    // 灶台與鍋爐的固定菜色（R19，Qud 的 AppleMatz）：不用材料、直接吃，補滿飽食；自然回血 +10～15%、口渴速度減半，到變餓為止。
     // 名字在資料檔（CookbookRecipes.PresetName）。回傳有沒有吃到
     public static bool EatPreset(GameState game)
     {

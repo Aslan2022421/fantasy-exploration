@@ -79,22 +79,15 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
         .Where(o => !o.IsDead && o.GetPart<Render>() is { RenderLayer: > 0 } r && (Game.Visible[x, y] || r.Remembered))
         .OrderByDescending(o => o.GetPart<Render>()!.RenderLayer).ToList();
 
-    // 那樣東西的零件各自加的動作（GameState.ActionsFor）；預設值最高的一開始就亮著。太遠的照樣列出，選了才說做不到
+    // 那樣東西的零件各自加的動作（GameState.ActionsFor）；預設值最高的一開始就亮著。
+    // 太遠做不到的不列（R3）：查看、鎖定目標、看狀態的 Reach 是 Anywhere，多遠都列
     public ActionSpec ActionsOf(GameObject o)
     {
-        var actions = Game.ActionsFor(o);
-        return new ActionSpec(Game.DisplayName(o), o.GetPart<Render>(), actions.Select(a => new ActionItem(a.Key, a.Text,
-            Game.InReach(o, a) ? () => Start(o, a) : () => CannotFromHere(o))).ToList(), (o.X, o.Y))
+        var actions = Game.ActionsFor(o).Where(a => Game.InReach(o, a)).ToList();
+        return new ActionSpec(Game.DisplayName(o), o.GetPart<Render>(), actions.Select(a => new ActionItem(a.Key, a.Text, () => Start(o, a))).ToList(), (o.X, o.Y))
         {
             Selected = actions.FindIndex(a => a.Default == actions.Max(b => b.Default)),
         };
-    }
-
-    private void CannotFromHere(GameObject o)
-    {
-        Action back = () => openActions(ActionsOf(o));
-        openActions(new ActionSpec(Game.DisplayName(o), o.GetPart<Render>(), new List<ActionItem> { new('B', "返回", back) }, (o.X, o.Y))
-            { Text = "你從這裡做不到。", Back = back });
     }
 
     // 做一件事之前要問的都問過才做：不是敵人也不是目前目標時攻擊（照 Qud 的 Physics「ReallyAttack」）、

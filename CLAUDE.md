@@ -24,7 +24,7 @@ dotnet 在 `C:\Program Files\dotnet\dotnet.exe`（.NET 10 SDK）。
 - 資料夾：`src/Engine`（引擎核心：物件與零件、事件、藍圖、區與層、時間、存檔；不碰畫面）、`src/Game`（SadConsole 的畫面與按鍵，入口 `Program.cs`）、`tests/Engine.Tests`、`data/`（資料，一類型一資料夾，條目帶 `id`）、`assets/`（隨遊戲帶走的檔案）、`tools/`（原料）。
 - 依賴只往下走：`Game` 可以讀 `Engine`，`Engine` 不讀 `Game`。規則要能不開視窗測。
 - 一個檔案管一件事，超過 300 行就拆。
-- 地圖照 DF 冒險模式：一格一個字，CP437 字集（`assets/glyphs/cp437/cp437.txt` 是從 PxPlus IBM BIOS 轉出的 8×8 點陣，不要手改），字的選法與顏色照 DF（16 色，地面底色黑）；冒險者畫 `@`，生物與村民照 DF raws 的字與顏色。
+- 地圖照 DF 冒險模式：一格一個字，CP437 字集（`assets/glyphs/cp437/cp437.txt` 是從 PxPlus IBM BIOS 轉出的 8×8 點陣，不要手改），字的選法與顏色照 DF（16 色，地面底色跟著時刻與深度變，見 PLAN「重核遊戲基礎」，還沒做之前是黑）；冒險者畫 `@`，生物與村民照 DF raws 的字與顏色。
 - 註解用繁體中文，寫現在怎麼運作、為什麼；試過什麼、原本怎樣寫進提交訊息。
 - 不使用區塊鏈、挖礦、虛擬貨幣的概念與用語。
 

@@ -99,7 +99,13 @@ internal sealed partial class PlaceMenus
     {
         var me = Game.Player;
         int Far(GameObject o) => Math.Max(Math.Abs(o.X - me.X), Math.Abs(o.Y - me.Y));
-        string Label(GameObject o) => string.Join("，", new[] { o.Name, o.IsTrader ? "賣" + VillageTrades.SellsOf(o) : "", o.HasPart<Talker>() ? Game.MatterText(o) : "" }.Where(t => t != ""));
+        // 有事的人寫名字，才跟村民講的對得起來
+        string Label(GameObject o)
+        {
+            var matter = o.HasPart<Talker>() ? Game.MatterText(o) : "";
+            var name = matter == "" ? o.Name : $"{Person.Of(o).Name}（{o.Name}）";
+            return string.Join("，", new[] { name, matter, o.IsTrader ? "賣" + VillageTrades.SellsOf(o) : "" }.Where(t => t != ""));
+        }
         var rows = Game.Zone.AllObjects()
             .Where(o => Game.Seen[o.X, o.Y] && !o.IsDead && !Game.IsHostile(o) &&
                         (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true || o.IsTrader || o.HasPart<Talker>() && Game.MatterText(o) != ""))

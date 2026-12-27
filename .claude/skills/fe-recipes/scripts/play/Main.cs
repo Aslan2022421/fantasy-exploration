@@ -21,6 +21,7 @@ Populations.LoadDirectory(Data("populations"));
 Liquid.LoadDirectory(Data("liquids"));
 WorldCards.LoadDirectory(Data("world"));
 Recipes.LoadDirectory(Data("recipes"));
+CookbookRecipes.LoadDirectory(Data("recipes"));
 
 // 設定與存檔都放在圖片資料夾，不碰使用者的
 var layout = Layout.Pick(1920, 1000);

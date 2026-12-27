@@ -128,21 +128,23 @@ public static partial class ZoneBuilder
     private static List<List<GameObject>> PopulateSurface(Zone zone, string land, Random rng)
     {
         var packs = new List<List<GameObject>>();
+        // R25：散著放的同一種兩隻以上也照樣有機會帶幼崽；等哥布林隊伍抽完再抽，免得動到原本的亂數順序
+        var loose = new List<List<GameObject>>();
         foreach (var (blueprint, count) in Populations.Roll(Terrains.Tag(land, "Creatures"), rng))
         {
             // 標籤 Pack 的一群放在一起，其他的散著放
             if (GameObjectFactory.Get(blueprint).Tags.ContainsKey("Pack")) packs.Add(AddPack(zone, blueprint, count, rng));
             else
             {
-                // R25：散著放的同一種兩隻以上，也照樣有機會帶幼崽
                 var group = new List<GameObject>();
                 for (var i = 0; i < count; i++)
                     if (Place(zone, blueprint, rng, null, null) is { } c) group.Add(c);
-                MakeYoung(group, rng);
+                loose.Add(group);
             }
         }
         for (var i = 0; i < SurfaceBlocks; i++)
             if (rng.Next(100) < Terrains.Number(land, "PartyPercent")) packs.Add(AddPack(zone, "Goblin", Populations.Roll("Goblin Party", rng).Sum(p => p.Count), rng));
+        foreach (var group in loose) MakeYoung(group, rng);
         return packs;
     }
 }

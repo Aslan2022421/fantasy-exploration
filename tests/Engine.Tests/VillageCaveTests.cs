@@ -32,6 +32,8 @@ public class VillageCaveTests
                 Assert.False(zm.HasStairsDown(vx, vy, Zone.SurfaceZ), $"種子 {seed} 村莊 {vx}.{vy} 底下有樓梯");
                 Assert.DoesNotContain(zm.GetZone(vx, vy, Zone.SurfaceZ).AllObjects(), o => o.HasPart<StairsDown>());
                 var cave = zm.VillageCave(vx, vy);
+                // R21：9 區的大聚落沒有郊外，也就沒有洞口（村長改給打倒怪物的任務）
+                if (zm.SettlementAt(vx, vy) is { Zones.Count: 9 }) { Assert.Null(cave); continue; }
                 Assert.NotNull(cave);
                 var (cx, cy) = cave!.Value;
                 Assert.True(ZoneManager.Exists(cx, cy, Zone.SurfaceZ));

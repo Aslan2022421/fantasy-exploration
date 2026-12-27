@@ -161,6 +161,12 @@ public sealed partial class GameState
             AutoUseTarget = target;
             return false;
         }
+        // R1：往生物走過去時，到牠旁邊就停，不跟牠換位後又追上去
+        if (walkTowardFoe is { IsDead: false } foe && foe.Zone == Zone && Beside(foe))
+        {
+            FinishWalk();
+            return false;
+        }
         Chase();
         if ((Player.X, Player.Y) == (walkX, walkY))
         {

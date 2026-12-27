@@ -32,7 +32,7 @@ public class MarketTests
         $"{o.X},{o.Y},{o.Blueprint},{o.GetPart<Render>()?.RenderString},{o.GetPart<Render>()?.DisplayName},{string.Join("+", o.GetPart<Inventory>()?.Objects.Select(i => i.Blueprint + i.Count) ?? Array.Empty<string>())}").Order());
 
     [Fact]
-    public void 中的與大的聚落各有一區市集_小的沒有()
+    public void 中的聚落一區市集_大的有一到兩區_小的沒有()
     {
         for (var seed = 1; seed <= 6; seed++)
         {
@@ -41,12 +41,15 @@ public class MarketTests
             {
                 var s = zm.SettlementAt(v.x, v.y)!;
                 var markets = Around(v).Where(p => zm.MarketHome(p.x, p.y) != null).ToList();
-                Assert.Equal(s.Size == SettlementSize.Small ? 0 : 1, markets.Count);
+                // R21：中的 1 區，大的 1～2 區，小的沒有
+                if (s.Size == SettlementSize.Small) Assert.Empty(markets);
+                else if (s.Size == SettlementSize.Medium) Assert.Single(markets);
+                else Assert.InRange(markets.Count, 1, 2);
                 Assert.Null(zm.MarketHome(v.x, v.y));
                 foreach (var (x, y) in Around(v))
                 {
-                    Assert.Equal(s.Market == (x, y) ? v : null, zm.MarketHome(x, y));
-                    Assert.Equal(s.Market == (x, y), zm.PlaceName(x, y) == ZoneManager.MarketName);
+                    Assert.Equal(s.Markets.Contains((x, y)) ? v : null, zm.MarketHome(x, y));
+                    Assert.Equal(s.Markets.Contains((x, y)), zm.PlaceName(x, y) == ZoneManager.MarketName);
                 }
             }
         }

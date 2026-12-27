@@ -14,7 +14,9 @@ public class GreatBeastTests
         {
             var zm = new ZoneManager(seed);
             var beasts = GreatBeasts.Of(zm);
-            Assert.InRange(beasts.Count, 2, GreatBeasts.PerWorld);
+            // 候選是獨居的九頭蛇與山丘巨人據點；有幾處就挑幾隻，最多 PerWorld 隻（R23 改聚落位置後種子 6 剛好沒有這種據點）
+            var solo = zm.Lairs.All.Count(l => l.Solitary && l.Owner is "Hydra" or "HillGiant");
+            Assert.Equal(Math.Min(GreatBeasts.PerWorld, solo), beasts.Count);
             Assert.Equal(beasts.Count, beasts.Select(b => b.Name).Distinct().Count());
             foreach (var b in beasts)
             {

@@ -222,13 +222,14 @@ public class VillageTradeTests
     }
 
     [Fact]
-    public void 其他村的鐵匠與藥師各約兩成五()
+    public void 其他村的鐵匠與藥師_小聚落照維生方式再各加一些()
     {
         var others = Villages.Value.Where(v => !v.First).Select(v => Folk(v.Zone)).ToList();
         int villages = others.Count, smiths = others.Count(f => f.Any(o => o.Blueprint == "Blacksmith")), healers = others.Count(f => f.Any(o => o.Blueprint == "Apothecary"));
         Assert.True(villages > 100, $"{villages}");
-        Assert.InRange(smiths / (double)villages, 0.17, 0.33);
-        Assert.InRange(healers / (double)villages, 0.17, 0.33);
+        // R23：小聚落照維生方式配商人，草原等地多一位藥師、山地多一位鐵匠，比例比原本的兩成五高
+        Assert.InRange(smiths / (double)villages, 0.28, 0.43);
+        Assert.InRange(healers / (double)villages, 0.43, 0.59);
     }
 
     [Fact]

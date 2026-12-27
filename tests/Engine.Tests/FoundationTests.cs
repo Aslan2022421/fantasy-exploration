@@ -422,8 +422,8 @@ public class FoundationTests
         var (dx, dy) = TestData.FreeDir(g);
         g.Zone.Add(villager, x + dx, y + dy);
         Assert.True(g.WouldOffend(box));
-        // 貴的東西偷一次就翻臉
-        item.GetPart<Commerce>()!.Value = 100;
+        // 貴的東西偷一次就翻臉；箱子抽到的可能是沒有價錢的東西
+        (item.GetPart<Commerce>() ?? item.AddPart(new Commerce())).Value = 100;
         g.TakeFrom(box, item);
         g.SettleTheft();
         Assert.True(villager.GetPart<Brain>()!.HasOpinion(g.Player, OpinionKind.Theft));

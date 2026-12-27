@@ -84,10 +84,14 @@ public static partial class SaveGame
             if (LaterParts.Contains(name) && o.Parts.All(p => p.GetType().Name != name)) o.AddPart(GameObjectFactory.CreatePart(name, attrs));
     }
 
-    private static readonly HashSet<string> LaterParts = new() { nameof(ReflectDamage), nameof(Stinger), nameof(BleedingOnHit), nameof(SelfPreservation), nameof(SporePuffer), nameof(Choppable), nameof(Anvil) };
+    private static readonly HashSet<string> LaterParts = new() { nameof(ReflectDamage), nameof(Stinger), nameof(BleedingOnHit), nameof(SelfPreservation), nameof(SporePuffer), nameof(Choppable), nameof(Anvil), nameof(Preservable) };
 
     // 存檔裡有、現在已經沒有的零件：讀到就略過（第 35 版以前的老虎有 ProneOnHit）
     private static readonly HashSet<string> GoneParts = new() { "ProneOnHit" };
+
+    // 存檔裡有、現在已經沒有的東西：讀到就略過，地上、背包、身上的都一樣（第 49 版以前有發光菇）
+    private static readonly HashSet<string> GoneBlueprints = new() { "GlowMushroom", "GlowMushroomPlant" };
+    private static bool IsGone(JsonElement oe) => GoneBlueprints.Contains(oe.GetProperty("Blueprint").GetString()!);
 
     // 自動撿的開關：兩種併成一種時，任何一種開著就算開
     private static Dictionary<string, bool> AdoptAutoPicks(Dictionary<string, bool> picks, int version) =>

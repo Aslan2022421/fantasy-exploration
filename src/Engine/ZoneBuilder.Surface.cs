@@ -55,6 +55,7 @@ public static partial class ZoneBuilder
                 Person.LeanOf(card?.Nation.Life.Id), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Person.TemperSalt)));
             VillageTrades.Fill(zm, zone, land, trades: center);
             RoadShape.IntoVillage(zm, zone, plan.Square.Center);
+            VillageBuilder.AddKitchen(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.KitchenSalt)));
             return zone;
         }
         var packs = PopulateSurface(zone, land, rng);

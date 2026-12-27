@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  在灶上醃好的食物，煮東西的材料。價錢、重量、吃了算什麼照本機 Qud 2.0.213 的 Foods.xml：
+  Preservable（重量 0、不會飽）、Jerky（點心、價錢 1）、Starapple Preserves（2）、Vinewafer Sheaf（0.01）、Sun-Dried Banana（8）。
+  哪一種食物醃成哪一樣、變幾份寫在原本食物的 Preservable；Ingredient 是煮了給什麼效果（Data.xml 的 ProceduralCookingIngredient_*）：
+  HP 是生命上限、Regen 是自然回血或抵抗流血、Thirst 是口渴減半。香蕉在 Qud 給的是突變，我們沒有，所以沒有效果。
+-->
+<objects>
+  <object Name="PreservedFood" Inherits="Food">
+    <part Name="Render" DisplayName="醃過的食物" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Food" Satiation="None" />
+    <part Name="Commerce" Value="1" />
+    <part Name="Ingredient" />
+  </object>
+
+  <object Name="Jerky" Inherits="PreservedFood">
+    <part Name="Render" DisplayName="肉乾" Color="Red" />
+    <part Name="Food" Satiation="Snack" />
+    <part Name="Ingredient" Kind="HP" />
+    <description>切成一條一條，抹了鹽，煙燻過。</description>
+  </object>
+
+  <object Name="BoarJerky" Inherits="Jerky">
+    <part Name="Render" DisplayName="野豬肉乾" />
+  </object>
+
+  <object Name="GoatJerky" Inherits="Jerky">
+    <part Name="Render" DisplayName="山羊肉乾" />
+  </object>
+
+  <object Name="BrownBearJerky" Inherits="Jerky">
+    <part Name="Render" DisplayName="棕熊肉乾" />
+  </object>
+
+  <object Name="GiantFrogJerky" Inherits="Jerky">
+    <part Name="Render" DisplayName="巨蛙肉乾" />
+  </object>
+
+  <object Name="GiantScorpionJerky" Inherits="Jerky">
+    <part Name="Render" DisplayName="巨蠍肉乾" />
+  </object>
+
+  <object Name="CrocJerky" Inherits="Jerky">
+    <part Name="Render" DisplayName="鱷魚肉乾" />
+  </object>
+
+  <object Name="EarthwormJerky" Inherits="Jerky">
+    <part Name="Render" DisplayName="巨蚯蚓肉乾" />
+  </object>
+
+  <object Name="PickledFish" Inherits="Jerky">
+    <part Name="Render" DisplayName="醃魚" Color="LightGray" />
+    <description>抹了厚厚一層鹽，硬得像木片。</description>
+  </object>
+
+  <object Name="ColdBerryJam" Inherits="PreservedFood">
+    <part Name="Render" DisplayName="寒地漿果醬" Color="LightRed" />
+    <part Name="Commerce" Value="2" />
+    <part Name="Ingredient" Kind="Regen" />
+    <description>漿果搗爛了用火熬過，裡面還看得到果肉。</description>
+  </object>
+
+  <object Name="ReedRootSheaf" Inherits="PreservedFood">
+    <part Name="Render" DisplayName="蘆葦根束" Color="Cyan" />
+    <part Name="Commerce" Value="0.01" />
+    <part Name="Ingredient" Kind="Thirst" />
+    <description>幾段蘆葦根排整齊，用細繩紮成一束。</description>
+  </object>
+
+  <object Name="DriedBanana" Inherits="PreservedFood">
+    <part Name="Render" DisplayName="香蕉乾" Color="Yellow" />
+    <part Name="Commerce" Value="8" />
+    <description>切成片曬乾的，邊緣捲了起來。</description>
+  </object>
+</objects>

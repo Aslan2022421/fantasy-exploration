@@ -36,6 +36,7 @@
   <object Name="EarthwormMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="巨蚯蚓肉" />
     <part Name="Food" Roasted="RoastEarthwormMeat" />
+    <part Name="Preservable" Result="EarthwormJerky" Number="3" />
   </object>
 
   <object Name="RoastEarthwormMeat" Inherits="RoastMeat">

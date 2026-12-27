@@ -37,7 +37,8 @@ public static partial class SaveGame
     // 第 47 版起做買賣的村莊外圍有市集（更舊的，已經生成過的區維持原樣）
     // 第 48 版起記著哪些外圍區是有市集以前生成的（OldWilds；更舊的在 AdoptMarkets 找出來）
     // 第 49 版起聚落分大中小，占哪幾區由種子決定；據點避開每個聚落的郊外（更舊的在 AdoptSettlements：已經生成過的區維持原樣，據點照舊的規則）
-    public const int FormatVersion = 49;
+    // 第 50 版起有房子的區有一個灶、有些食物能醃（更舊的，已經生成過的村莊補一個灶，食物照藍圖補零件）
+    public const int FormatVersion = 50;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -206,7 +207,7 @@ public static partial class SaveGame
             if (zone.IsWorldMap) zone.SightRadius = ZoneManager.WorldMapSight;
             var seen = ze.GetProperty("Seen").GetString()!;
             for (var i = 0; i < seen.Length; i++) zone.Seen[i % Zone.Width, i / Zone.Width] = seen[i] == '1';
-            foreach (var oe in ze.GetProperty("Objects").EnumerateArray())
+            foreach (var oe in ze.GetProperty("Objects").EnumerateArray().Where(e => !IsGone(e)))
             {
                 var o = ReadObject(oe, version, angry);
                 zone.Add(o, oe.GetProperty("X").GetInt32(), oe.GetProperty("Y").GetInt32());
@@ -238,6 +239,9 @@ public static partial class SaveGame
             world.OldWilds.UnionWith(root.GetProperty("OldWilds").Deserialize<List<string>>()!);
             world.OldMarkets.UnionWith(root.GetProperty("OldMarkets").Deserialize<List<string>>()!);
         }
+        if (version < 50)
+            foreach (var village in world.Zones.Values.Where(z => z.Z == Zone.SurfaceZ && world.HasHouses(z.WX, z.WY)).ToList())
+                VillageBuilder.AddKitchen(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.KitchenSalt)));
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
         var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
@@ -287,13 +291,13 @@ public static partial class SaveGame
                 if (known.Contains(key)) full[key] = key is nameof(MissileWeapon.LoadedAmmo) or nameof(Door.Key) or nameof(FleeEffect.SourceBlueprint) ? NewName(value, version) : value;
             var part = o.AddPart(GameObjectFactory.CreatePart(type, full));
             if (part is Inventory bag)
-                foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Select(e => ReadObject(e, version)))
+                foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Where(e => !IsGone(e)).Select(e => ReadObject(e, version)))
                 {
                     item.Holder = o;
                     bag.Objects.Add(item);
                 }
             if (part is Body body)
-                foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject())
+                foreach (var slot in pe.GetProperty("@Equipped").EnumerateObject().Where(s => !IsGone(s.Value)))
                 {
                     var item = ReadObject(slot.Value, version);
                     item.Holder = o;

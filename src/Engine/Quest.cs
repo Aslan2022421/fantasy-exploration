@@ -14,7 +14,7 @@ public sealed class Quest
     public string Target { get; set; } = "";
     public string TargetName { get; set; } = "";
 
-    // 打倒幾隻、找回東西的任務：牠們在哪一區（區的編號）；沒有就是空的（舊存檔裡東西在洞裡的）
+    // 打倒幾隻、找回東西的任務：牠們在哪一區（區的編號）；沒有就是空的
     public string HuntZone { get; set; } = "";
 
     // 找回東西的任務：偷東西的有幾隻

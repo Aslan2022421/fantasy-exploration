@@ -141,8 +141,8 @@ public static partial class SaveGame
         }
     }
 
-    // 第 33 版以前村莊底下一定有樓梯：地表或地下第 1 層已經去過的村莊維持原樣（樓梯還在、任務照舊去村子底下），
-    // 其他村莊的洞口改到村外（VillageCave），已經接下的任務照存下來的 Target 走。
+    // 第 33 版以前村莊底下一定有樓梯：地表或地下第 1 層已經去過的村莊維持原樣（樓梯還在），
+    // 其他村莊的洞口改到村外（VillageCave）。
     // 挑中的洞口區已經去過、那裡沒有樓梯的，也照舊放在村子底下；少一座會影響別座挑哪一區，所以重挑到沒有為止
     private static void AdoptVillages(ZoneManager world)
     {

@@ -125,7 +125,7 @@ public class ExamineTests
     public void 任務報酬的藥水也寫瓶子顏色()
     {
         var g = Field();
-        var potions = Enumerable.Range(1, 60).SelectMany(id => g.RewardsOf(new Quest { Id = id })).SelectMany(r => r).Where(o => o.HasPart<Tonic>()).ToList();
+        var potions = Enumerable.Range(1, 60).SelectMany(id => g.RewardsOf(new Quest { Id = id, GiverZone = g.Zone.Id })).SelectMany(r => r).Where(o => o.HasPart<Tonic>()).ToList();
         Assert.NotEmpty(potions);
         Assert.All(potions, o => Assert.EndsWith("色的藥水", o.BaseName));
     }

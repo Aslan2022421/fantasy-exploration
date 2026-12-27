@@ -82,6 +82,8 @@ public class VampireTests
     {
         var g = Quiet();
         var vamp = GameObjectFactory.Create("Vampire");
+        // 身上隨機帶的水袋也是裝液體的，掉在同一格會先被找到
+        vamp.GetPart<Inventory>()!.Objects.Clear();
         g.Zone.Add(vamp, g.Player.X + 1, g.Player.Y);
         Damage.Deal(vamp, 1000, g.Player);
         Assert.True(vamp.IsDead);

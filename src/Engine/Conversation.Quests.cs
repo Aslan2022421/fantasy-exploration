@@ -35,12 +35,18 @@ public sealed partial class Conversation
         return Way(int.Parse(at[0]), int.Parse(at[1]));
     }
 
-    // 交給收件人，或代收的人；當場挑報酬
+    // 交給收件人，或代收的人；當場挑報酬。信只給路費，直接收下
     private TalkOption HandOver(Quest q)
     {
         var mine = who.Id == q.ReceiverId;
         var with = new[] { ("thing", game.HeldFor(q)!.Name), ("name", q.Receiver) };
-        return new(You(mine ? "you.deliver" : "you.deliver.other", with), TalkAct.Reward, () => (Finishing, Text) = (q, Line(mine ? $"receive.{q.Word}" : "receive.other", with)));
+        var you = You(mine ? "you.deliver" : "you.deliver.other", with);
+        if (q.Kind == QuestKind.Letter) return new(you, TalkAct.Say, () =>
+        {
+            game.TurnInQuest(q);
+            Say(Line(mine ? "receive.letter" : "receive.letter.other", with));
+        });
+        return new(you, TalkAct.Reward, () => (Finishing, Text) = (q, Line(mine ? $"receive.{q.Word}" : "receive.other", with)));
     }
 
     // ---- 採藥、採礦（GameState.GatherQuests） ----

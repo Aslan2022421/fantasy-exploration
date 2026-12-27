@@ -11,6 +11,16 @@ public sealed partial class GameState
     // 送產物一次送幾份：草藥與吃的 5、礦石 3（舊版 v37 採藥、採礦委託最少的份數）
     public const int HerbsLeast = 5, OreLeast = 3;
 
+    // 送信只給路費（使用者定要少一點）：15 枚照 v0.1.7 的 quest.js（送口信 15 ＋ 距離 ÷ 20）；
+    // 隔世界地圖一格多 1 枚是 Claude 把舊版的距離換成世界地圖格的提議
+    public const int LetterPay = 15, LetterPayPerCell = 1;
+
+    private static int PayForLetter(Quest q)
+    {
+        var (from, to) = (ZoneOf(q.GiverZone), ZoneOf(q.Target));
+        return LetterPay + LetterPayPerCell * Math.Max(Math.Abs(to.WX - from.WX), Math.Abs(to.WY - from.WY)) / ZoneManager.ZonesPerCell;
+    }
+
     private const int ErrandSalt = 124;
 
     private static readonly QuestKind[] Errands = { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel, QuestKind.Gather };

@@ -84,11 +84,21 @@ public class ErrandTests
         var who = g.Zone.Creatures.Single(o => o.Id == q.ReceiverId);
         Assert.Equal(q.Receiver, Person.Of(who).Name);
         Assert.All(g.Zone.Creatures.Where(o => o != who && o.HasPart<Talker>()), o => Assert.Null(g.DeliveryFor(o)));
+        var (xp, coins) = (g.Xp, Coins(g));
         talk = Pick(new Conversation(g, who), "you.deliver", ("thing", g.HeldFor(q)!.Name));
-        Assert.Same(q, talk.Finishing);
-        Assert.Equal(3, g.RewardsOf(q).Count);
-        var xp = g.Xp;
-        Assert.NotEqual("", g.TurnInQuest(q, 1));
+        if (kind == QuestKind.Letter)
+        {
+            // 信只給路費，說完就收下，沒有東西可挑
+            Assert.Null(talk.Finishing);
+            Assert.Equal(Pay(q), Coins(g) - coins);
+            Assert.Contains(g.Log, l => l.StartsWith($"任務「{q.Title}」完成了，你拿到錢幣"));
+        }
+        else
+        {
+            Assert.Same(q, talk.Finishing);
+            Assert.Equal(3, g.RewardsOf(q).Count);
+            Assert.NotEqual("", g.TurnInQuest(q, 1));
+        }
         Assert.True(q.Done);
         Assert.Equal("完成", g.StatusOf(q));
         Assert.Null(g.HeldFor(q));
@@ -182,10 +192,30 @@ public class ErrandTests
         Assert.Same(q, g.DeliveryFor(elder));
         var other = g.Zone.Creatures.First(o => o != elder && o.HasPart<Talker>());
         Assert.Null(g.DeliveryFor(other));
-        Pick(new Conversation(g, elder), "you.deliver.other", ("thing", "信"), ("name", q.Receiver));
         g.Zone.Remove(elder);
         Assert.Same(q, g.DeliveryFor(other));
-        Assert.NotEqual("", g.TurnInQuest(q));
+        g.Zone.Add(elder, elder.X, elder.Y);
+        var coins = Coins(g);
+        var talk = Pick(new Conversation(g, elder), "you.deliver.other", ("thing", "信"), ("name", q.Receiver));
+        Assert.Equal(Speech.Say("receive.letter.other", null, ("name", q.Receiver)), talk.Text);
+        Assert.True(q.Done);
+        Assert.Equal(Pay(q), Coins(g) - coins);
+    }
+
+    // 15 枚，加上託付的村子到目的地每隔世界地圖一格 1 枚
+    private static int Pay(Quest q) => 15 + Math.Max(Math.Abs(At(q.Target).x - At(q.GiverZone).x), Math.Abs(At(q.Target).y - At(q.GiverZone).y)) / 3;
+
+    [Fact]
+    public void 送信近的比遠的少_只有錢()
+    {
+        var g = new GameState(1);
+        int Coin(int cells)
+        {
+            var only = Assert.Single(Assert.Single(g.RewardsOf(new Quest { Kind = QuestKind.Letter, GiverZone = "121.37.10", Target = $"{121 + cells * 3}.37.10" })));
+            Assert.Equal("Coin", only.Blueprint);
+            return only.Count;
+        }
+        Assert.Equal((17, 25), (Coin(2), Coin(10)));
     }
 
     [Fact]

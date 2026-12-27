@@ -64,9 +64,16 @@ public sealed partial class GameState
     // 報酬可以挑幾樣（照 Qud 的 DynamicQuestRewardElement_ChoiceFromPopulation）
     public const int RewardChoices = 3;
 
-    // 報酬有哪些可以挑：照這一區階級的 Loot 表擲出不重複的三樣。同一個任務每次看都一樣，不能反悔重擲
+    // 報酬有哪些可以挑：照這一區階級的 Loot 表擲出不重複的三樣。同一個任務每次看都一樣，不能反悔重擲。
+    // 送信只有錢，沒有東西可挑
     public List<List<GameObject>> RewardsOf(Quest q)
     {
+        if (q.Kind == QuestKind.Letter)
+        {
+            var pay = GameObjectFactory.Create("Coin");
+            pay.GetPart<Stacker>()!.Count = PayForLetter(q);
+            return new() { new() { pay } };
+        }
         // 送到別的聚落的，報酬照託的那個村子算
         var (wx, wy) = ZoneOf(q.GiverZone);
         var home = World.GetZone(wx, wy, Zone.SurfaceZ);

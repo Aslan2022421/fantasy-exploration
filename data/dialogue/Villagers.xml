@@ -244,10 +244,11 @@
   <say Id="progress.parcel.lost">……{thing}呢？你不要跟我說不見了。{name}還在等啊。</say>
   <say Id="progress.lost">不見了？……你再回頭找找看。真的找不到，跟我說一聲就好。</say>
   <say Id="you.deliver">有人託我把{thing}帶來給你。</say>
-  <say Id="receive.letter">給我的？……是那邊的字。謝謝你跑這一趟。來，這幾樣你挑一樣帶走。</say>
+  <say Id="receive.letter">給我的？……是那邊的字。謝謝你跑這一趟。這點錢你拿著，當作路費。</say>
   <say Id="receive.goods">總算來了！我們這裡一直缺這個。來，這幾樣你挑一樣，別客氣。</say>
   <say Id="receive.parcel">來得正好，我就等這個。謝謝你趕過來。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.deliver.other">我這裡有{thing}，是要給{name}的。</say>
+  <say Id="receive.letter.other">{name}啊……已經不在了。信交給我吧，我會收好。這點路費你拿著，辛苦你了。</say>
   <say Id="receive.other">{name}啊……已經不在了。交給我吧，我會收好。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.giveup">你託我的事，我做不了了。</say>
   <say Id="giveup.sure">真的不行？</say>
@@ -267,10 +268,10 @@
   <say Id="you.done.fetch">你看，是不是這個？</say>
   <say Id="done.fetch">就是它！……謝謝你。來，這幾樣你挑一樣帶走。</say>
   <say Id="rewarded">好好用。</say>
-  <say Id="you.promised">我答應幫{elder}一件事。</say>
-  <say Id="promised" Temper="Warm">你就是答應{elder}的那個人？加油啊！</say>
-  <say Id="promised" Temper="Timid">聽說你答應{elder}了？……你膽子真大。</say>
-  <say Id="promised" Temper="Cool">{elder}又找到人了啊。</say>
+  <say Id="you.promised">我正在替{elder}做事。</say>
+  <say Id="promised" Temper="Warm">原來{elder}找的人就是你？加油啊！</say>
+  <say Id="promised" Temper="Timid">{elder}找你做的？……你膽子真大。</say>
+  <say Id="promised" Temper="Cool">喔，{elder}又找到人了啊。</say>
 
   <!-- 商人 -->
   <say Id="you.trade">我想看看你的東西。</say>

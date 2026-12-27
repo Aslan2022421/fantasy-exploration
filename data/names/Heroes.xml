@@ -13,7 +13,7 @@
     <title Name="腳快的" Stat="MoveSpeed" Add="25-50" />
     <title Name="狡猾的" Stat="Intelligence" Boost="1-3" />
     <title Name="耐打的" Stat="Hitpoints" Add="10-20" />
-    <title Name="凶狠的" Stat="Ego" Boost="1-3" />
+    <title Name="凶狠的" Stat="Charisma" Boost="1-3" />
     <title Name="滑溜的" Stat="DV" Add="3-6" />
     <title Name="粗壯的" Stat="Strength" Boost="1-3" />
   </herotitles>

@@ -9,8 +9,8 @@ public sealed class AttributeBuild
     // 近戰、弓箭都能用的預設配點（自訂），剛好用完 38 點
     private static readonly Dictionary<string, int> General = new()
     {
-        [Stats.Strength] = 18, [Stats.Agility] = 20, [Stats.Toughness] = 20,
-        [Stats.Intelligence] = 16, [Stats.Willpower] = 18, [Stats.Ego] = 14,
+        [Stats.Strength] = 18, [Stats.Agility] = 20, [Stats.Constitution] = 20,
+        [Stats.Intelligence] = 16, [Stats.Perception] = 18, [Stats.Charisma] = 14,
     };
 
     private readonly Dictionary<string, int> values = new(General);
@@ -51,7 +51,7 @@ public sealed class AttributeBuild
 
 public sealed partial class GameState
 {
-    // 把配好的屬性套到剛開局的冒險者身上，開局生命跟著堅韌（GameObject.ChangeBase）
+    // 把配好的屬性套到剛開局的冒險者身上，開局生命跟著體質（GameObject.ChangeBase）
     public void Begin(AttributeBuild build)
     {
         foreach (var (stat, _) in Attributes) Player.ChangeBase(stat, build[stat] - Player.GetStat(stat)!.BaseValue);

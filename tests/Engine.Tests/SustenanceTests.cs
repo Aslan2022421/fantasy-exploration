@@ -230,7 +230,7 @@ public class SustenanceTests
     {
         var (g, s) = Quiet();
         var me = g.Player;
-        int[] All() => new[] { Stats.Hitpoints, Stats.Willpower, Stats.MoveSpeed, Stats.Speed, Stats.Strength }.Select(x => me.Stat(x)).Append(me.ToHitFromEffects).ToArray();
+        int[] All() => new[] { Stats.Hitpoints, Stats.Perception, Stats.MoveSpeed, Stats.Speed, Stats.Strength }.Select(x => me.Stat(x)).Append(me.ToHitFromEffects).ToArray();
         var plain = All();
         foreach (var which in Enum.GetValues<MealBonus>())
         {

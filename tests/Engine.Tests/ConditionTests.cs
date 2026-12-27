@@ -121,7 +121,7 @@ public class ConditionTests
         goat.ApplyEffect(new DazedEffect { Duration = 50 });
         Assert.Equal((1, 30), (goat.GetEffect<StunEffect>()!.Duration, goat.GetEffect<StunEffect>()!.SaveTarget));
         Assert.Equal(9, goat.GetEffect<DazedEffect>()!.Duration);
-        // 堅韌 14 擲不過難度 30（擲出 20 除外）：昏迷的那一次行動，暈眩不倒數
+        // 體質 14 擲不過難度 30（擲出 20 除外）：昏迷的那一次行動，暈眩不倒數
         goat.GetEffect<StunEffect>()!.Duration = 3;
         goat.GetEffect<StunEffect>()!.SaveTarget = 99;
         g.Wait();
@@ -129,9 +129,9 @@ public class ConditionTests
     }
 
     [Fact]
-    public void 昏迷的人每次輪到自己擲堅韌_比例跟難度一致()
+    public void 昏迷的人每次輪到自己擲體質_比例跟難度一致()
     {
-        // 堅韌 16（修正 0）對難度 15：擲出 15 以上，30%
+        // 體質 16（修正 0）對難度 15：擲出 15 以上，30%
         var g = Field();
         var woke = 0;
         const int times = 4000;

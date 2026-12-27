@@ -13,7 +13,7 @@
     <part Name="Corpse" Meat="DeerMeat" Weight="40" Chance="10" />
     <stat Name="Strength" Value="14" />
     <stat Name="Agility" Value="16" />
-    <stat Name="Toughness" Value="14" />
+    <stat Name="Constitution" Value="14" />
     <stat Name="Intelligence" Value="6" />
     <stat Name="Hitpoints" Value="15" />
     <stat Name="AV" Value="2" />
@@ -33,7 +33,7 @@
     <part Name="Swarmer" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="16" />
-    <stat Name="Toughness" Value="18" />
+    <stat Name="Constitution" Value="18" />
     <stat Name="Intelligence" Value="8" />
     <stat Name="Hitpoints" Value="8" />
     <stat Name="AV" Value="2" />
@@ -52,7 +52,7 @@
     <part Name="Corpse" Meat="HyenaMeat" Weight="30" Chance="50" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="16" />
-    <stat Name="Toughness" Value="18" />
+    <stat Name="Constitution" Value="18" />
     <stat Name="Intelligence" Value="8" />
     <stat Name="Hitpoints" Value="14" />
     <stat Name="AV" Value="0" />
@@ -70,7 +70,7 @@
     <part Name="Corpse" Meat="BoarMeat" Weight="40" Chance="15" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="16" />
-    <stat Name="Toughness" Value="18" />
+    <stat Name="Constitution" Value="18" />
     <stat Name="Intelligence" Value="8" />
     <stat Name="Hitpoints" Value="13" />
     <stat Name="AV" Value="4" />
@@ -89,7 +89,7 @@
     <part Name="Corpse" Meat="BrownBearMeat" Weight="200" Chance="50" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="17" />
-    <stat Name="Toughness" Value="20" />
+    <stat Name="Constitution" Value="20" />
     <stat Name="Intelligence" Value="9" />
     <stat Name="Hitpoints" Value="27" />
     <stat Name="AV" Value="4" />
@@ -108,7 +108,7 @@
     <part Name="Corpse" Meat="TigerMeat" Weight="100" Chance="5" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="23" />
-    <stat Name="Toughness" Value="20" />
+    <stat Name="Constitution" Value="20" />
     <stat Name="Intelligence" Value="10" />
     <stat Name="Hitpoints" Value="45" />
     <stat Name="AV" Value="7" />
@@ -126,7 +126,7 @@
     <part Name="Corpse" Meat="GiantFrogMeat" Weight="40" Chance="10" />
     <stat Name="Strength" Value="14" />
     <stat Name="Agility" Value="18" />
-    <stat Name="Toughness" Value="14" />
+    <stat Name="Constitution" Value="14" />
     <stat Name="Intelligence" Value="5" />
     <stat Name="Hitpoints" Value="13" />
     <stat Name="AV" Value="2" />
@@ -144,7 +144,7 @@
     <part Name="Corpse" Meat="PythonMeat" Weight="80" Chance="10" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="20" />
-    <stat Name="Toughness" Value="20" />
+    <stat Name="Constitution" Value="20" />
     <stat Name="Intelligence" Value="4" />
     <stat Name="Hitpoints" Value="40" />
     <stat Name="AV" Value="2" />
@@ -161,7 +161,7 @@
     <part Name="Corpse" Weight="5" Chance="100" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="10" />
-    <stat Name="Toughness" Value="20" />
+    <stat Name="Constitution" Value="20" />
     <stat Name="Intelligence" Value="3" />
     <stat Name="Hitpoints" Value="10" />
     <stat Name="AV" Value="2" />
@@ -186,7 +186,7 @@
     <part Name="Corpse" Meat="GiantScorpionMeat" Weight="30" Chance="10" />
     <stat Name="Strength" Value="16" />
     <stat Name="Agility" Value="23" />
-    <stat Name="Toughness" Value="13" />
+    <stat Name="Constitution" Value="13" />
     <stat Name="Intelligence" Value="6" />
     <stat Name="Hitpoints" Value="17" />
     <stat Name="AV" Value="3" />
@@ -204,7 +204,7 @@
     <part Name="Corpse" Weight="10" Chance="25" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="20" />
-    <stat Name="Toughness" Value="20" />
+    <stat Name="Constitution" Value="20" />
     <stat Name="Intelligence" Value="4" />
     <stat Name="Hitpoints" Value="8" />
     <stat Name="AV" Value="2" />
@@ -222,7 +222,7 @@
     <part Name="Swarmer" />
     <stat Name="Strength" Value="21" />
     <stat Name="Agility" Value="21" />
-    <stat Name="Toughness" Value="21" />
+    <stat Name="Constitution" Value="21" />
     <stat Name="Intelligence" Value="5" />
     <stat Name="Hitpoints" Value="15" />
     <stat Name="AV" Value="4" />
@@ -241,7 +241,7 @@
     <part Name="Corpse" Meat="CamelMeat" Weight="200" Chance="10" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="17" />
-    <stat Name="Toughness" Value="20" />
+    <stat Name="Constitution" Value="20" />
     <stat Name="Intelligence" Value="8" />
     <stat Name="Hitpoints" Value="40" />
     <stat Name="AV" Value="5" />
@@ -260,7 +260,7 @@
     <part Name="Steed" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="17" />
-    <stat Name="Toughness" Value="20" />
+    <stat Name="Constitution" Value="20" />
     <stat Name="Intelligence" Value="8" />
     <stat Name="Hitpoints" Value="40" />
     <stat Name="AV" Value="5" />
@@ -278,7 +278,7 @@
     <part Name="Corpse" Meat="GiantEagleMeat" Weight="40" Chance="50" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="24" />
-    <stat Name="Toughness" Value="16" />
+    <stat Name="Constitution" Value="16" />
     <stat Name="Intelligence" Value="6" />
     <stat Name="Hitpoints" Value="30" />
     <stat Name="AV" Value="4" />
@@ -297,7 +297,7 @@
     <part Name="Corpse" Weight="5" Chance="20" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="16" />
-    <stat Name="Toughness" Value="18" />
+    <stat Name="Constitution" Value="18" />
     <stat Name="Intelligence" Value="8" />
     <stat Name="Hitpoints" Value="3" />
     <stat Name="AV" Value="0" />
@@ -315,7 +315,7 @@
     <part Name="Corpse" Weight="0" Chance="0" />
     <stat Name="Strength" Value="27" />
     <stat Name="Agility" Value="5" />
-    <stat Name="Toughness" Value="17" />
+    <stat Name="Constitution" Value="17" />
     <stat Name="Intelligence" Value="1" />
     <stat Name="Hitpoints" Value="50" />
     <stat Name="AV" Value="4" />
@@ -336,7 +336,7 @@
     <part Name="Swarmer" ExtraBonus="2" />
     <stat Name="Strength" Value="34" />
     <stat Name="Agility" Value="24" />
-    <stat Name="Toughness" Value="29" />
+    <stat Name="Constitution" Value="29" />
     <stat Name="Intelligence" Value="12" />
     <stat Name="Hitpoints" Value="165" />
     <stat Name="AV" Value="6" />

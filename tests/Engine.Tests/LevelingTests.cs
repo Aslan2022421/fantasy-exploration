@@ -97,20 +97,20 @@ public class LevelingTests
         Assert.True(g.RaiseAttribute(Stats.Strength));
         Assert.Equal((17, 1), (g.Player.Stat(Stats.Strength), g.AttributePoints));
         Assert.Equal(0, g.Actions.Segments);
-        g.Player.GetStat(Stats.Ego)!.BaseValue = 100;
-        Assert.False(g.RaiseAttribute(Stats.Ego));
+        g.Player.GetStat(Stats.Charisma)!.BaseValue = 100;
+        Assert.False(g.RaiseAttribute(Stats.Charisma));
         Assert.Equal(1, g.AttributePoints);
     }
 
-    // 堅韌 17 → 18：生命 +1，修正 0 → 1，過去四級各補 1
+    // 體質 17 → 18：生命 +1，修正 0 → 1，過去四級各補 1
     [Fact]
-    public void 等級高時堅韌的修正變多少_每一級都補()
+    public void 等級高時體質的修正變多少_每一級都補()
     {
         var me = GameObjectFactory.Create("Adventurer");
         me.GetStat(Stats.Level)!.BaseValue = 5;
-        me.GetStat(Stats.Toughness)!.BaseValue = 17;
+        me.GetStat(Stats.Constitution)!.BaseValue = 17;
         me.GetStat(Stats.Hitpoints)!.BaseValue = 30;
-        me.ChangeBase(Stats.Toughness, 1);
+        me.ChangeBase(Stats.Constitution, 1);
         Assert.Equal(35, me.GetStat(Stats.Hitpoints)!.BaseValue);
     }
 

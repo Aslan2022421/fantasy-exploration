@@ -25,11 +25,11 @@ public class StingerTests
         Assert.DoesNotContain(g.Log, l => l.StartsWith("巨蠍用尾針") && l.Contains("穿透 2 次"));
     }
 
-    // 難度 14＋2×2＝18，加上巨蠍的堅韌修正 −2 是 16：修正 0 的人擲 16 以上才過（75% 麻痺），修正 +5 擲 11 以上（50%）
+    // 難度 14＋2×2＝18，加上巨蠍的體質修正 −2 是 16：修正 0 的人擲 16 以上才過（75% 麻痺），修正 +5 擲 11 以上（50%）
     [Theory]
     [InlineData(16, 0.75)]
     [InlineData(26, 0.50)]
-    public void 沒過堅韌麻痺二到四回合(int toughness, double share)
+    public void 沒過體質麻痺二到四回合(int constitution, double share)
     {
         var scorpion = GameObjectFactory.Create("GiantScorpion");
         var tail = GameObjectFactory.Create(scorpion.GetPart<Stinger>()!.Weapon);
@@ -39,7 +39,7 @@ public class StingerTests
         for (var i = 0; i < 4000; i++)
         {
             var victim = GameObjectFactory.Create("Goblin", rng);
-            victim.GetStat(Stats.Toughness)!.BaseValue = toughness;
+            victim.GetStat(Stats.Constitution)!.BaseValue = constitution;
             Sting(tail, scorpion, victim, 1, rng);
             if (victim.GetEffect<ParalyzedEffect>() is { } p) turns.Add(p.Duration);
         }

@@ -50,8 +50,8 @@ public static class Stats
     // 六項屬性：一般人都是 16
     public const string Strength = "Strength";
     public const string Agility = "Agility";
-    public const string Toughness = "Toughness";
+    public const string Constitution = "Constitution";
     public const string Intelligence = "Intelligence";
-    public const string Willpower = "Willpower";
-    public const string Ego = "Ego";
+    public const string Perception = "Perception";
+    public const string Charisma = "Charisma";
 }

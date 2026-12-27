@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 不能行動與站不穩的狀態（U1，出處：本機 Qud 2.0.213 的 XRL.World.Effects 同名類別）。
 // 地圖記號的字與顏色照各類別的 Render
 
-// 昏迷（Stun）：掛上時丟掉這一次行動；每次輪到自己先擲堅韌，過了立刻醒而且這次能動，沒過就跳過、剩餘少 1。
+// 昏迷（Stun）：掛上時丟掉這一次行動；每次輪到自己先擲體質，過了立刻醒而且這次能動，沒過就跳過、剩餘少 1。
 // 又中一次：時間相加、難度取高
 public sealed class StunEffect : Effect, IHandle<TurnStartingEvent>
 {
@@ -31,7 +31,7 @@ public sealed class StunEffect : Effect, IHandle<TurnStartingEvent>
 
     public bool HandleEvent(TurnStartingEvent e)
     {
-        if (SavingThrow.Make(Parent, Stats.Toughness, SaveTarget, e.Rng, vs: "Stun")) Parent.RemoveEffect(this);
+        if (SavingThrow.Make(Parent, Stats.Constitution, SaveTarget, e.Rng, vs: "Stun")) Parent.RemoveEffect(this);
         else if (Duration != Indefinite) Duration--;
         return true;
     }

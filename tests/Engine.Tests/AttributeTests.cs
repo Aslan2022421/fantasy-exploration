@@ -6,6 +6,36 @@ public class AttributeTests
 {
     public AttributeTests() => TestData.Load();
 
+    [Fact]
+    public void 舊檔三項屬性與護甲加成改名後能再存讀()
+    {
+        var g = new GameState(5);
+        var stats = new[] { Stats.Constitution, Stats.Perception, Stats.Charisma };
+        foreach (var stat in stats) g.Player.GetStat(stat)!.BaseValue += 2;
+        var hat = GameObjectFactory.Create("BoneHelmet");
+        hat.GetPart<Armor>()!.Constitution = 3;
+        hat.GetPart<Armor>()!.Charisma = 4;
+        Assert.True(g.Equip(g.Bag.Add(hat), Body.Slots.Single(s => s.Id == "Head")));
+        var values = stats.Append(Stats.Hitpoints).Select(s => g.Player.Stat(s)).ToArray();
+        var path = Path.Combine(Path.GetTempPath(), $"fe-attributes-{Guid.NewGuid():N}.json");
+        try
+        {
+            SaveGame.Save(g, path);
+            var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            root["FormatVersion"] = 52;
+            File.WriteAllText(path, root.ToJsonString().Replace("Constitution", "Toughness")
+                .Replace("Perception", "Willpower").Replace("Charisma", "Ego"));
+            for (int i = 0; i < 2; i++)
+            {
+                var back = SaveGame.Load(path)!;
+                Assert.Equal(values, stats.Append(Stats.Hitpoints).Select(s => back.Player.Stat(s)));
+                SaveGame.Save(back, path);
+                Assert.DoesNotContain("Toughness", File.ReadAllText(path));
+            }
+        }
+        finally { File.Delete(path); }
+    }
+
     private static void Hit(GameObject o, int damage)
     {
         var e = TakeDamageEvent.FromPool();
@@ -42,7 +72,7 @@ public class AttributeTests
         // 開局穿著皮甲，護甲值 2
         Assert.Equal((2, 6, 4), (me.ArmorValue, me.DodgeValue, me.MentalArmor));
         var wolf = GameObjectFactory.Create("Wolf");
-        Assert.Equal((14, 14, 14), (wolf.Stat(Stats.Strength), wolf.Stat(Stats.Agility), wolf.Stat(Stats.Toughness)));
+        Assert.Equal((14, 14, 14), (wolf.Stat(Stats.Strength), wolf.Stat(Stats.Agility), wolf.Stat(Stats.Constitution)));
         Assert.Equal((5, -1), (wolf.DodgeValue, wolf.MentalArmor));
     }
 
@@ -72,14 +102,14 @@ public class AttributeTests
     }
 
     [Fact]
-    public void 堅韌改變_生命上限跟著改變()
+    public void 體質改變_生命上限跟著改變()
     {
         var me = GameObjectFactory.Create("Adventurer");
         var hp = me.GetStat(Stats.Hitpoints)!;
         Hit(me, 8);
-        me.ChangeBase(Stats.Toughness, 4);
+        me.ChangeBase(Stats.Constitution, 4);
         Assert.Equal((20, 10), (hp.BaseValue, hp.Penalty));
-        me.ChangeBase(Stats.Toughness, -4);
+        me.ChangeBase(Stats.Constitution, -4);
         Assert.Equal((16, 8), (hp.BaseValue, hp.Penalty));
     }
 

@@ -94,9 +94,9 @@ public class WeaponKindTests
         var g = new GameState(5);
         var (armor, dodge) = (g.Player.ArmorValue, g.Player.DodgeValue);
         var helmet = g.Bag.Add(Weapon("BoneHelmet"));
-        var ego = g.Player.Stat(Stats.Ego);
+        var charisma = g.Player.Stat(Stats.Charisma);
         Assert.True(g.Equip(helmet, Slot("RightHand")));
-        Assert.Equal((armor, dodge, ego), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.Stat(Stats.Ego)));
+        Assert.Equal((armor, dodge, charisma), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.Stat(Stats.Charisma)));
         var shield = g.Bag.Add(Weapon("WoodenShield"));
         g.Equip(shield, Slot("LeftHand"));
         Assert.Null(g.Body.ReadyShield);
@@ -104,7 +104,7 @@ public class WeaponKindTests
         Assert.False(Body.Suggests(helmet, Slot("RightHand")));
         Assert.True(Body.Suggests(Weapon("Torch"), Slot("LeftHand")));
         Assert.Contains("傷害 1～3 → 1～2", GearCompare.Changes(Weapon("CopperLongSword"), helmet, Slot("RightHand")));
-        Assert.DoesNotContain(GearCompare.Changes(Weapon("CopperLongSword"), helmet, Slot("RightHand")), c => c.Contains("護甲") || c.Contains("自我"));
+        Assert.DoesNotContain(GearCompare.Changes(Weapon("CopperLongSword"), helmet, Slot("RightHand")), c => c.Contains("護甲") || c.Contains("魅力"));
         // 弓拿在手上一樣佔兩隻手
         g.Equip(g.Bag.Add(Weapon("ShortBow")), Slot("RightHand"));
         Assert.Same(g.Body.In("RightHand"), g.Body.In("LeftHand"));

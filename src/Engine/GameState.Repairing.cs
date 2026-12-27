@@ -6,7 +6,7 @@ public sealed partial class GameState
     // 這個人修得了：藍圖標籤 Repairs，而且東西真的壞了或生鏽了
     public bool CanRepair(GameObject trader, GameObject item) => trader.BlueprintTag("Repairs") != null && item.IsBusted;
 
-    // 收幾枚：5 加上沒壞時的價值的 1/25（捨去小數），至少 5，再乘幾個；不看自我與聲望
+    // 收幾枚：5 加上沒壞時的價值的 1/25（捨去小數），至少 5，再乘幾個；不看魅力與聲望
     public static int RepairCost(GameObject item)
     {
         // 壞掉、生鏽各只剩 1%，兩個都有就還原兩次

@@ -34,7 +34,7 @@ public class SicknessTests
     [Fact]
     public void 流血止住的比例跟難度一致()
     {
-        // 堅韌 16 對難度 15：30%
+        // 體質 16 對難度 15：30%
         var g = Field();
         var stopped = 0;
         const int times = 4000;

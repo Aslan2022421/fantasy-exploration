@@ -21,9 +21,9 @@ public abstract class CookedEffect : Effect
     }
 }
 
-public enum MealBonus { Hitpoints, Willpower, MoveSpeed, Speed, Attribute, Healing, ToHit }
+public enum MealBonus { Hitpoints, Perception, MoveSpeed, Speed, Attribute, Healing, ToHit }
 
-// 特別好吃的一餐（照 Qud 的 BasicCookingEffect_*）；心靈護甲那一種我們沒有，換成意志力（自訂）
+// 特別好吃的一餐（照 Qud 的 BasicCookingEffect_*）；心靈護甲那一種我們沒有，換成感知（自訂）
 public sealed class MealEffect : CookedEffect
 {
     public MealBonus Which { get; set; }
@@ -38,7 +38,7 @@ public sealed class MealEffect : CookedEffect
     public override string Details => Which switch
     {
         MealBonus.Hitpoints => $"生命上限 +{Roll}。",
-        MealBonus.Willpower => "意志力 +1。",
+        MealBonus.Perception => "感知 +1。",
         MealBonus.MoveSpeed => "移動速度 +6%。",
         MealBonus.Speed => "迅捷 +3%。",
         MealBonus.Attribute => $"{GameState.Attributes[Roll].Name} +1。",
@@ -56,7 +56,7 @@ public sealed class MealEffect : CookedEffect
                 Roll = Math.Max(1, (int)Math.Round(Parent.GetStat(Stats.Hitpoints)!.BaseValue * 0.1));
                 RaiseHitpoints(Roll);
                 break;
-            case MealBonus.Willpower: Shift(Stats.Willpower, 1); break;
+            case MealBonus.Perception: Shift(Stats.Perception, 1); break;
             case MealBonus.MoveSpeed: Shift(Stats.MoveSpeed, Percent(Stats.MoveSpeed, 6)); break;
             case MealBonus.Speed: Shift(Stats.Speed, Percent(Stats.Speed, 3)); break;
             case MealBonus.Attribute: Shift(GameState.Attributes[Roll].Stat, 1); break;

@@ -45,7 +45,7 @@ public class SlotTests
     // 數值照 Qud 的同一件
     [Theory]
     [InlineData("FaceVeil", "面紗", "Face", 0, 1, 2, 9, "抗熱 +10")]
-    [InlineData("BoneHelmet", "骨盔", "Head", 1, 0, 5, 20, "自我 +1")]
+    [InlineData("BoneHelmet", "骨盔", "Head", 1, 0, 5, 20, "魅力 +1")]
     [InlineData("LeatherBackpack", "皮背包", "Back", 0, 0, 10, 75, "負重上限 +20%")]
     [InlineData("ShellHelmet", "殼盔", "Head", 2, -1, 8, 25, "近戰命中率 -5%")]
     [InlineData("SnakeskinArmlet", "蛇皮臂環", "RightArm", 0, 2, 1, 35, "")]

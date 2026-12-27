@@ -9,10 +9,10 @@ public sealed class Armor : Part
     public int DV { get; set; }
     public int Strength { get; set; }
     public int Agility { get; set; }
-    public int Toughness { get; set; }
+    public int Constitution { get; set; }
     public int Intelligence { get; set; }
-    public int Willpower { get; set; }
-    public int Ego { get; set; }
+    public int Perception { get; set; }
+    public int Charisma { get; set; }
     // Qud 寫在另一個零件 MoveCostMultiplier，正負相反（−5 是快 5）
     public int MoveSpeed { get; set; }
     public int ToHit { get; set; }
@@ -25,8 +25,8 @@ public sealed class Armor : Part
     // 改哪些數值、各多少
     internal static readonly (string Stat, string Name, Func<Armor, int> Of)[] StatBonuses =
     {
-        (Stats.Strength, "力量", a => a.Strength), (Stats.Agility, "敏捷", a => a.Agility), (Stats.Toughness, "堅韌", a => a.Toughness),
-        (Stats.Intelligence, "智力", a => a.Intelligence), (Stats.Willpower, "意志力", a => a.Willpower), (Stats.Ego, "自我", a => a.Ego),
+        (Stats.Strength, "力量", a => a.Strength), (Stats.Agility, "敏捷", a => a.Agility), (Stats.Constitution, "體質", a => a.Constitution),
+        (Stats.Intelligence, "智力", a => a.Intelligence), (Stats.Perception, "感知", a => a.Perception), (Stats.Charisma, "魅力", a => a.Charisma),
         (Stats.MoveSpeed, "移動速度", a => a.MoveSpeed), (Stats.HeatResistance, "抗熱", a => a.HeatResist), (Stats.ColdResistance, "抗寒", a => a.ColdResist),
         (Stats.AcidResistance, "抗酸", a => a.AcidResist), (Stats.ElectricResistance, "抗電", a => a.ElectricResist),
     };

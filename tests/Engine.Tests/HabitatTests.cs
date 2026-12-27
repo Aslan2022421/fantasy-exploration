@@ -107,15 +107,15 @@ public class HabitatTests
     [Theory]
     [InlineData("CaveSpider")]
     [InlineData("GiantScorpion")]
-    public void 咬中會中毒_堅韌夠高就擋得下大半(string blueprint)
+    public void 咬中會中毒_體質夠高就擋得下大半(string blueprint)
     {
-        double Share(int toughness)
+        double Share(int constitution)
         {
             var poisoned = 0;
             for (var i = 0; i < 400; i++)
             {
                 var victim = GameObjectFactory.Create("Goblin");
-                victim.GetStat(Stats.Toughness)!.BaseValue = toughness;
+                victim.GetStat(Stats.Constitution)!.BaseValue = constitution;
                 var e = AttackHitEvent.FromPool();
                 (e.Attacker, e.Target, e.Rng) = (GameObjectFactory.Create(blueprint), victim, new Random(i));
                 e.Attacker.FireEvent(e);

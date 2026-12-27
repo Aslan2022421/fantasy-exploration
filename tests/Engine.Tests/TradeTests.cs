@@ -42,10 +42,10 @@ public class TradeTests
     [InlineData(13, 0.21, 119)]
     [InlineData(16, 0.35, 71)]
     [InlineData(20, 0.49, 51)]
-    public void 自我的交易係數與青銅戰斧買價(int ego, double factor, int price)
+    public void 魅力的交易係數與青銅戰斧買價(int charisma, double factor, int price)
     {
         var g = Quiet(2);
-        g.Player.GetStat(Stats.Ego)!.BaseValue = ego;
+        g.Player.GetStat(Stats.Charisma)!.BaseValue = charisma;
         Assert.Equal(factor, g.TradeFactor(), 6);
         var sword = Make("BronzeBattleAxe");
         Assert.Equal(25, sword.ValueEach);

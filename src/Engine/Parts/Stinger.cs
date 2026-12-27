@@ -12,7 +12,7 @@ public sealed class Stinger : Part
 }
 
 // 刺進去就讓對方麻痺（照 Qud 的 StingerParalysisProperties）：掛在尾針上，要穿透護甲才算。
-// 擲堅韌，難度是 14＋2×Level，再加螫的人的堅韌修正；沒過麻痺 Duration 回合
+// 擲體質，難度是 14＋2×Level，再加螫的人的體質修正；沒過麻痺 Duration 回合
 public sealed class ParalyzeOnSting : Part, IHandle<AttackHitEvent>
 {
     public int Level { get; set; } = 1;
@@ -23,7 +23,7 @@ public sealed class ParalyzeOnSting : Part, IHandle<AttackHitEvent>
     public bool HandleEvent(AttackHitEvent e)
     {
         if (!e.Target.IsCreature || e.Penetrations <= 0) return true;
-        if (SavingThrow.Make(e.Target, Stats.Toughness, SaveTarget, e.Rng, e.Attacker, vs: "Poison"))
+        if (SavingThrow.Make(e.Target, Stats.Constitution, SaveTarget, e.Rng, e.Attacker, vs: "Poison"))
             e.Target.Say($"{e.Target.Name}抵抗住{e.Attacker.Name}的毒。", goodFor: true);
         else e.Target.ApplyEffect(new ParalyzedEffect { Duration = Dice.Roll(Duration, e.Rng) });
         return true;

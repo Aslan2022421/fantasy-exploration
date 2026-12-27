@@ -7,11 +7,11 @@ public class AlcoholTests
 {
     public AlcoholTests() => TestData.Load();
 
-    // 堅韌 20 → 修正 +2 → 上限 4 杯
+    // 體質 20 → 修正 +2 → 上限 4 杯
     private static GameState Field()
     {
         var g = ConditionTests.Field();
-        g.Player.GetStat(Stats.Toughness)!.BaseValue = 20;
+        g.Player.GetStat(Stats.Constitution)!.BaseValue = 20;
         return g;
     }
 
@@ -55,8 +55,8 @@ public class AlcoholTests
         Assert.Equal((1, Alcohol.MentalPenalty), (c.Level, c.MentalPenalty));
         Assert.InRange(c.Duration, Alcohol.TurnsDice, Alcohol.TurnsDice * Alcohol.TurnsDice);
         Assert.Equal(dodge - 1, g.Player.DodgeValue);
-        // 堅韌再低，上限至少 1 杯
-        g.Player.GetStat(Stats.Toughness)!.BaseValue = 16;
+        // 體質再低，上限至少 1 杯
+        g.Player.GetStat(Stats.Constitution)!.BaseValue = 16;
         Assert.Equal(1, alcohol.Limit);
     }
 

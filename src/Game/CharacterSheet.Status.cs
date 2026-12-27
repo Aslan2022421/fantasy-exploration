@@ -12,10 +12,10 @@ internal sealed partial class CharacterSheet
     {
         [Stats.Strength] = "力量決定近戰穿透護甲的能力、負重上限，還有東西丟得多遠、丟中了穿不穿得透。也用來掙脫纏住你的東西。",
         [Stats.Agility] = "敏捷決定近戰、射擊與投擲準不準，還有你的閃避值。也用來掙脫定住你的攻擊。",
-        [Stats.Toughness] = "堅韌決定生命上限、每次升級多幾點生命、生命回復多快。也用來抵抗中毒、流血與昏迷。",
+        [Stats.Constitution] = "體質決定生命上限、每次升級多幾點生命、生命回復多快。也用來抵抗中毒、流血與昏迷。",
         [Stats.Intelligence] = "智力決定檢查不認得的東西時，看不看得懂、會不會弄壞。",
-        [Stats.Willpower] = "意志力決定生命回復多快。",
-        [Stats.Ego] = "自我決定交易的價格，越高買得越便宜、賣得越貴。",
+        [Stats.Perception] = "感知決定生命回復多快。",
+        [Stats.Charisma] = "魅力決定交易的價格，越高買得越便宜、賣得越貴。",
     };
 
     private static readonly Dictionary<string, string> ResistanceHelp = new()

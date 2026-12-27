@@ -270,7 +270,7 @@ public class HinderTests
     {
         var g = Field();
         g.Player.ApplyEffect(new ShamedEffect { Duration = 5 });
-        Assert.Equal((12, 12, 90, -4), (g.Player.Stat(Stats.Willpower), g.Player.Stat(Stats.Ego), g.Player.Stat(Stats.Speed), g.Player.Stat(Stats.DV)));
+        Assert.Equal((12, 12, 90, -4), (g.Player.Stat(Stats.Perception), g.Player.Stat(Stats.Charisma), g.Player.Stat(Stats.Speed), g.Player.Stat(Stats.DV)));
         // 命中也 -4：近戰、射箭都算
         var goblin = Put(g, "Goblin", 1, 0);
         var sword = g.Body.In("RightHand")!.GetPart<MeleeWeapon>()!;

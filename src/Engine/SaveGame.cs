@@ -40,7 +40,8 @@ public static partial class SaveGame
     // 第 50 版起有房子的區有一個灶台或鍋爐、有些食物能醃（更舊的，已經生成過的村莊補一個，食物照藍圖補零件）
     // 第 51 版起有學會的菜（KnownDishes）與食譜書（Cookbook 零件記哪幾道菜；更舊的沒有，當成還沒學會任何菜）
     // 第 52 版起田有農夫與藥師在採、哥布林的任務在郊外（Quest.Thieves）、不只村長會託事、多了跑腿的事（Offers、Quest.GiverId；更舊的，已經生成過的郊外沒有補人，田改成 25 天再長）
-    public const int FormatVersion = 52;
+    // 第 53 版起六項屬性採用新名稱，舊檔同步轉換數值、裝備加成與餐點效果。
+    public const int FormatVersion = 53;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -284,7 +285,10 @@ public static partial class SaveGame
         var fresh = GameObjectFactory.Template(o.Blueprint);
         foreach (var pe in oe.GetProperty("Parts").EnumerateArray())
         {
-            var attrs = pe.EnumerateObject().Where(p => p.Name != "Type" && p.Name[0] != '@').ToDictionary(p => p.Name, p => p.Value.GetString()!);
+            var attrs = pe.EnumerateObject().Where(p => p.Name != "Type" && p.Name[0] != '@').ToDictionary(p => AttributeKey(p.Name), p => p.Value.GetString()!);
+            if (version < 53)
+                foreach (var field in new[] { "Stat", "AimStat", "PenetrationStat", "Which" })
+                    if (attrs.TryGetValue(field, out var old)) attrs[field] = AttributeKey(old);
             var type = pe.GetProperty("Type").GetString()!;
             if (GoneParts.Contains(type)) continue;
             if (type == nameof(Brain) && attrs.GetValueOrDefault("Hostile") == "True") angry?.Add(o);
@@ -318,7 +322,8 @@ public static partial class SaveGame
         foreach (var se in oe.GetProperty("Stats").EnumerateObject())
         {
             var v = se.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray();
-            o.Statistics[se.Name] = new Statistic { Name = se.Name, BaseValue = v[0], Bonus = v[1], Penalty = v[2], Min = v[3], Max = v[4] };
+            var stat = AttributeKey(se.Name);
+            o.Statistics[stat] = new Statistic { Name = stat, BaseValue = v[0], Bonus = v[1], Penalty = v[2], Min = v[3], Max = v[4] };
         }
         GameObjectFactory.AddMissingStats(o);
         if (oe.TryGetProperty("Tags", out var tags))

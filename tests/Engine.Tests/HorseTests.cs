@@ -29,7 +29,7 @@ public class HorseTests
         var look = horse.GetPart<Render>()!;
         Assert.Equal(("馬", "H", DfColor.LightGray), (look.DisplayName, look.RenderString, look.Color));
         Assert.True(horse.GetPart<Brain>()!.Calm);
-        foreach (var stat in new[] { Stats.Strength, Stats.Agility, Stats.Toughness, Stats.Hitpoints, Stats.AV, Stats.Level })
+        foreach (var stat in new[] { Stats.Strength, Stats.Agility, Stats.Constitution, Stats.Hitpoints, Stats.AV, Stats.Level })
             Assert.Equal(camel.Stat(stat), horse.Stat(stat));
         var rng = new Random(7);
         var found = false;

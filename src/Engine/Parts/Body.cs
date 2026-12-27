@@ -59,8 +59,8 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     public string MainHand { get; set; } = "RightHand";
     public string MainSlot => In(MainHand) != null ? MainHand : OtherSlot(MainHand)!;
 
-    // 裝備給的堅韌已經換算進生命上限的有幾點；跟著存檔，讀檔重算時才不會再加一次
-    public int ToughnessApplied { get; set; }
+    // 裝備給的體質已經換算進生命上限的有幾點；跟著存檔，讀檔重算時才不會再加一次
+    public int ConstitutionApplied { get; set; }
 
     // 把穿戴著、沒壞的東西給的屬性與抗性加起來，寫進數值表。Equipped 一變就自己算；讀檔、壞掉時另外叫一次。
     // 佔兩格的只算一次（Worn 一樣東西只有一份）
@@ -68,11 +68,11 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     {
         foreach (var (stat, _) in GearStats.All)
             if (Parent.GetStat(stat) is { } s) s.Gear = Worn.Where(o => !o.IsBusted).Sum(o => GearStats.Of(o, stat));
-        // 堅韌變了，生命上限跟著變（跟 ChangeBase 同一條規則）
-        if (Parent.GetStat(Stats.Toughness) is not { } tough || Parent.GetStat(Stats.Hitpoints) == null || tough.Gear == ToughnessApplied) return;
-        var (was, now) = (ToughnessApplied, tough.Gear);
-        ToughnessApplied = now;
-        Parent.ToughnessChanged(now - was, tough.Modifier - Statistic.ModifierOf(tough.Value - now + was));
+        // 體質變了，生命上限跟著變（跟 ChangeBase 同一條規則）
+        if (Parent.GetStat(Stats.Constitution) is not { } constitution || Parent.GetStat(Stats.Hitpoints) == null || constitution.Gear == ConstitutionApplied) return;
+        var (was, now) = (ConstitutionApplied, constitution.Gear);
+        ConstitutionApplied = now;
+        Parent.ConstitutionChanged(now - was, constitution.Modifier - Statistic.ModifierOf(constitution.Value - now + was));
     }
 
     public GameObject? In(string slotId)

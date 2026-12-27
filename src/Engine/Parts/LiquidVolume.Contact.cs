@@ -72,9 +72,9 @@ public sealed partial class LiquidVolume
 
     // ---- 沾上 ----
 
-    // 最多能沾到多少份（GetMaximumLiquidExposure）：生物是力量＋堅韌＋部位數，東西照重量
+    // 最多能沾到多少份（GetMaximumLiquidExposure）：生物是力量＋體質＋部位數，東西照重量
     public static int Exposure(GameObject o) => o.IsCreature
-        ? Math.Max(o.Stat(Stats.Strength) + o.Stat(Stats.Toughness) + (o.HasPart<Body>() ? BodyParts.Length : 0), 1)
+        ? Math.Max(o.Stat(Stats.Strength) + o.Stat(Stats.Constitution) + (o.HasPart<Body>() ? BodyParts.Length : 0), 1)
         : (int)Math.Round(Math.Max(Liquid.DiminishingReturns((o.GetPart<Physics>()?.Weight ?? 0) * o.Count, 1), 1));
 
     internal int Holdable(GameObject o) => Exposure(o) * Mean(l => l.Adsorbence) / 100;

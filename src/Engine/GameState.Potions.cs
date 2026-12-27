@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 用藥（照 Qud 的 Tonic）：喝、餵旁邊的人、拿藥打中、丟中都走 UsePotion
 public sealed partial class GameState
 {
-    // 同時有幾種藥效還撐得住；再多就要擲堅韌，難度 16，每多一種加 3
+    // 同時有幾種藥效還撐得住；再多就要擲體質，難度 16，每多一種加 3
     public const int TonicCapacity = 1, OverdoseSave = 16, OverdoseSavePerExtra = 3;
 
     // 讓 subject 中這瓶藥並用掉一瓶，回傳有沒有起作用；沒有作用的（沒有代謝）不會用掉。
@@ -42,7 +42,7 @@ public sealed partial class GameState
         var difficulty = OverdoseSave + OverdoseSavePerExtra * (old.Count - TonicCapacity);
         foreach (var effect in old)
         {
-            if (SavingThrow.Make(subject, Stats.Toughness, difficulty, rng, vs: "Overdose")) continue;
+            if (SavingThrow.Make(subject, Stats.Constitution, difficulty, rng, vs: "Overdose")) continue;
             subject.Say($"{subject.Name}體內的兩種藥起了衝突。", badFor: true);
             effect.Overdose(rng);
         }

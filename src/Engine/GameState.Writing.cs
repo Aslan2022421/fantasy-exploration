@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 寫詩、作曲（G11）：冒險者隨時能做，一次花半天（600 回合），可以中途停下；完成後照自我擲好壞，寫進日誌，不會多出物品
+// 寫詩、作曲（G11）：冒險者隨時能做，一次花半天（600 回合），可以中途停下；完成後照魅力擲好壞，寫進日誌，不會多出物品
 public enum WritingKind { Poem, Song }
 
 public sealed partial class GameState
@@ -9,8 +9,8 @@ public sealed partial class GameState
 
     public static readonly string[] WritingGrades = { "拙劣", "平庸", "尚可", "佳作", "傑作" };
 
-    // 自我修正每點把分數往上推 10，分數 0～99 分成五級（每 20 一級）
-    public static int WritingGrade(int roll, int egoMod) => Math.Clamp((roll - 1 + egoMod * 10) / 20, 0, 4);
+    // 魅力修正每點把分數往上推 10，分數 0～99 分成五級（每 20 一級）
+    public static int WritingGrade(int roll, int charismaMod) => Math.Clamp((roll - 1 + charismaMod * 10) / 20, 0, 4);
 
     private static readonly string[] WritingComments =
     {
@@ -40,7 +40,7 @@ public sealed partial class GameState
     private void FinishWriting()
     {
         var unit = writing == WritingKind.Poem ? "首詩" : "首曲子";
-        var grade = WritingGrade(rng.Next(1, 101), Player.StatMod(Stats.Ego));
+        var grade = WritingGrade(rng.Next(1, 101), Player.StatMod(Stats.Charisma));
         var text = WritingGrades[grade];
         var comment = WritingComments[grade];
         WriteJournal(JournalPage.Chronicle, $"寫了一{unit}（{text}）：{comment}");

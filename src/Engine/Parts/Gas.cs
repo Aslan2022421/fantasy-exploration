@@ -88,7 +88,7 @@ public sealed class Gas : Part, IHandle<EndTurnEvent>
     }
 
     // 有東西走進來，或每回合結束還待在裡面：沾上孢子。
-    // 沒做：Qud 接著擲堅韌（難度 10），沒過就感染，2400～3600 回合後在身上長出真菌；解藥要的液體與佔住裝備欄的部位都還沒有
+    // 沒做：Qud 接著擲體質（難度 10），沒過就感染，2400～3600 回合後在身上長出真菌；解藥要的液體與佔住裝備欄的部位都還沒有
     internal void Touch(GameObject who, Random rng)
     {
         if (Affects(who)) who.ApplyEffect(new SporesEffect { Duration = rng.Next(LeastTurns, MostTurns + 1), Owner = Creator });
@@ -98,7 +98,7 @@ public sealed class Gas : Part, IHandle<EndTurnEvent>
 
     // 噴孢菇自己不怕（SporePuffer 擋掉 ApplySpores）
     private bool Affects(GameObject who) => who is { IsCreature: true, IsDead: false } && (CreatorId == 0 || who.Id != CreatorId)
-        && who.GetStat(Stats.Toughness) != null && !who.HasPart<SporePuffer>() && who.BlueprintTag(ImmuneTag) == null && Sample.CanAffect(who);
+        && who.GetStat(Stats.Constitution) != null && !who.HasPart<SporePuffer>() && who.BlueprintTag(ImmuneTag) == null && Sample.CanAffect(who);
 
     // 尋路時多難走（GasFungalSpores 的 GetNavigationWeightEvent、GetAdjacentNavigationWeightEvent）：智力 7 以上的看濃度，不怕的不避；
     // 其他的一律 10。隔壁那一格也稍微避開

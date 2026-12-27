@@ -204,7 +204,7 @@ public class ReputationTests
     public void 五級聲望的買賣價(int reputation, double factor)
     {
         var g = FactionTests.Quiet();
-        g.Player.GetStat(Stats.Ego)!.BaseValue = 16;
+        g.Player.GetStat(Stats.Charisma)!.BaseValue = 16;
         var trader = FactionTests.Put(g, "Merchant", 5, 5);
         trader.GetPart<Brain>()!.Faction = Home;
         g.Reputations[Home] = reputation;

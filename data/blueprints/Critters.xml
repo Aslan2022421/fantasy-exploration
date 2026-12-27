@@ -10,7 +10,7 @@
     <removepart Name="MeleeWeapon" />
     <stat Name="Strength" Value="6" />
     <stat Name="Agility" Value="14" />
-    <stat Name="Toughness" Value="8" />
+    <stat Name="Constitution" Value="8" />
     <stat Name="Intelligence" Value="3" />
     <stat Name="Hitpoints" Value="4" />
     <stat Name="AV" Value="0" />

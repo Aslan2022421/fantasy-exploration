@@ -12,7 +12,7 @@ public class ArmorBonusTests
             <objects>
               <object Name="TBonusHat" Inherits="Equipment">
                 <part Name="Render" DisplayName="試帽" />
-                <part Name="Armor" WornOn="Head" Strength="2" Intelligence="1" Ego="1" ToHit="-1" />
+                <part Name="Armor" WornOn="Head" Strength="2" Intelligence="1" Charisma="1" ToHit="-1" />
               </object>
               <object Name="TBonusPack" Inherits="Equipment">
                 <part Name="Render" DisplayName="試背包" />
@@ -37,7 +37,7 @@ public class ArmorBonusTests
     public void 屬性與移動速度_穿上加_卸下退回()
     {
         var g = new GameState(5);
-        int[] Now() => new[] { Stats.Strength, Stats.Intelligence, Stats.Ego, Stats.MoveSpeed }.Select(s => g.Player.Stat(s)).ToArray();
+        int[] Now() => new[] { Stats.Strength, Stats.Intelligence, Stats.Charisma, Stats.MoveSpeed }.Select(s => g.Player.Stat(s)).ToArray();
         var before = Now();
         Wear(g, "TBonusHat", "Head");
         Wear(g, "TBonusShoes", "Feet");
@@ -77,7 +77,7 @@ public class ArmorBonusTests
     public void 說明與換裝比較都寫出來()
     {
         var hat = GameObjectFactory.Create("TBonusHat");
-        Assert.Equal(new[] { "力量 +2", "智力 +1", "自我 +1", "近戰命中率 -5%" }, hat.GetPart<Armor>()!.BonusTexts);
+        Assert.Equal(new[] { "力量 +2", "智力 +1", "魅力 +1", "近戰命中率 -5%" }, hat.GetPart<Armor>()!.BonusTexts);
         Assert.Contains("負重上限 +20 → +5%", GearCompare.Changes(GameObjectFactory.Create("TBonusPack"), GameObjectFactory.Create("TBonusVest"), Slot("Back")));
     }
 }

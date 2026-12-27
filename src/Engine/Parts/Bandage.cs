@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 繃帶（照 Qud 的 BandageMedication）：包一個還沒包過的傷口，難度降 Performance，當場再擲一次堅韌
+// 繃帶（照 Qud 的 BandageMedication）：包一個還沒包過的傷口，難度降 Performance，當場再擲一次體質
 public sealed class Bandage : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const string Apply = "ApplyBandage", ApplyTo = "ApplyBandageTo";

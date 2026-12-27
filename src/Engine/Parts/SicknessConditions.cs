@@ -24,7 +24,7 @@ public abstract class WoundEffect : Effect
     }
 }
 
-// 流血（Bleeding）：每回合結束先擲堅韌，過了就停；沒過難度少 1，再受這次的傷害。沒有回合上限。
+// 流血（Bleeding）：每回合結束先擲體質，過了就停；沒過難度少 1，再受這次的傷害。沒有回合上限。
 // 能合併的傷口碰到能合併的，只留較高的難度與傷害；不能合併的各自存在。沒有血的不會中。
 // 一個傷口只能包紮一次（Bandaged），疊上更重的傷口又能再包
 public sealed class BleedingEffect : WoundEffect, IHandle<EndTurnEvent>
@@ -58,13 +58,13 @@ public sealed class BleedingEffect : WoundEffect, IHandle<EndTurnEvent>
     {
         Bandaged = true;
         SaveTarget -= easier;
-        if (SavingThrow.Make(Parent, Stats.Toughness, SaveTarget, rng, vs: "Bleeding")) Parent.RemoveEffect(this);
+        if (SavingThrow.Make(Parent, Stats.Constitution, SaveTarget, rng, vs: "Bleeding")) Parent.RemoveEffect(this);
     }
 
     public bool HandleEvent(EndTurnEvent e)
     {
         if (Parent.IsDead) return true;
-        if (SavingThrow.Make(Parent, Stats.Toughness, SaveTarget, e.Rng, vs: "Bleeding"))
+        if (SavingThrow.Make(Parent, Stats.Constitution, SaveTarget, e.Rng, vs: "Bleeding"))
         {
             Parent.RemoveEffect(this);
             return true;

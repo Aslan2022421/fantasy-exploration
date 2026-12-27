@@ -83,7 +83,7 @@ public sealed class ImmobilizedEffect : Effect, IHandle<LeavingCellEvent>
     }
 }
 
-// 混亂（Confused）：閃避值、心靈護甲各減 Level，意志力、智力、自我各減 MentalPenalty；亂走的部分在 GameState.Stumble。
+// 混亂（Confused）：閃避值、心靈護甲各減 Level，感知、智力、魅力各減 MentalPenalty；亂走的部分在 GameState.Stumble。
 // 已經混亂不再掛；清醒時忘了原本在追誰
 public sealed class ConfusedEffect : Effect
 {
@@ -91,7 +91,7 @@ public sealed class ConfusedEffect : Effect
     public int MentalPenalty { get; set; }
 
     public override string Name => "混亂";
-    public override string Details => $"閃避值與心靈護甲 -{Level}{(MentalPenalty > 0 ? $"，意志力、智力、自我 -{MentalPenalty}" : "")}。行動常常不聽使喚。";
+    public override string Details => $"閃避值與心靈護甲 -{Level}{(MentalPenalty > 0 ? $"，感知、智力、魅力 -{MentalPenalty}" : "")}。行動常常不聽使喚。";
     public override string StartText => "混亂了！";
     public override string EndText => "不再混亂了。";
     public override EffectKind Kind => EffectKind.Mental | EffectKind.Negative | EffectKind.Removable;
@@ -103,7 +103,7 @@ public sealed class ConfusedEffect : Effect
     {
         Shift(Stats.DV, -Level);
         Shift(Stats.MA, -Level);
-        foreach (var stat in new[] { Stats.Willpower, Stats.Intelligence, Stats.Ego }) Shift(stat, -MentalPenalty);
+        foreach (var stat in new[] { Stats.Perception, Stats.Intelligence, Stats.Charisma }) Shift(stat, -MentalPenalty);
     }
 
     public override void OnRemove()
@@ -136,14 +136,14 @@ public sealed class ShakenEffect : Effect
     public override void OnApply() => Shift(Stats.DV, -Level);
 }
 
-// 羞恥（Shamed）：閃避值、意志力、自我、命中減 Penalty，迅捷減 SpeedPercent %。預設值照 Qud；已經有就不再掛
+// 羞恥（Shamed）：閃避值、感知、魅力、命中減 Penalty，迅捷減 SpeedPercent %。預設值照 Qud；已經有就不再掛
 public sealed class ShamedEffect : Effect
 {
     public int Penalty { get; set; } = 4;
     public int SpeedPercent { get; set; } = 10;
 
     public override string Name => "羞恥";
-    public override string Details => $"閃避值、命中、意志力、自我 -{Penalty}，迅捷 -{SpeedPercent}%。";
+    public override string Details => $"閃避值、命中、感知、魅力 -{Penalty}，迅捷 -{SpeedPercent}%。";
     public override int ToHit => -Penalty;
     public override string StartText => "羞恥得抬不起頭。";
     public override string EndText => "不再羞恥了。";
@@ -154,7 +154,7 @@ public sealed class ShamedEffect : Effect
 
     public override void OnApply()
     {
-        foreach (var stat in new[] { Stats.DV, Stats.Willpower, Stats.Ego }) Shift(stat, -Penalty);
+        foreach (var stat in new[] { Stats.DV, Stats.Perception, Stats.Charisma }) Shift(stat, -Penalty);
         Shift(Stats.Speed, -Parent.Stat(Stats.Speed) * SpeedPercent / 100);
     }
 }

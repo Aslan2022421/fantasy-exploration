@@ -62,7 +62,7 @@ internal sealed class AttributeWindow : Console
             UiText.Print(this, 45, y, Effects[i], Palette.Of(DfColor.LightGray));
         }
         UiText.Print(this, 2, FirstRow + 6, asking ? $"還有 {build.Left} 點沒用。真的要開始嗎？"
-            : $"開局生命 {build[Stats.Toughness]}　負重上限 {build[Stats.Strength] * 15}", asking ? Palette.Of(DfColor.Yellow) : Color.White);
+            : $"開局生命 {build[Stats.Constitution]}　負重上限 {build[Stats.Strength] * 15}", asking ? Palette.Of(DfColor.Yellow) : Color.White);
         foreach (var (bx, text, _) in Buttons)
         {
             UiText.Box(this, bx, ButtonY, UiText.Width(text) + 4, 3, Palette.Of(DfColor.LightGreen));

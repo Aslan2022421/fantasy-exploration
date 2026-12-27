@@ -11,13 +11,13 @@
     <part Name="Brain" Faction="Oozes" SightRadius="10" />
     <part Name="MeleeWeapon" Verb="打" Damage="2d2" />
     <part Name="Corpse" Weight="0" Chance="0" />
-    <!-- 力量 20,1d6,(t-1)d4；敏捷 2,1d2,(t-1)d2-1；堅韌 12,1d3,(t-1)d2 -->
+    <!-- 力量 20,1d6,(t-1)d4；敏捷 2,1d2,(t-1)d2-1；體質 12,1d3,(t-1)d2 -->
     <stat Name="Strength" Value="31" />
     <stat Name="Agility" Value="7" />
-    <stat Name="Toughness" Value="18" />
+    <stat Name="Constitution" Value="18" />
     <stat Name="Intelligence" Value="1" />
-    <stat Name="Willpower" Value="1" />
-    <stat Name="Ego" Value="1" />
+    <stat Name="Perception" Value="1" />
+    <stat Name="Charisma" Value="1" />
     <stat Name="Hitpoints" Value="25" />
     <stat Name="AV" Value="3" />
     <stat Name="Level" Value="18" />
@@ -35,7 +35,7 @@
     <description>一大團混濁的褐色黏液，慢慢打著轉往前滾，裡面夾著鐵屑。</description>
   </object>
 
-  <!-- Black Jel：Qud 打中要擲堅韌（難度 25），沒過就染病；疾病沒有開放，先不傳染（design/liquids.md） -->
+  <!-- Black Jel：Qud 打中要擲體質（難度 25），沒過就染病；疾病沒有開放，先不傳染（design/liquids.md） -->
   <object Name="BlackJell" Inherits="BaseJell">
     <part Name="Render" DisplayName="黑黏怪" Color="DarkGray" />
     <part Name="LiquidBurst" Liquid="OozePuddle" />

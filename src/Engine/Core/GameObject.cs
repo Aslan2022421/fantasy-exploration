@@ -129,7 +129,7 @@ public sealed partial class GameObject
     // 屬性修正；沒有這項屬性的東西算 0
     public int StatMod(string name) => Statistics.TryGetValue(name, out var s) ? s.Modifier : 0;
 
-    // 防禦數值（照 Qud 說明檔）：閃避值 6＋敏捷修正、心靈護甲 4＋意志力修正，再加上數值表與身上裝備的加成。
+    // 防禦數值（照 Qud 說明檔）：閃避值 6＋敏捷修正、心靈護甲 4＋感知修正，再加上數值表與身上裝備的加成。
     // 不會動的東西閃避值固定 −10（Qud 的 Stats.GetCombatDV），等於一定打得中
     public int ArmorValue => Stat(Stats.AV) + (GetPart<Body>()?.ArmorBonus ?? 0);
     // 昏迷、麻痺這類把正的閃避值當成 0，本來就是負的不變（Qud 的 Stun.ApplyStats）
@@ -142,7 +142,7 @@ public sealed partial class GameObject
             return dodge > 0 && Effects.Any(e => e.ZeroesDodge) ? 0 : dodge;
         }
     }
-    public int MentalArmor => 4 + StatMod(Stats.Willpower) + Stat(Stats.MA);
+    public int MentalArmor => 4 + StatMod(Stats.Perception) + Stat(Stats.MA);
 
     // 負重：背包加裝備的重量（浮在身邊的不算）；上限是力量 × 15（Qud 的 MAXIMUM_CARRIED_WEIGHT_PER_STRENGTH）再乘裝備給的倍數，超過就走不動
     public int CarriedWeight =>
@@ -152,18 +152,18 @@ public sealed partial class GameObject
     public int MaxCarriedWeight => (int)(Stat(Stats.Strength) * 15 * (GetPart<Body>()?.CarryFactor ?? 1));
     public bool IsOverburdened => CarriedWeight > MaxCarriedWeight;
 
-    // 永久改變一項數值的基礎值。堅韌改變幾點，生命上限就跟著改變幾點，再加上「修正變多少 ×（等級 − 1）」；
-    // 已受的傷照比例縮放，但不會因此死掉（Qud 的 Leveler.OnToughnessChange）
+    // 永久改變一項數值的基礎值。體質改變幾點，生命上限就跟著改變幾點，再加上「修正變多少 ×（等級 − 1）」；
+    // 已受的傷照比例縮放，但不會因此死掉（Qud 的 Leveler.OnConstitutionChange）
     public void ChangeBase(string name, int delta)
     {
         if (GetStat(name) is not { } s) return;
         var mod = s.Modifier;
         s.BaseValue += delta;
-        if (name == Stats.Toughness) ToughnessChanged(delta, s.Modifier - mod);
+        if (name == Stats.Constitution) ConstitutionChanged(delta, s.Modifier - mod);
     }
 
-    // 堅韌變了 delta 點、修正變了 modDelta：生命上限跟著變（脫下加堅韌的裝備也走這裡）
-    internal void ToughnessChanged(int delta, int modDelta)
+    // 體質變了 delta 點、修正變了 modDelta：生命上限跟著變（脫下加體質的裝備也走這裡）
+    internal void ConstitutionChanged(int delta, int modDelta)
     {
         if (GetStat(Stats.Hitpoints) is not { } hp) return;
         var old = hp.BaseValue;

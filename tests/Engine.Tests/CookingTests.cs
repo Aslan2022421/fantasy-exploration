@@ -108,7 +108,7 @@ public class CookingTests
         int Saves()
         {
             var rng = new Random(4);
-            return Enumerable.Range(0, 400).Count(_ => SavingThrow.Make(me, Stats.Toughness, 20, rng, vs: "Bleeding"));
+            return Enumerable.Range(0, 400).Count(_ => SavingThrow.Make(me, Stats.Constitution, 20, rng, vs: "Bleeding"));
         }
         var (plain, saves) = (Regen(), Saves());
         me.ApplyEffect(new IngredientMealEffect { Healing = 15, BleedingSave = 10, Duration = Effect.Indefinite });

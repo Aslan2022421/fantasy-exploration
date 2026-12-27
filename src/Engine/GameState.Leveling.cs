@@ -12,8 +12,8 @@ public sealed partial class GameState
 
     public static readonly (string Stat, string Name)[] Attributes =
     {
-        (Stats.Strength, "力量"), (Stats.Agility, "敏捷"), (Stats.Toughness, "堅韌"),
-        (Stats.Intelligence, "智力"), (Stats.Willpower, "意志力"), (Stats.Ego, "自我"),
+        (Stats.Strength, "力量"), (Stats.Agility, "敏捷"), (Stats.Constitution, "體質"),
+        (Stats.Intelligence, "智力"), (Stats.Perception, "感知"), (Stats.Charisma, "魅力"),
     };
 
     // 還沒給玩家看的升級；畫面顯示完就清掉
@@ -65,7 +65,7 @@ public sealed partial class GameState
     {
         var level = ++o.GetStat(Stats.Level)!.BaseValue;
         var gains = new List<string>();
-        var hp = Math.Max(1, rng.Next(1, 5) + o.StatMod(Stats.Toughness));
+        var hp = Math.Max(1, rng.Next(1, 5) + o.StatMod(Stats.Constitution));
         o.GetStat(Stats.Hitpoints)!.BaseValue += hp;
         gains.Add($"生命 +{hp}");
         // 屬性點要玩家來花，同伴沒有
@@ -76,7 +76,7 @@ public sealed partial class GameState
         }
         if (level % 6 == 0)
         {
-            // R25：吸血鬼的力量、敏捷、堅韌不再成長
+            // R25：吸血鬼的力量、敏捷、體質不再成長
             var vampire = o.HasEffect<VampireEffect>();
             foreach (var (stat, _) in Attributes)
                 if (!vampire || !IsPhysical(stat)) o.ChangeBase(stat, 1);
@@ -91,8 +91,8 @@ public sealed partial class GameState
         LevelUps.Add(new LevelUpNote(level, gains));
     }
 
-    // 吸血鬼不能再加力量、敏捷、堅韌
-    private static bool IsPhysical(string stat) => stat is Stats.Strength or Stats.Agility or Stats.Toughness;
+    // 吸血鬼不能再加力量、敏捷、體質
+    private static bool IsPhysical(string stat) => stat is Stats.Strength or Stats.Agility or Stats.Constitution;
 
     public bool CanRaise(string stat) => !PlayerDead && AttributePoints > 0 && Player.GetStat(stat) is { BaseValue: < MaxAttribute }
         && !(Player.HasEffect<VampireEffect>() && IsPhysical(stat));

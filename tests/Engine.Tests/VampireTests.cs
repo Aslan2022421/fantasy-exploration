@@ -21,7 +21,7 @@ public class VampireTests
     {
         var v = GameObjectFactory.Create("Vampire");
         Assert.Equal(16, GameObjectFactory.Create("Adventurer").Stat(Stats.Strength));
-        foreach (var stat in new[] { Stats.Strength, Stats.Agility, Stats.Toughness })
+        foreach (var stat in new[] { Stats.Strength, Stats.Agility, Stats.Constitution })
             Assert.Equal(32, v.Stat(stat));
         Assert.Equal("VampireBlood", v.BlueprintTag("BleedLiquid"));
         Assert.NotNull(v.BlueprintTag("NoMetabolism"));
@@ -49,7 +49,7 @@ public class VampireTests
         Assert.NotNull(effect);
         Assert.Equal(32, g.Player.Stat(Stats.Strength));
         Assert.Equal(32, g.Player.Stat(Stats.Agility));
-        Assert.Equal(32, g.Player.Stat(Stats.Toughness));
+        Assert.Equal(32, g.Player.Stat(Stats.Constitution));
         Assert.False(effect!.Kind.HasFlag(EffectKind.Removable));
 
         // 飲食不再減少（另一局沒有吸血鬼，一樣過 20 回合會少）
@@ -61,14 +61,14 @@ public class VampireTests
         Assert.True(normalFood.Food < food.Food);
         Assert.True(normal.Player.Stat(Stats.Strength) < g.Player.Stat(Stats.Strength));
 
-        // R25：變成吸血鬼之後力量、敏捷、堅韌不能再成長（屬性點與升級都不加），其他屬性照樣成長
+        // R25：變成吸血鬼之後力量、敏捷、體質不能再成長（屬性點與升級都不加），其他屬性照樣成長
         g.Player.GetStat(Stats.AP)!.BaseValue = 1;
         Assert.False(g.CanRaise(Stats.Strength));
         Assert.False(g.RaiseAttribute(Stats.Agility));
-        Assert.False(g.RaiseAttribute(Stats.Toughness));
-        Assert.True(g.RaiseAttribute(Stats.Ego));
-        var physical = new[] { Stats.Strength, Stats.Agility, Stats.Toughness }.ToDictionary(s => s, s => g.Player.GetStat(s)!.BaseValue);
-        var other = new[] { Stats.Intelligence, Stats.Willpower }.ToDictionary(s => s, s => g.Player.GetStat(s)!.BaseValue);
+        Assert.False(g.RaiseAttribute(Stats.Constitution));
+        Assert.True(g.RaiseAttribute(Stats.Charisma));
+        var physical = new[] { Stats.Strength, Stats.Agility, Stats.Constitution }.ToDictionary(s => s, s => g.Player.GetStat(s)!.BaseValue);
+        var other = new[] { Stats.Intelligence, Stats.Perception }.ToDictionary(s => s, s => g.Player.GetStat(s)!.BaseValue);
         g.Player.GetStat(Stats.Level)!.BaseValue = 5;
         typeof(GameState).GetMethod("AwardXp", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(g, new object[] { GameState.XpForLevel(6) - g.Xp });
         Assert.Equal(6, g.Level);

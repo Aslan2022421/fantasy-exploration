@@ -80,12 +80,12 @@ public sealed partial class GameState
     private bool SwimAshore(GameObject c) => c.HasEffect<DrowningEffect>() && Pathfinder.Ashore(c.Zone!, c) is { } step
         && CreatureStep(c, c.Zone!, c.X + step.dx, c.Y + step.dy);
 
-    // 生物自己拍火：著火、生命剩一半以下、智力 7 以上、意志力 7 以上；花掉這次行動，體溫 −100
+    // 生物自己拍火：著火、生命剩一半以下、智力 7 以上、感知 7 以上；花掉這次行動，體溫 −100
     private static bool TryBeatFire(GameObject c)
     {
         if (!c.HasEffect<BurningEffect>()) return false;
         if (c.GetStat(Stats.Hitpoints) is not { } hp || hp.Value * 2 > hp.BaseValue + hp.Bonus) return false;
-        if (c.Stat(Stats.Intelligence) < 7 || c.Stat(Stats.Willpower) < 7) return false;
+        if (c.Stat(Stats.Intelligence) < 7 || c.Stat(Stats.Perception) < 7) return false;
         c.Say($"{c.Name}用手拍打身上的火！", goodFor: true);
         Thermal.Cool(c, BurningEffect.BeatAmount);
         return true;

@@ -4,11 +4,11 @@ namespace FantasyExploration.Engine;
 // 交易不花時間；東西移動一律 Split 再 Inventory.Add，清掉主人、Stock、DroppedByPlayer
 public sealed partial class GameState
 {
-    // 價格係數＝0.35＋0.07×（自我修正＋對方那一派的聲望修正），夾在 0.05～0.95：越高買越便宜、賣越貴
-    public const double TradeBaseFactor = 0.35, TradeEgoStep = 0.07, TradeMinFactor = 0.05, TradeMaxFactor = 0.95;
+    // 價格係數＝0.35＋0.07×（魅力修正＋對方那一派的聲望修正），夾在 0.05～0.95：越高買越便宜、賣越貴
+    public const double TradeBaseFactor = 0.35, TradeCharismaStep = 0.07, TradeMinFactor = 0.05, TradeMaxFactor = 0.95;
 
     public double TradeFactor(GameObject? trader = null) =>
-        Math.Clamp(TradeBaseFactor + TradeEgoStep * (Player.StatMod(Stats.Ego) + TradeStanding(trader)), TradeMinFactor, TradeMaxFactor);
+        Math.Clamp(TradeBaseFactor + TradeCharismaStep * (Player.StatMod(Stats.Charisma) + TradeStanding(trader)), TradeMinFactor, TradeMaxFactor);
 
     // 聲望修正：痛恨 −3、不喜歡 −1、無所謂 0、喜歡 +1、愛戴 +3（Reputation.GetTradePerformance）
     private int TradeStanding(GameObject? trader) => trader?.GetPart<Brain>() is { Faction.Length: > 0 } brain

@@ -18,10 +18,10 @@ public class RelicTests
     [Theory]
     [InlineData(RuinKind.Castle, "力量")]
     [InlineData(RuinKind.Tower, "智力")]
-    [InlineData(RuinKind.Temple, "意志力")]
+    [InlineData(RuinKind.Temple, "感知")]
     [InlineData(RuinKind.Tomb, "抗寒")]
-    [InlineData(RuinKind.Town, "自我")]
-    [InlineData(RuinKind.Mine, "堅韌")]
+    [InlineData(RuinKind.Town, "魅力")]
+    [InlineData(RuinKind.Mine, "體質")]
     public void 照遺跡的種類加屬性_低階一到二_高階三到四_抗寒照階級(RuinKind kind, string name)
     {
         var of = Relic.StatBonuses.Single(b => b.Name == name).Of;
@@ -79,21 +79,21 @@ public class RelicTests
     // ---- 穿戴 ----
 
     [Fact]
-    public void 拿在手上就加_放下就退回_堅韌連生命上限一起()
+    public void 拿在手上就加_放下就退回_體質連生命上限一起()
     {
         var g = new GameState(3);
         g.Player.GetStat(Stats.Level)!.BaseValue = 11;
         var hp = g.Player.GetStat(Stats.Hitpoints)!;
-        var (max, tough) = (hp.BaseValue, g.Player.Stat(Stats.Toughness));
+        var (max, constitution) = (hp.BaseValue, g.Player.Stat(Stats.Constitution));
         var sword = Relics.Create(Make(RuinKind.Mine, 8, "IronLongSword"), new Random(2));
-        Part(sword).Toughness = 4;
+        Part(sword).Constitution = 4;
         g.Bag.Add(sword);
         Assert.True(g.Equip(sword, Body.Slots.Single(s => s.Id == "RightHand")));
-        Assert.Equal(tough + 4, g.Player.Stat(Stats.Toughness));
+        Assert.Equal(constitution + 4, g.Player.Stat(Stats.Constitution));
         // 4 點加上修正 +2 × 10 級
         Assert.Equal(max + 4 + 20, hp.BaseValue);
         g.Body.Equipped.Remove("RightHand");
-        Assert.Equal((tough, max), (g.Player.Stat(Stats.Toughness), hp.BaseValue));
+        Assert.Equal((constitution, max), (g.Player.Stat(Stats.Constitution), hp.BaseValue));
     }
 
     [Fact]
@@ -139,12 +139,12 @@ public class RelicTests
         g.Equip(sword, Body.Slots.Single(s => s.Id == "RightHand"));
         var loadout = g.SaveLoadout();
         Assert.Equal("霜門堡之劍", loadout.NameAt("RightHand", g));
-        var (hp, tough) = (g.Player.GetStat(Stats.Hitpoints)!.BaseValue, g.Player.Stat(Stats.Toughness));
+        var (hp, constitution) = (g.Player.GetStat(Stats.Hitpoints)!.BaseValue, g.Player.Stat(Stats.Constitution));
         for (var i = 0; i < 3; i++)
         {
             SaveGame.Save(g, path);
             g = SaveGame.Load(path)!;
-            Assert.Equal((hp, tough), (g.Player.GetStat(Stats.Hitpoints)!.BaseValue, g.Player.Stat(Stats.Toughness)));
+            Assert.Equal((hp, constitution), (g.Player.GetStat(Stats.Hitpoints)!.BaseValue, g.Player.Stat(Stats.Constitution)));
         }
         Assert.Equal(Part(sword).Lines, g.Body.In("RightHand")!.GetPart<Relic>()!.Lines);
         var worn = g.Body.In("RightHand")!;

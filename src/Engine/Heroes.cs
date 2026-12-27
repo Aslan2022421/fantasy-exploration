@@ -13,7 +13,7 @@ public static class Heroes
 
     public const string DefaultTitle = "傳奇", DefaultNames = "Orc";
 
-    private static readonly string[] Attributes = { Stats.Strength, Stats.Agility, Stats.Toughness, Stats.Intelligence, Stats.Willpower, Stats.Ego };
+    private static readonly string[] Attributes = { Stats.Strength, Stats.Agility, Stats.Constitution, Stats.Intelligence, Stats.Perception, Stats.Charisma };
 
     // 稱號：Stat 空的只是名稱；Boost 是加幾次 25%，不然就直接加 Amount
     public sealed record Title(string Name, string Stat, string Amount, bool Boost);

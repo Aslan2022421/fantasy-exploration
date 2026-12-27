@@ -46,8 +46,8 @@ public sealed class Stomach : Part, IHandle<EndTurnEvent>, IHandle<DrankLiquidEv
         // 口渴減半的無條件進位，至少 1（LessThirst）
         AddWater(-(Parent.GetEffect<IngredientMealEffect>() is { LessThirst: true } ? Math.Max(1, (decay + 1) / 2) : decay));
         AutoDrink(game);
-        // 脫水：上一回合就乾了、這回合還沒喝到，擲 1d 堅韌，擲出 1 扣 2 點生命
-        if (wasDry && Dehydrated && e.Rng.Next(Math.Max(1, Parent.Stat(Stats.Toughness))) == 0)
+        // 脫水：上一回合就乾了、這回合還沒喝到，擲 1d 體質，擲出 1 扣 2 點生命
+        if (wasDry && Dehydrated && e.Rng.Next(Math.Max(1, Parent.Stat(Stats.Constitution))) == 0)
             Damage.Deal(Parent, 2, null, new[] { DamageTags.Thirst, DamageTags.Unavoidable });
         return true;
     }

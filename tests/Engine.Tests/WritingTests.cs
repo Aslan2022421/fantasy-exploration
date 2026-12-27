@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 寫詩、作曲（G11）：動作選單有兩項，花半天、可中途停，完成後照自我評級寫進日誌，不多出物品；附近有敵人不能做
+// 寫詩、作曲（G11）：動作選單有兩項，花半天、可中途停，完成後照魅力評級寫進日誌，不多出物品；附近有敵人不能做
 public class WritingTests
 {
     public WritingTests() => TestData.Load();
@@ -59,7 +59,7 @@ public class WritingTests
     }
 
     [Fact]
-    public void 評級分五級_自我越高越好()
+    public void 評級分五級_魅力越高越好()
     {
         Assert.Equal(5, GameState.WritingGrades.Length);
         foreach (var roll in new[] { 1, 20, 40, 60, 80, 100 })

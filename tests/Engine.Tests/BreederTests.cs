@@ -31,7 +31,7 @@ public class BreederTests
     {
         var o = GameObjectFactory.Create("Earthworm");
         Assert.Equal((7, 18, 4, 125), (o.Stat(Stats.Level), o.Stat(Stats.Hitpoints), o.ArmorValue, o.Stat(Stats.Speed)));
-        Assert.Equal((20, 10, 25, 4), (o.Stat(Stats.Strength), o.Stat(Stats.Agility), o.Stat(Stats.Toughness), o.Stat(Stats.Intelligence)));
+        Assert.Equal((20, 10, 25, 4), (o.Stat(Stats.Strength), o.Stat(Stats.Agility), o.Stat(Stats.Constitution), o.Stat(Stats.Intelligence)));
         Assert.Equal((5, 50), (ChanceOf(o), o.GetPart<Breeder>()!.ReductionChance));
         Assert.Equal((1, 3, WeaponKind.Axe), (o.GetPart<MeleeWeapon>()!.MinDamage, o.GetPart<MeleeWeapon>()!.MaxDamage, WeaponKinds.Of(o)));
         // 7 級 ÷ 2 × 50

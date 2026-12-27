@@ -9,7 +9,7 @@
     <description>細小的顆粒在空中打轉，看過去霧濛濛的。</description>
   </object>
 
-  <!-- Worm of the Earth，不含再生、敏銳聽覺、鑽牆的喙、斧的技能；屬性是擲骰的平均，堅韌再加 Boost 的四分之一。
+  <!-- Worm of the Earth，不含再生、敏銳聽覺、鑽牆的喙、斧的技能；屬性是擲骰的平均，體質再加 Boost 的四分之一。
        派系跟水蛭一樣（Qud 都是 Worms）；名字、字與顏色照矮人要塞的 GIANT_EARTHWORM -->
   <object Name="Earthworm" Inherits="Animal">
     <part Name="Render" DisplayName="巨蚯蚓" RenderString="W" Color="LightGray" />
@@ -19,10 +19,10 @@
     <part Name="Corpse" Meat="EarthwormMeat" Weight="70" Chance="100" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="10" />
-    <stat Name="Toughness" Value="25" />
+    <stat Name="Constitution" Value="25" />
     <stat Name="Intelligence" Value="4" />
-    <stat Name="Willpower" Value="4" />
-    <stat Name="Ego" Value="4" />
+    <stat Name="Perception" Value="4" />
+    <stat Name="Charisma" Value="4" />
     <stat Name="Hitpoints" Value="18" />
     <stat Name="AV" Value="4" />
     <stat Name="Speed" Value="125" />

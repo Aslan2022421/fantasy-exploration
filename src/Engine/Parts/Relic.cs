@@ -8,10 +8,10 @@ public sealed class Relic : Part
 
     public int Strength { get; set; }
     public int Agility { get; set; }
-    public int Toughness { get; set; }
+    public int Constitution { get; set; }
     public int Intelligence { get; set; }
-    public int Willpower { get; set; }
-    public int Ego { get; set; }
+    public int Perception { get; set; }
+    public int Charisma { get; set; }
     public int HeatResist { get; set; }
     public int ColdResist { get; set; }
     public int AcidResist { get; set; }
@@ -26,8 +26,8 @@ public sealed class Relic : Part
 
     public static readonly (string Stat, string Name, Func<Relic, int> Of)[] StatBonuses =
     {
-        (Stats.Strength, "力量", r => r.Strength), (Stats.Agility, "敏捷", r => r.Agility), (Stats.Toughness, "堅韌", r => r.Toughness),
-        (Stats.Intelligence, "智力", r => r.Intelligence), (Stats.Willpower, "意志力", r => r.Willpower), (Stats.Ego, "自我", r => r.Ego),
+        (Stats.Strength, "力量", r => r.Strength), (Stats.Agility, "敏捷", r => r.Agility), (Stats.Constitution, "體質", r => r.Constitution),
+        (Stats.Intelligence, "智力", r => r.Intelligence), (Stats.Perception, "感知", r => r.Perception), (Stats.Charisma, "魅力", r => r.Charisma),
         (Stats.HeatResistance, "抗熱", r => r.HeatResist), (Stats.ColdResistance, "抗寒", r => r.ColdResist),
         (Stats.AcidResistance, "抗酸", r => r.AcidResist), (Stats.ElectricResistance, "抗電", r => r.ElectricResist),
     };

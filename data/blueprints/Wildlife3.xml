@@ -17,10 +17,10 @@
     <part Name="Corpse" Weight="40" Chance="90" />
     <stat Name="Strength" Value="17" />
     <stat Name="Agility" Value="17" />
-    <stat Name="Toughness" Value="17" />
+    <stat Name="Constitution" Value="17" />
     <stat Name="Intelligence" Value="17" />
-    <stat Name="Willpower" Value="17" />
-    <stat Name="Ego" Value="17" />
+    <stat Name="Perception" Value="17" />
+    <stat Name="Charisma" Value="17" />
     <stat Name="Hitpoints" Value="14" />
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="3" />
@@ -41,10 +41,10 @@
     <part Name="Corpse" Weight="80" Chance="0" />
     <stat Name="Strength" Value="18" />
     <stat Name="Agility" Value="18" />
-    <stat Name="Toughness" Value="18" />
+    <stat Name="Constitution" Value="18" />
     <stat Name="Intelligence" Value="18" />
-    <stat Name="Willpower" Value="18" />
-    <stat Name="Ego" Value="18" />
+    <stat Name="Perception" Value="18" />
+    <stat Name="Charisma" Value="18" />
     <stat Name="Hitpoints" Value="16" />
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="8" />
@@ -61,10 +61,10 @@
     <part Name="Corpse" Weight="80" Chance="90" />
     <stat Name="Strength" Value="20" />
     <stat Name="Agility" Value="20" />
-    <stat Name="Toughness" Value="20" />
+    <stat Name="Constitution" Value="20" />
     <stat Name="Intelligence" Value="20" />
-    <stat Name="Willpower" Value="20" />
-    <stat Name="Ego" Value="20" />
+    <stat Name="Perception" Value="20" />
+    <stat Name="Charisma" Value="20" />
     <stat Name="Hitpoints" Value="45" />
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="18" />
@@ -81,10 +81,10 @@
     <part Name="Corpse" Weight="60" Chance="90" />
     <stat Name="Strength" Value="21" />
     <stat Name="Agility" Value="21" />
-    <stat Name="Toughness" Value="21" />
+    <stat Name="Constitution" Value="21" />
     <stat Name="Intelligence" Value="21" />
-    <stat Name="Willpower" Value="21" />
-    <stat Name="Ego" Value="21" />
+    <stat Name="Perception" Value="21" />
+    <stat Name="Charisma" Value="21" />
     <stat Name="Hitpoints" Value="100" />
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="22" />
@@ -101,10 +101,10 @@
     <part Name="Corpse" Weight="80" Chance="90" />
     <stat Name="Strength" Value="21" />
     <stat Name="Agility" Value="21" />
-    <stat Name="Toughness" Value="21" />
+    <stat Name="Constitution" Value="21" />
     <stat Name="Intelligence" Value="21" />
-    <stat Name="Willpower" Value="21" />
-    <stat Name="Ego" Value="21" />
+    <stat Name="Perception" Value="21" />
+    <stat Name="Charisma" Value="21" />
     <stat Name="Hitpoints" Value="110" />
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="23" />
@@ -127,10 +127,10 @@
     <part Name="Corpse" Weight="300" Chance="10" />
     <stat Name="Strength" Value="23" />
     <stat Name="Agility" Value="23" />
-    <stat Name="Toughness" Value="23" />
+    <stat Name="Constitution" Value="23" />
     <stat Name="Intelligence" Value="18" />
-    <stat Name="Willpower" Value="18" />
-    <stat Name="Ego" Value="18" />
+    <stat Name="Perception" Value="18" />
+    <stat Name="Charisma" Value="18" />
     <stat Name="Hitpoints" Value="40" />
     <stat Name="AV" Value="0" />
     <stat Name="Level" Value="9" />
@@ -146,10 +146,10 @@
     <part Name="Corpse" Weight="90" Chance="5" />
     <stat Name="Strength" Value="29" />
     <stat Name="Agility" Value="19" />
-    <stat Name="Toughness" Value="23" />
+    <stat Name="Constitution" Value="23" />
     <stat Name="Intelligence" Value="17" />
-    <stat Name="Willpower" Value="20" />
-    <stat Name="Ego" Value="17" />
+    <stat Name="Perception" Value="20" />
+    <stat Name="Charisma" Value="17" />
     <stat Name="Hitpoints" Value="60" />
     <stat Name="AV" Value="5" />
     <stat Name="Level" Value="15" />
@@ -170,10 +170,10 @@
     <part Name="Corpse" Weight="800" Chance="0" />
     <stat Name="Strength" Value="36" />
     <stat Name="Agility" Value="20" />
-    <stat Name="Toughness" Value="30" />
+    <stat Name="Constitution" Value="30" />
     <stat Name="Intelligence" Value="14" />
-    <stat Name="Willpower" Value="14" />
-    <stat Name="Ego" Value="14" />
+    <stat Name="Perception" Value="14" />
+    <stat Name="Charisma" Value="14" />
     <stat Name="Hitpoints" Value="85" />
     <stat Name="AV" Value="5" />
     <stat Name="Level" Value="21" />
@@ -192,10 +192,10 @@
     <part Name="Corpse" Weight="0" Chance="0" />
     <stat Name="Strength" Value="47" />
     <stat Name="Agility" Value="15" />
-    <stat Name="Toughness" Value="35" />
+    <stat Name="Constitution" Value="35" />
     <stat Name="Intelligence" Value="10" />
-    <stat Name="Willpower" Value="23" />
-    <stat Name="Ego" Value="10" />
+    <stat Name="Perception" Value="23" />
+    <stat Name="Charisma" Value="10" />
     <stat Name="Hitpoints" Value="120" />
     <stat Name="AV" Value="8" />
     <stat Name="Level" Value="23" />
@@ -207,7 +207,7 @@
     <tag Name="BleedLiquid" Value="Sap" />
     <description>樹皮上有一張臉，根從土裡一條一條拔出來。</description>
   </object>
-  <!-- 吸血鬼（G12）：自訂。一般人的力量、敏捷、堅韌 16 的兩倍是 32；不吃、不喝、不睡，流吸血鬼的血；深處的遺跡裡很稀有（RuinBuilder） -->
+  <!-- 吸血鬼（G12）：自訂。一般人的力量、敏捷、體質 16 的兩倍是 32；不吃、不喝、不睡，流吸血鬼的血；深處的遺跡裡很稀有（RuinBuilder） -->
   <object Name="Vampire" Inherits="Creature">
     <part Name="Render" DisplayName="吸血鬼" RenderString="V" Color="LightRed" />
     <part Name="Brain" Faction="Undead" SightRadius="12" />
@@ -218,10 +218,10 @@
     <part Name="Corpse" Weight="80" Chance="90" />
     <stat Name="Strength" Value="32" />
     <stat Name="Agility" Value="32" />
-    <stat Name="Toughness" Value="32" />
+    <stat Name="Constitution" Value="32" />
     <stat Name="Intelligence" Value="16" />
-    <stat Name="Willpower" Value="18" />
-    <stat Name="Ego" Value="18" />
+    <stat Name="Perception" Value="18" />
+    <stat Name="Charisma" Value="18" />
     <stat Name="Hitpoints" Value="45" />
     <stat Name="AV" Value="3" />
     <stat Name="Level" Value="8" />

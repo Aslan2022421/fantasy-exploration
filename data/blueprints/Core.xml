@@ -38,10 +38,10 @@
     <part Name="NaturalHealing" />
     <stat Name="Strength" Value="16" Min="1" />
     <stat Name="Agility" Value="16" Min="1" />
-    <stat Name="Toughness" Value="16" Min="1" />
+    <stat Name="Constitution" Value="16" Min="1" />
     <stat Name="Intelligence" Value="16" Min="1" />
-    <stat Name="Willpower" Value="16" Min="1" />
-    <stat Name="Ego" Value="16" Min="1" />
+    <stat Name="Perception" Value="16" Min="1" />
+    <stat Name="Charisma" Value="16" Min="1" />
     <stat Name="Level" Value="1" Min="1" />
     <stat Name="Hitpoints" Value="10" Min="0" />
     <stat Name="Energy" Value="0" />
@@ -62,10 +62,10 @@
     <part Name="Corpse" Weight="40" />
     <stat Name="Strength" Value="14" />
     <stat Name="Agility" Value="14" />
-    <stat Name="Toughness" Value="14" />
+    <stat Name="Constitution" Value="14" />
     <stat Name="Intelligence" Value="6" />
-    <stat Name="Willpower" Value="6" />
-    <stat Name="Ego" Value="6" />
+    <stat Name="Perception" Value="6" />
+    <stat Name="Charisma" Value="6" />
   </object>
 
   <object Name="Corpse" Inherits="Item">

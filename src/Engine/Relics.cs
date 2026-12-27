@@ -17,10 +17,10 @@ public static class Relics
         {
             case RuinKind.Castle: relic.Strength += bonus; break;
             case RuinKind.Tower: relic.Intelligence += bonus; break;
-            case RuinKind.Temple: relic.Willpower += bonus; break;
+            case RuinKind.Temple: relic.Perception += bonus; break;
             case RuinKind.Tomb: relic.ColdResist += ResistanceBonus(ruin.Tier, rng); break;
-            case RuinKind.Town: relic.Ego += bonus; break;
-            default: relic.Toughness += bonus; break;
+            case RuinKind.Town: relic.Charisma += bonus; break;
+            default: relic.Constitution += bonus; break;
         }
         if (ruin.Fate != RuinFate.Abandoned) (relic.Prey, relic.SlayPercent) = (ruin.Enemy, ruin.Tier);
         var look = o.GetPart<Render>()!;
@@ -67,10 +67,10 @@ public static class Relics
                 case 5: relic.ElectricResist += 10; return "";
                 case 6: relic.Strength++; return "";
                 case 7: relic.Agility++; return "";
-                case 8: relic.Toughness++; return "";
+                case 8: relic.Constitution++; return "";
                 case 9: relic.Intelligence++; return "";
-                case 10: relic.Willpower++; return "";
-                default: relic.Ego++; return "";
+                case 10: relic.Perception++; return "";
+                default: relic.Charisma++; return "";
             }
         var weapon = o.GetPart<MeleeWeapon>()!;
         switch (rng.Next(5))

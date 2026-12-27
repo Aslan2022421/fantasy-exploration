@@ -153,12 +153,12 @@ public class FoundationTests
     [InlineData(20, 11, 0.60)]  // 修正 +2
     [InlineData(16, 40, 0.05)]  // 只有擲出 20
     [InlineData(40, 1, 0.95)]   // 擲出 1 一定不過
-    public void 抵抗判定的機率(int toughness, int difficulty, double expected)
+    public void 抵抗判定的機率(int constitution, int difficulty, double expected)
     {
         var o = GameObjectFactory.Create("Villager");
-        o.GetStat(Stats.Toughness)!.BaseValue = toughness;
+        o.GetStat(Stats.Constitution)!.BaseValue = constitution;
         var rng = new Random(3);
-        var made = Enumerable.Range(0, 20000).Count(_ => SavingThrow.Make(o, Stats.Toughness, difficulty, rng));
+        var made = Enumerable.Range(0, 20000).Count(_ => SavingThrow.Make(o, Stats.Constitution, difficulty, rng));
         Assert.InRange(made / 20000.0, expected - 0.015, expected + 0.015);
     }
 

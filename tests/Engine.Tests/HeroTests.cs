@@ -21,7 +21,7 @@ public class HeroTests
         var hero = GameObjectFactory.Create("Orc");
         Heroes.Make(hero, new Random(1), 1);
         Assert.Equal((120, 22), (hero.Stat(Stats.Hitpoints), hero.Stat(Stats.Level)));
-        foreach (var stat in new[] { Stats.Strength, Stats.Agility, Stats.Toughness, Stats.Intelligence, Stats.Willpower, Stats.Ego })
+        foreach (var stat in new[] { Stats.Strength, Stats.Agility, Stats.Constitution, Stats.Intelligence, Stats.Perception, Stats.Charisma })
             Assert.Equal(plain.Stat(stat) + (int)Math.Ceiling(plain.Stat(stat) / 4.0), hero.Stat(stat));
         Assert.Equal(DfColor.LightMagenta, hero.GetPart<Render>()!.Color);
         Assert.Matches("^傳奇獸人.+", hero.Name);
@@ -168,7 +168,7 @@ public class HeroTests
             var (owner, plain) = (Owner(zm, lair), GameObjectFactory.Create(lair.Owner));
             Assert.True(Heroes.Is(owner));
             Assert.Equal((plain.Stat(Stats.Hitpoints) * 4, plain.Stat(Stats.Level) * 3 / 2), (owner.Stat(Stats.Hitpoints), owner.Stat(Stats.Level)));
-            Assert.True(owner.Stat(Stats.Toughness) >= plain.Stat(Stats.Toughness) * 1.5);
+            Assert.True(owner.Stat(Stats.Constitution) >= plain.Stat(Stats.Constitution) * 1.5);
             Assert.Equal(owner.Stat(Stats.Level) * 100, GameState.XpValue(owner));
             Assert.All(owner.Zone!.Creatures.Where(o => o != owner), o => Assert.False(Heroes.Is(o)));
         }

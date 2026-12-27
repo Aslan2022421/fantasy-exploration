@@ -76,7 +76,6 @@
 | 頭 | 3 | Square Cap | 絲帽 | DF item_helm：cap（絲製） | |
 | 頭 | 3 | Miner's Helmet | 礦工盔 | 直譯 | 照亮 6 格 |
 | 手臂 | 3 | Snakeskin Armlet | 蛇皮臂環 | 直譯 | |
-| 身邊 | 3 | Light-Obfuscating Lens | 遮光鏡片 | 直譯 | 部位「身邊」就是 Qud 的 Floating Nearby |
 | 背 | 4 | Molly Netting | 繩編背網 | 照它的說明 | |
 | 手臂 | 4 | Homoelectric Wrist Warmer | 毛線護腕 | 直譯，拿掉靜電 | |
 | 背 | 4 | Ironweave Cloak | 鋼織披風 | DF item_armor：cloak | 第 4 階的金屬是鋼 |

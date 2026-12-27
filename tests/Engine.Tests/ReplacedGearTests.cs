@@ -24,7 +24,7 @@ public class ReplacedGearTests
         var table = File.ReadAllText(Path.Combine(dir.FullName, "design", "items.md"));
         var drops = Enumerable.Range(1, 5).SelectMany(t => Populations.BlueprintsIn($"Loot {t}")).ToHashSet();
         var added = GameObjectFactory.Names.Where(n => GameObjectFactory.Get(n).Tags.ContainsKey("NoRelic")).ToList();
-        Assert.Equal(25 + 25 + 7, added.Count);
+        Assert.Equal(24 + 25 + 7, added.Count);
         Assert.All(added, n => Assert.Contains($"| {GameObjectFactory.NameOf(n)} |", table));
         Assert.Empty(added.Where(n => !drops.Contains(n)));
     }

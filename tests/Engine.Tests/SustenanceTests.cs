@@ -250,11 +250,13 @@ public class SustenanceTests
     }
 
     [Fact]
-    public void 每個村莊有井沒有營火_井裝得滿_用不完()
+    public void 住宅區沒有井和營火_井裝得滿_用不完()
     {
         var (g, s) = Quiet();
         Assert.DoesNotContain(g.Zone.AllObjects(), o => o.Blueprint == "Campfire");
-        var well = g.Zone.AllObjects().Single(o => o.Blueprint == "Well");
+        Assert.DoesNotContain(g.Zone.AllObjects(), o => o.Blueprint == "Well");
+        var well = GameObjectFactory.Create("Well");
+        g.Zone.Add(well, g.Player.X + 1, g.Player.Y);
         var beside = new[] { (x: well.X + 1, y: well.Y), (x: well.X - 1, y: well.Y), (x: well.X, y: well.Y + 1), (x: well.X, y: well.Y - 1) }.First(p => g.Zone.CanEnter(g.Player, p.x, p.y));
         g.Zone.TryMove(g.Player, beside.x, beside.y);
         g.Perform(well, LiquidVolume.Collect);

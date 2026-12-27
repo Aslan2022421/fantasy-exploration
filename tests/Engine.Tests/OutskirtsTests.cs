@@ -37,6 +37,14 @@ public class OutskirtsTests
             var z = zm.GetZone(p.x, p.y, Zone.SurfaceZ);
             Assert.Equal(ZoneManager.OutskirtsName, z.Name);
             var plants = z.AllObjects().Where(o => o.Tags.ContainsKey("Field")).ToList();
+            var wells = z.AllObjects().Where(o => o.Blueprint == "Well").ToList();
+            if (plants.Count == 0) Assert.Empty(wells);
+            else
+            {
+                var well = Assert.Single(wells);
+                Assert.False(ZoneBuilder.IsRoad(z, well.X, well.Y));
+                Assert.DoesNotContain(plants, o => o.X == well.X && o.Y == well.Y);
+            }
             var land = zm.TerrainAt(p.x, p.y);
             var crops = Terrains.Tag(land, "Plant").Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (crops.Length == 0) { Assert.Empty(plants); continue; }

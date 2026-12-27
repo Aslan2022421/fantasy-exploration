@@ -145,7 +145,7 @@ public class SettlementTests
                     Assert.True(zm.HasHouses(zone.WX, zone.WY));
                     Assert.InRange(VillageBuilder.Rooms(zone, elders: true).Count, VillagePlan.FewestHouses, VillagePlan.MostHouses);
                     Assert.DoesNotContain(zone.AllObjects(), o => onlyCenter.Contains(o.Blueprint));
-                    Assert.Single(zone.AllObjects(), o => o.Blueprint == "Well");
+                    Assert.DoesNotContain(zone.AllObjects(), o => o.Blueprint == "Well");
                     Assert.InRange(zone.Creatures.Count(o => o.Blueprint == "Villager"), VillageBuilder.FewestFolk, VillageBuilder.MostFolk);
                     Assert.All(zone.Creatures.Where(o => o.HasPart<Talker>()), o =>
                     {

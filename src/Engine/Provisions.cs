@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 水和火放在哪：村莊廣場上一口井（自訂），哥布林隊伍旁邊可能有營火，野外照地形有水池。
+// 水和火放在哪：有田的區域一口井（自訂），哥布林隊伍旁邊可能有營火，野外照地形有水池。
 // 都用自己的亂數，不影響同一區其他東西
 public static class Provisions
 {
@@ -12,13 +12,14 @@ public static class Provisions
     public static void Place(ZoneManager zm, Zone zone)
     {
         var rng = new Random(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, Salt));
-        if (zone.Z == Zone.SurfaceZ && zm.HasHouses(zone.WX, zone.WY))
+        if (zone.Z == Zone.SurfaceZ)
         {
-            // 中央左側 5 格，廣場小就靠近一點
-            var square = VillagePlan.Of(zm, zone.WX, zone.WY).Square;
-            var ((x, y), apart) = (square.Center, Math.Min(5, square.Width / 2 - 1));
-            PutNear(zone, "Well", x - apart, y, rng);
-            return;
+            if (zm.HasHouses(zone.WX, zone.WY)) return;
+            if (zm.SettlementAt(zone.WX, zone.WY) != null)
+            {
+                var field = zone.AllObjects().Where(o => o.HasTag("Field")).ToList();
+                if (field.Count > 0) PlaceWell(zone, field, rng);
+            }
         }
         var goblins = zone.Creatures.Where(o => o.Blueprint == "Goblin").ToList();
         for (var party = (goblins.Count + PartySize - 1) / PartySize; party > 0; party--)
@@ -29,6 +30,23 @@ public static class Provisions
         if (rng.Next(100) >= Terrains.Number(land, "PoolPercent")) return;
         for (var n = Dice.Roll(Terrains.Tag(land, "Pools", "1"), rng); n > 0; n--)
             PutNear(zone, Terrains.Tag(land, "PoolKind"), rng.Next(2, Zone.Width - 2), rng.Next(2, Zone.Height - 2), rng);
+    }
+
+    // 從田邊找乾地，留出繞井的空間，不堵住狹道。
+    private static void PlaceWell(Zone zone, List<GameObject> field, Random rng)
+    {
+        var edge = field.SelectMany(o => GameState.Neighbors(o.X, o.Y)).Distinct();
+        bool Clear(int x, int y) => zone.ObjectsAt(x, y).All(o => !o.IsWater && o.GetPart<Physics>()?.Solid != true);
+        bool Free(int x, int y) => x > 0 && x < Zone.Width - 1 && y > 0 && y < Zone.Height - 1
+            && zone.ObjectsAt(x, y).All(o => o.HasTag("Floor") && !o.IsWater && !o.HasTag("Road") && o.Blueprint != "WoodFloor")
+            && GameState.Neighbors(x, y).All(n => Clear(n.x, n.y) && !zone.ObjectsAt(n.x, n.y).Any(o => o.HasPart<Door>() || o.HasTag("Stairs")));
+        var first = field[0];
+        foreach (var (x, y) in edge.Concat(GameState.Around(first.X, first.Y)))
+            if (Free(x, y))
+            {
+                zone.Add(GameObjectFactory.Create("Well", rng), x, y);
+                return;
+            }
     }
 
     // 放在 (x, y) 或最近的空格：只有地面，不在門口與樓梯旁邊，擋路的東西才不會塞住路

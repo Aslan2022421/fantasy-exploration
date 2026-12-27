@@ -81,7 +81,7 @@ public class RoadTests
                 Assert.All(zone.AllObjects().Where(o => o.Blueprint == "HouseWall"), w => Assert.Contains(zone.ObjectsAt(w.X, w.Y), o => o.Blueprint == "WoodFloor"));
                 Assert.Equal(plan.Houses.Sum(h => h.Round ? 3 : 1), zone.AllObjects().Count(o => o.GetPart<Render>()?.RenderString == "╔"));
                 Assert.All(plan.Doors, d => Assert.Contains(zone.ObjectsAt(d.x, d.y), o => o.HasPart<Door>()));
-                Assert.Contains(zone.AllObjects(), o => o.Blueprint == "Well");
+                Assert.DoesNotContain(zone.AllObjects(), o => o.Blueprint == "Well");
             }
         }
     }

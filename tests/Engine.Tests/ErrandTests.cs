@@ -280,6 +280,8 @@ public class ErrandTests
         Assert.Equal((Quest.Overdue, false), (q.Outcome, q.Done));
         Assert.Equal((-100, -100), (Rep(g, home), Rep(g, q.Target)));
         Assert.Contains(g.Log, l => l.StartsWith($"任務「{q.Title}」逾期了，") && l.EndsWith("歸你了。"));
+        // 視窗最前面寫的原因跟訊息紀錄同一句
+        Assert.Contains(Assert.Single(g.ReputationReasons), g.Log);
         var item = g.Bag.Objects.First(o => o.Blueprint == q.Item);
         Assert.False(item.Tags.ContainsKey(GameState.ParcelTag));
         Assert.Null(g.HeldFor(q));
@@ -303,6 +305,7 @@ public class ErrandTests
         Assert.False(Has(talk, "you.giveup"));
         Assert.Equal(Speech.Say("progress.parcel.lost", null, ("thing", q.TargetName), ("name", q.Receiver)), Pick(talk, "you.progress").Text);
         Assert.StartsWith("東西不在身上", g.StatusOf(q));
+        Assert.False(Promises(talk, g));
         g.Bag.Add(item);
         Pick(Pick(new Conversation(g, Elder(g)), "you.giveup"), "you.giveup.yes");
         Assert.Equal(Quest.Dropped, q.Outcome);
@@ -401,5 +404,35 @@ public class ErrandTests
         Assert.Equal(Quest.Dropped, q.Outcome);
         Assert.True(g.GatheredFor(q, important: true) >= 2);
         Assert.Equal(0, Rep(g, q.GiverZone));
+    }
+
+    private static bool Promises(Conversation c, GameState g) => Has(c, "you.promised", ("elder", Person.Of(Elder(g)).Name));
+
+    // 「我答應幫村長一件事」只對別的村民說，不對村長自己說；能不能放棄都一樣
+    [Theory]
+    [InlineData(QuestKind.Slay)]
+    [InlineData(QuestKind.Site)]
+    [InlineData(QuestKind.Letter)]
+    public void 答應村長的事_不會跟村長自己說(QuestKind kind)
+    {
+        var (g, q) = Offered(kind);
+        g.AcceptQuest(q);
+        Assert.Equal(kind == QuestKind.Letter, g.CanGiveUp(q));
+        Assert.False(Promises(new Conversation(g, Elder(g)), g));
+        var other = g.Zone.Creatures.First(o => o.HasPart<Talker>() && o != Elder(g));
+        Assert.True(Promises(new Conversation(g, other), g));
+    }
+
+    [Fact]
+    public void 東西不在身上時逾期_不寫歸你()
+    {
+        var (g, q) = Offered(QuestKind.Parcel);
+        TestData.NeverThirsty(g);
+        Accept(g);
+        g.Bag.Objects.Remove(g.HeldFor(q)!);
+        g.Actions.Segments = q.Due * (long)ActionManager.SegmentsPerTurn;
+        for (var i = 0; i < 5; i++) g.Wait();
+        Assert.Equal($"任務「{q.Title}」逾期了。", Assert.Single(g.ReputationReasons));
+        Assert.Equal(2, g.ReputationNotes.Count);
     }
 }

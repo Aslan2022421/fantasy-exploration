@@ -156,11 +156,12 @@ internal sealed partial class GameScreen
         OpenList(new WindowSpec("你升級了！", rows) { Text = text, Confirm = CloseWindows });
     }
 
-    // 聲望變動（照 Qud 的 Reputation.Modify）：寫加減多少、現在幾分，跨級再寫新態度
+    // 聲望變動（照 Qud 的 Reputation.Modify）：有原因先寫原因，再寫加減多少、現在幾分，跨級再寫新態度
     private void ShowReputation()
     {
         StopAuto();
-        var lines = game.ReputationNotes.SelectMany(game.Describe).ToList();
+        var lines = game.ReputationReasons.Concat(game.ReputationNotes.SelectMany(game.Describe)).ToList();
+        game.ReputationReasons.Clear();
         game.ReputationNotes.Clear();
         OpenList(new WindowSpec("聲望", new List<ListRow> { new(null, "繼續", "空白鍵、Enter", CloseWindows) }) { Text = string.Join("\n", lines), Confirm = CloseWindows });
     }

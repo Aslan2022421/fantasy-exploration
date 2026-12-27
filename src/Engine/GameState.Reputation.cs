@@ -18,6 +18,9 @@ public sealed partial class GameState
     // 還沒給玩家看的聲望變動；畫面顯示完就清掉
     public List<ReputationNote> ReputationNotes { get; } = new();
 
+    // 為什麼變動，寫在同一個視窗的最前面（送物品逾期）；沒有就只寫變多少
+    public List<string> ReputationReasons { get; } = new();
+
     public void ChangeReputation(string faction, int amount)
     {
         if (amount == 0 || Factions.Get(faction) == null) return;

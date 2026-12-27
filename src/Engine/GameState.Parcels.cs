@@ -55,7 +55,9 @@ public sealed partial class GameState
             var cost = ReputationFor(q);
             Close(q, Quest.Overdue);
             held?.Tags.Remove(ParcelTag);
-            Log.Add($"任務「{q.Title}」逾期了{(held == null ? "" : $"，{held.Name}歸你了")}。");
+            var line = $"任務「{q.Title}」逾期了{(held == null ? "" : $"，{held.Name}歸你了")}。";
+            Log.Add(line);
+            ReputationReasons.Add(line);
             foreach (var village in new[] { q.GiverZone, q.Target }.Select(ZoneOf).Distinct()) ChangeReputation(Factions.OfVillage(village.WX, village.WY), -cost);
             // 正在世界地圖上趕路，目的地的記號馬上拿掉
             if (OnWorldMap) RefreshWorldMap();

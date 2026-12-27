@@ -42,6 +42,22 @@ public static class Cooking
         game.Log.Add("你還不會煮任何食譜。");
     }
 
+    // 灶上的固定菜色（R19，Qud 的 AppleMatz）：不用材料、直接吃，補滿飽食；自然回血 +10～15%、口渴速度減半，到變餓為止。
+    // 名字在資料檔（CookbookRecipes.PresetName）。回傳有沒有吃到
+    public static bool EatPreset(GameState game)
+    {
+        if (game.PlayerDead) return false;
+        if (Cannot(game) is { } why) { game.Log.Add(why); return false; }
+        var stomach = game.Player.GetPart<Stomach>()!;
+        stomach.AddFood(Stomach.Max);
+        game.Player.RemoveEffects(e => e is CookedEffect);
+        stomach.CookCount += 1;
+        var effect = new IngredientMealEffect { Healing = game.Actions.Rng.Next(10, 16), LessThirst = true, Duration = Effect.Indefinite };
+        game.Player.ApplyEffect(effect);
+        game.AddLine(LogColor.Mark('G', $"你吃了{CookbookRecipes.PresetName}，吃飽了。{effect.Details}"));
+        return true;
+    }
+
     // 背包裡的材料，照名字排；重要的不拿來煮
     public static List<GameObject> IngredientsOf(GameState game) =>
         game.Bag.Objects.Where(o => o.HasPart<Ingredient>() && !o.IsImportant).OrderBy(o => o.BaseName, StringComparer.Ordinal).ToList();

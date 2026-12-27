@@ -26,6 +26,9 @@ public static class CookbookRecipes
         lock (Known) return Known.Find(d => d.Id == id);
     }
 
+    // 灶上固定菜色的名字（data/recipes/Cookbook.xml 的 preset Name，暫時是「漿果餅」，改資料檔就好）
+    public static string PresetName { get; private set; } = "漿果餅";
+
     public static void LoadDirectory(string dir)
     {
         foreach (var file in Directory.GetFiles(dir, "*.xml").Order()) LoadXml(File.ReadAllText(file));
@@ -33,8 +36,11 @@ public static class CookbookRecipes
 
     public static void LoadXml(string xml)
     {
+        var root = XDocument.Parse(xml).Root!;
+        if (root.Elements("preset").FirstOrDefault() is { } preset && (string?)preset.Attribute("Name") is { Length: > 0 } presetName)
+            PresetName = presetName;
         lock (Known)
-            foreach (var e in XDocument.Parse(xml).Root!.Elements("dish"))
+            foreach (var e in root.Elements("dish"))
             {
                 var ingredients = e.Elements("need").Select(n => (string)n.Attribute("Of")!).ToList();
                 // 效果種類從材料本身的 Ingredient 零件來；沒有 Ingredient 的不能當材料（不採用）

@@ -187,4 +187,49 @@ public class KitchenTests
         Assert.Contains(g.ActionsFor(oven), a => a.Command == Campfire.CookWith);
         Assert.Equal(Oven.Preserve, g.UseOf(oven)!.Command);
     }
+
+    // R19：灶的固定菜色「漿果餅」（名字在資料檔）：不用材料、直接吃，補滿飽食，自然回血 +10～15%、口渴減半，到變餓為止；營火沒有
+    [Fact]
+    public void 灶的固定菜色不用材料_回血加口渴減半_到變餓為止()
+    {
+        var (g, oven) = ByOven();
+        g.Bag.Objects.Clear();
+        var s = g.Player.GetPart<Stomach>() ?? g.Player.AddPart(new Stomach());
+        s.Food = 100;
+        var fire = GameObjectFactory.Create("Campfire");
+        g.Zone.Add(fire, g.Player.X - 1, g.Player.Y);
+        Assert.Contains(g.ActionsFor(oven), a => a.Command == Oven.FixedMeal && a.Text == $"吃{CookbookRecipes.PresetName}");
+        Assert.DoesNotContain(g.ActionsFor(fire), a => a.Command == Oven.FixedMeal);
+        Assert.Equal("漿果餅", CookbookRecipes.PresetName);
+        Assert.Empty(g.Bag.Objects);
+        var seen = new HashSet<int>();
+        for (var i = 0; i < 30; i++)
+        {
+            s.Food = 100;
+            s.CookCount = 0;
+            g.Log.Clear();
+            g.Perform(oven, Oven.FixedMeal);
+            Assert.Equal(Stomach.Max, s.Food);
+            Assert.Empty(g.Bag.Objects);
+            var meal = g.Player.GetEffect<IngredientMealEffect>()!;
+            Assert.True(meal.LessThirst);
+            Assert.InRange(meal.Healing, 10, 15);
+            Assert.Equal(0, meal.BleedingSave);
+            seen.Add(meal.Healing);
+            Assert.Contains($"你吃了漿果餅，吃飽了。", g.Log[^1]);
+            Assert.Contains("口渴速度減半", g.Log[^1]);
+            s.AddFood(-30000);
+            Assert.False(g.Player.HasEffect<IngredientMealEffect>());
+        }
+        Assert.True(seen.Count >= 4);
+        // 附近有敵人不能吃
+        Give(g, "BoarJerky", 1);
+        s.Food = 100;
+        var wolf = GameObjectFactory.Create("Wolf");
+        g.Zone.Add(wolf, g.Player.X + 3, g.Player.Y);
+        g.Log.Clear();
+        g.Perform(oven, Oven.FixedMeal);
+        Assert.Contains("附近有敵人，不能煮東西。", g.Log);
+        Assert.False(g.Player.HasEffect<IngredientMealEffect>());
+    }
 }

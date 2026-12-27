@@ -14,4 +14,6 @@
   <dish Id="ColdBerryJam_ReedRootSheaf"><need Of="ColdBerryJam" /><need Of="ReedRootSheaf" /></dish>
   <dish Id="PickledFish_ColdBerryJam"><need Of="PickledFish" /><need Of="ColdBerryJam" /></dish>
   <dish Id="GoatJerky_ReedRootSheaf"><need Of="GoatJerky" /><need Of="ReedRootSheaf" /></dish>
+  <!-- R19：灶上的固定菜色。名字是暫時的，改 Name 就好；效果照 PLAN：自然回血 +10～15%、口渴速度減半，到變餓為止 -->
+  <preset Name="漿果餅" />
 </cooking>

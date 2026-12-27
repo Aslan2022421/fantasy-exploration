@@ -10,12 +10,15 @@ public sealed class Preservable : Part
 // 灶（照 Qud 的 Oven）：把背包裡能醃的食物一次全部醃起來（Campfire.Preserve），重要的東西不動。不花時間，不用技能
 public sealed class Oven : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
-    public const string Preserve = "Preserve";
+    public const string Preserve = "Preserve", FixedMeal = "CookPreset";
 
     public bool HandleEvent(GetActionsEvent e)
     {
         // R17：灶也能煮（隨便煮、選材料煮、照食譜煮），三項與營火共用；醃製只在灶
         Campfire.AddCookingActions(e.Game, e);
+        // R19：固定菜色只在灶，直接吃不用材料
+        if (e.Game.Player.HasPart<Stomach>())
+            e.Add(new ObjectAction(FixedMeal, 'B', $"吃{CookbookRecipes.PresetName}") { Use = true, Default = 30 });
         var fresh = FreshIn(e.Game);
         // 走到灶旁邊用時以醃製為主，所以預設值比煮食高
         e.Add(new ObjectAction(Preserve, 'P', "醃起來保存")
@@ -36,6 +39,7 @@ public sealed class Oven : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
     public bool HandleEvent(PerformActionEvent e)
     {
         if (Campfire.PerformCooking(e)) return true;
+        if (e.Command == FixedMeal) { Cooking.EatPreset(e.Game); return true; }
         if (e.Command != Preserve) return true;
         var game = e.Game;
         if (game.ThreatNear) { game.Log.Add("附近有敵人，不能醃東西。"); return true; }

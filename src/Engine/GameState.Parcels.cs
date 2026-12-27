@@ -38,7 +38,8 @@ public sealed partial class GameState
     {
         var (wx, wy) = ZoneOf(q.Target);
         q.Due = (int)Actions.Turns + ParcelDays * Calendar.TurnsPerDay + TravelTurns(wx, wy);
-        q.Text += $"{DateOf(q.Due)}以前要送到；過了就歸你，兩邊的聲望都會扣。";
+        var due = Calendar.At(World.WorldSeed, q.Due);
+        q.Text += $"{due.DateText} {due.TimeText} 以前要送到；過了就歸你，兩邊的聲望都會扣。";
         var item = MakeParcel(q)!;
         item.Tags[ParcelTag] = q.Id.ToString();
         return item;
@@ -56,6 +57,8 @@ public sealed partial class GameState
             held?.Tags.Remove(ParcelTag);
             Log.Add($"任務「{q.Title}」逾期了{(held == null ? "" : $"，{held.Name}歸你了")}。");
             foreach (var village in new[] { q.GiverZone, q.Target }.Select(ZoneOf).Distinct()) ChangeReputation(Factions.OfVillage(village.WX, village.WY), -cost);
+            // 正在世界地圖上趕路，目的地的記號馬上拿掉
+            if (OnWorldMap) RefreshWorldMap();
         }
     }
 

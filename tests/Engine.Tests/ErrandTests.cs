@@ -104,7 +104,7 @@ public class ErrandTests
         Go(g, home);
         for (var i = 0; i < 6; i++)
         {
-            var next = TestData.AnyQuest(g);
+            var next = g.OfferQuest() ?? TestData.AnyQuest(g);
             Assert.NotEqual(kind, next.Kind);
             Assert.NotEqual(q.Id, next.Id);
             (next.TurnedIn, next.EndTurn) = (true, (int)g.Actions.Turns);
@@ -272,6 +272,8 @@ public class ErrandTests
             foreach (var o in g.Zone.Creatures.Where(g.IsHostile).ToList()) g.Zone.Remove(o);
             Assert.True(g.EnterWorldMap());
             for (var i = 0; i < 4 && !q.TurnedIn; i++) g.PlayerStep(i % 2 == 0 ? 1 : -1, 0);
+            Assert.True(q.TurnedIn && g.OnWorldMap);
+            Assert.NotEqual("!", g.World.WorldMap.ObjectsAt(tx / 3, ty / 3).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!.RenderString);
         }
         else if (how == "睡覺") g.Player.ApplyEffect(new AsleepEffect { Voluntary = false, Duration = 10 });
         for (var i = 0; i < 12 && !q.TurnedIn; i++) g.Wait();

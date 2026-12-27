@@ -5,9 +5,9 @@ namespace FantasyExploration.Engine.Tests;
 // 測試用：從專案的 data/blueprints 讀藍圖（往上找到方案檔所在的資料夾）
 internal static class TestData
 {
-    // 村長現在託的事；他沒有事要託時自己做一個打倒狼的
-    public static Quest AnyQuest(GameState g) => g.OfferQuest()
-        ?? new Quest { GiverZone = g.Zone.Id, Id = g.Quests.Count + 1, Kind = QuestKind.Slay, Target = "Wolf", TargetName = "狼", Title = "打倒狼" };
+    // 村長現在託的事；沒有事、或是要先拿東西的跑腿（ErrandTests 另外測），就自己做一個打倒狼的
+    public static Quest AnyQuest(GameState g) => g.OfferQuest() is { Kind: <= QuestKind.Site } q ? q
+        : new Quest { GiverZone = g.Zone.Id, Id = g.Quests.Count + 1, Kind = QuestKind.Slay, Target = "Wolf", TargetName = "狼", Title = "打倒狼" };
 
     private static readonly Lazy<bool> Loaded = new(() =>
     {

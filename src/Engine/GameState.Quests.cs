@@ -86,6 +86,7 @@ public sealed partial class GameState
     public string TurnInQuest(Quest q, int choice = 0, int count = 0)
     {
         if (!q.Ready && (!q.IsDelivery || q.TurnedIn || HeldFor(q) == null)) return "";
+        if (q.Kind == QuestKind.Gather && GatheredFor(q, important: true) < q.Need) return "";
         var rewards = RewardsOf(q)[choice];
         if (q.IsDelivery) HandIn(HeldFor(q)!);
         if (q.Kind == QuestKind.Gather)

@@ -170,7 +170,6 @@ public sealed partial class GameState
         CarryMount(oldX, oldY);
         straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (dx, dy);
-        if (StairsHere is { } s) Log.Add($"你經過了{s.Name}。");
         AutoPickHere();
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
     }
@@ -193,7 +192,6 @@ public sealed partial class GameState
         CarryMount(ox, oy);
         straightSteps = (tx - ox, ty - oy) == lastDir ? straightSteps + 1 : 0;
         lastDir = (tx - ox, ty - oy);
-        if (StairsHere is { } s) Log.Add($"你經過了{s.Name}。");
         AutoPickHere();
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
     }

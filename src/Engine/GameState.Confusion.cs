@@ -11,6 +11,15 @@ public sealed partial class GameState
     // 物品在畫面上的名字（背包、裝備、交易、附近物品）；查看照真的寫
     public string ShownName(GameObject o) => ShownName(DisplayName(o));
 
+    // 混亂時那一格畫什麼：real 是真的最上面那一樣。地形、水、植物換成同一區別格（Zone.ScrambledCell）的；
+    // 生物、可以撿的東西、家具、門、樓梯這些照真的畫
+    public GameObject? ConfusedLook(int x, int y, GameObject? real)
+    {
+        if (real is { IsLandscape: false }) return real;
+        var (sx, sy) = Zone.ScrambledCell(x, y);
+        return Zone.ObjectsAt(sx, sy).Where(o => o.IsLandscape).MaxBy(o => o.GetPart<Render>()?.RenderLayer ?? -1) ?? real;
+    }
+
     // 同一個名字每次一樣的亂字：由名字的雜湊挑字
     private static string Gibberish(string name)
     {

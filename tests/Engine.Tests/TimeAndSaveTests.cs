@@ -19,20 +19,17 @@ public class TimeAndSaveTests
     }
 
     [Fact]
-    public void 步態換移動速度_以100為準_衝刺朝同方向會加速()
+    public void 行走速度100_連續移動不加速()
     {
         var g = new GameState(5);
         Assert.Equal(100, g.PlayerMoveSpeed);
-        g.SetGait(Gait.All[5]);
-        Assert.Equal(35, g.PlayerMoveSpeed);
-        g.SetGait(Gait.All[0]);
-        Assert.Equal(140, g.PlayerMoveSpeed);
         for (var i = 0; i < 30; i++)
         {
             var (dx, dy) = TestData.FreeDir(g);
             g.PlayerStep(dx, dy);
         }
-        Assert.InRange(g.PlayerMoveSpeed, 140, 281);
+        Assert.Equal(100, g.PlayerMoveSpeed);
+        Assert.DoesNotContain(KeyBindings.All, c => c.Id == "Gait");
     }
 
     [Fact]
@@ -85,7 +82,6 @@ public class TimeAndSaveTests
             var (dx, dy) = TestData.FreeDir(g);
             g.PlayerStep(rng.Next(2) == 0 ? dx : -dx, rng.Next(2) == 0 ? dy : -dy);
         }
-        g.SetGait(Gait.All[4]);
         var path = Path.Combine(Path.GetTempPath(), $"fe-save-test-{Guid.NewGuid():N}.json");
         try
         {
@@ -97,7 +93,7 @@ public class TimeAndSaveTests
             Assert.Equal((g.Player.X, g.Player.Y), (back.Player.X, back.Player.Y));
             Assert.Equal(g.Player.Stat(Stats.Hitpoints), back.Player.Stat(Stats.Hitpoints));
             Assert.Equal(g.Actions.Segments, back.Actions.Segments);
-            Assert.Equal("漫步", back.Gait.Name);
+            Assert.Equal(g.PlayerMoveSpeed, back.PlayerMoveSpeed);
             Assert.Equal(g.World.Zones.Count, back.World.Zones.Count);
             Assert.Equal(g.Zone.AllObjects().Count(), back.Zone.AllObjects().Count());
             for (var x = 0; x < Zone.Width; x++)

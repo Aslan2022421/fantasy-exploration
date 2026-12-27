@@ -11,7 +11,7 @@ internal sealed partial class GameScreen
 {
     // ---- 視窗 ----
 
-    private bool AnyWindow => building != null || list != null || menu != null || number != null || text != null || trade != null || gear != null || gaitWindow.IsVisible;
+    private bool AnyWindow => building != null || list != null || menu != null || number != null || text != null || trade != null || gear != null;
 
     // 交易畫面（V4）：跟對話一樣放在地圖中間
     private void OpenTrade(GameObject trader)
@@ -186,7 +186,6 @@ internal sealed partial class GameScreen
     {
         if (Building || deathOpen || aim != null || forcePending || edgePending || pickCell != null) return;
         StopAuto();
-        CloseGait();
         CloseWindows();
         act();
     };
@@ -238,18 +237,4 @@ internal sealed partial class GameScreen
     // 走進會掉很深的坑洞：先問
     private void AskJump() => AskYesNo("坑洞", "看起來會掉很深。真的要跳下去嗎？",
         () => { CloseWindows(); game.AnswerJump(true); AfterAction(); }, () => { CloseWindows(); game.AnswerJump(false); }, dangerous: true);
-
-    private void OpenGait()
-    {
-        gaitWindow.IsVisible = true;
-        gaitWindow.Draw(game.Gait);
-    }
-
-    private void CloseGait() => gaitWindow.IsVisible = false;
-
-    private void SelectGait(Gait g)
-    {
-        game.SetGait(g);
-        Redraw();
-    }
 }

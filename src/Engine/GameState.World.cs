@@ -43,7 +43,6 @@ public sealed partial class GameState
         var (x, y) = (Zone.WX / ZoneManager.ZonesPerCell, Zone.WY / ZoneManager.ZonesPerCell);
         RefreshWorldMap();
         MoveTo(World.WorldMap, x, y);
-        straightSteps = 0;
         UpdateFov();
         DropUnseenTarget();
         return true;
@@ -179,7 +178,6 @@ public sealed partial class GameState
         var safe = open.FindIndex(p => Spare(p) > 0);
         var spot = safe >= 0 ? open[safe] : open.MaxBy(Spare);
         MoveTo(next, spot.x, spot.y);
-        straightSteps = 0;
         UpdateFov();
         DropUnseenTarget();
     }

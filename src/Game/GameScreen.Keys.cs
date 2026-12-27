@@ -22,13 +22,6 @@ internal sealed partial class GameScreen
             list?.Press(k);
             return true;
         }
-        if (gaitWindow.IsVisible)
-        {
-            foreach (var g in Gait.All)
-                if (k.IsKeyPressed(Keys.A + (g.Key - 'a'))) SelectGait(g);
-            if (k.IsKeyPressed(Keys.Enter) || k.IsKeyPressed(Keys.Escape) || k.IsKeyPressed(Keys.M)) CloseGait();
-            return true;
-        }
         if (map.LookCell is { } c) { PressLooking(k, c); return true; }
         if (text is { } input) { input.Press(k); return true; }
         if (number is { } ask) { ask.Press(k); return true; }
@@ -94,7 +87,6 @@ internal sealed partial class GameScreen
             case "MoveToCenter": game.StartWalkCenter(); Redraw(); break;
             case "Points": places.PointsOfInterest(); break;
             case "Explore": StopAuto(); game.StartExplore(); Redraw(); break;
-            case "Gait": OpenGait(); break;
             case "Use": places.Use(); break;
             case "Talk": places.TalkNearby(); break;
             case "Companions": places.CompanionsNearby(); break;

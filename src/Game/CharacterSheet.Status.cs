@@ -40,7 +40,7 @@ internal sealed partial class CharacterSheet
         rows.Add(Value("護甲值", me.ArmorValue.ToString(), "擋住打中你的攻擊：越高越不容易被穿透，被穿透的次數也越少。" + BaseText("護甲值", Stats.AV)));
         rows.Add(Value("閃避值", me.DodgeValue.ToString(), "越高越不容易被打中。6 加上敏捷修正，再加裝備與效果。" + BaseText("閃避值", Stats.DV)));
         rows.Add(Value("迅捷", me.Stat(Stats.Speed, 100).ToString(), "做每件事有多快，100 是一般人。" + BaseText("迅捷", Stats.Speed)));
-        rows.Add(Value("移動速度", game.PlayerMoveSpeed.ToString(), $"走一格有多快，100 是一般人。現在的步態是{game.Gait.Name}。" + BaseText("移動速度", Stats.MoveSpeed)));
+        rows.Add(Value("移動速度", game.PlayerMoveSpeed.ToString(), "走一格有多快，100 是一般人。" + BaseText("移動速度", Stats.MoveSpeed)));
         rows.Add(Value("負重", $"{me.CarriedWeight} / {me.MaxCarriedWeight}", "身上東西的重量。上限是力量的 15 倍，超過就走不動。"));
         rows.Add(Blank);
         foreach (var (stat, name, _) in Damage.Resistances)

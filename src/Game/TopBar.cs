@@ -66,13 +66,12 @@ internal sealed class TopBar : Console
         var dateX = clockX - 2 - UiText.Width(date);
         UiText.Print(this, dateX, 0, date, Palette.Of(DfColor.LightGray));
 
-        // 中間一組，放在兩邊之間；平常走路不寫步態，換了才寫
+        // 中間一組，放在兩邊之間
         var stats = new List<(string Name, string Value)>
         {
             ("迅捷", me.Stat(Stats.Speed, 100).ToString()), ("移動速度", game.PlayerMoveSpeed.ToString()),
             ("護甲", me.ArmorValue.ToString()), ("閃避", me.DodgeValue.ToString()),
         };
-        if (game.Gait != Gait.Walk) stats.Add(("步態", game.Gait.Name));
         var wide = stats.Sum(t => UiText.Width(t.Name) + 1 + UiText.Width(t.Value)) + 4 * (stats.Count - 1);
         var statsX = x + Math.Max(2, (dateX - x - wide) / 2);
         Rule(x, statsX);

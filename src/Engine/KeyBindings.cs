@@ -56,7 +56,6 @@ public sealed class KeyBindings
         new("MoveToCenter", "走到中央", Move, ["Alt+NumPad5"]),
         new("Points", "走到重要地點", Move, ["Back"]),
         new("Explore", "自動探索", Move, ["NumPad0"]),
-        new("Gait", "步態", Move, ["M"]),
 
         new("Use", "使用", Act, ["Space"]),
         new("Talk", "說話", Act, ["C"]),

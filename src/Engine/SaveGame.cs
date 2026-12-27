@@ -41,7 +41,8 @@ public static partial class SaveGame
     // 第 51 版起有學會的菜（KnownDishes）與食譜書（Cookbook 零件記哪幾道菜；更舊的沒有，當成還沒學會任何菜）
     // 第 52 版起田有農夫與藥師在採、哥布林的任務在郊外（Quest.Thieves）、不只村長會託事、多了跑腿的事（Offers、Quest.GiverId；更舊的，已經生成過的郊外沒有補人，田改成 25 天再長）
     // 第 53 版起六項屬性採用新名稱，舊檔同步轉換數值、裝備加成與餐點效果。
-    public const int FormatVersion = 53;
+    // 第 54 版起不存步態，舊檔也一律行走。
+    public const int FormatVersion = 54;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -60,7 +61,6 @@ public static partial class SaveGame
             WriteInfo(w, g, ended);
             w.WriteNumber("WorldSeed", g.World.WorldSeed);
             w.WriteNumber("Segments", g.Actions.Segments);
-            w.WriteString("Gait", g.Gait.Name);
             w.WriteString("CurrentZone", g.Zone.Id);
             w.WriteString("MapReturn", g.MapReturn);
             w.WriteStartArray("Log");
@@ -249,9 +249,8 @@ public static partial class SaveGame
                 VillageBuilder.AddKitchen(village, new Random(world.ZoneSeed(village.WX, village.WY, village.Z, VillageBuilder.KitchenSalt)));
         if (player == null || player.IsDead) return null;
         var current = world.Zones[root.GetProperty("CurrentZone").GetString()!];
-        var gait = Gait.Find(root.GetProperty("Gait").GetString()!) ?? Gait.Walk;
         var log = root.GetProperty("Log").EnumerateArray().Select(e => e.GetString()!);
-        var game = new GameState(world, current, player, root.GetProperty("Segments").GetInt64(), gait, log,
+        var game = new GameState(world, current, player, root.GetProperty("Segments").GetInt64(), log,
             root.GetProperty("Quests").Deserialize<List<Quest>>()!, root.GetProperty("KnownVillages").Deserialize<List<string>>()!,
             AdoptAutoPicks(root.GetProperty("AutoPickOverrides").Deserialize<Dictionary<string, bool>>()!, version),
             root.TryGetProperty("Loadouts", out var loadouts) ? AdoptLoadouts(loadouts.Deserialize<List<Loadout>>()!, version) : null)

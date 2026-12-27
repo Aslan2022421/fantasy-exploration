@@ -52,7 +52,6 @@ public sealed partial class GameState
     private int ForcedPlayerTurn()
     {
         if (OnWorldMap || Player.GetEffect<TerrifiedEffect>()?.Away(this) is not { } from) return 0;
-        straightSteps = 0;
         if (Player.IsOverburdened || InsideEnclosure != null || AwayFrom(Player, from.x, from.y, panicked: true) is not { } to || !TryLeave(Player))
             return ActionManager.ActionCost;
         var cost = ActionManager.MoveCost(PlayerMoveSpeed);

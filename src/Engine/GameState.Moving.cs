@@ -30,7 +30,6 @@ public sealed partial class GameState
     // 冒險者近戰攻擊的每一個入口都走這裡：卡住時先掙扎，沒掙脫就用掉一個動作
     private void PlayerAttack(GameObject target)
     {
-        straightSteps = 0;
         if (TryStrike(Player))
             Attack(Player, target);
         else InterruptAuto("你打不到");
@@ -44,13 +43,12 @@ public sealed partial class GameState
     private bool PlayerCanLeave()
     {
         if (TryLeave(Player)) return true;
-        straightSteps = 0;
         InterruptAuto("你走不開");
         Spend(ActionManager.ActionCost);
         return false;
     }
 
-    private static int MoveCostOf(GameObject c) => ActionManager.MoveCost(c.Stat(Stats.MoveSpeed, 100));
+    private static int MoveCostOf(GameObject c) => ActionManager.MoveCost(Gait.WalkSpeed(c));
 
     // 生物走進 (x, y)（可以是別區），花的能量照移動速度；走不開也算這次行動做完了，花一個動作。回傳 false 是那一格進不去
     private bool CreatureStep(GameObject c, Zone zone, int x, int y)

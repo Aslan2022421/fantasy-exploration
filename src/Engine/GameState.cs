@@ -5,8 +5,6 @@ namespace FantasyExploration.Engine;
 public sealed partial class GameState
 {
     private readonly Random rng;
-    private (int dx, int dy) lastDir;
-    private int straightSteps;
     // 撞上去（T9）：連續撞同一個東西只寫一次，做了別的事再撞才重寫；自動走路與探索不寫
     private GameObject? lastBumped;
     private bool hasBumped;
@@ -17,7 +15,6 @@ public sealed partial class GameState
     public GameObject Player { get; }
     public GameObject? Target { get; private set; }
     public List<string> Log { get; } = new();
-    public Gait Gait { get; private set; } = Gait.Walk;
     public bool[,] Visible { get; private set; } = new bool[Zone.Width, Zone.Height];
     // 遊戲選項；畫面那一側換成玩家的設定
     public GameOptions Options { get; set; } = new();
@@ -34,15 +31,12 @@ public sealed partial class GameState
     // 現在的日期與時刻
     public Calendar Now => Calendar.At(World.WorldSeed, TurnsSurvived);
 
-    // 冒險者現在的移動速度（100 為一般人）：移動速度數值 × 步態；會加速的步態朝同一方向連走時逐步提高
+    // 冒險者和其他生物共用行走速度，騎乘另計。
     public int PlayerMoveSpeed
     {
         get
         {
-            var gait = Gait.Accelerates
-                ? Gait.Start + (Gait.Max - Gait.Start) * Math.Min(straightSteps, Gait.StepsToMax) / Gait.StepsToMax
-                : Gait.Start;
-            var speed = Player.Stat(Stats.MoveSpeed, 100) * gait / 100;
+            var speed = Gait.WalkSpeed(Player);
             // 騎馬（G14）：Ground 移動速度 ×2.25；世界地圖上馬不在，走一格的快慢由 GameState.WorldStep 另算（R25）
             return Player.HasEffect<RidingEffect>() && !OnWorldMap ? speed * 225 / 100 : speed;
         }
@@ -73,7 +67,7 @@ public sealed partial class GameState
     }
 
     // 讀檔用：世界、時間、冒險者都已經從存檔放回去
-    internal GameState(ZoneManager world, Zone zone, GameObject player, long segments, Gait gait, IEnumerable<string> log,
+    internal GameState(ZoneManager world, Zone zone, GameObject player, long segments, IEnumerable<string> log,
         IEnumerable<Quest> quests, IEnumerable<string> knownVillages, IEnumerable<KeyValuePair<string, bool>>? autoPickOverrides = null,
         IEnumerable<Loadout>? loadouts = null)
     {
@@ -87,7 +81,6 @@ public sealed partial class GameState
         Zone = zone;
         Player = player;
         Actions.Segments = segments;
-        Gait = gait;
         Log.AddRange(log);
         Quests.AddRange(quests);
         KnownVillages.UnionWith(knownVillages);
@@ -99,18 +92,10 @@ public sealed partial class GameState
         if (VoluntarySleep is { } sleep) BeginAuto(AutoKind.Sleep, sleep.Duration);
     }
 
-    public void SetGait(Gait gait)
-    {
-        if (gait == Gait) return;
-        Gait = gait;
-        straightSteps = 0;
-    }
-
     // 等一回合：花一個動作。自動等待、休息、睡覺也呼叫這裡，不會拍火
     public void Wait()
     {
         if (PlayerDead) return;
-        straightSteps = 0;
         ClearBump();
         Spend(ActionManager.ActionCost);
     }
@@ -123,7 +108,6 @@ public sealed partial class GameState
         var rolling = Player.HasEffect<ProneEffect>();
         Player.Say(rolling ? "你在地上打滾！" : "你用手拍打身上的火！", goodFor: true);
         Thermal.Cool(Player, rolling ? 2 * BurningEffect.BeatAmount : BurningEffect.BeatAmount);
-        straightSteps = 0;
         ClearBump();
         Spend(ActionManager.ActionCost);
     }
@@ -170,8 +154,6 @@ public sealed partial class GameState
             return;
         }
         CarryMount(oldX, oldY);
-        straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
-        lastDir = (dx, dy);
         AutoPickHere();
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
         AutoHarvestHere();
@@ -193,8 +175,6 @@ public sealed partial class GameState
         Zone.Add(target, ox, oy);
         Zone.Add(Player, tx, ty);
         CarryMount(ox, oy);
-        straightSteps = (tx - ox, ty - oy) == lastDir ? straightSteps + 1 : 0;
-        lastDir = (tx - ox, ty - oy);
         AutoPickHere();
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
         AutoHarvestHere();

@@ -22,7 +22,6 @@ internal sealed partial class GameScreen : ScreenObject
     private readonly BottomBar bottom;
     private readonly SidePanel side;
     private readonly ButtonBar buttons;
-    private readonly GaitWindow gaitWindow;
     private readonly CharacterSheet sheet;
     private readonly PlaceMenus places;
     private readonly IFont mapFont, uiFont;
@@ -101,9 +100,6 @@ internal sealed partial class GameScreen : ScreenObject
             new("下樓", KeyOf("GoDown"), FromButton(() => Run("GoDown"))),
             new("上樓", KeyOf("GoUp"), FromButton(() => Run("GoUp")))), l.PanelX + (l.PanelW - Layout.Buttons * Layout.ButtonW * l.K) / 2, l.Row);
         AddEdgeArrows(l);
-        gaitWindow = Add(new GaitWindow(uiFont, l.TextCell, SelectGait, CloseGait),
-            (l.MapW - GaitWindow.Cols * l.TextCell.X) / 2, l.MapY + (l.MapH - GaitWindow.Rows * l.Row) / 2);
-        gaitWindow.IsVisible = false;
         UseKeyboard = true;
         game.NewJournalEntries();
         Redraw();
@@ -178,7 +174,6 @@ internal sealed partial class GameScreen : ScreenObject
         side.Draw(game);
         buttons.Draw();
         DrawBottom();
-        if (gaitWindow.IsVisible) gaitWindow.Draw(game.Gait);
     }
 
     private void DrawBottom() => bottom.Draw(game, aimText ?? (map.LookCell != null ? LookHelp : pickCell != null ? $"{pickPrompt}　[Enter]確認 [F1]{(locked ? "解鎖" : "鎖定")} [Esc]取消"

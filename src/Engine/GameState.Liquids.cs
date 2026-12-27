@@ -27,7 +27,6 @@ public sealed partial class GameState
         if (o.IsDead || o.Zone != at.Zone || (o.X, o.Y) != (at.X, at.Y) || o.Rooted) return;
         var way = rng.Next(8);
         var (dx, dy) = new[] { (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1) }[way];
-        if (o == Player) straightSteps = 0;
         at.Zone.TryMove(o, o.X + dx, o.Y + dy);
     }
 

@@ -33,8 +33,6 @@ public sealed partial class GameState
             ForgetPlaces(target);
             Zone.Add(target, ox, oy);
             Arrive(next, nx, ny);
-            straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
-            lastDir = (dx, dy);
             AutoPickHere();
             Spend(ActionManager.MoveCost(PlayerMoveSpeed));
             return;
@@ -57,8 +55,6 @@ public sealed partial class GameState
             BumpInto(blocker);
             return;
         }
-        straightSteps = (dx, dy) == lastDir ? straightSteps + 1 : 0;
-        lastDir = (dx, dy);
         MoveTo(next, nx, ny);
         AutoPickHere();
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
@@ -71,7 +67,6 @@ public sealed partial class GameState
         var z = Zone.Z + (down ? 1 : -1);
         if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || BlockedByEnclosure() || TooHeavyToMove() || !PlayerCanLeave()) return false;
         MoveTo(World.GetZone(Zone.WX, Zone.WY, z), Player.X, Player.Y);
-        straightSteps = 0;
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
         return true;
     }

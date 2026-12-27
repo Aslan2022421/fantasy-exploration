@@ -54,9 +54,9 @@ public sealed partial class ZoneManager
     public (int x, int y)? HomeOf(int wx, int wy) =>
         SettlementAt(wx, wy) is { } s && (s.Zones.Contains((wx, wy)) || OldMarkets.Contains($"{wx}.{wy}")) ? s.Home : null;
 
-    // 這一區是哪個聚落的市集；不是市集是 null
+    // 這一區是哪個聚落的市集；不是市集是 null（R21：大的聚落可能有 1～2 區市集）
     public (int x, int y)? MarketHome(int wx, int wy) =>
-        SettlementAt(wx, wy) is { } s && (s.Market == (wx, wy) || OldMarkets.Contains($"{wx}.{wy}")) ? s.Home : null;
+        SettlementAt(wx, wy) is { } s && (s.Markets.Contains((wx, wy)) || OldMarkets.Contains($"{wx}.{wy}")) ? s.Home : null;
 
     // 有房子的區：中心，以及大聚落多出來的
     public bool HasHouses(int wx, int wy) => HomeOf(wx, wy) != null && MarketHome(wx, wy) == null;

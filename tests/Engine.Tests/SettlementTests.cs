@@ -32,22 +32,66 @@ public class SettlementTests
         Assert.Equal(2, Worlds.Value.Select(zm => AllOf(zm).Count(s => s.Size == SettlementSize.Large)).Distinct().Count());
     }
 
+    // R21：有建築的區數小 1～2、中 2～4、大 4～9；從中心往上下左右接，不斜接；市集中 1 區、大 1～2 區，占在非中心的建築區裡
     [Fact]
-    public void 小的一區_中的多一區在上下左右_大的是正方形_市集不在中心()
+    public void 有建築的區數照大小_從中心上下左右接_市集在裡面()
     {
-        foreach (var s in Worlds.Value.SelectMany(AllOf))
+        var all = Worlds.Value.SelectMany(AllOf).ToList();
+        foreach (var s in all)
         {
             Assert.Equal(s.Home, s.Zones[0]);
-            Assert.Equal(s.Size switch { SettlementSize.Small => 1, SettlementSize.Medium => 2, _ => 4 }, s.Zones.Distinct().Count());
-            Assert.All(s.Zones, z => Assert.Contains(z, Cell(s.Home)));
-            if (s.Size == SettlementSize.Small) { Assert.Null(s.Market); continue; }
-            Assert.Contains(s.Market!.Value, s.Zones.Skip(1));
-            // 中心旁邊那幾區都挨著邊；斜角的那一區也有兩邊接著
-            Assert.All(s.Zones, z => Assert.Equal(s.Size == SettlementSize.Medium ? 1 : 2, Roads.Ways.Count(w => s.Zones.Contains((z.x + w.DX, z.y + w.DY)))));
+            Assert.Equal(s.Zones.Count, s.Zones.Distinct().Count());
+            Assert.InRange(s.Zones.Count, s.Size switch { SettlementSize.Small => 1, SettlementSize.Medium => 2, _ => 4 },
+                s.Size switch { SettlementSize.Small => 2, SettlementSize.Medium => 4, _ => 9 });
+            Assert.All(s.Zones, z => Assert.InRange(Math.Max(Math.Abs(z.x - s.Home.x), Math.Abs(z.y - s.Home.y)), 0, 1));
+            // 每一區除了中心以外都跟另一區共邊（不靠斜角接），而且從中心一共邊的路線走得到
+            Assert.All(s.Zones.Skip(1), z => Assert.Contains(Roads.Ways, w => s.Zones.Contains((z.x + w.DX, z.y + w.DY))));
+            var seen = new HashSet<(int x, int y)> { s.Home };
+            var queue = new Queue<(int x, int y)>(seen);
+            while (queue.TryDequeue(out var at))
+                foreach (var w in Roads.Ways)
+                    if (s.Zones.Contains((at.x + w.DX, at.y + w.DY)) && seen.Add((at.x + w.DX, at.y + w.DY))) queue.Enqueue((at.x + w.DX, at.y + w.DY));
+            Assert.Equal(s.Zones.Count, seen.Count);
+            // 市集
+            Assert.Equal(s.Markets.Count, s.Markets.Distinct().Count());
+            if (s.Size == SettlementSize.Small) Assert.Empty(s.Markets);
+            else
+            {
+                Assert.InRange(s.Markets.Count, 1, s.Size == SettlementSize.Medium ? 1 : 2);
+                Assert.All(s.Markets, m => Assert.Contains(m, s.Zones.Skip(1)));
+                Assert.Equal(s.Markets.Count, s.Markets.Count(m => zm_MarketHome(s, m)));
+            }
         }
-        // 每一種排法都會出現
-        var layouts = Worlds.Value.SelectMany(AllOf).Select(s => string.Join(" ", s.Zones.Select(z => $"{z.x - s.Home.x},{z.y - s.Home.y}").Order())).Distinct();
-        Assert.Equal(1 + 4 + 4, layouts.Count());
+        bool zm_MarketHome(Settlement s, (int x, int y) m) => m != s.Home;
+        // 各種大小的區數、大小市集的區數都出現過
+        Assert.Contains(all, s => s.Size == SettlementSize.Small && s.Zones.Count == 2);
+        Assert.Contains(all, s => s.Size == SettlementSize.Medium && s.Zones.Count is 2 or 3 or 4);
+        Assert.Contains(all, s => s.Size == SettlementSize.Large && s.Zones.Count >= 4);
+        Assert.Contains(all, s => s.Size == SettlementSize.Large && s.Markets.Count == 2);
+        Assert.Contains(all, s => s.Size == SettlementSize.Large && s.Zones.Count == 9);
+    }
+
+    // R21：9 區都有建築的大聚落沒有郊外、沒有洞口、沒有往下的樓梯
+    [Fact]
+    public void 九區都有建築時沒有郊外也沒有洞口()
+    {
+        ZoneManager? found = null;
+        Settlement? full = null;
+        foreach (var zm in Worlds.Value)
+            if (AllOf(zm).FirstOrDefault(s => s.Zones.Count == 9) is { } s) { found = zm; full = s; break; }
+        Assert.NotNull(found);
+        var home = full!.Home;
+        Assert.All(Cell(home), p => Assert.Contains(p, full.Zones));
+        Assert.Null(found!.VillageCave(home.x, home.y));
+        foreach (var (x, y) in Cell(home))
+        {
+            var name = found.PlaceName(x, y);
+            Assert.NotEqual(ZoneManager.OutskirtsName, name);
+            Assert.True(name is ZoneManager.VillageName or ZoneManager.MarketName, name);
+            Assert.False(found.HasStairsDown(x, y, Zone.SurfaceZ));
+            if (full.Markets.Contains((x, y))) Assert.Equal(home, found.MarketHome(x, y));
+            else Assert.True(found.HasHouses(x, y));
+        }
     }
 
     [Fact]
@@ -62,14 +106,19 @@ public class SettlementTests
         foreach (var zm in Worlds.Value.Take(3))
             foreach (var s in AllOf(zm))
             {
-                var cave = zm.VillageCave(s.Home.x, s.Home.y)!.Value;
-                Assert.Same(s, zm.SettlementAt(cave.x, cave.y));
+                var cave = zm.VillageCave(s.Home.x, s.Home.y);
+                if (s.Zones.Count == 9) Assert.Null(cave);
+                else
+                {
+                    Assert.NotNull(cave);
+                    Assert.Same(s, zm.SettlementAt(cave!.Value.x, cave.Value.y));
+                }
                 foreach (var (x, y) in Cell(s.Home))
                 {
                     var built = s.Zones.Contains((x, y));
                     Assert.Equal(built ? s.Home : null, zm.HomeOf(x, y));
                     if (built) Assert.False(zm.HasStairsDown(x, y, Zone.SurfaceZ));
-                    Assert.Equal(!built ? ZoneManager.OutskirtsName : s.Market == (x, y) ? ZoneManager.MarketName : ZoneManager.VillageName, zm.PlaceName(x, y));
+                    Assert.Equal(!built ? ZoneManager.OutskirtsName : s.Markets.Contains((x, y)) ? ZoneManager.MarketName : ZoneManager.VillageName, zm.PlaceName(x, y));
                 }
             }
         Assert.Null(Worlds.Value[0].SettlementAt(-1, -1));
@@ -86,8 +135,9 @@ public class SettlementTests
             {
                 Assert.Single(Surface(zm, s.Home).AllObjects(), o => o.Blueprint == "VillageElder");
                 Assert.Single(Surface(zm, s.Home).AllObjects(), o => o.Blueprint == "Chest");
-                var more = s.Zones.Skip(1).Where(z => z != s.Market).ToList();
-                Assert.Equal(2, more.Count);
+                var more = s.Zones.Skip(1).Where(z => !s.Markets.Contains(z)).ToList();
+                Assert.NotEmpty(more);
+                Assert.Equal(s.Zones.Count - 1 - s.Markets.Count, more.Count);
                 foreach (var zone in more.Select(p => Surface(zm, p)))
                 {
                     Assert.True(zm.HasHouses(zone.WX, zone.WY));

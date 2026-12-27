@@ -22,7 +22,9 @@ public sealed partial class GameState
         if (done >= 1 && OfferGreatBeast(done) is { } beast) return beast;
         var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 100 + done));
         var q = new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 };
-        if (r.Next(2) == 0)
+        // R21：9 區都有建築的大聚落沒有洞口，不託要進洞找東西的事，改託打倒的事
+        var cave = World.IsOldVillage(Zone.WX, Zone.WY) ? (Zone.WX, Zone.WY) : World.VillageCave(Zone.WX, Zone.WY);
+        if (r.Next(2) == 0 || cave == null)
         {
             (q.Target, q.TargetName, q.Need) = r.Next(2) == 0 ? ("Wolf", "狼", r.Next(2, 5)) : ("Goblin", "哥布林", r.Next(2, 4));
             q.Kind = QuestKind.Slay;
@@ -47,9 +49,8 @@ public sealed partial class GameState
         else
         {
             // 洞口在村外的一區，任務去那一區的地下第 1 層
-            var cave = World.VillageCave(Zone.WX, Zone.WY) ?? (Zone.WX, Zone.WY);
-            q.Target = ZoneManager.MakeId(cave.x, cave.y, Zone.Z + 1);
-            q.Place = $"村子{Compass(cave.x - Zone.WX, cave.y - Zone.WY)}邊的洞裡";
+            q.Target = ZoneManager.MakeId(cave.Value.x, cave.Value.y, Zone.Z + 1);
+            q.Place = $"村子{Compass(cave.Value.x - Zone.WX, cave.Value.y - Zone.WY)}邊的洞裡";
         }
         q.Title = $"找回{q.TargetName}";
         q.Text = $"哥布林摸進村子，偷走了{q.TargetName}，躲進{q.Place}。把它拿回來。";

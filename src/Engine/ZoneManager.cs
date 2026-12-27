@@ -222,7 +222,8 @@ public sealed partial class ZoneManager
             while (villageCavesDone < Villages.Count)
             {
                 var v = Villages[villageCavesDone];
-                if (!IsOldVillage(v.x, v.y)) villageCaves[v] = PickVillageCave(v);
+                // R21：9 區都有建築的大聚落沒有洞口（PickVillageCave 回 null）
+                if (!IsOldVillage(v.x, v.y) && PickVillageCave(v) is { } cave) villageCaves[v] = cave;
                 villageCavesDone++;
             }
         }
@@ -231,8 +232,10 @@ public sealed partial class ZoneManager
 
     // 避開聚落有建築的區、據點、遺跡、世界外面；河湖珊瑚礁、洞口走不到邊緣、別的村莊挑過的排後面。
     // 8 區都不行時往外再找（整圈都是據點、遺跡或村莊幾乎不會發生，還是要永遠找得到）
-    private (int x, int y) PickVillageCave((int x, int y) v)
+    private (int x, int y)? PickVillageCave((int x, int y) v)
     {
+        // R21：聚落 9 區都有建築時沒有郊外，不挑洞口
+        if (SettlementAt(v.x, v.y) is { Zones.Count: 9 }) return null;
         var rng = new Random(ZoneSeed(v.x, v.y, Zone.SurfaceZ, VillageCaveSalt));
         var taken = villageCaves.Values.ToHashSet();
         for (var r = 1; ; r++)

@@ -37,7 +37,7 @@ public sealed class RidingEffect : Effect, IHandle<GetActionsEvent>, IHandle<Per
 
     public bool HandleEvent(GetActionsEvent e)
     {
-        if (Parent == e.Game.Player) e.Add(new ObjectAction(Dismount, 'D', "下馬") { Default = 10, Reach = 0 });
+        if (Parent == e.Game.Player && !e.Game.OnWorldMap) e.Add(new ObjectAction(Dismount, 'D', "下馬") { Default = 10, Reach = 0 });
         return true;
     }
 

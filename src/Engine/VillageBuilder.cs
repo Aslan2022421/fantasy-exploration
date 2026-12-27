@@ -43,13 +43,6 @@ public static partial class VillageBuilder
         // 每個人隨機挑一塊地、再挑裡面一格空的（ZoneBuilderSandbox.PlaceObject），屋裡屋外都有
         for (; folk > 0; folk--) Stand(zone, "Villager", Empty(zone, plan.Regions[folkRng.Next(plan.Regions.Count)]), folkRng);
         for (var i = 0; i < 3; i++) Stand(zone, "Goat", Empty(zone, plan.Regions[plan.SquareRegion]), rng);
-        // 村子養的雞（G16）：屬於這個村子，2～4 隻在廣場附近
-        for (var i = rng.Next(2, 5); i > 0; i--)
-        {
-            var chicken = Stand(zone, "Chicken", Empty(zone, plan.Regions[plan.SquareRegion]), rng);
-            chicken.GetPart<Brain>()!.Faction = zone.VillageFaction;
-            chicken.GetPart<Physics>()!.Owner = zone.VillageFaction;
-        }
         if (merchantRng != null) AddMerchant(zone, merchantRng);
     }
 
@@ -62,9 +55,21 @@ public static partial class VillageBuilder
         return Place(zone, blueprint, x, y, rng);
     }
 
-    // 小甲蟲（G16）：村莊與地表空地偶爾有一兩隻；用自己的亂數，不動其他的生成
-    public const int BeetleSalt = 106;
+    // 雞與小甲蟲（G16）：用自己的亂數，而且等一區的其他東西都放好了才放（ZoneManager.GetZone），不佔別人的位置
+    public const int ChickenSalt = 86, BeetleSalt = 106;
 
+    // 村子養的雞：屬於這個村子，2～4 隻在廣場附近
+    public static void AddChickens(Zone zone, VillagePlan plan, Random rng)
+    {
+        for (var i = rng.Next(2, 5); i > 0; i--)
+        {
+            var chicken = Stand(zone, "Chicken", Empty(zone, plan.Regions[plan.SquareRegion]), rng);
+            chicken.GetPart<Brain>()!.Faction = zone.VillageFaction;
+            chicken.GetPart<Physics>()!.Owner = zone.VillageFaction;
+        }
+    }
+
+    // 小甲蟲：村莊 1～3 隻，野外的地表偶爾有；不在屋裡、門口、門前與路上
     public static void ScatterBeetles(Zone zone, Random rng, bool village)
     {
         var count = village ? rng.Next(1, 4) : rng.Next(100) < 35 ? rng.Next(1, 4) : 0;
@@ -73,6 +78,7 @@ public static partial class VillageBuilder
             int x = rng.Next(Zone.Width), y = rng.Next(Zone.Height);
             var cell = zone.ObjectsAt(x, y).ToList();
             if (cell.Count != 1 || cell[0].GetPart<Render>() is not { RenderLayer: 0 } || cell[0].HasTag("Stairs")) continue;
+            if (Indoors(zone, x, y) || ByDoor(zone, x, y) || cell[0].HasTag("Road")) continue;
             zone.Add(GameObjectFactory.Create("GroundBeetle", rng), x, y);
             count--;
         }

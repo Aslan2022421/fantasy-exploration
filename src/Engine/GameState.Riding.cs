@@ -18,10 +18,10 @@ public sealed partial class GameState
         return true;
     }
 
-    // 下來：馬不在當前區就先帶到旁邊
+    // 下來：馬不在當前區就先帶到旁邊。世界地圖上不能下來，馬不在那裡
     public bool Dismount(GameObject? horse = null)
     {
-        if (PlayerDead || Player.GetEffect<RidingEffect>() is not { } ride) return false;
+        if (PlayerDead || OnWorldMap || Player.GetEffect<RidingEffect>() is not { } ride) return false;
         var mount = horse?.GetPart<Steed>() is { Mounted: true } ? horse : MountedHorse;
         if (mount == null) return false;
         mount.GetPart<Steed>()!.Mounted = false;
@@ -40,12 +40,12 @@ public sealed partial class GameState
         if (Zone.Inside(oldX, oldY) && Zone.CanEnter(horse, oldX, oldY)) Zone.TryMove(horse, oldX, oldY);
     }
 
-    // 跨區：馬也一起帶到新的一區，放在冒險者旁邊
+    // 跨區：馬也一起帶到新的一區，放在冒險者旁邊。上世界地圖時馬留在原來那一區（還算騎著），下來時再帶過來；
+    // 回到原來那一區時，馬要是離開了旁邊也帶回來
     private void BringMount(Zone next)
     {
-        if (Player.GetEffect<RidingEffect>() is null) return;
-        var horse = MountedHorse;
-        if (horse == null || horse.Zone == next) return;
+        if (next.IsWorldMap || Player.GetEffect<RidingEffect>() is null || MountedHorse is not { } horse) return;
+        if (horse.Zone == next && Math.Max(Math.Abs(horse.X - Player.X), Math.Abs(horse.Y - Player.Y)) <= 1) return;
         BringMountTo(next, horse);
     }
 

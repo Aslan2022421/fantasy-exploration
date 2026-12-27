@@ -279,10 +279,8 @@
 
   <!-- 問家人：關係是同村的講哪一邊，搬走的講去哪個村子 -->
   <say Id="you.family">家裡還有什麼人？</say>
-  <say Id="family.spouse">配偶是{name}，在{side}。</say>
-  <say Id="family.lover">戀人是{name}，在{side}。</say>
-  <say Id="family.friend">朋友{name}，在{side}。</say>
-  <say Id="family.rival">對頭是{name}，在{side}。</say>
+  <say Id="family.spouse">配偶是{name}，在{place}。</say>
+  <say Id="family.lover">戀人是{name}，在{place}。</say>
   <say Id="family.kin">家人{name}搬去{place}了。</say>
   <say Id="family.none">家裡就我一個。</say>
 
@@ -303,9 +301,9 @@
   <!-- 市集叫賣（G9）：只喊攤上真的有的東西 -->
   <say Id="cry">來看看{thing}喔！剛補的貨。</say>
   <say Id="cry">{thing}，便宜賣！錯過就沒有了。</say>
-  <say Id="cry">新鮮的{thing}！走過路過別錯過。</say>
   <say Id="cry">喂，這位客人，{thing}要不要看一看？</say>
   <say Id="cry">今天有{thing}，只剩這幾樣了。</say>
+  <say Id="cry.fresh">新鮮的{thing}！走過路過別錯過。</say>
 
   <!-- 換話題、道別 -->
   <say Id="you.change">我想問別的。</say>

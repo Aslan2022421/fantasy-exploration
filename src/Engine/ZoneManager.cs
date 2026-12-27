@@ -138,6 +138,13 @@ public sealed partial class ZoneManager
         // 市集沒有井與水池；有建築的區都不長水邊的植物
         if (z != Zone.SurfaceZ || MarketHome(wx, wy) == null) Provisions.Place(this, zone);
         if (z == Zone.SurfaceZ && HomeOf(wx, wy) == null) PlantBuilder.PlaceBank(zone, TerrainAt(wx, wy), new Random(ZoneSeed(wx, wy, z, PlantBuilder.BankSalt)));
+        // 雞與小甲蟲最後才放，其他東西的位置不受影響；市集沒有
+        if (z == Zone.SurfaceZ && MarketHome(wx, wy) == null)
+        {
+            var village = HomeOf(wx, wy) != null;
+            if (village) VillageBuilder.AddChickens(zone, VillagePlan.Of(this, wx, wy), new Random(ZoneSeed(wx, wy, z, VillageBuilder.ChickenSalt)));
+            VillageBuilder.ScatterBeetles(zone, new Random(ZoneSeed(wx, wy, z, VillageBuilder.BeetleSalt)), village);
+        }
         Restore(zone);
         return zone;
     }

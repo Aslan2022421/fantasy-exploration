@@ -27,7 +27,7 @@ public sealed partial class GameState
         if (c.HasPart<SporePuffer>()) return;
         var mate = c.GetPart<Companion>();
         if (mate != null && JoinPlayer(c)) return;
-        if (TryBeatFire(c) || Stumble(c) || RunAway(c) || Retreat(c, brain)) return;
+        if (TryBeatFire(c) || Stumble(c) || SwimAshore(c) || RunAway(c) || Retreat(c, brain)) return;
         if (mate != null && MoveAsTold(c, mate)) return;
         if (RequireTarget(c, brain) == null && FindTargetFor(c) is { } found) SetTarget(brain, TargetIdOf(found));
         if (RequireTarget(c, brain) is not { } target)
@@ -75,6 +75,10 @@ public sealed partial class GameState
         else if (++brain.PathFails > 1) NextTarget(brain);
         else brain.WaitTurns = rng.Next(1, 4);
     }
+
+    // 不會游泳的掉進深水：先往最近的岸游，上了岸才做別的事（G13）
+    private bool SwimAshore(GameObject c) => c.HasEffect<DrowningEffect>() && Pathfinder.Ashore(c.Zone!, c) is { } step
+        && CreatureStep(c, c.Zone!, c.X + step.dx, c.Y + step.dy);
 
     // 生物自己拍火：著火、生命剩一半以下、智力 7 以上、意志力 7 以上；花掉這次行動，體溫 −100
     private static bool TryBeatFire(GameObject c)

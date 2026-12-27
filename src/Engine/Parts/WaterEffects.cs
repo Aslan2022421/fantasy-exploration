@@ -51,11 +51,11 @@ public sealed class SwimmingEffect : WaterEffect
     public override EffectMark? Mark => new("α", DfColor.LightBlue);
 }
 
-// 溺水（G13）：不會游泳的生物在深水裡連續待滿 10 回合就溺死；離開深水就解除、重新計算。
+// 溺水（G13）：不會游泳的生物在深水裡連續待滿 20 回合就溺死；離開深水就解除、重新計算。
 // 開始時（冒險者）說還剩幾回合，剩 3 回合時警告；掉進深水會停下自動走路。
 public sealed class DrowningEffect : Effect, IHandle<EndTurnEvent>
 {
-    public const int Turns = 10, WarnAt = 3;
+    public const int Turns = 20, WarnAt = 3;
 
     public int TurnsLeft { get; set; } = Turns;
 
@@ -63,6 +63,9 @@ public sealed class DrowningEffect : Effect, IHandle<EndTurnEvent>
     public override string Details => $"在深水裡待滿 {Turns} 回合會溺死；還剩 {TurnsLeft} 回合。";
     public override EffectKind Kind => EffectKind.Respiratory | EffectKind.Negative;
     public override bool CountsDown => false;
+
+    // 溺死之前來不來得及走這麼多步：游泳慢，一步常常不只一回合
+    public bool CanSwim(int steps) => steps * (long)ActionManager.MoveCost(Parent.Stat(Stats.MoveSpeed, 100)) < TurnsLeft * (long)ActionManager.ActionCost;
 
     public override void OnApply()
     {

@@ -18,7 +18,7 @@ public sealed partial class GameState
     {
         var done = Quests.Count(q => q.GiverZone == Zone.Id);
         if (OfferSite(done) is { } site) return site;
-        // 託過一次事以後，偶爾會講起世界裡有名字的巨獸（G17）：三分之一機會，挑最近還沒被打倒的
+        // 託過一次事以後，偶爾會講起世界裡有名字的巨獸（G17）：三分之一機會，挑最近、還沒被打倒、冒險者打得過的
         if (done >= 1 && OfferGreatBeast(done) is { } beast) return beast;
         var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, 100 + done));
         var q = new Quest { GiverZone = Zone.Id, Id = Quests.Count + 1 };
@@ -63,9 +63,12 @@ public sealed partial class GameState
     {
         var r = new Random(World.ZoneSeed(Zone.WX, Zone.WY, Zone.Z, GreatBeastQuestSalt + done));
         if (r.Next(GreatBeastOffers) != 0) return null;
+        // 這一次的託付已經拒絕過：改託別的事
+        if (Zone.Creatures.Any(o => o.GetPart<Talker>() is { QuestGiver: true } && o.GetPart<Person>() is { Refused: > 0 })) return null;
         var prey = GreatBeasts.Of(World)
             .Where(b => !Deeds.Any(d => d.Kind == DeedKind.Big && (d.WX, d.WY) == (b.Lair.WX, b.Lair.WY)))
             .Where(b => !Quests.Any(q => q.SiteId == b.Lair.Id))
+            .Where(b => Difficulty.Value(Player, GameObjectFactory.Template(b.Blueprint)!) < Difficulty.Hard)
             .OrderBy(b => Math.Max(Math.Abs(b.Lair.WX - Zone.WX), Math.Abs(b.Lair.WY - Zone.WY))) 
             .ThenBy(b => (b.Lair.WX, b.Lair.WY)).FirstOrDefault();
         if (prey == null) return null;

@@ -1,6 +1,7 @@
 using GoRogue.Pathing;
 using SadRogue.Primitives;
 using SadRogue.Primitives.GridViews;
+using Path = GoRogue.Pathing.Path;
 
 namespace FantasyExploration.Engine;
 
@@ -20,8 +21,12 @@ public static class Pathfinder
         if (blocked != null && blocked.Contains((tx, ty))) return null;
         var far = Math.Max(Math.Abs(tx - mover.X), Math.Abs(ty - mover.Y));
         if (far == 0 || (far == 1 && !Passable(tx, ty))) return null;
-        return Step(zone, mover, tx, ty, (x, y) =>
-            (unseenPassable && !zone.Seen[x, y] ? blocked == null || !blocked.Contains((x, y)) : zone.Seen[x, y] && Passable(x, y)), knownOnly: true);
+        bool Open(int x, int y) => unseenPassable && !zone.Seen[x, y] ? blocked == null || !blocked.Contains((x, y)) : zone.Seen[x, y] && Passable(x, y);
+        if (Route(zone, mover, tx, ty, Open, knownOnly: true) is not { } path) return null;
+        // 在深水裡：照這條路游，溺死之前上不了岸，就先往最近的岸
+        if (mover.GetEffect<DrowningEffect>() is { } drowning && !drowning.CanSwim(path.Steps.TakeWhile(p => zone.IsDeep(p.X, p.Y)).Count() + 1)
+            && Ashore(zone, mover, Open, tx, ty) is { } shore) return shore;
+        return First(mover, path);
 
         // 同伴會跟冒險者換位，不算擋路；冒險者不自己走進蛛網
         bool Passable(int x, int y) => zone.PitAt(x, y) == null && StaysAshore(zone, mover, x, y)
@@ -33,9 +38,35 @@ public static class Pathfinder
     public static bool CompanionYields(Zone zone, GameObject mover, int x, int y) => mover.HasTag("Player")
         && zone.CreatureAt(x, y) is { IsCompanion: true, IsMobile: true } mate && zone.CanEnter(mover, x, y, mate);
 
-    // 不會游泳的不走進深水（G13：會溺死），也不走進黏人的樹液（Qud 的 InterruptAutowalk）；會游泳的不受限
-    public static bool StaysAshore(Zone zone, GameObject mover, int x, int y) => (mover.Swims || !zone.IsDeep(x, y))
+    // 不會游泳的在岸上不走進深水（G13：會溺死），也不走進黏人的樹液（Qud 的 InterruptAutowalk）；已經在裡面的可以走，才出得來
+    public static bool StaysAshore(Zone zone, GameObject mover, int x, int y) => (mover.Swims || !zone.IsDeep(x, y) || zone.IsDeep(mover.X, mover.Y))
         && (!zone.StopsAutoWalk(x, y) || zone.StopsAutoWalk(mover.X, mover.Y));
+
+    // 在深水裡的生物往最近的岸走的第一步；游不到岸是 null
+    public static (int dx, int dy)? Ashore(Zone zone, GameObject mover) =>
+        Ashore(zone, mover, (x, y) => zone.PitAt(x, y) == null && zone.CanEnter(mover, x, y), mover.X, mover.Y);
+
+    // 從深水裡一圈一圈往外找，步數最少的那一格岸；一樣近時挑離 (tx, ty) 近的
+    private static (int dx, int dy)? Ashore(Zone zone, GameObject mover, Func<int, int, bool> open, int tx, int ty)
+    {
+        var first = new Dictionary<(int x, int y), (int dx, int dy)> { [(mover.X, mover.Y)] = (0, 0) };
+        var ring = new List<(int x, int y)> { (mover.X, mover.Y) };
+        while (ring.Count > 0)
+        {
+            var next = new List<(int x, int y)>();
+            foreach (var at in ring)
+                foreach (var n in GameState.Neighbors(at.x, at.y))
+                {
+                    if (first.ContainsKey(n) || !open(n.x, n.y)) continue;
+                    first[n] = first[at] == (0, 0) ? (n.x - mover.X, n.y - mover.Y) : first[at];
+                    next.Add(n);
+                }
+            var shores = next.Where(p => !zone.IsDeep(p.x, p.y)).ToList();
+            if (shores.Count > 0) return first[shores.MinBy(p => Math.Max(Math.Abs(p.x - tx), Math.Abs(p.y - ty)))];
+            ring = next;
+        }
+        return null;
+    }
 
     // 生物追人：繞過牆、樹和其他生物走到目標旁邊；opensDoors 時沒鎖的關著的門（那格沒有別的生物）算走得過去；
     // canUnlock 對鎖著的門回傳 true（身上有鑰匙）才算走得過去；沒給就一律把鎖著的門當成走不過去（T7）
@@ -57,13 +88,16 @@ public static class Pathfinder
 
     // 起點和終點不管走不走得進去都當成可以，所以終點是人或箱子時，路會停在它面前。
     // 走一格的代價是 1 加那一格的難走程度（Qud 的 GridNode.Cost），能繞就不下水、不進孢子；knownOnly 是沒看過的格子不洩漏有什麼
-    private static (int dx, int dy)? Step(Zone zone, GameObject mover, int tx, int ty, Func<int, int, bool> passable, bool knownOnly = false)
+    private static (int dx, int dy)? Step(Zone zone, GameObject mover, int tx, int ty, Func<int, int, bool> passable) =>
+        Route(zone, mover, tx, ty, passable) is { } path ? First(mover, path) : null;
+
+    private static (int dx, int dy) First(GameObject mover, Path path) => (path.GetStep(0).X - mover.X, path.GetStep(0).Y - mover.Y);
+
+    private static Path? Route(Zone zone, GameObject mover, int tx, int ty, Func<int, int, bool> passable, bool knownOnly = false)
     {
         var view = new LambdaGridView<bool>(Zone.Width, Zone.Height, p => passable(p.X, p.Y));
         var cost = new LambdaGridView<double>(Zone.Width, Zone.Height, p => p == (tx, ty) || (knownOnly && !zone.Seen[p.X, p.Y]) ? 1 : 1 + zone.NavWeight(mover, p.X, p.Y));
         var path = new AStar(view, Distance.Chebyshev, cost, 1).ShortestPath(mover.X, mover.Y, tx, ty);
-        if (path == null || path.Length == 0) return null;
-        var first = path.GetStep(0);
-        return (first.X - mover.X, first.Y - mover.Y);
+        return path is { Length: > 0 } ? path : null;
     }
 }

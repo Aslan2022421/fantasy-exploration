@@ -96,20 +96,16 @@ public sealed partial class Conversation
         return rows;
     }
 
-    // 問家人：講得出名字與現在在哪（同村的講村裡哪一邊，搬走的講去哪個村子）
+    // 問家人：講得出名字與現在在哪（同村的講村裡哪一邊，搬走的講去哪一邊的村子）。朋友與對頭不講，查看時看得到
     private void Family()
     {
-        var kin = Relations.Of(game, who);
-        if (kin.Count == 0) { Say(Line("family.none")); return; }
-        var lines = kin.Select(r => r.Kind switch
+        var lines = Relations.Of(who).Where(r => r.IsFamily).Select(r => Line(r.Kind switch
         {
-            Relations.KinKind => Line("family.kin", ("name", r.Name), ("place", r.Where)),
-            Relations.SpouseKind => Line("family.spouse", ("name", r.Name), ("side", r.Where)),
-            Relations.LoverKind => Line("family.lover", ("name", r.Name), ("side", r.Where)),
-            Relations.FriendKind => Line("family.friend", ("name", r.Name), ("side", r.Where)),
-            _ => Line("family.rival", ("name", r.Name), ("side", r.Where)),
-        }).ToList();
-        Say(string.Join("\n", lines));
+            Relations.KinKind => "family.kin",
+            Relations.SpouseKind => "family.spouse",
+            _ => "family.lover",
+        }, ("name", r.Name), ("place", r.Where))).ToList();
+        Say(lines.Count == 0 ? Line("family.none") : string.Join("\n", lines));
     }
 
     // ---- 地方與人 ----

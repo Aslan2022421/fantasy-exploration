@@ -20,12 +20,15 @@ public static class Difficulty
     public static int Value(GameObject me, GameObject other) =>
         other.Stat(Stats.Level, 1) - me.Stat(Stats.Level, 1) + RoleModifier(other);
 
+    // 從這個數字起算「難」；村長不託、答應了會擔心你
+    public const int Hard = 5;
+
     // 難度文字
     public static string Text(int value) => value switch
     {
         >= 15 => "不可能",
         >= 10 => "非常難",
-        >= 5 => "難",
+        >= Hard => "難",
         >= -5 => "普通",
         >= -10 => "容易",
         _ => "不值一提",

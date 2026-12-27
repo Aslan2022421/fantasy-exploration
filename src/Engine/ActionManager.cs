@@ -28,6 +28,9 @@ public sealed class ActionManager
     // 輪到冒險者、也能行動，但由不得他（恐懼逃跑）：做完那一步並回傳花多少能量；0 是由玩家決定
     public Func<int>? ForcedPlayerTurn { get; set; }
 
+    // 每過一回合做一次，不管是在區裡跑還是自己趕路
+    public Action? EachTurn { get; set; }
+
     public static int MoveCost(int moveSpeed) => ActionCost * 100 / Math.Max(1, moveSpeed);
 
     // 跑到冒險者的能量滿 1000 為止；途中輪到的生物由 act 決定動作，回傳花了多少能量
@@ -75,6 +78,7 @@ public sealed class ActionManager
         if (Segments % SegmentsPerTurn == 0)
             foreach (var o in running().SelectMany(z => z.AllObjects()).ToList())
                 if (o.Zone != null) EndTurn(o);
+        if (Segments % SegmentsPerTurn == 0) EachTurn?.Invoke();
     }
 
     // 一回合結束：送給這樣東西，以及它背包裡、身上的東西。沒有腦的東西（家具、物品）身上的效果在這時候倒數
@@ -105,7 +109,11 @@ public sealed class ActionManager
             BeginAction(player);
             var until = start + length * i / count;
             for (var turns = until / SegmentsPerTurn - Segments / SegmentsPerTurn; turns > 0 && !player.IsDead; turns--) EndTurn(player);
-            if (eachSegment == null) Segments = until;
+            if (eachSegment == null)
+            {
+                Segments = until;
+                EachTurn?.Invoke();
+            }
             while (Segments < until)
             {
                 Segments++;

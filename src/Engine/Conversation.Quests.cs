@@ -9,6 +9,7 @@ public sealed partial class Conversation
         if (q.Ready) return Finish($"you.done.{q.Word}", q, () => Line($"done.{q.Word}"));
         return Topic("you.progress", () => Say(q.Kind switch
         {
+            QuestKind.Parcel => Line(game.HeldFor(q) == null ? "progress.parcel.lost" : "progress.parcel", ("thing", q.TargetName), ("name", q.Receiver)),
             _ when q.IsDelivery => game.HeldFor(q) == null ? Line("progress.lost") : Line("progress.delivery", ("name", q.Receiver), ("way", WayOf(q))),
             QuestKind.Fetch => Line("progress.fetch", ("thing", q.TargetName)),
             QuestKind.Site => Line("progress.site", ("place", q.TargetName)) + WayTo(q),
@@ -39,8 +40,8 @@ public sealed partial class Conversation
         return new(You(mine ? "you.deliver" : "you.deliver.other", with), TalkAct.Reward, () => (Finishing, Text) = (q, Line(mine ? $"receive.{q.Word}" : "receive.other", with)));
     }
 
-    // 託你的事可以說不做了的；狼、哥布林與找地點的照舊不能
-    private Quest? CanGiveUp => game.CurrentQuest is { IsDelivery: true } q ? q : null;
+    // 狼、哥布林與找地點的照舊不能說不做
+    private Quest? CanGiveUp => game.CurrentQuest is { } q && game.CanGiveUp(q) ? q : null;
 
     private TalkOption GiveUp(Quest q) => Topic("you.giveup", () => (Text, Options) = (Line("giveup.sure"), new List<TalkOption>
     {
@@ -68,7 +69,9 @@ public sealed partial class Conversation
             _ when q.IsDelivery => Line($"quest.{q.Word}", ("thing", q.TargetName), ("way", WayOf(q)), ("name", q.Receiver)),
             _ => Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place), ("count", GameState.CountWord(q.Thieves))),
         };
-        Consider(q, (last == null ? "" : Line("quest.again", ("thing", last.TargetName))) + ask, asked: false);
+        // 上一件託你送的逾期了，先說那一件
+        var late = game.Quests.LastOrDefault(o => o.TurnedIn && o.GiverZone == game.Zone.Id) is { Outcome: Quest.Overdue } missed ? missed : null;
+        Consider(q, (late != null ? Line("quest.late", ("thing", late.TargetName)) : last == null ? "" : Line("quest.again", ("thing", last.TargetName))) + ask, asked: false);
     }
 
     private void Consider(Quest q, string text, bool asked)

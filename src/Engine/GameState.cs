@@ -57,6 +57,7 @@ public sealed partial class GameState
         rng = new Random(seed);
         World = new ZoneManager(seed) { Game = this };
         Actions.Rng = rng;
+        Actions.EachTurn = CheckParcels;
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;
         Actions.ReturnEachTurn = () => VoluntarySleep != null;
         var (wx, wy) = World.Villages[0];
@@ -80,6 +81,7 @@ public sealed partial class GameState
         World = world;
         World.Game = this;
         Actions.Rng = rng;
+        Actions.EachTurn = CheckParcels;
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;
         Actions.ReturnEachTurn = () => VoluntarySleep != null;
         Zone = zone;

@@ -86,7 +86,9 @@ public sealed partial class GameState
     {
         if (!q.Ready && (!q.IsDelivery || q.TurnedIn || HeldFor(q) == null)) return "";
         var rewards = RewardsOf(q)[choice];
-        if (q.Kind == QuestKind.Fetch || q.IsDelivery) Bag.Objects.RemoveAll(o => IsQuestItem(o, q));
+        if (q.IsDelivery) HandIn(HeldFor(q)!);
+        if (q.Kind == QuestKind.Fetch) Bag.Objects.RemoveAll(o => IsQuestItem(o, q));
+        var reputation = ReputationFor(q);
         Close(q, "");
         var names = string.Join("、", rewards.Select(o => o.Name));
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
@@ -96,10 +98,13 @@ public sealed partial class GameState
         AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, q.Kind == QuestKind.Slay ? q.TargetName : "",
             q.Kind == QuestKind.Site ? q.TargetName : q.IsDelivery ? q.Place : "", q.Kind is QuestKind.Slay or QuestKind.Site ? "" : q.TargetName);
         // 每次交都加那一村的聲望（自訂：Qud 一村只有一兩個任務）
-        var home = q.GiverZone == ZoneManager.MakeId(World.Villages[0].x, World.Villages[0].y, Zone.SurfaceZ);
-        ChangeReputation(Factions.OfVillage(wx, wy), home && Quests.Count(o => o.Done && o.GiverZone == q.GiverZone) == 1 ? FirstQuestReputation : QuestReputation);
+        ChangeReputation(Factions.OfVillage(wx, wy), reputation);
         return names;
     }
+
+    // 做完這一件加多少聲望；送物品逾期扣的也是這麼多
+    private int ReputationFor(Quest q) => q.GiverZone == ZoneManager.MakeId(World.Villages[0].x, World.Villages[0].y, Zone.SurfaceZ)
+        && !Quests.Any(o => o.Done && o.GiverZone == q.GiverZone) ? FirstQuestReputation : QuestReputation;
 
     private static bool IsQuestItem(GameObject o, Quest q) => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString();
 

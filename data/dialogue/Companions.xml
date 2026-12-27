@@ -51,6 +51,9 @@
   <say Id="mate.quest.goods" Temper="Warm">那邊的人還在等吧？我們走快一點。</say>
   <say Id="mate.quest.goods" Temper="Timid">帶著一箱東西走路……會不會被盯上啊？</say>
   <say Id="mate.quest.goods" Temper="Cool">箱子你搬，我走後面。</say>
+  <say Id="mate.quest.parcel" Temper="Warm">人家急著要，我們別在路上玩了！</say>
+  <say Id="mate.quest.parcel" Temper="Timid">要是來不及怎麼辦？……我們現在就走好不好。</say>
+  <say Id="mate.quest.parcel" Temper="Cool">來不及就留著用。你決定。</say>
   <say Id="mate.quest.fetch" Temper="Warm">那東西對人家很重要吧？我們去找回來。</say>
   <say Id="mate.quest.fetch" Temper="Timid">偷東西的還沒走遠吧……你走前面好不好？</say>
   <say Id="mate.quest.fetch" Temper="Cool">找東西我沒意見。你決定。</say>
@@ -70,6 +73,9 @@
   <say Id="mate.deed.Goods" Temper="Warm">這下那邊有得用了。這一趟值得！</say>
   <say Id="mate.deed.Goods" Temper="Timid">總算不用再顧著那個箱子了……</say>
   <say Id="mate.deed.Goods" Temper="Cool">箱子沒了，走路輕鬆多了。</say>
+  <say Id="mate.deed.Parcel" Temper="Warm">趕上了！我就說我們走得快吧。</say>
+  <say Id="mate.deed.Parcel" Temper="Timid">趕上了……我一路上都在算日子。</say>
+  <say Id="mate.deed.Parcel" Temper="Cool">趕上了。現在可以慢慢走了吧。</say>
   <say Id="mate.deed.Site" Temper="Warm">原來真的找得到！下次再有這種事，記得叫我。</say>
   <say Id="mate.deed.Site" Temper="Timid">總算回來了……腳好痠。</say>
   <say Id="mate.deed.Site" Temper="Cool">路是走了不少。下一件呢？</say>

@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 沒有狼與哥布林要處理時，村長改託的事（使用者定）：送信、送產物。
+// 沒有狼與哥布林要處理時，村長改託的事（使用者定）：送信、送產物、送一件物品（GameState.Parcels）。
 // 送到收件人手上就當場結清、由對方拿報酬出來（v0.1.7 的 villager-quest），不用再回來。
 // 託過的同一種，結束後隔 30 天才會再有，跟狼與哥布林一樣
 public sealed partial class GameState
@@ -13,7 +13,7 @@ public sealed partial class GameState
 
     private const int ErrandSalt = 124;
 
-    private static readonly QuestKind[] Errands = { QuestKind.Letter, QuestKind.Goods };
+    private static readonly QuestKind[] Errands = { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel };
 
     // 各村開過口、還沒接的。跟找地點的一樣存著，之後再問還是同一件
     public List<Quest> ErrandOffers { get; } = new();
@@ -33,7 +33,7 @@ public sealed partial class GameState
         return q;
     }
 
-    // 這個村子最近才託過這一種：做完、放棄的都算
+    // 這個村子最近才託過這一種：做完、放棄、逾期的都算
     private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Zone.Id
         && Actions.Turns < q.EndTurn + (long)IntruderDays * Calendar.TurnsPerDay);
 
@@ -41,6 +41,7 @@ public sealed partial class GameState
     private Quest? MakeErrand(QuestKind kind, Random r) => kind switch
     {
         QuestKind.Letter => SendTo(NearVillages, r, new Quest { Kind = kind, TargetName = "送信" }),
+        QuestKind.Parcel => ParcelQuest(r),
         _ => GoodsQuest(r),
     };
 
@@ -70,6 +71,7 @@ public sealed partial class GameState
         (q.Title, q.Text) = q.Kind switch
         {
             QuestKind.Letter => ($"送信給{q.Receiver}", $"把信送到村子{Compass(to.x - Zone.WX, to.y - Zone.WY)}邊，交給{where}。"),
+            QuestKind.Parcel => ($"把{q.TargetName}送給{q.Receiver}", $"把{q.TargetName}送到村子{Compass(to.x - Zone.WX, to.y - Zone.WY)}邊，交給{where}。"),
             _ => ($"把{q.TargetName}送給{q.Receiver}", $"那邊不產{q.TargetName}。把貨箱送到村子{Compass(to.x - Zone.WX, to.y - Zone.WY)}邊，交給{where}。"),
         };
         return q;
@@ -82,7 +84,7 @@ public sealed partial class GameState
         if (!q.IsDelivery) return;
         var at = ZoneOf(q.Target);
         Reveal(new Site(Site.Village, at.WX, at.WY));
-        var item = Stow(q.Kind == QuestKind.Letter ? MakeLetter(q) : MakeCargo(q));
+        var item = Stow(q.Kind switch { QuestKind.Letter => MakeLetter(q), QuestKind.Parcel => StartParcel(q), _ => MakeCargo(q) });
         Log.Add($"你收下了{item.Name}。");
         CheckQuestItems();
         if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
@@ -106,8 +108,15 @@ public sealed partial class GameState
         return cargo;
     }
 
-    // 帶在身上、要送的那一件；不在身上是 null
-    public GameObject? HeldFor(Quest q) => Bag.Objects.FirstOrDefault(o => IsQuestItem(o, q));
+    // 帶在身上、要送的那一件，裝備著的也算；不在身上是 null
+    public GameObject? HeldFor(Quest q) => Bag.Objects.FirstOrDefault(o => IsQuestItem(o, q) || IsParcel(o, q)) ?? Body.Equipped.Values.FirstOrDefault(o => IsParcel(o, q));
+
+    // 從身上交出去；裝備著的直接拿下來
+    private void HandIn(GameObject item)
+    {
+        if (Bag.Objects.Remove(item)) return;
+        Body.Equipped.Remove(Body.Equipped.First(kv => kv.Value == item).Key);
+    }
 
     // ---- 交件 ----
 
@@ -127,9 +136,14 @@ public sealed partial class GameState
 
     // ---- 放棄 ----
 
-    // 跟託的村長說不做了：信與貨箱還回去，掉在別處的也不留
+    // 託你的事可以說不做了的；物品不在身上就不能說，等逾期一起算
+    public bool CanGiveUp(Quest q) => !q.TurnedIn && q.IsDelivery && (q.Kind != QuestKind.Parcel || HeldFor(q) != null);
+
+    // 跟託的村長說不做了：東西還回去，信與貨箱掉在別處的也不留
     public void GiveUp(Quest q)
     {
+        if (!CanGiveUp(q)) return;
+        if (q.Kind == QuestKind.Parcel) HandIn(HeldFor(q)!);
         TakeQuestItems(q);
         Close(q, Quest.Dropped);
         Log.Add($"你放棄了任務「{q.Title}」。");
@@ -154,7 +168,8 @@ public sealed partial class GameState
     }
 
     // 任務頁右邊寫的：做到哪裡
-    public string StatusOf(Quest q) => !q.IsDelivery || q.TurnedIn ? q.Status : HeldFor(q) == null ? "東西不在身上" : "還沒送到";
+    public string StatusOf(Quest q) => !q.IsDelivery || q.TurnedIn ? q.Status
+        : (HeldFor(q) == null ? "東西不在身上" : "還沒送到") + (q.Kind == QuestKind.Parcel ? "，" + TimeLeft(q) : "");
 
     private static (int WX, int WY) ZoneOf(string id)
     {

@@ -186,7 +186,7 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
             .Select(a => new ListRow(null, a.Text, "", () => startAction(o, a)));
 
     private string About(GameObject o) =>
-        $"{o.Description}\n{MenuHost.Describe(o, Game.Player)}{string.Concat(MenuHost.ModLines(o).Select(l => "\n" + l))}{(Game.NoteOf(o) is { } note ? $"\n筆記：{note}" : "")}".Trim();
+        $"{o.Description}\n{MenuHost.Describe(o, Game.Player)}{string.Concat(MenuHost.ModLines(o).Select(l => "\n" + l))}{(Game.DeliveryTextOf(o) is { Length: > 0 } delivery ? "\n" + delivery : "")}{(Game.NoteOf(o) is { } note ? $"\n筆記：{note}" : "")}".Trim();
 
     // 換下哪一件，以及差在哪；一樣好就只寫換下誰
     private List<string> Replaces(BodySlot s, GameObject now) =>

@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 沒有狼與哥布林時村長託的事（GameState.Errands）：送信、送產物
+// 沒有狼與哥布林時村長託的事（GameState.Errands）：送信、送產物、送一件物品
 public class ErrandTests
 {
     public ErrandTests() => TestData.Load();
@@ -55,6 +55,7 @@ public class ErrandTests
     [Theory]
     [InlineData(QuestKind.Letter)]
     [InlineData(QuestKind.Goods)]
+    [InlineData(QuestKind.Parcel)]
     public void 接下拿到東西_地圖標出來_讀檔後交給那個人_當場拿報酬(QuestKind kind)
     {
         var (g, q) = Offered(kind);
@@ -71,7 +72,8 @@ public class ErrandTests
         g = ConditionTests.Reload(g);
         q = g.CurrentQuest!;
         Assert.NotNull(g.HeldFor(q));
-        Assert.Equal("還沒送到", g.StatusOf(q));
+        Assert.Contains(q.Receiver, g.DeliveryTextOf(g.HeldFor(q)!));
+        Assert.StartsWith("還沒送到", g.StatusOf(q));
         Assert.True(g.KnowsVillage(At(q.Target).x, At(q.Target).y));
         Assert.Equal("!", MapGlyph(g, q.Target));
         Assert.False(q.Ready);
@@ -189,7 +191,7 @@ public class ErrandTests
     [Fact]
     public void 問幾次_拒絕後_讀檔後都是同一件()
     {
-        foreach (var kind in new[] { QuestKind.Letter, QuestKind.Goods })
+        foreach (var kind in new[] { QuestKind.Letter, QuestKind.Goods, QuestKind.Parcel })
         {
             var (g, q) = Offered(kind);
             Assert.Same(q, g.OfferQuest());
@@ -220,5 +222,88 @@ public class ErrandTests
         Assert.Null(g.OfferQuest());
         Assert.Equal(Speech.Raw("quest.none").Single(), Pick(new Conversation(g, Elder(g)), "you.help").Text);
         Assert.Null(g.CurrentQuest);
+    }
+
+    // ---- 送一件物品 ----
+
+    [Fact]
+    public void 物品是真的東西_裝備著也交得了_賣掉買回來也行()
+    {
+        var (g, q) = Offered(QuestKind.Parcel, q => GameObjectFactory.Create(q.Item).HasPart<MeleeWeapon>());
+        Accept(g);
+        var item = g.HeldFor(q)!;
+        Assert.Equal(q.Item, item.Blueprint);
+        Assert.False(item.IsImportant);
+        Assert.True(g.CanSell(item));
+        Assert.True(g.Equip(item, Body.EquipSlotsFor(item).First()));
+        Assert.DoesNotContain(item, g.Bag.Objects);
+        Assert.Same(item, g.HeldFor(q));
+        g = ConditionTests.Reload(g);
+        q = g.CurrentQuest!;
+        Go(g, q.Target);
+        var held = g.HeldFor(q)!;
+        Assert.NotEqual("", g.TurnInQuest(q));
+        Assert.DoesNotContain(held, g.Player.GetPart<Body>()!.Equipped.Values);
+        Assert.DoesNotContain(held, g.Bag.Objects);
+        Assert.True(q.Done);
+    }
+
+    // 期限是路程加兩天。在區裡等、睡覺、在世界地圖上趕路，時間都算
+    [Theory]
+    [InlineData("等待")]
+    [InlineData("趕路")]
+    [InlineData("睡覺")]
+    public void 逾期就歸你_兩邊聲望各扣一次(string how)
+    {
+        var (g, q) = Offered(QuestKind.Parcel, q => At(q.GiverZone) != (121, 37));
+        TestData.NeverThirsty(g);
+        var home = g.Zone.Id;
+        Accept(g);
+        var (tx, ty) = At(q.Target);
+        Assert.Equal((int)g.Actions.Turns + 2 * Calendar.TurnsPerDay + g.TravelTurns(tx, ty), q.Due);
+        Assert.Contains("天", g.StatusOf(q));
+        g.Actions.Segments = (q.Due - 3L) * ActionManager.SegmentsPerTurn;
+        g.Wait();
+        Assert.False(q.TurnedIn);
+        Assert.EndsWith("剩不到一天", g.StatusOf(q));
+        if (how == "趕路")
+        {
+            foreach (var o in g.Zone.Creatures.Where(g.IsHostile).ToList()) g.Zone.Remove(o);
+            Assert.True(g.EnterWorldMap());
+            for (var i = 0; i < 4 && !q.TurnedIn; i++) g.PlayerStep(i % 2 == 0 ? 1 : -1, 0);
+        }
+        else if (how == "睡覺") g.Player.ApplyEffect(new AsleepEffect { Voluntary = false, Duration = 10 });
+        for (var i = 0; i < 12 && !q.TurnedIn; i++) g.Wait();
+        Assert.Equal((Quest.Overdue, false), (q.Outcome, q.Done));
+        Assert.Equal((-100, -100), (Rep(g, home), Rep(g, q.Target)));
+        Assert.Contains(g.Log, l => l.StartsWith($"任務「{q.Title}」逾期了，") && l.EndsWith("歸你了。"));
+        var item = g.Bag.Objects.First(o => o.Blueprint == q.Item);
+        Assert.False(item.Tags.ContainsKey(GameState.ParcelTag));
+        Assert.Null(g.HeldFor(q));
+        for (var i = 0; i < 5; i++) g.Wait();
+        Assert.Equal((-100, -100), (Rep(g, home), Rep(g, q.Target)));
+        // 村長記得，三十天內也不再託送物品
+        if (g.OnWorldMap) Assert.True(g.LeaveWorldMap());
+        Go(g, home);
+        Assert.NotEqual(QuestKind.Parcel, g.OfferQuest()?.Kind);
+        if (g.OfferQuest() != null) Assert.StartsWith(Speech.Say("quest.late", null, ("thing", q.TargetName)), Pick(new Conversation(g, Elder(g)), "you.help").Text);
+    }
+
+    [Fact]
+    public void 物品弄丟了不能放棄_等到逾期_還在身上可以還回去()
+    {
+        var (g, q) = Offered(QuestKind.Parcel);
+        Accept(g);
+        var item = g.HeldFor(q)!;
+        g.Bag.Objects.Remove(item);
+        var talk = new Conversation(g, Elder(g));
+        Assert.False(Has(talk, "you.giveup"));
+        Assert.Equal(Speech.Say("progress.parcel.lost", null, ("thing", q.TargetName), ("name", q.Receiver)), Pick(talk, "you.progress").Text);
+        Assert.StartsWith("東西不在身上", g.StatusOf(q));
+        g.Bag.Add(item);
+        Pick(Pick(new Conversation(g, Elder(g)), "you.giveup"), "you.giveup.yes");
+        Assert.Equal(Quest.Dropped, q.Outcome);
+        Assert.DoesNotContain(item, g.Bag.Objects);
+        Assert.Equal(0, Rep(g, q.GiverZone));
     }
 }

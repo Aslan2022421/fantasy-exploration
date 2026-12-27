@@ -44,6 +44,7 @@ internal sealed partial class PlaceMenus
         {
             foreach (var line in MenuHost.ModLines(o)) rows.Add(new ListRow(null, "     " + line, "", null, Tint: Palette.OfQud('C')));
             if (Game.ShownContents(o) is { Length: > 0 } shown) Dim("裡面：" + shown, 5);
+            if (Game.DeliveryTextOf(o) is { Length: > 0 } delivery) Dim(delivery, 2);
             if (Game.NoteOf(o) is { } note) Dim("筆記：" + note, 5);
             return rows;
         }

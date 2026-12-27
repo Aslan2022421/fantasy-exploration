@@ -224,12 +224,19 @@
   <say Id="quest.goods">我們這裡{thing}多到用不完，{way}那個村子倒是一點都沒有。{name}託人來問好幾次了，你能不能幫我送一箱過去？</say>
   <say Id="you.goods.why">那邊自己沒有嗎？</say>
   <say Id="goods.why">沒有。那種地方出不了這個，只能等別人送。</say>
+  <say Id="quest.parcel">有樣東西要給{way}那個村子的{name}，是{thing}，那邊急著要。你腳程快的話，能不能幫我跑一趟？</say>
+  <say Id="you.parcel.why">要是晚到了呢？</say>
+  <say Id="parcel.why">路上的時間不算，我再等你兩天。再晚，那邊就自己想辦法了。東西你留著，不過我跟那邊都不會太高興。</say>
+  <say Id="quest.late">上次託你送的{thing}一直沒有到，我跟那邊都很難交代。這次真的要拜託你了。</say>
   <say Id="accept.carry">東西拿好，路上小心。</say>
   <say Id="progress.delivery">還沒送到？沒關係，{name}就在{way}那個村子，不會跑掉。</say>
+  <say Id="progress.parcel">還沒送過去？{name}在等呢，快一點。</say>
+  <say Id="progress.parcel.lost">……{thing}呢？你不要跟我說不見了。{name}還在等啊。</say>
   <say Id="progress.lost">不見了？……你再回頭找找看。真的找不到，跟我說一聲就好。</say>
   <say Id="you.deliver">有人託我把{thing}帶來給你。</say>
   <say Id="receive.letter">給我的？……是那邊的字。謝謝你跑這一趟。來，這幾樣你挑一樣帶走。</say>
   <say Id="receive.goods">總算來了！我們這裡一直缺這個。來，這幾樣你挑一樣，別客氣。</say>
+  <say Id="receive.parcel">來得正好，我就等這個。謝謝你趕過來。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.deliver.other">我這裡有{thing}，是要給{name}的。</say>
   <say Id="receive.other">{name}啊……已經不在了。交給我吧，我會收好。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.giveup">你託我的事，我做不了了。</say>
@@ -291,6 +298,8 @@
   <say Id="news.Letter.heard">你就是幫{way}那個村子送信的人？我們這邊也缺一個呢。</say>
   <say Id="news.Goods.seen">{elder}最近心情很好，逢人就說你的事。</say>
   <say Id="news.Goods.heard">你就是幫{way}那個村子送{thing}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Parcel.seen">{elder}最近心情很好，逢人就說你的事。</say>
+  <say Id="news.Parcel.heard">你就是幫{way}那個村子送{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.tail" Temper="Warm">哪天見到，我一定要請那個人喝一杯。</say>
   <say Id="news.tail" Temper="Timid">會做這種事的人，也挺可怕的吧。</say>
   <say Id="news.tail" Temper="Cool">跟我沒什麼關係就是了。</say>

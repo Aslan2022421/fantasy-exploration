@@ -1,16 +1,33 @@
-"""編譯整個方案再跑測試。後面接類別名就只跑那幾組，不接就全部跑。"""
+"""編譯整個方案再跑測試。
+後面接類別名就只跑那幾組；--changed 看 git 改了哪裡自己挑（後面可接比較的提交，預設 HEAD）；--fast 跑快的；不接就全部跑。"""
 import sys
 import time
 
+from changed import pick
 from common import SLN, build, dotnet
 
+args = sys.argv[1:]
+names, kind = args, "相關" if args else "全部"
+if args[:1] == ["--changed"]:
+    names, why = pick(*args[1:2])
+    print(why)
+    if names == []:
+        print("沒有挑到測試")
+        sys.exit(0)
+    kind = "快的" if names is None else "相關"
+elif args[:1] == ["--fast"]:
+    names, kind = None, "快的"
+only = []
+if kind == "快的":
+    only = ["--filter", "Speed!=Slow"]
+elif names:
+    print("、".join(names))
+    only = ["--filter", "|".join(f"FullyQualifiedName~{n}" for n in names)]
 build()
-names = sys.argv[1:]
-only = ["--filter", "|".join(f"FullyQualifiedName~{n}" for n in names)] if names else []
 start = time.time()
 code, text = dotnet("test", SLN, "-c", "Release", "--no-build", *only)
 print(text.strip())
-print(f"{'相關' if names else '全部'}測試花了 {time.time() - start:.0f} 秒，結束代碼 {code}")
+print(f"{kind}測試花了 {time.time() - start:.0f} 秒，結束代碼 {code}")
 if "Engine.Tests.dll" not in text.splitlines()[-1] and code == 0:
     print("沒有看到測試結果那一行，可能是類別名打錯，一個都沒跑到")
     code = 1

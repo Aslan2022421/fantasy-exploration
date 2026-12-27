@@ -1,4 +1,5 @@
 using FantasyExploration.Engine;
+using SadRogue.Primitives;
 using Page = FantasyExploration.Engine.JournalPage;
 
 namespace FantasyExploration.Game;
@@ -12,6 +13,8 @@ internal sealed partial class CharacterSheet
     private readonly ListPlace[] journalPlaces = JournalPages.Select(_ => new ListPlace()).ToArray();
     private int journalPage;
     private readonly HashSet<string> closedJournal = new();
+    // 地點頁每一列對到哪一個地點（分類標題與空清單是 null），地圖停在選到的那一條（R24）
+    private List<KnownPlace?> placeAtRow = new();
 
     private void OpenJournal() => host.Open(new WindowSpec("", journalPage switch
     {
@@ -19,6 +22,8 @@ internal sealed partial class CharacterSheet
     })
     {
         Tabs = Pages, Tab = JournalPage, OnTab = Open, Size = host.SheetSize, Place = journalPlaces[journalPage],
+        HelpAt = journalPage == 0 ? host.SheetSize.X * 3 / 5 : 0,
+        SidePaint = journalPage == 0 ? (surface, x, y, w, h) => DrawPlaceMap(surface, x, y, w, h, SelectedPlace()) : null,
         SubTabs = JournalPages, SubTab = journalPage, OnSubTab = to => { journalPage = to; OpenJournal(); },
         Insert = journalPage switch { 0 => () => Write(Page.Places, "記下這個地方"), 2 => () => Write(Page.Chronicle, "記進年表"), 3 => () => Write(Page.Notes, "寫筆記"), _ => null },
     });
@@ -53,21 +58,62 @@ internal sealed partial class CharacterSheet
             return dx == 0 && dy == 0 ? "就在這一帶" : $"{GameState.Compass(dx, dy)}　{Math.Max(Math.Abs(dx), Math.Abs(dy))} 格";
         }
         var rows = new List<ListRow>();
+        placeAtRow = new();
         foreach (var group in game.KnownPlaces().GroupBy(p => p.Category))
         {
             rows.Add(Group("地點" + group.Key, group.Key, $"{group.Count()} 處"));
+            placeAtRow.Add(null);
             if (closedJournal.Contains("地點" + group.Key)) continue;
-            rows.AddRange(group.Select(p => new ListRow(null, $"  {(p.Marked ? "[X]" : "[ ]")} {p.Name}", $"{(p.Been ? "" : "沒去過　")}{Where(p)}", () =>
+            foreach (var p in group)
             {
-                game.ToggleMark(p);
-                host.Refresh();
-                // 標不標會換位置，亮著的跟著它走
-                journalPlaces[0].Selected = PlaceRows().FindIndex(r => r.Text.EndsWith($"] {p.Name}"));
-                OpenJournal();
-            }) { Delete = p.Own is { } own ? Erase(own) : null }));
+                rows.Add(new ListRow(null, $"  {(p.Marked ? "[X]" : "[ ]")} {p.Name}", $"{(p.Been ? "" : "沒去過　")}{Where(p)}", () =>
+                {
+                    game.ToggleMark(p);
+                    host.Refresh();
+                    // 標不標會換位置，亮著的跟著它走
+                    journalPlaces[0].Selected = PlaceRows().FindIndex(r => r.Text.EndsWith($"] {p.Name}"));
+                    OpenJournal();
+                }) { Delete = p.Own is { } own ? Erase(own) : null });
+                placeAtRow.Add(p);
+            }
         }
-        if (rows.Count == 0) rows.Add(Nothing("還沒有記下任何地點"));
+        if (rows.Count == 0) { rows.Add(Nothing("還沒有記下任何地點")); placeAtRow.Add(null); }
         return rows;
+    }
+
+    // 地點頁選到的那一條（沒有是 null）
+    private KnownPlace? SelectedPlace() =>
+        journalPlaces[0].Selected >= 0 && journalPlaces[0].Selected < placeAtRow.Count ? placeAtRow[journalPlaces[0].Selected] : null;
+
+    // 地點頁右邊的世界地圖（R24）：以選到的那一條（沒選就以現在的位置）為中心，畫世界地圖上的地形與記號
+    private void DrawPlaceMap(SadConsole.ISurface surface, int x, int y, int w, int h, KnownPlace? at)
+    {
+        var game = host.Game;
+        const int size = ZoneManager.ZonesPerCell;
+        var map = game.World.WorldMap;
+        var (px, py) = game.OnWorldMap ? (game.Player.X, game.Player.Y) : (game.Zone.WX / size, game.Zone.WY / size);
+        var (cx, cy) = at is { } p ? (p.WX / size, p.WY / size) : (px, py);
+        for (var sy = 0; sy < h; sy++)
+            for (var sx = 0; sx < w; sx++)
+            {
+                var wx = cx - w / 2 + sx;
+                var wy = cy - h / 2 + sy;
+                if (wx < 0 || wy < 0 || wx >= Zone.Width || wy >= Zone.Height)
+                {
+                    UiText.Print(surface, x + sx, y + sy, " ", Color.Black);
+                    continue;
+                }
+                var r = map.TopRender(wx, wy);
+                UiText.Print(surface, x + sx, y + sy, r == null ? " " : r.RenderString[..1], r == null ? Color.Black : Palette.OfMap(r.ShownColor));
+            }
+        void Mark(int mx, int my, string glyph, Color c)
+        {
+            var sx = mx - cx + w / 2;
+            var sy = my - cy + h / 2;
+            if (sx >= 0 && sy >= 0 && sx < w && sy < h) UiText.Print(surface, x + sx, y + sy, glyph, c);
+        }
+        Mark(px, py, "@", Color.White);
+        if (at is { } sel) Mark(sel.WX / size, sel.WY / size, "※", Palette.Of(DfColor.Yellow));
     }
 
     // 一座遺跡、一個古國、一個國家一組，知道幾段列幾段

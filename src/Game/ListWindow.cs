@@ -50,6 +50,8 @@ internal sealed record WindowSpec(string Title, List<ListRow> Rows)
     public Point? Size { get; init; }
     // 清單佔到第幾欄，右邊留給說明；0 是不留
     public int HelpAt { get; init; }
+    // 右邊除了說明再畫別的東西（表面、x、y、寬、高）；日誌地點頁的世界地圖用（R24）
+    public Action<ISurface, int, int, int, int>? SidePaint { get; init; }
     public (int x, int y)? Away { get; init; }
 
     // 問是或否；做了救不回來的（no）一開始亮著「否」
@@ -175,7 +177,11 @@ internal sealed class ListWindow : Console
             else UiText.Print(this, textX, y, r.Text, r.Dim ? Palette.Of(DfColor.DarkGray) : r.Tint ?? Color.White, detailX - textX - (r.Detail == "" ? 0 : 1));
             UiText.Print(this, detailX, y, r.Detail, Palette.Of(DfColor.LightGray));
         }
-        if (spec.HelpAt > 0) DrawHelp();
+        if (spec.HelpAt > 0)
+        {
+            DrawHelp();
+            spec.SidePaint?.Invoke(this, spec.HelpAt + 1, rowTop, Width - spec.HelpAt - 3, Height - rowTop - 2);
+        }
         int above = scroll, below = spec.Rows.Count - scroll - capacity;
         if (above > 0 || below > 0)
             UiText.Print(this, 3, Height - 1, $" {(above > 0 ? $"↑{above} " : "")}{(below > 0 ? $"↓{below} " : "")}", Palette.Of(DfColor.Yellow));

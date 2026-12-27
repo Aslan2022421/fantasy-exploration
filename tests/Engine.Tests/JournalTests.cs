@@ -113,4 +113,20 @@ public class JournalTests
         g.KnownDishes.Add("NotADish");
         Assert.Single(g.KnownDishList());
     }
+
+    // R24：第一次走到某個聚落有建築的區，年表記下一條；再去不重複
+    [Fact]
+    public void 第一次到某個村子記進年表_只記一次()
+    {
+        var g = new GameState(5);
+        var v = Far(g);
+        g.GoTo(v.x, v.y);
+        var entry = Assert.Single(g.Chronicle(), e => e.Text.EndsWith("第一次來到" + g.VillageName(v.x, v.y) + "。"));
+        Assert.Null(entry.Own);
+        g.GoTo(v.x, v.y);
+        Assert.Single(g.Chronicle(), e => e.Text.EndsWith("第一次來到" + g.VillageName(v.x, v.y) + "。"));
+        // 村民不會拿這件事當新聞
+        if (g.Zone.Creatures.FirstOrDefault(o => o.HasPart<Person>() && o.HasPart<Talker>()) is { } who)
+            Assert.DoesNotContain(g.NewsFor(who.GetPart<Person>()!), n => n.Deed.Kind == DeedKind.Visit);
+    }
 }

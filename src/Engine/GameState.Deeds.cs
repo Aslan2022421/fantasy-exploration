@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-public enum DeedKind { Lair, Big, Relic, Slay, Fetch, Site }
+public enum DeedKind { Lair, Big, Relic, Slay, Fetch, Site, Visit }
 
 // 冒險者做過、會傳出去的一件事：在哪一區、第幾回合，跟什麼怪物、地方、東西有關。存檔直接序列化
 public sealed class Deed
@@ -63,6 +63,8 @@ public sealed partial class GameState
         for (var i = Deeds.Count - 1; i >= 0 && heard.Count < NewsCount; i--)
         {
             var d = Deeds[i];
+            // R24：第一次到某個村子只記進年表，不算村民會傳的事
+            if (d.Kind == DeedKind.Visit) continue;
             var away = Math.Max(Math.Abs(d.WX - Zone.WX), Math.Abs(d.WY - Zone.WY));
             if (away > NewsZones || Actions.Turns < d.Turn + Math.Max(1, away) * NewsTurnsPerZone) continue;
             var chore = IsChore(d.Kind);

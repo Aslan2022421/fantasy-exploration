@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 村民的關係（G7）：配偶、戀人、朋友、對頭兩邊互相，家人搬去真的村子；對話問家人、查看看得到
+// 村民的關係：配偶、戀人、朋友、對頭兩邊互相；R24 拿掉問家人與搬去別村的家人，舊存檔裡的家人也不再顯示
 public class RelationsTests
 {
     public RelationsTests() => TestData.Load();
@@ -11,7 +11,7 @@ public class RelationsTests
     private static string You(string id, params (string, string)[] with) => Speech.Say(id, null, with);
 
     [Fact]
-    public void 一村有四種關係_兩邊互相_家人搬去真的村子()
+    public void 一村有四種關係_兩邊互相_沒有搬去別村的家人()
     {
         for (var seed = 0; seed < 6; seed++)
         {
@@ -30,11 +30,7 @@ public class RelationsTests
                     var back = kind switch { "Spouse" => other.Spouse, "Lover" => other.Lover, "Friend" => other.Friend, _ => other.Rival };
                     Assert.Equal(o.Id.ToString(), back);
                 }
-                if (r.KinName.Length > 0)
-                {
-                    Assert.Contains((r.KinX, r.KinY), g.World.Villages);
-                    Assert.NotEqual((g.Zone.WX, g.Zone.WY), (r.KinX, r.KinY));
-                }
+                Assert.Equal("", r.KinName);
             }
             Assert.All(kinds.Values, n => Assert.True(n > 0));
         }
@@ -61,48 +57,32 @@ public class RelationsTests
         Assert.True(checkedPeople > 200, $"{checkedPeople}");
     }
 
+    // R24：沒有「家裡還有什麼人？」這個話題；配偶與戀人照看得到，舊存檔的家人不顯示
     [Fact]
-    public void 問家人講得出名字與在哪_聊過天才有關係可看()
+    public void 沒有問家人的話題_舊存檔的家人不顯示()
     {
         var g = new GameState(4);
         var seen = new HashSet<string>();
         foreach (var who in Folk(g))
         {
-            Assert.False(who.GetPart<Person>()!.Met);
             var talk = new Conversation(g, who);
-            Assert.True(who.GetPart<Person>()!.Met);
+            Assert.DoesNotContain(talk.Options, o => o.Label.Contains("家裡還有什麼人"));
+            var r = who.GetPart<Relations>()!;
+            // 舊存檔裡可能還留著家人欄位
+            r.KinName = "阿大";
+            r.KinX = g.World.Villages[1].x;
+            r.KinY = g.World.Villages[1].y;
             var all = Relations.Of(who);
-            var (family, others) = (all.Where(r => r.IsFamily).ToList(), all.Where(r => !r.IsFamily).ToList());
-            Assert.All(others, r => Assert.Contains(r.Kind, new[] { Relations.FriendKind, Relations.RivalKind }));
-
-            // 家人只講配偶、戀人、搬走的家人；朋友與對頭不講
-            talk.Options.Single(o => o.Label == You("you.family")).Do();
-            Check(talk.Text, family, others);
-            if (family.Count == 0) Assert.Equal(Speech.Say("family.none", who.GetPart<Person>()), talk.Text);
-            foreach (var r in others) CheckPlace(r);
-        }
-        Assert.Equal(5, seen.Count);
-
-        void CheckPlace(Relative r)
-        {
-            seen.Add(r.Kind);
-            Assert.Matches(r.Kind == Relations.KinKind ? "^[東西南北]{1,2}邊的村子$" : "^村裡(中央|[東西南北]{1,2}邊)$", r.Where);
-            // 查看視窗的那一行只有一層括號
-            Assert.Equal((1, 1), (r.Text.Count(c => c == '（'), r.Text.Count(c => c == '）')));
-        }
-
-        void Check(string text, List<Relative> told, List<Relative> kept)
-        {
-            // 說話的方式：沒有括號，也不講幾格
-            Assert.DoesNotMatch(@"[{}（）]|\d|格", text);
-            foreach (var r in told)
+            Assert.DoesNotContain(all, x => x.Kind == Relations.KinKind);
+            foreach (var rel in all)
             {
-                Assert.Contains(r.Name, text);
-                Assert.Contains(r.Where, text);
-                CheckPlace(r);
+                seen.Add(rel.Kind);
+                Assert.Matches("^村裡(中央|[東西南北]{1,2}邊)$", rel.Where);
+                Assert.Equal((1, 1), (rel.Text.Count(c => c == '（'), rel.Text.Count(c => c == '）')));
             }
-            Assert.All(kept.Where(k => told.All(t => t.Name != k.Name)), r => Assert.DoesNotContain(r.Name, text));
         }
+        Assert.Contains(Relations.SpouseKind, seen);
+        Assert.Contains(Relations.LoverKind, seen);
     }
 
     [Fact]

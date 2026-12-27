@@ -1,7 +1,8 @@
 namespace FantasyExploration.Engine;
 
-// 村裡的人跟誰有關係（G7）：配偶、戀人、朋友、對頭都是兩邊互相的，存對方編號；家人是搬去別村的親人，記名字與村莊座標。
-// 兩個人之間最多一種關係，有配偶的人沒有戀人。只給對話與查看用，不影響好感與打鬥
+// 村裡的人跟誰有關係（G7）：配偶、戀人、朋友、對頭都是兩邊互相的，存對方編號。
+// 兩個人之間最多一種關係，有配偶的人沒有戀人。只給對話與查看用，不影響好感與打鬥。
+// R24：不再配「搬去別村的家人」（KinName／KinX／KinY 留著只為了讀舊存檔，不再寫入也不顯示）
 public sealed class Relations : Part
 {
     public string Spouse { get; set; } = "";
@@ -29,22 +30,6 @@ public sealed class Relations : Part
             // 每一種至少一對、大約每五到六個人多一對；人太少配不出來就少一種
             var pairs = Math.Max(1, n / 5);
             foreach (var kind in new[] { "Spouse", "Lover", "Friend", "Rival" }) Pair(people, rng, pairs, kind);
-        }
-        // 市集的人是中間那個聚落的，家人不會是搬去自己的村子
-        var home = zone.Home ?? zm.HomeOf(zone.WX, zone.WY) ?? (zone.WX, zone.WY);
-        var others = zm.Villages.Where(v => v != home).ToList();
-        if (others.Count == 0) return;
-        foreach (var o in people)
-        {
-            var part = relations[o];
-            // 一半的人有家人搬去別的村子；名字跟本人同一族
-            if (rng.Next(2) == 0) continue;
-            var who = o.GetPart<Species>();
-            var names = Names.People(who == null ? Races.All[0].Id : who.Race2.Length > 0 && rng.Next(2) == 0 ? who.Race2 : who.Race);
-            var used = people.Select(p => p.GetPart<Person>()!.Name).ToHashSet();
-            part.KinName = Names.Pick(names, used, rng);
-            var (wx, wy) = others[rng.Next(others.Count)];
-            (part.KinX, part.KinY) = (wx, wy);
         }
     }
 
@@ -102,7 +87,7 @@ public sealed class Relations : Part
         Add(LoverKind, r.Lover);
         Add(FriendKind, r.Friend);
         Add(RivalKind, r.Rival);
-        if (r.KinName.Length > 0 && r.KinX >= 0) list.Add(new Relative(KinKind, r.KinName, $"{GameState.Compass(r.KinX - who.Zone!.WX, r.KinY - who.Zone.WY)}邊的村子"));
+        // R24：舊存檔裡的家人（KinName、KinX、KinY）不再顯示
         return list;
     }
 

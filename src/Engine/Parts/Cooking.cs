@@ -11,6 +11,14 @@ public sealed class Ingredient : Part
     // 選材料時寫的字；數字煮的時候才抽
     public string Promise => PromiseOf(Kind);
 
+    // 照食譜煮給的：固定是最高值
+    public static string BestOf(string kind) => kind switch
+    {
+        HP => $"生命上限 +{IngredientMealEffect.MostPercent}%",
+        Regen => $"自然回血 +{IngredientMealEffect.MostPercent}%，或抵抗流血 +{IngredientMealEffect.MostBleedingSave}",
+        _ => PromiseOf(kind),
+    };
+
     public static string PromiseOf(string kind) => kind switch
     {
         HP => "生命上限 +10～15%",

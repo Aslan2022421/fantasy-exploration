@@ -195,7 +195,7 @@ public class CookingTests
         finally { File.Delete(path); }
     }
 
-    // R18：食譜書的菜由一種或兩種現有材料組成，效果用材料的種類，菜名照材料拼
+    // R18：食譜書的菜由一種或兩種現有材料組成，效果用材料的種類；R35：菜名寫在資料檔，效果寫最高值
     [Fact]
     public void 食譜書的菜由一種或兩種現有材料組成_效果用材料的()
     {
@@ -207,8 +207,10 @@ public class CookingTests
             Assert.All(d.Ingredients, bp => Assert.True(GameObjectFactory.Create(bp, new Random(0), mods: false).HasPart<Ingredient>(), bp));
             Assert.NotEmpty(d.Kinds);
             Assert.All(d.Kinds, k => Assert.NotEqual("沒有效果", Ingredient.PromiseOf(k)));
-            Assert.Equal(string.Concat(d.Ingredients.Select(GameObjectFactory.NameOf)) + "燉菜", d.Name);
+            Assert.EndsWith("燉菜", d.Name);
+            Assert.DoesNotContain("～", d.EffectText);
         }
+        Assert.Equal(new[] { "野豬肉燉菜", "寒地漿果燉菜", "蘆葦根燉菜", "野豬肉漿果燉菜", "野豬肉蘆葦根燉菜", "漿果蘆葦根燉菜", "魚肉燉菜", "山羊肉燉菜" }, all.Select(d => d.Name));
     }
 
     // R18：食譜書 2～4 道，翻到哪一頁學會哪一道，學會只寫一句，學過不再寫，書留著
@@ -262,8 +264,11 @@ public class CookingTests
         Assert.Equal(1, g.Bag.Objects.Single(o => o.Blueprint == "ColdBerryJam").Count);
         Assert.Equal(1, g.Bag.Objects.Single(o => o.Blueprint == "GoatJerky").Count);
         var meal = Meal(g);
-        Assert.InRange(meal.HitpointsPercent, 10, 15);
-        Assert.True(meal.Healing > 0 != meal.BleedingSave > 0);
+        // R35：固定拿最高值，寒地漿果二選一
+        Assert.Equal(15, meal.HitpointsPercent);
+        Assert.Contains((meal.Healing, meal.BleedingSave), new[] { (15, 0), (0, 12) });
+        var both = Enumerable.Range(0, 40).Select(i => IngredientMealEffect.From(dish.Kinds, new Random(i), best: true)).Select(m => (m.HitpointsPercent, m.Healing, m.BleedingSave)).Distinct().Order();
+        Assert.Equal(new[] { (15, 0, 12), (15, 15, 0) }, both);
         Assert.Contains($"你照食譜煮了{dish.Name}", g.Log[^1]);
         Assert.Contains("生命上限", g.Log[^1]);
         s.AddFood(-30000);

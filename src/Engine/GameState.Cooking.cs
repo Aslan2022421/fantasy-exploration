@@ -35,7 +35,7 @@ public sealed partial class GameState
         return why;
     }
 
-    // 照食譜煮：要學會、每種材料各一份、附近沒有敵人；補滿飽食，效果跟材料煮的一樣到變餓為止，不花時間。
+    // 照食譜煮：要學會、每種材料各一份、附近沒有敵人；補滿飽食，效果是那些材料的、固定拿最高值，到變餓為止，不花時間。
     // 回傳有沒有煮成
     public bool CookFromDish(Dish d)
     {
@@ -49,7 +49,7 @@ public sealed partial class GameState
         stomach.AddFood(Stomach.Max);
         Player.RemoveEffects(e => e is CookedEffect);
         stomach.CookCount += 1;
-        var effect = IngredientMealEffect.From(d.Kinds, Actions.Rng);
+        var effect = IngredientMealEffect.From(d.Kinds, Actions.Rng, best: true);
         effect.Duration = Effect.Indefinite;
         Player.ApplyEffect(effect);
         AddLine(LogColor.Mark('G', $"你照食譜煮了{d.Name}，吃飽了。{effect.Details}"));

@@ -96,16 +96,21 @@ public sealed class IngredientMealEffect : CookedEffect, IHandle<SavingThrowEven
         LessThirst ? "口渴速度減半" : "",
     }.Where(s => s != "")) + "，到變餓為止。";
 
-    public static IngredientMealEffect From(IEnumerable<string> kinds, Random rng)
+    // 加成最多幾 %、抵抗流血最多加多少
+    public const int MostPercent = 15, MostBleedingSave = 12;
+
+    // best 是照食譜煮的：每一項固定拿最高值；寒地漿果照舊兩種給一種（R35）
+    public static IngredientMealEffect From(IEnumerable<string> kinds, Random rng, bool best = false)
     {
+        int Percent() => best ? MostPercent : rng.Next(10, MostPercent + 1);
         var meal = new IngredientMealEffect();
         foreach (var kind in kinds)
             switch (kind)
             {
-                case Ingredient.HP: meal.HitpointsPercent = rng.Next(10, 16); break;
+                case Ingredient.HP: meal.HitpointsPercent = Percent(); break;
                 // 兩種給一種
-                case Ingredient.Regen when rng.Next(2) == 0: meal.BleedingSave = rng.Next(8, 13); break;
-                case Ingredient.Regen: meal.Healing = rng.Next(10, 16); break;
+                case Ingredient.Regen when rng.Next(2) == 0: meal.BleedingSave = best ? MostBleedingSave : rng.Next(8, MostBleedingSave + 1); break;
+                case Ingredient.Regen: meal.Healing = Percent(); break;
                 case Ingredient.Thirst: meal.LessThirst = true; break;
             }
         return meal;

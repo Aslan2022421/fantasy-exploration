@@ -105,10 +105,9 @@ public class JournalTests
         g.KnownDishes.Add(a.Id);
         var list = g.KnownDishList();
         Assert.Equal(a.Id, Assert.Single(list).Id);
-        Assert.Equal("野豬肉乾寒地漿果醬燉菜", a.Name);
+        Assert.Equal("野豬肉漿果燉菜", a.Name);
         Assert.Equal("野豬肉乾、寒地漿果醬", a.IngredientText);
-        Assert.Contains("生命上限", a.EffectText);
-        Assert.Contains("自然回血", a.EffectText);
+        Assert.Equal("生命上限 +15%、自然回血 +15%，或抵抗流血 +12", a.EffectText);
         Assert.Equal("口渴速度減半", b.EffectText);
         g.KnownDishes.Add("NotADish");
         Assert.Single(g.KnownDishList());

@@ -3,12 +3,11 @@ using System.Xml.Linq;
 namespace FantasyExploration.Engine;
 
 // 食譜書上的一道菜（R18）：由 1～2 種現有的煮食材料（有 Ingredient 零件的東西）組成，效果種類就是那些材料本身的種類。
-// 菜名由程式照材料名字拼：材料名直接接起來加「燉菜」（例如 野豬肉乾寒地漿果醬燉菜）。
-public sealed record Dish(string Id, IReadOnlyList<string> Ingredients, IReadOnlyList<string> Kinds)
+// 菜名寫在資料檔。照食譜煮的加成固定拿最高值，所以效果也寫最高值（R35）
+public sealed record Dish(string Id, string Name, IReadOnlyList<string> Ingredients, IReadOnlyList<string> Kinds)
 {
-    public string Name => string.Concat(Ingredients.Select(GameObjectFactory.NameOf)) + "燉菜";
     public string IngredientText => string.Join("、", Ingredients.Select(GameObjectFactory.NameOf));
-    public string EffectText => string.Join("、", Kinds.Select(Ingredient.PromiseOf).Where(s => s != "沒有效果"));
+    public string EffectText => string.Join("、", Kinds.Select(Ingredient.BestOf).Where(s => s != "沒有效果"));
 }
 
 // 所有的菜：data/recipes/Cookbook.xml 的 dish。要在藍圖之後讀（Recipes.LoadDirectory 會略過 dish）
@@ -52,7 +51,7 @@ public static class CookbookRecipes
                     if (ing.Kind != "" && !kinds.Contains(ing.Kind)) kinds.Add(ing.Kind);
                 }
                 if (!ok) continue;
-                var dish = new Dish((string)e.Attribute("Id")!, ingredients, kinds);
+                var dish = new Dish((string)e.Attribute("Id")!, (string)e.Attribute("Name")!, ingredients, kinds);
                 Known.RemoveAll(d => d.Id == dish.Id);
                 Known.Add(dish);
             }

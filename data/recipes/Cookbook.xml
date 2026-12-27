@@ -2,18 +2,18 @@
 <!--
   食譜書上的菜（R18）：由 1～2 種現有的煮食材料（有 Ingredient 零件的東西，現在都是醃好的食物）組成。
   效果就是那些材料本身的種類（HP、Regen、Thirst，照 Preserved.xml 的 Ingredient）；不另外發明效果。
-  菜名由程式照材料名字拼：材料名接起來加「燉菜」。
+  菜名寫在 Name：主要材料原本的名字加「燉菜」，不寫肉乾、醬、束；撞名的才寫第二樣。
   這個檔案的根是 cooking，Recipes.LoadDirectory 只讀 recipe，這裡只讀 dish。
 -->
 <cooking>
-  <dish Id="BoarJerky"><need Of="BoarJerky" /></dish>
-  <dish Id="ColdBerryJam"><need Of="ColdBerryJam" /></dish>
-  <dish Id="ReedRootSheaf"><need Of="ReedRootSheaf" /></dish>
-  <dish Id="BoarJerky_ColdBerryJam"><need Of="BoarJerky" /><need Of="ColdBerryJam" /></dish>
-  <dish Id="BoarJerky_ReedRootSheaf"><need Of="BoarJerky" /><need Of="ReedRootSheaf" /></dish>
-  <dish Id="ColdBerryJam_ReedRootSheaf"><need Of="ColdBerryJam" /><need Of="ReedRootSheaf" /></dish>
-  <dish Id="PickledFish_ColdBerryJam"><need Of="PickledFish" /><need Of="ColdBerryJam" /></dish>
-  <dish Id="GoatJerky_ReedRootSheaf"><need Of="GoatJerky" /><need Of="ReedRootSheaf" /></dish>
+  <dish Id="BoarJerky" Name="野豬肉燉菜"><need Of="BoarJerky" /></dish>
+  <dish Id="ColdBerryJam" Name="寒地漿果燉菜"><need Of="ColdBerryJam" /></dish>
+  <dish Id="ReedRootSheaf" Name="蘆葦根燉菜"><need Of="ReedRootSheaf" /></dish>
+  <dish Id="BoarJerky_ColdBerryJam" Name="野豬肉漿果燉菜"><need Of="BoarJerky" /><need Of="ColdBerryJam" /></dish>
+  <dish Id="BoarJerky_ReedRootSheaf" Name="野豬肉蘆葦根燉菜"><need Of="BoarJerky" /><need Of="ReedRootSheaf" /></dish>
+  <dish Id="ColdBerryJam_ReedRootSheaf" Name="漿果蘆葦根燉菜"><need Of="ColdBerryJam" /><need Of="ReedRootSheaf" /></dish>
+  <dish Id="PickledFish_ColdBerryJam" Name="魚肉燉菜"><need Of="PickledFish" /><need Of="ColdBerryJam" /></dish>
+  <dish Id="GoatJerky_ReedRootSheaf" Name="山羊肉燉菜"><need Of="GoatJerky" /><need Of="ReedRootSheaf" /></dish>
   <!-- R19：灶上的固定菜色。名字是暫時的，改 Name 就好；效果照 PLAN：自然回血 +10～15%、口渴速度減半，到變餓為止 -->
   <preset Name="漿果餅" />
 </cooking>

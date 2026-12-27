@@ -97,7 +97,8 @@ public static class VillageOutskirts
             var y0 = rng.Next(2, Zone.Height - H - 2);
             if (!AllBare(zone, x0 - 1, y0 - 1, W + 2, H + 2)) continue;
             var door = (x: x0 + W / 2, y: y0 + H - 1);
-            bool Wall(int x, int y) => x == x0 || x == x0 + W - 1 || y == y0 || y == y0 + H - 1;
+            // 房子外面的格子不算牆，四個角才接得對
+            bool Wall(int x, int y) => x >= x0 && x < x0 + W && y >= y0 && y < y0 + H && (x == x0 || x == x0 + W - 1 || y == y0 || y == y0 + H - 1);
             for (var x = x0; x < x0 + W; x++)
                 for (var y = y0; y < y0 + H; y++)
                 {

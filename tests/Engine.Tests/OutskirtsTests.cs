@@ -99,6 +99,12 @@ public class OutskirtsTests
             Assert.Single(objects, o => o.Blueprint == "Table");
             Assert.True(objects.Count(o => o.Tags.ContainsKey("House") && o.Blueprint == "HouseWall") >= 12);
             Assert.All(objects.Where(o => o.Tags.ContainsKey("House") && o.Blueprint is "HouseWall" or "Door" or "Bed" or "Table"), o => Assert.Equal(Factions.OfVillage((z.WX / 3 * 3 + 1), (z.WY / 3 * 3 + 1)), o.Owner));
+            // R29：四個角與四邊的牆字接得起來
+            var walls = objects.Where(o => o.Tags.ContainsKey("House") && o.Blueprint == "HouseWall").ToDictionary(o => (o.X, o.Y), o => o.GetPart<Render>()!.RenderString);
+            var (left, right, top, bottom) = (walls.Keys.Min(p => p.X), walls.Keys.Max(p => p.X), walls.Keys.Min(p => p.Y), walls.Keys.Max(p => p.Y));
+            Assert.Equal(("╔", "╗", "╚", "╝"), (walls[(left, top)], walls[(right, top)], walls[(left, bottom)], walls[(right, bottom)]));
+            Assert.All(walls.Where(w => w.Key.X > left && w.Key.X < right), w => Assert.Equal("═", w.Value));
+            Assert.All(walls.Where(w => w.Key.Y > top && w.Key.Y < bottom), w => Assert.Equal("║", w.Value));
             // 門外面那一格是空地，走得到
             var door = objects.Single(o => o.Tags.ContainsKey("House") && o.Blueprint == "Door");
             var outside = z.ObjectsAt(door.X, door.Y + 1);

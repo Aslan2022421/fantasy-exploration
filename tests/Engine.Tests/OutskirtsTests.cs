@@ -30,6 +30,7 @@ public class OutskirtsTests
         var zones = Sample();
         Assert.NotEmpty(zones);
         var farmland = 0;
+        var sizes = new List<(int w, int h)>();
         foreach (var (zm, s, p) in zones)
         {
             var z = zm.GetZone(p.x, p.y, Zone.SurfaceZ);
@@ -52,8 +53,12 @@ public class OutskirtsTests
                 });
                 var xs = g.Select(o => o.X).ToList();
                 var ys = g.Select(o => o.Y).ToList();
-                Assert.InRange(xs.Max() - xs.Min() + 1, 3, 4);
-                Assert.InRange(ys.Max() - ys.Min() + 1, 2, 3);
+                sizes.Add((xs.Max() - xs.Min() + 1, ys.Max() - ys.Min() + 1));
+                Assert.InRange(sizes[^1].w, VillageOutskirts.NarrowestField, VillageOutskirts.FieldWidth);
+                Assert.InRange(sizes[^1].h, 2, VillageOutskirts.FieldHeight);
+                // 不種在路上，也沒有跟野生的重疊
+                Assert.All(g, o => Assert.False(ZoneBuilder.IsRoad(z, o.X, o.Y)));
+                Assert.All(g, o => Assert.Single(z.ObjectsAt(o.X, o.Y), p => p.HasPart<Harvestable>()));
                 Assert.Equal((xs.Max() - xs.Min() + 1) * (ys.Max() - ys.Min() + 1), g.Count());
             });
             // 兩塊田在不同的三分之一，不擠在同一邊
@@ -61,6 +66,9 @@ public class OutskirtsTests
             Assert.Equal(columns.Count, columns.Distinct().Count());
         }
         Assert.True(farmland > 0);
+        // R34：多半放得下 10×6
+        Assert.Contains((VillageOutskirts.FieldWidth, VillageOutskirts.FieldHeight), sizes);
+        Assert.True(sizes.Average(s => s.w * s.h) >= 30, $"平均 {sizes.Average(s => s.w * s.h):0} 格");
     }
 
     [Fact]

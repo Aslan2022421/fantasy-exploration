@@ -3,11 +3,14 @@ namespace FantasyExploration.Engine;
 // 聚落郊外（R22）：聚落範圍裡沒有建築的區。底還是原本地形的生成，再照地形放：田、村民、零星的房子。
 // 山岩、河、湖原本的地形生成就有；地底入口就是村子的洞口（VillageCave，有往下的樓梯）。
 // 田用這個地形已經有的作物（Plant 標籤），屬於村子（Owner 是村子那一派；手採照現有規則不算偷，走過去的自動採會跳過有主人的）；
-// 每區田 1～2 塊分散在不同三分之一、村民 0～4 個（只有一般村民，沒有商人與村長）、大約六區一間房子。
+// 每區田 1～2 塊、一塊大約 10×6 格（R34，放不下就縮小）分散在不同三分之一、村民 0～4 個（只有一般村民，沒有商人與村長）、大約六區一間房子。
 // 舊存檔已經生成過的郊外不動，沒去過的郊外才走到這裡生成
 public static class VillageOutskirts
 {
     public const int MostFields = 2, MostVillagers = 4, HousesPerZone = 6;
+
+    // 一塊田多大；放不下就照這個比例一欄一欄縮，縮到剩最窄還放不下才不放
+    public const int FieldWidth = 10, FieldHeight = 6, NarrowestField = 3;
 
     public static void Add(Zone zone, string land, ZoneManager zm, Random rng)
     {
@@ -19,9 +22,13 @@ public static class VillageOutskirts
         if (rng.Next(HousesPerZone) == 0) AddHouse(zone, owner, rng);
     }
 
-    // 只有空地（腳下只有地板、沒有樓梯、沒有生物）
+    // 只有空地（腳下只有地板、沒有路、沒有樓梯、沒有生物）
     private static bool Bare(Zone zone, int x, int y) =>
-        Zone.Inside(x, y) && zone.ObjectsAt(x, y).All(o => o.HasTag("Floor"));
+        Zone.Inside(x, y) && zone.ObjectsAt(x, y).All(o => o.HasTag("Floor") && !o.HasTag("Road"));
+
+    // 種得了田的格子：空地，或零星長著的野生植株（開田時拔掉）；長在水裡的作物才種在水裡
+    private static bool Arable(Zone zone, int x, int y, bool inWater) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).All(o =>
+        o.HasTag("Floor") ? !o.HasTag("Road") && (inWater || !o.IsWater) && o.GetPart<Physics>()?.Solid != true : o.HasPart<Harvestable>() && o.Owner == "" && o.GetPart<Physics>()?.Solid != true);
 
     // 田：這個地形有 Plant 才放。1～2 塊，分散在整區的不同三分之一；作物用這個地形已經有的那一種
     private static void AddFields(Zone zone, string land, string owner, Random rng)
@@ -37,16 +44,17 @@ public static class VillageOutskirts
             // R22：無條件進位切三份，田才不會壓到別的三分之一（Min X × 3 ÷ 寬 要還在同一份）
             var x0 = (col * Zone.Width + 2) / 3;
             var x1 = ((col + 1) * Zone.Width + 2) / 3;
-            var w = Math.Min(3 + rng.Next(2), x1 - x0);
-            var h = 2 + rng.Next(2);
-            for (var tries = 0; tries < 100; tries++)
+            var inWater = GameObjectFactory.Get(crop).Tags.ContainsKey(PlantBuilder.InWater);
+            for (var w = FieldWidth; w >= NarrowestField; w--)
             {
-                var cx = rng.Next(x0, Math.Max(x0 + 1, x1 - w + 1));
-                var cy = rng.Next(1, Zone.Height - h);
-                if (!AllBare(zone, cx, cy, w, h)) continue;
+                var h = Math.Max(2, w * FieldHeight / FieldWidth);
+                var spots = Spots(zone, x0, x1, w, h, inWater);
+                if (spots.Count == 0) continue;
+                var (cx, cy) = spots[rng.Next(spots.Count)];
                 for (var x = cx; x < cx + w; x++)
                     for (var y = cy; y < cy + h; y++)
                     {
+                        foreach (var wild in zone.ObjectsAt(x, y).Where(o => o.HasPart<Harvestable>()).ToList()) zone.Remove(wild);
                         var plant = GameObjectFactory.Create(crop, rng, zone.Tier);
                         plant.GetPart<Physics>()!.Owner = owner;
                         plant.Tags["Field"] = patch.ToString();
@@ -56,6 +64,18 @@ public static class VillageOutskirts
                 break;
             }
         }
+    }
+
+    // x0～x1 這一段裡放得下 w×h 的左上角；不貼上下邊
+    private static List<(int x, int y)> Spots(Zone zone, int x0, int x1, int w, int h, bool inWater)
+    {
+        // 每一格往左上角累加有幾格種不了，長方形裡有沒有就不用一格一格數
+        var bad = new int[Zone.Width + 1, Zone.Height + 1];
+        for (var x = 0; x < Zone.Width; x++)
+            for (var y = 0; y < Zone.Height; y++)
+                bad[x + 1, y + 1] = bad[x, y + 1] + bad[x + 1, y] - bad[x, y] + (Arable(zone, x, y, inWater) ? 0 : 1);
+        return (from x in Enumerable.Range(x0, Math.Max(0, x1 - w - x0 + 1)) from y in Enumerable.Range(1, Zone.Height - h - 1)
+            where bad[x + w, y + h] - bad[x, y + h] - bad[x + w, y] + bad[x, y] == 0 select (x, y)).ToList();
     }
 
     private static bool AllBare(Zone zone, int x0, int y0, int w, int h)

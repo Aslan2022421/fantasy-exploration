@@ -40,7 +40,7 @@ public sealed partial class GameState
 
     // 採過的植株時間到了就再熟。掃一整區，所以只在停過的區又開始跑時、以及在跑的區每過一天看一次；
     // last 是這一區上次跑到哪一段
-    private void RegrowPlants(Zone zone, long last, bool wasFrozen)
+    internal void RegrowPlants(Zone zone, long last, bool wasFrozen)
     {
         if (!wasFrozen && last / SegmentsPerDay == Actions.Segments / SegmentsPerDay) return;
         var now = Now;

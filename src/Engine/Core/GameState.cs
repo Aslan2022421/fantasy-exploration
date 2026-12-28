@@ -117,7 +117,8 @@ public sealed partial class GameState
     // 有關著的門就打開並走進去（照 C21）；走出地圖邊緣就到隔壁區；撞牆不花時間
     public void PlayerStep(int dx, int dy)
     {
-        AskDig = AskJump = null;
+        ForgetDigQuestion();
+        AskJump = null;
         if (swimConfirm != (dx, dy)) swimConfirm = null;
         if (PlayerDead) return;
         if (OnWorldMap) { WorldStep(dx, dy); return; }

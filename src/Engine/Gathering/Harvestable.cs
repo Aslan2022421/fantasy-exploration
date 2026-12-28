@@ -83,7 +83,11 @@ public sealed class Harvestable : Part, IHandle<ObjectCreatedEvent>, IHandle<Get
     private long WaitTurns => GrowTurns * TendedRipePercent / (100 - TendedRipePercent);
 
     // 田剛生成：每一株在一輪裡的哪個時候都有可能
-    internal void StartTended(long turn, Random rng) => Settle(rng.NextInt64(GrowTurns + WaitTurns), turn);
+    internal void StartTended(int regrowDays, long turn, Random rng)
+    {
+        RegrowDays = regrowDays;
+        Settle(rng.NextInt64(GrowTurns + WaitTurns), turn);
+    }
 
     // 從第 since 回合到現在都有人在採：回傳這段時間採了幾次。只算隔幾天再長的
     internal long TendSince(long since, long turn, Random rng)

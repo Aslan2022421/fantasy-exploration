@@ -31,7 +31,7 @@ public static class MineBuilder
             {
                 var o = GameObjectFactory.Create(yields.Split(':')[0] + "Mine", rng);
                 var mine = o.GetPart<Mine>()!;
-                (mine.Site, mine.Layers, mine.Left, mine.Yields) = (y * Zone.Width + x, layers, layers * Mine.UsesPerLayer, yields);
+                mine.Open(y * Zone.Width + x, layers, yields);
                 o.GetPart<Render>()!.RenderString = mine.Pattern.Split('/')[dy][dx].ToString();
                 zone.Add(o, x + dx, y + dy);
             }

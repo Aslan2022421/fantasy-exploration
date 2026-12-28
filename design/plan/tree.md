@@ -37,7 +37,7 @@
 - [x] `Trade`：買賣、付錢修理。
 - [x] `Crafting`：製造、拆裝備。
 - [x] `Cooking`：煮食、食譜、食物、營火。
-- [ ] `Gathering`：採集、砍樹、挖礦、挖牆。
+- [x] `Gathering`：採集、砍樹、挖礦、挖牆。
 - [ ] `Survival`：飢渴、休息、睡覺、坐、游泳、墜落。
 - [ ] `Conditions`：暈眩、流血、中毒、恐懼這類狀態。
 - [ ] `Liquids`：液體。

@@ -69,8 +69,7 @@ public static class VillageOutskirts
                 plant.Tags["Field"] = patch.ToString();
                 // 一直有人在收，有熟有沒熟
                 var growth = plant.GetPart<Harvestable>()!;
-                growth.RegrowDays = FieldRegrowDays;
-                growth.StartTended(turn, tending);
+                growth.StartTended(FieldRegrowDays, turn, tending);
                 zone.Add(plant, x, y);
                 if ((x, y) == (field.X1, field.Y1)) fields.Add(plant);
             }

@@ -26,6 +26,9 @@ public sealed class Mine : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
     public string Yields { get; set; } = "";
     public string Seam { get; set; } = "";
 
+    // 生成時決定：在哪一處、幾層、可能出什麼
+    internal void Open(int site, int layers, string yields) => (Site, Layers, Left, Yields) = (site, layers, layers * UsesPerLayer, yields);
+
     public bool Untouched => Left == Layers * UsesPerLayer;
     public int LayersLeft => (Left + UsesPerLayer - 1) / UsesPerLayer;
 

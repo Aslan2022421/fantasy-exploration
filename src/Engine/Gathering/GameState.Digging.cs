@@ -9,11 +9,12 @@ public sealed partial class GameState
 
     // 走向別人的牆：先不挖，畫面問過才挖（DigThrough）；問完清掉
     public (int dx, int dy)? AskDig { get; private set; }
+    internal void ForgetDigQuestion() => AskDig = null;
 
-    private static bool IsDiggable(GameObject o) => o.HasTag("Wall") && o.GetPart<Physics>()?.Solid == true && o.GetStat(Stats.Hitpoints) != null;
+    internal static bool IsDiggable(GameObject o) => o.HasTag("Wall") && o.GetPart<Physics>()?.Solid == true && o.GetStat(Stats.Hitpoints) != null;
 
     // 往那個方向是牆、手上有挖掘工具、選項開著：挖一下。回傳是不是用掉了這一步（別人的牆只記下來等著問）
-    private bool TryDig(int dx, int dy)
+    internal bool TryDig(int dx, int dy)
     {
         if (!Options.DigOnMove || AutoRunning && autoKind != AutoKind.Dig || DigTool == null
             || Zone.ObjectsAt(Player.X + dx, Player.Y + dy).FirstOrDefault(IsDiggable) is not { } wall) return false;
@@ -36,7 +37,7 @@ public sealed partial class GameState
 
     // ---- 挖到指定的格子 ----
 
-    private readonly List<(int x, int y)> digLine = new();
+    internal readonly List<(int x, int y)> digLine = new();
 
     public bool StartDigTo(int x, int y)
     {
@@ -55,7 +56,7 @@ public sealed partial class GameState
     }
 
     // 沿著那條線挖一下或走一步；離開了那條線、前面是別的東西就停
-    private bool DigStep()
+    internal bool DigStep()
     {
         if (digLine.Count > 0 && digLine[0] == (Player.X, Player.Y)) digLine.RemoveAt(0);
         if (digLine.Count == 0)
@@ -82,7 +83,7 @@ public sealed partial class GameState
     }
 
     // 牆沒了，底下沒有地面就補上
-    private static void ExposeFloor(Zone zone, int x, int y)
+    internal static void ExposeFloor(Zone zone, int x, int y)
     {
         if (zone.ObjectsAt(x, y).All(o => !o.HasTag("Floor"))) zone.Add(GameObjectFactory.Create(zone.Z > Zone.SurfaceZ ? "CaveFloor" : "Dirt"), x, y);
     }

@@ -4,7 +4,7 @@ namespace FantasyExploration.Engine;
 public sealed partial class GameState
 {
     // 著火時不能開始等很多回合、休息、睡覺
-    private bool BurningBlock(string what)
+    internal bool BurningBlock(string what)
     {
         if (!Player.HasEffect<BurningEffect>()) return false;
         Log.Add($"你著火了，不能{what}。");
@@ -23,7 +23,7 @@ public sealed partial class GameState
     }
 
     // 生命還會自然回復（有 NaturalHealing、沒有中毒、生病或脫水，而且每次輪到累積的量大於 0）
-    private bool CanHealNaturally() => Player.GetPart<NaturalHealing>() is not null
+    internal bool CanHealNaturally() => Player.GetPart<NaturalHealing>() is not null
         && Player.HealsNaturally && Player.GetPart<Stomach>() is not { Dehydrated: true } && 20 + 2 * Player.StatMod(Stats.Constitution) + 2 * Player.StatMod(Stats.Perception) > 0;
 
     // 休息到回滿：生命滿了就停；本來就滿或不會自然回血，寫一句並不花時間
@@ -47,7 +47,7 @@ public sealed partial class GameState
     }
 
     // 冒險者或兩個區寬以內的同伴受了傷，而且會自然回復（ActionManager 的 r+）
-    private bool PartyHeals => Player.GetStat(Stats.Hitpoints) is { Penalty: > 0 } && CanHealNaturally()
+    internal bool PartyHeals => Player.GetStat(Stats.Hitpoints) is { Penalty: > 0 } && CanHealNaturally()
         || CompanionsNearby.Any(o => o.GetStat(Stats.Hitpoints) is { Penalty: > 0 } && o.HasPart<NaturalHealing>() && o.HealsNaturally);
 
     // 休息到同伴也回滿

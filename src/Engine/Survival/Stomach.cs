@@ -14,6 +14,12 @@ public sealed class Stomach : Part, IHandle<EndTurnEvent>, IHandle<DrankLiquidEv
     public int Water { get; set; } = Max;
     public int CookCount { get; set; }
     public bool Travelled { get; set; }
+
+    // 煮過一次；特別好吃的重新算起
+    internal void Cooked(bool startOver = false) => CookCount = startOver ? 0 : CookCount + 1;
+
+    // 在世界地圖上走了一格
+    internal void Travel() => Travelled = true;
     public bool DryWarned { get; set; }
 
     public FoodStage FoodStage => Food <= 0 ? FoodStage.Famished : Food <= HungryAt ? FoodStage.Hungry : FoodStage.Sated;

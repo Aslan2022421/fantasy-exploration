@@ -48,7 +48,7 @@ public sealed partial class GameState
         var stomach = Player.GetPart<Stomach>()!;
         stomach.AddFood(Stomach.Max);
         Player.RemoveEffects(e => e is CookedEffect);
-        stomach.CookCount += 1;
+        stomach.Cooked();
         var effect = IngredientMealEffect.From(d.Kinds, Actions.Rng, best: true);
         effect.Duration = Effect.Indefinite;
         Player.ApplyEffect(effect);

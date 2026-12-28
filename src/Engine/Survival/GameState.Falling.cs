@@ -16,6 +16,7 @@ public sealed partial class GameState
 {
     // 掉超過 1 層的坑洞：走進去前先問，畫面問完呼叫 AnswerJump
     public (int dx, int dy)? AskJump { get; private set; }
+    internal void ForgetJumpQuestion() => AskJump = null;
 
     // 會掉下去的：生物與可以拿的東西；地面、牆、家具不會
     private static bool CanFall(GameObject o) => !o.HasPart<Pit>() && (o.IsCreature || o.GetPart<Physics>()?.Takeable == true);
@@ -39,7 +40,7 @@ public sealed partial class GameState
     }
 
     // 走進會掉超過 1 層的坑洞：記下來等畫面問。回傳要不要先停在這裡
-    private bool AsksBeforeJump(int dx, int dy)
+    internal bool AsksBeforeJump(int dx, int dy)
     {
         if (jumping || Zone.PitAt(Player.X + dx, Player.Y + dy) == null || FallFrom(Zone, Player.X + dx, Player.Y + dy) is not { Levels: > 1 }) return false;
         AskJump = (dx, dy);
@@ -59,7 +60,7 @@ public sealed partial class GameState
     }
 
     // 剛走進、剛落在坑洞那一格的東西都往下掉，踩滑的滑一格。冒險者與生物做完動作之後呼叫；沒有坑洞的區不花時間
-    private void SettleFalls()
+    internal void SettleFalls()
     {
         while (slipping.TryDequeue(out var slipped)) Slide(slipped);
         while (World.Falling.TryDequeue(out var o))

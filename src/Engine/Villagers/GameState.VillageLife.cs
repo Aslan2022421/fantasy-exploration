@@ -84,7 +84,7 @@ public sealed partial class GameState
             var chair = o.GetPart<Chair>()!;
             var far = Math.Max(Math.Abs(o.X - c.X), Math.Abs(o.Y - c.Y));
             if (now - chair.LastIdleUsed < IdleReuse || !Open(o) || (far > 1 && rng.Next(1, 41) <= far)) continue;
-            chair.LastIdleUsed = now;
+            chair.IdleUsed(now);
             Begin(c, brain, ToChair, o.X, o.Y);
             return true;
         }

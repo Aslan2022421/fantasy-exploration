@@ -101,7 +101,7 @@ public sealed partial class GameState
         CheckLowHpWarning();
         MapReturn = "";
         Zone.TryMove(Player, tx, ty);
-        if (Player.GetPart<Stomach>() is { } stomach) stomach.Travelled = true;
+        if (Player.GetPart<Stomach>() is { } stomach) stomach.Travel();
         UpdateFov();
         foreach (var v in PlacesIn(tx, ty))
             if (!KnowsVillage(v.x, v.y) && !KnowsLair(v.x, v.y) && !KnowsRuin(v.x, v.y) && rng.Next(100) < DiscoverPercent) Discovery = v;

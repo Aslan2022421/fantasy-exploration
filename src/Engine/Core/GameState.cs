@@ -118,8 +118,8 @@ public sealed partial class GameState
     public void PlayerStep(int dx, int dy)
     {
         ForgetDigQuestion();
-        AskJump = null;
-        if (swimConfirm != (dx, dy)) swimConfirm = null;
+        ForgetJumpQuestion();
+        KeepSwimQuestion(dx, dy);
         if (PlayerDead) return;
         if (OnWorldMap) { WorldStep(dx, dy); return; }
         int tx = Player.X + dx, ty = Player.Y + dy;
@@ -204,7 +204,7 @@ public sealed partial class GameState
         TheftOnAction();
         SettleFalls();
         ClearBump();
-        swimConfirm = null;
+        ForgetSwimQuestion();
         InterruptCell = null;
         Player.GetStat(Stats.Energy)!.BaseValue -= Actions.Vary(energy);
         UpdateFov();

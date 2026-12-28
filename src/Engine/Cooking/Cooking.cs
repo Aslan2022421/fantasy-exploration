@@ -57,7 +57,7 @@ public static class Cooking
         var stomach = game.Player.GetPart<Stomach>()!;
         stomach.AddFood(Stomach.Max);
         game.Player.RemoveEffects(e => e is CookedEffect);
-        stomach.CookCount += 1;
+        stomach.Cooked();
         var effect = new IngredientMealEffect { Healing = IngredientMealEffect.RollPercent(game.Actions.Rng), LessThirst = true, Duration = Effect.Indefinite };
         game.Player.ApplyEffect(effect);
         game.AddLine(LogColor.Mark('G', $"你吃了{CookbookRecipes.PresetName}，吃飽了。{effect.Details}"));
@@ -87,7 +87,7 @@ public static class Cooking
         // 上一餐的效果：這一餐有新的才換掉
         var tasty = rng.Next(100) < TastyPercent;
         if (tasty || kinds.Count > 0) game.Player.RemoveEffects(e => e is CookedEffect);
-        stomach.CookCount = tasty && kinds.Count == 0 ? 0 : stomach.CookCount + 1;
+        stomach.Cooked(startOver: tasty && kinds.Count == 0);
         var gained = new List<string>();
         void Gain(CookedEffect e)
         {

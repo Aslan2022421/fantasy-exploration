@@ -4,7 +4,7 @@ namespace FantasyExploration.Engine;
 // 敵人靠近不會叫醒；受傷、床沒了會醒。自訂（使用者定）：按任何鍵就提早醒來，時間只算到醒來那一回合
 public sealed partial class GameState
 {
-    private AsleepEffect? VoluntarySleep => Player.GetEffect<AsleepEffect>() is { Voluntary: true } sleep ? sleep : null;
+    internal AsleepEffect? VoluntarySleep => Player.GetEffect<AsleepEffect>() is { Voluntary: true } sleep ? sleep : null;
 
     // 不能在這張床上睡的原因；可以睡是 null
     public string? CannotSleep(GameObject bed)
@@ -34,7 +34,7 @@ public sealed partial class GameState
     }
 
     // 睡了一回合：還睡著就繼續；醒了是睡完，或是受傷、床沒了（那時候已經寫過）
-    private bool SleepTicked()
+    internal bool SleepTicked()
     {
         if (VoluntarySleep != null) return true;
         FinishAuto("你結束睡覺。");
@@ -42,7 +42,7 @@ public sealed partial class GameState
     }
 
     // 停下睡覺就是醒來，不暈眩。身上還有別的不能行動的，時間照樣跑到能動為止
-    private void WakePlayer()
+    internal void WakePlayer()
     {
         if (VoluntarySleep is not { } sleep) return;
         Player.RemoveEffect(sleep);

@@ -227,7 +227,7 @@ internal sealed partial class GameScreen : ScreenObject
         // 極餓、脫水
         if (game.Warnings.Count > 0 && !game.PlayerDead && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
         {
-            var (title, warning) = game.Warnings.Dequeue();
+            var (title, warning) = game.TakeWarning();
             StopAuto();
             OpenList(new WindowSpec(title, new List<ListRow> { new(null, "我知道了", "空白鍵、Enter", CloseWindows) }) { Text = warning, Confirm = CloseWindows });
         }

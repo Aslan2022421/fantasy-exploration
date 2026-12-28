@@ -7,10 +7,17 @@ public sealed partial class GameState
     // 上次問過的方向；做了別的事就忘掉
     private (int dx, int dy)? swimConfirm;
 
-    // 自動動作可不可以走進那一格：不會自己從岸上走進深水
-    private bool AutoMayEnter(int x, int y) => Pathfinder.StaysAshore(Zone, Player, x, y);
+    // 做了別的事，或換了方向，剛才問的就不算
+    internal void ForgetSwimQuestion() => swimConfirm = null;
+    internal void KeepSwimQuestion(int dx, int dy)
+    {
+        if (swimConfirm != (dx, dy)) swimConfirm = null;
+    }
 
-    private bool AsksBeforeSwim(Zone zone, int x, int y, int dx, int dy)
+    // 自動動作可不可以走進那一格：不會自己從岸上走進深水
+    internal bool AutoMayEnter(int x, int y) => Pathfinder.StaysAshore(Zone, Player, x, y);
+
+    internal bool AsksBeforeSwim(Zone zone, int x, int y, int dx, int dy)
     {
         if (!zone.IsDeep(x, y) || Player.HasEffect<SwimmingEffect>()) return AsksBeforeDanger(zone, x, y, dx, dy);
         if (!Options.AskBeforeSwimming || !zone.IsDeep(x, y) || swimConfirm == (dx, dy)

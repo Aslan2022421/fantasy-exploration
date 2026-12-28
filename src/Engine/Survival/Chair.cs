@@ -11,6 +11,7 @@ public sealed class Chair : Part, IHandle<GetActionsEvent>, IHandle<PerformActio
 
     // 上次是第幾回合有人要來坐；50 回合內不給別人（GameState.VillageLife）
     public int LastIdleUsed { get; set; } = -GameState.IdleReuse;
+    internal void IdleUsed(int turn) => LastIdleUsed = turn;
 
     public int EffectiveLevel => Parent.IsBroken ? BrokenLevel : Level;
 

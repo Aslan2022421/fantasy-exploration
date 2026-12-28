@@ -23,10 +23,10 @@ public sealed partial class GameState
         : from c in World.Cards.Nations let d = SolvingDeed(c) where d != null select NationHistory.Solved(c, Calendar.At(World.WorldSeed, d.Turn).Year);
 
     // 這一局全部的史事：開局就有的，加上冒險者留下的
-    private IEnumerable<Fact> AllFacts => World.Facts.Concat(SolvedFacts);
+    internal IEnumerable<Fact> AllFacts => World.Facts.Concat(SolvedFacts);
 
     // 清掉據點時：解決了哪一國的麻煩就記進日誌
-    private void LearnSolved(Lair lair)
+    internal void LearnSolved(Lair lair)
     {
         foreach (var c in World.Cards?.Nations.Where(c => SiteOf(c) == lair) ?? Array.Empty<NationCard>())
             Learn(NationHistory.Solved(c, Now.Year));

@@ -155,14 +155,14 @@ public sealed partial class GameState
         return c.GetPart<Inventory>()?.Objects.FirstOrDefault(o => o.HasPart<MissileWeapon>());
     }
 
-    private static GameObject? EnemyAmmo(GameObject c, MissileWeapon w) =>
+    internal static GameObject? EnemyAmmo(GameObject c, MissileWeapon w) =>
         c.GetPart<Inventory>()?.Objects.FirstOrDefault(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind);
 
     // 敵人射一發（照 Qud 的 Kill.TakeAction、TryMissileWeapon）：用 MissileCombat 同一套判定。
     // 條件：距離 80 以內、箭的直線路線上沒有牠不敵對的生物、
     // 沒有牆、樹、關著的門擋住，背包裡要有箭；
     // 不能射就回傳 false，輪到牠時照舊走近。相鄰的近戰不走這個
-    private bool TryEnemyShot(GameObject c, GameObject target)
+    internal bool TryEnemyShot(GameObject c, GameObject target)
     {
         if (Steps(c, target) > 80) return false;
         if (EnemyMissileWeapon(c) is not { } bowObject || bowObject.GetPart<MissileWeapon>() is not { } bow) return false;

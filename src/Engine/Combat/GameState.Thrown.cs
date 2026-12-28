@@ -153,7 +153,7 @@ public sealed partial class GameState
     // 生物丟背包裡的投擲武器（照 Qud 的 Kill.TryThrownWeapon）：距離估起來丟得到、路線上沒有牠不敵對的生物
     // 也沒有擋路的東西才丟，不然回傳 false。丟法、傷害、落地跟冒險者一樣。
     // 智力每 5 點多估一次射程（最多 5 次），取最短的，愈聰明愈不會白丟
-    private bool TryEnemyThrow(GameObject c, GameObject target)
+    internal bool TryEnemyThrow(GameObject c, GameObject target)
     {
         if (c.GetPart<Inventory>() is not { } bag || bag.Objects.FirstOrDefault(o => o.HasPart<ThrownWeapon>() && !o.IsBusted && o.BlueprintTag("NoAIEquipAsThrownWeapon") == null) is not { } item) return false;
         var guesses = Math.Clamp(c.Stat(Stats.Intelligence) / 5, 1, 5);

@@ -6,7 +6,7 @@ public sealed partial class GameState
 {
     private static readonly (string Slot, string Label)[] Hands = { ("RightHand", "右手的"), ("LeftHand", "左手的") };
 
-    private void Attack(GameObject attacker, GameObject target)
+    internal void Attack(GameObject attacker, GameObject target)
     {
         // 目前的目標只看跟冒險者有關的：他打誰、誰打他。看不到對方就不設（照 Qud 的 Combat）
         if ((attacker == Player ? target : target == Player ? attacker : null) is { } other && other.Zone == Zone && Visible[other.X, other.Y]) Target = other;

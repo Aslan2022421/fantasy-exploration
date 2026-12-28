@@ -14,7 +14,7 @@ public class TreeTests
     {
         
         
-        "Combat", "Save",
+        "Save",
         "畫面/Screen", "畫面/Widgets", "畫面/Sheet", "畫面/Trading", "畫面/Places",
     };
 

@@ -12,7 +12,7 @@
     <need Of="TinOre" Number="2" />
   </recipe>
   <recipe Makes="IronIngot" Group="熔煉" Anvil="true">
-    <need Of="IronOre" Number="2" />
+    <need Of="IronOre" Number="1" />
     <need Of="Coal" Number="1" />
   </recipe>
   <recipe Makes="SteelIngot" Group="熔煉" Anvil="true">

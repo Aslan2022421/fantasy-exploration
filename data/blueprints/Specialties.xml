@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  各地形的特產。礦石的價格與重量照本機 Qud 2.0.213 的 Copper Nugget、Silver Nugget，石塊照 Small Stone（可以丟），
+  各地形的特產。銅礦、銀礦的價格與重量照 DF（design/plan/world.md「經濟」），石塊照本機 Qud 2.0.213 的 Small Stone（可以丟），
   草藥的價格照 Witchwood Bark。草藥的用途等做生存與藥水那一批。
 -->
 <objects>
@@ -42,8 +42,8 @@
 
   <object Name="CopperOre" Inherits="Equipment">
     <part Name="Render" DisplayName="銅礦" RenderString="*" Color="Brown" />
-    <part Name="Physics" Weight="1" />
-    <part Name="Commerce" Value="10" />
+    <part Name="Physics" Weight="14" />
+    <part Name="Commerce" Value="1.5" />
     <tag Name="Category" Value="礦石" />
     <tag Name="Cap" Value="60" />
     <description>石頭裡夾著發紅的金屬。</description>
@@ -51,8 +51,8 @@
 
   <object Name="SilverOre" Inherits="Equipment">
     <part Name="Render" DisplayName="銀礦" RenderString="*" Color="White" />
-    <part Name="Physics" Weight="1" />
-    <part Name="Commerce" Value="50" />
+    <part Name="Physics" Weight="39" />
+    <part Name="Commerce" Value="7.5" />
     <tag Name="Category" Value="礦石" />
     <tag Name="Cap" Value="15" />
     <description>石縫裡有一絲一絲的亮線。</description>

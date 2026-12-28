@@ -89,7 +89,7 @@ public class CraftingTests
         var g = Smithy();
         Give(g, "CopperOre", 2);
         Give(g, "TinOre", 2);
-        Give(g, "IronOre", 4);
+        Give(g, "IronOre", 2);
         Give(g, "Coal", 4);
         var turns = g.TurnsSurvived;
         Assert.True(g.Craft(R("BronzeIngot")));
@@ -293,5 +293,22 @@ public class CraftingTests
             var hits = Enumerable.Range(0, n).Sum(_ => Populations.Roll($"Loot {tier}", rng).Count(p => p.Blueprint == "Schematic"));
             Assert.InRange(hits, 1, n / 100);
         }
+    }
+
+    // design/plan/world.md「經濟」的表：DF 賣的價錢除以 4，重量照密度
+    [Theory]
+    [InlineData("OakWood", 0.75, 2)]
+    [InlineData("Coal", 0.75, 5)]
+    [InlineData("CopperOre", 1.5, 14)]
+    [InlineData("TinOre", 1.5, 26)]
+    [InlineData("IronOre", 6, 20)]
+    [InlineData("SilverOre", 7.5, 39)]
+    [InlineData("BronzeIngot", 6.25, 5)]
+    [InlineData("IronIngot", 12.5, 5)]
+    [InlineData("SteelIngot", 37.5, 5)]
+    public void 材料的原價與重量照表(string blueprint, double value, int weight)
+    {
+        var o = GameObjectFactory.Create(blueprint);
+        Assert.Equal((value, weight), (o.ValueEach, o.Weight));
     }
 }

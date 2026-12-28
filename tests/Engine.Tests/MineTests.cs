@@ -206,6 +206,8 @@ public class MineTests
         Assert.Empty(MinesIn(g.Zone));
         for (var x = 41; x <= 43; x++)
             for (var y = 11; y <= 13; y++) Assert.StartsWith("Gravel", Assert.Single(g.Zone.ObjectsAt(x, y)).Blueprint);
+        // 一整座的銅礦背著走不動，先放下
+        g.Bag.Objects.Clear();
         g.PlayerStep(1, 0);
         Assert.Equal((41, 12), (g.Player.X, g.Player.Y));
     }

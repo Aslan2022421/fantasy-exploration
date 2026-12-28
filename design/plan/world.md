@@ -339,7 +339,7 @@ DF 沒有蓍草、薄荷、蘆薈、香茅、蘆葦根：野生的採完 30 天�
 |---|---|---|---|---|---|
 | 漲多少 | 30% | 80% | 160% | 280% | 450% |
 
-- [ ] 日常的貨原價。重量 1 算一磅，一磅的價錢是一件的價錢除以重量：
+- [ ] 日常的貨原價（木材、煤、礦石、金屬錠已改，其他還沒）。重量 1 算一磅，一磅的價錢是一件的價錢除以重量：
 
 | 貨 | DF 賣 | 一件原價 | 一件重 |
 |---|---|---|---|
@@ -364,7 +364,7 @@ DF 沒有蓍草、薄荷、蘆薈、香茅、蘆葦根：野生的採完 30 天�
 - DF 賣的價錢＝這種東西的基礎值 × 材料價值（`MATERIAL_VALUE`）。基礎值：麵粉、酒 1，作物、水果 2，石頭、礦石、木材 3，金屬錠 5。`MATERIAL_VALUE` 自己不是價錢。
 - 換成 FE 除以 4：DF 的酒 2 枚、住宿 20 枚，對上 0.5 與 5。
 - 煤與礦石一塊的重量拿 DF 的密度跟石塊比（石塊重 10、密度 2670），跟木材同一種算法；銅礦用孔雀石、鐵礦用赤鐵礦、錫礦用錫石、銀礦用自然銀。
-- [ ] 鐵錠改成 1 塊鐵礦加 1 塊煤煉 1 條，照這裡的原價成本 6.75、賣 12.5；其他 25 張配方不變（見 `crafting.md`）。
+- [x] 鐵錠改成 1 塊鐵礦加 1 塊煤煉 1 條，照這裡的原價成本 6.75、賣 12.5；其他 25 張配方不變（見 `crafting.md`）。
 - 還沒定：餅乾與藥草的原價；沒有聚落產的貨怎麼算（隕坑的鐵 60 局有 51 局沒有村子，峽谷的銅 32 局）。
 - 之後再加：過路費與關稅、食物會壞、護衛。
 - 出處：雜費是 Munro 引 Sapori，十四世紀初的 Caen 毛料一匹 11.5 弗羅林，運費 1.01、全部費用 2.20，扣掉運費約占一成（二手，第 11 頁註 20，<https://mpra.ub.uni-muenchen.de/10924/1/MPRA_paper_10924.pdf>），套到日常的貨是簡化；運費是 Söderberg〈Grain Prices in Cairo and Europe in the Middle Ages〉引 Masschaele 1993（二手，<https://www.diva-portal.org/smash/get/diva2:346017/FULLTEXT01.pdf>）；一天 20 英里是 Bracton（只看到搜尋摘要）；漲幅是 1699 年的 King–Davenant 歉收表（二手，<https://www.hetwebsite.net/het/essays/theorem/kingdavenant.htm>）；DF 賣的價錢是 DFHack `Items.cpp` 的 `getItemBaseValue`、`getValue`（<https://raw.githubusercontent.com/DFHack/dfhack/develop/library/modules/Items.cpp>），材料價值與密度是 `inorganic_metal.txt`、`inorganic_stone_mineral.txt`、`plant_crops.txt`、`material_template_default.txt`，酒與住宿是遊玩紀錄 299580 行。

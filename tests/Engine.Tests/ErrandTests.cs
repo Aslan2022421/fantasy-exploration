@@ -139,7 +139,7 @@ public class ErrandTests
                 g.AcceptQuest(q);
                 var cargo = g.HeldFor(q)!;
                 Assert.Contains(q.TargetName, cargo.Name);
-                Assert.InRange(cargo.GetPart<Physics>()!.Weight, 1, 30);
+                Assert.InRange(cargo.GetPart<Physics>()!.Weight, 1, 3 * 39);
                 Assert.False(g.Player.IsOverburdened);
                 Assert.False(g.CanSell(cargo));
                 Assert.True(cargo.IsImportant);

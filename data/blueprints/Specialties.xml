@@ -9,6 +9,7 @@
     <part Name="Physics" Weight="0" />
     <part Name="Commerce" Value="4" />
     <tag Name="Category" Value="草藥" />
+    <tag Name="Everyday" />
     <tag Name="Cap" Value="30" />
     <description>開著一簇一簇的小白花。</description>
   </object>
@@ -18,6 +19,7 @@
     <part Name="Physics" Weight="0" />
     <part Name="Commerce" Value="4" />
     <tag Name="Category" Value="草藥" />
+    <tag Name="Everyday" />
     <tag Name="Cap" Value="30" />
     <description>揉一下葉子就聞得到涼味。</description>
   </object>
@@ -27,6 +29,7 @@
     <part Name="Physics" Weight="0" />
     <part Name="Commerce" Value="4" />
     <tag Name="Category" Value="草藥" />
+    <tag Name="Everyday" />
     <tag Name="Cap" Value="30" />
     <description>葉子肥厚，折斷會流出黏液。</description>
   </object>
@@ -36,6 +39,7 @@
     <part Name="Physics" Weight="0" />
     <part Name="Commerce" Value="4" />
     <tag Name="Category" Value="草藥" />
+    <tag Name="Everyday" />
     <tag Name="Cap" Value="30" />
     <description>細長的葉子，有檸檬的香味。</description>
   </object>
@@ -45,6 +49,7 @@
     <part Name="Physics" Weight="14" />
     <part Name="Commerce" Value="1.5" />
     <tag Name="Category" Value="礦石" />
+    <tag Name="Everyday" />
     <tag Name="Cap" Value="60" />
     <description>石頭裡夾著發紅的金屬。</description>
   </object>
@@ -54,6 +59,7 @@
     <part Name="Physics" Weight="39" />
     <part Name="Commerce" Value="7.5" />
     <tag Name="Category" Value="礦石" />
+    <tag Name="Everyday" />
     <tag Name="Cap" Value="15" />
     <description>石縫裡有一絲一絲的亮線。</description>
   </object>

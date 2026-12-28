@@ -43,6 +43,7 @@
     <stat Name="Hitpoints" Value="25" Min="0" />
     <stat Name="AV" Value="2" />
     <tag Name="Category" Value="食物" />
+    <tag Name="Everyday" />
   </object>
 
   <object Name="Banana" Inherits="Food">

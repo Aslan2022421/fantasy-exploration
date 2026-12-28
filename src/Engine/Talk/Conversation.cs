@@ -10,28 +10,23 @@ public sealed record TalkOption(string Label, TalkAct Act, Action Do);
 // 台詞在 data/dialogue；這裡決定說哪一句、代入什麼，不碰畫面。只講遊戲裡真有的事
 public sealed partial class Conversation
 {
-    private readonly GameState game;
-    private readonly GameObject who;
-    private readonly Person me;
+    internal readonly GameState game;
+    internal readonly GameObject who;
+    internal readonly Person me;
+    internal GameState Game => game;
 
     // 標題照 v0.1：「比約恩（矮人村民）」
     public string Title { get; }
     public string Text { get; private set; } = "";
     public IReadOnlyList<TalkOption> Options { get; private set; } = Array.Empty<TalkOption>();
 
-    // 選了 Reward 時要領哪一個任務的報酬
-    public Quest? Finishing { get; private set; }
-
-    // 採東西的要交幾份
-    public int Handing { get; private set; }
-
     // 這次說話之前就見過面了：說笑與稱讚只在聊過天以後才出現（第一次見面不出現）
     private readonly bool known;
 
-    private bool IsElder => who.GetPart<Talker>() is { QuestGiver: true };
-    private bool IsMerchant => who.IsTrader;
+    internal bool IsElder => who.GetPart<Talker>() is { QuestGiver: true };
+    internal bool IsMerchant => who.IsTrader;
     // 開店的是哪一種：商人、鐵匠、藥師各有自己的幾句話，寫在台詞編號後面
-    private string Trade => who.Blueprint switch { "MarketApothecary" => "apothecary", "Blacksmith" => "smith", "Apothecary" => "apothecary", "Butcher" => "butcher", "Tanner" => "tanner", "Carpenter" => "carpenter", _ => "merchant" };
+    internal string Trade => who.Blueprint switch { "MarketApothecary" => "apothecary", "Blacksmith" => "smith", "Apothecary" => "apothecary", "Butcher" => "butcher", "Tanner" => "tanner", "Carpenter" => "carpenter", _ => "merchant" };
     // 吃的另外有一句是哪裡來的
     private string Goods => who.Blueprint switch { "MarketFruit" => "goods.fruit", "MarketFish" => "goods.fish", "Greengrocer" => "goods.veg", _ => Trade == "merchant" ? "goods" : $"goods.{Trade}" };
     private bool AtMarket => who.Blueprint.StartsWith("Market");
@@ -48,11 +43,12 @@ public sealed partial class Conversation
 
     // ---- 說話 ----
 
-    private string Line(string id, params (string Key, string Value)[] with) => Speech.Say(id, me, with);
-    private static string You(string id, params (string Key, string Value)[] with) => Speech.Say(id, null, with);
+    internal string Line(string id, params (string Key, string Value)[] with) => Speech.Say(id, me, with);
+    internal static string You(string id, params (string Key, string Value)[] with) => Speech.Say(id, null, with);
 
-    // 說完回到全部的話題
-    private void Say(string text) => (Text, Options) = (text, Topics());
+    // 說完回到全部的話題；要接別的選項的用 Show
+    internal void Say(string text) => Show(text, Topics());
+    internal void Show(string text, IReadOnlyList<TalkOption> options) => (Text, Options) = (text, options);
 
     // 說完可以追問；問過的那一句拿掉，追問完或換話題回到全部的話題
     private void Say(string text, List<(string Label, Func<string> Answer)> more)
@@ -65,7 +61,7 @@ public sealed partial class Conversation
         (Text, Options) = (text, rows);
     }
 
-    private static TalkOption Topic(string you, Action then, params (string Key, string Value)[] with) => new(You(you, with), TalkAct.Say, then);
+    internal static TalkOption Topic(string you, Action then, params (string Key, string Value)[] with) => new(You(you, with), TalkAct.Say, then);
 
     // 道別的那一句寫在 Text，畫面記進訊息紀錄再關掉
     private TalkOption Leave() => new(You("you.leave"), TalkAct.Leave, () => Text =
@@ -79,20 +75,7 @@ public sealed partial class Conversation
     {
         if (who.IsCompanion) return CompanionTopics();
         var rows = new List<TalkOption>();
-        if (game.DeliveryFor(who) is { } parcel) rows.Add(HandOver(parcel));
-        game.CheckQuestItems();
-        var mine = game.MattersOf(who);
-        foreach (var q in mine)
-        {
-            rows.Add(Errand(q));
-            if (game.CanGiveUp(q)) rows.Add(GiveUp(q));
-        }
-        // 沒有事的人不列；村長沒有事也可以問
-        var offer = game.OfferOf(who);
-        if (offer != null || IsElder && mine.Count == 0) rows.Add(Topic("you.help", () => Offer(offer)));
-        if (!IsElder && game.Quests.FirstOrDefault(q => !q.TurnedIn && !mine.Contains(q) && q.GiverZone == who.Zone?.Id && game.GiverOf(q) != null) is { } other)
-            rows.Add(Topic("you.promised", () => Say(Line("promised", ("giver", other.Giver))), ("giver", other.Giver)));
-        if (game.InSettlement) rows.Add(Topic("you.need", WhoNeeds));
+        AddMatters(rows);
         if (game.IsLost) rows.Add(Topic("you.lost", () =>
         {
             game.AskWhereIAm();
@@ -114,7 +97,7 @@ public sealed partial class Conversation
 
     private Nation Here => game.World.NationAt(game.Zone.WX, game.Zone.WY);
     private string Dir(int wx, int wy) => GameState.Compass(wx - game.Zone.WX, wy - game.Zone.WY);
-    private string Way(int wx, int wy) => (wx, wy) == (game.Zone.WX, game.Zone.WY) ? "附近" : Dir(wx, wy) + "邊";
+    internal string Way(int wx, int wy) => (wx, wy) == (game.Zone.WX, game.Zone.WY) ? "附近" : Dir(wx, wy) + "邊";
     private GameObject? ElderHere => game.Zone.Creatures.FirstOrDefault(o => !o.IsDead && o.GetPart<Talker>() is { QuestGiver: true });
     private string? Elder => ElderHere is { } e ? Person.Of(e).Name : null;
 
@@ -174,6 +157,9 @@ public sealed partial class Conversation
         AddJoin(more);
         Say(text, more);
     }
+
+    // 走這麼久，村民怎麼說
+    internal string TimeFor(int turns) => Line((turns / (double)Calendar.TurnsPerDay) switch { <= 0.5 => "time.half", <= 1 => "time.day", _ => "time.days" });
 
     private void OtherVillage()
     {

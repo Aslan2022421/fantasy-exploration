@@ -17,6 +17,10 @@ public sealed class Person : Part
     public int Chats { get; set; }
     public int Refused { get; set; }
 
+    // 拒絕現在這件事；第一次是 true。答應了就重新算
+    internal bool Refuse() => Refused++ == 0;
+    internal void Agreed() => Refused = 0;
+
     // 脾氣第二次抽用的 salt，不動取名字的亂數
     public const int TemperSalt = 41;
 

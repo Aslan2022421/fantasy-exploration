@@ -19,7 +19,7 @@ public sealed partial class GameState
         var text = Books.Write(World, book.Kind, book.Subject);
         if (book.Kind == Books.OfHistory)
             foreach (var fact in World.Facts.Where(f => f.Group == book.Subject).OrderBy(f => f.Year).ToList()) Learn(fact);
-        if (book.Kind == Books.OfVillage) KnownVillages.Add(book.Subject);
+        if (book.Kind == Books.OfVillage) MarkVillage(book.Subject);
         return text;
     }
 

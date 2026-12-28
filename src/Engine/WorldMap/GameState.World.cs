@@ -189,8 +189,7 @@ public sealed partial class GameState
         static (int, int) Cell(int wx, int wy) => (wx / ZoneManager.ZonesPerCell, wy / ZoneManager.ZonesPerCell);
         var visited = World.Zones.Values.Where(z => !z.IsWorldMap).Select(z => (z, Been: z.Seen.Cast<bool>().Any(s => s)))
             .Where(z => z.Been).Select(z => Cell(z.z.WX, z.z.WY)).ToHashSet();
-        var quests = Quests.Where(q => !q.TurnedIn && (q.Ready || q.Kind == QuestKind.Fetch || q.IsDelivery))
-            .Select(q => (q.Ready ? q.GiverZone : q.Target).Split('.')).Select(p => Cell(int.Parse(p[0]), int.Parse(p[1]))).ToHashSet();
+        var quests = QuestZones.Select(z => z.Split('.')).Select(p => Cell(int.Parse(p[0]), int.Parse(p[1]))).ToHashSet();
         var villages = World.Villages.Where(v => KnowsVillage(v.x, v.y) && IsMarked("Village", v.x, v.y)).ToDictionary(v => Cell(v.x, v.y), v => VisitedVillage(v.x, v.y));
         // 同一格有好幾處時寫去過的那一處
         var lairs = World.Lairs.All.Where(l => KnowsLair(l.WX, l.WY) && IsMarked("Lair", l.WX, l.WY)).OrderBy(l => VisitedZone(l.WX, l.WY)).GroupBy(l => Cell(l.WX, l.WY)).ToDictionary(g => g.Key, g => g.Last());

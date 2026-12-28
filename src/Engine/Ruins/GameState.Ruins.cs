@@ -9,6 +9,9 @@ public sealed partial class GameState
     // 知道了哪幾段史事（Fact.Id）
     public HashSet<string> KnownFacts { get; } = new();
 
+    // 標上世界地圖；本來不知道的是 true
+    internal bool MarkRuin(string id) => KnownRuins.Add(id);
+
     public bool KnowsRuin(int wx, int wy) => World.Ruins.At(wx, wy) is { } ruin && KnownRuins.Contains(ruin.Id);
 
     // 日誌的史事頁：一座遺跡、一個古國、一個國家一組，知道幾段列幾段，照先後

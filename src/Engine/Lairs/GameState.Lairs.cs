@@ -24,12 +24,13 @@ public sealed partial class GameState
     public Lair? NearbyLair() => LairsAround(Zone).FirstOrDefault();
 
     // 附近的每一處，由近到遠
-    private IEnumerable<Lair> LairsAround(Zone from)
+    internal IEnumerable<Lair> LairsAround(Zone from)
     {
         int Away(Lair l) => Math.Max(Math.Abs(l.WX - from.WX), Math.Abs(l.WY - from.WY));
         return World.Lairs.All.Where(l => Away(l) <= GossipZones).OrderBy(Away).ThenBy(l => (l.WX, l.WY));
     }
 
     // 問到在哪裡了，世界地圖上標出來
-    public void HearOf(Lair lair) => KnownLairs.Add(lair.Id);
+    public void HearOf(Lair lair) => MarkLair(lair.Id);
+    internal void MarkLair(string id) => KnownLairs.Add(id);
 }

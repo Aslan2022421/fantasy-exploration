@@ -1,46 +1,17 @@
 namespace FantasyExploration.Engine;
 
-// 任務與打聽：接下、回報、報酬。誰託什麼在 GameState.Givers
+// 任務的流程：接下、進度、回報、放棄。誰託什麼在 GameState.Givers；每一種自己的做法在 Kinds
 public sealed partial class GameState
 {
     public List<Quest> Quests { get; } = new();
 
-    // 打聽到的村莊（世界座標），世界地圖上會標出來
-    public HashSet<string> KnownVillages { get; } = new();
-
     // 這個聚落手上還沒結束的任務，先接的那一件
     public Quest? CurrentQuest => ActiveHere(Town.Id).FirstOrDefault();
 
-    // 有名字的巨獸任務：沿用打倒的任務，SiteId 記著是哪一處據點的巨獸，TargetName 是牠的名字
-    private const int GreatBeastQuestSalt = 108, GreatBeastOffers = 3;
+    private IEnumerable<Quest> ActiveQuests => Quests.Where(q => !q.TurnedIn);
 
-    private Quest? OfferGreatBeast(int done)
-    {
-        var r = new Random(World.ZoneSeed(Town.WX, Town.WY, Town.Z, GreatBeastQuestSalt + done));
-        if (r.Next(GreatBeastOffers) != 0) return null;
-        // 村長的這件事已經拒絕過：改託別的
-        if (ElderOf(Town)?.GetPart<Person>() is { Refused: > 0 }) return null;
-        var prey = GreatBeasts.Of(World)
-            .Where(b => !IsSlain(b.Lair.Id))
-            .Where(b => !Quests.Any(q => q.SiteId == b.Lair.Id))
-            .Where(b => Difficulty.Value(Player, GameObjectFactory.Template(b.Blueprint)!) < Difficulty.Hard)
-            .OrderBy(b => Math.Max(Math.Abs(b.Lair.WX - Town.WX), Math.Abs(b.Lair.WY - Town.WY))) 
-            .ThenBy(b => (b.Lair.WX, b.Lair.WY)).FirstOrDefault();
-        if (prey == null) return null;
-        var dir = Compass(prey.Lair.WX - Town.WX, prey.Lair.WY - Town.WY);
-        var place = $"村子{dir}邊的{prey.Name}的巢穴";
-        return new Quest
-        {
-            Kind = QuestKind.Slay, Target = prey.Blueprint, TargetName = prey.Name, Need = 1,
-            SiteId = prey.Lair.Id, Place = place, Title = $"打倒{prey.Name}",
-            Text = $"{prey.Name}住在{place}，已經殺過 {prey.Kills} 個人。去把牠除掉。",
-        };
-    }
-
-    // 有名字的巨獸打倒了沒有；lair 是牠的據點
-    private bool IsSlain(string lair) => World.Lairs.All.FirstOrDefault(l => l.Id == lair) is not { } l || Deeds.Any(d => d.Kind == DeedKind.Big && (d.WX, d.WY) == (l.WX, l.WY));
-
-    private static readonly (int dx, int dy)[] Neighbors8 = { (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1) };
+    // 讀檔時放回去
+    internal void RestoreQuests(IEnumerable<Quest> quests) => Quests.AddRange(quests);
 
     public void AcceptQuest(Quest q)
     {
@@ -48,26 +19,58 @@ public sealed partial class GameState
         q.Id = Quests.Count + 1;
         Quests.Add(q);
         Log.Add($"你接下了任務「{q.Title}」。");
-        // 有名字的巨獸只在牠的巢穴裡，不用另外補
-        if (q.Kind is QuestKind.Slay or QuestKind.Fetch && q.SiteId.Length == 0) LetIn(q);
-        if (Errands.Contains(q.Kind)) StartErrand(q);
-        if (q.Kind == QuestKind.Site) StartSite(q);
+        q.Type.Accepted(this, q);
         Remark($"mate.quest.{q.Word}", ("foe", q.TargetName), ("place", q.TargetName));
     }
+
+    // ---- 進度：別枝發生了事就來說一聲 ----
+
+    // 撿起或丟掉東西
+    internal void CheckQuestItems()
+    {
+        foreach (var q in ActiveQuests) q.Type.Recount(this, q);
+    }
+
+    // 每過一回合（ActionManager.EachTurn），趕路、睡覺、等待都算
+    internal void QuestsEachTurn()
+    {
+        if (PlayerDead) return;
+        foreach (var q in ActiveQuests.ToList()) q.Type.EachTurn(this, q);
+    }
+
+    // 冒險者到了另一區
+    internal void QuestsArrived()
+    {
+        foreach (var q in ActiveQuests) q.Type.Arrived(this, q);
+    }
+
+    // 死了一隻；ours 是冒險者或同伴打倒的
+    internal void QuestsDeath(GameObject dead, bool ours)
+    {
+        foreach (var q in ActiveQuests.Where(q => q.Progress < q.Need && (ours ? q.Type.CountsKill(q, dead) : q.Type.CountsDeath(q, dead))))
+        {
+            q.Progress++;
+            Log.Add($"任務「{q.Title}」：{q.Status}。");
+        }
+    }
+
+    // 世界地圖要標哪幾區（區的編號）：做完的標託的那個聚落，沒做完的看那一種標不標目的地
+    internal IEnumerable<string> QuestZones => ActiveQuests.Where(q => q.Ready || q.Type.ShowsTarget(q)).Select(q => q.Ready ? q.GiverZone : q.Target);
+
+    // 任務頁右邊寫的：做到哪裡
+    public string StatusOf(Quest q) => q.Type.StatusOf(this, q);
+
+    private static bool IsQuestItem(GameObject o, Quest q) => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString();
+
+    // ---- 回報 ----
 
     // 報酬可以挑幾樣（照 Qud 的 DynamicQuestRewardElement_ChoiceFromPopulation）
     public const int RewardChoices = 3;
 
-    // 報酬有哪些可以挑：照這一區階級的 Loot 表擲出不重複的三樣。同一個任務每次看都一樣，不能反悔重擲。
-    // 送信只有錢，沒有東西可挑
+    // 報酬有哪些可以挑：照這一區階級的 Loot 表擲出不重複的三樣。同一個任務每次看都一樣，不能反悔重擲
     public List<List<GameObject>> RewardsOf(Quest q)
     {
-        if (q.Kind == QuestKind.Letter)
-        {
-            var pay = GameObjectFactory.Create("Coin");
-            pay.GetPart<Stacker>()!.Count = PayForLetter(q);
-            return new() { new() { pay } };
-        }
+        if (q.Type.OnlyPay(this, q) is { } pay) return new() { new() { pay } };
         // 送到別的聚落的，報酬照託的那個村子算
         var (wx, wy) = ZoneOf(q.GiverZone);
         var home = World.GetZone(wx, wy, Zone.SurfaceZ);
@@ -86,28 +89,19 @@ public sealed partial class GameState
     // count 是採東西的交幾份
     public string TurnInQuest(Quest q, int choice = 0, int count = 0)
     {
-        if (!q.Ready && (!q.IsDelivery || q.TurnedIn || HeldFor(q) == null)) return "";
-        if (q.Kind == QuestKind.Gather && GatheredFor(q, important: true) < q.Need) return "";
+        if (!q.Type.CanTurnIn(this, q)) return "";
         var rewards = RewardsOf(q)[choice];
-        if (q.IsDelivery) HandIn(HeldFor(q)!);
-        if (q.Kind == QuestKind.Gather)
-        {
-            count = Math.Clamp(count, q.Need, Math.Min(q.Most, GatheredFor(q, important: true)));
-            TakeGathered(q, count);
-            var pay = GameObjectFactory.Create("Coin", rng);
-            pay.GetPart<Stacker>()!.Count = GatherPay(q, count);
-            rewards.Insert(0, pay);
-        }
-        if (q.Kind == QuestKind.Fetch) Bag.Objects.RemoveAll(o => IsQuestItem(o, q));
+        count = q.Type.Amount(this, q, count);
+        if (q.Type.HandIn(this, q, count) is { } pay) rewards.Insert(0, pay);
         var reputation = ReputationFor(q);
         Close(q, "");
         var names = string.Join("、", rewards.Select(o => o.Name));
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
         foreach (var o in rewards) Stow(o);
-        AwardXp(q.Kind == QuestKind.Gather ? GatherXp(count) : QuestXp);
+        AwardXp(q.Type.Xp(count));
         var (wx, wy) = ZoneOf(q.GiverZone);
-        AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, q.Kind == QuestKind.Slay ? q.TargetName : "",
-            q.Kind == QuestKind.Site ? q.TargetName : q.IsDelivery ? q.Place : "", q.Kind is QuestKind.Slay or QuestKind.Site ? "" : q.TargetName, q.Giver);
+        var (foe, place, thing) = q.Type.Deed(q);
+        AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, foe, place, thing, q.Giver);
         // 每次交都加那一村的聲望（自訂：Qud 一村只有一兩個任務）
         ChangeReputation(Factions.OfVillage(wx, wy), reputation);
         return names;
@@ -117,66 +111,42 @@ public sealed partial class GameState
     private int ReputationFor(Quest q) => q.GiverZone == ZoneManager.MakeId(World.Villages[0].x, World.Villages[0].y, Zone.SurfaceZ)
         && !Quests.Any(o => o.Done && o.GiverZone == q.GiverZone) ? FirstQuestReputation : QuestReputation;
 
-    private static bool IsQuestItem(GameObject o, Quest q) => o.Tags.GetValueOrDefault("Quest") == q.Id.ToString();
+    private void Close(Quest q, string outcome) => (q.TurnedIn, q.Outcome, q.EndTurn) = (true, outcome, (int)Actions.Turns);
 
-    // 冒險者打倒一隻生物：得到經驗，任務的數量跟著加
-    private void CountKill(GameObject dead, GameObject killer)
+    // ---- 放棄 ----
+
+    // 託你的事可以說不做了的
+    public bool CanGiveUp(Quest q) => !q.TurnedIn && q.Type.CanGiveUp(this, q);
+
+    // 跟託的人說不做了：東西還回去，信與貨箱掉在別處的也不留
+    public void GiveUp(Quest q)
     {
-        AwardKillXp(dead, killer);
-        KillDeeds(dead);
-        foreach (var q in Quests.Where(q => q is { Kind: QuestKind.Slay, TurnedIn: false } && q.Progress < q.Need))
+        if (!CanGiveUp(q)) return;
+        q.Type.GivenUp(this, q);
+        TakeQuestItems(q);
+        Close(q, Quest.Dropped);
+        Log.Add($"你放棄了任務「{q.Title}」。");
+    }
+
+    private void TakeQuestItems(Quest q)
+    {
+        void Clear(GameObject holder)
         {
-            // 有名字的巨獸要打到那一隻才算（據點標籤對得上）
-            if (q.SiteId.Length > 0 ? dead.Tags.GetValueOrDefault(LairBuilder.Tag) != q.SiteId : q.Target != dead.Blueprint) continue;
-            Advance(q);
+            if (holder.GetPart<Inventory>() is not { } bag) return;
+            bag.Objects.RemoveAll(o => IsQuestItem(o, q));
+            foreach (var o in bag.Objects) Clear(o);
+        }
+        Clear(Player);
+        foreach (var o in World.Zones.Values.Where(z => !z.IsWorldMap).SelectMany(z => z.AllObjects()).ToList())
+        {
+            if (IsQuestItem(o, q)) o.Zone!.Remove(o);
+            else Clear(o);
         }
     }
 
-    private void Advance(Quest q)
+    private static (int WX, int WY) ZoneOf(string id)
     {
-        q.Progress++;
-        Log.Add($"任務「{q.Title}」：{q.Status}。");
-    }
-
-    // 撿起或丟掉任務物品時，進度跟著變
-    internal void CheckQuestItems()
-    {
-        foreach (var q in Quests.Where(q => q is { Kind: QuestKind.Gather, TurnedIn: false })) q.Progress = Math.Min(q.Need, GatheredFor(q, important: true));
-        foreach (var q in Quests.Where(q => !q.TurnedIn && (q.Kind == QuestKind.Fetch || q.IsDelivery)))
-            q.Progress = HeldFor(q) != null ? 1 : 0;
-    }
-
-    // 打聽附近：最近、還不知道的村莊，記到世界地圖上；都知道了是 null
-    public (int x, int y)? HearOfVillage()
-    {
-        var near = UnheardVillage;
-        if (near is { } v) KnownVillages.Add($"{v.x}.{v.y}");
-        return near;
-    }
-
-    // 還沒聽說過的村莊裡最近的；這一村不算，在它的市集或別的區裡問也一樣
-    public (int x, int y)? UnheardVillage => World.Villages.Where(p => p != HomeHere && !KnownVillages.Contains($"{p.x}.{p.y}"))
-        .OrderBy(p => Math.Max(Math.Abs(p.x - Zone.WX), Math.Abs(p.y - Zone.WY))).Cast<(int x, int y)?>().FirstOrDefault();
-
-    // 在世界地圖上直直走到那一區大約幾回合：經過的每一格照地形算，迅捷 100（同 WorldStep）
-    public int TravelTurns(int wx, int wy) => TravelTurns((Zone.WX, Zone.WY), (wx, wy));
-
-    public int TravelTurns((int x, int y) from, (int x, int y) to)
-    {
-        const int size = ZoneManager.ZonesPerCell;
-        var (x0, y0, dx, dy) = (from.x / size, from.y / size, to.x / size - from.x / size, to.y / size - from.y / size);
-        var steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
-        return Enumerable.Range(1, steps).Sum(i =>
-        {
-            var (x, y) = (x0 + (int)Math.Round(dx * i / (double)steps), y0 + (int)Math.Round(dy * i / (double)steps));
-            return 300 * GameObjectFactory.Template(World.TerrainAt(x * size, y * size))!.GetPart<TerrainTravel>()!.Segments / 1000;
-        });
-    }
-
-    public static string Compass(int dx, int dy)
-    {
-        string[] names = { "東", "東北", "北", "西北", "西", "西南", "南", "東南" };
-        var angle = Math.Atan2(-dy, dx) * 180 / Math.PI;
-        return names[(int)Math.Round((angle + 360) % 360 / 45) % 8];
+        var at = id.Split('.');
+        return (int.Parse(at[0]), int.Parse(at[1]));
     }
 }

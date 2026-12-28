@@ -7,19 +7,14 @@ public sealed partial class GameState
 {
     public const int MostMatters = 2;
 
-    // 挑誰開口用的亂數
-    private const int GiverSalt = 125;
+    // 挑誰開口用的亂數、跑腿的事打散順序用的亂數
+    private const int GiverSalt = 125, ErrandSalt = 124;
 
     // 各聚落有人要託、還沒接的
     public List<Quest> Offers { get; } = new();
 
-    // 冒險者在哪個聚落，就是它中心那一區（郊外與市集也算那個聚落的）；野外就是這一區自己
-    private Zone Town => !Zone.IsWorldMap && World.SettlementAt(Zone.WX, Zone.WY) is { } s ? World.GetZone(s.Home.x, s.Home.y, Zone.SurfaceZ) : Zone;
-
-    public bool InSettlement => !Zone.IsWorldMap && World.SettlementAt(Zone.WX, Zone.WY) != null;
-
     // 這個聚落手上還沒結束的任務
-    private IEnumerable<Quest> ActiveHere(string town) => Quests.Where(q => !q.TurnedIn && q.GiverZone == town);
+    private IEnumerable<Quest> ActiveHere(string town) => ActiveQuests.Where(q => q.GiverZone == town);
 
     // 這個聚落現在有誰要託什麼。連同已經接下的最多兩件，不夠就補
     public List<Quest> OffersHere
@@ -42,68 +37,53 @@ public sealed partial class GameState
         }
     }
 
-    // 同一種只算一件：狼、偷東西、偵查合起來是一種（IntrudersNear 也是合起來算）
-    private static string GroupOf(Quest q) => q.Word is "slay" or "scout" or "fetch" ? "intruder" : q.Word;
-
-    // 第 turn 件輪到什麼：三分之一是找地點，託過事以後偶爾是有名字的巨獸，附近有狼與哥布林就是牠們，再來是跑腿的事
+    // 第 turn 件輪到什麼：照 QuestType.All 的順序，三分之一是找地點，託過事以後偶爾是有名字的巨獸，附近有狼與哥布林就是牠們，再來是跑腿的事
     private Quest? MakeOffer(int turn, List<Quest> others)
     {
         var town = Town;
         var r = new Random(unchecked(World.ZoneSeed(town.WX, town.WY, town.Z, GiverSalt) * 31 + turn * 7919));
-        bool Free(string group) => others.All(q => GroupOf(q) != group);
+        bool Free(QuestType type) => others.All(q => q.Type.Group != type.Group);
         Quest? Given(Quest? q) => q != null && Entrust(q, others, r) ? q : null;
-        if (Free("site") && Given(OfferSite(turn)) is { } site) return site;
-        if (Free("great") && Quests.Any(q => q.GiverZone == town.Id) && Given(OfferGreatBeast(turn)) is { } beast) return beast;
-        if (Free("intruder") && Given(OfferIntruders(turn)) is { } intruders) return intruders;
-        return OfferErrands(turn, Free).Select(Given).FirstOrDefault(q => q != null);
+        foreach (var type in QuestType.All.Where(t => !t.IsErrand))
+            if (Free(type) && Given(type.Offer(this, turn)) is { } made) return made;
+        return MakeErrands(turn, Free).Select(Given).FirstOrDefault(q => q != null);
     }
 
-    // 還沒接的那件事還在不在：開口的人還在，狼與哥布林還有來源，巨獸還活著而且沒拒絕過
+    // 現在託得出來的跑腿的事，順序打散
+    private IEnumerable<Quest?> MakeErrands(int turn, Func<QuestType, bool> free)
+    {
+        var r = new Random(unchecked(World.ZoneSeed(Town.WX, Town.WY, Town.Z, ErrandSalt) * 31 + turn * 7919));
+        var types = QuestType.All.Where(t => t.IsErrand && !JustDone(t.Kind) && free(t)).ToArray();
+        r.Shuffle(types);
+        return types.Select(t => t.Make(this, r));
+    }
+
+    // 這個村子最近才託過這一種：做完、放棄、逾期的都算。隔的天數跟狼與哥布林一樣
+    private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Town.Id
+        && Actions.Turns < q.EndTurn + (long)IntruderDays * Calendar.TurnsPerDay);
+
+    // 還沒接的那件事還在不在：開口的人還在，那件事也還成立
     private bool StillNeeded(Quest q)
     {
         // 第 51 版以前只有村長會託
         if (q.GiverId == 0 && ElderOf(Town) is { } elder) SetGiver(q, elder);
-        if (Gone(q.GiverId)) return false;
-        return GroupOf(q) switch
-        {
-            "intruder" => IntrudersNear().Contains(q.Kind == QuestKind.Fetch ? Goblin : q.Target),
-            "great" => !IsSlain(q.SiteId) && Town.CreatureWithId(q.GiverId)?.GetPart<Person>() is not { Refused: > 0 },
-            _ => true,
-        };
+        return !Gone(q.GiverId) && q.Type.StillNeeded(this, q);
     }
 
     // 照 PLAN 的表挑一個人開口；已經有事的人不再挑，沒有合適的人是 false
     private bool Entrust(Quest q, List<Quest> others, Random r)
     {
         var folk = Town.Creatures.Where(o => o.HasPart<Talker>() && !o.IsDead && !o.IsCompanion && !IsHostile(o) && (o.Id == 0 || others.All(p => p.GiverId != o.Id))).ToList();
-        List<GameObject> Those(Func<GameObject, bool> which) => folk.Where(which).ToList();
-        bool Villager(GameObject o) => o.Blueprint == "Villager";
-        bool Elder(GameObject o) => o.GetPart<Talker>()!.QuestGiver;
-        List<GameObject> Keeper(string blueprint) => Those(o => o.Blueprint == blueprint) is { Count: > 0 } keepers ? keepers : Those(Villager);
-        var from = q.Word switch
-        {
-            "scout" or "great" => Those(Elder),
-            "site" => Those(o => Elder(o) || Villager(o)),
-            "parcel" => Those(o => Villager(o) || IsMaker(o)),
-            "goods" => Keeper(VillageTrades.SellerOf(World, Town.WX, Town.WY, q.Item)),
-            "gather" => Keeper(IsOre(q.Item) ? "Blacksmith" : "Apothecary"),
-            _ => Those(Villager),
-        };
+        var from = q.Type.Givers(this, q, folk);
         if (from.Count == 0) return false;
         var who = from[r.Next(from.Count)];
         q.GiverZone = Town.Id;
         SetGiver(q, who);
-        var name = $"{q.Giver}（{who.Name}）";
-        q.Text += q.IsDelivery ? $"是{name}託的。" : q.Kind == QuestKind.Site ? $"找到以後，回{VillageName(Town.WX, Town.WY)}告訴{name}。" : $"做完回去告訴{name}。";
+        q.Text += q.Type.Closing(q, $"{q.Giver}（{who.Name}）", VillageName(Town.WX, Town.WY));
         return true;
     }
 
-    // 做東西的人：鐵匠、木匠、皮匠
-    public static bool IsMaker(GameObject o) => o.Blueprint is "Blacksmith" or "Carpenter" or "Tanner";
-
     private static void SetGiver(Quest q, GameObject who) => (q.GiverId, q.Giver) = (who.EnsureId(), Person.Of(who).Name);
-
-    private static GameObject? ElderOf(Zone zone) => zone.Creatures.FirstOrDefault(o => !o.IsDead && !o.IsCompanion && o.GetPart<Talker>() is { QuestGiver: true });
 
     // ---- 找誰 ----
 
@@ -125,7 +105,7 @@ public sealed partial class GameState
     public GameObject? GiverOf(Quest q) => PersonWith(q.GiverId);
 
     // 這個人託的、還沒結束的；替不在了的人出面的也算
-    public List<Quest> MattersOf(GameObject who) => Quests.Where(q => !q.TurnedIn && StandsFor(who, q.GiverId, q.GiverZone)).ToList();
+    public List<Quest> MattersOf(GameObject who) => ActiveQuests.Where(q => StandsFor(who, q.GiverId, q.GiverZone)).ToList();
 
     // 這個人想託你的事；沒有是 null
     public Quest? OfferOf(GameObject who) => who.Id == 0 && !InSettlement ? null : OffersHere.FirstOrDefault(q => q.GiverId != 0 && q.GiverId == who.Id);

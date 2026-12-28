@@ -131,9 +131,11 @@ public sealed partial class GameState
         if (killer == Player || (where == Zone && Visible[target.X, target.Y])) SayDied(target, killer);
         WitnessesReact(target, where);
         // 同伴打倒的也算冒險者的
-        if (killer == null || !SameParty(killer, Player)) { IntruderDied(target); return; }
+        if (killer == null || !SameParty(killer, Player)) { QuestsDeath(target, ours: false); return; }
         if (!target.IsCreature) return;
-        CountKill(target, killer);
+        AwardKillXp(target, killer);
+        KillDeeds(target);
+        QuestsDeath(target, ours: true);
         NotableDied(target);
     }
 

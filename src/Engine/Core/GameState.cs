@@ -52,7 +52,7 @@ public sealed partial class GameState
         rng = new Random(seed);
         World = new ZoneManager(seed) { Game = this };
         Actions.Rng = rng;
-        Actions.EachTurn = CheckParcels;
+        Actions.EachTurn = QuestsEachTurn;
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;
         Actions.ReturnEachTurn = () => VoluntarySleep != null;
         var (wx, wy) = World.Villages[0];
@@ -76,15 +76,15 @@ public sealed partial class GameState
         World = world;
         World.Game = this;
         Actions.Rng = rng;
-        Actions.EachTurn = CheckParcels;
+        Actions.EachTurn = QuestsEachTurn;
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;
         Actions.ReturnEachTurn = () => VoluntarySleep != null;
         Zone = zone;
         Player = player;
         Actions.Segments = segments;
         Log.AddRange(log);
-        Quests.AddRange(quests);
-        KnownVillages.UnionWith(knownVillages);
+        RestoreQuests(quests);
+        foreach (var v in knownVillages) MarkVillage(v);
         foreach (var kv in autoPickOverrides ?? Enumerable.Empty<KeyValuePair<string, bool>>()) AutoPickOverrides[kv.Key] = kv.Value;
         Loadouts.AddRange(loadouts ?? Enumerable.Empty<Loadout>());
         UpdateFov();
@@ -271,6 +271,14 @@ public sealed partial class GameState
                 if (lit || dx * dx + dy * dy <= Lighting.FeelRadius * Lighting.FeelRadius) Seen[x, y] = true;
                 Visible[x, y] = lit || (dx, dy) == (0, 0);
             }
+    }
+
+    // 往 (dx, dy) 是哪一個方位
+    public static string Compass(int dx, int dy)
+    {
+        string[] names = { "東", "東北", "北", "西北", "西", "西南", "南", "東南" };
+        var angle = Math.Atan2(-dy, dx) * 180 / Math.PI;
+        return names[(int)Math.Round((angle + 360) % 360 / 45) % 8];
     }
 
     public static IEnumerable<(int x, int y)> Neighbors(int x, int y)

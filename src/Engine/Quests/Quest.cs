@@ -57,11 +57,14 @@ public sealed class Quest
     public bool Done => TurnedIn && Outcome == "";
 
     // 要送到別人手上的；交給收件人，不是回去找託的人
-    public bool IsDelivery => Kind is QuestKind.Letter or QuestKind.Goods or QuestKind.Parcel;
+    public bool IsDelivery => Type.IsDelivery;
 
     // 台詞編號後面的字：slay、fetch、site、letter、goods、parcel、gather；偵查地形的是 scout，有名字的巨獸是 great
-    public string Word => Kind != QuestKind.Slay ? Kind.ToString().ToLowerInvariant() : SiteId.Length > 0 ? "great" : Story == Scouting ? Scouting : "slay";
+    public string Word => Type.Word(this);
 
     public bool Ready => !TurnedIn && !IsDelivery && Progress >= Need;
-    public string Status => Done ? "完成" : TurnedIn ? Outcome : Ready ? "可以回報" : Kind is QuestKind.Slay or QuestKind.Gather ? $"{Progress}/{Need}" : "還沒找到";
+    public string Status => Done ? "完成" : TurnedIn ? Outcome : Ready ? "可以回報" : Type.CountsUp(this) ? $"{Progress}/{Need}" : "還沒找到";
+
+    // 這一種任務怎麼做（Kinds）
+    internal GameState.QuestType Type => GameState.QuestType.Of(this);
 }

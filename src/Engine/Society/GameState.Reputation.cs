@@ -20,6 +20,7 @@ public sealed partial class GameState
 
     // 為什麼變動，寫在同一個視窗的最前面（送物品逾期）；沒有就只寫變多少
     public List<string> ReputationReasons { get; } = new();
+    internal void ExplainReputation(string line) => ReputationReasons.Add(line);
 
     public void ChangeReputation(string faction, int amount)
     {

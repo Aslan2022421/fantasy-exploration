@@ -12,7 +12,7 @@ public sealed partial class GameState
     // 有同伴想跟過來、或冒險者在世界地圖上時，同伴那一區照常跑（Brain.HandleEvent(GetZoneSuspendabilityEvent)）
     private bool KeptByCompanion(Zone zone) => Companions.Any(o => o.Zone == zone && (OnWorldMap || WantsToJoin(o)));
 
-    private void KeepRunning(Zone zone)
+    internal void KeepRunning(Zone zone)
     {
         // 停過的區又開始跑：會算停住時間的效果一次扣掉（照 Qud 的 ZoneThawedEvent）
         var frozen = (Actions.Segments - zone.ActiveUntil) / ActionManager.SegmentsPerTurn;
@@ -31,12 +31,12 @@ public sealed partial class GameState
     }
 
     // 兩個生物隔幾格，跨區照世界座標算（樓梯上下同一格，所以不同層直接比平面距離）
-    private static int DistanceBetween(GameObject a, GameObject b) => Math.Max(
+    internal static int DistanceBetween(GameObject a, GameObject b) => Math.Max(
         Math.Abs((a.Zone!.WX - b.Zone!.WX) * Zone.Width + a.X - b.X),
         Math.Abs((a.Zone.WY - b.Zone.WY) * Zone.Height + a.Y - b.Y));
 
     // 從一格走一步到得了的格子：八個方向（走出邊緣就是隔壁區），站在樓梯上還有上下那一層的同一格。只算已經生成的區
-    private IEnumerable<(Zone zone, int x, int y)> StepsFrom(Zone zone, int x, int y)
+    internal IEnumerable<(Zone zone, int x, int y)> StepsFrom(Zone zone, int x, int y)
     {
         for (var dx = -1; dx <= 1; dx++)
             for (var dy = -1; dy <= 1; dy++)
@@ -57,7 +57,7 @@ public sealed partial class GameState
     private Zone? Generated(int wx, int wy, int z) => World.Zones.GetValueOrDefault(ZoneManager.MakeId(wx, wy, z));
 
     // 在別區的敵人往冒險者走一步：只找牠那一區到冒險者這一區之間的格子，回傳有沒有路
-    private bool StepAcrossZones(GameObject c)
+    internal bool StepAcrossZones(GameObject c)
     {
         var opensDoors = OpensDoors(c);
         bool HasKey(Door d) => !d.Locked || KeyFor(c, d) != null;
@@ -93,7 +93,7 @@ public sealed partial class GameState
         z.Z >= Math.Min(a.Z, Zone.Z) && z.Z <= Math.Max(a.Z, Zone.Z);
 
     // 生物開門（T7）：鎖著的要有鑰匙才開，鑰匙不會消失；看到的人會看到解鎖的訊息
-    private void OpenDoorAt(Zone zone, int x, int y, GameObject opener)
+    internal void OpenDoorAt(Zone zone, int x, int y, GameObject opener)
     {
         if (zone.ObjectsAt(x, y).FirstOrDefault(o => o.GetPart<Door>() is { Open: false }) is not { } doorObject) return;
         var door = doorObject.GetPart<Door>()!;
@@ -102,7 +102,7 @@ public sealed partial class GameState
     }
 
     // 出生地與閒晃的目標是原本那一區的座標，換了區就重新記；卡住的也脫困
-    private static void ForgetPlaces(GameObject c)
+    internal static void ForgetPlaces(GameObject c)
     {
         LeftZone(c);
         if (c.GetPart<Brain>() is not { } brain) return;
@@ -111,8 +111,8 @@ public sealed partial class GameState
     }
 
     // 同一區的兩樣東西隔幾格
-    private static int Steps(GameObject a, GameObject b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+    internal static int Steps(GameObject a, GameObject b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
 
     // 冒險者看得到牠（或就是他自己）：別人之間的打鬥，看得到其中一個才寫訊息
-    private bool Witnessed(params GameObject?[] who) => who.Any(o => o == Player || (o != null && o.Zone == Zone && Visible[o.X, o.Y]));
+    internal bool Witnessed(params GameObject?[] who) => who.Any(o => o == Player || (o != null && o.Zone == Zone && Visible[o.X, o.Y]));
 }

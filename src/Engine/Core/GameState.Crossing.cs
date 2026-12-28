@@ -71,7 +71,7 @@ public sealed partial class GameState
         return true;
     }
 
-    private void MoveTo(Zone next, int x, int y)
+    internal void MoveTo(Zone next, int x, int y)
     {
         KeepRunning(Zone);
         Zone.Remove(Player);
@@ -79,7 +79,7 @@ public sealed partial class GameState
     }
 
     // 冒險者到了另一區（已經從原本那一區拿掉）
-    private void Arrive(Zone next, int x, int y)
+    internal void Arrive(Zone next, int x, int y)
     {
         var visitedBefore = next.Seen.Cast<bool>().Any(seen => seen);
         var discovered = IsNewVillage(next);

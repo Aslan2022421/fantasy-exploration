@@ -57,7 +57,7 @@ public sealed partial class GameState
         .Any(c => c.IsCreature && !c.IsDead && !c.IsCompanion && c.GetPart<Brain>()?.Faction == group && !IsHostile(c));
 
     // 動了別人的東西（拿、打開、喝、打壞）：看得到的那一派的人記一筆闖入（照 Qud 的 Physics.BroadcastForHelp）
-    private void Trespass(GameObject o)
+    internal void Trespass(GameObject o)
     {
         if (o.Owner.Length > 0) CallForHelp(o, Player, HelpCause.Trespass, (Zone, Player.X, Player.Y));
     }

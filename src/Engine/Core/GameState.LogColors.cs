@@ -60,7 +60,7 @@ public sealed partial class GameState
     // 飄字的顏色（照 Qud 實玩看到的）：盾擋下綠、壞的狀態橘紅；要害打在冒險者身上橘紅、打在別人身上灰白
     public const char BlockFloat = 'G', BadFloat = 'R', CriticalFloat = 'y';
 
-    private void FloatCritical(GameObject target) => FloatAt(target, "要害", target == Player ? BadFloat : CriticalFloat);
+    internal void FloatCritical(GameObject target) => FloatAt(target, "要害", target == Player ? BadFloat : CriticalFloat);
 
     // 看得到的格子才飄字（R7）
     internal void FloatAt(GameObject who, string text, char color)

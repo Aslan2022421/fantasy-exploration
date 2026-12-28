@@ -37,7 +37,7 @@ public sealed partial class GameState
 
     // 打倒生物的經驗：每 5 級一階，冒險者比牠高 1 階剩一半、2 階剩十分之一、3 階以上沒有
     // 冒險者打倒的，10 格內的同伴得一樣多，各自照等級差打折；同伴打倒的只有牠自己與冒險者有（Experience.HandleEvent(AwardXPEvent)）
-    private void AwardKillXp(GameObject dead, GameObject killer)
+    internal void AwardKillXp(GameObject dead, GameObject killer)
     {
         var (xp, tier) = (XpValue(dead), dead.Stat(Stats.Level, 1) / 5);
         int For(GameObject o) => (o.Stat(Stats.Level, 1) / 5 - tier) switch { > 2 => 0, 2 => xp / 10, 1 => xp / 2, _ => xp };
@@ -47,7 +47,7 @@ public sealed partial class GameState
 
     private List<GameObject> CompanionsBeside => Companions.Where(o => o.Zone == Zone && Steps(o, Player) <= CompanyRange).ToList();
 
-    private void AwardXp(int amount)
+    internal void AwardXp(int amount)
     {
         GainXp(Player, amount);
         foreach (var o in CompanionsBeside) GainXp(o, amount);

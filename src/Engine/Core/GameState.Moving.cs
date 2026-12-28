@@ -5,7 +5,7 @@ namespace FantasyExploration.Engine;
 public sealed partial class GameState
 {
     // 送 LeavingCellEvent 給牠自己；回傳走不走得開
-    private bool TryLeave(GameObject o)
+    internal bool TryLeave(GameObject o)
     {
         var e = LeavingCellEvent.FromPool();
         e.Rng = rng;
@@ -18,7 +18,7 @@ public sealed partial class GameState
     }
 
     // 送 StartingAttackEvent 給牠自己；回傳打不打得出手（近戰）
-    private bool TryStrike(GameObject o)
+    internal bool TryStrike(GameObject o)
     {
         var e = StartingAttackEvent.FromPool();
         e.Rng = rng;
@@ -28,7 +28,7 @@ public sealed partial class GameState
     }
 
     // 冒險者近戰攻擊的每一個入口都走這裡：卡住時先掙扎，沒掙脫就用掉一個動作
-    private void PlayerAttack(GameObject target)
+    internal void PlayerAttack(GameObject target)
     {
         if (TryStrike(Player))
             Attack(Player, target);
@@ -40,7 +40,7 @@ public sealed partial class GameState
     private static void LeftZone(GameObject o) => o.RemoveEffects(e => e.EndsOnZoneChange);
 
     // 冒險者走不走得開；走不開就用掉一個動作。只在確定要走、不會再有「不花時間」的拒絕時才呼叫
-    private bool PlayerCanLeave()
+    internal bool PlayerCanLeave()
     {
         if (TryLeave(Player)) return true;
         InterruptAuto("你走不開");
@@ -48,10 +48,10 @@ public sealed partial class GameState
         return false;
     }
 
-    private static int MoveCostOf(GameObject c) => ActionManager.MoveCost(Gait.WalkSpeed(c));
+    internal static int MoveCostOf(GameObject c) => ActionManager.MoveCost(Gait.WalkSpeed(c));
 
     // 生物走進 (x, y)（可以是別區），花的能量照移動速度；走不開也算這次行動做完了，花一個動作。回傳 false 是那一格進不去
-    private bool CreatureStep(GameObject c, Zone zone, int x, int y)
+    internal bool CreatureStep(GameObject c, Zone zone, int x, int y)
     {
         if (c.Rooted || !zone.CanEnter(c, x, y)) return false;
         if (!TryLeave(c)) return true;
@@ -64,7 +64,7 @@ public sealed partial class GameState
     }
 
     // 跟 o 換位置（照 Qud 的 CanBePositionSwapped）：NoSwap 標籤、走不動的都不行
-    private static bool CanSwap(GameObject o) => !o.HasTag("NoSwap") && o.IsMobile;
+    internal static bool CanSwap(GameObject o) => !o.HasTag("NoSwap") && o.IsMobile;
 
     // 冒險者自動走路時，繞過那一格不敵對生物的權重（照 Qud 的 Combat.HandleEvent(GetNavigationWeightEvent)）：
     // 正貼著牠的目標打、或跟冒險者打同一個目標的 95；有目標但還沒貼上的 3；沒有目標（或沒腦）的 2。

@@ -4,7 +4,7 @@ namespace FantasyExploration.Engine;
 // 冒險者每做一個動作就花能量，接著時間往前跑到冒險者再能動，途中在跑的區（這一區和剛離開的區）輪到的生物各自行動
 public sealed partial class GameState
 {
-    private readonly Random rng;
+    internal readonly Random rng;
     // 撞上去（T9）：連續撞同一個東西只寫一次，做了別的事再撞才重寫；自動走路與探索不寫
     private GameObject? lastBumped;
     private bool hasBumped;
@@ -192,14 +192,14 @@ public sealed partial class GameState
         Log.Add($"被{blocker?.Name ?? "東西"}擋住了。");
     }
 
-    private void ClearBump()
+    internal void ClearBump()
     {
         hasBumped = false;
         lastBumped = null;
     }
 
     // 冒險者花掉能量，時間往前跑到冒險者再能動
-    private void Spend(int energy)
+    internal void Spend(int energy)
     {
         TheftOnAction();
         SettleFalls();
@@ -225,7 +225,7 @@ public sealed partial class GameState
         if (!PlayerDead) RecordDeath();
     }
 
-    private void RecordDeath()
+    internal void RecordDeath()
     {
         if (SavePath is { } path) SaveGame.ArchiveDeath(this, path, DateTime.Now);
     }
@@ -243,7 +243,7 @@ public sealed partial class GameState
 
     // 看不到目標就取消（照 Qud 的 XRLCore.RenderBaseToBuffer）：走遠、天黑、火把熄掉、失明、換區都算。
     // 每次輪到冒險者時看一次；死掉、消失的不寫訊息
-    private void DropUnseenTarget()
+    internal void DropUnseenTarget()
     {
         if (Target is not { } t || (t.Zone == Zone && Visible[t.X, t.Y])) return;
         Target = null;
@@ -258,7 +258,7 @@ public sealed partial class GameState
 
     // 看得清要視線通、那一格有光；緊鄰的 8 格沒有光也看得到（Zone.AddVisibility）。身邊 3 格沒有光照樣記成看過。
     // 失明時只看得到自己那一格
-    private void UpdateFov()
+    internal void UpdateFov()
     {
         Visible = Fov.Compute(Zone, Player.X, Player.Y, Zone.SightRadius);
         var blind = Player.HasEffect<BlindEffect>();

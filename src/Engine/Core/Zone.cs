@@ -122,7 +122,7 @@ public sealed partial class Zone
         Arrived(obj);
         SightChanged(obj);
         // 生物第一次放進區裡的那一格就是出生的地方（不閒晃的走回這裡）
-        if (obj.GetPart<Brain>() is { HomeX: < 0 } brain) { brain.HomeX = x; brain.HomeY = y; }
+        if (obj.GetPart<Brain>() is { HomeX: < 0 } brain) brain.SetHome(x, y);
     }
 
     // 放在地上：那一格有完全一樣的就併成一疊。回傳現在的那一疊

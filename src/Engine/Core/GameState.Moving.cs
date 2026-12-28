@@ -55,7 +55,7 @@ public sealed partial class GameState
     {
         if (c.Rooted || !zone.CanEnter(c, x, y)) return false;
         if (!TryLeave(c)) return true;
-        actCost = MoveCostOf(c);
+        ActTakes(MoveCostOf(c));
         if (zone == c.Zone) return zone.TryMove(c, x, y);
         c.Zone!.Remove(c);
         ForgetPlaces(c);

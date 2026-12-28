@@ -49,7 +49,7 @@ public sealed partial class GameState
     }
 
     // 冒險者被嚇得逃跑：輪到他時自己跑一步，由不得玩家。走不動（太重、躲在東西裡、沒路）就縮在原地，照樣過一個動作
-    private int ForcedPlayerTurn()
+    internal int ForcedPlayerTurn()
     {
         if (OnWorldMap || Player.GetEffect<TerrifiedEffect>()?.Away(this) is not { } from) return 0;
         if (Player.IsOverburdened || InsideEnclosure != null || AwayFrom(Player, from.x, from.y, panicked: true) is not { } to || !TryLeave(Player))

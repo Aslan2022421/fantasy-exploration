@@ -102,8 +102,8 @@ public sealed partial class GameState
     private static void Settle(Brain brain)
     {
         brain.ForgetTargets();
-        brain.WanderX = brain.WanderY = brain.HomeX = brain.HomeY = -1;
-        brain.StrollSteps = 0;
+        brain.ForgetSpots();
+        brain.SetStroll(0);
     }
 
     // ---- 指令 ----
@@ -240,7 +240,7 @@ public sealed partial class GameState
     // 留在這一格；會閒晃的不記，打完人就在新的地方留著（Brain.Stay）
     private static void StayAt(Brain brain, int x, int y)
     {
-        if (!brain.Wanders) (brain.HomeX, brain.HomeY) = (x, y);
+        if (!brain.Wanders) brain.SetHome(x, y);
     }
 
     private static void StopMoving(Companion mate) => (mate.MoveX, mate.MoveY, mate.MoveSteps) = (-1, -1, 0);

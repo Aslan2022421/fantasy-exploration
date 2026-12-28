@@ -7,9 +7,10 @@ public sealed partial class GameState
 {
     // 這次行動花多少能量：預設一個動作，走了一步就照移動速度（CreatureStep）
     private int actCost;
+    internal void ActTakes(int cost) => actCost = cost;
 
     // 生物做一個動作，回傳花了多少能量
-    private int CreatureAct(GameObject c)
+    internal int CreatureAct(GameObject c)
     {
         actCost = ActionManager.ActionCost;
         Act(c);
@@ -98,22 +99,22 @@ public sealed partial class GameState
     public static int GiveUpPercent(GameObject c) => Math.Max(1, 6 - c.StatMod(Stats.Intelligence) * 3 / 2);
 
     // 打中目標（近戰、射箭、投擲），追了多久歸零
-    private void ReachedTarget(GameObject attacker, GameObject target)
+    internal void ReachedTarget(GameObject attacker, GameObject target)
     {
         if (attacker.GetPart<Brain>() is { } brain && brain.TargetId == (target == Player ? Brain.PlayerTarget : target.Id)) brain.ChaseTurns = 0;
     }
 
     // 冒險者射、丟敵人沒傷到牠：牠還沒有目標就立刻鎖定，多遠都一樣
-    private void Alert(GameObject target)
+    internal void Alert(GameObject target)
     {
         if (target.GetPart<Brain>() is { } brain && !HasTarget(brain) && IsHostile(target)) WantToKill(target, Player);
     }
 
-    private static bool OpensDoors(GameObject c) => c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;
+    internal static bool OpensDoors(GameObject c) => c.HasTag("Humanoid") || c.Stat(Stats.Intelligence) >= 7;
 
     // 追目標：看不到也照樣用尋路追；人形或智力 7 以上的碰到關著的門會打開走過去，鎖著的要有鑰匙才開（T7）；
     // 前面被同伴擋住時試著換位，沒換成就算了，下一輪重新找路。回傳有沒有路（有路但走不進去也算）
-    private bool StepToward(GameObject c, GameObject target)
+    internal bool StepToward(GameObject c, GameObject target)
     {
         var zone = c.Zone!;
         var opensDoors = OpensDoors(c);

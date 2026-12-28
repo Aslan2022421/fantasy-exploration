@@ -77,6 +77,22 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     public int ErrandX { get; set; } = -1;
     public int ErrandY { get; set; } = -1;
 
+    // 屬於哪一派
+    internal void JoinFaction(string faction) => Faction = faction;
+
+    // 出生、或要守著的那一格
+    internal void SetHome(int x, int y) => (HomeX, HomeY) = (x, y);
+
+    // 換了地方，原本要走去、要走回去的格子不算數
+    internal void ForgetSpots() => WanderX = WanderY = HomeX = HomeY = -1;
+
+    // 去做一件閒事；做完或不做了
+    internal void SetErrand(string errand, int x, int y) => (Errand, ErrandX, ErrandY) = (errand, x, y);
+    internal void EndErrand() => Errand = "";
+
+    // 隨便亂走幾步
+    internal void SetStroll(int steps) => StrollSteps = steps;
+
     private readonly List<Opinion> opinions = new();
 
     // 恩怨，存檔用：「對誰:種類:幾倍:第幾回合」用 ; 分開

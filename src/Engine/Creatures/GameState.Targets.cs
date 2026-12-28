@@ -5,9 +5,9 @@ namespace FantasyExploration.Engine;
 public sealed partial class GameState
 {
     // 找目標時最遠看幾格（每次在 5～這個數之間隨機，方形範圍）
-    private const int MinSpotRadius = 5, MaxSpotRadius = 15;
+    internal const int MinSpotRadius = 5, MaxSpotRadius = 15;
 
-    private static bool HasTarget(Brain brain) => brain.TargetId != 0;
+    internal static bool HasTarget(Brain brain) => brain.TargetId != 0;
 
     // 牠現在的目標還算不算數；不算就換下一個，都沒有是 null（Kill.RequireTarget）
     private GameObject? RequireTarget(GameObject c, Brain brain)
@@ -21,13 +21,13 @@ public sealed partial class GameState
     }
 
     // 編號是誰：冒險者，或在跑的區裡活著的生物
-    private GameObject? Find(int id) => id == Brain.PlayerTarget ? PlayerDead ? null : Player
+    internal GameObject? Find(int id) => id == Brain.PlayerTarget ? PlayerDead ? null : Player
         : World.Zones.Values.Where(IsRunning).Select(z => z.CreatureWithId(id)).FirstOrDefault(o => o != null);
 
-    private int TargetIdOf(GameObject o) => o == Player ? Brain.PlayerTarget : o.EnsureId();
+    internal int TargetIdOf(GameObject o) => o == Player ? Brain.PlayerTarget : o.EnsureId();
 
     // 去打 target。已經在打別人就排進等候名單（Kill.Start）；沒有就從頭開始追，正在等也馬上回神
-    private void WantToKill(GameObject o, GameObject target)
+    internal void WantToKill(GameObject o, GameObject target)
     {
         if (o.GetPart<Brain>() is not { } brain) return;
         var id = TargetIdOf(target);
@@ -43,21 +43,21 @@ public sealed partial class GameState
         if (before != 0) brain.Queue(before);
     }
 
-    private static void SetTarget(Brain brain, int id)
+    internal static void SetTarget(Brain brain, int id)
     {
         brain.TargetId = id;
         brain.LostCount = brain.ChaseTurns = brain.PathFails = brain.WaitTurns = 0;
     }
 
     // 放下現在的目標，換等候名單的下一個（Kill.ReleaseTarget）
-    private static void NextTarget(Brain brain) => SetTarget(brain, brain.Dequeue());
+    internal static void NextTarget(Brain brain) => SetTarget(brain, brain.Dequeue());
 
     // 完全放棄，連等候名單一起；之後看得到可以重新鎖定
     private static void GiveUp(Brain brain) => brain.ForgetTargets();
 
     // 沒有目標時，在隨機 5～15 格的方形範圍內找敵對、看得到的；只看冒險者探索過的格子。
     // 冒險者優先，再來是近的；有好幾個時擲 1d10：1 隨機、2 挑排最後的、其餘挑第一個
-    private GameObject? FindTarget(GameObject c)
+    internal GameObject? FindTarget(GameObject c)
     {
         var zone = c.Zone!;
         var radius = rng.Next(MinSpotRadius, MaxSpotRadius + 1);

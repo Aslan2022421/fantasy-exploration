@@ -64,7 +64,7 @@ public static partial class VillageBuilder
         for (var i = rng.Next(2, 5); i > 0; i--)
         {
             var chicken = Stand(zone, "Chicken", Empty(zone, plan.Regions[plan.SquareRegion]), rng);
-            chicken.GetPart<Brain>()!.Faction = zone.VillageFaction;
+            chicken.GetPart<Brain>()!.JoinFaction(zone.VillageFaction);
             chicken.GetPart<Physics>()!.Owner = zone.VillageFaction;
         }
     }
@@ -161,7 +161,7 @@ public static partial class VillageBuilder
     {
         var c = GameObjectFactory.Create(blueprint, rng, tier);
         // 村民、村長、商人是這個村子的人
-        if (c.HasPart<Talker>()) c.GetPart<Brain>()!.Faction = zone.VillageFaction;
+        if (c.HasPart<Talker>()) c.GetPart<Brain>()!.JoinFaction(zone.VillageFaction);
         for (var r = 0; r < 5; r++)
             for (var dx = -r; dx <= r; dx++)
                 for (var dy = -r; dy <= r; dy++)

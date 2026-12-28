@@ -105,7 +105,7 @@ public sealed partial class GameState
     }
 
     // 亂走一步：旁邊走得進去的格子隨機挑，每一格的份量是 10 減難走程度，不到 1 的不走（Qud 的 WanderRandomly）
-    private void Stroll(GameObject c, Brain brain)
+    internal void Stroll(GameObject c, Brain brain)
     {
         brain.StrollSteps--;
         var open = Neighbors(c.X, c.Y).Where(p => c.Zone!.CanEnter(c, p.x, p.y))

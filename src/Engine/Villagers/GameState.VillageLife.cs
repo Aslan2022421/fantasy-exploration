@@ -29,12 +29,12 @@ public sealed partial class GameState
         var (errand, x, y) = (brain.Errand, brain.ErrandX, brain.ErrandY);
         if (errand == ToHarvest && Gap(c, x, y) <= 1)
         {
-            brain.Errand = "";
+            brain.EndErrand();
             ReapAt(c, x, y);
             return;
         }
         if ((c.X, c.Y) != (x, y) && WalkTo(c, x, y)) return;
-        brain.Errand = "";
+        brain.EndErrand();
         if ((c.X, c.Y) != (x, y)) return;
         var here = c.Zone!.ObjectsAt(x, y).ToList();
         if (errand == ToBed && here.Any(o => o.HasPart<Bed>() && !o.IsBroken))
@@ -51,7 +51,7 @@ public sealed partial class GameState
 
     private void Begin(GameObject c, Brain brain, string errand, int x, int y)
     {
-        (brain.Errand, brain.ErrandX, brain.ErrandY) = (errand, x, y);
+        brain.SetErrand(errand, x, y);
         KeepErrand(c, brain);
     }
 
@@ -101,7 +101,7 @@ public sealed partial class GameState
         var spots = Neighbors(shop.X, shop.Y).Where(p => zone.CanEnter(c, p.x, p.y)).ToList();
         if (spots.Count == 0)
         {
-            brain.StrollSteps = CrowdedStroll;
+            brain.SetStroll(CrowdedStroll);
             Stroll(c, brain);
             return true;
         }

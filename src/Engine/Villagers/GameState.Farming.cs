@@ -21,7 +21,7 @@ public sealed partial class GameState
         if (plant == null) return false;
         if (Gap(c, plant.X, plant.Y) <= 1) { Reap(c, plant); return true; }
         if (!WalkTo(c, plant.X, plant.Y)) return false;
-        (brain.Errand, brain.ErrandX, brain.ErrandY) = (ToHarvest, plant.X, plant.Y);
+        brain.SetErrand(ToHarvest, plant.X, plant.Y);
         return true;
     }
 

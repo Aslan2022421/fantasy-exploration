@@ -101,7 +101,7 @@ public static class VillageOutskirts
         var spots = (from x in Enumerable.Range(0, Zone.Width) from y in Enumerable.Range(0, Zone.Height) where Bare(zone, x, y) select (x, y)).ToList();
         if (spots.Count == 0) return;
         var (px, py) = spots[rng.Next(spots.Count)];
-        VillageBuilder.Place(zone, blueprint, px, py, rng, zone.Tier).GetPart<Brain>()!.Faction = owner;
+        VillageBuilder.Place(zone, blueprint, px, py, rng, zone.Tier).GetPart<Brain>()!.JoinFaction(owner);
     }
 
     // 種族與名字照村里的做法

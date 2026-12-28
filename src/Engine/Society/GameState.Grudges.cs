@@ -11,7 +11,7 @@ public sealed partial class GameState
 
     // target 被 attacker 打了：還沒敵對才記恨並求援，已經敵對就不再累加；敵對就去打他，正在打別人的話排進等候名單。
     // 近戰不管打沒打中都算，射箭與投擲要真的受傷
-    private void Attacked(GameObject target, GameObject attacker)
+    internal void Attacked(GameObject target, GameObject attacker)
     {
         // 打人的可能已經被彈回來的傷害弄死了
         if (target == attacker || !attacker.IsCreature || target.IsDead || attacker.IsDead || SameParty(target, attacker)) return;
@@ -34,7 +34,7 @@ public sealed partial class GameState
 
     // caller（被打、死掉的生物，或被動了的東西）向周圍求援：20 格內看得到那裡的生物各自判斷。at 是牠已經不在地圖上時原本的位置。
     // 冒險者惹到的，有人翻臉就寫一行
-    private void CallForHelp(GameObject caller, GameObject attacker, HelpCause cause, (Zone zone, int x, int y)? at = null, double magnitude = 1)
+    internal void CallForHelp(GameObject caller, GameObject attacker, HelpCause cause, (Zone zone, int x, int y)? at = null, double magnitude = 1)
     {
         if ((at ?? caller.GroundSpot()) is not var (zone, x, y)) return;
         var near = zone.Creatures.Where(o => o != caller && o != attacker && o != Player && !o.IsDead && o.HasPart<Brain>()
@@ -88,7 +88,7 @@ public sealed partial class GameState
         a.GetPart<Brain>() is { Faction.Length: > 0 } brain && b.GetPart<Brain>()?.Faction == brain.Faction;
 
     // 有生物死了：看到的人來報仇（Brain.HandleEvent(BeforeDeathRemovalEvent)）
-    private void Avenge(GameObject dead, GameObject killer, Zone where)
+    internal void Avenge(GameObject dead, GameObject killer, Zone where)
     {
         if (dead.GetPart<Brain>() is not { } brain || !killer.IsCreature || killer == dead || SameParty(dead, killer)) return;
         CallForHelp(dead, killer, brain.HasOpinion(killer, OpinionKind.Attack) ? HelpCause.Murder : HelpCause.Killed, (where, dead.X, dead.Y));
@@ -116,7 +116,7 @@ public sealed partial class GameState
 
     // 射箭時：瞄準的那一個還沒敵對，或是箭會先經過別人，各記一筆「意外打到」（MissileWeapon.FireEvent）。
     // 回傳這一箭算是瞄準誰：那一格的生物，沒有的話是路上第一個
-    private GameObject? AimAnnoys(GameObject shooter, int x, int y)
+    internal GameObject? AimAnnoys(GameObject shooter, int x, int y)
     {
         var aimed = Zone.CreatureAt(x, y);
         if (aimed != null && !SameParty(aimed, shooter) && AttitudeOf(aimed, shooter) != Attitude.Hostile) aimed.GetPart<Brain>()?.AddOpinion(shooter, OpinionKind.FriendlyFire, TurnNow);
@@ -135,7 +135,7 @@ public sealed partial class GameState
     }
 
     // 箭或投擲物讓 victim 受了傷：瞄準牠的就是被打；意外的照 Mishap 看會不會翻臉
-    private void HurtFromAfar(GameObject victim, GameObject attacker, GameObject? aimed)
+    internal void HurtFromAfar(GameObject victim, GameObject attacker, GameObject? aimed)
     {
         if (victim.IsDead || attacker.IsDead || victim == attacker) return;
         if (victim == aimed || victim == Player || Mishap(victim, attacker, hurt: true)) Attacked(victim, attacker);

@@ -160,9 +160,7 @@ internal sealed partial class GameScreen
     private void ShowReputation()
     {
         StopAuto();
-        var lines = game.ReputationReasons.Concat(game.ReputationNotes.SelectMany(game.Describe)).ToList();
-        game.ReputationReasons.Clear();
-        game.ReputationNotes.Clear();
+        var lines = game.TakeReputationNews();
         OpenList(new WindowSpec("聲望", new List<ListRow> { new(null, "繼續", "空白鍵、Enter", CloseWindows) }) { Text = string.Join("\n", lines), Confirm = CloseWindows });
     }
 

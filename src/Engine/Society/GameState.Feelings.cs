@@ -42,7 +42,7 @@ public sealed partial class GameState
 
     // 對冒險者溫不溫和。村莊的人都是（Qud 的 VillageBase.setVillagerProperties）：開箱子、偷便宜的東西不計較。
     // 他們對野獸與獸人的 −50 要算數才會去打，所以不直接設 Calm
-    private static bool CalmToPlayer(Brain brain) => brain.Calm || Factions.VillageOf(brain.Faction) != null;
+    internal static bool CalmToPlayer(Brain brain) => brain.Calm || Factions.VillageOf(brain.Faction) != null;
 
     // 冒險者怎麼看牠（只有同伴拿來用）：正在打冒險者或同伴的算敵人，其他看那一派的聲望
     private int FeelingOfPlayer(GameObject other)
@@ -61,7 +61,7 @@ public sealed partial class GameState
     // 活著、對冒險者敵對的生物
     public bool IsFoe(GameObject? o) => o is { IsCreature: true, IsDead: false } && IsHostile(o);
 
-    private long TurnNow => TurnsSurvived;
+    internal long TurnNow => TurnsSurvived;
 
     // ---- 聲望 ----
 

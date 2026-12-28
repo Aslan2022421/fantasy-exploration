@@ -30,14 +30,14 @@ public sealed partial class GameState
 
     public List<Deed> Deeds { get; } = new();
 
-    private void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "", string who = "")
+    internal void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "", string who = "")
     {
         Deeds.Add(new Deed { Kind = kind, WX = wx, WY = wy, Turn = (int)Actions.Turns, Foe = foe, Place = place, Thing = thing, Who = who });
         Remark($"mate.deed.{kind}", ("foe", foe), ("thing", thing));
     }
 
     // 打倒的是據點最後一隻，或是獨居的大傢伙（九頭蛇、山丘巨人）
-    private void KillDeeds(GameObject dead)
+    internal void KillDeeds(GameObject dead)
     {
         var lair = dead.Tags.GetValueOrDefault(LairBuilder.Tag) is { } id ? World.Lairs.All.FirstOrDefault(l => l.Id == id) : null;
         if (dead.HasTag("Solitary"))
@@ -54,7 +54,7 @@ public sealed partial class GameState
     public bool ClearedByMe(Lair lair) => Deeds.Any(d => d.Kind is DeedKind.Lair or DeedKind.Big && (d.WX, d.WY) == (lair.WX, lair.WY));
 
     // 遺物第一次進背包
-    private void RelicDeed(GameObject item)
+    internal void RelicDeed(GameObject item)
     {
         if (item.GetPart<Relic>() is not { } relic || Deeds.Any(d => d.Kind == DeedKind.Relic && d.Place == relic.Ruin)) return;
         if (World.Ruins.All.FirstOrDefault(r => r.Name == relic.Ruin) is { } ruin) AddDeed(DeedKind.Relic, ruin.WX, ruin.WY, place: ruin.Name, thing: ruin.RelicName);

@@ -59,7 +59,7 @@ public sealed partial class GameState
         walkTowardFoe = null;
         if (PlayerDead || VisibleFoesBlock("撿東西", resting: false)) return;
         var hp = CurrentHp;
-        takingAll = true;
+        BeginTakingAll();
         foreach (var item in TakeAllOf(box, auto))
         {
             if (InterruptingFoes(resting: false) is { Count: > 0 } foes)
@@ -74,8 +74,7 @@ public sealed partial class GameState
             Spend(ActionManager.ActionCost);
             if (PlayerDead) break;
         }
-        takingAll = false;
-        SettleTheft();
+        EndTakingAll();
         if (PlayerDead) return;
         if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
     }

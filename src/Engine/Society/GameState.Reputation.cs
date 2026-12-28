@@ -22,6 +22,15 @@ public sealed partial class GameState
     public List<string> ReputationReasons { get; } = new();
     internal void ExplainReputation(string line) => ReputationReasons.Add(line);
 
+    // 畫面拿去顯示：有原因先寫原因，再寫變多少；拿走就清掉
+    public List<string> TakeReputationNews()
+    {
+        var lines = ReputationReasons.Concat(ReputationNotes.SelectMany(Describe)).ToList();
+        ReputationReasons.Clear();
+        ReputationNotes.Clear();
+        return lines;
+    }
+
     public void ChangeReputation(string faction, int amount)
     {
         if (amount == 0 || Factions.Get(faction) == null) return;
@@ -70,7 +79,7 @@ public sealed partial class GameState
     public static int VaryReputation(int amount, Random rng) => 5 * (int)Math.Round((amount + 0.1 * amount * rng.Next(-5, 6) / 5) / 5);
 
     // 冒險者打死有名的人物：他那一派扣聲望。打死一般村民只有看到的人記恨
-    private void NotableDied(GameObject dead)
+    internal void NotableDied(GameObject dead)
     {
         if (dead.BlueprintTag(NotableTag) != null && dead.GetPart<Brain>() is { Faction.Length: > 0 } brain) ChangeReputation(brain.Faction, VaryReputation(NotableDeathReputation, rng));
     }
@@ -81,7 +90,21 @@ public sealed partial class GameState
     private double stolenValue;
     private bool takingAll;
 
-    private void TookFromContainer(GameObject container, GameObject item)
+    // 一次拿好幾樣：中間花時間也先不算，全部拿完才一起算
+    internal void BeginTakingAll() => takingAll = true;
+    internal void EndTakingAll()
+    {
+        takingAll = false;
+        SettleTheft();
+    }
+
+    // 冒險者又做了一個動作
+    internal void TheftOnAction()
+    {
+        if (!takingAll) SettleTheft();
+    }
+
+    internal void TookFromContainer(GameObject container, GameObject item)
     {
         if (container.Owner.Length == 0 || item.Owner.Length == 0) return;
         if (robbed != container) SettleTheft();

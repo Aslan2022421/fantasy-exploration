@@ -26,7 +26,7 @@ public sealed partial class GameState
     public bool VisitedVillage(int wx, int wy) => World.SettlementAt(wx, wy) is { } s && s.Zones.Any(z => VisitedZone(z.x, z.y));
 
     // 這一區算哪個聚落的（中心那一區）；野外就是這一區自己
-    private (int x, int y) HomeHere => World.HomeOf(Zone.WX, Zone.WY) ?? (Zone.WX, Zone.WY);
+    internal (int x, int y) HomeHere => World.HomeOf(Zone.WX, Zone.WY) ?? (Zone.WX, Zone.WY);
 
     public bool KnowsVillage(int wx, int wy) => World.IsVillage(wx, wy) && (VisitedVillage(wx, wy) || KnownVillages.Contains($"{wx}.{wy}"));
 
@@ -77,7 +77,7 @@ public sealed partial class GameState
     }
 
     // 在世界地圖上走一格
-    private void WorldStep(int dx, int dy)
+    internal void WorldStep(int dx, int dy)
     {
         int tx = Player.X + dx, ty = Player.Y + dy;
         if (!Zone.Inside(tx, ty)) { Log.Add("不能往那裡走。"); return; }
@@ -134,7 +134,7 @@ public sealed partial class GameState
     }
 
     // 迷路時走進一區：迷路之前來過就認得路；第一次來的地表有 20% 弄清楚方向（地下不會）
-    private void TryRegainBearings(Zone next, bool visitedBefore)
+    internal void TryRegainBearings(Zone next, bool visitedBefore)
     {
         if (Lost is not { } lost || next.IsWorldMap) return;
         var seenWhileLost = lost.Visited.Split('|').Contains(next.Id);

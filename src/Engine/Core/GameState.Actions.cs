@@ -71,15 +71,7 @@ public sealed partial class GameState
         var parts = from.Parts;
         Log.Add($"你喝了一口{from.LiquidName}。");
         from.Use(1);
-        foreach (var (liquid, permille) in parts)
-        {
-            var e = DrankLiquidEvent.FromPool();
-            e.Liquid = liquid.Name;
-            e.Permille = permille;
-            Player.FireEvent(e);
-            e.Return();
-            DrankEffect(liquid);
-        }
+        foreach (var (liquid, permille) in parts) Drink(liquid, permille);
         Spend(ActionManager.ActionCost);
     }
 

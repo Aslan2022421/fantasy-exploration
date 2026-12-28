@@ -19,6 +19,12 @@ public sealed partial class GameState
         slipping.Enqueue((o, zone, o.X, o.Y));
     }
 
+    // 踩滑的都滑過去
+    internal void SettleSlips()
+    {
+        while (slipping.TryDequeue(out var slipped)) Slide(slipped);
+    }
+
     // 往隨機一個方向滑一格（Qud 的 Move Forced）；那邊進不去就留在原地。滑過去的那一格也滑就接著滑。
     // 滑出這一區的邊緣不算（Qud 會到隔壁區）
     private void Slide((GameObject Who, Zone Zone, int X, int Y) at)
@@ -55,6 +61,17 @@ public sealed partial class GameState
     }
 
     // ---- 喝 ----
+
+    // 喝下一種成分：喝的人自己起反應，再來是這種液體的效果
+    internal void Drink(Liquid liquid, int permille)
+    {
+        var e = DrankLiquidEvent.FromPool();
+        e.Liquid = liquid.Name;
+        e.Permille = permille;
+        Player.FireEvent(e);
+        e.Return();
+        DrankEffect(liquid);
+    }
 
     private void DrankEffect(Liquid liquid)
     {
@@ -104,7 +121,7 @@ public sealed partial class GameState
     }
 
     // 近戰打中要害（GameObject.Bloodsplatter）：自己與周圍 8 格各自濺到，10% 留下一灘。沒有血、不會濺的不算
-    private void Splatter(GameObject o)
+    internal void Splatter(GameObject o)
     {
         if (!o.IsCreature || o.BlueprintTag("Bloodless") != null || o.BlueprintTag("NoSplatter") != null || o.Zone is not { IsWorldMap: false } zone) return;
         foreach (var (x, y) in Neighbors(o.X, o.Y).Append((o.X, o.Y)).ToList()) Bespatter(o, zone, x, y, puddlePercent: 10, () => rng.Next(1, 4));

@@ -128,7 +128,7 @@ public sealed class SporesEffect : WoundEffect, IHandle<EndTurnEvent>
     public override bool Merge(GameObject target)
     {
         if (target.GetEffect<SporesEffect>() is not { } old) return true;
-        (old.Duration, old.Owner) = (Duration, Owner);
+        old.Renew(this);
         return false;
     }
 

@@ -15,6 +15,9 @@ public abstract class WoundEffect : Effect
 
     public bool ByPlayer { get; set; }
 
+    // 又中了一次：時間與是誰弄的照新的算
+    internal void Renew(WoundEffect again) => (Duration, Owner) = (again.Duration, again.Owner);
+
     // 同一回合前一個傷口已經要了牠的命就不再算
     protected void Hurt(int amount, string how, params string[] tags)
     {

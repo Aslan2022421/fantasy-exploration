@@ -200,10 +200,10 @@ public class MerchantTests
         {
             var o = GameObjectFactory.Create(name);
             Assert.True(o.IsTrader, name);
-            Assert.NotEqual("", VillageTrades.SellsOf(o));
+            Assert.NotEqual("", ShopKind.Of(o).Sells);
         }
         Assert.False(GameObjectFactory.Create("Villager").IsTrader);
-        Assert.Contains("藥草", VillageTrades.SellsOf(GameObjectFactory.Create("Apothecary")));
+        Assert.Contains("藥草", ShopKind.Of(GameObjectFactory.Create("Apothecary")).Sells);
     }
 
     [Fact]

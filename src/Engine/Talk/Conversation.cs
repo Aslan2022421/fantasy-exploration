@@ -26,9 +26,9 @@ public sealed partial class Conversation
     internal bool IsElder => who.GetPart<Talker>() is { QuestGiver: true };
     internal bool IsMerchant => who.IsTrader;
     // 開店的是哪一種：商人、鐵匠、藥師各有自己的幾句話，寫在台詞編號後面
-    internal string Trade => who.Blueprint switch { "MarketApothecary" => "apothecary", "Blacksmith" => "smith", "Apothecary" => "apothecary", "Butcher" => "butcher", "Tanner" => "tanner", "Carpenter" => "carpenter", _ => "merchant" };
+    internal string Trade => ShopKind.Of(who).Word;
     // 吃的另外有一句是哪裡來的
-    private string Goods => who.Blueprint switch { "MarketFruit" => "goods.fruit", "MarketFish" => "goods.fish", "Greengrocer" => "goods.veg", _ => Trade == "merchant" ? "goods" : $"goods.{Trade}" };
+    private string Goods => ShopKind.Of(who).GoodsLine;
     private bool AtMarket => who.Blueprint.StartsWith("Market");
     private bool IsNight => !game.Now.IsDay;
 

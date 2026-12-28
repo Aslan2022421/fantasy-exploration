@@ -41,7 +41,7 @@
 
 - [ ] 藍圖 `data/blueprints/Village.xml`，貨與身上帶的 `data/populations/Village.xml`。
 - [ ] `VillageTrades`：哪些村有、機率、屋裡擺什麼，用新的亂數編號。
-- [ ] `Conversation` 的 `Trade`、`Goods`，台詞在 `data/dialogue/Villagers.xml`；新台詞先給使用者看。
+- [ ] `ShopKind` 加一列：賣什麼、說哪幾句、是不是做東西的人。台詞在 `data/dialogue/Villagers.xml`；新台詞先給使用者看。
 - [ ] 其他村民的位置會跟著變：`CardEffectTests`、`VillageTradeTests` 可能要換種子。
 
 ## 加一種任務

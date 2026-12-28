@@ -11,5 +11,5 @@ public sealed partial class GameState
     internal static GameObject? ElderOf(Zone zone) => zone.Creatures.FirstOrDefault(o => !o.IsDead && !o.IsCompanion && o.GetPart<Talker>() is { QuestGiver: true });
 
     // 做東西的人：鐵匠、木匠、皮匠
-    public static bool IsMaker(GameObject o) => o.Blueprint is "Blacksmith" or "Carpenter" or "Tanner";
+    public static bool IsMaker(GameObject o) => ShopKind.Of(o).Maker;
 }

@@ -120,27 +120,6 @@ public static class VillageTrades
         GiveGoods(zone, land, Rng(GoodsSalt));
     }
 
-    // 重要地點清單寫在開店的人名字後面的「賣什麼」（R4），對照身上 Restocker 的表；一般村民不算開店的人
-    public static string SellsOf(GameObject o) => o.Blueprint switch
-    {
-        "Blacksmith" => "武器、護甲、圖紙、青銅錠",
-        "Apothecary" or "MarketApothecary" => "藥草、繃帶、藥水",
-        "Butcher" => "肉",
-        "Tanner" => "皮做的衣鞋",
-        "Carpenter" => "弓、箭、木盾、木材",
-        "Greengrocer" => "蘆葦根",
-        "MarketFruit" => "水果",
-        "MarketBooks" => "書",
-        "MarketFish" => "魚肉",
-        "MarketShoes" => "鞋",
-        "MarketHats" => "帽子",
-        "MarketGloves" => "手套",
-        "MarketCloaks" => "斗篷、背包",
-        "MarketArmor" => "護甲",
-        "MarketHerder" => "空水袋",
-        _ => "雜貨、武器、護甲、食物、鋪蓋、火把、水袋、酒",
-    };
-
     // 這一村有沒有那一種人，由世界種子決定；rng 接著拿來決定他站哪裡、賣什麼
     private static bool Comes(ZoneManager zm, int wx, int wy, int salt, int percent, bool always, out Random rng)
     {

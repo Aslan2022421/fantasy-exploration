@@ -76,7 +76,7 @@ public class LivelihoodTests
     public void 菜販賣現有的蘆葦根()
     {
         var grocer = GameObjectFactory.Create("Greengrocer", new Random(1), 1);
-        Assert.Equal("蘆葦根", VillageTrades.SellsOf(grocer));
+        Assert.Equal("蘆葦根", ShopKind.Of(grocer).Sells);
         Assert.NotNull(grocer.GetPart<Restocker>());
         Assert.Equal("Veg Wares", grocer.GetPart<Restocker>()!.Table);
         var stock = Populations.Create("Veg Wares", 1, new Random(2)).Select(o => o.Blueprint).ToList();

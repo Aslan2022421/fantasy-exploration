@@ -104,7 +104,7 @@ internal sealed partial class PlaceMenus
         {
             var matter = o.HasPart<Talker>() ? Game.MatterText(o) : "";
             var name = matter == "" ? o.Name : $"{Person.Of(o).Name}（{o.Name}）";
-            return string.Join("，", new[] { name, matter, o.IsTrader ? "賣" + VillageTrades.SellsOf(o) : "" }.Where(t => t != ""));
+            return string.Join("，", new[] { name, matter, o.IsTrader ? "賣" + ShopKind.Of(o).Sells : "" }.Where(t => t != ""));
         }
         var rows = Game.Zone.AllObjects()
             .Where(o => Game.Seen[o.X, o.Y] && !o.IsDead && !Game.IsHostile(o) &&

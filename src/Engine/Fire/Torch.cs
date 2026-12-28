@@ -11,6 +11,9 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
 
     public int Fuel { get; set; } = 5000;
 
+    // 冒險者自己點著的：白天也不自動熄（使用者定）。熄掉、或到了本來就會自動點的時候就重新算
+    public bool ByHand { get; set; }
+
     public bool Lit => Parent.GetPart<LightSource>()?.Lit == true;
 
     // 拿著它的人；放在背包、投擲武器格、地上是 null
@@ -34,6 +37,7 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
     public void Set(bool lit)
     {
         if (Parent.GetPart<LightSource>() is { } light) light.Lit = lit && Fuel > 0 && !Drenched;
+        if (!Lit) ByHand = false;
     }
 
     // 裝上、放進背包、卸下之後：在手上就點著，不然就熄
@@ -59,11 +63,15 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
         var mine = game != null && holder == game.Player;
         // 世界地圖上不燒，也不自動點熄
         if (mine && game!.OnWorldMap) return true;
-        // 自動點熄：冒險者拿著的，地表白天熄掉，晚上與地下點著，不花時間
+        // 自動點熄：冒險者拿著的，地表白天熄掉（自己點著的不熄），晚上與地下點著，不花時間
         if (mine && game!.Options.AutoTorch)
         {
-            if (game.Zone.Z == Zone.SurfaceZ) Set(!game.Now.IsDay);
-            else Set(true);
+            if (game.Zone.Z != Zone.SurfaceZ || !game.Now.IsDay)
+            {
+                Set(true);
+                ByHand = false;
+            }
+            else if (!ByHand) Set(false);
         }
         // 泡在水裡的熄掉
         if (Lit && Submerged) Set(false);
@@ -93,6 +101,7 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
             return true;
         }
         Set(e.Command == LightIt);
+        ByHand = Lit;
         e.Game.Log.Add($"你{(Lit ? "點著" : "熄滅")}了{Parent.BaseName}。");
         e.Energy = ActionManager.ActionCost;
         return true;

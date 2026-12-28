@@ -168,4 +168,41 @@ public class TorchTests
         }
         finally { File.Delete(path); }
     }
+
+    // 使用者定：白天自己點著的不自動熄，打人才點得著；熄掉、過了一夜就照平常
+    [Fact]
+    public void 白天自己點著的火把不會自動熄_熄掉或過了一夜照平常()
+    {
+        var g = new GameState(1, openField: true);
+        Assert.True(g.Options.AutoTorch && g.Now.IsDay && g.Zone.Z == Zone.SurfaceZ);
+        var torch = GameObjectFactory.Create("Torch");
+        g.Bag.Add(torch);
+        Assert.True(g.Equip(torch, Body.Slots.Single(s => s.Id == "LeftHand")));
+        g.Wait();
+        var part = torch.GetPart<Torch>()!;
+        Assert.False(part.Lit);
+        g.Perform(torch, Torch.LightIt);
+        for (var i = 0; i < 5; i++) g.Wait();
+        Assert.True(part.Lit);
+        // 存讀檔還是點著
+        var back = ConditionTests.Reload(g);
+        back.Wait();
+        Assert.True(back.Body.In("LeftHand")!.GetPart<Torch>()!.Lit);
+        g.Perform(torch, Torch.PutOut);
+        g.Wait();
+        Assert.False(part.Lit);
+
+        g.Perform(torch, Torch.LightIt);
+        void To(bool day)
+        {
+            while (g.Now.IsDay != day) g.Actions.Segments += 10 * ActionManager.SegmentsPerTurn;
+        }
+        To(day: false);
+        g.Wait();
+        Assert.True(part.Lit);
+        To(day: true);
+        g.Wait();
+        g.Wait();
+        Assert.False(part.Lit);
+    }
 }

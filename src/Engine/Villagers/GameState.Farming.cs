@@ -14,7 +14,7 @@ public sealed partial class GameState
         && plant.Owner == who.GetPart<Brain>()?.Faction && !who.IsDead && !who.IsCompanion;
 
     // 白天沒事時走到最近一株熟的旁邊，一次採一株。晚上不採，跟別的村民一樣去睡
-    private bool GoHarvest(GameObject c, Brain brain)
+    internal bool GoHarvest(GameObject c, Brain brain)
     {
         if (c.BlueprintTag("Harvests") == null || !Now.IsDay) return false;
         var plant = c.Zone!.AllObjects().Where(o => o.GetPart<Harvestable>() is { Ripe: true } && Tends(c, o)).MinBy(o => Gap(c, o.X, o.Y));
@@ -52,7 +52,7 @@ public sealed partial class GameState
     }
 
     // 冒險者不在的那段時間，這一株也有人在採；沒有人照顧是 false，照平常的再長
-    private bool TendedWhileAway(GameObject plant, List<GameObject> workers, long since)
+    internal bool TendedWhileAway(GameObject plant, List<GameObject> workers, long since)
     {
         if (workers.FirstOrDefault(w => Tends(w, plant)) is not { } who) return false;
         var h = plant.GetPart<Harvestable>()!;

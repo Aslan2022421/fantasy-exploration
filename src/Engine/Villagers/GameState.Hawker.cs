@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 市集攤商叫賣（G9）：時間到了、冒險者在附近、攤上真的有東西，就喊一聲其中一樣
 public sealed partial class GameState
 {
-    private bool TryHawker(GameObject c)
+    internal bool TryHawker(GameObject c)
     {
         if (c.GetPart<Hawker>() is not { } hawker || c.Zone != Zone) return false;
         var now = (int)Actions.Turns;

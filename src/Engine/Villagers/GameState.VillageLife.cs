@@ -13,7 +13,7 @@ public sealed partial class GameState
     private const string ToBed = "Bed", ToChair = "Chair", ToShop = "Shop";
 
     // 生物自己走到某一格，會開門的就開門；走了一步是 true
-    private bool WalkTo(GameObject c, int x, int y)
+    internal bool WalkTo(GameObject c, int x, int y)
     {
         var (zone, opensDoors) = (c.Zone!, OpensDoors(c));
         bool HasKey(Door d) => !d.Locked || KeyFor(c, d) != null;
@@ -24,7 +24,7 @@ public sealed partial class GameState
     }
 
     // 往要去的那一格走，到了就做；走不過去就算了
-    private void KeepErrand(GameObject c, Brain brain)
+    internal void KeepErrand(GameObject c, Brain brain)
     {
         var (errand, x, y) = (brain.Errand, brain.ErrandX, brain.ErrandY);
         if (errand == ToHarvest && Gap(c, x, y) <= 1)
@@ -56,7 +56,7 @@ public sealed partial class GameState
     }
 
     // 床和椅子打散順序一樣一樣問，有事做就是 true
-    private bool FindErrand(GameObject c, Brain brain)
+    internal bool FindErrand(GameObject c, Brain brain)
     {
         if (c.BlueprintTag("IdlesAround") == null) return false;
         var (zone, now) = (c.Zone!, (int)Actions.Turns);
@@ -92,7 +92,7 @@ public sealed partial class GameState
     }
 
     // 逛店：走到最近一家開店的人旁邊。有名望的人與開店的人自己不逛（Qud 是有專名的不逛）
-    private bool GoShopping(GameObject c, Brain brain)
+    internal bool GoShopping(GameObject c, Brain brain)
     {
         if (c.BlueprintTag("Shopper") == null || c.IsTrader || c.HasTag("Notable") || rng.Next(100) >= ShopPercent) return false;
         var zone = c.Zone!;

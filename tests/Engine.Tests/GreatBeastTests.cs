@@ -42,6 +42,36 @@ public class GreatBeastTests
         Assert.False(Heroes.Is(owner));
     }
 
+    // 接下的時候同伴說一句，之後問他也答得出來
+    [Theory]
+    [InlineData(Temper.Warm)]
+    [InlineData(Temper.Timid)]
+    [InlineData(Temper.Cool)]
+    public void 帶著同伴接下巨獸任務_同伴有話說(Temper temper)
+    {
+        var (g, q, _) = GreatOffer(needNearVillage: false);
+        var mate = g.Zone.Creatures.First(o => o.Blueprint == "Villager" && o.Id != q.GiverId);
+        g.Join(mate);
+        g.Zone.Remove(g.Player);
+        var spot = GameState.Neighbors(mate.X, mate.Y).First(p => g.Zone.CanEnter(g.Player, p.x, p.y));
+        g.Zone.Add(g.Player, spot.x, spot.y);
+        Person.Of(mate).Temper = temper;
+        var line = Speech.Say("mate.quest.great", Person.Of(mate), ("foe", q.TargetName));
+        g.AcceptQuest(q);
+        Assert.Contains(g.Log, l => l.Contains(line));
+        var talk = new Conversation(g, mate);
+        talk.Options.Single(o => o.Label == Speech.Say("you.mate.quest", null, ("title", q.Title))).Do();
+        Assert.Equal(line, talk.Text);
+    }
+
+    // 每一種任務，三種脾氣的同伴都有話說
+    [Fact]
+    public void 每一種任務同伴都有感想()
+    {
+        foreach (var word in new[] { "slay", "scout", "great", "fetch", "site", "letter", "goods", "parcel", "gather" })
+            Assert.Equal(3, Speech.Raw($"mate.quest.{word}").Count());
+    }
+
     private static GameObject Elder(GameState g) => g.Zone.Creatures.Single(o => o.GetPart<Talker>() is { QuestGiver: true });
     private static string You(string id) => Speech.Say(id, null);
 

@@ -42,6 +42,9 @@
   <say Id="mate.quest.scout" Temper="Warm">要是跑回去報信就麻煩了，我們快去。</say>
   <say Id="mate.quest.scout" Temper="Timid">躲著偷看……現在是不是也在看我們？</say>
   <say Id="mate.quest.scout" Temper="Cool">愛看就看個夠。走吧。</say>
+  <say Id="mate.quest.great" Temper="Warm">{foe}害了那麼多人，我們去讓牠停下來。</say>
+  <say Id="mate.quest.great" Temper="Timid">{foe}……真的要去嗎？那你不能丟下我喔。</say>
+  <say Id="mate.quest.great" Temper="Cool">大一點而已。想好怎麼打再叫我。</say>
   <say Id="mate.quest.site" Temper="Warm">{place}？走走看，找不到再問路。</say>
   <say Id="mate.quest.site" Temper="Timid">連在哪裡都不清楚……我們會不會迷路啊？</say>
   <say Id="mate.quest.site" Temper="Cool">反正都是走路。你帶路。</say>

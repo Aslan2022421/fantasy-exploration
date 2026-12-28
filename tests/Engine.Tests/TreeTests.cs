@@ -12,7 +12,7 @@ public class TreeTests
     // 還沒整理的枝：先不查別人怎麼動它，整理好就拿掉
     private static readonly HashSet<string> Pending = new()
     {
-        "Crafting", "Cooking", "Gathering",
+        "Cooking", "Gathering",
         "Survival", "Conditions", "Liquids", "Fire", "Auto", "Journal", "WorldMap", "World", "Villages", "Ruins", "Lairs", "History",
         "Core", "Combat", "Save",
         "畫面/Screen", "畫面/Widgets", "畫面/Sheet", "畫面/Trading", "畫面/Places",

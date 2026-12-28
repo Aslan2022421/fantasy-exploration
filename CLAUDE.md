@@ -22,7 +22,8 @@ dotnet 在 `C:\Program Files\dotnet\dotnet.exe`（.NET 10 SDK）。
 ## 程式
 
 - C#（.NET 10），SadConsole 10（MonoGame 當畫面），xUnit 測試。
-- 資料夾：`src/Engine`（引擎核心：物件與零件、事件、藍圖、區與層、時間、存檔；不碰畫面）、`src/Game`（SadConsole 的畫面與按鍵，入口 `Program.cs`）、`tests/Engine.Tests`、`data/`（資料，一類型一資料夾，條目帶 `id`）、`assets/`（隨遊戲帶走的檔案）、`tools/`（原料）。
+- 程式像樹狀圖，一個主題一枝、一枝一個資料夾：哪裡要改就動那一枝，別枝只能問它結果或叫它做事，不能直接改它裡面的東西。有哪幾枝與規矩在 `design/plan/tree.md`，越界時 `TreeTests` 會報錯。
+- 資料夾：`src/Engine`（規則，不碰畫面）、`src/Game`（SadConsole 的畫面與按鍵，入口 `Program.cs`）、`tests/Engine.Tests`、`data/`（資料，一類型一資料夾，條目帶 `id`）、`assets/`（隨遊戲帶走的檔案）、`tools/`（原料）。
 - 依賴只往下走：`Game` 可以讀 `Engine`，`Engine` 不讀 `Game`。規則要能不開視窗測。
 - 一個檔案管一件事，超過 300 行就拆。
 - 地圖照 DF 冒險模式：一格一個字，CP437 字集（`assets/glyphs/cp437/cp437.txt` 是從 PxPlus IBM BIOS 轉出的 8×8 點陣，不要手改），字的選法照 DF，顏色用 Qud 的 16 色，地面底色跟著時刻與深度變（`Palette`、`MapBackground`，規格見 PLAN「重核遊戲基礎」）；冒險者畫 `@`，生物與村民照 DF raws 的字，顏色照 PLAN 的對照換成 Qud 的。

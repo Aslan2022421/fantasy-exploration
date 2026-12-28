@@ -1,7 +1,7 @@
 # 製造
 
 規則照 Qud 的 Tinkering，材料與配方照舊版 v0.1.5（使用者定）；不用技能就能做、能拆、能學，沒有失敗率。
-程式：`src/Engine/Recipes.cs`、`GameState.Crafting.cs`、`GameState.TakingApart.cs`、`Parts/CraftingParts.cs`、`Parts/Choppable.cs`，畫面 `src/Game/CharacterSheet.Crafting.cs`。
+程式：`src/Engine/Crafting/`、`src/Engine/Gathering/Choppable.cs`，畫面 `src/Game/Sheet/CharacterSheet.Crafting.cs`。
 資料：`data/recipes/Recipes.xml`、`data/blueprints/Materials.xml`、`Pelts.xml`、`data/populations/Crafting.xml`。
 
 出處的縮寫：

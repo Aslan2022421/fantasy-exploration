@@ -32,7 +32,7 @@
 - [ ] 藍圖 `data/blueprints/`（`Creatures.xml`、`Wildlife*.xml`、`Oozes.xml`）：字與顏色照 DF raws，數值照 Qud，註解寫出處。
 - [ ] 出現在哪：`data/populations/Creatures.xml`；洞穴零星的在 `CaveGlobals.xml`；成窩的另開一張表。
 - [ ] 派系與好惡：`data/factions/`。
-- [ ] 新能力寫成 `src/Engine/Parts/` 的零件。Qud 那一隻有、這隻生物說不通的能力不拿。
+- [ ] 新能力寫成零件，放在它那一枝的資料夾（打中附帶的效果在 `src/Engine/Combat/`，狀態在 `Conditions/`）。Qud 那一隻有、這隻生物說不通的能力不拿。
 - [ ] 尋路、閒晃、逃跑要不要避開牠或牠放出來的東西：`Zone.NavWeight`。
 - [ ] 屍體、掉落、割得到什麼。
 - [ ] 名字有出處；來源是外部素材就補 `CREDITS.md`。

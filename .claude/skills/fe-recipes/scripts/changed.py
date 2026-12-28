@@ -14,7 +14,7 @@ MOST, LAYERS = 40, 2
 WORD = re.compile(r"[A-Za-z_]\w{2,}")
 MEMBER = re.compile(r"^ {0,8}(?:\[[^\]]*\] *)*(?:public|private|internal|protected)\b[^=;({]*?(\w+)\s*(?:<[^>]*>)?\s*(?:\(|=|\{|;|$)")
 TYPE = re.compile(r"\b(?:class|record|struct|enum|interface)\s+(?:struct\s+|class\s+)?(\w+)")
-TRUNK = ("src/Engine/Core/", "tests/Engine.Tests/TestData.cs", ".csproj", ".sln")
+TRUNK = ("src/Engine/Core/Objects/", "tests/Engine.Tests/TestData.cs", ".csproj", ".sln")
 
 
 def git(*args):

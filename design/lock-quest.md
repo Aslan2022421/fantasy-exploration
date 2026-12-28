@@ -4,7 +4,7 @@
 
 ## 一、撬鎖
 
-程式：`src/Engine/GameState.LockPicking.cs`、`Parts/PlaceParts.cs` 的 `Door`。測試：`LockPickingTests`。
+程式：`src/Engine/Items/GameState.LockPicking.cs`、`src/Engine/Core/PlaceParts.cs` 的 `Door`。測試：`LockPickingTests`。
 
 | 項目 | 做法 | 出處 |
 |---|---|---|

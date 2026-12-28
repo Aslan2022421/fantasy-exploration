@@ -1,6 +1,6 @@
 # 村莊的行業
 
-村民身上帶什麼、村裡有哪些行業、各賣什麼，以及出處。程式在 `src/Engine/VillageTrades.cs`，貨在 `data/populations/Village.xml` 與 `Wares.xml`。
+村民身上帶什麼、村裡有哪些行業、各賣什麼，以及出處。程式在 `src/Engine/Villages/VillageTrades.cs`，貨在 `data/populations/Village.xml` 與 `Wares.xml`。
 
 出處的縮寫：
 

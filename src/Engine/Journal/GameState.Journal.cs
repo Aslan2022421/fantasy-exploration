@@ -29,9 +29,9 @@ public sealed partial class GameState
 
     private static string PlaceId(string kind, int wx, int wy) => $"{kind}:{wx}.{wy}";
 
-    private bool IsMarked(string kind, int wx, int wy) => !HiddenPlaces.Contains(PlaceId(kind, wx, wy));
+    internal bool IsMarked(string kind, int wx, int wy) => !HiddenPlaces.Contains(PlaceId(kind, wx, wy));
 
-    private IEnumerable<JournalNote> NotesOn(JournalPage page) => JournalNotes.Where(n => n.Page == page);
+    internal IEnumerable<JournalNote> NotesOn(JournalPage page) => JournalNotes.Where(n => n.Page == page);
 
     // 照分類；同一類裡有標的、還沒去過的在前（照 Qud 的 GetRawEntriesFor）
     public List<KnownPlace> KnownPlaces()
@@ -126,5 +126,5 @@ public sealed partial class GameState
         return lines;
     }
 
-    private static string LearnedText(string group) => $"你在日誌的「史事」記下{group}的一段往事。";
+    internal static string LearnedText(string group) => $"你在日誌的「史事」記下{group}的一段往事。";
 }

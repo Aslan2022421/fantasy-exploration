@@ -55,7 +55,7 @@ public sealed class VillagePlan
         if (zm.VillagePlans.TryGetValue((wx, wy, zm.Plain), out var known)) return known;
         var keep = RoadShape.Mouths(zm, wx, wy).Select(m => (m.x, m.y)).ToList();
         if (zm.HasStairsDown(wx, wy, Zone.SurfaceZ)) keep.Add(zm.StairsDownPosition(wx, wy, Zone.SurfaceZ));
-        return zm.VillagePlans[(wx, wy, zm.Plain)] = Make(new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)), keep, zm.Cards == null ? null : new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt)));
+        return zm.KeepPlan(wx, wy, Make(new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)), keep, zm.Cards == null ? null : new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt))));
     }
 
     public static VillagePlan Make(Random rng, IReadOnlyList<(int x, int y)> keep, Random? styleRng = null)

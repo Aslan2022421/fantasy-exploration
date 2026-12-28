@@ -74,6 +74,7 @@ public sealed partial class ZoneManager
 
     // 算過的村莊格局（VillagePlan.Of），不用存檔
     internal Dictionary<(int x, int y, bool plain), VillagePlan> VillagePlans { get; } = new();
+    internal VillagePlan KeepPlan(int x, int y, VillagePlan plan) => VillagePlans[(x, y, Plain)] = plan;
 
     // 每個村莊的洞口在哪一區（同一個種子每次一樣，跟先問哪個村莊無關）；沒有洞口的記 null。
     // 挑一個要把候選的區整個生成一次，所以問到哪個村莊才算哪個，算過就留著
@@ -100,10 +101,13 @@ public sealed partial class ZoneManager
     public IReadOnlyList<(int x, int y)> Villages { get; }
 
     // 剛到坑洞那一格、還沒往下掉的東西（GameState.SettleFalls）
-    internal Queue<GameObject> Falling { get; } = new();
+    private readonly Queue<GameObject> falling = new();
+    internal void WillFall(GameObject o) => falling.Enqueue(o);
+    internal bool NextFalling(out GameObject o) => falling.TryDequeue(out o!);
 
     // 現在玩的這一局（GameState 建好時設定），零件要寫訊息、給經驗時用
     public GameState? Game { get; internal set; }
+    internal void PlayedBy(GameState game) => Game = game;
 
     public ZoneManager(int worldSeed)
     {

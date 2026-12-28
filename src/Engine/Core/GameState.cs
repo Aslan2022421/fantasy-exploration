@@ -74,7 +74,7 @@ public sealed partial class GameState
     {
         rng = new Random(world.WorldSeed ^ (int)segments);
         World = world;
-        World.Game = this;
+        World.PlayedBy(this);
         Actions.Rng = rng;
         Actions.EachTurn = QuestsEachTurn;
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;

@@ -13,7 +13,7 @@ public class TreeTests
     private static readonly HashSet<string> Pending = new()
     {
         
-        "World", "Villages", "Ruins", "Lairs", "History",
+        "Villages", "Ruins", "Lairs", "History",
         "Core", "Combat", "Save",
         "畫面/Screen", "畫面/Widgets", "畫面/Sheet", "畫面/Trading", "畫面/Places",
     };
@@ -28,7 +28,7 @@ public class TreeTests
     private static readonly HashSet<string> Changes = new()
     {
         "Add", "AddRange", "Remove", "RemoveAt", "RemoveAll", "RemoveRange", "RemoveWhere", "Clear", "Insert", "InsertRange", "UnionWith", "ExceptWith",
-        "IntersectWith", "Enqueue", "Dequeue", "Push", "Pop", "TryAdd", "Sort", "Reverse",
+        "IntersectWith", "Enqueue", "Dequeue", "TryDequeue", "Push", "Pop", "TryPop", "TryAdd", "Sort", "Reverse",
     };
 
     [Fact]

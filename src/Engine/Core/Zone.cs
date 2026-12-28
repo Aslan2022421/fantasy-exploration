@@ -99,8 +99,8 @@ public sealed partial class Zone
         if (obj.IsCreature) World?.Game?.SteppedOnWeb(obj);
         if (pits.Count == 0) return;
         if (obj.HasPart<Pit>())
-            foreach (var o in cells[obj.X, obj.Y]) World?.Falling.Enqueue(o);
-        else if (PitAt(obj.X, obj.Y) != null) World?.Falling.Enqueue(obj);
+            foreach (var o in cells[obj.X, obj.Y]) World?.WillFall(o);
+        else if (PitAt(obj.X, obj.Y) != null) World?.WillFall(obj);
     }
 
     // 這一區的生物（連死了還沒移走的），順序跟 AllObjects 一樣；每一段時間都要問，所以另外記，不用掃整區

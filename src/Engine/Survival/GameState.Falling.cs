@@ -63,7 +63,7 @@ public sealed partial class GameState
     internal void SettleFalls()
     {
         SettleSlips();
-        while (World.Falling.TryDequeue(out var o))
+        while (World.NextFalling(out var o))
             if (o.Zone is { } zone && CanFall(o) && FallFrom(zone, o.X, o.Y) is { } bottom) Fall(o, bottom.Zone, bottom.Levels);
     }
 

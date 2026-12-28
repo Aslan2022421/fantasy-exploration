@@ -76,9 +76,6 @@ public sealed partial class GameState
         _ => sorted[0],
     };
 
-    // 同一區的兩樣東西隔幾格
-    private static int Steps(GameObject a, GameObject b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
-
     // 走不到目標時改打誰：擋在往目標那個方向的敵人，沒有就身邊任何一個敵人（Kill.FindTargetOfOpportunity）
     private GameObject? TargetOfOpportunity(GameObject c, GameObject target)
     {
@@ -90,7 +87,4 @@ public sealed partial class GameState
         }
         return Neighbors(c.X, c.Y).Select(p => c.Zone!.CreatureAt(p.x, p.y)).FirstOrDefault(Foe);
     }
-
-    // 冒險者看得到牠（或就是他自己）：別人之間的打鬥，看得到其中一個才寫訊息
-    private bool Witnessed(params GameObject?[] who) => who.Any(o => o == Player || (o != null && o.Zone == Zone && Visible[o.X, o.Y]));
 }

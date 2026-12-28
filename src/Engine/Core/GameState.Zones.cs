@@ -107,4 +107,10 @@ public sealed partial class GameState
         LeftZone(c);
         if (c.GetPart<Brain>() is { } brain) (brain.HomeX, brain.HomeY, brain.WanderX, brain.WanderY, brain.Errand) = (-1, -1, -1, -1, "");
     }
+
+    // 同一區的兩樣東西隔幾格
+    private static int Steps(GameObject a, GameObject b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+
+    // 冒險者看得到牠（或就是他自己）：別人之間的打鬥，看得到其中一個才寫訊息
+    private bool Witnessed(params GameObject?[] who) => who.Any(o => o == Player || (o != null && o.Zone == Zone && Visible[o.X, o.Y]));
 }

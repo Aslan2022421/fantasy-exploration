@@ -40,7 +40,7 @@ public sealed partial class GameState
     public int DistanceTo(GameObject o) => DistanceBetween(o, Player);
 
     // 冒險者與同伴是同一隊
-    private bool SameParty(GameObject a, GameObject b) => (a == Player || a.IsCompanion) && (b == Player || b.IsCompanion);
+    internal bool SameParty(GameObject a, GameObject b) => (a == Player || a.IsCompanion) && (b == Player || b.IsCompanion);
 
     // ---- 入隊與離隊 ----
 
@@ -250,7 +250,15 @@ public sealed partial class GameState
     // 還沒給玩家看的同伴死訊；畫面顯示完就清掉
     public List<string> CompanionDeaths { get; } = new();
 
-    private void CompanionDied(GameObject o, GameObject? killer)
+    // 畫面拿去顯示，拿走就清掉
+    public List<string> TakeCompanionDeaths()
+    {
+        var lines = CompanionDeaths.ToList();
+        CompanionDeaths.Clear();
+        return lines;
+    }
+
+    internal void CompanionDied(GameObject o, GameObject? killer)
     {
         var cause = Damage.DeathCause(o.LastDamageTags, killer);
         var line = $"你的同伴{o.Name}死了{(cause == "你死了" ? "" : $"：{cause}")}。";
@@ -268,7 +276,7 @@ public sealed partial class GameState
     }
 
     // 出了事，離冒險者最近、10 格以內能說話的同伴說一句
-    private void Remark(string id, params (string Key, string Value)[] with)
+    internal void Remark(string id, params (string Key, string Value)[] with)
     {
         if (Companions.Where(o => o.Zone == Zone && o.HasPart<Talker>() && DistanceBetween(o, Player) <= CompanyRange && CanActNow(o))
                 .MinBy(o => DistanceBetween(o, Player)) is { } near) Speak(near, id, with);

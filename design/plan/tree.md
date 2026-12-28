@@ -32,7 +32,7 @@
 - [x] `Society`：派系、態度、恩怨、聲望、做過的事。
 - [x] `Creatures`：生物的行為、打誰、英雄、巨獸。
 - [x] `Villagers`：村民的日常、田、叫賣。
-- [ ] `Companions`：同伴、騎馬。
+- [x] `Companions`：同伴、騎馬。
 - [ ] `Items`：撿、穿、丟、用藥、檢查、書、遺物、鎖。
 - [ ] `Trade`：買賣、付錢修理。
 - [ ] `Crafting`：製造、拆裝備。

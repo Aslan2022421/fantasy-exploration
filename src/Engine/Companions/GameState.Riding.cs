@@ -32,7 +32,7 @@ public sealed partial class GameState
     }
 
     // 冒險者走了一步：馬移到冒險者剛才那一格
-    private void CarryMount(int oldX, int oldY)
+    internal void CarryMount(int oldX, int oldY)
     {
         if (Player.GetEffect<RidingEffect>() is null) return;
         var horse = MountedHorse;
@@ -42,7 +42,7 @@ public sealed partial class GameState
 
     // 跨區：馬也一起帶到新的一區，放在冒險者旁邊。上世界地圖時馬留在原來那一區（還算騎著），下來時再帶過來；
     // 回到原來那一區時，馬要是離開了旁邊也帶回來
-    private void BringMount(Zone next)
+    internal void BringMount(Zone next)
     {
         if (next.IsWorldMap || Player.GetEffect<RidingEffect>() is null || MountedHorse is not { } horse) return;
         if (horse.Zone == next && Math.Max(Math.Abs(horse.X - Player.X), Math.Abs(horse.Y - Player.Y)) <= 1) return;
@@ -58,7 +58,7 @@ public sealed partial class GameState
     }
 
     // 馬死了：冒險者摔下來
-    private void MountDied(GameObject horse)
+    internal void MountDied(GameObject horse)
     {
         if (horse.GetPart<Steed>() is not { Mounted: true } steed) return;
         steed.Mounted = false;

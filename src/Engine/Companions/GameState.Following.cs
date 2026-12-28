@@ -10,10 +10,10 @@ public sealed partial class GameState
     private const int JoinReach = 3;
 
     // 想跟過來：沒有留下、不在同一區、冒險者不在世界地圖上
-    private bool WantsToJoin(GameObject o) => !OnWorldMap && o.Zone != Zone && o.GetPart<Companion>() is { Staying: false };
+    internal bool WantsToJoin(GameObject o) => !OnWorldMap && o.Zone != Zone && o.GetPart<Companion>() is { Staying: false };
 
     // 冒險者到了新的一區：同伴全部跟過來，各花一個動作
-    private void BringCompanions()
+    internal void BringCompanions()
     {
         if (OnWorldMap || PlayerDead) return;
         foreach (var o in Companions.ToList())
@@ -21,7 +21,7 @@ public sealed partial class GameState
     }
 
     // 移到冒險者旁邊：3 步以內走得到的空格，離原本那一格加離冒險者最近的；一樣近隨機挑。沒有空格或動不了是 false
-    private bool JoinPlayer(GameObject o)
+    internal bool JoinPlayer(GameObject o)
     {
         if (!WantsToJoin(o) || !o.IsMobile) return false;
         var steps = new Dictionary<(int x, int y), int> { [(Player.X, Player.Y)] = 0 };
@@ -54,7 +54,7 @@ public sealed partial class GameState
     }
 
     // 奉命走到一格：走一步，途中不打；到了、沒路、走滿步數就結束。回傳這次行動是不是用在這裡
-    private bool MoveAsTold(GameObject o, Companion mate)
+    internal bool MoveAsTold(GameObject o, Companion mate)
     {
         if (mate.MoveX < 0) return false;
         if ((o.X, o.Y) == (mate.MoveX, mate.MoveY) || mate.MoveSteps-- <= 0 || !StepTowardCell(o, mate.MoveX, mate.MoveY))
@@ -66,7 +66,7 @@ public sealed partial class GameState
     }
 
     // 同伴找目標：只防守的不找；先看冒險者的目標（看得到才打，睡著的敵人也打），再自己找
-    private GameObject? FindTargetFor(GameObject c)
+    internal GameObject? FindTargetFor(GameObject c)
     {
         if (c.GetPart<Companion>() is not { } mate) return FindTarget(c);
         if (mate.Defensive) return null;
@@ -80,10 +80,10 @@ public sealed partial class GameState
     }
 
     // 奉命打的那一個，不敵對也算數
-    private static bool WasOrdered(GameObject c, int target) => target != 0 && c.GetPart<Companion>()?.Ordered == target;
+    internal static bool WasOrdered(GameObject c, int target) => target != 0 && c.GetPart<Companion>()?.Ordered == target;
 
     // 沒事時：留下的待著，其他的跟到冒險者附近
-    private void Accompany(GameObject c, Brain brain, Companion mate)
+    internal void Accompany(GameObject c, Brain brain, Companion mate)
     {
         if (mate.Staying)
         {

@@ -168,8 +168,7 @@ internal sealed partial class GameScreen
     private void ShowCompanionDeaths()
     {
         StopAuto();
-        var text = string.Join("\n", game.CompanionDeaths);
-        game.CompanionDeaths.Clear();
+        var text = string.Join("\n", game.TakeCompanionDeaths());
         OpenList(new WindowSpec("同伴", new List<ListRow> { new(null, "繼續", "空白鍵、Enter", CloseWindows) }) { Text = text, Confirm = CloseWindows });
     }
 

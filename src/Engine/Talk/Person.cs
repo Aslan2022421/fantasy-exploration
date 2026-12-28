@@ -17,6 +17,8 @@ public sealed class Person : Part
     public int Chats { get; set; }
     public int Refused { get; set; }
 
+    internal void Rename(string name) => Name = name;
+
     // 拒絕現在這件事；第一次是 true。答應了就重新算
     internal bool Refuse() => Refused++ == 0;
     internal void Agreed() => Refused = 0;

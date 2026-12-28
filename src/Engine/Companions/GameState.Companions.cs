@@ -212,7 +212,7 @@ public sealed partial class GameState
         if (PlayerDead || name.Length == 0 || !CanRename(o) || o.GetPart<Render>() is not { } look) return;
         Log.Add($"你開始叫{look.DisplayName}「{name}」。");
         look.DisplayName = name;
-        if (o.GetPart<Person>() is { } person) person.Name = name;
+        if (o.GetPart<Person>() is { } person) person.Rename(name);
         o.GetPart<Companion>()!.Renamed = true;
         Spend(ActionManager.ActionCost);
     }

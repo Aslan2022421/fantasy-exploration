@@ -49,7 +49,7 @@ public sealed partial class GameState
     }
 
     // 只問現在能不能行動：送 DryRun 的 BeginTakeActionEvent，不會讓回血累積或重置格擋
-    private static bool CanActNow(GameObject o)
+    internal static bool CanActNow(GameObject o)
     {
         var e = BeginTakeActionEvent.FromPool();
         e.DryRun = true;

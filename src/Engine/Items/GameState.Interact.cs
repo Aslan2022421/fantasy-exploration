@@ -13,7 +13,7 @@ public sealed partial class GameState
 
     public bool CanTalk(GameObject o) => o.HasPart<Talker>() && !IsHostile(o) && !o.IsDead;
 
-    private bool Beside(GameObject o) =>
+    internal bool Beside(GameObject o) =>
         o.Zone == Zone && Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= 1;
 
     // 身上（背包與裝備）裡能開這扇門的鑰匙；沒有是 null（T7）
@@ -170,14 +170,14 @@ public sealed partial class GameState
     }
 
     // 附近有敵人是指幾步以內碰得到
-    private const int ThreatSteps = 7;
+    internal const int ThreatSteps = 7;
 
     // 附近有敵人（照 Qud 的 GameObject.AreHostilesNearby）：從冒險者那一格往外，只經過不擋路的格子，
     // 走 7 步以內碰得到敵對的生物就算有，不管看不看得到，隔壁區和樓梯那一頭也算。關著的門打得開，不算擋路
     public bool ThreatNear => ReachableWithin(Zone, Player.X, Player.Y, ThreatSteps, IsHostile);
 
     // 從那一格走 most 步以內，碰不碰得到符合條件的生物
-    private bool ReachableWithin(Zone from, int fx, int fy, int most, Func<GameObject, bool> wanted)
+    internal bool ReachableWithin(Zone from, int fx, int fy, int most, Func<GameObject, bool> wanted)
     {
         var start = (from, fx, fy);
         var seen = new HashSet<(Zone zone, int x, int y)> { start };

@@ -19,6 +19,7 @@ public sealed class Loadout
 public sealed partial class GameState
 {
     public List<Loadout> Loadouts { get; } = new();
+    internal void RestoreLoadouts(IEnumerable<Loadout> loadouts) => Loadouts.AddRange(loadouts);
 
     private Dictionary<string, string> CurrentOutfit() =>
         Body.Equipped.ToDictionary(kv => kv.Key, kv => kv.Value.Blueprint);

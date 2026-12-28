@@ -21,7 +21,7 @@ public sealed partial class GameState
         "這輩子寫過最好的一次，捨不得放下。",
     };
 
-    private WritingKind writing;
+    internal WritingKind writing;
 
     public WritingKind? WritingNow => autoKind == AutoKind.Write ? writing : null;
 
@@ -37,7 +37,7 @@ public sealed partial class GameState
         return true;
     }
 
-    private void FinishWriting()
+    internal void FinishWriting()
     {
         var unit = writing == WritingKind.Poem ? "首詩" : "首曲子";
         var grade = WritingGrade(rng.Next(1, 101), Player.StatMod(Stats.Charisma));

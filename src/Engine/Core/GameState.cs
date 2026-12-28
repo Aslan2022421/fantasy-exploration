@@ -86,7 +86,7 @@ public sealed partial class GameState
         RestoreQuests(quests);
         foreach (var v in knownVillages) MarkVillage(v);
         foreach (var kv in autoPickOverrides ?? Enumerable.Empty<KeyValuePair<string, bool>>()) AutoPickOverrides[kv.Key] = kv.Value;
-        Loadouts.AddRange(loadouts ?? Enumerable.Empty<Loadout>());
+        RestoreLoadouts(loadouts ?? Enumerable.Empty<Loadout>());
         UpdateFov();
         SyncLowHpState();
         // 睡到一半存的檔：接著睡

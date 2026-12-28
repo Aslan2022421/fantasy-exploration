@@ -109,7 +109,7 @@ public sealed partial class GameState
     }
 
     // 拿到手或換了主人：主人、「自己丟下」、商人的貨（Stock）的記號都清掉，才能跟身上一樣的併在一起
-    private static GameObject Disown(GameObject item)
+    internal static GameObject Disown(GameObject item)
     {
         item.Tags.Remove("DroppedByPlayer");
         item.Tags.Remove(Restocker.StockTag);
@@ -260,7 +260,7 @@ public sealed partial class GameState
     }
 
     // 太重時走不動；攻擊、換裝、丟東西都還可以
-    private bool TooHeavyToMove()
+    internal bool TooHeavyToMove()
     {
         if (!Player.IsOverburdened) return false;
         Log.Add("你帶的東西太重，走不動。");

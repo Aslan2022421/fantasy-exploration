@@ -55,7 +55,7 @@ public sealed partial class GameState
     }
 
     // 在裡面想走路：寫「你在{名字}裡面。」，不花時間；東西已經不在了就自動出來
-    private bool BlockedByEnclosure()
+    internal bool BlockedByEnclosure()
     {
         if (Player.GetEffect<InsideEnclosureEffect>() is not { } effect) return false;
         if (effect.Find(this) is { } enclosure)

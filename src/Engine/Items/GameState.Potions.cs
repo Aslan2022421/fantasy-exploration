@@ -99,7 +99,7 @@ public sealed partial class GameState
     }
 
     // 丟中之後：沒穿透護甲就碎了；穿透生物就生效；打到別的東西、對方已經死了、沒有作用的，掉在地上還能撿。回傳藥還在不在
-    private bool ThrownPotionLeft(GameObject thrower, GameObject potion, GameObject victim, int penetrations)
+    internal bool ThrownPotionLeft(GameObject thrower, GameObject potion, GameObject victim, int penetrations)
     {
         if (!potion.HasPart<Tonic>()) return true;
         if (penetrations > 0) return !victim.IsCreature || !UsePotion(potion, thrower, victim);

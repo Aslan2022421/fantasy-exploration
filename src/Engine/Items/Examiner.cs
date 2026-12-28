@@ -21,6 +21,9 @@ public sealed class Examiner : Part, IHandle<GetActionsEvent>, IHandle<PerformAc
         set => game = value;
     }
 
+    // 從一疊拆出來的那一份：跟原本的同一局
+    internal void SameGameAs(Examiner other) => Game = other.Game;
+
     // 找不到是哪一局時當成不認得，寧可少寫也不洩漏真名
     public bool Understood => Complexity <= 0 || Game?.Understands(Parent.Blueprint) == true;
 

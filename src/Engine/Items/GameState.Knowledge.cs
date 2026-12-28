@@ -21,7 +21,7 @@ public sealed partial class GameState
         ? e.AliasIn(this) : GameObjectFactory.NameOf(blueprint);
 
     // 還沒放進世界的東西（任務報酬）先認得是哪一局，名字才寫得出來
-    private void Introduce(GameObject o)
+    internal void Introduce(GameObject o)
     {
         if (o.GetPart<Examiner>() is { } e) e.Game = this;
     }

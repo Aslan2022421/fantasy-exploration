@@ -292,7 +292,7 @@ public class FireTests
     }
 
     [Fact]
-    public void 拿點著的火把打人加體溫_沒點著或對方400以上不加()
+    public void 拿點著的火把打中有四分之一機率著火_沒點著或對方400以上不加()
     {
         var g = Field();
         var goat = Put(g, "Goat", 1, 0, hostile: false);
@@ -300,14 +300,25 @@ public class FireTests
         var part = torch.GetPart<Torch>()!;
         part.Set(true);
         FireHit(torch, g, goat, new Rigged(true));
-        Assert.Equal(85, Thermal.Of(goat));
+        Assert.Equal(25, Thermal.Of(goat));
         part.Set(false);
-        FireHit(torch, g, goat, new Rigged(true));
-        Assert.Equal(85, Thermal.Of(goat));
-        SetTemp(goat, 400);
+        FireHit(torch, g, goat, new Rigged(false));
+        Assert.Equal(25, Thermal.Of(goat));
         part.Set(true);
-        FireHit(torch, g, goat, new Rigged(true));
-        Assert.Equal(400, Thermal.Of(goat));
+        FireHit(torch, g, goat, new Rigged(false));
+        Assert.Equal(425, Thermal.Of(goat));
+        Assert.True(goat.HasEffect<BurningEffect>());
+        FireHit(torch, g, goat, new Rigged(false));
+        Assert.Equal(425, Thermal.Of(goat));
+
+        var (rng, lit) = (new Random(5), 0);
+        for (var i = 0; i < 2000; i++)
+        {
+            SetTemp(goat, 25);
+            FireHit(torch, g, goat, rng);
+            if (goat.HasEffect<BurningEffect>()) lit++;
+        }
+        Assert.InRange(lit, 430, 570);
     }
 
     [Fact]

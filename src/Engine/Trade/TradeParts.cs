@@ -11,6 +11,7 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
 
     // 除了表上的，每次固定再有一個這種東西（藍圖名；開局村的商人是鎬）
     public string Always { get; set; } = "";
+    internal void AlwaysStock(string blueprint) => Always = blueprint;
     public int Interval { get; set; } = 6000;
     public int Chance { get; set; } = 100;
     // 上次補貨的回合；商人生出來時還不知道是第幾回合，等冒險者第一次跟他同一區才開始算

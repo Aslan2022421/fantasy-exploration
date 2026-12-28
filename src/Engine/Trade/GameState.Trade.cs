@@ -122,7 +122,7 @@ public sealed partial class GameState
     }
 
     // 從 from 搬 amount 枚錢幣給 to，回傳實際搬了幾枚（不夠就是全部）
-    private static int MoveCurrency(int amount, Inventory from, Inventory to)
+    internal static int MoveCurrency(int amount, Inventory from, Inventory to)
     {
         var moved = 0;
         foreach (var stack in from.Objects.Where(o => o.HasTag("Currency")).ToList())

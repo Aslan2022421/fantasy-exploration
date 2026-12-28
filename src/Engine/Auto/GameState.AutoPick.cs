@@ -7,6 +7,10 @@ public sealed partial class GameState
 {
     // 這一局用動作選單蓋過的開關（哪一種東西的藍圖 → 撿不撿），跟著存檔走
     public Dictionary<string, bool> AutoPickOverrides { get; } = new();
+    internal void RestoreAutoPicks(IEnumerable<KeyValuePair<string, bool>> overrides)
+    {
+        foreach (var kv in overrides) AutoPickOverrides[kv.Key] = kv.Value;
+    }
 
     // 這一種東西現在會不會自動撿：先看這一局蓋過的，沒有才照 GameOptions。
     // 錢幣只看錢幣的選項，其他的整疊不到 1 重就算沒有重量（照 Qud 的 GameObject.ShouldAutoget）
@@ -26,7 +30,7 @@ public sealed partial class GameState
     }
 
     // 這一樣東西本身符不符合自動撿的條件（不管在哪裡、看不看得到）；家具（T5）與標記重要的（T6）一律略過
-    private bool AutoPickKind(GameObject o) => o.GetPart<Physics>()?.Takeable == true && !o.IsFurniture && !o.IsImportant
+    internal bool AutoPickKind(GameObject o) => o.GetPart<Physics>()?.Takeable == true && !o.IsFurniture && !o.IsImportant
         && o.Owner.Length == 0 && !o.HasTag("DroppedByPlayer") && AutoPicks(o);
 
     // 地上的東西會不會自動撿（附近有敵人時不撿）

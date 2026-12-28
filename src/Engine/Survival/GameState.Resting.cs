@@ -17,8 +17,7 @@ public sealed partial class GameState
         if (PlayerDead || turns <= 0) return false;
         if (turns > 1 && BurningBlock("等待")) return false;
         if (VisibleFoesBlock("等待", resting: false)) return false;
-        LastWaitCount = turns;
-        BeginAuto(AutoKind.Wait, turns);
+        BeginWait(turns);
         return true;
     }
 

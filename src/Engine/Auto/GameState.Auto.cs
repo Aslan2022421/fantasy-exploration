@@ -7,7 +7,7 @@ public enum AutoKind { None, Wait, Rest, RestToDay, Walk, Explore, AutoAttack, S
 
 public sealed partial class GameState
 {
-    private AutoKind autoKind = AutoKind.None;
+    internal AutoKind autoKind = AutoKind.None;
     private int autoTotal, autoDone;
     private int autoLastHp;
     // 上一次被打斷的自動動作（自動走路、探索、休息），等待選單的「繼續剛才的事」用
@@ -28,6 +28,11 @@ public sealed partial class GameState
 
     // 等 N 回合上次輸入的數字（等待視窗的預設值）
     public int LastWaitCount { get; set; } = 20;
+    internal void BeginWait(int turns)
+    {
+        LastWaitCount = turns;
+        BeginAuto(AutoKind.Wait, turns);
+    }
 
     public AutoKind AutoKind => autoKind;
     public bool AutoRunning => autoKind != AutoKind.None;
@@ -79,7 +84,7 @@ public sealed partial class GameState
         .OrderBy(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y))).ToList();
 
     // 會打斷自動動作的敵人：照選項忽略弱於某難度或遠於某格的；休息時一律不忽略
-    private List<GameObject> InterruptingFoes(bool resting)
+    internal List<GameObject> InterruptingFoes(bool resting)
     {
         var foes = VisibleFoes;
         if (resting) return foes;
@@ -92,7 +97,7 @@ public sealed partial class GameState
     }
 
     // 可以看到敵人就不讓開始等待或休息，寫看到誰
-    private bool VisibleFoesBlock(string what, bool resting)
+    internal bool VisibleFoesBlock(string what, bool resting)
     {
         var foes = InterruptingFoes(resting);
         if (foes.Count == 0) return false;
@@ -100,7 +105,7 @@ public sealed partial class GameState
         return true;
     }
 
-    private void BeginAuto(AutoKind kind, int total = 0)
+    internal void BeginAuto(AutoKind kind, int total = 0)
     {
         autoKind = kind;
         autoTotal = total;
@@ -112,7 +117,7 @@ public sealed partial class GameState
     }
 
     // 現在的生命（沒有這項數值算 0）
-    private int CurrentHp => Player.GetStat(Stats.Hitpoints)?.Value ?? 0;
+    internal int CurrentHp => Player.GetStat(Stats.Hitpoints)?.Value ?? 0;
 
     // 中斷現在的自動動作，寫「你停下…，因為…」；自動走路、探索、休息記得起來，以後可以接著做
     // threat 是因為有敵人（Qud 用暗紅寫）
@@ -242,7 +247,7 @@ public sealed partial class GameState
         return false;
     }
 
-    private void FinishAuto(string message)
+    internal void FinishAuto(string message)
     {
         autoKind = AutoKind.None;
         Log.Add(message);

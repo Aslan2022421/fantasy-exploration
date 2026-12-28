@@ -11,6 +11,7 @@ public sealed partial class GameState
     private GameObject? walkUseTarget;
     // 正要走過去打的那一個（Ctrl＋左鍵）：看到牠不算中斷
     private GameObject? walkTowardFoe;
+    internal void StopWalkingToFoe() => walkTowardFoe = null;
     private readonly HashSet<(int x, int y)> walkBlocked = new();
 
     // 走到旁邊要用的東西（畫面在這裡取走）
@@ -111,7 +112,7 @@ public sealed partial class GameState
     }
 
     // 世界地圖上不能自動走（照 Qud）
-    private bool NoAutoOnWorldMap()
+    internal bool NoAutoOnWorldMap()
     {
         if (OnWorldMap) Log.Add("在世界地圖上不能自動走。");
         return OnWorldMap;

@@ -41,7 +41,7 @@ public sealed partial class GameState
 
     public bool StartDigTo(int x, int y)
     {
-        walkTowardFoe = null;
+        StopWalkingToFoe();
         if (PlayerDead || !Zone.Inside(x, y) || (x, y) == (Player.X, Player.Y) || NoAutoOnWorldMap() || BlockedByEnclosure()) return false;
         if (DigTool == null) { Log.Add("你手上沒有挖掘工具。"); return false; }
         if (VisibleFoesBlock("挖掘", resting: false)) return false;

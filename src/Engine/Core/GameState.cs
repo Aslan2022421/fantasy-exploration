@@ -85,7 +85,7 @@ public sealed partial class GameState
         Log.AddRange(log);
         RestoreQuests(quests);
         foreach (var v in knownVillages) MarkVillage(v);
-        foreach (var kv in autoPickOverrides ?? Enumerable.Empty<KeyValuePair<string, bool>>()) AutoPickOverrides[kv.Key] = kv.Value;
+        RestoreAutoPicks(autoPickOverrides ?? Enumerable.Empty<KeyValuePair<string, bool>>());
         RestoreLoadouts(loadouts ?? Enumerable.Empty<Loadout>());
         UpdateFov();
         SyncLowHpState();
@@ -205,7 +205,7 @@ public sealed partial class GameState
         SettleFalls();
         ClearBump();
         ForgetSwimQuestion();
-        InterruptCell = null;
+        ClearInterruptCell();
         Player.GetStat(Stats.Energy)!.BaseValue -= Actions.Vary(energy);
         UpdateFov();
         Actions.RunUntilReady(RunningZones, Player, CreatureAct);

@@ -56,7 +56,7 @@ public sealed partial class GameState
     // 全部拿走：一樣花一個動作，從箱子拿也是。看得到敵人就不讓開始；每拿一樣之前再看一次，看到敵人、受傷就停
     public void TakeAll(GameObject? box, bool auto = false)
     {
-        walkTowardFoe = null;
+        StopWalkingToFoe();
         if (PlayerDead || VisibleFoesBlock("撿東西", resting: false)) return;
         var hp = CurrentHp;
         BeginTakingAll();

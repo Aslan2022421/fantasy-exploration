@@ -13,7 +13,7 @@ public class TreeTests
     private static readonly HashSet<string> Pending = new()
     {
         
-        "Ruins", "Lairs", "History",
+        "Lairs", "History",
         "Core", "Combat", "Save",
         "畫面/Screen", "畫面/Widgets", "畫面/Sheet", "畫面/Trading", "畫面/Places",
     };

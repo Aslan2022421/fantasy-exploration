@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 using FantasyExploration.Tools;
 
 // 量世界生成：一個行程只看一個世界。用法：dotnet run --project tools/Measure -c Release -- <種子>
-// 後面加「地圖」印出路網，加「隻數」量據點總隻數的分布，加「遺跡」只量遺跡，加「史事」印出每一段，加「分布」看 100 個世界的遺跡，加「走訪」把 30 個世界的遺跡都走到最底層，加「種族」只看種族與國家的分布，加「卡」只看各國各村抽到什麼，加「村莊」只看 6 個世界的村莊格局（再加「多」看 20 個，加「畫」用字畫出前 4 座），加「市集」只看市集，加「聚落」只看 25 個世界的聚落大小（再加「多」看 100 個，加「畫」用字畫出大中小各一座）
+// 後面加「地圖」印出路網，加「隻數」量據點總隻數的分布，加「遺跡」只量遺跡，加「史事」印出每一段，加「分布」看 100 個世界的遺跡，加「走訪」把 30 個世界的遺跡都走到最底層，加「種族」只看種族與國家的分布，加「卡」只看各國各村抽到什麼，加「村莊」只看 6 個世界的村莊格局（再加「多」看 20 個，加「畫」用字畫出前 4 座），加「市集」只看市集，加「聚落」只看 25 個世界的聚落大小（再加「多」看 100 個，加「畫」用字畫出大中小各一座），加「地理」只看 60 個世界的海陸、山脈、河、湖（再加「多」看 1000 個；加「圖」、最後接資料夾，每種形狀各畫 3 個種子）
 var root = new DirectoryInfo(AppContext.BaseDirectory);
 while (root != null && !File.Exists(Path.Combine(root.FullName, "FantasyExploration.sln"))) root = root.Parent;
 var data = Path.Combine(root!.FullName, "data");
@@ -38,6 +38,12 @@ if (args.Contains("聚落"))
 {
     if (args.Contains("畫")) SettlementReport.Draw(seed);
     else SettlementReport.Print(seed, args.Contains("多") ? 100 : 25);
+    return;
+}
+if (args.Contains("地理"))
+{
+    if (args.Contains("圖")) LandReport.Draw(seed, args[^1], 3);
+    else LandReport.Print(seed, args.Contains("多") ? 1000 : 60);
     return;
 }
 if (args.Contains("種族"))

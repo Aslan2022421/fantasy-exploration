@@ -24,7 +24,7 @@ public sealed class Campfire : Part, IHandle<GetActionsEvent>, IHandle<PerformAc
     {
         var rests = Cooking.RestsAt(place);
         if (!game.Player.HasPart<Fatigue>()) return;
-        e.Add(new ObjectAction(Cook, 'C', rests ? $"短休（還能 {game.ShortRestsLeft} 次）" : "隨便煮一餐") { Use = true, Default = 10 });
+        e.Add(new ObjectAction(Cook, 'C', rests ? "短休" : "隨便煮一餐") { Use = true, Default = 10 });
         if (Cooking.IngredientsOf(game).Count > 0) e.Add(new ObjectAction(CookWith, 'I', rests ? "長休：選材料煮" : "選材料煮") { Use = true, Default = 20 });
         e.Add(new ObjectAction(CookRecipe, 'R', rests ? "長休：照食譜煮" : "照食譜煮") { Use = true, Default = 5 });
     }

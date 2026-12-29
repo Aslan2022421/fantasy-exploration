@@ -65,12 +65,13 @@ public class CampRestTests
     public void 短休限兩次_長休睡滿才補回來()
     {
         var (g, fire, _) = ByFire(50000);
-        for (var left = 2; left > 0; left--)
+        for (var i = 0; i < 2; i++)
         {
-            Assert.Contains(g.ActionsFor(fire), a => a.Text == $"短休（還能 {left} 次）");
             g.Perform(fire, Campfire.Cook);
             SleepOut(g);
         }
+        // 選單不寫剩幾次，用完了照樣列，選了才說
+        Assert.Contains(g.ActionsFor(fire), a => a.Text == "短休");
         var start = g.TurnsSurvived;
         g.Perform(fire, Campfire.Cook);
         Assert.Equal((false, start), (g.AutoRunning, g.TurnsSurvived));

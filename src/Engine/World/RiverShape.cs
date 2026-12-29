@@ -45,7 +45,7 @@ public static class RiverShape
     {
         const int size = ZoneManager.ZonesPerCell;
         bool Wet(int cx, int cy) => Zone.Inside(cx, cy)
-            && zm.TerrainAt(cx * size, cy * size) is TerrainFeatures.River or TerrainFeatures.Lake or TerrainFeatures.Reef;
+            && TerrainFeatures.IsWater(zm.TerrainAt(cx * size, cy * size));
         int cx = wx / size, cy = wy / size;
         // 世界的盡頭：另一邊有水就流出去
         if (!ZoneManager.Exists(wx + dx, wy + dy, Zone.SurfaceZ)) return Wet(cx - dx, cy - dy);

@@ -157,45 +157,4 @@ public class VillagerRaceTests
         var back = WithFile(path => { SaveGame.Save(g, path); return SaveGame.Load(path)!; });
         Assert.Equal(Folk(g.Zone).Select(Sheet), Folk(back.Zone).Select(Sheet));
     }
-
-    [Theory]
-    [InlineData(36, true)]
-    [InlineData(19, false)]
-    public void 舊存檔去過的村莊維持原樣_沒去過的有種族(int version, bool merchant)
-    {
-        var g = new GameState(4);
-        var back = WithFile(path =>
-        {
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = version;
-            foreach (var zone in root["Zones"]!.AsArray())
-            {
-                var objects = zone!["Objects"]!.AsArray();
-                foreach (var o in objects.ToList())
-                {
-                    if (!merchant && (string?)o!["Blueprint"] == "Merchant") { objects.Remove(o); continue; }
-                    // 舊版沒有 Species，外觀跟藍圖一樣所以沒寫
-                    var parts = o!["Parts"]!.AsArray();
-                    if (parts.FirstOrDefault(p => (string?)p!["Type"] == "Species") is not { } species) continue;
-                    parts.Remove(species);
-                    var look = parts.Single(p => (string?)p!["Type"] == "Render")!.AsObject();
-                    look.Remove("RenderString");
-                    look.Remove("DisplayName");
-                }
-            }
-            File.WriteAllText(path, root.ToJsonString());
-            return SaveGame.Load(path)!;
-        });
-        Assert.Single(Folk(back.Zone), o => o.Blueprint == "Merchant");
-        Assert.All(Folk(back.Zone), o =>
-        {
-            Assert.False(o.HasPart<Species>());
-            Assert.Equal((GameObjectFactory.NameOf(o.Blueprint), "U", 16), (o.Name, o.GetPart<Render>()!.RenderString, o.Stat(Stats.Strength)));
-        });
-        var (x, y) = back.World.Villages.First(v => !back.World.Zones.ContainsKey(ZoneManager.MakeId(v.x, v.y, Zone.SurfaceZ)));
-        var fresh = Folk(back.World.GetZone(x, y, Zone.SurfaceZ));
-        Assert.NotEmpty(fresh);
-        Assert.All(fresh, o => Assert.True(o.HasPart<Species>()));
-    }
 }

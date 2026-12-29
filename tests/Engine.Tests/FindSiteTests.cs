@@ -225,31 +225,6 @@ public class FindSiteTests
         finally { File.Delete(path); }
     }
 
-    // 第 41 版的存檔：沒有 SiteOffers，任務也沒有找地點的欄位，讀進來照樣做得完、給得出新的
-    [Fact]
-    public void 舊存檔讀得進來()
-    {
-        var g = SiteGame();
-        g.Offers.Clear();
-        g.Quests.Add(new Quest { Id = 1, GiverZone = g.Zone.Id, Kind = QuestKind.Slay, Target = "Wolf", TargetName = "狼", Title = "打倒狼", Need = 2, Progress = 1 });
-        var path = Path.Combine(Path.GetTempPath(), $"fe-v41-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = 41;
-            root.Remove("Offers");
-            foreach (var name in new[] { "SiteId", "Route", "Story" }) root["Quests"]![0]!.AsObject().Remove(name);
-            File.WriteAllText(path, root.ToJsonString());
-            var back = SaveGame.Load(path)!;
-            Assert.Equal((1, "打倒狼", ""), (back.CurrentQuest!.Progress, back.CurrentQuest.Title, back.CurrentQuest.SiteId));
-            Assert.Empty(back.Offers);
-            back.Quests.Clear();
-            Assert.Equal(QuestKind.Site, back.OfferQuest()!.Kind);
-        }
-        finally { File.Delete(path); }
-    }
-
     [Fact]
     public void 找過的不再叫人找()
     {

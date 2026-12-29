@@ -6,20 +6,21 @@ public sealed partial class ZoneManager
     public const string VillageName = "村莊", MarketName = "市集", OutskirtsName = "村莊郊外";
 
     // 村莊數量照 Qud：地表約 28 個，上下浮動兩成；一塊地形最多一個，在正中央那一區。
-    // 自訂：開局的村莊在世界正中央；其他的不管地形平均撒
-    // R23：廢墟、蘑菇林、古城、水晶地不放聚落（總數不變，抽到這些地形就重抽；開局村照舊固定在正中央）
+    // 自訂：開局的村莊在世界挑好的那一格（Homeland）；其他的不管地形平均撒，不放在海裡與走不到的地方
+    // R23：廢墟、蘑菇林、古城、水晶地不放聚落（總數不變，抽到這些地形就重抽）
     private static readonly string[] NoVillages = { "WorldRuins", "WorldFungalForest", "WorldAncientCity", "WorldCrystalLand" };
 
     private List<(int x, int y)> PlaceVillages()
     {
         var rng = new Random(ZoneSeed(0, 0, 0, 2));
-        var cells = new List<(int x, int y)> { (MapWidth / 2, MapHeight / 2) };
+        var cells = new List<(int x, int y)> { terrains.Value.Home };
         var count = (int)Math.Round(28 * rng.Next(80, 121) / 100.0);
         while (cells.Count <= count)
         {
             var cell = (x: rng.Next(MapWidth), y: rng.Next(MapHeight));
             if (cells.Contains(cell)) continue;
-            if (NoVillages.Contains(TerrainAt(cell.x * ZonesPerCell + 1, cell.y * ZonesPerCell + 1))) continue;
+            var land = terrains.Value.At(cell.x, cell.y);
+            if (NoVillages.Contains(land) || TerrainFeatures.IsSea(land) || !terrains.Value.CanReach(cell.x, cell.y)) continue;
             cells.Add(cell);
         }
         return cells.Select(c => (c.x * ZonesPerCell + 1, c.y * ZonesPerCell + 1)).ToList();

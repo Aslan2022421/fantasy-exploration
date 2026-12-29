@@ -1,8 +1,8 @@
 namespace FantasyExploration.Engine;
 
-// 世界的路網（照 Qud 的 JoppaWorldBuilder.BuildRoadSystems）：開局村往東、南、西各拉一條主路到世界的盡頭，
+// 世界的路網（照 Qud 的 JoppaWorldBuilder.BuildRoadSystems）：開局村往東、南、西各拉一條主路到那個方向最遠的海岸，
 // 其他村莊 75% 接上最近的路。一步是一區，只走上下左右。
-// 路線的走法是自訂（Qud 是亂走到碰上路網為止）：各地形照走過去要多久算錢，湖與礁石走不過去，過河另外加錢。整張由世界種子決定，不用存檔
+// 路線的走法是自訂（Qud 是亂走到碰上路網為止）：各地形照走過去要多久算錢，湖、海與礁石走不過去，過河另外加錢。整張由世界種子決定，不用存檔
 public sealed class Roads
 {
     [Flags]
@@ -28,7 +28,7 @@ public sealed class Roads
     private readonly double[,] cost = new double[W, H];
     private readonly bool[,] river = new bool[W, H];
 
-    // 主路在世界盡頭的那一區；路停在區裡面，不走出世界
+    // 主路在海岸的那一區；路停在區裡面，不走進海裡
     public IReadOnlyList<(int x, int y)> Ends { get; }
 
     public Roads(int seed, Func<int, int, string> terrainAt, IReadOnlyList<(int x, int y)> villages)
@@ -41,17 +41,20 @@ public sealed class Roads
                 var land = terrainAt(x, y);
                 river[x, y] = land == TerrainFeatures.River;
                 if (!speeds.TryGetValue(land, out var speed)) speeds[land] = speed = GameObjectFactory.Template(land)!.GetPart<TerrainTravel>()!.Segments / 1000.0;
-                cost[x, y] = land is TerrainFeatures.Lake or TerrainFeatures.Reef ? double.PositiveInfinity
+                cost[x, y] = TerrainFeatures.IsOpenWater(land) ? double.PositiveInfinity
                     : speed * (1 + Wobble * Math.Abs(noise.At(x * 0.15, y * 0.15)));
             }
         var home = villages[0];
         var ends = new List<(int x, int y)>();
-        foreach (var (way, big, edge) in new (Sides, bool, Func<(int x, int y), bool>)[]
-                 { (Sides.East, false, p => p.x == W - 1), (Sides.South, true, p => p.y == H - 1), (Sides.West, false, p => p.x == 0) })
+        var near = Connected(home);
+        foreach (var (way, big) in new[] { (Sides.East, false), (Sides.South, true), (Sides.West, false) })
         {
             var (_, _, dx, dy) = Ways.First(w => w.Side == way);
+            // 路走得到的地方裡往那個方向最遠的；一樣遠的挑最正的
+            var edge = near.MaxBy(p => (p.x * dx + p.y * dy, -Math.Abs((p.x - home.x) * dy) - Math.Abs((p.y - home.y) * dx), p.x, p.y));
             var path = Enumerable.Range(0, FirstSteps).Select(i => (x: home.x + dx * i, y: home.y + dy * i)).ToList();
-            if (Find((home.x + dx * FirstSteps, home.y + dy * FirstSteps), edge) is not { } rest) continue;
+            // 往那個方向的海岸要從另一頭繞過去時，不走回頭路，不然頭幾步會變成斷頭路
+            if (Find((home.x + dx * FirstSteps, home.y + dy * FirstSteps), p => p == edge, path.Contains) is not { } rest) continue;
             path.AddRange(rest);
             Lay(path, big);
             ends.Add(path[^1]);
@@ -98,6 +101,22 @@ public sealed class Roads
             sides[a.x, a.y] |= way.Side;
             sides[b.x, b.y] |= way.Back;
         }
+    }
+
+    // 路從 from 接得到的每一區
+    private List<(int x, int y)> Connected((int x, int y) from)
+    {
+        var (seen, all) = (new bool[W, H], new List<(int x, int y)> { from });
+        seen[from.x, from.y] = true;
+        for (var i = 0; i < all.Count; i++)
+            foreach (var (_, _, dx, dy) in Ways)
+            {
+                var (x, y) = (all[i].x + dx, all[i].y + dy);
+                if (!Inside(x, y) || seen[x, y] || double.IsPositiveInfinity(cost[x, y])) continue;
+                seen[x, y] = true;
+                all.Add((x, y));
+            }
+        return all;
     }
 
     // 從 from 到最省的一個目標；走不到是 null

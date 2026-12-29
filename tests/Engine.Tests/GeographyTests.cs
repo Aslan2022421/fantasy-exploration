@@ -23,6 +23,22 @@ public class GeographyTests
     [Fact]
     public void 三種形狀都抽得到() => Assert.Equal(3, Worlds.Select(w => w.World.Shape).Distinct().Count());
 
+    // .NET 的 Random 拿到相差固定值的種子，抽出來的也差不多相差固定值；沒打散時，抽到半島就幾乎都不翻面
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void 每種形狀左右上下翻面都接近一半(bool big)
+    {
+        var rng = new Random(7);
+        var worlds = Enumerable.Range(0, 1500).Select(s => new Geography(big ? rng.Next() : s)).ToList();
+        foreach (var shape in Enum.GetValues<WorldShape>())
+        {
+            var some = worlds.Where(w => w.Shape == shape).ToList();
+            Assert.InRange(some.Count(w => w.Flipped.X) / (double)some.Count, 0.4, 0.6);
+            Assert.InRange(some.Count(w => w.Flipped.Y) / (double)some.Count, 0.4, 0.6);
+        }
+    }
+
     [Fact]
     public void 世界邊緣都是海() => Assert.All(Worlds, w =>
         Assert.All(Geography.Cells.Where(p => p.x is 0 or ZoneManager.MapWidth - 1 || p.y is 0 or ZoneManager.MapHeight - 1), p => Assert.True(w.World.IsSea(p.x, p.y), $"種子 {w.Seed} 的 {p}")));

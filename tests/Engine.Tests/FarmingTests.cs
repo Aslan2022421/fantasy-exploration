@@ -112,38 +112,6 @@ public class FarmingTests
         Assert.Equal((false, true), (Grown(wild, 29), Grown(wild, 30)));
     }
 
-    // 第 51 版以前沒採過的存成 -1：讀進來還是沒採過，不會自己變熟；田改成二十五天
-    [Fact]
-    public void 舊存檔沒採過的不會自己變熟()
-    {
-        var (g, zone, plants, _) = Outskirt();
-        var wild = GameObjectFactory.Create("YarrowPlant");
-        wild.GetPart<Harvestable>()!.Ripe = false;
-        g.Zone.Add(wild, g.Player.X, g.Player.Y);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-unpicked-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = 51;
-            foreach (var o in root["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()))
-                foreach (var part in o!["Parts"]!.AsArray().Where(p => (string?)p!["Type"] == "Harvestable"))
-                {
-                    if ((string?)o["Blueprint"] == "YarrowPlant") part!["PickedTurn"] = "-1";
-                    part!.AsObject().Remove("RegrowDays");
-                }
-            File.WriteAllText(path, root.ToJsonString());
-            var back = SaveGame.Load(path)!;
-            var old = back.Zone.ObjectsAt(wild.X, wild.Y).Single(o => o.Blueprint == "YarrowPlant").GetPart<Harvestable>()!;
-            Assert.Equal((Harvestable.NeverPicked, 30), (old.PickedTurn, old.RegrowDays));
-            back.Actions.Segments += 60L * Day * ActionManager.SegmentsPerTurn;
-            back.Wait();
-            Assert.False(old.Ripe);
-            Assert.All(back.World.Zones[zone.Id].AllObjects().Where(o => o.Tags.ContainsKey("Field")), o => Assert.Equal(25, o.GetPart<Harvestable>()!.RegrowDays));
-        }
-        finally { File.Delete(path); }
-    }
-
     // 找一區有田的郊外，連採那塊田的人
     private static (GameState g, Zone zone, List<GameObject> plants, GameObject who) Outskirt()
     {
@@ -213,5 +181,4 @@ public class FarmingTests
         var back = ConditionTests.Reload(g).World.Zones[zone.Id].AllObjects().Where(o => o.Tags.ContainsKey("Field")).OrderBy(o => (o.X, o.Y)).ToList();
         Assert.Equal(plants.OrderBy(o => (o.X, o.Y)).Select(p => (Ripe(p), p.GetPart<Harvestable>()!.PickedTurn)), back.Select(p => (Ripe(p), p.GetPart<Harvestable>()!.PickedTurn)));
     }
-
 }

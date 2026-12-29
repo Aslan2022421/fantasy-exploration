@@ -281,7 +281,7 @@ public class CookingTests
 
     // R18：學會的菜與食譜書的菜都存讀檔；第 50 版的舊存檔讀得進來
     [Fact]
-    public void 食譜書與學會的菜存讀檔_舊版讀得進來()
+    public void 食譜書與學會的菜存讀檔()
     {
         var g = ConditionTests.Field();
         g.Bag.Objects.Clear();
@@ -297,14 +297,6 @@ public class CookingTests
             Assert.Equal(g.KnownDishes.OrderBy(x => x), back.KnownDishes.OrderBy(x => x));
             var backBook = back.Bag.Objects.Single(o => o.Blueprint == "Cookbook");
             Assert.Equal(pages, backBook.GetPart<Cookbook>()!.Pages);
-            // 第 50 版沒有 KnownDishes
-            var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = 50;
-            root.Remove("KnownDishes");
-            File.WriteAllText(path, root.ToJsonString());
-            var old = SaveGame.Load(path)!;
-            Assert.Empty(old.KnownDishes);
-            Assert.Equal(pages, old.Bag.Objects.Single(o => o.Blueprint == "Cookbook").GetPart<Cookbook>()!.Pages);
         }
         finally { File.Delete(path); }
     }

@@ -29,12 +29,14 @@ public class LairTests
             var zm = new ZoneManager(seed);
             var all = zm.Lairs.All.ToList();
             Assert.Equal(125, all.Count);
-            Assert.All(all, l => Assert.False(zm.IsVillage(l.WX, l.WY) || (l.WX / 3, l.WY / 3) == (40, 12)));
+            Assert.All(all, l => Assert.False(zm.IsVillage(l.WX, l.WY) || (l.WX / 3, l.WY / 3) == (zm.Villages[0].x / 3, zm.Villages[0].y / 3)));
+            // 不在海裡，也不在走不到的地方
+            Assert.All(all, l => Assert.True(zm.CanReach(l.WX, l.WY) && zm.TerrainAt(l.WX, l.WY) is not (TerrainFeatures.Sea or TerrainFeatures.DeepSea or TerrainFeatures.Shoal)));
             // 各國麻煩的那群怪物不看地形（CardEffectTests）
             var sites = zm.Cards!.Nations.Where(c => c.Foe != "").Select(c => c.Site).ToHashSet();
-            Assert.All(all.Where(l => !sites.Contains((l.WX, l.WY))), l => Assert.Contains(l.Owner, Lairs.OwnersIn(zm.TerrainAt(l.WX, l.WY))));
+            Assert.All(all.Where(l => !sites.Contains((l.WX, l.WY))), l => Assert.Contains(l.Owner, Lairs.OwnersIn(zm.WildAt(l.WX, l.WY))));
             foreach (var p in zm.Roads.Ends.Concat(zm.RiverSources))
-                if (!zm.IsVillage(p.x, p.y) && zm.TerrainAt(p.x, p.y) != TerrainFeatures.Lake && Lairs.OwnersIn(zm.TerrainAt(p.x, p.y)).Count > 0) Assert.NotNull(zm.Lairs.At(p.x, p.y));
+                if (zm.SettlementAt(p.x, p.y) == null && !TerrainFeatures.IsOpenWater(zm.TerrainAt(p.x, p.y)) && Lairs.OwnersIn(zm.WildAt(p.x, p.y)).Count > 0) Assert.NotNull(zm.Lairs.At(p.x, p.y));
             Assert.Equal(all.Select(l => (l.Id, l.Owner, l.Total)), new ZoneManager(seed).Lairs.All.Select(l => (l.Id, l.Owner, l.Total)));
         }
     }
@@ -127,9 +129,9 @@ public class LairTests
     [Fact]
     public void 最底層的洞穴很小時_主人與寶箱還是放得下()
     {
-        // 種子 2 的舊世界這一處，上下樓梯緊鄰，走得到的只有二十幾格
-        var zm = CardEffectTests.Old(2);
-        var lair = zm.Lairs.At(227, 42)!;
+        // 種子 34 的舊世界這一處，走得到的只有二十幾格
+        var zm = CardEffectTests.Old(34);
+        var lair = zm.Lairs.At(92, 50)!;
         var bottom = Level(zm, lair, lair.Bottom);
         Assert.Single(bottom.Creatures, o => o.HasTag(LairBuilder.OwnerTag));
         Assert.Single(bottom.AllObjects(), o => o.HasTag("Chest"));
@@ -285,48 +287,5 @@ public class LairTests
         Assert.Empty(Level(back.World, lair, lair.Bottom).AllObjects().Single(o => o.HasTag("Chest")).GetPart<Inventory>()!.Objects);
         Assert.True(back.KnowsLair(other.WX, other.WY));
         Assert.Equal(Members(Level(g.World, other, 10), other).Count, Members(Level(back.World, other, 10), other).Count);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void 舊存檔_去過的區保持原樣_那裡沒有據點_其他照放(int levelsDown)
-    {
-        Directory.CreateDirectory(Dir);
-        var path = Path.Combine(Dir, $"old{levelsDown}.json");
-        var g = new GameState(4);
-        // 舊存檔的世界沒有開局前填的空格，據點照舊的位置
-        var lair = CardEffectTests.Old(4).Lairs.All.First();
-        // 那時候還沒有據點與路：把那一區換成舊版會生成的樣子（只有地面）
-        var zone = new Zone { WX = lair.WX, WY = lair.WY, Z = Zone.SurfaceZ + levelsDown, Name = "以前去過" };
-        for (var x = 0; x < Zone.Width; x++)
-            for (var y = 0; y < Zone.Height; y++) zone.Add(GameObjectFactory.Create("Dirt"), x, y);
-        g.World.Restore(zone);
-        SaveGame.Save(g, path);
-        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-        json["FormatVersion"] = 30;
-        json.Remove("LostLairs");
-        json.Remove("KnownLairs");
-        File.WriteAllText(path, json.ToJsonString());
-
-        void Check(GameState back)
-        {
-            Assert.Null(back.World.Lairs.At(lair.WX, lair.WY));
-            Assert.Equal(124, back.World.Lairs.All.Count);
-            var there = back.World.Zones[zone.Id];
-            Assert.Equal("以前去過", there.Name);
-            Assert.All(there.AllObjects(), o => Assert.Equal("Dirt", o.Blueprint));
-        }
-        var back = SaveGame.Load(path)!;
-        Check(back);
-        // 沒有據點的那一處，地表照平常的規則生成，不會冒出洞口
-        if (levelsDown == 1) Assert.DoesNotContain(back.World.GetZone(lair.WX, lair.WY, Zone.SurfaceZ).AllObjects(), o => o.HasPart<LairMouth>());
-        // 之後新去過的據點照樣在；再存一次也記得哪一處沒有
-        var next = back.World.Lairs.All.First();
-        back.World.GetZone(next.WX, next.WY, Zone.SurfaceZ);
-        SaveGame.Save(back, path);
-        var again = SaveGame.Load(path)!;
-        Check(again);
-        Assert.NotNull(again.World.Lairs.At(next.WX, next.WY));
     }
 }

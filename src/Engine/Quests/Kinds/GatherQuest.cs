@@ -41,7 +41,7 @@ public sealed partial class GameState
             var found = new Dictionary<string, (int x, int y)>();
             foreach (var (x, y) in (from dx in Enumerable.Range(-Cells, 2 * Cells + 1) from dy in Enumerable.Range(-Cells, 2 * Cells + 1)
                 let at = (x: town.WX + dx * size, y: town.WY + dy * size)
-                where ZoneManager.Exists(at.x, at.y, Zone.SurfaceZ)
+                where ZoneManager.Exists(at.x, at.y, Zone.SurfaceZ) && world.CanReach(at.x, at.y)
                 orderby Math.Max(Math.Abs(dx), Math.Abs(dy)), Math.Abs(dx) + Math.Abs(dy), dx, dy select at))
                 foreach (var b in GatheredIn(world.TerrainAt(x, y)))
                     if (!here.Contains(b) && !found.ContainsKey(b) && (!IsOre(b) || HasMine(world, x, y))) found[b] = (x, y);

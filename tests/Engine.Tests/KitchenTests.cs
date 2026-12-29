@@ -163,31 +163,6 @@ public class KitchenTests
         Assert.DoesNotContain(Campfire.Roast, commands);
     }
 
-    [Fact]
-    public void 舊存檔的村莊補一個灶台或鍋爐_原本的魚肉也能醃()
-    {
-        var g = new GameState(3);
-        g.Zone.Remove(OvenIn(g.Zone));
-        Give(g, "FishMeat", 1);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-kitchen-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = 49;
-            File.WriteAllText(path, root.ToJsonString().Replace("{\"Type\":\"Preservable\"}", "{\"Type\":\"ProneOnHit\"}"));
-            var back = SaveGame.Load(path)!;
-            for (var again = 0; again < 2; again++)
-            {
-                Assert.Equal("", OvenIn(back.Zone).Owner);
-                Assert.Equal("PickledFish", back.Bag.Objects.Single(o => o.Blueprint == "FishMeat").GetPart<Preservable>()!.Result);
-                SaveGame.Save(back, path);
-                back = SaveGame.Load(path)!;
-            }
-        }
-        finally { File.Delete(path); }
-    }
-
     // R17：灶台的三種煮法都收進背包，之後再吃；還沒學會食譜就說不會；選單一開始亮著醃製
     [Fact]
     public void 灶台煮好收進背包_不花時間_吃了恢復一千與加成_不會睡覺()

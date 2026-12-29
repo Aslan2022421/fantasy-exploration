@@ -128,40 +128,4 @@ public class FactionTests
         Assert.Equal(123, back.ReputationWith("Prey"));
         Assert.Equal(-75, back.FeelingOf(back.Zone.Creatures.Single(o => o.Blueprint == "Goat"), back.Player));
     }
-
-    // 第 22 版：Brain 存的是 Hostile、Friendly、Group，東西的主人是「村民」
-    [Fact]
-    [Trait("Speed", "Slow")]
-    public void 舊存檔翻臉的村民讀進來仍敵對_其他人照派系()
-    {
-        var g = new GameState(3);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-v22-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = 22;
-            root.Remove("Reputations");
-            var angry = 0;
-            foreach (var o in root["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()).Select(o => o!.AsObject()))
-            {
-                o.Remove("Id");
-                foreach (var p in o["Parts"]!.AsArray().Select(p => p!.AsObject()))
-                {
-                    if (p.ContainsKey("Owner")) p["Owner"] = "村民";
-                    if ((string?)p["Type"] != "Brain") continue;
-                    foreach (var key in new[] { "Faction", "Opinions", "Calm" }) p.Remove(key);
-                    if ((string?)o["Blueprint"] == "Villager" && angry++ == 0) { p["Hostile"] = "True"; p["Friendly"] = "False"; }
-                }
-            }
-            File.WriteAllText(path, root.ToJsonString());
-            var back = SaveGame.Load(path)!;
-            var home = Factions.OfVillage(back.Zone.WX, back.Zone.WY);
-            var villagers = back.Zone.Creatures.Where(o => o.HasPart<Talker>()).ToList();
-            Assert.All(villagers, v => Assert.Equal(home, v.GetPart<Brain>()!.Faction));
-            Assert.Single(villagers, v => back.IsHostile(v));
-            Assert.All(back.Zone.AllObjects().Where(o => o.Blueprint is "Bed" or "Chest"), o => Assert.Equal(home, o.Owner));
-        }
-        finally { File.Delete(path); }
-    }
 }

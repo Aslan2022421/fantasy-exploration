@@ -3,10 +3,14 @@ namespace FantasyExploration.Engine;
 using static LandNumbers;
 
 // 世界本來的樣子，這時候不管村子在哪：每一格多高、是海是湖是山地、下多少雨、河怎麼流、乾還是濕。只看世界種子，同一個種子每次一樣。
-// 規格見 design/plan/world.md「世界地圖的生成」。遊戲現在的地形還是 Terrains，還沒有用到這裡
+// 規格見 design/plan/world.md「世界地圖的生成」，哪種地形在 Terrains
 public sealed class Geography
 {
     public WorldShape Shape { get; }
+
+    // 形狀有沒有左右、上下翻面
+    public (bool X, bool Y) Flipped { get; }
+
     public IReadOnlyList<RiverCourse> Rivers => rivers.Rivers;
     public IReadOnlyList<LakeBody> Lakes => rivers.Lakes;
 
@@ -24,16 +28,27 @@ public sealed class Geography
         for (var attempt = 0; ; attempt++)
         {
             var land = new RawLand(seed, attempt);
-            Shape = land.Shape;
+            (Shape, Flipped) = (land.Shape, (land.FlipX, land.FlipY));
             var raw = new double[W, H];
             foreach (var (x, y) in Cells) raw[x, y] = land.At(x, y);
-            water = new Drainage(raw, new Random(unchecked(seed * 17 + 5)));
-            if (attempt == MostTries || Landmasses()[0].Count >= LeastMainland) break;
+            water = new Drainage(raw, new Random(Seed(seed, 50)));
+            var masses = Landmasses();
+            if (attempt == MostTries || masses[0].Count >= LeastMainland && masses[0].Count >= LeastTogether * masses.Sum(m => m.Count)) break;
         }
-        rain = Rainfall.Fall(water.Height, water.IsWater, new Noise(unchecked(seed * 13 + 11)));
+        rain = Rainfall.Fall(water.Height, water.IsWater, new Noise(Seed(seed, 51)));
         rivers = new RiverNetwork(water, rain);
         foreach (var (x, y) in Rivers.SelectMany(r => r.Cells)) river[x, y] = true;
         MeasureWet();
+    }
+
+    // 每種用途各拿一個種子。先打散再開亂數：.NET 的 Random 拿到相差固定值的種子，抽出來的第一個數字也差不多相差固定值，
+    // 抽到哪種形狀就會連帶決定翻不翻面；Noise 相差固定值的種子是同一張圖平移（splitmix64）
+    internal static int Seed(int world, int use)
+    {
+        var z = unchecked(((ulong)(uint)world << 32 | (uint)use) + 0x9E3779B97F4A7C15);
+        z = unchecked((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9);
+        z = unchecked((z ^ (z >> 27)) * 0x94D049BB133111EB);
+        return unchecked((int)(z >> 32) ^ (int)z);
     }
 
     // 世界地圖的每一格

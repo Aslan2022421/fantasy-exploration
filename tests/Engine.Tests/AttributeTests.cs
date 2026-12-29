@@ -6,36 +6,6 @@ public class AttributeTests
 {
     public AttributeTests() => TestData.Load();
 
-    [Fact]
-    public void 舊檔三項屬性與護甲加成改名後能再存讀()
-    {
-        var g = new GameState(5);
-        var stats = new[] { Stats.Constitution, Stats.Perception, Stats.Charisma };
-        foreach (var stat in stats) g.Player.GetStat(stat)!.BaseValue += 2;
-        var hat = GameObjectFactory.Create("BoneHelmet");
-        hat.GetPart<Armor>()!.Constitution = 3;
-        hat.GetPart<Armor>()!.Charisma = 4;
-        Assert.True(g.Equip(g.Bag.Add(hat), Body.Slots.Single(s => s.Id == "Head")));
-        var values = stats.Append(Stats.Hitpoints).Select(s => g.Player.Stat(s)).ToArray();
-        var path = Path.Combine(Path.GetTempPath(), $"fe-attributes-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = 52;
-            File.WriteAllText(path, root.ToJsonString().Replace("Constitution", "Toughness")
-                .Replace("Perception", "Willpower").Replace("Charisma", "Ego"));
-            for (int i = 0; i < 2; i++)
-            {
-                var back = SaveGame.Load(path)!;
-                Assert.Equal(values, stats.Append(Stats.Hitpoints).Select(s => back.Player.Stat(s)));
-                SaveGame.Save(back, path);
-                Assert.DoesNotContain("Toughness", File.ReadAllText(path));
-            }
-        }
-        finally { File.Delete(path); }
-    }
-
     private static void Hit(GameObject o, int damage)
     {
         var e = TakeDamageEvent.FromPool();

@@ -11,6 +11,10 @@ internal sealed class RawLand
 {
     public WorldShape Shape { get; }
 
+    // 形狀有沒有左右、上下翻面
+    public bool FlipX { get; }
+    public bool FlipY { get; }
+
     private readonly List<Blob> blobs;
     private readonly (double X, double Y)[] plates;
     private readonly bool[,] collide;
@@ -22,15 +26,16 @@ internal sealed class RawLand
     public RawLand(int seed, int attempt)
     {
         // 形狀、山脈、各張雜訊各用各的亂數，改一樣不會動到別樣
-        int Sub(int n) => unchecked((seed + attempt * 15485863) * 31 + n * 7919);
-        var roll = new Random(unchecked(seed * 31)).Next(Templates.Sum(t => t.Weight));
+        int Sub(int n) => Geography.Seed(seed, attempt * 100 + n);
+        var roll = new Random(Sub(-attempt * 100)).Next(Templates.Sum(t => t.Weight));
         var template = Templates.First(t => (roll -= t.Weight) < 0);
         Shape = template.Shape;
         var rng = new Random(Sub(1));
-        var (flipX, flipY) = (rng.Next(2) == 0, rng.Next(2) == 0);
+        (FlipX, FlipY) = (rng.Next(2) == 0, rng.Next(2) == 0);
         double Off() => (rng.NextDouble() * 2 - 1) * template.Jitter;
-        blobs = template.Blobs.Select(b => new Blob((flipX ? 1 - b.X : b.X) + Off(), (flipY ? 1 - b.Y : b.Y) + Off(),
+        blobs = template.Blobs.Select(b => new Blob((FlipX ? 1 - b.X : b.X) + Off(), (FlipY ? 1 - b.Y : b.Y) + Off(),
             b.R * (LeastRadius + rng.NextDouble() * (MostRadius - LeastRadius)), b.Rise)).ToList();
+        if (Shape == WorldShape.InlandSea) DigInlet(rng);
 
         var crust = new Random(Sub(2));
         plates = Enumerable.Range(0, Plates).Select(_ => (crust.NextDouble() * Wide, crust.NextDouble() * High)).ToArray();
@@ -38,6 +43,17 @@ internal sealed class RawLand
         for (var a = 0; a < Plates; a++)
             for (var b = 0; b < a; b++) collide[a, b] = collide[b, a] = crust.Next(100) < CollidePercent;
         (coast, bendX, bendY, hills, warpX, warpY) = (new(Sub(3)), new(Sub(4)), new(Sub(5)), new(Sub(6)), new(Sub(7)), new(Sub(8)));
+    }
+
+    // 內海：大小與位置每局不同，有時候在離外海最近的那一側開口
+    private void DigInlet(Random rng)
+    {
+        double Off(double most) => (rng.NextDouble() * 2 - 1) * most;
+        var (x, y, r) = (0.5 + Off(InletOffX), 0.5 + Off(InletOffY), LeastInlet + rng.NextDouble() * (MostInlet - LeastInlet));
+        blobs.Add(new(x, y, r, InletRise));
+        if (rng.Next(100) >= MouthPercent) return;
+        var (dx, dy) = Math.Abs(x - 0.5) / InletOffX > Math.Abs(y - 0.5) / InletOffY ? (Math.Sign(x - 0.5), 0) : (0, Math.Sign(y - 0.5));
+        for (var t = r / 2; t < 0.6; t += MouthWidth / 2) blobs.Add(new(x + dx * t, y + dy * t, MouthWidth, InletRise));
     }
 
     public double At(int cellX, int cellY)

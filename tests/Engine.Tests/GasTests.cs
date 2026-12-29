@@ -244,25 +244,6 @@ public class GasTests
     }
 
     [Fact]
-    public void 第四十一版存檔裡的噴孢菇補上會噴()
-    {
-        var g = ConditionTests.Field();
-        var puffer = Puffer(g, 5, 0);
-        puffer.RemovePart(puffer.GetPart<SporePuffer>()!);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-gas-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!;
-            root["FormatVersion"] = 41;
-            File.WriteAllText(path, root.ToJsonString());
-            var old = SaveGame.Load(path)!;
-            Assert.Contains(old.Zone.Creatures, o => o.Blueprint == "PuffMushroom" && o.HasPart<SporePuffer>());
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
     public void 洞穴裡偶爾長一兩株()
     {
         var rng = new Random(2);

@@ -239,40 +239,6 @@ public class GearTests
     // ---- 舊存檔 ----
 
     [Fact]
-    public void 舊存檔的青銅與鐵換成同一階的東西()
-    {
-        var g = new GameState(5);
-        g.Bag.Objects.Clear();
-        foreach (var b in new[] { "CopperDagger", "BronzeArrow", "Club" }) g.Bag.Add(GameObjectFactory.Create(b));
-        g.SetAutoPick(GameObjectFactory.Create("CopperDagger"), true);
-        g.SaveLoadout();
-        // 做成第 28 版的樣子：代號用舊的，也沒有 Tier、Mods 標籤
-        var back = Reload(g, root =>
-        {
-            root["FormatVersion"] = 28;
-            var me = root["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()).Single(o => (string?)o!["Blueprint"] == "Adventurer")!;
-            JsonNode Part(string type) => me["Parts"]!.AsArray().Single(p => (string?)p!["Type"] == type)!;
-            foreach (var o in Part("Inventory")["@Objects"]!.AsArray())
-            {
-                o!["Blueprint"] = (string)o["Blueprint"]! switch { "CopperDagger" => "BronzeDagger", "BronzeArrow" => "IronArrow", var same => same };
-                o["Tags"] = new JsonObject { ["Category"] = "近戰武器" };
-            }
-            Part("Body")["@Equipped"]!["RightHand"]!["Blueprint"] = "IronLongSword";
-            root["Loadouts"]![0]!["Slots"]!["RightHand"] = "BronzeLongSword";
-            root["AutoPickOverrides"] = new JsonObject { ["BronzeDagger"] = true };
-        });
-        Assert.Equal("CopperLongSword", back.Body.In("RightHand")!.Blueprint);
-        Assert.Equal(new[] { "BronzeArrow", "Club", "CopperDagger" }, back.Bag.Objects.Select(o => o.Blueprint).Order());
-        var dagger = back.Bag.Objects.Single(o => o.Blueprint == "CopperDagger");
-        Assert.Equal(("銅匕首", 2), (dagger.Name, dagger.GetPart<MeleeWeapon>()!.MaxDamage));
-        Assert.Equal("CopperLongSword", back.Loadouts[0].Slots["RightHand"]);
-        Assert.True(back.AutoPicks(dagger));
-        // 跟新的併得成一疊
-        back.Bag.Add(GameObjectFactory.Create("CopperDagger"));
-        Assert.Equal(2, dagger.Count);
-    }
-
-    [Fact]
     public void 新存檔的青銅匕首還是青銅()
     {
         var g = new GameState(5);

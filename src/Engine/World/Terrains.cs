@@ -1,71 +1,101 @@
 namespace FantasyExploration.Engine;
 
-// 世界地圖每一格是哪種地形。種類與每種的樣子寫在 data/blueprints/WorldTerrain*.xml，這裡只決定擺在哪。
-// 自訂：Qud 的世界地圖是畫好的，我們照世界種子生。離開局村由近到遠分成幾圈，越外圈階級越高；同一圈照乾濕分，乾濕相近的連成一片。
-// 圈與乾濕都照名次分，不照數值，所以每個世界每種地形的份量差不多。湖、河、散布的小塊在 TerrainFeatures
+// 世界地圖每一格是哪種地形。種類與每種的樣子寫在 data/blueprints/WorldTerrain*.xml，這裡只決定擺在哪（規格見 design/plan/world.md「世界地圖的生成」）。
+// 先有世界（Geography：海陸、山脈、河、湖、乾濕）與冷熱（Climate），再挑開局村、從那裡往外算難度的圈（Homeland），
+// 是山就是山地，不是就拿冷熱與在哪一圈查表；最後蓋上水與散布的小塊（TerrainFeatures）
 public sealed class Terrains
 {
-    public const string Start = "WorldGrassland";
+    public const string Start = "WorldGrassland", Mountains = "WorldMountains";
 
-    // 一圈佔全世界多少（%），裡面由乾到濕的地形各佔這一圈多少（%）。Tier 是這一圈的階級，給 TerrainFeatures 挑地方用
-    private sealed record Ring(int Tier, int Share, params (string Land, int Share)[] Lands);
-
-    private static readonly Ring[] Rings =
+    // 第 2 階起，哪一圈、冷熱是哪一種地形
+    private static readonly Dictionary<int, (string Cold, string Mild, string Hot)> Table = new()
     {
-        new(1, 15, ("WorldCanyon", 20), (Start, 40), ("WorldMarsh", 20), ("WorldReedMarsh", 20)),
-        new(2, 17, ("WorldDesert", 45), ("WorldHills", 55)),
-        new(4, 20, ("WorldMountains", 50), ("WorldJungle", 50)),
-        new(5, 16, ("WorldFungalForest", 50), ("WorldBananaGrove", 50)),
-        new(6, 16, ("WorldDeepJungle", 100)),
-        new(8, 16, ("WorldCrystalLand", 100)),
+        [2] = ("WorldTaiga", "WorldHills", "WorldDesert"),
+        [4] = ("WorldTundra", "WorldHills", "WorldJungle"),
+        [5] = ("WorldTundra", "WorldFungalForest", "WorldBananaGrove"),
+        [6] = ("WorldIceField", "WorldCrystalLand", "WorldDeepJungle"),
+        [8] = ("WorldIceField", "WorldCrystalLand", "WorldCrystalLand"),
     };
 
-    // 每條河從世界地圖的哪一格流出來
-    public IReadOnlyList<(int x, int y)> RiverSources { get; }
+    // 第 1 階不看冷熱，看乾濕：這一圈的格子由乾到濕排，各佔這一圈多少（%）。
+    // 跟這一圈的其他格比，不看絕對的乾濕：風從西邊來，開局村在東邊時附近都偏乾，照絕對的會幾乎整圈都是峽谷
+    private static readonly (string Land, int Share)[] First = { ("WorldCanyon", 20), (Start, 40), ("WorldMarsh", 20), ("WorldReedMarsh", 20) };
 
-    private readonly string[,] cells = new string[ZoneManager.MapWidth, ZoneManager.MapHeight];
+    private readonly string[,] cells = new string[W, H], wilds = new string[W, H];
+    private readonly Homeland homeland;
+    private readonly Climate climate;
+
+    private const int W = ZoneManager.MapWidth, H = ZoneManager.MapHeight;
+
+    public Geography Land { get; }
+
+    // 開局村在哪一格
+    public (int x, int y) Home => homeland.Home;
+
+    // 每條河從世界地圖的哪一格流出來；只有遠處的，近的是普通的河
+    public IReadOnlyList<(int x, int y)> RiverSources { get; }
 
     public Terrains(int seed)
     {
-        var (wet, rough) = (new Noise(seed), new Noise(unchecked(seed * 31 + 7)));
-        var tiers = new int[ZoneManager.MapWidth, ZoneManager.MapHeight];
-        var outward = (from x in Enumerable.Range(0, ZoneManager.MapWidth) from y in Enumerable.Range(0, ZoneManager.MapHeight)
-            orderby FromStart(x, y) + rough.Fractal(x * 0.06, y * 0.08) * 0.22, x, y select (x, y)).ToList();
-        foreach (var (ring, inRing) in Split(outward, Rings, r => r.Share))
-        {
-            var dryToWet = inRing.OrderBy(p => wet.Fractal(p.x * 0.04, p.y * 0.06)).ThenBy(p => p).ToList();
-            foreach (var (land, part) in Split(dryToWet, ring.Lands, l => l.Share))
-                foreach (var (x, y) in part) (cells[x, y], tiers[x, y]) = (land.Land, ring.Tier);
-        }
-        // 開局村那一格與周圍一圈以上
-        foreach (var (x, y) in outward.Where(p => FromStart(p.x, p.y) < 0.1)) (cells[x, y], tiers[x, y]) = (Start, 1);
-        var features = new TerrainFeatures(cells, tiers, new Random(unchecked(seed * 17 + 3)), rough);
-        features.Place();
-        RiverSources = features.Springs;
+        Land = new Geography(seed);
+        climate = new Climate(seed);
+        homeland = new Homeland(Land, seed);
+        foreach (var (x, y) in Geography.Cells.Where(p => Land.IsLand(p.x, p.y)))
+            wilds[x, y] = Land.IsMountain(x, y) ? Mountains : TierAt(x, y) is > 1 and var tier ? Pick(Table[tier], HeatAt(x, y)) : Start;
+        PlaceFirst();
+        foreach (var (x, y) in GameState.Neighbors(Home.x, Home.y).Append(Home)) wilds[x, y] = Start;
+        FillWater();
+        var features = new TerrainFeatures(Land, homeland, cells, wilds, new Random(Geography.Seed(seed, 80)));
+        features.Place(HeatAt);
+        RiverSources = Land.Rivers.Select(r => r.Cells[0]).Where(p => cells[p.x, p.y] == TerrainFeatures.River && wilds[p.x, p.y] == TerrainFeatures.River && CanReach(p.x, p.y)).ToList();
     }
 
-    // 離世界正中央多遠：到上下左右的邊都是 1
-    private static double FromStart(int x, int y)
-    {
-        double dx = (x - ZoneManager.MapWidth / 2) / (ZoneManager.MapWidth / 2.0), dy = (y - ZoneManager.MapHeight / 2) / (ZoneManager.MapHeight / 2.0);
-        return Math.Sqrt(dx * dx + dy * dy);
-    }
+    private static string Pick((string Cold, string Mild, string Hot) row, Heat heat) => heat switch { Heat.Cold => row.Cold, Heat.Hot => row.Hot, _ => row.Mild };
 
-    // 排好的格子照份量切成幾段
-    private static IEnumerable<(T Part, List<(int x, int y)> Cells)> Split<T>(List<(int x, int y)> sorted, T[] parts, Func<T, int> share)
+    private void PlaceFirst()
     {
+        var dryToWet = Geography.Cells.Where(p => TierAt(p.x, p.y) == 1 && Land.IsLand(p.x, p.y) && !Land.IsMountain(p.x, p.y)).OrderBy(p => Land.Wetness(p.x, p.y)).ToList();
         var (from, total) = (0, 0);
-        foreach (var part in parts)
+        foreach (var (land, share) in First)
         {
-            total += share(part);
-            var to = sorted.Count * total / 100;
-            yield return (part, sorted.GetRange(from, to - from));
+            var to = dryToWet.Count * (total += share) / 100;
+            foreach (var (x, y) in dryToWet.GetRange(from, to - from)) wilds[x, y] = land;
             from = to;
         }
     }
 
+    // 水裡先照最近的岸邊算
+    private void FillWater()
+    {
+        var queue = new Queue<(int x, int y)>(Geography.Cells.Where(p => Land.IsLand(p.x, p.y)));
+        foreach (var (x, y) in queue) cells[x, y] = wilds[x, y];
+        while (queue.TryDequeue(out var at))
+            foreach (var n in Geography.Beside(at))
+                if (wilds[n.x, n.y] == null)
+                {
+                    wilds[n.x, n.y] = wilds[at.x, at.y];
+                    queue.Enqueue(n);
+                }
+    }
+
     // 世界地圖第 (x, y) 格的地形（藍圖名）
     public string At(int x, int y) => cells[x, y];
+
+    // 那一格住著哪種地形的生物，階級也照它。只有近處的水跟 At 不一樣：照岸邊的地形
+    public string WildAt(int x, int y) => wilds[x, y];
+
+    // 從開局村走不走得到。海中的小島與深海走不到，不放要玩家去的東西
+    public bool CanReach(int x, int y) => homeland.Far[x, y] < Homeland.Never;
+
+    // 從開局村走過去多遠（一格的寬是 1，直的一格 1.5）；走不到是無限大
+    public double FarFrom(int x, int y) => homeland.Far[x, y];
+
+    // 在難度的哪一圈，用那一圈的階級表示
+    public int TierAt(int x, int y) => homeland.Tier[x, y];
+
+    // 多熱：0 是中間，越大越熱
+    public double Warmth(int x, int y) => climate.At(x, y, Land.Height(x, y));
+    public Heat HeatAt(int x, int y) => Climate.KindOf(Warmth(x, y));
 
     public static string Tag(string terrain, string tag, string fallback = "") => GameObjectFactory.Get(terrain).Tags.GetValueOrDefault(tag) ?? fallback;
     public static int Number(string terrain, string tag) => int.Parse(Tag(terrain, tag, "0"));

@@ -150,25 +150,6 @@ public class TorchTests
         Assert.True(merchant.GetPart<Inventory>()!.Objects.Where(o => o.Blueprint == "Torch").Sum(o => o.Count) >= 4);
     }
 
-    [Fact]
-    public void 舊存檔的村莊補上燈()
-    {
-        var g = new GameState(1);
-        var before = g.Zone.AllObjects().Where(o => o.Blueprint == "TorchSconce").Select(o => (o.X, o.Y)).Order().ToList();
-        foreach (var o in g.Zone.AllObjects().Where(o => o.Blueprint == "TorchSconce").ToList()) g.Zone.Remove(o);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-lamp-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = 24;
-            File.WriteAllText(path, root.ToJsonString());
-            var back = SaveGame.Load(path)!;
-            Assert.Equal(before, back.Zone.AllObjects().Where(o => o.Blueprint == "TorchSconce").Select(o => (o.X, o.Y)).Order());
-        }
-        finally { File.Delete(path); }
-    }
-
     // 使用者定：白天自己點著的不自動熄，打人才點得著；熄掉、過了一夜就照平常
     [Fact]
     public void 白天自己點著的火把不會自動熄_熄掉或過了一夜照平常()

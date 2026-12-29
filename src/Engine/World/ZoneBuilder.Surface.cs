@@ -70,7 +70,7 @@ public static partial class ZoneBuilder
         }
         // R22：聚落範圍裡沒有建築的區是郊外；R33：郊外不放會攻擊人的生物與隊伍（Qud 的 VillageOutskirts.BuildZone 也先清掉原本的生物）
         var outskirts = zm.SettlementAt(wx, wy) != null;
-        var packs = PopulateSurface(zone, land, rng, peaceful: outskirts);
+        var packs = PopulateSurface(zone, zm.WildAt(wx, wy), rng, peaceful: outskirts);
         if (lair != null) LairBuilder.AddOutside(zone, lair, (sx, sy), rng);
         if (ruin != null) RuinBuilder.AddOutside(zm, zone, ruin, (sx, sy), rng);
         foreach (var o in Enumerable.Range(0, Dice.Roll(Terrains.Tag(land, "SpecialCount", "0"), rng)).Select(_ => GameObjectFactory.Create(Terrains.Tag(land, "Special"), rng))) DropSomewhere(zone, o, rng);

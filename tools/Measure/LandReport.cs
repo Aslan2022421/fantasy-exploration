@@ -8,13 +8,13 @@ internal static class LandReport
 {
     private const int W = ZoneManager.MapWidth, H = ZoneManager.MapHeight;
 
-    private static readonly Dictionary<WorldShape, string> Names = new()
+    internal static readonly Dictionary<WorldShape, string> Names = new()
     {
         [WorldShape.Continent] = "大陸", [WorldShape.Peninsula] = "半島", [WorldShape.InlandSea] = "內海",
     };
 
     private sealed record Row(int Seed, WorldShape Shape, double Land, double Mountain, double Main, int Islands, int Rivers, int ShortestRiver, double RiverLength, int LongestRiver,
-        int Uphill, int Cut, int Lakes, double LakeSize, int BiggestLake, double Dry, double Wet, int EdgeLand, int Abreast, int OpenLakes, int LakeRivers, double Rain, int RiverLand);
+        int Uphill, int Cut, int Lakes, double LakeSize, int BiggestLake, double Dry, double Wet, int EdgeLand, int Abreast, int OpenLakes, int LakeRivers, double Rain, int RiverLand, bool FlipX, bool FlipY);
 
     public static void Print(int seed, int worlds)
     {
@@ -45,8 +45,11 @@ internal static class LandReport
         Bad("沒有湖", r => r.Lakes == 0);
         var quarter = rows.Count / 4;
         Console.WriteLine($"　平均 {rows.Average(r => r.Rivers):0.0} 條河；雨最少的四分之一平均 {rows.OrderBy(r => r.Rain * r.Land).Take(quarter).Average(r => r.Rivers):0.0} 條，最多的四分之一 {rows.OrderByDescending(r => r.Rain * r.Land).Take(quarter).Average(r => r.Rivers):0.0} 條");
-        Time("現在的地形（Terrains）", s => new Terrains(s));
-        Time("新的世界（Geography）", s => new Geography(s));
+        foreach (var (shape, name) in Names)
+            if (rows.Where(r => r.Shape == shape).ToList() is { Count: > 0 } same)
+                Console.WriteLine($"　{name}左右翻面 {100 * same.Count(r => r.FlipX) / same.Count}%、上下翻面 {100 * same.Count(r => r.FlipY) / same.Count}%");
+        Time("海陸到河湖（Geography）", s => new Geography(s));
+        Time("整張世界地圖（Terrains）", s => new Terrains(s));
     }
 
     private static void Time(string name, Func<int, object> build)
@@ -77,7 +80,7 @@ internal static class LandReport
             rivers.Sum(Uphill), rivers.Count(r => g.IsLand(r.Mouth.x, r.Mouth.y) && !g.IsRiver(r.Mouth.x, r.Mouth.y)),
             lakes.Count, lakes.Select(l => (double)l.Cells.Count).DefaultIfEmpty().Average(), lakes.Select(l => l.Cells.Count).DefaultIfEmpty().Max(), wet.Min(), wet.Max(),
             land.Count(p => p.x is 0 or W - 1 || p.y is 0 or H - 1), Abreast(g), lakes.Count(l => l.Outlet != null), lakes.Count(l => l.Outlet is { } o && g.IsRiver(o.x, o.y)),
-            land.Average(p => g.Rain(p.x, p.y)), land.Count(p => g.IsRiver(p.x, p.y)));
+            land.Average(p => g.Rain(p.x, p.y)), land.Count(p => g.IsRiver(p.x, p.y)), g.Flipped.X, g.Flipped.Y);
     }
 
     // 兩格河靠在一起，卻不是上下游：河並排，或自己繞回來貼著自己
@@ -101,7 +104,7 @@ internal static class LandReport
         Console.WriteLine($"圖存在 {folder}");
     }
 
-    private static (byte, byte, byte) Mix((int R, int G, int B) a, (int R, int G, int B) b, double t)
+    internal static (byte, byte, byte) Mix((int R, int G, int B) a, (int R, int G, int B) b, double t)
     {
         t = Math.Clamp(t, 0, 1);
         return ((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));

@@ -159,25 +159,11 @@ public class DiggingTests
 
     [Fact]
     [Trait("Speed", "Slow")]
-    public void 只有開局村的商人固定賣鎬_舊存檔等下次補貨()
+    public void 只有開局村的商人固定賣鎬()
     {
         var g = new GameState(3);
         var merchant = g.Zone.Creatures.Single(o => o.Blueprint == "Merchant");
         Assert.Single(merchant.GetPart<Inventory>()!.Objects, o => o.Blueprint == "Pickaxe");
         Assert.All(g.World.Villages.Skip(1).Take(12), v => Assert.DoesNotContain(g.World.GetZone(v.x, v.y, Zone.SurfaceZ).Creatures, o => o.GetPart<Restocker>()?.Always == "Pickaxe"));
-        var path = Path.Combine(Path.GetTempPath(), $"fe-v25-{Guid.NewGuid():N}.json");
-        try
-        {
-            merchant.GetPart<Restocker>()!.Always = "";
-            foreach (var w in g.Zone.AllObjects().Where(o => o.Blueprint == "HouseWall")) w.GetPart<Physics>()!.Owner = "";
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = 25;
-            File.WriteAllText(path, root.ToJsonString());
-            var back = SaveGame.Load(path)!;
-            Assert.Equal("Pickaxe", back.Zone.Creatures.Single(o => o.Blueprint == "Merchant").GetPart<Restocker>()!.Always);
-            Assert.All(back.Zone.AllObjects().Where(o => o.Blueprint == "HouseWall"), w => Assert.Equal(Factions.OfVillage(back.Zone.WX, back.Zone.WY), w.Owner));
-        }
-        finally { File.Delete(path); }
     }
 }

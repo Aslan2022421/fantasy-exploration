@@ -81,6 +81,7 @@ public sealed partial class GameState
     {
         int tx = Player.X + dx, ty = Player.Y + dy;
         if (!Zone.Inside(tx, ty)) { Log.Add("不能往那裡走。"); return; }
+        if (!Zone.CanEnter(Player, tx, ty)) { Log.Add("那裡是深海，走不過去。"); return; }
         if (TooHeavyToMove()) return;
         // 趕路趕到太累：只能下來休息
         if (Fatigue.TooTired(Player)) { Log.Add("你累得走不了遠路。"); return; }

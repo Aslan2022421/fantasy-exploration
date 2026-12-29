@@ -51,7 +51,7 @@ public sealed partial class GameState
                 let x = g.Town.WX + dx * size
                 let y = g.Town.WY + dy * size
                 where ZoneManager.Exists(x, y, Zone.SurfaceZ)
-                select g.World.TerrainAt(x, y)).Distinct().Any(land => Populations.BlueprintsIn(Terrains.Tag(land, "Creatures")).Contains("Wolf"));
+                select g.World.WildAt(x, y)).Distinct().Any(land => Populations.BlueprintsIn(Terrains.Tag(land, "Creatures")).Contains("Wolf"));
         }
 
         private static readonly (int dx, int dy)[] Sides = { (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1) };

@@ -423,24 +423,4 @@ public class FireTests
         Assert.Equal(LightLevel.Light, map[43, 12]);
         Assert.NotEqual(LightLevel.Light, map[44, 12]);
     }
-
-    [Fact]
-    public void 舊存檔熾血藥水多出來的Heat屬性讀得進去()
-    {
-        var g = Field();
-        Drink(g, "BlazePotion");
-        var path = Path.Combine(Path.GetTempPath(), $"fe-fire-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var json = File.ReadAllText(path)
-                .Replace($"\"FormatVersion\":{SaveGame.FormatVersion}", "\"FormatVersion\":34")
-                .Replace("{\"Type\":\"BlazeEffect\"", "{\"Type\":\"BlazeEffect\",\"Heat\":\"350\"");
-            File.WriteAllText(path, json);
-            var back = SaveGame.Load(path)!;
-            Assert.True(back.Player.HasEffect<BlazeEffect>());
-            Assert.Equal(25, Thermal.Of(back.Player));
-        }
-        finally { File.Delete(path); }
-    }
 }

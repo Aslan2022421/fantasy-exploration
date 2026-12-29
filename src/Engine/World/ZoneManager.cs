@@ -92,7 +92,15 @@ public sealed partial class ZoneManager
 
     // 某一區的地形（藍圖名）
     public string TerrainAt(int wx, int wy) => terrains.Value.At(wx / ZonesPerCell, wy / ZonesPerCell);
-    public int SurfaceTierAt(int wx, int wy) => Terrains.Number(TerrainAt(wx, wy), "Tier");
+    // 住著哪種地形的生物，階級也照它：近處的水照岸邊的地形，其他跟 TerrainAt 一樣
+    public string WildAt(int wx, int wy) => terrains.Value.WildAt(wx / ZonesPerCell, wy / ZonesPerCell);
+    public int SurfaceTierAt(int wx, int wy) => Terrains.Number(WildAt(wx, wy), "Tier");
+
+    // 從開局村走不走得到那一區。走不到的地方（深海、海中的小島）不放要玩家去的東西
+    public bool CanReach(int wx, int wy) => terrains.Value.CanReach(wx / ZonesPerCell, wy / ZonesPerCell);
+
+    // 這個世界的地圖，給量測與畫圖用
+    public Terrains Terrains => terrains.Value;
 
     public int WorldSeed { get; }
     public IReadOnlyDictionary<string, Zone> Zones => zones;
@@ -117,7 +125,7 @@ public sealed partial class ZoneManager
         Villages = PlaceVillages();
         villages = Villages.ToHashSet();
         roads = new(() => new Roads(ZoneSeed(0, 0, 0, 20), TerrainAt, Villages));
-        nations = new(() => new Nations(ZoneSeed(0, 0, 0, 32), terrains.Value.At));
+        nations = new(() => new Nations(ZoneSeed(0, 0, 0, 32), terrains.Value.At, terrains.Value.CanReach));
         cards = new(() => new WorldCards(this));
         history = new(() => new NationHistory(this));
         lairs = new(() => new Lairs(this, ZoneSeed(0, 0, 0, 24)));
@@ -189,10 +197,10 @@ public sealed partial class ZoneManager
 
     // ---- 上下與隔壁怎麼通 ----
 
-    // 據點與遺跡一路通到最底層。聚落有建築的區沒有往下的樓梯。地表的樓梯：舊存檔的村莊維持在村子底下，其他村莊的洞口在自己那一區，其他區照機率
+    // 深海沒有樓梯。據點與遺跡一路通到最底層。聚落有建築的區沒有往下的樓梯。地表的樓梯：舊存檔的村莊維持在村子底下，其他村莊的洞口在自己那一區，其他區照機率
     public bool HasStairsDown(int wx, int wy, int z) => Exists(wx, wy, z) && z < MaxZ && (z < Zone.SurfaceZ + Lairs.MostBelow && z < Lairs.At(wx, wy)?.Bottom || z < RuinLevel(wx, wy, z)?.Bottom || (z == Zone.SurfaceZ
-        ? forcedStairs == (wx, wy) || IsOldVillage(wx, wy) || IsVillageCave(wx, wy)
-          || (HomeOf(wx, wy) == null && new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent)
+        ? TerrainAt(wx, wy) != TerrainFeatures.DeepSea && (forcedStairs == (wx, wy) || IsOldVillage(wx, wy) || IsVillageCave(wx, wy)
+          || (HomeOf(wx, wy) == null && new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent))
         : CaveExits(wx, wy, z).HasFlag(CaveMaze.Exits.Down)));
 
     public bool IsOldVillage(int wx, int wy) => OldVillages.Contains($"{wx}.{wy}");
@@ -265,8 +273,8 @@ public sealed partial class ZoneManager
         }
     }
 
-    // 河、湖、珊瑚礁的地形
-    private bool WetLand(int wx, int wy) => TerrainAt(wx, wy) is TerrainFeatures.River or TerrainFeatures.Lake or TerrainFeatures.Reef;
+    // 河、湖、海、珊瑚礁的地形
+    private bool WetLand(int wx, int wy) => TerrainFeatures.IsWater(TerrainAt(wx, wy));
 
     // 洞口那一區的樓梯走得到區的邊緣：先當成那一區有樓梯生成一次（生成時會開路通到四邊）
     private bool StairsReachEdge(int wx, int wy)

@@ -228,9 +228,9 @@ public class VillageTradeTests
         var others = Villages.Value.Where(v => !v.First).Select(v => Folk(v.Zone)).ToList();
         int villages = others.Count, smiths = others.Count(f => f.Any(o => o.Blueprint == "Blacksmith")), healers = others.Count(f => f.Any(o => o.Blueprint == "Apothecary"));
         Assert.True(villages > 100, $"{villages}");
-        // R23：小聚落照維生方式配商人，草原等地多一位藥師、山地多一位鐵匠，比例比原本的兩成五高
+        // R23：小聚落照維生方式配商人，草原等地多一位藥師、山地多一位鐵匠，比例比原本的兩成五高；高多少看世界上有多少那種地形
         Assert.InRange(smiths / (double)villages, 0.28, 0.43);
-        Assert.InRange(healers / (double)villages, 0.43, 0.59);
+        Assert.InRange(healers / (double)villages, 0.29, 0.45);
     }
 
     [Fact]
@@ -252,7 +252,7 @@ public class VillageTradeTests
 
     [Fact]
     [Trait("Speed", "Slow")]
-    public void 肉販賣肉_皮匠賣皮件_各約兩成五()
+    public void 肉販賣肉_皮匠賣皮件_各約兩成五_養豬的小聚落多一位肉販()
     {
         for (var seed = 1; seed <= 20; seed++)
         {
@@ -264,10 +264,10 @@ public class VillageTradeTests
             Assert.All(leather, o => Assert.Contains("皮", o.PlainName));
         }
         var all = Villages.Value.Select(v => Folk(v.Zone)).ToList();
-        foreach (var who in new[] { "Butcher", "Tanner" })
+        foreach (var (who, most) in new[] { ("Butcher", 0.42), ("Tanner", 0.33) })
         {
             Assert.All(all, f => Assert.True(f.Count(o => o.Blueprint == who) <= 1));
-            Assert.InRange(all.Count(f => f.Any(o => o.Blueprint == who)) / (double)all.Count, 0.17, 0.33);
+            Assert.InRange(all.Count(f => f.Any(o => o.Blueprint == who)) / (double)all.Count, 0.17, most);
         }
     }
 

@@ -71,26 +71,4 @@ public class StingerTests
         tail.FireEvent(e);
         e.Return();
     }
-
-    [Fact]
-    public void 舊存檔的巨蠍也有尾針()
-    {
-        var g = ConditionTests.Field();
-        ConditionTests.Put(g, "GiantScorpion", 6, 0);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-sting-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            Assert.Equal("ScorpionStinger", Tail(SaveGame.Load(path)!).Weapon);
-            var root = JsonNode.Parse(File.ReadAllText(path))!;
-            root["FormatVersion"] = 29;
-            foreach (var o in root["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()))
-                if (o!["Parts"]!.AsArray() is var parts && parts.FirstOrDefault(p => (string?)p!["Type"] == nameof(Stinger)) is { } later) parts.Remove(later);
-            File.WriteAllText(path, root.ToJsonString());
-            Assert.Equal(20, Tail(SaveGame.Load(path)!).Chance);
-        }
-        finally { File.Delete(path); }
-
-        static Stinger Tail(GameState back) => back.Zone.Creatures.Single(o => o.Blueprint == "GiantScorpion").GetPart<Stinger>()!;
-    }
 }

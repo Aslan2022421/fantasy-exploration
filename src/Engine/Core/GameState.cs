@@ -45,7 +45,7 @@ public sealed partial class GameState
     // 腳下的樓梯物件（沒有就是 null）
     public GameObject? StairsHere => Zone.ObjectsAt(Player.X, Player.Y).FirstOrDefault(o => o.HasTag("Stairs"));
 
-    // 開新的一局：冒險者站在世界中央那個村莊的街上。
+    // 開新的一局：冒險者站在開局村的街上。
     // openField 是同一個地方只鋪地面，沒有村子、沒有人（測試用：不用生成整個村莊再清掉，快好幾倍）
     public GameState(int seed, bool openField = false)
     {

@@ -113,7 +113,7 @@ public class LogColorTests
     }
 
     [Fact]
-    public void 顏色存檔讀檔_超過保留行數也對得上_舊存檔都是灰的()
+    public void 顏色存檔讀檔_超過保留行數也對得上()
     {
         var g = Quiet();
         for (var i = 0; i < SaveGame.LogKept + 30; i++) g.AddLine($"第 {{{{{(i % 2 == 0 ? 'g' : 'R')}|{i}}}}} 行");
@@ -122,11 +122,6 @@ public class LogColorTests
         {
             SaveGame.Save(g, path);
             Assert.Equal(Lines(g).TakeLast(SaveGame.LogKept), Lines(SaveGame.Load(path)!));
-            var json = File.ReadAllText(path);
-            var from = json.IndexOf("\"LogColors\"", StringComparison.Ordinal);
-            var to = json.IndexOf("\"Quests\"", StringComparison.Ordinal);
-            File.WriteAllText(path, json.Remove(from, to - from).Replace($"\"FormatVersion\":{SaveGame.FormatVersion}", "\"FormatVersion\":20"));
-            Assert.All(Lines(SaveGame.Load(path)!), l => Assert.All(l.Colors, c => Assert.Equal('y', c)));
         }
         finally { File.Delete(path); }
     }

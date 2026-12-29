@@ -88,11 +88,11 @@ public class CardEffectTests
 
     // ---- 舊存檔的世界、同一個種子 ----
 
-    // 沒有設定值的時候據點該長的樣子（種子 2 的全部據點），跟加上設定值之前的版本一樣
-    private const string Before = "53574984F741681B27561FBC58DFD068B2A31F08C";
+    // 沒有設定值的時候據點該長的樣子（種子 2 的全部據點）；世界地圖改成先有海陸之後重新記的
+    private const string Before = "506C2E536FF5CE15B3196B35934C4B1F21BD06603";
 
     [Fact]
-    public void 沒有設定值的世界_據點跟以前一模一樣_沒去過的村莊全是方屋()
+    public void 沒有設定值的世界_據點不受設定值影響_沒去過的村莊全是方屋()
     {
         var zm = Old(2);
         Assert.Null(zm.Cards);

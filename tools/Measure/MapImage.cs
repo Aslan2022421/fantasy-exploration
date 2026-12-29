@@ -9,13 +9,21 @@ internal static class MapImage
 {
     private const int CellWidth = 8, CellHeight = 12;
 
-    public static void Save(string path, int width, int height, Func<int, int, (byte R, byte G, byte B)> color)
+    // edge 問兩格（後一格在右邊或下面）中間要不要畫黑線
+    public static void Save(string path, int width, int height, Func<int, int, (byte R, byte G, byte B)> color, Func<int, int, int, int, bool>? edge = null)
     {
         int w = width * CellWidth, h = height * CellHeight, line = w * 3 + 1;
         var rows = new byte[line * h];
         for (var y = 0; y < h; y++)
             for (var x = 0; x < w; x++)
-                (rows[y * line + 1 + x * 3], rows[y * line + 2 + x * 3], rows[y * line + 3 + x * 3]) = color(x / CellWidth, y / CellHeight);
+                (rows[y * line + 1 + x * 3], rows[y * line + 2 + x * 3], rows[y * line + 3 + x * 3]) = Edge(x, y) ? default : color(x / CellWidth, y / CellHeight);
+        bool Edge(int x, int y)
+        {
+            if (edge == null) return false;
+            var (cx, cy) = (x / CellWidth, y / CellHeight);
+            return x % CellWidth == CellWidth - 1 && edge(cx, cy, cx + 1, cy) || y % CellHeight == CellHeight - 1 && edge(cx, cy, cx, cy + 1);
+        }
+
         using var packed = new MemoryStream();
         using (var zip = new ZLibStream(packed, CompressionLevel.Optimal, true)) zip.Write(rows);
         var head = new byte[13];

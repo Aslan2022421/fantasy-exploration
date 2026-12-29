@@ -22,6 +22,8 @@ public class RoadTests
             var roads = zm.Roads;
             var home = zm.Villages[0];
             Assert.True(roads.At(home.x, home.y).HasFlag(Roads.Sides.East | Roads.Sides.South | Roads.Sides.West));
+            // 主路到海岸：那一格世界地圖旁邊就是海或湖
+            Assert.All(roads.Ends, p => Assert.Contains(Roads.Ways, w => TerrainFeatures.IsOpenWater(zm.TerrainAt(p.x + w.DX, p.y + w.DY))));
             var zones = RoadZones(zm).ToHashSet();
             var seen = new HashSet<(int x, int y)> { home };
             var queue = new Queue<(int x, int y)>(seen);
@@ -35,8 +37,7 @@ public class RoadTests
                 }
             Assert.Equal(zones.Count, seen.Count);
             Assert.All(zones.Where(p => Roads.Ways.Count(w => roads.At(p.x, p.y).HasFlag(w.Side)) == 1), p => Assert.True(zm.IsVillage(p.x, p.y) || roads.Ends.Contains(p)));
-            Assert.All(roads.Ends, p => Assert.True(p.x is 0 or 239 || p.y == 74));
-            Assert.DoesNotContain(zones, p => !zm.IsVillage(p.x, p.y) && zm.TerrainAt(p.x, p.y) is TerrainFeatures.Lake or TerrainFeatures.Reef);
+            Assert.DoesNotContain(zones, p => !zm.IsVillage(p.x, p.y) && TerrainFeatures.IsOpenWater(zm.TerrainAt(p.x, p.y)));
             joined += zm.Villages.Skip(1).Count(v => roads.HasRoad(v.x, v.y));
             all += zm.Villages.Count - 1;
         }
@@ -118,12 +119,13 @@ public class RoadTests
     {
         var g = new GameState(5);
         Assert.True(g.EnterWorldMap());
+        var home = (x: g.World.Villages[0].x / 3, y: g.World.Villages[0].y / 3);
         var (x, y) = (from p in RoadZones(g.World) let c = (x: p.x / 3, y: p.y / 3)
-            where c != (40, 12) && g.World.Roads.OnMap(c.x, c.y) != Roads.Sides.None select c).First();
+            where c != home && !g.World.Villages.Any(v => (v.x / 3, v.y / 3) == c) && g.World.Roads.OnMap(c.x, c.y) != Roads.Sides.None select c).First();
         var look = g.Zone.ObjectsAt(x, y).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!;
         Assert.Equal(Roads.Glyph(g.World.Roads.OnMap(x, y)), look.RenderString);
         Assert.Equal(DfColor.Brown, look.Color);
         Assert.Equal(GameObjectFactory.NameOf(g.World.TerrainAt(x * 3, y * 3)) + "，有路", look.DisplayName);
-        Assert.Equal("=", g.Zone.ObjectsAt(40, 12).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!.RenderString);
+        Assert.Equal("=", g.Zone.ObjectsAt(home.x, home.y).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!.RenderString);
     }
 }

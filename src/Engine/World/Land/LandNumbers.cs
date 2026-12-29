@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 陸地、海、山脈、雨、湖、河、乾濕用的數字，全部集中在這裡，用 tools/Measure 的「地理」調。海陸與山脈的做法照舊版 v0.1.7 的 continent.js，雨、湖、河照 Fantasy Map Simulator，數字換算成這裡的地圖大小。
+// 陸地、海、山脈、雨、湖、河、乾濕、冷熱、開局村、難度的圈用的數字，全部集中在這裡，用 tools/Measure 的「地理」調。海陸與山脈的做法照舊版 v0.1.7 的 continent.js，雨、湖、河照 Fantasy Map Simulator，數字換算成這裡的地圖大小。
 // 長度的單位是世界地圖一格的寬：一格在畫面上是 8×12，直的一格算 RowHeight 那麼長，畫出來才不會壓扁
 internal static class LandNumbers
 {
@@ -18,14 +18,20 @@ internal static class LandNumbers
     {
         new(WorldShape.Continent, 46, 0.05, new Blob(0.5, 0.5, 0.52, 1), new Blob(0.36, 0.38, 0.26, 0.4), new Blob(0.64, 0.64, 0.26, 0.4)),
         new(WorldShape.Peninsula, 31, 0.04, new Blob(0.68, 0.5, 0.44, 1), new Blob(0.38, 0.46, 0.22, 1), new Blob(0.2, 0.52, 0.16, 0.9)),
-        new(WorldShape.InlandSea, 23, 0.03, new Blob(0.5, 0.5, 0.6, 1.2), new Blob(0.5, 0.5, 0.31, -1.6)),
+        new(WorldShape.InlandSea, 23, 0.03, new Blob(0.5, 0.5, 0.6, 1.2)),
     };
+
+    // 內海中間挖掉的那一塊：中心離世界中央最多偏多少（橫、直）、半徑、挖多深；有多少機率在偏過去的那一側開口接到外海，開口多寬
+    public const double InletOffX = 0.2, InletOffY = 0.12, LeastInlet = 0.18, MostInlet = 0.36, InletRise = -1.6, MouthWidth = 0.13;
+    public const int MouthPercent = 45;
 
     // 每團的半徑再乘上這之間的隨機數
     public const double LeastRadius = 0.85, MostRadius = 1.15;
 
     // 最大那塊陸地至少幾格（全世界 2000 格的四分之一）；不夠大就同一種形狀重抽，最多抽幾次
+    // 全部的陸地也要有這麼多成在最大那一塊裡，斷成好幾塊的重抽
     public const int LeastMainland = 500, MostTries = 20;
+    public const double LeastTogether = 0.8;
 
     // 隆起在 CoastLow 以下是深海（SeaFloor），CoastHigh 以上是平地（Plain），中間慢慢過渡
     public const double SeaFloor = -1.1, Plain = 0.04, CoastLow = 0.12, CoastHigh = 0.6;
@@ -67,4 +73,19 @@ internal static class LandNumbers
     // 乾濕：雨量多少算中間；離水幾格以內比較濕、緊貼水邊加多少
     public const double MiddleRain = 0.6, ShoreWet = 0.25;
     public const int WetRange = 5;
+
+    // 冷熱：最北比中間冷、最南比中間熱多少；起伏的大小與波長；比 MidHeight 每高 1 冷多少；整個世界最多偏冷或偏熱多少；多冷算冷、多熱算熱
+    public const double NorthSouth = 0.6, HeatPatches = 0.3, HeatWave = 30, ColdPerHeight = 0.75, MidHeight = 0.2, MostLean = 0.3, ColdBelow = -0.15, HotAbove = 0.15;
+
+    // 淺灘：最多跨幾格深海；要接過來的陸地至少幾格，再小的是海中的小島
+    public const int MostShoal = 6, LeastShoalLand = 20;
+
+    // 開局村：地勢要比這低、離山要超過幾格、離世界的左右與上下邊緣至少幾格
+    public const double HomeHeight = 0.2;
+    public const int HomeFromMountain = 2, HomeEdgeX = 6, HomeEdgeY = 3;
+
+    // 難度的圈：從開局村走這麼遠（一格的寬是 1）起是第幾階；最外圈至少要有幾格走得到的陸地，不然開局村換一處
+    public sealed record Ring(double From, int Tier);
+    public static readonly Ring[] Rings = { new(0, 1), new(10, 2), new(17, 4), new(24, 5), new(31, 6), new(39, 8) };
+    public const int LeastOutermost = 15;
 }

@@ -31,7 +31,8 @@ public static class SurfaceShapes
         foreach (var (x, y) in cells.Take(cells.Count * percent / 100)) solid[x, y] = Terrains.Tag(land, "Rock");
     }
 
-    // 水塘與湖：雜訊最高的 WaterPercent 是水，其中最高的 DeepPercent（佔整區）是深水，所以深水外面都圍著淺水
+    // 水塘、湖、海：雜訊最高的 WaterPercent 是水，其中最高的 DeepPercent（佔整區）是深水，所以深水外面都圍著淺水。
+    // DeepPercent 是 100 的（深海）連邊緣都是深水
     private static void Water(string land, string?[,] solid, bool[,] wet, Random rng)
     {
         var percent = Terrains.Number(land, "WaterPercent");
@@ -40,8 +41,9 @@ public static class SurfaceShapes
         var cells = (from x in Enumerable.Range(0, Zone.Width) from y in Enumerable.Range(0, Zone.Height) select (x, y))
             .OrderByDescending(p => noise.Fractal(p.x * 0.05, p.y * 0.1)).ToList();
         foreach (var (x, y) in cells.Take(cells.Count * percent / 100)) wet[x, y] = true;
-        foreach (var (x, y) in cells.Take(cells.Count * Terrains.Number(land, "DeepPercent") / 100))
-            if (IsInner(x, y)) solid[x, y] = Deep;
+        var deep = Terrains.Number(land, "DeepPercent");
+        foreach (var (x, y) in cells.Take(cells.Count * deep / 100))
+            if (deep == 100 || IsInner(x, y)) solid[x, y] = Deep;
     }
 
     // 隕坑：一圈一圈隆起的岩石，每一圈有缺口走得進去

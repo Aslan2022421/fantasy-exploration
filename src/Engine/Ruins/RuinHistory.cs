@@ -21,7 +21,7 @@ internal sealed class RuinHistory(ZoneManager zm, Random rng)
         "WorldMountains" => "霜岩鐵鷹",
         "WorldMarsh" or "WorldReedMarsh" => "霧蘆黑鷺",
         "WorldJungle" or "WorldDeepJungle" or "WorldBananaGrove" => "藤翠深蔭",
-        TerrainFeatures.River or TerrainFeatures.Lake or TerrainFeatures.Reef => "銀潮藍鹽",
+        TerrainFeatures.River or TerrainFeatures.Lake or TerrainFeatures.SmallLake or TerrainFeatures.Reef => "銀潮藍鹽",
         _ => "灰晶月舊",
     };
 

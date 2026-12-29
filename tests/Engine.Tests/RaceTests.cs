@@ -30,7 +30,7 @@ public class RaceTests
             var zm = new ZoneManager(seed);
             var n = zm.Nations;
             Assert.Equal(Nations.Count, n.All.Count);
-            var land = Cells().Where(p => zm.TerrainAt(p.x * ZoneManager.ZonesPerCell, p.y * ZoneManager.ZonesPerCell) != TerrainFeatures.Lake).ToList();
+            var land = Cells().Where(p => !TerrainFeatures.IsOpenWater(zm.TerrainAt(p.x * ZoneManager.ZonesPerCell, p.y * ZoneManager.ZonesPerCell))).ToList();
             foreach (var nation in n.All)
             {
                 var mine = land.Where(p => n.At(p.x, p.y) == nation).ToList();

@@ -31,6 +31,10 @@ description: >
 | 牆或路的線條字 | `Roads.Glyph` |
 | 平滑的雜訊 | `Noise.At`、`Noise.Fractal` |
 | 那一格是哪種地形、要什麼地面 | `ZoneManager.TerrainAt`、`Terrains.Tag` |
+| 住著哪種地形的生物、第幾階（近處的水照岸邊） | `ZoneManager.WildAt`、`SurfaceTierAt` |
+| 是不是水、是不是湖或海 | `TerrainFeatures.IsWater`、`IsOpenWater`、`IsSea` |
+| 從開局村走不走得到（要玩家去的東西都要先問） | `ZoneManager.CanReach` |
+| 由世界種子開新的亂數或雜訊 | 先用 `Geography.Seed(種子, 用途)` 打散 |
 
 ## 腳本
 

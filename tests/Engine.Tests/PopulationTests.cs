@@ -10,7 +10,7 @@ public class PopulationTests
     private static List<Zone> Zones(int z, int count, int seed = 7)
     {
         var world = new ZoneManager(seed);
-        return (from x in Enumerable.Range(10, 200) from y in Enumerable.Range(10, 50) where !world.IsVillage(x, y) && world.TerrainAt(x, y) == "WorldGrassland" select (x, y))
+        return (from x in Enumerable.Range(10, 200) from y in Enumerable.Range(10, 50) where !world.IsVillage(x, y) && world.Lairs.At(x, y) == null && world.TerrainAt(x, y) == "WorldGrassland" select (x, y))
             .Take(count).Select(p => world.GetZone(p.x, p.y, z)).ToList();
     }
 

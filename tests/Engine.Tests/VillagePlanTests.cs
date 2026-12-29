@@ -168,26 +168,4 @@ public class VillagePlanTests
         }
         Assert.True(asleep >= 6, $"{asleep}");
     }
-
-    [Fact]
-    public void 第四十一版的存檔_生成過的村莊維持原樣()
-    {
-        var g = new GameState(4);
-        static List<string> Look(Zone z) => z.AllObjects().Where(o => !o.HasTag("Player")).Select(o => $"{o.Blueprint} {o.X} {o.Y} {o.Owner} {o.GetPart<Person>()?.Name}").Order(StringComparer.Ordinal).ToList();
-        // 拆掉一間屋子的門、請走一個人，讀回來不會補
-        g.Zone.Remove(g.Zone.AllObjects().First(o => o.HasPart<Door>()));
-        g.Zone.Remove(g.Zone.Creatures.First(o => o.Blueprint == "Villager"));
-        var before = Look(g.Zone);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-plan-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!;
-            Assert.Equal(SaveGame.FormatVersion, (int)root["FormatVersion"]!);
-            root["FormatVersion"] = 41;
-            File.WriteAllText(path, root.ToJsonString());
-            Assert.Equal(before, Look(SaveGame.Load(path)!.Zone));
-        }
-        finally { File.Delete(path); }
-    }
 }

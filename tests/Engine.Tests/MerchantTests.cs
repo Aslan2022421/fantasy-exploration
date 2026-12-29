@@ -168,30 +168,6 @@ public class MerchantTests
         Assert.DoesNotContain($"{merchant.Name}補了新的貨。", g.Log);
     }
 
-    [Fact]
-    public void 讀第19版以前的存檔_開局村沒有商人就補一位()
-    {
-        var g = Quiet(4);
-        var merchant = g.Zone.AllObjects().Single(o => o.Blueprint == "Merchant");
-        g.Zone.Remove(merchant);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-merchant-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var json = File.ReadAllText(path);
-            File.WriteAllText(path, json.Replace($"\"FormatVersion\":{SaveGame.FormatVersion}", "\"FormatVersion\":19"));
-            var back = SaveGame.Load(path);
-            Assert.NotNull(back);
-            var added = Assert.Single(back!.Zone.AllObjects(), o => o.Blueprint == "Merchant");
-            Assert.NotEmpty(added.GetPart<Inventory>()!.Objects);
-            // 第 20 版沒有商人就不補（死了就死了）
-            File.WriteAllText(path, json);
-            var same = SaveGame.Load(path)!;
-            Assert.DoesNotContain(same.Zone.AllObjects(), o => o.Blueprint == "Merchant");
-        }
-        finally { File.Delete(path); }
-    }
-
     // R4：重要地點寫的「賣什麼」：商人、工匠、市集攤販都有一句；一般村民不是開店的人
     [Fact]
     public void 開店的人名字後面寫賣什麼()

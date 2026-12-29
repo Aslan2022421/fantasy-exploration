@@ -173,8 +173,9 @@ public class GiverTests
         g.AcceptQuest(q);
         Assert.False(g.CanAskToJoin(who));
         g.GiveUp(q);
-        if (g.OfferOf(who) == null) Assert.True(g.CanAskToJoin(who));
-        Assert.True(g.CanAskToJoin(g.Zone.Creatures.First(o => o.Blueprint == "Villager" && g.OffersHere.All(p => p.GiverId != o.Id))));
+        // 兼賣東西的村民（丘陵、峽谷的村子）本來就不走
+        foreach (var o in g.Zone.Creatures.Where(o => o.Blueprint == "Villager" && g.OffersHere.All(p => p.GiverId != o.Id)))
+            Assert.Equal(!o.HasPart<Restocker>(), g.CanAskToJoin(o));
     }
 
     // 託的人死了：向村長回報、問進度、放棄；村長也不在就誰都行
@@ -242,37 +243,5 @@ public class GiverTests
         Assert.DoesNotContain(g.NewsFor(Person.Of(giver)), n => n.Deed.Kind == DeedKind.Slay);
         var teller = g.Zone.Creatures.First(o => o != giver && o.Blueprint == "Villager" && ErrandTests.Has(new Conversation(g, o), "you.news"));
         Assert.Contains(q.Giver, Pick(new Conversation(g, teller), "you.news").Text);
-    }
-
-    // 第 51 版以前只有村長託的找地點，沒有記是誰：讀進來算村長的；接下的也還是找村長
-    [Fact]
-    public void 舊存檔的事都算村長託的()
-    {
-        var (g, q) = ErrandTests.Offered(QuestKind.Site);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-givers-{Guid.NewGuid():N}.json");
-        try
-        {
-            GameState Old(bool taken)
-            {
-                SaveGame.Save(g, path);
-                var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-                root["FormatVersion"] = 51;
-                var offers = root["Offers"]!.AsArray().Where(o => (int)o!["Kind"]! == (int)QuestKind.Site).Take(1).Select(o => o!.DeepClone()).ToArray();
-                foreach (var o in offers.Concat(root["Quests"]!.AsArray())) foreach (var name in new[] { "GiverId", "Giver" }) o!.AsObject().Remove(name);
-                root.Remove("Offers");
-                root["SiteOffers"] = new JsonArray(taken ? Array.Empty<JsonNode>() : offers);
-                File.WriteAllText(path, root.ToJsonString());
-                return SaveGame.Load(path)!;
-            }
-            var back = Old(taken: false);
-            var again = back.OfferQuest(o => o.Kind == QuestKind.Site)!;
-            Assert.Equal(q.SiteId, again.SiteId);
-            Assert.Same(ErrandTests.Elder(back), back.GiverOf(again));
-            g.AcceptQuest(q);
-            back = Old(taken: true);
-            Assert.Contains(back.Quests.Single(), back.MattersOf(ErrandTests.Elder(back)));
-            Assert.True(ErrandTests.Has(new Conversation(back, ErrandTests.Elder(back)), "you.progress") || back.Quests[0].Ready);
-        }
-        finally { File.Delete(path); }
     }
 }

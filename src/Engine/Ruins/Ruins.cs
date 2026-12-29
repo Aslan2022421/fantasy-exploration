@@ -26,7 +26,8 @@ public sealed class Ruins
     public Ruins(ZoneManager zm, int seed)
     {
         var rng = new Random(seed);
-        var spots = Enumerable.Range(1, Count).Select(tier => Spot(zm, tier, rng)).ToList();
+        var spots = new List<(int x, int y)>();
+        for (var tier = 1; tier <= Count; tier++) spots.Add(Spot(zm, tier, spots, rng));
         var made = new Ruin[Count];
         // 沒放過的種類與毀法優先，八座才會各種都有
         var kinds = new List<RuinKind>();
@@ -57,18 +58,20 @@ public sealed class Ruins
 
     // ---- 放在哪 ----
 
-    // 先挑地形再挑那種地形的哪一格，同一階的幾種地形機會才一樣。不跟村莊同一格世界地圖，那一區沒有據點也沒有路；湖裡只放岸邊
-    private static (int x, int y) Spot(ZoneManager zm, int tier, Random rng)
+    // 先挑地形再挑那種地形的哪一格，同一階的幾種地形機會才一樣；這個世界沒有那一階的地形就用最接近的。
+    // 只放在走得到的地方，不跟村莊或別座遺跡同一格世界地圖，那一區沒有據點也沒有路；湖裡只放岸邊，不放在海裡
+    private static (int x, int y) Spot(ZoneManager zm, int tier, List<(int x, int y)> taken, Random rng)
     {
         const int size = ZoneManager.ZonesPerCell;
-        var villages = zm.Villages.Select(v => (v.x / size, v.y / size)).ToHashSet();
+        var villages = zm.Villages.Concat(taken).Select(v => (v.x / size, v.y / size)).ToHashSet();
         var home = (x: zm.Villages[0].x / size, y: zm.Villages[0].y / size);
         var cells = (from x in Enumerable.Range(0, ZoneManager.MapWidth) from y in Enumerable.Range(0, ZoneManager.MapHeight)
-            where zm.SurfaceTierAt(x * size, y * size) == tier && !villages.Contains((x, y))
+            where !villages.Contains((x, y)) && zm.CanReach(x * size, y * size)
             let away = Math.Max(Math.Abs(x - home.x), Math.Abs(y - home.y))
             where tier != 1 || away is >= Nearest and <= Farthest
             select (x, y)).ToList();
-        var lands = Shuffled(cells.GroupBy(c => zm.TerrainAt(c.x * size, c.y * size)), rng);
+        var lands = cells.GroupBy(c => Math.Abs(zm.SurfaceTierAt(c.x * size, c.y * size) - tier)).OrderBy(g => g.Key)
+            .SelectMany(near => Shuffled(near.GroupBy(c => zm.TerrainAt(c.x * size, c.y * size)), rng));
         foreach (var land in lands)
             foreach (var (mx, my) in Shuffled(land, rng))
             {
@@ -76,15 +79,16 @@ public sealed class Ruins
                 var zones = (from dx in Enumerable.Range(0, size) from dy in Enumerable.Range(0, size) select (x: mx * size + dx, y: my * size + dy))
                     .OrderBy(p => (p.x % size, p.y % size) == (1, 1) ? 0 : 1).ThenBy(_ => rng.Next()).ToList();
                 foreach (var p in zones)
-                    if (zm.Lairs.At(p.x, p.y) == null && !zm.Roads.HasRoad(p.x, p.y) && (land.Key != TerrainFeatures.Lake || OnShore(zm, p.x, p.y))) return p;
+                    if (zm.Lairs.At(p.x, p.y) == null && !zm.Roads.HasRoad(p.x, p.y) && (!TerrainFeatures.IsOpenWater(land.Key) || OnShore(zm, p.x, p.y))) return p;
             }
         throw new InvalidOperationException($"第 {tier} 階找不到地方放遺跡");
     }
 
-    private static bool OnShore(ZoneManager zm, int x, int y) =>
-        Roads.Ways.Any(w => ZoneManager.Exists(x + w.DX, y + w.DY, Zone.SurfaceZ) && zm.TerrainAt(x + w.DX, y + w.DY) != TerrainFeatures.Lake);
+    // 湖裡旁邊就是陸地的區，或珊瑚礁
+    internal static bool OnShore(ZoneManager zm, int x, int y) => zm.TerrainAt(x, y) is var land && (land == TerrainFeatures.Reef || !TerrainFeatures.IsSea(land)
+        && Roads.Ways.Any(w => ZoneManager.Exists(x + w.DX, y + w.DY, Zone.SurfaceZ) && !TerrainFeatures.IsOpenWater(zm.TerrainAt(x + w.DX, y + w.DY))));
 
-    private static bool IsWet(string land) => land is TerrainFeatures.Lake or TerrainFeatures.Reef or TerrainFeatures.River or "WorldMarsh" or "WorldReedMarsh";
+    private static bool IsWet(string land) => TerrainFeatures.IsWater(land) || land is "WorldMarsh" or "WorldReedMarsh";
 
     internal static List<T> Shuffled<T>(IEnumerable<T> items, Random rng) => items.OrderBy(_ => rng.Next()).ToList();
 
@@ -119,7 +123,7 @@ public sealed class Ruins
     // 各種毀法在那一階、那種地形可能是誰：等級跟那一階差不多的，水裡的只在有水的地方
     public static List<string> Enemies(RuinFate fate, int tier, string land)
     {
-        var water = land is TerrainFeatures.Lake or TerrainFeatures.Reef;
+        var water = TerrainFeatures.IsOpenWater(land);
         (string Kind, int From, int To, bool Fits)[] able = fate switch
         {
             RuinFate.Taken => new[] { ("Goblin", 1, 2, true), ("Orc", 3, 4, true), ("Ogre", 5, 8, true) },

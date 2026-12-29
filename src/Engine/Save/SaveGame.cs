@@ -43,8 +43,9 @@ public static partial class SaveGame
     // 第 53 版起六項屬性採用新名稱，舊檔同步轉換數值、裝備加成與餐點效果。
     // 第 54 版起不存步態，舊檔也一律行走。
     // 第 55 版起飽食與水分換成疲勞（更舊的從 0 開始），屍體不能吃，冒險者不會變成吸血鬼（更舊的變回來）。
-    public const int FormatVersion = 55;
-    public const int OldestReadable = 10;
+    // 第 56 版起世界地圖先有海陸才有地形、開局村每局不同，跟以前的世界接不上，更舊的不讀。
+    public const int FormatVersion = 56;
+    public const int OldestReadable = 56;
     public const int LogKept = 200;
 
     // 存檔放在 exe 旁邊的 saves 資料夾，一個角色一個子資料夾（見 SaveGame.Slots.cs）

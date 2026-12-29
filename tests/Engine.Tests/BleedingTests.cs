@@ -167,30 +167,4 @@ public class BleedingTests
         Assert.InRange(stock.Count / (double)n, 0.17, 0.23);
         Assert.All(stock, c => Assert.InRange(c, 9, 11));
     }
-
-    [Fact]
-    public void 舊存檔_老虎的撲倒略過_狼補上流血()
-    {
-        var g = ConditionTests.Field();
-        ConditionTests.Put(g, "Tiger", 6, 0);
-        ConditionTests.Put(g, "Wolf", 9, 0);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-bleed-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!;
-            root["FormatVersion"] = 35;
-            foreach (var o in root["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()))
-            {
-                var parts = o!["Parts"]!.AsArray();
-                if ((string?)o["Blueprint"] == "Tiger") parts.Add(new JsonObject { ["Type"] = "ProneOnHit", ["Chance"] = "20", ["SaveTarget"] = "10" });
-                if (parts.FirstOrDefault(p => (string?)p!["Type"] == nameof(BleedingOnHit)) is { } later) parts.Remove(later);
-            }
-            File.WriteAllText(path, root.ToJsonString());
-            var back = SaveGame.Load(path)!.Zone;
-            Assert.Contains(back.Creatures, o => o.Blueprint == "Tiger");
-            Assert.Equal(35, back.Creatures.Single(o => o.Blueprint == "Wolf").GetPart<BleedingOnHit>()!.Chance);
-        }
-        finally { File.Delete(path); }
-    }
 }

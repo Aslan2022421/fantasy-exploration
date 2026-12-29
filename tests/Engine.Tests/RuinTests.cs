@@ -176,41 +176,4 @@ public class RuinTests
         Assert.Equal(8, back.World.Ruins.All.Count);
         Assert.Equal(ruin.Tier, back.World.GetZone(ruin.WX, ruin.WY, ruin.Bottom).Tier);
     }
-
-    [Theory]
-    [InlineData(0, 30)]
-    [InlineData(2, 30)]
-    [InlineData(1, 32)]
-    public void 舊存檔_去過的區保持原樣_那裡沒有遺跡_其他照放_據點的位置不變(int levelsDown, int version)
-    {
-        Directory.CreateDirectory(Dir);
-        var path = Path.Combine(Dir, $"old{levelsDown}.json");
-        var g = new GameState(4);
-        var ruin = g.World.Ruins.All.First();
-        var zone = new Zone { WX = ruin.WX, WY = ruin.WY, Z = Zone.SurfaceZ + levelsDown, Name = "以前去過" };
-        for (var x = 0; x < Zone.Width; x++)
-            for (var y = 0; y < Zone.Height; y++) zone.Add(GameObjectFactory.Create("Dirt"), x, y);
-        g.World.Restore(zone);
-        // 也有一處拿掉的據點：拿掉之後遺跡還是排在同樣的地方
-        var lair = g.World.Lairs.All.First();
-        g.World.GetZone(lair.WX, lair.WY, Zone.SurfaceZ);
-        SaveGame.Save(g, path);
-        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-        json["FormatVersion"] = version;
-        foreach (var name in new[] { "LostRuins", "KnownRuins", "KnownFacts", "LostLairs", "KnownLairs" }) json.Remove(name);
-        File.WriteAllText(path, json.ToJsonString());
-
-        void Check(GameState back)
-        {
-            Assert.Null(back.World.Ruins.At(ruin.WX, ruin.WY));
-            Assert.Null(back.World.Lairs.At(lair.WX, lair.WY));
-            Assert.Equal(g.World.Ruins.All.Skip(1).Select(r => (r.Id, r.Name)), back.World.Ruins.All.Select(r => (r.Id, r.Name)));
-            Assert.All(back.World.Zones[zone.Id].AllObjects(), o => Assert.Equal("Dirt", o.Blueprint));
-            Assert.Null(back.World.Zones[zone.Id].TierOverride);
-        }
-        var back = SaveGame.Load(path)!;
-        Check(back);
-        SaveGame.Save(back, path);
-        Check(SaveGame.Load(path)!);
-    }
 }

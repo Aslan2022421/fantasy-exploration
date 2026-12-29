@@ -41,7 +41,6 @@ public class WorldMapTests
         {
             var zm = new ZoneManager(seed);
             Assert.InRange(zm.Villages.Count - 1, 22, 34);
-            Assert.Equal((121, 37), zm.Villages[0]);
             Assert.All(zm.Villages, v => Assert.Equal((1, 1), (v.x % 3, v.y % 3)));
             Assert.Equal(zm.Villages.Count, zm.Villages.Distinct().Count());
             Assert.Equal(zm.Villages, new ZoneManager(seed).Villages);
@@ -53,10 +52,12 @@ public class WorldMapTests
     public void 地表約百分之五的區有樓梯_村莊的洞口在村外()
     {
         var zm = new ZoneManager(4);
-        var all = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight) select (x, y)).ToList();
+        var all = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
+            where zm.TerrainAt(x, y) != TerrainFeatures.DeepSea && zm.Lairs.At(x, y) == null && zm.Ruins.At(x, y) == null && !zm.IsVillageCave(x, y) select (x, y)).ToList();
         Assert.InRange(all.Count(p => zm.HasStairsDown(p.x, p.y, Zone.SurfaceZ)) / (double)all.Count, 0.04, 0.06);
         Assert.All(zm.Villages, v => Assert.False(zm.HasStairsDown(v.x, v.y, Zone.SurfaceZ)));
-        Assert.All(zm.Villages, v => Assert.True(zm.HasStairsDown(zm.VillageCave(v.x, v.y)!.Value.x, zm.VillageCave(v.x, v.y)!.Value.y, Zone.SurfaceZ)));
+        // 九區都蓋滿的大聚落沒有郊外，也就沒有洞口（R21）
+        Assert.All(zm.Villages.Where(v => zm.SettlementAt(v.x, v.y)!.Zones.Count < 9), v => Assert.True(zm.HasStairsDown(zm.VillageCave(v.x, v.y)!.Value.x, zm.VillageCave(v.x, v.y)!.Value.y, Zone.SurfaceZ)));
         var without = all.First(p => !zm.HasStairsDown(p.x, p.y, Zone.SurfaceZ));
         Assert.DoesNotContain(zm.GetZone(without.x, without.y, Zone.SurfaceZ).AllObjects(), o => o.HasTag("Stairs"));
     }
@@ -162,7 +163,8 @@ public class WorldMapTests
         var g = new GameState(5) { CanGetLost = false };
         var (home, x, y) = (g.Zone, g.Player.X, g.Player.Y);
         Assert.True(g.EnterWorldMap());
-        Assert.Equal((40, 12), (g.Player.X, g.Player.Y));
+        var (mx, my) = (home.WX / 3, home.WY / 3);
+        Assert.Equal((mx, my), (g.Player.X, g.Player.Y));
         Assert.Equal("世界地圖", g.Zone.Location);
         Assert.False(g.EnterWorldMap());
         Assert.True(g.LeaveWorldMap());
@@ -171,9 +173,9 @@ public class WorldMapTests
 
         Assert.True(g.EnterWorldMap());
         g.PlayerStep(1, 0);
-        Assert.Equal((41, 12), (g.Player.X, g.Player.Y));
+        Assert.Equal((mx + 1, my), (g.Player.X, g.Player.Y));
         Assert.True(g.LeaveWorldMap());
-        Assert.Equal((124, 37, Zone.SurfaceZ), (g.Zone.WX, g.Zone.WY, g.Zone.Z));
+        Assert.Equal((home.WX + 3, home.WY, Zone.SurfaceZ), (g.Zone.WX, g.Zone.WY, g.Zone.Z));
         // 走出去再走回來，回到村莊那一區
         Assert.True(g.EnterWorldMap());
         g.PlayerStep(-1, 0);
@@ -196,14 +198,22 @@ public class WorldMapTests
     }
 
     [Fact]
-    public void 世界盡頭走不過去_在地圖上不能丟東西射箭與自動走()
+    public void 深海與世界盡頭走不過去_在地圖上不能丟東西射箭與自動走()
     {
         var g = OnMap(5);
-        for (var i = 0; i < 12; i++) g.PlayerStep(0, -1);
-        Assert.Equal(0, g.Player.Y);
+        // 一直往北走，走到岸邊為止
+        for (var i = 0; i < 25; i++) g.PlayerStep(0, -1);
+        Assert.Equal(TerrainFeatures.DeepSea, g.World.TerrainAt(g.Player.X * 3, g.Player.Y * 3 - 3));
         var before = g.TurnsSurvived;
         g.PlayerStep(0, -1);
+        Assert.Equal("那裡是深海，走不過去。", g.Log[^1]);
+        var at = (g.Player.X, g.Player.Y);
+        g.Zone.Remove(g.Player);
+        g.Zone.Add(g.Player, at.X, 0);
+        g.PlayerStep(0, -1);
         Assert.Equal("不能往那裡走。", g.Log[^1]);
+        g.Zone.Remove(g.Player);
+        g.Zone.Add(g.Player, at.X, at.Y);
         Assert.Equal(before, g.TurnsSurvived);
         var count = g.Bag.Objects.Count;
         g.Drop(g.Bag.Objects[0]);
@@ -225,16 +235,18 @@ public class WorldMapTests
         var heard = g.KnownVillages.Single().Split('.').Select(int.Parse).ToArray();
         Assert.True(g.EnterWorldMap());
         Render At(int x, int y) => g.Zone.ObjectsAt(x, y).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!;
-        Assert.Equal(("=", DfColor.Yellow, "村莊"), (At(40, 12).RenderString, At(40, 12).Color, At(40, 12).DisplayName));
+        var home = g.World.Villages[0];
+        var here = At(home.x / 3, home.y / 3);
+        Assert.Equal(("=", DfColor.Yellow, "村莊"), (here.RenderString, here.Color, here.DisplayName));
         var h = At(heard[0] / 3, heard[1] / 3);
         Assert.Equal(("=", DfColor.Brown), (h.RenderString, h.Color));
         // 沒聽過的村莊看起來就是那裡的地形
         var hidden = g.World.Villages.First(v => !g.KnowsVillage(v.x, v.y));
         Assert.NotEqual("=", At(hidden.x / 3, hidden.y / 3).RenderString);
         Assert.StartsWith(GameObjectFactory.NameOf(g.World.TerrainAt(hidden.x, hidden.y)), At(hidden.x / 3, hidden.y / 3).DisplayName);
-        g.Quests.Add(new Quest { Id = 1, GiverZone = "121.37.10", Kind = QuestKind.Fetch, Target = "121.37.11", Need = 1 });
+        g.Quests.Add(new Quest { Id = 1, GiverZone = ZoneManager.MakeId(home.x, home.y, 10), Kind = QuestKind.Fetch, Target = ZoneManager.MakeId(home.x, home.y, 11), Need = 1 });
         g.RefreshWorldMap();
-        Assert.Equal("!", At(40, 12).RenderString);
+        Assert.Equal("!", here.RenderString);
     }
 
     [Fact]
@@ -329,7 +341,10 @@ public class WorldMapTests
         for (var seed = 0; seed < runs; seed++)
         {
             var g = GetLost(seed);
-            for (var y = 0; g.IsLost; y++) { g.GoTo(5, y); zones++; }
+            // 深海沒有落腳的地方
+            var land = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
+                where g.World.CanReach(x, y) && !g.VisitedZone(x, y) select (x, y)).Take(60).ToList();
+            for (var i = 0; g.IsLost; i++) { g.GoTo(land[i].x, land[i].y); zones++; }
         }
         // 平均要走 5 區
         Assert.InRange(zones / (double)runs, 3.4, 6.8);
@@ -365,7 +380,7 @@ public class WorldMapTests
             Assert.True(back.OnWorldMap);
             Assert.Equal(before, back.MapReturn);
             Assert.True(back.LeaveWorldMap());
-            Assert.Equal((121, 37), (back.Zone.WX, back.Zone.WY));
+            Assert.Equal(g.World.Villages[0], (back.Zone.WX, back.Zone.WY));
 
             var lost = GetLost(3);
             SaveGame.Save(lost, path);

@@ -212,46 +212,4 @@ public class FatigueTests
         back.Player.GetPart<Fatigue>()!.Recover(Fatigue.Max);
         Assert.Equal(100, back.PlayerMoveSpeed);
     }
-
-    // 第 54 版：飽食與水分、極餓（迅捷 −10）、吸血鬼（三項 +16）、口渴減半的餐點、能吃的屍體
-    [Fact]
-    public void 舊存檔的飽食與水分換成疲勞從零開始_極餓與吸血鬼退回_屍體不能吃()
-    {
-        var g = new GameState(5, openField: true);
-        var me = g.Player;
-        var (speed, strength) = (me.Stat(Stats.Speed), me.Stat(Stats.Strength));
-        me.ApplyEffect(new IngredientMealEffect { LessFatigue = true, Duration = Effect.Indefinite });
-        g.Bag.Add(GameObjectFactory.Create("Corpse"));
-        me.GetStat(Stats.Speed)!.Bonus -= 10;
-        me.GetStat(Stats.Strength)!.Bonus += 16;
-        var path = Path.Combine(Path.GetTempPath(), $"fe-tired-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root["FormatVersion"] = 54;
-            var parts = root["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()).Single(o => (string?)o!["Blueprint"] == "Adventurer")!["Parts"]!.AsArray();
-            parts.Remove(parts.Single(p => (string?)p!["Type"] == "Fatigue"));
-            var meal = parts.Single(p => (string?)p!["Type"] == "IngredientMealEffect")!.AsObject();
-            meal.Remove("LessFatigue");
-            meal["LessThirst"] = "True";
-            parts.Add(new JsonObject { ["Type"] = "Stomach", ["Food"] = "0", ["Water"] = "9000" });
-            parts.Add(new JsonObject { ["Type"] = "FamishedEffect", ["Duration"] = "9999", ["Shifts"] = "Speed:-10" });
-            parts.Add(new JsonObject { ["Type"] = "VampireEffect", ["Duration"] = "9999", ["Shifts"] = "Strength:16" });
-            var bag = parts.Single(p => (string?)p!["Type"] == "Inventory")!["@Objects"]!.AsArray();
-            bag.Single(o => (string?)o!["Blueprint"] == "Corpse")!["Parts"]!.AsArray().Add(new JsonObject { ["Type"] = "Food" });
-            File.WriteAllText(path, root.ToJsonString());
-            var back = SaveGame.Load(path)!;
-            for (var again = 0; again < 2; again++)
-            {
-                Assert.Equal(0, back.Player.GetPart<Fatigue>()!.Value);
-                Assert.Equal((speed, strength), (back.Player.Stat(Stats.Speed), back.Player.Stat(Stats.Strength)));
-                Assert.True(Assert.Single(back.Player.Effects) is IngredientMealEffect { LessFatigue: true });
-                Assert.False(back.Bag.Objects.Single(o => o.Blueprint == "Corpse").HasPart<Food>());
-                SaveGame.Save(back, path);
-                back = SaveGame.Load(path)!;
-            }
-        }
-        finally { File.Delete(path); }
-    }
 }

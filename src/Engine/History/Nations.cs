@@ -52,8 +52,8 @@ public sealed class Nations
 
     public IReadOnlyList<Nation> All { get; }
 
-    // terrainAt 收世界地圖的格子
-    public Nations(int seed, Func<int, int, string> terrainAt)
+    // terrainAt、canReach 收世界地圖的格子。首都與種族的起點都在走得到的陸地上
+    public Nations(int seed, Func<int, int, string> terrainAt, Func<int, int, bool> canReach)
     {
         var rng = new Random(seed);
         foreach (var (x, y) in Cells())
@@ -62,16 +62,17 @@ public sealed class Nations
             if (!costs.ContainsKey(kind)) costs[kind] = GameObjectFactory.Template(kind)!.GetPart<TerrainTravel>()!.Segments / SegmentsPerCost;
         }
         var dry = Cells().Where(p => !IsWater(p.x, p.y)).ToList();
+        var starts = dry.Where(p => canReach(p.x, p.y)).ToList();
 
         branches = PickBranches(Races.All.SelectMany(r => r.Branches.Select(odd => (r.Id, odd))).ToList(), rng);
         // Azgaar 的 placeCenter：隔多遠從（寬＋高）÷2÷幾支開始，放不下就乘 0.9 再試
-        var centers = Spread(dry, branches.Count, (W + H) / 2.0 / branches.Count, 0.9, rng);
+        var centers = Spread(starts, branches.Count, (W + H) / 2.0 / branches.Count, 0.9, rng);
         // defineCultureExpansionism：（0～1 × 4 ÷ 2 ＋ 1），取一位小數
         var growth = centers.Select(_ => Math.Round(rng.NextDouble() * 2 + 1, 1)).ToList();
         branch = Grow(centers, growth, (home, from, to) => (home == to ? Native : costs[to] * Foreign) + (from == to ? 0 : Change), null);
 
         // 首都隔多遠從「面積 ÷ 國家數」的平方根開始，放不下就除以 1.2 再試；擴張力 1～6，取一位小數
-        var capitals = Spread(dry, Count, Math.Sqrt(W * H / (double)Count), 1 / 1.2, rng);
+        var capitals = Spread(starts, Count, Math.Sqrt(W * H / (double)Count), 1 / 1.2, rng);
         var power = capitals.Select(_ => Math.Round(rng.NextDouble() * 5 + 1, 1)).ToList();
         owner = Grow(capitals, power, (home, _, to) => home == to ? Native : costs[to], branch);
 
@@ -123,7 +124,7 @@ public sealed class Nations
 
     private static IEnumerable<(int x, int y)> Cells() => from x in Enumerable.Range(0, W) from y in Enumerable.Range(0, H) select (x, y);
 
-    private bool IsWater(int x, int y) => land[x, y] == TerrainFeatures.Lake;
+    private bool IsWater(int x, int y) => TerrainFeatures.IsOpenWater(land[x, y]);
 
     // 挑幾個彼此至少隔 apart 的地方；一輪放不滿就縮短距離重來
     private static List<(int x, int y)> Spread(List<(int x, int y)> from, int count, double apart, double shrink, Random rng)

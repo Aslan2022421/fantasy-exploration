@@ -89,7 +89,7 @@ public sealed class WorldCards
     private (int x, int y)? PickSite((int x, int y) v, bool near, Random rng)
     {
         var around = (from dx in Enumerable.Range(-SiteZones, 2 * SiteZones + 1) from dy in Enumerable.Range(-SiteZones, 2 * SiteZones + 1) select (x: v.x + dx, y: v.y + dy))
-            .Where(p => ZoneManager.Exists(p.x, p.y, Zone.SurfaceZ) && (zm.OldLairSpots ? !zm.IsVillage(p.x, p.y) && Cell(p) != Cell(v) : zm.SettlementAt(p.x, p.y) == null) && zm.TerrainAt(p.x, p.y) is not (TerrainFeatures.Lake or TerrainFeatures.Reef or TerrainFeatures.River)).ToList();
+            .Where(p => ZoneManager.Exists(p.x, p.y, Zone.SurfaceZ) && (zm.OldLairSpots ? !zm.IsVillage(p.x, p.y) && Cell(p) != Cell(v) : zm.SettlementAt(p.x, p.y) == null) && zm.CanReach(p.x, p.y) && !TerrainFeatures.IsWater(zm.TerrainAt(p.x, p.y))).ToList();
         if (near && around.Where(OnRoad).ToList() is { Count: > 0 } beside) around = beside;
         return around.Count == 0 ? null : around[rng.Next(around.Count)];
     }
@@ -112,7 +112,7 @@ public sealed class WorldCards
             "border" => around.Any(c => zm.Nations.At(c.x, c.y) != nation.Nation),
             "hills" => around.Any(c => Land(c) == "WorldHills"),
             "river" => around.Any(c => Land(c) == TerrainFeatures.River),
-            "lake" => around.Any(c => Land(c) == TerrainFeatures.Lake),
+            "lake" => around.Any(c => Land(c) is TerrainFeatures.Lake or TerrainFeatures.SmallLake),
             // R23：珊瑚礁也算靠水
             "reef" => around.Any(c => Land(c) == TerrainFeatures.Reef),
             "oldcity" => around.Any(c => IsOldCity(Land(c))),

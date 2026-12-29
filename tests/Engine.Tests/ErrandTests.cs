@@ -8,12 +8,12 @@ public class ErrandTests
     public ErrandTests() => TestData.Load();
 
     // 找一個剛好有人託這一種的村子，冒險者就在那裡
-    internal static (GameState g, Quest q) Offered(QuestKind kind, Func<Quest, bool>? also = null)
+    internal static (GameState g, Quest q) Offered(QuestKind kind, Func<Quest, bool>? also = null, bool awayFromHome = false)
     {
         for (var seed = 1; seed <= 12; seed++)
         {
             var g = new GameState(seed);
-            foreach (var v in g.World.Villages.ToList())
+            foreach (var v in g.World.Villages.Skip(awayFromHome ? 1 : 0).ToList())
             {
                 g.GoTo(v.x, v.y);
                 if (g.OfferQuest(q => q.Kind == kind && (also == null || also(q))) is { } q) return (g, q);
@@ -293,7 +293,7 @@ public class ErrandTests
     [InlineData("睡覺")]
     public void 逾期就歸你_兩邊聲望各扣一次(string how)
     {
-        var (g, q) = Offered(QuestKind.Parcel, q => At(q.GiverZone) != (121, 37));
+        var (g, q) = Offered(QuestKind.Parcel, awayFromHome: true);
         TestData.NeverTired(g);
         var home = g.Zone.Id;
         Accept(g, q);

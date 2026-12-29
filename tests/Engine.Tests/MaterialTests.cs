@@ -96,30 +96,6 @@ public class MaterialTests
     }
 
     [Fact]
-    public void 舊存檔的樹讀進來也砍得倒_鐵砧也能用()
-    {
-        var g = ConditionTests.Field();
-        ConditionTests.Put(g, "OakTree", 1, 0);
-        ConditionTests.Put(g, "Anvil", 0, 1);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-wood-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
-            json["FormatVersion"] = 41;
-            json.AsObject().Remove("KnownRecipes");
-            foreach (var o in json["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()))
-                foreach (var p in o!["Parts"]!.AsArray().Where(p => (string?)p!["Type"] is nameof(Choppable) or nameof(Anvil)).ToList()) o["Parts"]!.AsArray().Remove(p);
-            File.WriteAllText(path, json.ToJsonString());
-            var back = SaveGame.Load(path)!;
-            Assert.Empty(back.KnownRecipes);
-            Assert.True(back.AnvilNear);
-            Assert.Equal("OakWood", back.Zone.ObjectsAt(41, 12).Single().GetPart<Choppable>()!.Wood);
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
     public void 切屍體約四分之一多一張皮_舊版沒有皮的不出皮()
     {
         var g = ConditionTests.Field();

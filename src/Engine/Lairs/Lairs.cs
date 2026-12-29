@@ -35,14 +35,14 @@ public sealed class Lairs
         var owners = new Dictionary<string, List<string>>();
         List<string> OwnersAt(int x, int y)
         {
-            var land = zm.TerrainAt(x, y);
+            var land = zm.WildAt(x, y);
             return owners.TryGetValue(land, out var known) ? known : owners[land] = OwnersIn(land);
         }
-        // 聚落那一格世界地圖都不放（Qud 的 JoppaWorldBuilder.AddVillages 把整格鎖住；舊存檔只避開開局村那一格）；湖裡只放在岸邊的區
+        // 聚落那一格世界地圖都不放（Qud 的 JoppaWorldBuilder.AddVillages 把整格鎖住；舊存檔只避開開局村那一格）；湖裡只放在岸邊的區，不放在海裡與走不到的地方
         const int size = ZoneManager.ZonesPerCell;
         var home = zm.Villages[0];
         bool Fits((int x, int y) p) => (zm.OldLairSpots ? !zm.IsVillage(p.x, p.y) && (p.x / size, p.y / size) != (home.x / size, home.y / size) : zm.SettlementAt(p.x, p.y) == null) && OwnersAt(p.x, p.y).Count > 0
-            && (zm.TerrainAt(p.x, p.y) != TerrainFeatures.Lake || Roads.Ways.Any(w => ZoneManager.Exists(p.x + w.DX, p.y + w.DY, Zone.SurfaceZ) && zm.TerrainAt(p.x + w.DX, p.y + w.DY) != TerrainFeatures.Lake));
+            && zm.CanReach(p.x, p.y) && (!TerrainFeatures.IsOpenWater(zm.TerrainAt(p.x, p.y)) || Ruins.OnShore(zm, p.x, p.y));
 
         // 國家抽到的：和平或危險很少的地方少，成群的怪物或到處危險的地方多
         var cards = zm.Cards;

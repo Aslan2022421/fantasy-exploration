@@ -85,9 +85,11 @@ public class CompanionTests
             var c = new Conversation(g, o);
             Assert.False(Asks(c));
             c.Options.Single(t => t.Label == from).Do();
-            Assert.Equal(o.Blueprint == "Villager", Asks(c));
+            Assert.Equal(Free(o), Asks(c));
         }
-        var v = g.Zone.Creatures.First(o => o.Blueprint == "Villager");
+        // 一般村民；做買賣的、有事要託的不走
+        bool Free(GameObject o) => o.Blueprint == "Villager" && !o.HasPart<Restocker>() && g.OffersHere.All(q => q.GiverId != o.Id);
+        var v = g.Zone.Creatures.First(Free);
         var kind = v.Name;
         var ask = Speech.Say("you.join", null);
         var talk = new Conversation(g, v);

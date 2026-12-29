@@ -206,8 +206,10 @@ public class ItemTests
     [Fact]
     public void 每區地上有兩三樣東西_特產另外算()
     {
+        // 開局村東邊那一格世界地圖，一定是草原
         var zm = new ZoneManager(12);
-        foreach (var z in new[] { zm.GetZone(2, 2, 10), zm.GetZone(2, 2, 11), zm.GetZone(5, 1, 10) })
+        var (x, y) = (zm.Villages[0].x + 2, zm.Villages[0].y - 1);
+        foreach (var z in new[] { zm.GetZone(x, y, 10), zm.GetZone(x, y, 11), zm.GetZone(x + 1, y + 1, 10) })
             Assert.InRange(z.AllObjects().Count(o => o.GetPart<Physics>()?.Takeable == true && !o.IsFurniture && (z.Z > Zone.SurfaceZ || o.Blueprint != Terrains.Tag(zm.TerrainAt(z.WX, z.WY), "Special"))), 2, 3);
     }
 

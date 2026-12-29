@@ -21,9 +21,7 @@ public static class VillageTrades
     // R23：小聚落照維生方式抽一種配商人，用自己的亂數，不動村子的
     public const int LivelihoodSalt = 120;
 
-    private static readonly string[] WaterTerrains = { TerrainFeatures.River, TerrainFeatures.Lake, TerrainFeatures.Reef };
-
-    // 靠水：自己或周圍 8 格（世界地圖的格）有河流、大湖、珊瑚礁
+    // 靠水：自己或周圍 8 格（世界地圖的格）有河、湖、海、珊瑚礁
     private static bool Watered(ZoneManager zm, int wx, int wy)
     {
         var (cx, cy) = (wx / ZoneManager.ZonesPerCell, wy / ZoneManager.ZonesPerCell);
@@ -31,15 +29,15 @@ public static class VillageTrades
             let x = cx + dx
             let y = cy + dy
             where x >= 0 && y >= 0 && x < ZoneManager.MapWidth && y < ZoneManager.MapHeight
-            select zm.TerrainAt(x * ZoneManager.ZonesPerCell, y * ZoneManager.ZonesPerCell)).Any(t => WaterTerrains.Contains(t));
+            select zm.TerrainAt(x * ZoneManager.ZonesPerCell, y * ZoneManager.ZonesPerCell)).Any(TerrainFeatures.IsWater);
     }
 
     // 小聚落靠什麼維生（PLAN 的表）；地形不在表上就是空的。種麥先不做（沒有麵粉、餅乾），草原只抽種藥草。
-    // 靠水多一種捕魚；聚落本身在河、大湖、珊瑚礁上就固定捕魚
+    // 靠水多一種捕魚；聚落本身在河、湖、珊瑚礁上就固定捕魚
     public static List<string> Livelihoods(ZoneManager zm, int wx, int wy)
     {
         var land = zm.TerrainAt(wx, wy);
-        if (WaterTerrains.Contains(land)) return new() { "捕魚" };
+        if (TerrainFeatures.IsWater(land)) return new() { "捕魚" };
         var list = land switch
         {
             "WorldGrassland" or "WorldMarsh" or "WorldDesert" or "WorldJungle" => new List<string> { "種藥草" },

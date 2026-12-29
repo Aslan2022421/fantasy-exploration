@@ -31,7 +31,7 @@ public class IntruderTests
                 g.GoTo(v.x, v.y);
                 bool Near(string owner) => g.World.Lairs.All.Any(l => l.Owner == owner && Math.Max(Math.Abs(l.WX - v.x), Math.Abs(l.WY - v.y)) <= 4);
                 var grass = (from dx in new[] { -3, 0, 3 } from dy in new[] { -3, 0, 3 } where ZoneManager.Exists(v.x + dx, v.y + dy, Zone.SurfaceZ)
-                    select g.World.TerrainAt(v.x + dx, v.y + dy)).Contains("WorldGrassland");
+                    select g.World.WildAt(v.x + dx, v.y + dy)).Contains("WorldGrassland");
                 var kinds = g.IntrudersNear();
                 Assert.Equal(Near("Wolf") || grass, kinds.Contains("Wolf"));
                 Assert.Equal(Near("Goblin"), kinds.Contains("Goblin"));

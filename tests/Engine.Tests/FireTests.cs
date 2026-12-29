@@ -61,6 +61,14 @@ public class FireTests
         Assert.Equal((1, 1), (BurningEffect.RollDamage(400, new Rigged(false)), BurningEffect.RollDamage(400, new Rigged(true))));
     }
 
+    // 體溫是內部數值，玩家看到的說明不寫幾度
+    [Fact]
+    public void 著火與熾血藥水的說明不寫體溫()
+    {
+        Assert.DoesNotMatch("[0-9]|體溫", new BurningEffect().Details);
+        Assert.DoesNotMatch("350|體溫", new BlazeEffect().Details);
+    }
+
     [Fact]
     public void 體溫平常25_第一次改才掛零件_夾在上下限_存讀檔一樣()
     {

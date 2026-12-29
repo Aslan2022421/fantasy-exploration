@@ -11,7 +11,8 @@ public sealed class BlazeEffect : TonicEffect, IHandle<BeforeApplyDamageEvent>, 
     public string LastSpot { get; set; } = "";
 
     public override string Name => "熾血藥水";
-    public override string Details => $"迅捷 +20、抗熱 +100、抗寒 -50，不受火與熱的傷害，自己造成的火與熱的傷害多四分之一。要一直移動，站著不動體溫會升，到 {Thermal.BurningAt} 藥效就沒了（現在 {Thermal.Of(Parent)}）。";
+    // 體溫是內部數值，給玩家看的字不寫幾度
+    public override string Details => "迅捷 +20、抗熱 +100、抗寒 -50，不受火與熱的傷害，自己造成的火與熱的傷害多四分之一。要一直移動，站著不動會越來越燙，太燙藥效就沒了。";
     public override string StartText => "渾身發熱。";
     public override EffectMark? Mark => new("!", DfColor.LightRed);
 
@@ -65,7 +66,7 @@ public sealed class BurningEffect : WoundEffect, IHandle<EndTurnEvent>, IHandle<
     public const double HeatSpread = 0.035;
 
     public override string Name => "著火";
-    public override string Details => "每回合結束受火焰傷害，體溫降回 350 以下就熄。";
+    public override string Details => "每回合結束受火焰傷害，身體涼下來就熄。";
     public override string StartText => "著火了！";
     public override string EndText => "身上的火熄了。";
     public override EffectKind Kind => EffectKind.Negative | EffectKind.Removable;

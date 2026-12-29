@@ -100,6 +100,21 @@ public class CampRestTests
         Assert.InRange(f.Value, 41000, 41040);
     }
 
+    // 睡 50 回合恢復 9000
+    [Theory]
+    [InlineData(50000, false)]
+    [InlineData(40000, true)]
+    public void 長休睡到一半醒來_還是明顯疲勞就沒有加成(int value, bool kept)
+    {
+        var (g, fire, _) = ByFire(value);
+        Cooking.Cook(g, fire, new[] { Jerky(g) });
+        for (var i = 0; i < 50; i++) g.TickAuto();
+        Assert.True(g.Player.HasEffect<IngredientMealEffect>());
+        g.InterruptAuto("你按了鍵");
+        g.Wait();
+        Assert.Equal(kept, g.Player.Effects.Any(e => e is CookedEffect));
+    }
+
     [Fact]
     public void 睡到一半存檔_讀回來接著睡完()
     {

@@ -24,14 +24,16 @@ public sealed class CookedMeal : Part
         return o;
     }
 
-    // 吃下去：得到加成，寫一句。這一餐沒有加成時，上一餐的留著
-    internal void Eaten(GameState game)
+    // 吃下去：得到加成，寫一句。這一餐沒有加成時，上一餐的留著。明顯疲勞以上吃了沒有加成；
+    // resting 是吃完接著長休，加成先給，睡醒還是太累才拿掉（Fatigue）
+    internal void Eaten(GameState game, bool resting = false)
     {
+        if (Kinds == "" && !Tasty) return;
+        if (!resting && Cooking.TooTiredToGain(game)) return;
         var (me, rng) = (game.Player, game.Actions.Rng!);
         var gained = new List<CookedEffect>();
         if (Tasty) gained.Add(new MealEffect { Which = (MealBonus)rng.Next(Enum.GetValues<MealBonus>().Length), Roll = rng.Next(GameState.Attributes.Length) });
         if (Kinds != "") gained.Add(IngredientMealEffect.From(Kinds.Split(','), rng, Best));
-        if (gained.Count == 0) return;
         me.RemoveEffects(e => e is CookedEffect);
         foreach (var e in gained)
         {

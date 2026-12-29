@@ -57,10 +57,24 @@ public static class Cooking
         if (game.PlayerDead) return false;
         if (Cannot(game, place) is { } why) { game.Log.Add(why); return false; }
         game.Player.GetPart<Fatigue>()!.Recover(Fatigue.Bite);
+        if (Fatigue.TooTired(game.Player))
+        {
+            game.Log.Add($"你吃了{CookbookRecipes.PresetName}。");
+            TooTiredToGain(game);
+            return true;
+        }
         game.Player.RemoveEffects(e => e is CookedEffect);
         var effect = new IngredientMealEffect { Healing = IngredientMealEffect.RollPercent(game.Actions.Rng!), LessFatigue = true, Duration = Effect.Indefinite };
         game.Player.ApplyEffect(effect);
         game.AddLine(LogColor.Mark('G', $"你吃了{CookbookRecipes.PresetName}。{effect.Details}"));
+        return true;
+    }
+
+    // 吃完還是明顯疲勞以上：這一餐沒有加成，寫一句
+    internal static bool TooTiredToGain(GameState game)
+    {
+        if (!Fatigue.TooTired(game.Player)) return false;
+        game.Log.Add("你太累了，這一餐沒有加成。");
         return true;
     }
 
@@ -104,7 +118,7 @@ public static class Cooking
             return;
         }
         game.Log.Add($"你煮好{meal.BaseName}吃了，準備睡一覺。");
-        meal.GetPart<CookedMeal>()!.Eaten(game);
+        meal.GetPart<CookedMeal>()!.Eaten(game, resting: true);
         game.CampRest(longRest: true);
     }
 }

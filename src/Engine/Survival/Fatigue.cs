@@ -61,7 +61,12 @@ public sealed class Fatigue : Part, IHandle<EndTurnEvent>, IHandle<DrankLiquidEv
         {
             if (sleep.RestTurns > 0) Recover(RestPerTurn);
         }
-        else Add(Parent.GetEffect<IngredientMealEffect>() is { LessFatigue: true } ? PerTurn / 2 : PerTurn);
+        else
+        {
+            Add(Parent.GetEffect<IngredientMealEffect>() is { LessFatigue: true } ? PerTurn / 2 : PerTurn);
+            // 長休睡到一半就醒、還是太累：那一餐的加成沒了
+            if (TooTired(Parent)) Parent.RemoveEffects(e => e is CookedEffect);
+        }
         // 極度疲勞：上一回合就到頂了、這回合還沒恢復，擲 1d 體質，擲出 1 扣生命（照 Qud 的脫水）
         if (spent && Stage == FatigueStage.Extreme && e.Rng.Next(Math.Max(1, Parent.Stat(Stats.Constitution))) == 0)
             Damage.Deal(Parent, CollapseDamage, null, new[] { DamageTags.Exhaustion, DamageTags.Unavoidable });

@@ -232,6 +232,29 @@ public class KitchenTests
         Assert.Equal(0, dish.GetPart<Commerce>()!.Value);
     }
 
+    // 吃完還是明顯疲勞以上就沒有加成，只恢復 1000；吃完掉到界線以下的照樣有
+    [Theory]
+    [InlineData(50000, false)]
+    [InlineData(Fatigue.ObviousAt + 1000, false)]
+    [InlineData(Fatigue.ObviousAt + 900, true)]
+    public void 明顯疲勞以上吃料理與漿果餅沒有加成(int value, bool gains)
+    {
+        var (g, oven) = ByOven();
+        var f = g.Player.AddPart(new Fatigue());
+        foreach (var preset in new[] { false, true })
+        {
+            f.Recover(Fatigue.Max);
+            f.Recover(-value);
+            g.Player.RemoveEffects(e => e is CookedEffect);
+            g.Log.Clear();
+            if (preset) g.Perform(oven, Oven.FixedMeal);
+            else g.Perform(g.Bag.Add(CookedMeal.Create("燉菜", [Ingredient.HP])), Food.Eat);
+            Assert.Equal(gains, g.Player.Effects.Any(e => e is CookedEffect));
+            Assert.Equal(!gains, g.Log.Contains("你太累了，這一餐沒有加成。"));
+            Assert.InRange(f.Value, value - 1000, value - 980);
+        }
+    }
+
     // R19：灶台的固定菜色「漿果餅」（名字在資料檔）：不用材料、直接吃，自然回血 +10～15%、疲勞增加慢一半，到明顯疲勞為止；營火沒有
     [Fact]
     public void 灶台的固定菜色不用材料_回血加疲勞慢一半_到明顯疲勞為止()

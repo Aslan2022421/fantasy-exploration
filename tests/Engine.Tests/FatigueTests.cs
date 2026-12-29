@@ -133,6 +133,35 @@ public class FatigueTests
         Assert.DoesNotContain(g.Log, l => l.Contains("失手了"));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void 射箭與投擲也會失手_恢復就不會(bool shoot)
+    {
+        var (g, f) = Tired(Fatigue.SevereAt);
+        g.Player.GetStat(Stats.Agility)!.BaseValue = 2_000_016;
+        g.Player.GetStat(Stats.Strength)!.BaseValue = 26;
+        var foe = ConditionTests.Put(g, "Wolf", 4, 0);
+        foe.ApplyEffect(new ParalyzedEffect { Duration = 9000 });
+        var supply = GameObjectFactory.Create(shoot ? "WoodenArrow" : "CopperDagger");
+        supply.GetPart<Stacker>()!.Count = 500;
+        g.Bag.Add(supply);
+        if (!shoot) Assert.True(g.Equip(supply, Body.Slots.Single(s => s.Id == Body.ThrownSlot)));
+        TestData.Look(g);
+        void Attack()
+        {
+            if (shoot) g.Fire(foe.X, foe.Y);
+            else g.Throw(foe.X, foe.Y);
+        }
+        for (var i = 0; i < 200 && !g.Log.Any(l => l.Contains("失手了")); i++) Attack();
+        Assert.Contains(g.Log, l => l.Contains("失手了") && l.Contains("造成"));
+        f.Recover(Fatigue.Max);
+        g.Log.Clear();
+        for (var i = 0; i < 40; i++) Attack();
+        Assert.Contains(g.Log, l => l.Contains("造成"));
+        Assert.DoesNotContain(g.Log, l => l.Contains("失手了"));
+    }
+
     [Fact]
     public void 極度疲勞會累死()
     {

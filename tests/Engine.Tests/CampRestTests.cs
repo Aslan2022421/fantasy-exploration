@@ -34,7 +34,7 @@ public class CampRestTests
         var (g, fire, f) = ByFire(20000);
         g.Player.GetStat(Stats.Speed)!.BaseValue = speed;
         var start = g.TurnsSurvived;
-        g.Perform(fire, Campfire.Cook);
+        g.Perform(fire, Campfire.ShortRest);
         Assert.Equal("睡覺中：還剩 50 回合", g.AutoProgress);
         SleepOut(g);
         Assert.InRange(g.TurnsSurvived - start, 50, 51);
@@ -67,13 +67,13 @@ public class CampRestTests
         var (g, fire, _) = ByFire(50000);
         for (var i = 0; i < 2; i++)
         {
-            g.Perform(fire, Campfire.Cook);
+            g.Perform(fire, Campfire.ShortRest);
             SleepOut(g);
         }
         // 選單不寫剩幾次，用完了照樣列，選了才說
         Assert.Contains(g.ActionsFor(fire), a => a.Text == "短休");
         var start = g.TurnsSurvived;
-        g.Perform(fire, Campfire.Cook);
+        g.Perform(fire, Campfire.ShortRest);
         Assert.Equal((false, start), (g.AutoRunning, g.TurnsSurvived));
         Assert.Contains("你已經短休 2 次了，要先長休。", g.Log);
         // 長休睡到一半醒來不補
@@ -135,16 +135,16 @@ public class CampRestTests
     {
         var (g, fire, _) = ByFire(20000);
         g.Zone.TryMove(g.Player, fire.X, fire.Y);
-        g.Perform(fire, Campfire.Cook);
+        g.Perform(fire, Campfire.ShortRest);
         Assert.Contains("你站在火上，不能在這裡睡。", g.Log);
         g.Zone.TryMove(g.Player, fire.X - 1, fire.Y);
         var wolf = ConditionTests.Put(g, "Wolf", -8, 0);
         TestData.Look(g);
-        g.Perform(fire, Campfire.Cook);
+        g.Perform(fire, Campfire.ShortRest);
         Assert.Contains("看到狼，不能休息。", g.Log);
         g.Zone.Remove(wolf);
         g.Player.ApplyEffect(new BurningEffect { Duration = Effect.Indefinite });
-        g.Perform(fire, Campfire.Cook);
+        g.Perform(fire, Campfire.ShortRest);
         Assert.Contains("你著火了，不能休息。", g.Log);
         Assert.Equal((false, 2), (g.AutoRunning, g.ShortRestsLeft));
     }

@@ -37,15 +37,15 @@ public class CookingTests
     private static void NoTasty(GameState g) => g.Player.RemoveEffects(e => e is MealEffect);
 
     [Fact]
-    public void 身上有材料時營火先問放什麼_沒有就直接煮()
+    public void 營火只有短休與長休_身上有材料時先亮著長休_按鍵不重複()
     {
         var (g, fire, _) = ByFire();
-        Assert.Equal(Campfire.Cook, g.UseOf(fire)!.Command);
+        Assert.Equal(Campfire.ShortRest, g.UseOf(fire)!.Command);
         Give(g, "BoarMeat");
-        Assert.Equal(Campfire.Cook, g.UseOf(fire)!.Command);
+        Assert.Equal(Campfire.ShortRest, g.UseOf(fire)!.Command);
         Give(g, "BoarJerky");
-        Assert.Equal(Campfire.CookWith, g.UseOf(fire)!.Command);
-        Assert.Contains(g.ActionsFor(fire), a => a.Command == Campfire.Cook);
+        Assert.Equal(Campfire.LongRest, g.UseOf(fire)!.Command);
+        Assert.Equal(new[] { ('C', "長休"), ('L', "查看"), ('R', "烤肉"), ('S', "短休"), ('W', "看狀態") }, g.ActionsFor(fire).Select(a => (a.Key, a.Text)));
     }
 
     [Theory]

@@ -157,9 +157,9 @@ public class KitchenTests
         // R17：灶台也能煮（隨便煮、選材料煮、照食譜煮），但沒有烤肉（要會吃東西的人才列煮食）
         if (g.Player.GetPart<Fatigue>() is null) g.Player.AddPart(new Fatigue());
         var commands = g.ActionsFor(oven).Select(a => a.Command).ToList();
-        Assert.Contains(Campfire.Cook, commands);
-        Assert.Contains(Campfire.CookWith, commands);
-        Assert.Contains(Campfire.CookRecipe, commands);
+        Assert.Contains(Oven.Cook, commands);
+        Assert.Contains(Oven.CookWith, commands);
+        Assert.Contains(Oven.CookRecipe, commands);
         Assert.DoesNotContain(Campfire.Roast, commands);
     }
 
@@ -197,8 +197,8 @@ public class KitchenTests
         f.Recover(-10000);
         Assert.Equal(Oven.Preserve, g.UseOf(oven)!.Command);
         var start = g.TurnsSurvived;
-        g.Perform(oven, Campfire.Cook);
-        g.Perform(oven, Campfire.Cook);
+        g.Perform(oven, Oven.Cook);
+        g.Perform(oven, Oven.Cook);
         var plain = g.Bag.Objects.Single(o => o.HasPart<CookedMeal>());
         Assert.Equal(("隨便煮的一餐", 2, start, 10000), (plain.BaseName, plain.Count, g.TurnsSurvived, f.Value));
         Assert.False(g.AutoRunning);
@@ -207,9 +207,9 @@ public class KitchenTests
         Assert.DoesNotContain(g.Player.Effects, e => e is CookedEffect);
 
         Give(g, "BoarJerky", 2);
-        g.Perform(oven, Campfire.CookRecipe);
+        g.Perform(oven, Oven.CookRecipe);
         Assert.Contains("你還不會煮任何食譜。", g.Log);
-        Assert.Contains(g.ActionsFor(oven), a => a.Command == Campfire.CookWith && a.Text == "選材料煮");
+        Assert.Contains(g.ActionsFor(oven), a => a.Command == Oven.CookWith && a.Text == "選材料煮");
         Assert.True(Cooking.Cook(g, oven, new[] { g.Bag.Objects.Single(o => o.Blueprint == "BoarJerky") }));
         Assert.Equal(1, Have(g, "BoarJerky"));
         var stew = CookbookRecipes.Find("GoatJerky_ReedRootSheaf")!;

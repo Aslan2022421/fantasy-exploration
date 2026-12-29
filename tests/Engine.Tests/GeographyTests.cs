@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 世界本來的樣子（Geography）：海陸、山脈、湖、河、乾濕
+// 世界本來的樣子（Geography）：海陸、山脈、雨、湖、河、乾濕
 public class GeographyTests
 {
     private static readonly List<(int Seed, Geography World)> Worlds = Enumerable.Range(0, 60).Select(s => (s, new Geography(s))).ToList();
@@ -36,12 +36,12 @@ public class GeographyTests
     }
 
     [Fact]
-    public void 河從山上一格一格往低處流_流到海或湖或別條河()
+    public void 河一格一格往低處流_流到海或湖或別條河()
     {
         Assert.All(Worlds, w => Assert.All(w.World.Rivers, r =>
         {
             var g = w.World;
-            Assert.True(g.IsMountain(r.Cells[0].x, r.Cells[0].y), $"種子 {w.Seed} 的河 {r.Cells[0]} 不是從山上流下來");
+            Assert.True(r.Cells.Count >= 4);
             var course = r.Cells.Append(r.Mouth).ToList();
             for (var i = 1; i < course.Count; i++)
             {
@@ -67,12 +67,41 @@ public class GeographyTests
     [Fact]
     public void 湖在陸地裡_不貼著海_大小有限()
     {
-        Assert.All(Worlds, w => Assert.All(w.World.Lakes(), lake =>
+        Assert.All(Worlds, w => Assert.All(w.World.Lakes, lake =>
         {
-            Assert.InRange(lake.Count, 2, 50);
-            Assert.DoesNotContain(lake.SelectMany(Beside), n => w.World.IsSea(n.x, n.y));
+            Assert.InRange(lake.Cells.Count, 2, 50);
+            Assert.DoesNotContain(lake.Cells.SelectMany(Beside), n => w.World.IsSea(n.x, n.y));
         }));
-        Assert.Contains(Worlds, w => w.World.Lakes().Count > 0);
+    }
+
+    // 出口在湖岸，比湖面低；有的湖收到的水不夠，沒有出口
+    [Fact]
+    public void 湖從最低的岸流出去_也有沒有出口的()
+    {
+        var lakes = Worlds.SelectMany(w => w.World.Lakes.Select(l => (g: w.World, l))).ToList();
+        Assert.Contains(lakes, a => a.l.Outlet == null);
+        var open = lakes.Where(a => a.l.Outlet != null).ToList();
+        Assert.NotEmpty(open);
+        Assert.All(open, a =>
+        {
+            var (g, at) = (a.g, a.l.Outlet!.Value);
+            Assert.True(g.IsLand(at.x, at.y));
+            Assert.Contains(at, a.l.Cells.SelectMany(Beside));
+            Assert.All(a.l.Cells, p => Assert.True(g.Height(p.x, p.y) > g.Height(at.x, at.y)));
+            Assert.All(a.l.Cells.SelectMany(Beside).Where(p => !g.IsLake(p.x, p.y)), p => Assert.True(g.Height(p.x, p.y) >= g.Height(at.x, at.y)));
+        });
+    }
+
+    // 山迎著西風的那一邊雨多，翻過去就少
+    [Fact]
+    public void 山的西坡雨多_背風面雨少()
+    {
+        var ridges = Worlds.SelectMany(w => Geography.Cells.Where(p => p.x is > 3 and < ZoneManager.MapWidth - 4 && w.World.IsMountain(p.x, p.y)
+            && Enumerable.Range(1, 3).All(i => w.World.IsLand(p.x - i, p.y) && w.World.IsLand(p.x + i, p.y))
+            && !w.World.IsMountain(p.x - 3, p.y) && !w.World.IsMountain(p.x + 3, p.y)).Select(p => (w.World, p))).ToList();
+        double Rain(int dx) => ridges.Average(r => r.World.Rain(r.p.x + dx, r.p.y));
+        Assert.True(Rain(-1) > 1.5 * Rain(3), $"西坡 {Rain(-1):0.00}，背風面 {Rain(3):0.00}");
+        Assert.True(Rain(-3) > 1.2 * Rain(3), $"山前 {Rain(-3):0.00}，背風面 {Rain(3):0.00}");
     }
 
     [Fact]

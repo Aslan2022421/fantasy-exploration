@@ -13,8 +13,8 @@ internal static class LandReport
         [WorldShape.Continent] = "大陸", [WorldShape.Peninsula] = "半島", [WorldShape.InlandSea] = "內海",
     };
 
-    private sealed record Row(int Seed, WorldShape Shape, double Land, double Mountain, double Main, int Islands, int Rivers, double RiverLength, int LongestRiver,
-        int Uphill, int Cut, int Lakes, double LakeSize, int BiggestLake, double Dry, double Wet, int EdgeLand, int Abreast);
+    private sealed record Row(int Seed, WorldShape Shape, double Land, double Mountain, double Main, int Islands, int Rivers, int ShortestRiver, double RiverLength, int LongestRiver,
+        int Uphill, int Cut, int Lakes, double LakeSize, int BiggestLake, double Dry, double Wet, int EdgeLand, int Abreast, int OpenLakes, int LakeRivers, double Rain, int RiverLand);
 
     public static void Print(int seed, int worlds)
     {
@@ -29,7 +29,7 @@ internal static class LandReport
                 return $"{all[0].ToString(format)}／{all[all.Count / 2].ToString(format)}／{all[^1].ToString(format)}";
             }
             Console.WriteLine($"　{name}：陸地占世界 {Of(r => r.Land)}%　山地占陸地 {Of(r => r.Mountain)}%　最大那塊占陸地 {Of(r => r.Main)}%　另外幾塊陸地 {Of(r => r.Islands)}");
-            Console.WriteLine($"　　河 {Of(r => r.Rivers)} 條，平均長 {Of(r => r.RiverLength, "0.0")} 格，最長 {Of(r => r.LongestRiver)} 格　湖 {Of(r => r.Lakes)} 座，平均 {Of(r => r.LakeSize, "0.0")} 格，最大 {Of(r => r.BiggestLake)} 格　陸地乾濕：最乾 {Of(r => r.Dry, "0.00")}，最濕 {Of(r => r.Wet, "0.00")}");
+            Console.WriteLine($"　　河 {Of(r => r.Rivers)} 條，平均長 {Of(r => r.RiverLength, "0.0")} 格，最長 {Of(r => r.LongestRiver)} 格　湖 {Of(r => r.Lakes)} 座，平均 {Of(r => r.LakeSize, "0.0")} 格，最大 {Of(r => r.BiggestLake)} 格，有出口的 {Of(r => r.OpenLakes)} 座、流出來夠大成河的 {Of(r => r.LakeRivers)} 座　河共 {Of(r => r.RiverLand)} 格　平均雨量 {Of(r => r.Rain, "0.00")}　陸地乾濕：最乾 {Of(r => r.Dry, "0.00")}，最濕 {Of(r => r.Wet, "0.00")}");
         }
         void Bad(string what, Func<Row, bool> of) =>
             Console.WriteLine($"　{what}：{rows.Count(of)} 個世界{string.Concat(rows.Where(of).Take(5).Select(r => $"（種子 {r.Seed}）"))}");
@@ -37,11 +37,14 @@ internal static class LandReport
         Bad("河往高處流", r => r.Uphill > 0);
         Bad("河斷在半路", r => r.Cut > 0);
         Bad("最大那塊陸地不到世界的 25%", r => r.Land * r.Main / 100 < 25);
+        Bad("有的河不到 4 格", r => r.ShortestRiver < 4);
         Bad("有河並排", r => r.Abreast > 0);
         Console.WriteLine($"　　並排的格子共 {rows.Sum(r => r.Abreast)} 對");
         Bad("沒有山地", r => r.Mountain == 0);
         Bad("沒有河", r => r.Rivers == 0);
         Bad("沒有湖", r => r.Lakes == 0);
+        var quarter = rows.Count / 4;
+        Console.WriteLine($"　平均 {rows.Average(r => r.Rivers):0.0} 條河；雨最少的四分之一平均 {rows.OrderBy(r => r.Rain * r.Land).Take(quarter).Average(r => r.Rivers):0.0} 條，最多的四分之一 {rows.OrderByDescending(r => r.Rain * r.Land).Take(quarter).Average(r => r.Rivers):0.0} 條");
         Time("現在的地形（Terrains）", s => new Terrains(s));
         Time("新的世界（Geography）", s => new Geography(s));
     }
@@ -62,7 +65,7 @@ internal static class LandReport
     {
         var g = new Geography(seed);
         var land = Geography.Cells.Where(p => g.IsLand(p.x, p.y)).ToList();
-        var (masses, lakes, rivers) = (g.Landmasses(), g.Lakes(), g.Rivers);
+        var (masses, lakes, rivers) = (g.Landmasses(), g.Lakes, g.Rivers);
         var wet = land.Select(p => g.Wetness(p.x, p.y)).ToList();
         int Uphill(RiverCourse r)
         {
@@ -70,10 +73,11 @@ internal static class LandReport
             return Enumerable.Range(1, all.Count - 1).Count(i => g.Height(all[i].x, all[i].y) >= g.Height(all[i - 1].x, all[i - 1].y));
         }
         return new Row(seed, g.Shape, 100.0 * land.Count / (W * H), 100.0 * land.Count(p => g.IsMountain(p.x, p.y)) / land.Count, 100.0 * masses[0].Count / land.Count, masses.Count - 1,
-            rivers.Count, rivers.Select(r => (double)r.Cells.Count).DefaultIfEmpty().Average(), rivers.Select(r => r.Cells.Count).DefaultIfEmpty().Max(),
+            rivers.Count, rivers.Select(r => r.Cells.Count).DefaultIfEmpty(int.MaxValue).Min(), rivers.Select(r => (double)r.Cells.Count).DefaultIfEmpty().Average(), rivers.Select(r => r.Cells.Count).DefaultIfEmpty().Max(),
             rivers.Sum(Uphill), rivers.Count(r => g.IsLand(r.Mouth.x, r.Mouth.y) && !g.IsRiver(r.Mouth.x, r.Mouth.y)),
-            lakes.Count, lakes.Select(l => (double)l.Count).DefaultIfEmpty().Average(), lakes.Select(l => l.Count).DefaultIfEmpty().Max(), wet.Min(), wet.Max(),
-            land.Count(p => p.x is 0 or W - 1 || p.y is 0 or H - 1), Abreast(g));
+            lakes.Count, lakes.Select(l => (double)l.Cells.Count).DefaultIfEmpty().Average(), lakes.Select(l => l.Cells.Count).DefaultIfEmpty().Max(), wet.Min(), wet.Max(),
+            land.Count(p => p.x is 0 or W - 1 || p.y is 0 or H - 1), Abreast(g), lakes.Count(l => l.Outlet != null), lakes.Count(l => l.Outlet is { } o && g.IsRiver(o.x, o.y)),
+            land.Average(p => g.Rain(p.x, p.y)), land.Count(p => g.IsRiver(p.x, p.y)));
     }
 
     // 兩格河靠在一起，卻不是上下游：河並排，或自己繞回來貼著自己

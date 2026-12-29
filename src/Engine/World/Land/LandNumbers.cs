@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 陸地、海、山脈、河、湖、乾濕用的數字，全部集中在這裡。做法照舊版 v0.1.7 的 continent.js、geography.js，數字換算成這裡的地圖大小，再用 tools/Measure 的「地理」調。
+// 陸地、海、山脈、雨、湖、河、乾濕用的數字，全部集中在這裡，用 tools/Measure 的「地理」調。海陸與山脈的做法照舊版 v0.1.7 的 continent.js，雨、湖、河照 Fantasy Map Simulator，數字換算成這裡的地圖大小。
 // 長度的單位是世界地圖一格的寬：一格在畫面上是 8×12，直的一格算 RowHeight 那麼長，畫出來才不會壓扁
 internal static class LandNumbers
 {
@@ -53,10 +53,18 @@ internal static class LandNumbers
     public const double LakeDepth = 0.14, LakeDrop = 0.03;
     public const int LeastLake = 2, MostLake = 50;
 
-    // 河：每格山地當源頭的機率、至少流過幾格才留；源頭跟別條河至少隔幾格
-    public const int SpringPercent = 15, ShortestRiver = 4, SpringGap = 3;
+    // 這麼多格以下的湖，跟海只隔一格這麼低的地，就挖通變成海灣；挖通之後的高度
+    public const int BayLake = 10;
+    public const double SpitHeight = 0.1, BayFloor = Waterline - 0.05;
 
-    // 乾濕：起伏的波長；離水幾格以內比較濕、緊貼水邊加多少；往西看幾格找山、山每高 1 乾多少、最多乾多少（風從西邊吹來）
-    public const double WetWave = 26, ShoreWet = 0.25, ShadowPerHeight = 0.8, MostShadow = 0.35;
-    public const int WetRange = 5, ShadowRange = 6;
+    // 雨：平地每過一格下掉幾成水氣；有的地方多、有的地方少，差多少、波長多長；爬到 LiftFrom 以上時每高 1 再下幾成；經過水面每格補回缺的幾成
+    public const double RainShare = 0.025, RainPatches = 0.6, PatchWave = 20, LiftFrom = 0.3, LiftShare = 1.3, SeaRefill = 0.25;
+
+    // 湖每格蒸發多少；水累積到多少才是河，河至少幾格
+    public const double LakeEvaporation = 4, RiverFlow = 15;
+    public const int ShortestRiver = 4;
+
+    // 乾濕：雨量多少算中間；離水幾格以內比較濕、緊貼水邊加多少
+    public const double MiddleRain = 0.6, ShoreWet = 0.25;
+    public const int WetRange = 5;
 }

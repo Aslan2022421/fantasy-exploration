@@ -105,12 +105,12 @@ public class ColdLandTests
     }
 
     [Fact]
-    public void 礦坑是鐵礦坑_挖得到冰晶礦()
+    public void 礦坑是鐵礦坑_挖得到少量冰晶礦()
     {
         foreach (var land in new[] { "WorldTaiga", "WorldTundra" })
         {
             var weights = Mine.ParseWeights(Terrains.Tag(land, "Mine"));
-            Assert.Equal((45, 40), (weights["IronOre"], weights["FrostCrystal"]));
+            Assert.Equal((45, 6), (weights["IronOre"], weights["FrostCrystal"]));
             var mines = Enumerable.Range(0, 60).SelectMany(i =>
             {
                 var z = new Zone();

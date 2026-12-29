@@ -25,7 +25,7 @@
     <tag Name="PartyPercent" Value="0" />
     <tag Name="Plant" Value="ColdBerryPlant" />
     <tag Name="PlantCount" Value="5-12" />
-    <tag Name="Mine" Value="IronOre:45,FrostCrystal:40,Stone:10,TinOre:12" />
+    <tag Name="Mine" Value="IronOre:45,FrostCrystal:6,Stone:10,TinOre:12" />
   </object>
 
   <object Name="WorldTundra" Inherits="WorldTerrain">
@@ -43,7 +43,7 @@
     <tag Name="PartyPercent" Value="0" />
     <tag Name="Plant" Value="LabradorTeaPlant" />
     <tag Name="PlantCount" Value="8-20" />
-    <tag Name="Mine" Value="IronOre:45,FrostCrystal:40,Stone:10,TinOre:12" />
+    <tag Name="Mine" Value="IronOre:45,FrostCrystal:6,Stone:10,TinOre:12" />
   </object>
 
   <!-- 地面是冰雪：照舊版 old-v37.1 的冰川 -->

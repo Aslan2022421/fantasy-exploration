@@ -138,7 +138,7 @@ public class MarketTests
     {
         var m = Markets.Value[0];
         var g = new GameState(m.World.WorldSeed);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         g.GoTo(m.Zones[0].WX, m.Zones[0].WY);
         Assert.Equal(ZoneManager.MarketName, g.Zone.Name);
         GameObject Beside(string blueprint)

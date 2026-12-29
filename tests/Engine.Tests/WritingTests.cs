@@ -12,7 +12,7 @@ public class WritingTests
         var g = new GameState(seed, openField: true) { UseLight = false };
         g.Actions.VaryEnergy = false;
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && !o.HasTag("Floor")).ToList()) g.Zone.Remove(o);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         TestData.Look(g);
         return g;
     }

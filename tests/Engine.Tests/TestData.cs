@@ -40,10 +40,10 @@ internal static class TestData
     [System.Runtime.CompilerServices.ModuleInitializer]
     internal static void NoRandomMods() => ItemMods.Chance = 0;
 
-    // 跑很久的測試用：冒險者不會餓不會渴，也不帶水袋
-    public static void NeverThirsty(GameState g)
+    // 跑很久的測試用：冒險者不會累，也不帶水袋
+    public static void NeverTired(GameState g)
     {
-        g.Player.RemovePart(g.Player.GetPart<Stomach>()!);
+        g.Player.RemovePart(g.Player.GetPart<Fatigue>()!);
         g.Bag.Objects.RemoveAll(o => o.HasPart<LiquidVolume>());
     }
 

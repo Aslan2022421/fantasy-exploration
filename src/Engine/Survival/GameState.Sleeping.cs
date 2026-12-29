@@ -37,7 +37,7 @@ public sealed partial class GameState
     internal bool SleepTicked()
     {
         if (VoluntarySleep != null) return true;
-        FinishAuto("你結束睡覺。");
+        FinishAuto(Player.GetPart<Fatigue>() is { } fatigue ? $"你結束睡覺。你現在{fatigue.StageName}。" : "你結束睡覺。");
         return false;
     }
 

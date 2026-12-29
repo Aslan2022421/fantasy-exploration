@@ -12,6 +12,7 @@ public class MerchantTests
     {
         var g = new GameState(seed);
         foreach (var o in g.Zone.AllObjects().Where(o => o.IsCreature && o != g.Player && o.Blueprint != "Merchant").ToList()) g.Zone.Remove(o);
+        TestData.NeverTired(g);
         g.Actions.VaryEnergy = false;
         return g;
     }

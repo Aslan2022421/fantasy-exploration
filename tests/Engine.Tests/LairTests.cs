@@ -240,7 +240,7 @@ public class LairTests
     public void 路過據點約一成機率發現_去了就到那一區_知道的不再問()
     {
         var g = new GameState(5) { CanGetLost = false };
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         var villages = g.World.Villages.Select(v => (v.x / 3, v.y / 3)).ToHashSet();
         var lair = g.World.Lairs.All.First(l => !villages.Contains((l.WX / 3, l.WY / 3)) && l.WX / 3 > 0 && g.World.Lairs.All.Count(o => (o.WX / 3, o.WY / 3) == (l.WX / 3, l.WY / 3)) == 1);
         Assert.True(g.EnterWorldMap());

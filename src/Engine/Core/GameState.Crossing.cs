@@ -101,7 +101,6 @@ public sealed partial class GameState
         }
         QuestsArrived();
         TryRegainBearings(next, visitedBefore);
-        if (!next.IsWorldMap) Player.GetPart<Stomach>()?.EndTravel();
         BringCompanions();
         BringMount(next);
     }

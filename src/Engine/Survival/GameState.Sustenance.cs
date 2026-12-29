@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 飢渴的警告
+// 太累之類的警告
 public sealed partial class GameState
 {
     // 還沒跳出來的警告（標題、內容）；畫面跳完就拿掉

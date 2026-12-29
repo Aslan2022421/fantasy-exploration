@@ -157,7 +157,7 @@ public class VillagePlanTests
         foreach (var seed in new[] { 3, 5, 8 })
         {
             var g = new GameState(seed);
-            TestData.NeverThirsty(g);
+            TestData.NeverTired(g);
             // 站著不動的人，讓時間走到晚上再多過一陣子
             for (var i = 0; i < 3000 && g.Now.IsDay; i++) g.Actions.PassAlone(g.Player, 1, ActionManager.ActionCost);
             Assert.False(g.Now.IsDay);

@@ -196,7 +196,7 @@ public class SettlementTests
             return AllOf(zm).Where(s => s.Size == SettlementSize.Large && zm.Cards!.Village(s.Home.x, s.Home.y)!.Nation.Village == s.Home).Select(s => (n, s));
         }).First();
         var g = new GameState(seed);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         g.GoTo(s.Home.x, s.Home.y);
         var trouble = g.TroubleHere;
         Assert.NotNull(trouble);

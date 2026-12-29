@@ -24,8 +24,8 @@ public sealed partial class GameState
     // 空白鍵會做的那一件；不能用的東西是 null
     public ObjectAction? UseOf(GameObject o) => ActionsFor(o).Where(a => a.Use).MaxBy(a => a.Default);
 
-    // 空白鍵與左鍵不直接做，打開選單讓人挑：灶台與鍋爐能做的事很多（R36）
-    public static bool OpensMenu(GameObject o) => o.HasPart<Oven>();
+    // 空白鍵與左鍵不直接做，打開選單讓人挑：灶台與鍋爐能做的事很多（R36），營火一按就會短休、用掉一次
+    public static bool OpensMenu(GameObject o) => o.HasPart<Oven>() || o.HasPart<Campfire>();
 
     // 提示上寫的「用它會做什麼」；不能用的是空字串
     public string UseText(GameObject o) => UseOf(o) is not { } use ? "" : OpensMenu(o) ? "使用" : use.Text;

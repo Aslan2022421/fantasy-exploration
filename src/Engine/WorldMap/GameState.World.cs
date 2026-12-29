@@ -34,7 +34,7 @@ public sealed partial class GameState
     public bool EnterWorldMap()
     {
         if (PlayerDead || Zone.Z != Zone.SurfaceZ || BlockedByEnclosure()) return false;
-        if (Player.HasEffect<FamishedEffect>()) { Log.Add("你餓得走不了遠路。"); return false; }
+        if (Fatigue.TooTired(Player)) { Log.Add("你累得走不了遠路。"); return false; }
         if (Lost != null) { Log.Add("你迷路了，不知道該往哪裡走！"); return false; }
         if (ThreatNear) { Log.Add("附近有敵人！"); return false; }
         if (Player.IsOverburdened) { Log.Add("你帶的東西太重，走不動！"); return false; }
@@ -82,6 +82,8 @@ public sealed partial class GameState
         int tx = Player.X + dx, ty = Player.Y + dy;
         if (!Zone.Inside(tx, ty)) { Log.Add("不能往那裡走。"); return; }
         if (TooHeavyToMove()) return;
+        // 趕路趕到太累：只能下來休息
+        if (Fatigue.TooTired(Player)) { Log.Add("你累得走不了遠路。"); return; }
         Discovery = null;
         var terrain = Zone.ObjectsAt(Player.X, Player.Y).Select(o => o.GetPart<TerrainTravel>()).First(t => t != null)!;
         if (CanGetLost && rng.Next(100) < terrain.LostPercent && GetLost()) return;
@@ -101,7 +103,6 @@ public sealed partial class GameState
         CheckLowHpWarning();
         MapReturn = "";
         Zone.TryMove(Player, tx, ty);
-        if (Player.GetPart<Stomach>() is { } stomach) stomach.Travel();
         UpdateFov();
         foreach (var v in PlacesIn(tx, ty))
             if (!KnowsVillage(v.x, v.y) && !KnowsLair(v.x, v.y) && !KnowsRuin(v.x, v.y) && rng.Next(100) < DiscoverPercent) Discovery = v;

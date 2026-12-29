@@ -36,7 +36,7 @@ internal sealed partial class PlaceMenus
             if (Game.ReadCookPage(book, page) is not { } p) return;
             var rows = new List<ListRow> { new(null, p.Dish.Name, "", null) };
             rows.AddRange(UiText.Wrap($"材料：{p.Dish.IngredientText}", ListWindow.Cols - 6).Select(l => new ListRow(null, l, "", null)));
-            rows.AddRange(UiText.Wrap($"效果：{p.Dish.EffectText}，到變餓為止。", ListWindow.Cols - 6).Select(l => new ListRow(null, l, "", null)));
+            rows.AddRange(UiText.Wrap($"效果：{p.Dish.EffectText}，{CookedEffect.Until}。", ListWindow.Cols - 6).Select(l => new ListRow(null, l, "", null)));
             var keys = new List<(Keys Key, Action Do)>();
             if (p.Page > 0) keys.Add((Keys.Left, () => OpenCookPage(book, p.Page - 1)));
             if (p.Page < p.Pages - 1) keys.Add((Keys.Right, () => OpenCookPage(book, p.Page + 1)));

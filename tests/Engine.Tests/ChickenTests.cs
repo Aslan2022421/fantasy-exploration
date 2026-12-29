@@ -75,7 +75,7 @@ public class ChickenTests
         g.Actions.VaryEnergy = false;
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && o.IsCreature).ToList()) g.Zone.Remove(o);
         foreach (var o in g.Zone.AllObjects().Where(o => o.Blueprint == "GroundBeetle").ToList()) g.Zone.Remove(o);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         var (dx, dy) = TestData.FreeDir(g);
         int bx = g.Player.X + dx, by = g.Player.Y + dy;
         var bug = GameObjectFactory.Create("GroundBeetle");

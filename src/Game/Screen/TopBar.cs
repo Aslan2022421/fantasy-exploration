@@ -5,7 +5,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 上方三行：第一行照 Qud 分三組，中間用橫線隔開：名字、體溫、飽食、水分、負重、錢幣｜迅捷、移動速度、護甲、閃避｜日期、時刻、日夜圖、地點；下面是生命長條、等級長條，跟地圖一樣寬，上下疊（照 Qud 的 PlayerStatusBar）
+// 上方三行：第一行照 Qud 分三組，中間用橫線隔開：名字、體溫、疲勞、負重、錢幣｜迅捷、移動速度、護甲、閃避｜日期、時刻、日夜圖、地點；下面是生命長條、等級長條，跟地圖一樣寬，上下疊（照 Qud 的 PlayerStatusBar）
 internal sealed class TopBar : Console
 {
     private static readonly Color Sep = new(60, 80, 80);
@@ -45,13 +45,14 @@ internal sealed class TopBar : Console
         var temperature = Thermal.Of(me);
         var burning = temperature >= Thermal.BurningAt;
         x += UiText.Print(this, x, 0, $"體溫 {temperature}{(burning ? " 著火" : "")}", burning ? Palette.Of(DfColor.LightRed) : Label);
-        if (me.GetPart<Stomach>() is { } stomach)
+        if (me.GetPart<Fatigue>() is { } fatigue)
         {
             x = Dots(x);
-            x += UiText.Print(this, x, 0, Stomach.NameOf(stomach.FoodStage), Palette.Of(stomach.FoodStage switch
-                { FoodStage.Famished => DfColor.LightRed, FoodStage.Hungry => DfColor.Yellow, _ => DfColor.Green })) + 1;
-            x += UiText.Print(this, x, 0, Stomach.NameOf(stomach.WaterStage), Palette.Of(stomach.WaterStage switch
-                { WaterStage.Dehydrated => DfColor.LightRed, WaterStage.Parched => DfColor.Red, WaterStage.Thirsty => DfColor.White, WaterStage.Quenched => DfColor.Green, _ => DfColor.LightGreen }));
+            x += UiText.Print(this, x, 0, fatigue.StageName, Palette.Of(fatigue.Stage switch
+            {
+                FatigueStage.Fresh => DfColor.LightGreen, FatigueStage.Rested => DfColor.Green, FatigueStage.Slight => DfColor.Yellow,
+                FatigueStage.Obvious => DfColor.Red, _ => DfColor.LightRed,
+            }));
         }
         x = Dots(x);
         x = Value(x, "負重", $"{me.CarriedWeight}/{me.MaxCarriedWeight}", me.IsOverburdened ? Palette.Of(DfColor.LightRed) : Color.White) + 2;

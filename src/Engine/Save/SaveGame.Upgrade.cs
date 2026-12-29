@@ -86,8 +86,8 @@ public static partial class SaveGame
 
     private static readonly HashSet<string> LaterParts = new() { nameof(ReflectDamage), nameof(Stinger), nameof(BleedingOnHit), nameof(SelfPreservation), nameof(SporePuffer), nameof(Choppable), nameof(Anvil), nameof(Preservable) };
 
-    // 存檔裡有、現在已經沒有的零件：讀到就略過（第 35 版以前的老虎有 ProneOnHit）
-    private static readonly HashSet<string> GoneParts = new() { "ProneOnHit" };
+    // 存檔裡有、現在已經沒有的零件：讀到就略過（第 35 版以前的老虎有 ProneOnHit，第 54 版以前的冒險者有飽食與水分、會極餓、會變成吸血鬼）
+    private static readonly HashSet<string> GoneParts = new() { "ProneOnHit", "Stomach", "FamishedEffect", "VampireEffect" };
 
     // 存檔裡有、現在已經沒有的東西：讀到就略過，地上、背包、身上的都一樣（第 49 版以前有發光菇）
     private static readonly HashSet<string> GoneBlueprints = new() { "GlowMushroom", "GlowMushroomPlant", "ShadeLens" };

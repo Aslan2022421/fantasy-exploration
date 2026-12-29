@@ -96,7 +96,7 @@ public class GiverTests
     public void 接下一件_另一件還在_都接了就不再有_讀檔與睡一晚都是同一個人()
     {
         var g = new GameState(1);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         var offers = g.OffersHere;
         Assert.Equal(2, offers.Count);
         var before = offers.Select(q => (q.Word, q.GiverId, q.Giver, q.Text)).ToList();

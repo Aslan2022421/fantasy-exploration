@@ -18,10 +18,6 @@ public sealed class GameOptions
     // 自動點熄火把：地表白天自動熄，晚上與地下自動點（Qud 的 OptionAutoTorch）
     public bool AutoTorch { get; set; } = true;
 
-    // 自動喝水與門檻：水分不到這麼多就從身上的容器喝一口（Qud 的 OptionAutoSip、OptionAutoSipLevel）
-    public bool AutoDrink { get; set; } = true;
-    public int AutoDrinkLevel { get; set; } = 20000;
-
     // 手上拿著挖掘工具走向牆就挖（Qud 的 OptionDigOnMove）
     public bool DigOnMove { get; set; } = true;
 

@@ -9,12 +9,12 @@ public class HarvestTests
 
     private const int Day = Calendar.TurnsPerDay;
 
-    // 沒有別的生物、不會餓的一局；時間先往前推幾天，採的那一回合才能往回調
+    // 沒有別的生物、不會累的一局；時間先往前推幾天，採的那一回合才能往回調
     private static GameState Quiet(int seed = 5)
     {
         var g = new GameState(seed);
         foreach (var o in g.Zone.Creatures.Where(o => o != g.Player).ToList()) g.Zone.Remove(o);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         g.Actions.VaryEnergy = false;
         g.Actions.Segments = 50L * Day * ActionManager.SegmentsPerTurn;
         g.Wait();

@@ -8,7 +8,7 @@
   <object Name="RawMeat" Inherits="Food">
     <part Name="Render" DisplayName="生肉" Color="Red" />
     <part Name="Physics" Weight="3" />
-    <part Name="Food" Satiation="Meal" IllOnEat="true" />
+    <part Name="Food" IllOnEat="true" />
     <part Name="Commerce" Value="2" />
     <description>還在滴血，生吃會生病。</description>
   </object>
@@ -197,7 +197,7 @@
     <part Name="Render" DisplayName="烤巨蜘蛛肉" />
   </object>
 
-  <!-- R25：雞與馬的肉，價錢與飽食照生肉（RawMeat） -->
+  <!-- R25：雞與馬的肉，價錢照生肉（RawMeat） -->
   <object Name="ChickenMeat" Inherits="RawMeat">
     <part Name="Render" DisplayName="雞肉" />
     <part Name="Food" Roasted="RoastChickenMeat" />

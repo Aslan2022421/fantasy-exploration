@@ -24,35 +24,28 @@ public sealed partial class GameState
     public List<string> MissingFor(Dish d) =>
         d.Ingredients.Where(bp => Cooking.HaveIngredient(this, bp) == 0).Select(GameObjectFactory.NameOf).ToList();
 
-    // 現在不能照這張食譜煮的原因；能煮是空的
-    public List<string> WhyNotDish(Dish d)
+    // 現在不能在這裡照這張食譜煮的原因；能煮是空的
+    public List<string> WhyNotDish(Dish d, GameObject place)
     {
         var why = new List<string>();
         if (!KnowsDish(d)) why.Add("還沒學會");
         if (MissingFor(d).Count > 0) why.Add("材料不夠");
         if (d.Kinds.Count == 0) why.Add("這道菜沒有效果");
-        if (Cooking.Cannot(this) is { } cannot) why.Add(cannot.TrimEnd('。'));
+        if (Cooking.Cannot(this, place) is { } cannot) why.Add(cannot.TrimEnd('。'));
         return why;
     }
 
-    // 照食譜煮：要學會、每種材料各一份、附近沒有敵人；補滿飽食，效果是那些材料的、固定拿最高值，到變餓為止，不花時間。
-    // 回傳有沒有煮成
-    public bool CookFromDish(Dish d)
+    // 照食譜煮：要學會、每種材料各一份、附近沒有敵人；效果是那些材料的、固定拿最高值。
+    // 營火煮了當場吃、接著長休，灶台與鍋爐的收進背包。回傳有沒有煮成
+    public bool CookFromDish(Dish d, GameObject place)
     {
         if (PlayerDead) return false;
         if (!KnowsDish(d)) { Log.Add("你還不會煮這道菜。"); return false; }
-        if (Cooking.Cannot(this) is { } cannot) { Log.Add(cannot); return false; }
+        if (Cooking.Cannot(this, place) is { } cannot) { Log.Add(cannot); return false; }
         if (MissingFor(d) is { Count: > 0 } missing) { Log.Add($"材料不夠，還缺{string.Join("、", missing)}。"); return false; }
         if (d.Kinds.Count == 0) { Log.Add("這道菜沒有效果。"); return false; }
         foreach (var bp in d.Ingredients) RemoveOne(Cooking.IngredientsOf(this).First(o => o.Blueprint == bp));
-        var stomach = Player.GetPart<Stomach>()!;
-        stomach.AddFood(Stomach.Max);
-        Player.RemoveEffects(e => e is CookedEffect);
-        stomach.Cooked();
-        var effect = IngredientMealEffect.From(d.Kinds, Actions.Rng, best: true);
-        effect.Duration = Effect.Indefinite;
-        Player.ApplyEffect(effect);
-        AddLine(LogColor.Mark('G', $"你照食譜煮了{d.Name}，吃飽了。{effect.Details}"));
+        Cooking.Serve(this, place, CookedMeal.Create(d.Name, d.Kinds, best: true));
         return true;
     }
 

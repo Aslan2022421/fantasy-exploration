@@ -19,7 +19,7 @@
     <part Name="Writer" />
     <part Name="Inventory" />
     <part Name="Body" />
-    <part Name="Stomach" />
+    <part Name="Fatigue" />
     <!-- 開局只帶一個半滿的水袋（使用者定）：這個世界不缺水，不照 Qud 帶五個 -->
     <inventoryobject Blueprint="HalfFullWaterskin" />
     <inventoryobject Blueprint="CopperLongSword" Equip="true" />

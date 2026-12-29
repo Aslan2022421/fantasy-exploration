@@ -229,8 +229,10 @@ public sealed partial class GameState
             return;
         }
         Marks.Add(new HitMark(victim.X, victim.Y, HitKind.Penetrated, shot.Penetrations));
-        Damage.Deal(victim, shot.Damage, Player, tags, bowObject,
+        var fumbled = Fatigue.Fumbles(Player, rng);
+        if (fumbled) blow += "，但是失手了";
+        Damage.Deal(victim, fumbled ? Fatigue.Fumbled(shot.Damage) : shot.Damage, Player, tags, bowObject,
             dealt => AddLine(LogColor.Mark(LogColor.OfPenetrations(shot.Penetrations), $"{blow}，穿透 {shot.Penetrations} 次，造成 {dealt} 點傷害。{check}")));
-        if (!shot.Cover) Behead(Player, victim);
+        if (!shot.Cover && !fumbled) Behead(Player, victim);
     }
 }

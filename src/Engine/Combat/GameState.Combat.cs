@@ -72,7 +72,9 @@ public sealed partial class GameState
         }
         if (hit.Critical) FloatCritical(target);
         var check = $"[命中率 {hit.HitPercent}%，穿透率 {hit.PenetrationPercent}%]";
-        var blow = $"{who}{weapon.Verb}中{target.Name}{(hit.Critical ? "要害" : "")}";
+        // 太累的會失手：傷害減半，不附帶其他效果
+        var fumbled = hit.Penetrations > 0 && Fatigue.Fumbles(attacker, rng);
+        var blow = $"{who}{weapon.Verb}中{target.Name}{(hit.Critical ? "要害" : "")}{(fumbled ? "，但是失手了" : "")}";
         if (hit.Penetrations == 0)
         {
             Tell(LogColor.Mark(attacker == Player ? 'r' : LogColor.Default, $"{blow}，沒有穿透護甲。") + check);
@@ -80,9 +82,10 @@ public sealed partial class GameState
             return;
         }
         if (hit.Critical) Splatter(target);
-        Damage.Deal(target, hit.Damage, attacker, null, weaponObject,
+        Damage.Deal(target, fumbled ? Fatigue.Fumbled(hit.Damage) : hit.Damage, attacker, null, weaponObject,
             dealt => Tell(LogColor.Mark(attacker == Player ? dealt > 0 ? 'g' : 'r' : target == Player && dealt > 0 ? 'R' : LogColor.Default,
                 $"{blow}，{LogColor.Mark(LogColor.OfPenetrations(hit.Penetrations), $"穿透 {hit.Penetrations} 次")}，造成 {dealt} 點傷害。{check}")));
+        if (fumbled) { Attacked(target, attacker); return; }
         if (hit.Critical && !target.IsDead) WeaponKinds.CriticalHit(attacker, target, weaponObject, rng);
         // 拿藥水打：穿透護甲就讓對方中這瓶藥，沒穿透的留著（前面就回去了）
         if (target.IsCreature) UsePotion(weaponObject, attacker, target);

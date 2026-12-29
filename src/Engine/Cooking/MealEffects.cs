@@ -1,8 +1,11 @@
 namespace FantasyExploration.Engine;
 
-// 吃了煮的東西得到的效果：到變餓為止（Stomach 拿掉），吃了下一餐有新的效果就換掉（Cooking）
+// 吃了煮的東西得到的效果：到明顯疲勞為止（Fatigue 拿掉），吃了下一餐有新的效果就換掉（Cooking）
 public abstract class CookedEffect : Effect
 {
+    // 加成到什麼時候，寫在效果後面
+    public const string Until = "到明顯疲勞為止";
+
     public override bool CountsDown => false;
 
     // 每次累積的自然回血變多少
@@ -82,8 +85,8 @@ public sealed class IngredientMealEffect : CookedEffect, IHandle<SavingThrowEven
     // 抵抗流血加多少（CookingDomainRegenLowtier_BleedResistUnit，8～12）
     public int BleedingSave { get; set; }
 
-    // 口渴速度減半（ProceduralCookingEffectUnit_LessThirst）
-    public bool LessThirst { get; set; }
+    // 疲勞增加慢一半（Fatigue）
+    public bool LessFatigue { get; set; }
 
     public override string Name => "用材料煮的一餐";
     public override int Healed(int gain) => (gain * (100 + Healing) + 99) / 100;
@@ -93,8 +96,8 @@ public sealed class IngredientMealEffect : CookedEffect, IHandle<SavingThrowEven
         HitpointsPercent > 0 ? $"生命上限 +{HitpointsPercent}%（{Hitpoints} 點）" : "",
         Healing > 0 ? $"自然回血 +{Healing}%" : "",
         BleedingSave > 0 ? $"抵抗流血 +{BleedingSave}" : "",
-        LessThirst ? "口渴速度減半" : "",
-    }.Where(s => s != "")) + "，到變餓為止。";
+        LessFatigue ? "疲勞增加慢一半" : "",
+    }.Where(s => s != "")) + $"，{Until}。";
 
     // 加成幾 %、抵抗流血加多少，都是從最少到最多抽
     public const int LeastPercent = 10, MostPercent = 15, LeastBleedingSave = 8, MostBleedingSave = 12;
@@ -113,7 +116,7 @@ public sealed class IngredientMealEffect : CookedEffect, IHandle<SavingThrowEven
                 // 兩種給一種
                 case Ingredient.Regen when rng.Next(2) == 0: meal.BleedingSave = best ? MostBleedingSave : rng.Next(LeastBleedingSave, MostBleedingSave + 1); break;
                 case Ingredient.Regen: meal.Healing = Percent(); break;
-                case Ingredient.Thirst: meal.LessThirst = true; break;
+                case Ingredient.LessFatigue: meal.LessFatigue = true; break;
             }
         return meal;
     }

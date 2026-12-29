@@ -14,10 +14,10 @@ public sealed class Oven : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
 
     public bool HandleEvent(GetActionsEvent e)
     {
-        // R17：隨便煮、選材料煮、照食譜煮三項與營火共用；醃製只在這裡
-        Campfire.AddCookingActions(e.Game, e);
+        // R17：隨便煮、選材料煮、照食譜煮三項煮好收進背包；醃製只在這裡
+        Campfire.AddCookingActions(e.Game, Parent, e);
         // R19：固定菜色只在這裡，直接吃不用材料
-        if (e.Game.Player.HasPart<Stomach>())
+        if (e.Game.Player.HasPart<Fatigue>())
             e.Add(new ObjectAction(FixedMeal, 'B', $"吃{CookbookRecipes.PresetName}") { Use = true, Default = 30 });
         var fresh = FreshIn(e.Game);
         // 空白鍵開選單讓人挑（GameState.OpensMenu），預設值最高的一開始亮著
@@ -38,8 +38,8 @@ public sealed class Oven : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
 
     public bool HandleEvent(PerformActionEvent e)
     {
-        if (Campfire.PerformCooking(e)) return true;
-        if (e.Command == FixedMeal) { Cooking.EatPreset(e.Game); return true; }
+        if (Campfire.PerformCooking(Parent, e)) return true;
+        if (e.Command == FixedMeal) { if (Cooking.EatPreset(e.Game, Parent)) e.Energy = ActionManager.ActionCost; return true; }
         if (e.Command != Preserve) return true;
         var game = e.Game;
         if (game.ThreatNear) { game.Log.Add("附近有敵人，不能醃東西。"); return true; }

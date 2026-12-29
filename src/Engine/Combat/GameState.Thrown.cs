@@ -218,9 +218,12 @@ public sealed partial class GameState
                 return false;
             }
         }
+        // 太累的會失手：傷害減半，丟的是藥水就當成沒穿透、不起作用
+        var fumbled = penetrations > 0 && Fatigue.Fumbles(thrower, rng);
+        if (fumbled) (damage, blow) = (Fatigue.Fumbled(damage), blow + "，但是失手了");
         var dealtTotal = Damage.Deal(victim, damage, thrower, tags, thrownObject,
             dealt => Tell(LogColor.Mark(color, $"{blow}，穿透 {penetrations} 次，造成 {dealt} 點傷害。{check}")));
-        left = ThrownPotionLeft(thrower, thrownObject, victim, penetrations);
+        left = ThrownPotionLeft(thrower, thrownObject, victim, fumbled ? 0 : penetrations);
         return dealtTotal > 0;
     }
 }

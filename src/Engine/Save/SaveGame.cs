@@ -42,7 +42,8 @@ public static partial class SaveGame
     // 第 52 版起田有農夫與藥師在採、哥布林的任務在郊外（Quest.Thieves）、不只村長會託事、多了跑腿的事（Offers、Quest.GiverId；更舊的，已經生成過的郊外沒有補人，田改成 25 天再長）
     // 第 53 版起六項屬性採用新名稱，舊檔同步轉換數值、裝備加成與餐點效果。
     // 第 54 版起不存步態，舊檔也一律行走。
-    public const int FormatVersion = 54;
+    // 第 55 版起飽食與水分換成疲勞（更舊的從 0 開始），屍體不能吃，冒險者不會變成吸血鬼（更舊的變回來）。
+    public const int FormatVersion = 55;
     public const int OldestReadable = 10;
     public const int LogKept = 200;
 
@@ -145,6 +146,7 @@ public static partial class SaveGame
         var o = new GameObject { Blueprint = NewName(oe.GetProperty("Blueprint").GetString()!, version) };
         if (oe.TryGetProperty("Id", out var id)) GameObject.SeenId(o.Id = id.GetInt32());
         var fresh = GameObjectFactory.Template(o.Blueprint);
+        var goneShifts = new List<(string Stat, int Amount)>();
         foreach (var pe in oe.GetProperty("Parts").EnumerateArray())
         {
             var attrs = pe.EnumerateObject().Where(p => p.Name != "Type" && p.Name[0] != '@').ToDictionary(p => AttributeKey(p.Name), p => p.Value.GetString()!);
@@ -152,7 +154,14 @@ public static partial class SaveGame
                 foreach (var field in new[] { "Stat", "AimStat", "PenetrationStat", "Which" })
                     if (attrs.TryGetValue(field, out var old)) attrs[field] = AttributeKey(old);
             var type = pe.GetProperty("Type").GetString()!;
-            if (GoneParts.Contains(type)) continue;
+            if (GoneParts.Contains(type))
+            {
+                // 拿掉的是狀態效果：它改過的數值，等數值讀進來再退回
+                foreach (var shift in attrs.GetValueOrDefault("Shifts", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split(':')))
+                    goneShifts.Add((AttributeKey(shift[0]), int.Parse(shift[1], CultureInfo.InvariantCulture)));
+                continue;
+            }
+            if (attrs.Remove("LessThirst", out var halved)) attrs[nameof(IngredientMealEffect.LessFatigue)] = halved;
             if (type == nameof(Brain) && attrs.GetValueOrDefault("Hostile") == "True") angry?.Add(o);
             // 已經沒有的屬性略過
             var known = GameObjectFactory.SavedProperties(GameObjectFactory.PartType(type)).Select(p => p.Name).ToHashSet();
@@ -187,6 +196,8 @@ public static partial class SaveGame
             var stat = AttributeKey(se.Name);
             o.Statistics[stat] = new Statistic { Name = stat, BaseValue = v[0], Bonus = v[1], Penalty = v[2], Min = v[3], Max = v[4] };
         }
+        foreach (var (stat, amount) in goneShifts)
+            if (o.GetStat(stat) is { } shifted) shifted.Bonus -= amount;
         GameObjectFactory.AddMissingStats(o);
         if (oe.TryGetProperty("Tags", out var tags))
             foreach (var te in tags.EnumerateObject()) o.Tags[te.Name] = te.Value.GetString()!;
@@ -208,6 +219,8 @@ public static partial class SaveGame
         // 缺了才補，新的存檔不會有變化
         foreach (var tag in new[] { "Metal", GameState.EverydayTag })
             if (fresh?.HasTag(tag) == true) o.Tags.TryAdd(tag, "");
+        if (version < 55 && o.HasTag("Corpse") && o.GetPart<Food>() is { } edible) o.RemovePart(edible);
+        if (version < 55 && fresh?.HasPart<Fatigue>() == true) o.AddPart(new Fatigue());
         AddNewParts(o);
         o.GetPart<Body>()?.RefreshGear();
         return o;

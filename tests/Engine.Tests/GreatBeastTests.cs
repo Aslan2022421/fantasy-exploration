@@ -166,7 +166,7 @@ public class GreatBeastTests
         Assert.Same(q, g.CurrentQuest);
         // 村民會幫忙，先清場；放在冒險者旁邊打
         foreach (var o in g.Zone.Creatures.Where(o => o != g.Player).ToList()) g.Zone.Remove(o);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         var foe = GameObjectFactory.Create(b.Blueprint);
         foe.GetStat(Stats.Hitpoints)!.BaseValue = 1;
         foe.RemovePart(foe.GetPart<MeleeWeapon>()!);

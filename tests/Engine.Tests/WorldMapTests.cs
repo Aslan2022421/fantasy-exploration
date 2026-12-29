@@ -10,7 +10,7 @@ public class WorldMapTests
     private static GameState OnMap(int seed)
     {
         var g = new GameState(seed) { CanGetLost = false };
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         Assert.True(g.EnterWorldMap());
         return g;
     }
@@ -274,6 +274,7 @@ public class WorldMapTests
     private static GameState GetLost(int seed)
     {
         var g = new GameState(seed);
+        TestData.NeverTired(g);
         Assert.True(g.EnterWorldMap());
         for (var i = 0; i < 500 && !g.IsLost; i++) g.PlayerStep(i % 2 == 0 ? 1 : -1, 0);
         Assert.True(g.IsLost);
@@ -288,6 +289,7 @@ public class WorldMapTests
         for (var seed = 0; seed < 40; seed++)
         {
             var g = new GameState(seed);
+            TestData.NeverTired(g);
             Assert.True(g.EnterWorldMap());
             for (var i = 0; i < 30 && !g.IsLost; i++)
             {

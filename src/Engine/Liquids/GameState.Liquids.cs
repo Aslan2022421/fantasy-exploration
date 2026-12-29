@@ -84,15 +84,8 @@ public sealed partial class GameState
             case "Poison":
                 Player.ApplyEffect(new PoisonedEffect { Duration = Dice.Roll("1d4+4", rng), DamageDice = "(1d2+2)d2", Level = 10 });
                 break;
-            case "Snack":
-                Player.GetPart<Stomach>()?.AddFood(Stomach.SnackFood);
-                break;
             case "Wine":
                 (Player.GetPart<Alcohol>() ?? Player.AddPart(new Alcohol())).Sip(this);
-                break;
-            case "Vampire":
-                if (Player.HasEffect<VampireEffect>()) Log.Add("你已經是吸血鬼了。");
-                else Player.ApplyEffect(new VampireEffect { Duration = Effect.Indefinite });
                 break;
         }
     }
@@ -102,7 +95,7 @@ public sealed partial class GameState
     // 流出來的是什麼：藍圖標籤 BleedLiquid，沒寫是血
     private static string BloodOf(GameObject o) => $"{o.BlueprintTag("BleedLiquid") ?? "Blood"}:1000";
 
-    // 吸血鬼死了留下一灘自己的血（G12）：讓冒險者拿得到，不用剛好打出要害
+    // 吸血鬼死了留下一灘自己的血（G12）
     internal void SpillVampireBlood(GameObject o, Zone? where)
     {
         if (where is not { IsWorldMap: false } zone || o.BlueprintTag("BleedLiquid") != "VampireBlood") return;

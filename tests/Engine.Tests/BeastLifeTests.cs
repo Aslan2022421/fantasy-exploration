@@ -52,7 +52,7 @@ public class BeastLifeTests
         var g2 = new GameState(5) { UseLight = false };
         g2.Actions.VaryEnergy = false;
         foreach (var o in g2.Zone.AllObjects().Where(o => o != g2.Player && o.IsCreature).ToList()) g2.Zone.Remove(o);
-        TestData.NeverThirsty(g2);
+        TestData.NeverTired(g2);
         TestData.Look(g2);
         var cub2 = GameObjectFactory.Create("Wolf");
         cub2.GetPart<BeastLife>()!.GetType().GetMethod("MakeYoung", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(cub2.GetPart<BeastLife>(), null);
@@ -101,9 +101,9 @@ public class BeastLifeTests
         Assert.True(found);
     }
 
-    // R25：雞與馬切肉得一份雞肉、馬肉，價錢與飽食照生肉
+    // R25：雞與馬切肉得一份雞肉、馬肉，價錢照生肉
     [Fact]
-    public void 雞與馬切肉得一份雞肉馬肉_價錢飽食照生肉()
+    public void 雞與馬切肉得一份雞肉馬肉_價錢照生肉()
     {
         var raw = GameObjectFactory.Create("RawMeat");
         foreach (var (who, meat, name) in new[] { ("Chicken", "ChickenMeat", "雞肉"), ("Horse", "HorseMeat", "馬肉") })
@@ -111,7 +111,6 @@ public class BeastLifeTests
             Assert.Equal(meat, GameObjectFactory.Create(who).GetPart<Corpse>()!.Meat);
             var m = GameObjectFactory.Create(meat);
             Assert.Equal(name, m.BaseName);
-            Assert.Equal(raw.GetPart<Food>()!.Satiation, m.GetPart<Food>()!.Satiation);
             Assert.Equal(raw.GetPart<Commerce>()!.Value, m.GetPart<Commerce>()!.Value);
             Assert.NotNull(m.GetPart<Food>()!.Roasted);
             var cooked = GameObjectFactory.Create(m.GetPart<Food>()!.Roasted);

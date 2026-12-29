@@ -67,7 +67,7 @@ public sealed partial class GameState
         AutoKind.Walk => $"走路中：還剩 {Math.Max(Math.Abs(walkX - Player.X), Math.Abs(walkY - Player.Y))} 格",
         AutoKind.Explore => "探索中",
         AutoKind.Dig => $"挖掘中：還剩 {digLine.Count} 格",
-        AutoKind.Sleep => $"睡覺中：還剩 {VoluntarySleep?.Duration ?? 0} 回合",
+        AutoKind.Sleep => $"睡覺中：還剩 {(VoluntarySleep is { RestTurns: > 0 } rest ? rest.RestTurns : VoluntarySleep?.Duration ?? 0)} 回合",
         AutoKind.AutoAttack => Target != null ? $"攻擊中：還剩 {Math.Max(Math.Abs(Target.X - Player.X), Math.Abs(Target.Y - Player.Y))} 格" : "攻擊中",
         AutoKind.Write => $"{AutoName}中：還剩 {Math.Max(0, autoTotal - autoDone)} 回合",
         _ => "",

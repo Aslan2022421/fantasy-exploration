@@ -133,8 +133,8 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
             case MissileWeapon.ReloadAmmo: host.Close(); Reload(o); return;
             case Bed.SleepOn: AskSleep(o); return;
             case Anvil.Craft: OpenCrafting(); return;
-            case Campfire.CookWith: ChooseIngredients(); return;
-            case Campfire.CookRecipe: ChooseRecipe(); return;
+            case Campfire.CookWith: ChooseIngredients(o); return;
+            case Campfire.CookRecipe: ChooseRecipe(o); return;
             case Cookbook.Read: ReadCookbook(o); return;
             case Monument.Read: host.Close(); Game.Read(o); lookAt(o.X, o.Y); host.Refresh(); return;
             case Book.Read: ReadBook(o); return;

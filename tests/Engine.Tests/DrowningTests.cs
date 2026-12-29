@@ -13,7 +13,7 @@ public class DrowningTests
         g.Actions.VaryEnergy = false;
         g.Options.AskBeforeSwimming = false;
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && o.IsCreature).ToList()) g.Zone.Remove(o);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         TestData.Look(g);
         return g;
     }
@@ -93,7 +93,7 @@ public class DrowningTests
     {
         var g = PotionHelp.Field();
         g.Actions.VaryEnergy = false;
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         g.Zone.Remove(g.Player);
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)

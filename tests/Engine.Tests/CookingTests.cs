@@ -2,20 +2,18 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 在營火選材料煮（Cooking、Ingredient、IngredientMealEffect）
+// 在營火煮了長休、在灶台煮了收進背包（Cooking、CookedMeal、Ingredient、IngredientMealEffect）；短休與長休本身在 CampRestTests
 public class CookingTests
 {
     public CookingTests() => TestData.Load();
 
-    private static (GameState g, GameObject fire, Stomach s) ByFire()
+    private static (GameState g, GameObject fire, Fatigue f) ByFire()
     {
         var g = ConditionTests.Field();
         g.Bag.Objects.RemoveAll(o => o.HasPart<Food>());
         var fire = GameObjectFactory.Create("Campfire");
-        g.Zone.Add(fire, g.Player.X, g.Player.Y);
-        var s = g.Player.GetPart<Stomach>() ?? g.Player.AddPart(new Stomach());
-        s.Food = 100;
-        return (g, fire, s);
+        g.Zone.Add(fire, g.Player.X + 1, g.Player.Y);
+        return (g, fire, g.Player.AddPart(new Fatigue()));
     }
 
     private static GameObject Give(GameState g, string blueprint, int count = 3)
@@ -27,6 +25,13 @@ public class CookingTests
     }
 
     private static IngredientMealEffect Meal(GameState g) => g.Player.GetEffect<IngredientMealEffect>()!;
+
+    // 在營火選材料煮，吃完馬上醒來
+    private static void CookHere(GameState g, GameObject fire, params GameObject[] with)
+    {
+        Assert.True(Cooking.Cook(g, fire, with));
+        g.InterruptAuto("你按了鍵");
+    }
 
     // 先把好吃的那一成拿掉，數字才對得準
     private static void NoTasty(GameState g) => g.Player.RemoveEffects(e => e is MealEffect);
@@ -47,31 +52,34 @@ public class CookingTests
     [InlineData("BoarJerky")]
     [InlineData("GoatJerky")]
     [InlineData("PickledFish")]
-    public void 肉乾與醃魚加生命上限十到十五趴_變餓退回(string blueprint)
+    public void 肉乾與醃魚加生命上限十到十五趴_明顯疲勞退回(string blueprint)
     {
         var seen = new HashSet<int>();
-        var (g, _, s) = ByFire();
+        var (g, fire, f) = ByFire();
         var before = g.Player.GetStat(Stats.Hitpoints)!.BaseValue;
-        var turn = g.TurnsSurvived;
         for (var i = 0; i < 60; i++)
         {
             g.Bag.Objects.RemoveAll(o => o.HasPart<Ingredient>());
             var jerky = Give(g, blueprint);
             g.Log.Clear();
-            Cooking.Cook(g, new[] { jerky });
+            CookHere(g, fire, jerky);
             NoTasty(g);
             Assert.Equal(2, jerky.Count);
-            Assert.Equal((Stomach.Max, turn), (s.Food, g.TurnsSurvived));
             var meal = Meal(g);
             seen.Add(meal.HitpointsPercent);
             Assert.InRange(meal.HitpointsPercent, 10, 15);
-            if (g.Log[^1].Contains("特別好吃")) { s.AddFood(-30000); continue; }
-            Assert.Equal(before + meal.Hitpoints, g.Player.GetStat(Stats.Hitpoints)!.BaseValue);
-            Assert.Equal((int)Math.Ceiling(before * meal.HitpointsPercent / 100.0), meal.Hitpoints);
-            Assert.Contains($"生命上限 +{meal.HitpointsPercent}%", string.Join("", g.Log));
-            s.AddFood(-30000);
+            if (!g.Log.Any(l => l.Contains("特別好吃")))
+            {
+                Assert.Equal(before + meal.Hitpoints, g.Player.GetStat(Stats.Hitpoints)!.BaseValue);
+                Assert.Equal((int)Math.Ceiling(before * meal.HitpointsPercent / 100.0), meal.Hitpoints);
+                Assert.Contains($"生命上限 +{meal.HitpointsPercent}%", string.Concat(g.Log));
+            }
+            f.Recover(1 - Fatigue.ObviousAt);
+            Assert.True(g.Player.HasEffect<IngredientMealEffect>());
+            f.Recover(-1);
             Assert.False(g.Player.HasEffect<IngredientMealEffect>());
             Assert.Equal(before, g.Player.GetStat(Stats.Hitpoints)!.BaseValue);
+            f.Recover(Fatigue.Max);
         }
         Assert.True(seen.Count >= 4);
     }
@@ -80,12 +88,11 @@ public class CookingTests
     public void 漿果醬給回血或抵抗流血其中一種_真的有作用()
     {
         var (healing, bleeding) = (0, 0);
-        var (g, _, s) = ByFire();
+        var (g, fire, _) = ByFire();
         var jam = Give(g, "ColdBerryJam", 100);
         for (var i = 0; i < 60; i++)
         {
-            s.CookCount = 0;
-            Cooking.Cook(g, new[] { jam });
+            CookHere(g, fire, jam);
             NoTasty(g);
             var meal = Meal(g);
             Assert.True(meal.Healing > 0 != meal.BleedingSave > 0);
@@ -117,35 +124,34 @@ public class CookingTests
     }
 
     [Fact]
-    public void 蘆葦根束讓口渴減半_飽食照扣()
+    public void 蘆葦根束讓疲勞增加慢一半()
     {
-        var (g, _, s) = ByFire();
-        Cooking.Cook(g, new[] { Give(g, "ReedRootSheaf") });
+        var (g, fire, f) = ByFire();
+        CookHere(g, fire, Give(g, "ReedRootSheaf"));
         NoTasty(g);
-        g.Options.AutoDrink = false;
-        (s.Water, s.Food) = (30000, 50000);
+        Assert.Equal("疲勞增加慢一半，到明顯疲勞為止。", Meal(g).Details);
+        var before = f.Value;
         g.Wait();
-        Assert.Equal((30000 - 10, 50000 - 20), (s.Water, s.Food));
+        Assert.Equal(before + 10, f.Value);
         g.Player.RemoveEffects(e => e is CookedEffect);
         g.Wait();
-        Assert.Equal(30000 - 30, s.Water);
+        Assert.Equal(before + 30, f.Value);
     }
 
     [Fact]
     public void 兩種材料兩種效果都有_最多兩種_同一種效果只算一次()
     {
-        var (g, _, _) = ByFire();
+        var (g, fire, _) = ByFire();
         var (jerky, sheaf, jam, fish) = (Give(g, "BoarJerky"), Give(g, "ReedRootSheaf"), Give(g, "ColdBerryJam"), Give(g, "PickledFish"));
-        Cooking.Cook(g, new[] { jerky, sheaf, jam });
-        Assert.True(Meal(g).HitpointsPercent > 0 && Meal(g).LessThirst);
+        CookHere(g, fire, jerky, sheaf, jam);
+        Assert.True(Meal(g).HitpointsPercent > 0 && Meal(g).LessFatigue);
         Assert.Equal((0, 0), (Meal(g).Healing, Meal(g).BleedingSave));
         Assert.Equal((2, 2, 3), (jerky.Count, sheaf.Count, jam.Count));
         // 下一餐換掉，不疊
         var before = g.Player.GetStat(Stats.Hitpoints)!.BaseValue - Meal(g).Hitpoints;
-        g.Player.GetPart<Stomach>()!.CookCount = 0;
-        Cooking.Cook(g, new[] { jerky, fish });
+        CookHere(g, fire, jerky, fish);
         NoTasty(g);
-        Assert.False(Meal(g).LessThirst);
+        Assert.False(Meal(g).LessFatigue);
         Assert.InRange(Meal(g).HitpointsPercent, 10, 15);
         Assert.InRange(g.Player.GetStat(Stats.Hitpoints)!.BaseValue, before - 1, before * 1.3);
         Assert.Single(g.Player.Effects.OfType<IngredientMealEffect>());
@@ -153,43 +159,43 @@ public class CookingTests
     }
 
     [Fact]
-    public void 不能煮的時候材料不會用掉_香蕉乾沒有效果()
+    public void 不能煮的時候材料不會用掉_香蕉乾沒有效果_上一餐的留著()
     {
-        var (g, _, s) = ByFire();
+        var (g, fire, _) = ByFire();
         var jerky = Give(g, "BoarJerky");
         var wolf = GameObjectFactory.Create("Wolf");
         g.Zone.Add(wolf, g.Player.X + 3, g.Player.Y);
-        Cooking.Cook(g, new[] { jerky });
+        Assert.False(Cooking.Cook(g, fire, new[] { jerky }));
         Assert.Contains("附近有敵人，不能煮東西。", g.Log);
         g.Zone.Remove(wolf);
-        (s.Food, s.CookCount) = (40000, Cooking.MealsWhileSated);
-        Cooking.Cook(g, new[] { jerky });
-        Assert.Contains("你不餓，只是烤火休息。", g.Log);
+        Assert.False(Cooking.Cook(g, fire, Array.Empty<GameObject>()));
         Assert.Equal(3, jerky.Count);
+        Assert.False(g.AutoRunning);
         Assert.False(g.Player.HasEffect<IngredientMealEffect>());
-        s.CookCount = 0;
+        CookHere(g, fire, jerky);
         var banana = Give(g, "DriedBanana");
         Assert.Equal("沒有效果", banana.GetPart<Ingredient>()!.Promise);
-        Cooking.Cook(g, new[] { banana });
-        Assert.Equal((2, Stomach.Max), (banana.Count, s.Food));
-        Assert.False(g.Player.HasEffect<IngredientMealEffect>());
+        var meal = CookedMeal.Create("香蕉", []);
+        g.Bag.Add(meal);
+        g.Perform(meal, Food.Eat);
+        Assert.True(g.Player.HasEffect<IngredientMealEffect>());
         jerky.Tags["Important"] = "1";
         Assert.DoesNotContain(jerky, Cooking.IngredientsOf(g));
     }
 
     [Fact]
-    public void 效果存檔讀回來還在_變餓退得乾淨()
+    public void 效果存檔讀回來還在_明顯疲勞退得乾淨()
     {
-        var (g, _, _) = ByFire();
+        var (g, fire, _) = ByFire();
         var before = g.Player.GetStat(Stats.Hitpoints)!.BaseValue;
-        Cooking.Cook(g, new[] { Give(g, "BoarJerky"), Give(g, "ReedRootSheaf") });
+        CookHere(g, fire, Give(g, "BoarJerky"), Give(g, "ReedRootSheaf"));
         var path = Path.Combine(Path.GetTempPath(), $"fe-cook-{Guid.NewGuid():N}.json");
         try
         {
             SaveGame.Save(g, path);
             var back = SaveGame.Load(path)!;
             Assert.Equal(Meal(g).Details, Meal(back).Details);
-            back.Player.GetPart<Stomach>()!.AddFood(-30000);
+            back.Player.GetPart<Fatigue>()!.Recover(-Fatigue.ObviousAt);
             Assert.Equal(before, back.Player.GetStat(Stats.Hitpoints)!.BaseValue);
         }
         finally { File.Delete(path); }
@@ -241,25 +247,23 @@ public class CookingTests
         Assert.Equal(1, book.Count);
     }
 
-    // R18：照食譜煮要學會、用掉材料各一份、補滿飽食，給那道菜的材料效果到變餓為止
+    // R18：照食譜煮要學會、用掉材料各一份，給那道菜的材料效果；營火煮了接著長休
     [Fact]
-    public void 照食譜煮_要學會_用掉材料各一份_補滿飽食_給那道菜的效果()
+    public void 照食譜煮_要學會_用掉材料各一份_給那道菜的效果()
     {
-        var (g, _, s) = ByFire();
+        var (g, fire, f) = ByFire();
         var dish = CookbookRecipes.Find("BoarJerky_ColdBerryJam")!;
-        Assert.Contains("還沒學會", g.WhyNotDish(dish));
-        Assert.False(g.CookFromDish(dish));
+        Assert.Contains("還沒學會", g.WhyNotDish(dish, fire));
+        Assert.False(g.CookFromDish(dish, fire));
         g.LearnDish(dish);
-        Assert.Contains("材料不夠", g.WhyNotDish(dish));
+        Assert.Contains("材料不夠", g.WhyNotDish(dish, fire));
         Give(g, "BoarJerky", 2);
         Give(g, "ColdBerryJam", 2);
         Give(g, "GoatJerky", 1);
-        Assert.Empty(g.WhyNotDish(dish));
-        s.Food = 100;
-        s.CookCount = 0;
+        Assert.Empty(g.WhyNotDish(dish, fire));
         g.Log.Clear();
-        Assert.True(g.CookFromDish(dish));
-        Assert.Equal((Stomach.Max, 1), (s.Food, s.CookCount));
+        Assert.True(g.CookFromDish(dish, fire));
+        Assert.Equal(AutoKind.Sleep, g.AutoKind);
         Assert.Equal(1, g.Bag.Objects.Single(o => o.Blueprint == "BoarJerky").Count);
         Assert.Equal(1, g.Bag.Objects.Single(o => o.Blueprint == "ColdBerryJam").Count);
         Assert.Equal(1, g.Bag.Objects.Single(o => o.Blueprint == "GoatJerky").Count);
@@ -269,9 +273,9 @@ public class CookingTests
         Assert.Contains((meal.Healing, meal.BleedingSave), new[] { (15, 0), (0, 12) });
         var both = Enumerable.Range(0, 40).Select(i => IngredientMealEffect.From(dish.Kinds, new Random(i), best: true)).Select(m => (m.HitpointsPercent, m.Healing, m.BleedingSave)).Distinct().Order();
         Assert.Equal(new[] { (15, 0, 12), (15, 15, 0) }, both);
-        Assert.Contains($"你照食譜煮了{dish.Name}", g.Log[^1]);
-        Assert.Contains("生命上限", g.Log[^1]);
-        s.AddFood(-30000);
+        Assert.Contains(g.Log, l => l.Contains($"你煮好{dish.Name}吃了"));
+        Assert.Contains(g.Log, l => l.Contains("生命上限"));
+        f.Recover(-Fatigue.ObviousAt);
         Assert.False(g.Player.HasEffect<IngredientMealEffect>());
     }
 

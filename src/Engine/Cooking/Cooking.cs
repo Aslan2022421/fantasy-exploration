@@ -1,10 +1,10 @@
 namespace FantasyExploration.Engine;
 
 // 煮東西的材料（照 Qud 的 PreparedCookingIngredient 與 Data.xml 的 ProceduralCookingIngredient_*）。Kind 決定煮了給什麼：
-// HP、Regen、Thirst；空的是沒有效果
+// HP、Regen、LessFatigue；空的是沒有效果
 public sealed class Ingredient : Part
 {
-    public const string HP = "HP", Regen = "Regen", Thirst = "Thirst";
+    public const string HP = "HP", Regen = "Regen", LessFatigue = "LessFatigue";
 
     public string Kind { get; set; } = "";
 
@@ -20,47 +20,47 @@ public sealed class Ingredient : Part
         {
             HP => $"生命上限 +{percent}%",
             Regen => $"自然回血 +{percent}%，或抵抗流血 +{Range(IngredientMealEffect.LeastBleedingSave, IngredientMealEffect.MostBleedingSave)}",
-            Thirst => "口渴速度減半",
+            LessFatigue => "疲勞增加慢一半",
             _ => "沒有效果",
         };
     }
 }
 
-// 煮一餐（照 Qud 的 Campfire.CookFromIngredients）：不用技能、不花時間，補滿飽食；一成特別好吃，多一種加成
+// 煮東西：不用技能、不花時間。在營火煮好就當場吃，接著長休；在灶台與鍋爐煮好放進背包，之後再吃（CookedMeal）
 public static class Cooking
 {
     // 一餐最多放幾種材料
     public const int MostIngredients = 2;
 
-    public const int MealsWhileSated = 3, TastyPercent = 10;
+    public const int TastyPercent = 10;
 
-    // 不能煮的原因；可以煮是 null
-    public static string? Cannot(GameState game) =>
-        game.Player.GetPart<Stomach>() is not { } stomach ? "你不用吃東西。"
+    // 在這裡煮完要接著長休
+    public static bool RestsAt(GameObject place) => place.HasPart<Campfire>();
+
+    // 不能在這裡煮的原因；可以煮是 null
+    public static string? Cannot(GameState game, GameObject place) =>
+        !game.Player.HasPart<Fatigue>() ? "你不用吃東西。"
         : game.ThreatNear ? "附近有敵人，不能煮東西。"
-        : stomach.FoodStage == FoodStage.Sated && stomach.CookCount >= MealsWhileSated ? "你不餓，只是烤火休息。" : null;
+        : RestsAt(place) ? game.CannotCampRest(longRest: true) : null;
 
     // 照食譜煮：畫面會先開視窗選食譜（GameState.CookFromDish），沒有選就做的只說不會
-    public static void TryCookRecipe(GameState game)
+    public static void TryCookRecipe(GameState game, GameObject place)
     {
         if (game.PlayerDead) return;
-        if (Cannot(game) is { } why) { game.Log.Add(why); return; }
-        game.Log.Add("你還不會煮任何食譜。");
+        game.Log.Add(Cannot(game, place) ?? "你還不會煮任何食譜。");
     }
 
-    // 灶台與鍋爐的固定菜色（R19，Qud 的 AppleMatz）：不用材料、直接吃，補滿飽食；自然回血 +10～15%、口渴速度減半，到變餓為止。
-    // 名字在資料檔（CookbookRecipes.PresetName）。回傳有沒有吃到
-    public static bool EatPreset(GameState game)
+    // 灶台與鍋爐的固定菜色（R19，Qud 的 AppleMatz）：不用材料、直接吃，跟吃別的東西一樣恢復疲勞、花一個動作；
+    // 自然回血 +10～15%、疲勞增加慢一半。名字在資料檔（CookbookRecipes.PresetName）。回傳有沒有吃到
+    public static bool EatPreset(GameState game, GameObject place)
     {
         if (game.PlayerDead) return false;
-        if (Cannot(game) is { } why) { game.Log.Add(why); return false; }
-        var stomach = game.Player.GetPart<Stomach>()!;
-        stomach.AddFood(Stomach.Max);
+        if (Cannot(game, place) is { } why) { game.Log.Add(why); return false; }
+        game.Player.GetPart<Fatigue>()!.Recover(Fatigue.Bite);
         game.Player.RemoveEffects(e => e is CookedEffect);
-        stomach.Cooked();
-        var effect = new IngredientMealEffect { Healing = IngredientMealEffect.RollPercent(game.Actions.Rng), LessThirst = true, Duration = Effect.Indefinite };
+        var effect = new IngredientMealEffect { Healing = IngredientMealEffect.RollPercent(game.Actions.Rng!), LessFatigue = true, Duration = Effect.Indefinite };
         game.Player.ApplyEffect(effect);
-        game.AddLine(LogColor.Mark('G', $"你吃了{CookbookRecipes.PresetName}，吃飽了。{effect.Details}"));
+        game.AddLine(LogColor.Mark('G', $"你吃了{CookbookRecipes.PresetName}。{effect.Details}"));
         return true;
     }
 
@@ -72,33 +72,39 @@ public static class Cooking
     public static int HaveIngredient(GameState game, string blueprint) =>
         IngredientsOf(game).Where(o => o.Blueprint == blueprint).Sum(o => o.Count);
 
-    // 材料各用掉一份；不放材料就是隨便煮一餐
-    public static void Cook(GameState game, IReadOnlyCollection<GameObject> ingredients)
+    // 隨便煮一餐（只有灶台與鍋爐；營火的是短休）：不用材料，沒有加成
+    public static void CookPlain(GameState game, GameObject place)
     {
         if (game.PlayerDead) return;
-        if (Cannot(game) is { } why) { game.Log.Add(why); return; }
+        if (Cannot(game, place) is { } why) { game.Log.Add(why); return; }
+        Serve(game, place, CookedMeal.Create("隨便煮的一餐", []));
+    }
+
+    // 選材料煮：材料各用掉一份，沒有材料不煮。兩種材料給的效果一樣時只算一次（Campfire 的 pooledRack），一成特別好吃，多一種加成
+    public static bool Cook(GameState game, GameObject place, IReadOnlyCollection<GameObject> ingredients)
+    {
+        if (game.PlayerDead) return false;
+        if (Cannot(game, place) is { } why) { game.Log.Add(why); return false; }
         var used = ingredients.Where(o => IngredientsOf(game).Contains(o)).DistinctBy(o => o.Blueprint).Take(MostIngredients).ToList();
-        var (stomach, rng) = (game.Player.GetPart<Stomach>()!, game.Actions.Rng);
-        var names = string.Join("和", used.Select(o => o.BaseName));
-        // 同一種效果的兩份材料只算一次（Campfire 的 pooledRack）
+        if (used.Count == 0) { game.Log.Add("你沒有放材料。"); return false; }
+        var name = $"{string.Join("和", used.Select(o => o.BaseName))}煮的一餐";
         var kinds = used.Select(o => o.GetPart<Ingredient>()!.Kind).Where(k => k != "").Distinct().ToList();
         foreach (var o in used) GameState.RemoveOne(o);
-        stomach.AddFood(Stomach.Max);
-        // 上一餐的效果：這一餐有新的才換掉
-        var tasty = rng.Next(100) < TastyPercent;
-        if (tasty || kinds.Count > 0) game.Player.RemoveEffects(e => e is CookedEffect);
-        stomach.Cooked(startOver: tasty && kinds.Count == 0);
-        var gained = new List<string>();
-        void Gain(CookedEffect e)
+        Serve(game, place, CookedMeal.Create(name, kinds, tasty: game.Actions.Rng!.Next(100) < TastyPercent));
+        return true;
+    }
+
+    // 煮好了：營火旁當場吃掉、睡下去；灶台與鍋爐的收進背包
+    internal static void Serve(GameState game, GameObject place, GameObject meal)
+    {
+        if (!RestsAt(place))
         {
-            e.Duration = Effect.Indefinite;
-            game.Player.ApplyEffect(e);
-            gained.Add(e.Details);
+            game.Log.Add($"你煮好了{meal.BaseName}，收進背包。");
+            game.Stow(meal);
+            return;
         }
-        if (tasty) Gain(new MealEffect { Which = (MealBonus)rng.Next(Enum.GetValues<MealBonus>().Length), Roll = rng.Next(GameState.Attributes.Length) });
-        if (kinds.Count > 0) Gain(IngredientMealEffect.From(kinds, rng));
-        var meal = names == "" ? "你煮了一餐" : $"你用{names}煮了一餐";
-        if (gained.Count == 0) game.Log.Add($"{meal}，吃飽了。");
-        else game.AddLine(LogColor.Mark('G', $"{meal}，{(tasty ? "特別好吃！" : "吃飽了。")}{string.Concat(gained)}"));
+        game.Log.Add($"你煮好{meal.BaseName}吃了，準備睡一覺。");
+        meal.GetPart<CookedMeal>()!.Eaten(game);
+        game.CampRest(longRest: true);
     }
 }

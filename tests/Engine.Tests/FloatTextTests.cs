@@ -12,7 +12,7 @@ public class FloatTextTests
         var g = new GameState(seed) { UseLight = false };
         g.Actions.VaryEnergy = false;
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && o.IsCreature).ToList()) g.Zone.Remove(o);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         TestData.Look(g);
         return g;
     }

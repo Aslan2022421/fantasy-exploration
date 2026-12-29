@@ -16,7 +16,7 @@ public class FarmingTests
     {
         var g = ConditionTests.Field();
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         var o = ConditionTests.Put(g, blueprint, 10, 0, hostile: false);
         o.GetPart<Brain>()!.Faction = Home;
         return (g, o);

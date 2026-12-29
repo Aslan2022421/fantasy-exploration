@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 酒（G3）：自訂，格式見 src/Engine/Liquids.cs。蒸發比水快一點（3），一份值半枚錢幣；喝了算水分，醉意由 Alcohol 零件算（GameState.DrankEffect 的 Wine）。
+<!-- 酒（G3）：自訂，格式見 src/Engine/Liquids.cs。蒸發比水快一點（3），一份值半枚錢幣；喝了跟水一樣恢復疲勞，醉意由 Alcohol 零件算（GameState.DrankEffect 的 Wine）。
      葡萄酒紅、蘋果酒黃，兩種都用 Drink="Wine" -->
 <liquids>
   <!-- Wine -->

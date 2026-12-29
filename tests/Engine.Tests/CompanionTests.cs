@@ -163,7 +163,7 @@ public class CompanionTests
         var g = new GameState(4);
         Strong(g);
         g.CanGetLost = false;
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         var o = g.Zone.Creatures.First(c => c.Blueprint == "Villager");
         g.Join(o);
         o.GetStat(Stats.Hitpoints)!.BaseValue = 1000;

@@ -243,18 +243,19 @@ public class PuddleTests
     }
 
     [Fact]
-    public void 喝黏液混亂_喝污泥中毒_喝樹液吃到點心()
+    public void 喝黏液混亂_喝污泥中毒_喝樹液恢復疲勞()
     {
         var g = PotionHelp.Field();
-        g.Player.AddPart(new Stomach());
+        g.Player.AddPart(new Fatigue());
         g.Perform(Skin(g, "Slime:1000", 2), LiquidVolume.Drink);
         Assert.Equal((5, 7), (g.Player.GetEffect<ConfusedEffect>()!.Level, g.Player.GetEffect<ConfusedEffect>()!.MentalPenalty));
         g.Perform(Skin(g, "Sludge:1000", 2), LiquidVolume.Drink);
         Assert.Equal("(1d2+2)d2", g.Player.GetEffect<PoisonedEffect>()!.DamageDice);
-        var stomach = g.Player.GetPart<Stomach>()!;
-        stomach.Food = 30000;
+        var fatigue = g.Player.GetPart<Fatigue>()!;
+        fatigue.Recover(Fatigue.Max);
+        fatigue.Recover(-10000);
         g.Perform(Skin(g, "Sap:1000", 2), LiquidVolume.Drink);
-        Assert.InRange(stomach.Food, 30001, 30200);
+        Assert.InRange(fatigue.Value, 9000, 9100);
         Assert.Equal((3, 8), Dice.Range("(1d2+2)d2"));
     }
 

@@ -108,7 +108,7 @@ public class JournalTests
         Assert.Equal("野豬肉漿果燉菜", a.Name);
         Assert.Equal("野豬肉乾、寒地漿果醬", a.IngredientText);
         Assert.Equal("生命上限 +15%、自然回血 +15%，或抵抗流血 +12", a.EffectText);
-        Assert.Equal("口渴速度減半", b.EffectText);
+        Assert.Equal("疲勞增加慢一半", b.EffectText);
         g.KnownDishes.Add("NotADish");
         Assert.Single(g.KnownDishList());
     }

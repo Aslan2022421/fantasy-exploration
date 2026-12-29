@@ -177,8 +177,7 @@ public sealed partial class LiquidVolume : Part, IHandle<ObjectCreatedEvent>, IH
         if (Sealed) return true;
         if (!Empty)
         {
-            e.Add(new ObjectAction(Drink, 'D', "喝") { TouchesOwned = true, Warning = Dangerous && e.Game.Options.AskBeforeDangerousLiquid ? $"真的要喝{LiquidName}嗎？"
-                : e.Game.Player.GetPart<Stomach>()?.NearlyFull == true ? "再喝會喝過頭，可能會吐。還要喝嗎？" : "" });
+            e.Add(new ObjectAction(Drink, 'D', "喝") { TouchesOwned = true, Warning = Dangerous && e.Game.Options.AskBeforeDangerousLiquid ? $"真的要喝{LiquidName}嗎？" : "" });
             if (IsPool) e.Add(new ObjectAction(Collect, 'C', "裝起來") { TouchesOwned = true, Use = Endless });
             else e.Add(new ObjectAction(Pour, 'P', "倒"));
             if (CanClean && e.Game.AnythingToClean) e.Add(new ObjectAction(Clean, 'N', "清潔") { TouchesOwned = true });

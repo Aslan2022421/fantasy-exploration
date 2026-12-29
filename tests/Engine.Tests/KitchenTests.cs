@@ -89,7 +89,7 @@ public class KitchenTests
     {
         var (g, stove) = ByOven();
         var (h, boiler) = ByOven(VillageBuilder.Boiler);
-        foreach (var o in new[] { g, h }) if (o.Player.GetPart<Stomach>() is null) o.Player.AddPart(new Stomach());
+        foreach (var o in new[] { g, h }) if (o.Player.GetPart<Fatigue>() is null) o.Player.AddPart(new Fatigue());
         Assert.Equal(("灶台", "鍋爐"), (stove.Name, boiler.Name));
         Assert.NotEqual(stove.GetPart<Render>()!.RenderString, boiler.GetPart<Render>()!.RenderString);
         Assert.Equal(g.ActionsFor(stove).Select(a => (a.Command, a.Key, a.Text)), h.ActionsFor(boiler).Select(a => (a.Command, a.Key, a.Text)));
@@ -97,8 +97,9 @@ public class KitchenTests
         Assert.True(GameState.OpensMenu(stove) && GameState.OpensMenu(boiler));
         Assert.Equal("使用", h.UseText(boiler));
         var fire = GameObjectFactory.Create("Campfire");
-        Assert.False(GameState.OpensMenu(fire));
-        Assert.Equal("隨便煮一餐", g.UseText(fire));
+        // 營火也先開選單，才不會一按就短休
+        Assert.True(GameState.OpensMenu(fire));
+        Assert.Equal("使用", g.UseText(fire));
     }
 
     [Theory]
@@ -123,7 +124,6 @@ public class KitchenTests
         var made = g.Bag.Objects.Single(o => o.HasPart<Food>());
         Assert.Equal((name, 2 * number, value), (made.BaseName, made.Count, made.GetPart<Commerce>()!.Value));
         Assert.Equal(0, made.GetPart<Physics>()!.Weight);
-        Assert.Equal(name.EndsWith("肉乾") || name == "醃魚" ? "Snack" : "None", made.GetPart<Food>()!.Satiation);
         Assert.False(made.GetPart<Food>()!.IllOnEat);
         Assert.Equal(turn, g.TurnsSurvived);
         // 醃過的不能再醃
@@ -155,7 +155,7 @@ public class KitchenTests
         g.Perform(oven, Oven.Preserve);
         Assert.Equal((0, 6, 3, 1, 1, 1), (Have(g, "BoarMeat"), Have(g, "BoarJerky"), Have(g, "ReedRootSheaf"), Have(g, "WolfMeat"), Have(g, "RoastFishMeat"), Have(g, "GoatMeat")));
         // R17：灶台也能煮（隨便煮、選材料煮、照食譜煮），但沒有烤肉（要會吃東西的人才列煮食）
-        if (g.Player.GetPart<Stomach>() is null) g.Player.AddPart(new Stomach());
+        if (g.Player.GetPart<Fatigue>() is null) g.Player.AddPart(new Fatigue());
         var commands = g.ActionsFor(oven).Select(a => a.Command).ToList();
         Assert.Contains(Campfire.Cook, commands);
         Assert.Contains(Campfire.CookWith, commands);
@@ -188,64 +188,84 @@ public class KitchenTests
         finally { File.Delete(path); }
     }
 
-    // R17：灶台的隨便煮與選材料煮跟營火一樣有效果；還沒學會食譜就說不會；選單一開始亮著醃製
+    // R17：灶台的三種煮法都收進背包，之後再吃；還沒學會食譜就說不會；選單一開始亮著醃製
     [Fact]
-    public void 灶台也能隨便煮與選材料煮_選單一開始亮著醃製()
+    public void 灶台煮好收進背包_不花時間_吃了恢復一千與加成_不會睡覺()
     {
         var (g, oven) = ByOven();
-        var s = g.Player.GetPart<Stomach>() ?? g.Player.AddPart(new Stomach());
-        s.Food = 100;
+        var f = g.Player.AddPart(new Fatigue());
+        f.Recover(-10000);
         Assert.Equal(Oven.Preserve, g.UseOf(oven)!.Command);
-        var shift = g.TurnsSurvived;
+        var start = g.TurnsSurvived;
         g.Perform(oven, Campfire.Cook);
-        Assert.Equal((Stomach.Max, shift), (s.Food, g.TurnsSurvived));
-        s.AddFood(-30000);
+        g.Perform(oven, Campfire.Cook);
+        var plain = g.Bag.Objects.Single(o => o.HasPart<CookedMeal>());
+        Assert.Equal(("隨便煮的一餐", 2, start, 10000), (plain.BaseName, plain.Count, g.TurnsSurvived, f.Value));
+        Assert.False(g.AutoRunning);
+        g.Perform(plain, Food.Eat);
+        Assert.Equal((1, 9020), (plain.Count, f.Value));
+        Assert.DoesNotContain(g.Player.Effects, e => e is CookedEffect);
+
         Give(g, "BoarJerky", 2);
-        g.Log.Clear();
         g.Perform(oven, Campfire.CookRecipe);
         Assert.Contains("你還不會煮任何食譜。", g.Log);
-        Assert.Equal(2, Have(g, "BoarJerky"));
-        Assert.Contains(g.ActionsFor(oven), a => a.Command == Campfire.CookWith);
-        Assert.Equal(Oven.Preserve, g.UseOf(oven)!.Command);
+        Assert.Contains(g.ActionsFor(oven), a => a.Command == Campfire.CookWith && a.Text == "選材料煮");
+        Assert.True(Cooking.Cook(g, oven, new[] { g.Bag.Objects.Single(o => o.Blueprint == "BoarJerky") }));
+        Assert.Equal(1, Have(g, "BoarJerky"));
+        var stew = CookbookRecipes.Find("GoatJerky_ReedRootSheaf")!;
+        g.LearnDish(stew);
+        Give(g, "GoatJerky", 1);
+        Give(g, "ReedRootSheaf", 1);
+        Assert.True(g.CookFromDish(stew, oven));
+        Assert.False(g.AutoRunning);
+        Assert.DoesNotContain(g.Player.Effects, e => e is CookedEffect);
+
+        // 存讀檔之後，名字與加成都還在；吃了才有
+        var back = ConditionTests.Reload(g);
+        Assert.Contains(back.Bag.Objects, o => o.BaseName == "野豬肉乾煮的一餐");
+        var dish = back.Bag.Objects.Single(o => o.BaseName == stew.Name);
+        back.Perform(dish, Food.Eat);
+        var meal = back.Player.GetEffect<IngredientMealEffect>()!;
+        Assert.Equal((15, true), (meal.HitpointsPercent, meal.LessFatigue));
+        Assert.False(back.AutoRunning);
+        // 不用材料也煮得出來，不能拿來賣錢
+        Assert.Equal(0, dish.GetPart<Commerce>()!.Value);
     }
 
-    // R19：灶台的固定菜色「漿果餅」（名字在資料檔）：不用材料、直接吃，補滿飽食，自然回血 +10～15%、口渴減半，到變餓為止；營火沒有
+    // R19：灶台的固定菜色「漿果餅」（名字在資料檔）：不用材料、直接吃，自然回血 +10～15%、疲勞增加慢一半，到明顯疲勞為止；營火沒有
     [Fact]
-    public void 灶台的固定菜色不用材料_回血加口渴減半_到變餓為止()
+    public void 灶台的固定菜色不用材料_回血加疲勞慢一半_到明顯疲勞為止()
     {
         var (g, oven) = ByOven();
         g.Bag.Objects.Clear();
-        var s = g.Player.GetPart<Stomach>() ?? g.Player.AddPart(new Stomach());
-        s.Food = 100;
+        var f = g.Player.AddPart(new Fatigue());
         var fire = GameObjectFactory.Create("Campfire");
         g.Zone.Add(fire, g.Player.X - 1, g.Player.Y);
         Assert.Contains(g.ActionsFor(oven), a => a.Command == Oven.FixedMeal && a.Text == $"吃{CookbookRecipes.PresetName}");
         Assert.DoesNotContain(g.ActionsFor(fire), a => a.Command == Oven.FixedMeal);
         Assert.Equal("漿果餅", CookbookRecipes.PresetName);
-        Assert.Empty(g.Bag.Objects);
         var seen = new HashSet<int>();
         for (var i = 0; i < 30; i++)
         {
-            s.Food = 100;
-            s.CookCount = 0;
+            f.Recover(Fatigue.Max);
+            f.Recover(-10000);
             g.Log.Clear();
             g.Perform(oven, Oven.FixedMeal);
-            Assert.Equal(Stomach.Max, s.Food);
+            // 恢復 1000，花的那一回合只加一半
+            Assert.Equal(9010, f.Value);
             Assert.Empty(g.Bag.Objects);
             var meal = g.Player.GetEffect<IngredientMealEffect>()!;
-            Assert.True(meal.LessThirst);
+            Assert.True(meal.LessFatigue);
             Assert.InRange(meal.Healing, 10, 15);
             Assert.Equal(0, meal.BleedingSave);
             seen.Add(meal.Healing);
-            Assert.Contains($"你吃了漿果餅，吃飽了。", g.Log[^1]);
-            Assert.Contains("口渴速度減半", g.Log[^1]);
-            s.AddFood(-30000);
+            Assert.Contains("你吃了漿果餅。", g.Log[^1]);
+            Assert.Contains("疲勞增加慢一半", g.Log[^1]);
+            f.Recover(-Fatigue.ObviousAt);
             Assert.False(g.Player.HasEffect<IngredientMealEffect>());
         }
         Assert.True(seen.Count >= 4);
         // 附近有敵人不能吃
-        Give(g, "BoarJerky", 1);
-        s.Food = 100;
         var wolf = GameObjectFactory.Create("Wolf");
         g.Zone.Add(wolf, g.Player.X + 3, g.Player.Y);
         g.Log.Clear();

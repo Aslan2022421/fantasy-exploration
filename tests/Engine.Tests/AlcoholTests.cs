@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// G3 酒：葡萄酒與蘋果酒的水分、醉意（隔不到 80 回合才累加，超過上限醉一次）
+// G3 酒：葡萄酒與蘋果酒恢復疲勞、醉意（隔不到 80 回合才累加，超過上限醉一次）
 public class AlcoholTests
 {
     public AlcoholTests() => TestData.Load();
@@ -63,21 +63,20 @@ public class AlcoholTests
     [Theory]
     [InlineData("WineWaterskin", "Wine")]
     [InlineData("CiderWaterskin", "Cider")]
-    public void 喝葡萄酒與蘋果酒_算水分也會加醉意(string blueprint, string liquid)
+    public void 喝葡萄酒與蘋果酒_恢復疲勞也會加醉意(string blueprint, string liquid)
     {
         var g = new GameState(5);
         foreach (var o in g.Zone.Creatures.Where(o => o != g.Player).ToList()) g.Zone.Remove(o);
         g.Actions.VaryEnergy = false;
-        g.Options.AutoDrink = false;
         var skin = g.Bag.Add(GameObjectFactory.Create(blueprint, new Random(1)));
         var v = skin.GetPart<LiquidVolume>()!;
         Assert.Equal($"{liquid}:1000", v.Contents);
         v.Volume = 10;
-        var stomach = g.Player.GetPart<Stomach>()!;
-        stomach.Water = 1000;
+        var fatigue = g.Player.GetPart<Fatigue>()!;
+        fatigue.Recover(-10000);
         g.Perform(skin, LiquidVolume.Drink);
-        // 喝一份：水分 +10000（Stomach.Sip），一個動作過了一回合再扣 20×迅捷÷100
-        Assert.Equal(1000 + Stomach.Sip - 20 * g.Player.Stat(Stats.Speed, 100) / 100, stomach.Water);
+        // 喝一份恢復 1000，一個動作過了一回合再加 20
+        Assert.Equal(9020, fatigue.Value);
         Assert.Equal(9, v.Volume);
         var alcohol = g.Player.GetPart<Alcohol>()!;
         Assert.Equal(1, alcohol.Servings);

@@ -134,7 +134,7 @@ public class RuinTests
     public void 知道的標在世界地圖上_路過會發現_走進去就知道()
     {
         var g = new GameState(5) { CanGetLost = false };
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         var ruin = g.World.Ruins.All.First(r => r.WX / 3 > 0 && !g.World.Lairs.All.Any(l => (l.WX / 3, l.WY / 3) == (r.WX / 3, r.WY / 3)));
         Assert.True(g.EnterWorldMap());
         Render At() => g.World.WorldMap.ObjectsAt(ruin.WX / 3, ruin.WY / 3).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!;

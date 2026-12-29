@@ -294,7 +294,7 @@ public class ErrandTests
     public void 逾期就歸你_兩邊聲望各扣一次(string how)
     {
         var (g, q) = Offered(QuestKind.Parcel, q => At(q.GiverZone) != (121, 37));
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         var home = g.Zone.Id;
         Accept(g, q);
         var (tx, ty) = At(q.Target);
@@ -468,7 +468,7 @@ public class ErrandTests
     public void 東西不在身上時逾期_不寫歸你()
     {
         var (g, q) = Offered(QuestKind.Parcel);
-        TestData.NeverThirsty(g);
+        TestData.NeverTired(g);
         Accept(g, q);
         g.Bag.Objects.Remove(g.HeldFor(q)!);
         g.Actions.Segments = q.Due * (long)ActionManager.SegmentsPerTurn;

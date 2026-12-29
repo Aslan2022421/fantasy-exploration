@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
-// 營火（照 Qud 的 Campfire）：隨便煮一餐、選材料煮（怎麼煮在 Cooking）、照食譜煮、把生肉烤熟。
-// 灶台與鍋爐（Oven）也共用這三項煮食動作（R17），烤肉與醃製分開：烤肉只在營火、醃製只在灶台與鍋爐
+// 營火（照 Qud 的 Campfire）：短休、長休（照食譜煮或選材料煮，怎麼煮在 Cooking，睡覺在 GameState.CampRest）、把生肉烤熟。
+// 灶台與鍋爐（Oven）也有這三項煮食動作（R17），只是煮好收進背包、不休息；烤肉只在營火、醃製只在灶台與鍋爐
 public sealed class Campfire : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>, IHandle<EndTurnEvent>
 {
     // CookWith 由畫面開視窗選材料，CookRecipe 由畫面開視窗選食譜（R18）
@@ -18,27 +18,33 @@ public sealed class Campfire : Part, IHandle<GetActionsEvent>, IHandle<PerformAc
         return true;
     }
 
-    // 營火、灶台、鍋爐共用的三項煮食動作：隨便煮一餐、選材料煮（身上才有材料就列）、照食譜煮。
+    // 營火、灶台、鍋爐共用的三項煮食動作：隨便煮一餐（營火是短休）、選材料煮（身上有材料才列）、照食譜煮（營火煮了都接著長休）。
     // 照食譜煮不論學過沒有都列（R18 選了才說還不會）；預設值比隨便煮低，走到旁邊用時仍以隨便煮為主
-    public static void AddCookingActions(GameState game, GetActionsEvent e)
+    public static void AddCookingActions(GameState game, GameObject place, GetActionsEvent e)
     {
-        if (!game.Player.HasPart<Stomach>()) return;
-        e.Add(new ObjectAction(Cook, 'C', "隨便煮一餐") { Use = true, Default = 10 });
-        if (Cooking.IngredientsOf(game).Count > 0) e.Add(new ObjectAction(CookWith, 'I', "選材料煮") { Use = true, Default = 20 });
-        e.Add(new ObjectAction(CookRecipe, 'R', "照食譜煮") { Use = true, Default = 5 });
+        var rests = Cooking.RestsAt(place);
+        if (!game.Player.HasPart<Fatigue>()) return;
+        e.Add(new ObjectAction(Cook, 'C', rests ? $"短休（還能 {game.ShortRestsLeft} 次）" : "隨便煮一餐") { Use = true, Default = 10 });
+        if (Cooking.IngredientsOf(game).Count > 0) e.Add(new ObjectAction(CookWith, 'I', rests ? "長休：選材料煮" : "選材料煮") { Use = true, Default = 20 });
+        e.Add(new ObjectAction(CookRecipe, 'R', rests ? "長休：照食譜煮" : "照食譜煮") { Use = true, Default = 5 });
     }
 
     // 煮食的動作（不含選材料煮，那個由畫面選）；回傳是不是煮食的動作
-    public static bool PerformCooking(PerformActionEvent e)
+    public static bool PerformCooking(GameObject place, PerformActionEvent e)
     {
-        if (e.Command == Cook) { Cooking.Cook(e.Game, Array.Empty<GameObject>()); return true; }
-        if (e.Command == CookRecipe) { Cooking.TryCookRecipe(e.Game); return true; }
+        if (e.Command == Cook)
+        {
+            if (Cooking.RestsAt(place)) e.Game.CampRest(longRest: false);
+            else Cooking.CookPlain(e.Game, place);
+            return true;
+        }
+        if (e.Command == CookRecipe) { Cooking.TryCookRecipe(e.Game, place); return true; }
         return false;
     }
 
     public bool HandleEvent(GetActionsEvent e)
     {
-        AddCookingActions(e.Game, e);
+        AddCookingActions(e.Game, Parent, e);
         if (RawIn(e.Game).Count > 0) e.Add(new ObjectAction(Roast, 'R', "烤肉"));
         return true;
     }
@@ -68,7 +74,7 @@ public sealed class Campfire : Part, IHandle<GetActionsEvent>, IHandle<PerformAc
     public bool HandleEvent(PerformActionEvent e)
     {
         if (e.Command == Roast) RoastAll(e);
-        PerformCooking(e);
+        PerformCooking(Parent, e);
         return true;
     }
 }

@@ -151,7 +151,7 @@ internal sealed partial class CharacterSheet
         {
             rows.Add(new ListRow(null, dish.Name, "", null, Tint: Palette.Of(DfColor.Yellow)));
             rows.AddRange(UiText.Wrap("   材料：" + dish.IngredientText, Wide - 2, 4).Select(l => new ListRow(null, l, "", null)));
-            rows.AddRange(UiText.Wrap("   效果：" + dish.EffectText + "，到變餓為止。", Wide - 2, 4).Select(l => new ListRow(null, l, "", null)));
+            rows.AddRange(UiText.Wrap("   效果：" + dish.EffectText + $"，{CookedEffect.Until}。", Wide - 2, 4).Select(l => new ListRow(null, l, "", null)));
         }
         if (rows.Count == 0) rows.Add(Nothing("還沒有學會任何食譜"));
         return rows;

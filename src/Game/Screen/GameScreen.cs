@@ -224,7 +224,7 @@ internal sealed partial class GameScreen : ScreenObject
             });
             Redraw();
         }
-        // 極餓、脫水
+        // 變得太累
         if (game.Warnings.Count > 0 && !game.PlayerDead && !AnyWindow && !deathOpen && aim == null && !forcePending && !edgePending)
         {
             var (title, warning) = game.TakeWarning();

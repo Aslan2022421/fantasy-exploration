@@ -6,10 +6,10 @@
   <!-- Blood -->
   <liquid Name="Blood" DisplayName="血" Adjective="帶血" Color="Red" Weight="0.25" Evaporativity="1" Value="0.25"
     Fluidity="5" Staining="2" Combustibility="2" ThermalConductivity="35" DrinkText="嘴裡都是鐵味。" />
-  <!-- 吸血鬼的血（G12）：自訂；危險，喝之前會先問，喝了變成吸血鬼（GameState.DrankEffect） -->
+  <!-- 吸血鬼的血（G12）：自訂；喝了沒有特別的效果 -->
   <liquid Name="VampireBlood" DisplayName="吸血鬼的血" Adjective="帶血" Color="Red" Weight="0.25" Evaporativity="0" Value="5"
-    Fluidity="5" Staining="2" Combustibility="0" ThermalConductivity="35" Dangerous="true"
-    DrinkText="血又冷又腥，滑下喉嚨。" Drink="Vampire" />
+    Fluidity="5" Staining="2" Combustibility="0" ThermalConductivity="35"
+    DrinkText="血又冷又腥，滑下喉嚨。" />
   <!-- Slime -->
   <liquid Name="Slime" DisplayName="黏液" Adjective="黏滑" Color="Green" Weight="0.25" Evaporativity="1" Value="0.1"
     Fluidity="10" Staining="1" Combustibility="8" ThermalConductivity="35" Slippery="true" SlipBase="5" SlipScale="0.3"
@@ -17,7 +17,7 @@
   <!-- Sap -->
   <liquid Name="Sap" DisplayName="樹液" Adjective="帶樹液" Color="Yellow" Weight="0.5" Evaporativity="1" Value="2"
     Fluidity="3" Staining="2" Adsorbence="25" Combustibility="70" ThermalConductivity="40" Sticky="true" StickBase="1" StickScale="0.1" StickTurns="12"
-    StopsAutoWalk="true" DrinkText="嚐起來甜甜的。" Drink="Snack" />
+    StopsAutoWalk="true" DrinkText="嚐起來甜甜的。" />
   <!-- Sludge：倒在裡面會讓金屬生鏽（RustOnGoingProne） -->
   <liquid Name="Sludge" DisplayName="污泥" Adjective="混濁" Color="Brown" Weight="0.25" Evaporativity="1"
     Fluidity="10" Staining="1" Combustibility="7" ThermalConductivity="30" Filthy="true"

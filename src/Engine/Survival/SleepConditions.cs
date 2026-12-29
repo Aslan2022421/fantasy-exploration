@@ -15,6 +15,10 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
     public int BedY { get; set; }
     public int HealTurns { get; set; }
 
+    // 在營火旁休息（GameState.CampRest）還剩幾回合；0 是一般的睡覺，不恢復疲勞
+    public int RestTurns { get; set; }
+    public bool LongRest { get; set; }
+
     public override string Name => "睡著";
     public override string Details => "不能行動，閃避值 -12，被打中時穿透 +4，箭一定閃不掉。受傷會醒來，還會暈眩一陣子。";
     public override string StartText => "睡著了。";
@@ -49,9 +53,18 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
 
     public bool HandleEvent(EndTurnEvent e)
     {
-        if (!OnBed || ++HealTurns < Bed.TurnsPerHeal) return true;
-        HealTurns = 0;
-        Parent.Heal(1);
+        // 這一回合稍早已經受傷醒來了
+        if (Parent?.GetEffect<AsleepEffect>() != this) return true;
+        if (OnBed && ++HealTurns >= Bed.TurnsPerHeal)
+        {
+            HealTurns = 0;
+            Parent.Heal(1);
+        }
+        if (RestTurns > 0 && --RestTurns == 0)
+        {
+            if (LongRest) Parent.GetPart<Fatigue>()?.LongRested();
+            Parent.RemoveEffect(this);
+        }
         return true;
     }
 

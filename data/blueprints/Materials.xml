@@ -112,6 +112,10 @@
     <part Name="Render" DisplayName="木棉木" />
   </object>
 
+  <object Name="SpruceWood" Inherits="Wood">
+    <part Name="Render" DisplayName="雲杉木" />
+  </object>
+
   <!-- 樹砍倒剩下的：字照 v0.1.7 的 stump，可以走過去 -->
   <object Name="Stump" Inherits="Object">
     <part Name="Render" DisplayName="樹樁" RenderString="φ" Color="Brown" RenderLayer="3" />

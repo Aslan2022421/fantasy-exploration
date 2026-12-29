@@ -72,4 +72,24 @@
   <object Name="ApePelt" Inherits="Pelt">
     <part Name="Render" DisplayName="猿皮" />
   </object>
+
+  <object Name="ElkPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="麋鹿皮" />
+  </object>
+
+  <object Name="MammothPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="長毛象皮" />
+  </object>
+
+  <object Name="PolarBearPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="北極熊皮" />
+  </object>
+
+  <object Name="WinterWolfPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="冬狼皮" />
+  </object>
+
+  <object Name="SaberToothPelt" Inherits="Pelt">
+    <part Name="Render" DisplayName="劍齒虎皮" />
+  </object>
 </objects>

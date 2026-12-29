@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  冷的地形的生物（針葉林、凍原、冰原；名單在 design/plan/world.md「世界地圖的生成」）。
+  等級、生命、護甲、傷害、留下屍體的機率照本機 Qud 2.0.213 的 Creatures.xml（物件寫在各自前面）；屬性 Qud 是擲的，這裡用平均，再照 Boost 加。
+  字與顏色照矮人要塞；麋鹿的 E 跟巨鷹撞、劍齒虎的黃色 S 跟巨蠍撞，換過。屍體重量是自訂。
+  流血的機率照紫色晶石的怪物表：北極熊 Bear 100、冬狼 Wolf 35，表裡沒有對應的不加。生物不給技能，冬狼不吐寒氣。
+-->
+<objects>
+  <!-- Fork-Horned Gnu，不含角撞。字照矮人要塞的 moose -->
+  <object Name="Elk" Inherits="Animal">
+    <part Name="BeastLife" />
+    <part Name="Render" DisplayName="麋鹿" RenderString="M" Color="Brown" />
+    <part Name="Brain" Faction="Prey" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="踢" MinDamage="2" MaxDamage="4" />
+    <part Name="Corpse" Meat="ElkMeat" Weight="200" Chance="10" />
+    <stat Name="Strength" Value="21" />
+    <stat Name="Agility" Value="18" />
+    <stat Name="Constitution" Value="21" />
+    <stat Name="Intelligence" Value="10" />
+    <stat Name="Hitpoints" Value="40" />
+    <stat Name="AV" Value="3" />
+    <stat Name="Level" Value="12" />
+    <tag Name="Role" Value="Brute" />
+    <tag Name="HeroStrengthBoost" Value="2" />
+    <description>角像兩面攤開的手掌，走起來一晃一晃。</description>
+  </object>
+
+  <!-- Rhinox，挑的：Qud 最大的披厚皮的獸；不含角撞、衝鋒。它一見人就攻擊，長毛象照其他草食動物，不惹牠就不理人 -->
+  <object Name="Mammoth" Inherits="Animal">
+    <part Name="BeastLife" />
+    <part Name="Render" DisplayName="長毛象" RenderString="W" Color="Brown" />
+    <part Name="Brain" Faction="Prey" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="踩" MinDamage="3" MaxDamage="9" HitBonus="6" />
+    <part Name="Corpse" Meat="MammothMeat" Weight="1000" Chance="30" />
+    <stat Name="Strength" Value="36" />
+    <stat Name="Agility" Value="16" />
+    <stat Name="Constitution" Value="29" />
+    <stat Name="Intelligence" Value="8" />
+    <stat Name="Hitpoints" Value="175" />
+    <stat Name="AV" Value="8" />
+    <stat Name="Level" Value="29" />
+    <tag Name="Role" Value="Tank" />
+    <description>長毛一直垂到腳邊，象牙彎得像兩把鐮刀。</description>
+  </object>
+
+  <!-- Barkbiter，挑的：Qud 比 Bear 大一階的熊；不含長劍的技能。會游泳照舊版 v0.1.7 -->
+  <object Name="PolarBear" Inherits="Animal">
+    <part Name="BeastLife" />
+    <part Name="Render" DisplayName="北極熊" RenderString="B" Color="White" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="3" />
+    <part Name="BleedingOnHit" Chance="100" />
+    <part Name="Corpse" Meat="PolarBearMeat" Weight="200" Chance="30" />
+    <stat Name="Strength" Value="23" />
+    <stat Name="Agility" Value="19" />
+    <stat Name="Constitution" Value="29" />
+    <stat Name="Intelligence" Value="11" />
+    <stat Name="Hitpoints" Value="50" />
+    <stat Name="AV" Value="6" />
+    <stat Name="Level" Value="15" />
+    <tag Name="Swims" />
+    <tag Name="Role" Value="Brute" />
+    <tag Name="HeroStrengthBoost" Value="2" />
+    <description>毛色跟雪地一樣白，只看得見黑鼻頭。</description>
+  </object>
+
+  <!-- Hyrkhound，挑的：Qud 階級高的犬；不含咬中的酸。牠不留屍體，屍體照 Dog -->
+  <object Name="WinterWolf" Inherits="Animal">
+    <part Name="BeastLife" />
+    <part Name="Render" DisplayName="冬狼" RenderString="w" Color="White" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="2" MaxDamage="4" />
+    <part Name="BleedingOnHit" Chance="35" />
+    <part Name="Corpse" Meat="WinterWolfMeat" Weight="40" Chance="100" />
+    <part Name="Swarmer" />
+    <stat Name="Strength" Value="23" />
+    <stat Name="Agility" Value="19" />
+    <stat Name="Constitution" Value="23" />
+    <stat Name="Intelligence" Value="11" />
+    <stat Name="Hitpoints" Value="20" />
+    <stat Name="AV" Value="0" />
+    <stat Name="Speed" Value="120" />
+    <stat Name="Level" Value="18" />
+    <description>肩膀到人的胸口，毛尖上結著霜。</description>
+  </object>
+
+  <!-- Chitinous Puma，跟老虎借同一隻：Qud 這個階級的大貓只有牠；不含衝鋒 -->
+  <object Name="SaberTooth" Inherits="Animal">
+    <part Name="BeastLife" />
+    <part Name="Render" DisplayName="劍齒虎" RenderString="S" Color="White" />
+    <part Name="Brain" Faction="Beasts" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="咬" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Meat="SaberToothMeat" Weight="100" Chance="5" />
+    <stat Name="Strength" Value="21" />
+    <stat Name="Agility" Value="24" />
+    <stat Name="Constitution" Value="21" />
+    <stat Name="Intelligence" Value="10" />
+    <stat Name="Hitpoints" Value="45" />
+    <stat Name="AV" Value="7" />
+    <stat Name="Level" Value="12" />
+    <tag Name="Role" Value="Tank" />
+    <description>兩顆長牙露在嘴外，伏在岩石上不出聲。</description>
+  </object>
+
+  <!-- Ogre Ape，挑的：Qud 一見人就攻擊的大猿；不含棍棒的技能 -->
+  <object Name="Yeti" Inherits="Animal">
+    <part Name="Render" DisplayName="雪怪" RenderString="Y" Color="White" />
+    <part Name="Brain" Faction="Yetis" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="砸" MinDamage="3" MaxDamage="9" />
+    <part Name="Corpse" Weight="600" Chance="10" />
+    <stat Name="Strength" Value="29" />
+    <stat Name="Agility" Value="25" />
+    <stat Name="Constitution" Value="20" />
+    <stat Name="Intelligence" Value="17" />
+    <stat Name="Hitpoints" Value="90" />
+    <stat Name="AV" Value="7" />
+    <stat Name="Level" Value="30" />
+    <tag Name="Humanoid" />
+    <tag Name="Role" Value="Brute" />
+    <tag Name="HeroStrengthBoost" Value="2" />
+    <description>兩個人高，站在雪裡像一塊白色的岩石。</description>
+  </object>
+
+  <!-- Ice frog，挑的：Qud 沒有冰做的小魔物，只有牠帶著寒冷；不含寒氣與跳躍。沒有血照舊版 old-v37.1 的冰霜魔 -->
+  <object Name="IceMephit" Inherits="Animal">
+    <part Name="Render" DisplayName="冰霜魔" RenderString="i" Color="White" />
+    <part Name="Brain" Faction="Mephits" SightRadius="10" />
+    <part Name="MeleeWeapon" Verb="抓" MinDamage="1" MaxDamage="10" />
+    <part Name="Corpse" Weight="25" Chance="10" />
+    <stat Name="Strength" Value="17" />
+    <stat Name="Agility" Value="22" />
+    <stat Name="Constitution" Value="16" />
+    <stat Name="Intelligence" Value="7" />
+    <stat Name="Hitpoints" Value="30" />
+    <stat Name="AV" Value="3" />
+    <stat Name="Level" Value="12" />
+    <tag Name="Humanoid" />
+    <tag Name="Bloodless" />
+    <tag Name="Role" Value="Controller" />
+    <description>巴掌臉、細胳膊，全身是凍硬的冰。</description>
+  </object>
+</objects>

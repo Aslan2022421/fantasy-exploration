@@ -2,7 +2,7 @@
 <!--
   地表採得到的植株（Harvestable）；哪種地形長幾株在 WorldTerrain*.xml 的標籤 Plant、PlantCount。
   熟的機率照本機 Qud 2.0.213：蓍草照 Lahbloom 1:5，蘆葦照 Watervine 1:20；
-  薄荷、蘆薈、香茅 Qud 沒有對應的植物，用 StartRipeChance 沒寫時的 1:1。採完 30 天再長是使用者定的。
+  薄荷、蘆薈、香茅、寒地漿果、杜香 Qud 沒有對應的植物，用 StartRipeChance 沒寫時的 1:1。採完 30 天再長是使用者定的。
   不擋路；圖層比物品低，掉在上面的東西看得到。標籤 GrowsInWater 的也長在淺水裡。
   標籤 Harvester 是種在田裡時由哪一種村民採（GameState.Farming）：藥草是藥師，農作物是農夫。
 -->
@@ -46,5 +46,19 @@
     <tag Name="GrowsInWater" />
     <tag Name="Harvester" Value="Farmer" />
     <description>長得比人高的蘆葦，根扎在泥裡。</description>
+  </object>
+
+  <object Name="ColdBerryPlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="寒地漿果叢" Color="LightRed" />
+    <part Name="Harvestable" Product="ColdBerry" RipeColor="LightRed" UnripeColor="Green" />
+    <tag Name="Harvester" Value="Farmer" />
+    <description>貼著地長的小灌木，枝上掛著一粒一粒的紅果。</description>
+  </object>
+
+  <object Name="LabradorTeaPlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="杜香" Color="White" />
+    <part Name="Harvestable" Product="LabradorTea" RipeColor="White" UnripeColor="DarkGray" />
+    <tag Name="Harvester" Value="Herbalist" />
+    <description>矮矮一叢，頂上開著一團白花。</description>
   </object>
 </objects>

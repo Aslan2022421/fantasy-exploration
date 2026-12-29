@@ -215,4 +215,59 @@
   <object Name="RoastHorseMeat" Inherits="RoastMeat">
     <part Name="Render" DisplayName="烤馬肉" />
   </object>
+
+  <!-- 冷的地形的五種。北極熊的重量與價格照 Raw Barkbiter Meat，跟棕熊肉一樣 -->
+  <object Name="ElkMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="麋鹿肉" />
+    <part Name="Food" Roasted="RoastElkMeat" />
+    <tag Name="Pelt" Value="ElkPelt" />
+  </object>
+
+  <object Name="RoastElkMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤麋鹿肉" />
+  </object>
+
+  <object Name="MammothMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="長毛象肉" />
+    <part Name="Food" Roasted="RoastMammothMeat" />
+    <tag Name="Pelt" Value="MammothPelt" />
+  </object>
+
+  <object Name="RoastMammothMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤長毛象肉" />
+  </object>
+
+  <object Name="PolarBearMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="北極熊肉" />
+    <part Name="Food" Roasted="RoastPolarBearMeat" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Commerce" Value="4" />
+    <tag Name="Pelt" Value="PolarBearPelt" />
+  </object>
+
+  <object Name="RoastPolarBearMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤北極熊肉" />
+    <part Name="Physics" Weight="5" />
+    <part Name="Commerce" Value="4" />
+  </object>
+
+  <object Name="WinterWolfMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="冬狼肉" />
+    <part Name="Food" Roasted="RoastWinterWolfMeat" />
+    <tag Name="Pelt" Value="WinterWolfPelt" />
+  </object>
+
+  <object Name="RoastWinterWolfMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤冬狼肉" />
+  </object>
+
+  <object Name="SaberToothMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="劍齒虎肉" />
+    <part Name="Food" Roasted="RoastSaberToothMeat" />
+    <tag Name="Pelt" Value="SaberToothPelt" />
+  </object>
+
+  <object Name="RoastSaberToothMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤劍齒虎肉" />
+  </object>
 </objects>

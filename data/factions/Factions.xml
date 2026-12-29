@@ -60,4 +60,9 @@
   <faction Name="Centaurs" DisplayName="半人馬" Reputation="-475" />
 
   <faction Name="Treants" DisplayName="樹人" Reputation="-475" />
+
+  <!-- 冰原的兩種，照上面這幾派 -->
+  <faction Name="Yetis" DisplayName="雪怪" Reputation="-475" />
+
+  <faction Name="Mephits" DisplayName="冰霜魔" Reputation="-475" />
 </factions>

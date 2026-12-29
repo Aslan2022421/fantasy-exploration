@@ -83,4 +83,15 @@
     <tag Name="Category" Value="投擲武器" />
     <description>要兩隻手才抱得動的石頭。</description>
   </object>
+
+  <!-- 凍原的藥草，照其他草藥 -->
+  <object Name="LabradorTea" Inherits="Equipment">
+    <part Name="Render" DisplayName="杜香" RenderString="ƒ" Color="White" />
+    <part Name="Physics" Weight="0" />
+    <part Name="Commerce" Value="4" />
+    <tag Name="Category" Value="草藥" />
+    <tag Name="Everyday" />
+    <tag Name="Cap" Value="30" />
+    <description>葉子窄窄的，背面有一層褐色的絨毛，聞起來像松脂。</description>
+  </object>
 </objects>

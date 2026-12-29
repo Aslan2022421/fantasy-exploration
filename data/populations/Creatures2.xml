@@ -93,4 +93,43 @@
       <object Blueprint="AmethystMan" Chance="7" Number="2-4" />
     </group>
   </population>
+
+  <!-- 冷的地形。Qud 沒有寒帶，機率與數量借 HillsZoneGlobals-Reachable：麋鹿用 Goat、狼用 Dog、棕熊用 Cannibal 那一列（跟山地一樣 1-2 隻） -->
+  <population Name="Taiga">
+    <group Chance="95">
+      <object Blueprint="Elk" Chance="50" Number="2d6" />
+      <object Blueprint="Wolf" Chance="25" Number="1d4" />
+      <object Blueprint="BrownBear" Chance="25" Number="1-2" />
+    </group>
+  </population>
+
+  <!-- 同一張表：長毛象用 Novice of the Sightless Way 2、北極熊用 Cannibal（1-2 隻）、冬狼用 Dog 那一列 -->
+  <population Name="Tundra">
+    <group Chance="95">
+      <object Blueprint="Mammoth" Chance="15" Number="1d2" />
+      <object Blueprint="PolarBear" Chance="25" Number="1-2" />
+      <object Blueprint="WinterWolf" Chance="25" Number="1d4" />
+    </group>
+  </population>
+
+  <!-- 雪怪照 DeepJungleZoneGlobals-Creatures 的 Ogre Ape（擲 2-3 次），冬狼照上面，冰霜魔照 JungleZoneGlobals 的 Ice frog（擲 1-3 次） -->
+  <population Name="IceField">
+    <group Chance="95" Number="2-3">
+      <object Blueprint="Yeti" Chance="8" Number="1-3" />
+    </group>
+    <group Chance="95">
+      <object Blueprint="WinterWolf" Chance="25" Number="1d4" />
+    </group>
+    <group Chance="95" Number="1-3">
+      <object Blueprint="IceMephit" Chance="10" Number="1-4" />
+    </group>
+  </population>
+
+  <!-- 緊鄰針葉林、凍原的山地：山地那一張加上劍齒虎，照雨林的老虎（Chitinous Puma）那一列 -->
+  <population Name="ColdMountains">
+    <table Name="Mountains" />
+    <group Chance="95" Number="1-3">
+      <object Blueprint="SaberTooth" Chance="10" Number="1" />
+    </group>
+  </population>
 </populations>

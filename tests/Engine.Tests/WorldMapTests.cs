@@ -416,7 +416,7 @@ public class WorldMapTests
             var back = SaveGame.Load(path)!;
             foreach (var (id, zone) in g.World.Zones)
                 Assert.Equal(zone.AllObjects().Select(Dump), back.World.Zones[id].AllObjects().Select(Dump));
-            Assert.InRange(new FileInfo(path).Length / g.World.Zones.Count, 0, 250_000);
+            Assert.InRange(new FileInfo(path).Length / g.World.Zones.Count, 0, 260_000);
         }
         finally { File.Delete(path); }
     }

@@ -152,7 +152,7 @@ public class HabitatTests
         foreach (var land in new[] { "WorldReedMarsh", "WorldRiver", "WorldGreatLake", "WorldCoralReef" })
         {
             var zones = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
-                where world.TerrainAt(x, y) == land && !world.IsVillage(x, y) select (x, y)).Take(12).Select(p => world.GetZone(p.x, p.y, Zone.SurfaceZ)).ToList();
+                where world.TerrainAt(x, y) == land && world.HomeOf(x, y) == null select (x, y)).Take(12).Select(p => world.GetZone(p.x, p.y, Zone.SurfaceZ)).ToList();
             Assert.All(zones, z => Assert.Contains(z.AllObjects(), o => o.IsWater));
             foreach (var o in zones.SelectMany(z => z.Creatures).Where(o => o.WaterOnly))
             {

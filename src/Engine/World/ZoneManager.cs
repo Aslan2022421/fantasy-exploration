@@ -27,6 +27,10 @@ public sealed partial class ZoneManager
     // 世界的路網
     public Roads Roads => roads.Value;
 
+    // 路經過的隘口與大河渡口
+    private readonly Lazy<Passages> passages;
+    public Passages Passages => passages.Value;
+
     // 世界上的種族與國家
     private readonly Lazy<Nations> nations;
     public Nations Nations => nations.Value;
@@ -103,7 +107,8 @@ public sealed partial class ZoneManager
         Villages = PlaceVillages();
         villages = Villages.ToHashSet();
         roads = new(() => new Roads(ZoneSeed(0, 0, 0, 20), TerrainAt, Villages));
-        nations = new(() => new Nations(ZoneSeed(0, 0, 0, 32), terrains.Value.At, terrains.Value.CanReach));
+        passages = new(() => new Passages(terrains.Value.Land, Roads.OnMap));
+        nations = new(() => new Nations(ZoneSeed(0, 0, 0, 32), terrains.Value));
         cards = new(() => new WorldCards(this));
         history = new(() => new NationHistory(this));
         lairs = new(() => new Lairs(this, ZoneSeed(0, 0, 0, 24)));

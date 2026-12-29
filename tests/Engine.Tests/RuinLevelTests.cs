@@ -125,7 +125,8 @@ public class RuinLevelTests
                     Assert.All(mine, o => Assert.Equal((ruin.Enemy, true), (o.Blueprint, open[o.X, o.Y])));
                     var planned = ruin.Below[z - Zone.SurfaceZ - 1].Sum() + (z == ruin.Bottom ? 1 : 0);
                     Assert.InRange(mine.Count, planned - 1, planned);
-                    Assert.InRange(level.Creatures.Count, 5, Ruins.MostCreatures);
+                    // 吸血鬼在算完上限之後才另外放一隻（記在 tree.md）
+                    Assert.InRange(level.Creatures.Count(o => o.Blueprint != "Vampire" || o.HasTag(RuinBuilder.Tag)), 5, Ruins.MostCreatures);
                     var chests = level.AllObjects().Where(o => o.HasTag("Chest")).ToList();
                     if (z < ruin.Bottom)
                     {

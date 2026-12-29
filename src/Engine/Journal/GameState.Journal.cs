@@ -38,7 +38,7 @@ public sealed partial class GameState
     {
         KnownPlace Place(string kind, string category, string name, int wx, int wy, JournalNote? own = null) =>
             new(PlaceId(kind, wx, wy), category, name, wx, wy, kind == "Village" ? VisitedVillage(wx, wy) : VisitedZone(wx, wy), IsMarked(kind, wx, wy), own);
-        return World.Villages.Where(v => KnowsVillage(v.x, v.y)).Select(v => Place("Village", "村莊", VillageName(v.x, v.y), v.x, v.y))
+        return World.Villages.Where(v => KnowsVillage(v.x, v.y)).Select(v => Place("Village", ZoneManager.AnyName, VillageName(v.x, v.y), v.x, v.y))
             .Concat(World.Ruins.All.Where(r => KnowsRuin(r.WX, r.WY)).Select(r => Place("Ruin", "遺跡", r.Name, r.WX, r.WY)))
             .Concat(World.Lairs.All.Where(l => KnowsLair(l.WX, l.WY)).Select(l => Place("Lair", "據點", LairName(l), l.WX, l.WY)))
             .Concat(NotesOn(JournalPage.Places).Select(n => Place("Own", "自己記的", n.Text, n.WX, n.WY, n)))
@@ -104,7 +104,7 @@ public sealed partial class GameState
     // 聽來的才提示：走到那裡自己看到的村莊與據點不算，遺跡第一次走進去也算（照引擎記進 KnownRuins 的時候）
     private bool IsHeard(KnownPlace p) => p.Category switch
     {
-        "村莊" => !p.Been && KnownVillages.Contains($"{p.WX}.{p.WY}"),
+        ZoneManager.AnyName => !p.Been && KnownVillages.Contains($"{p.WX}.{p.WY}"),
         "據點" => !p.Been,
         "遺跡" => true,
         _ => false,

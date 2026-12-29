@@ -90,7 +90,8 @@ public sealed class Relations : Part
     {
         var target = zone.AllObjects().First(o => o.Id == n);
         int dx = target.X - Zone.Width / 2, dy = target.Y - Zone.Height / 2;
-        return dx == 0 && dy == 0 ? "村裡中央" : $"村裡{GameState.Compass(dx, dy)}邊";
+        var town = zone.World?.SpokenKind(zone.WX, zone.WY) ?? "村子";
+        return dx == 0 && dy == 0 ? $"{town}中央" : $"{town}{GameState.Compass(dx, dy)}邊";
     }
 }
 
@@ -100,6 +101,6 @@ public sealed record Relative(string Kind, string Name, string Where)
     // 配偶、戀人算家裡的人；朋友與對頭只在查看時看得到
     public bool IsFamily => Kind is Relations.SpouseKind or Relations.LoverKind;
 
-    // 查看視窗寫的：「朋友艾達（村裡西邊）」
+    // 查看視窗寫的：「朋友艾達（村子西邊）」
     public string Text => $"{Kind}{Name}（{Where}）";
 }

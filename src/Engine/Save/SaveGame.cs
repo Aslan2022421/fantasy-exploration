@@ -8,10 +8,9 @@ namespace FantasyExploration.Engine;
 public static partial class SaveGame
 {
     // 存檔的形狀改了就加一；OldestReadable 是還讀得進來的最舊的一版，更舊的在清單上寫「版本太舊」，檔案不動。
-    // 第 56 版起世界地圖先有海陸才有地形、開局村每局不同，跟以前的世界接不上。
-    // 第 57 版起不存以前的世界要維持原樣的那些（Plain、LostLairs、LostRuins、OldVillages、OldWilds、OldMarkets、OldLairSpots）與家人；第 56 版的讀到就略過。
-    public const int FormatVersion = 57;
-    public const int OldestReadable = 56;
+    // 第 58 版起聚落、道路、國界、據點照地形放，跟以前的世界接不上。
+    public const int FormatVersion = 58;
+    public const int OldestReadable = 58;
     public const int LogKept = 200;
 
     // 存檔放在 exe 旁邊的 saves 資料夾，一個角色一個子資料夾（見 SaveGame.Slots.cs）
@@ -78,7 +77,7 @@ public static partial class SaveGame
         foreach (var pe in oe.GetProperty("Parts").EnumerateArray())
         {
             var type = pe.GetProperty("Type").GetString()!;
-            // 已經沒有的屬性略過（第 56 版的家人）
+            // 已經沒有的屬性略過
             var known = GameObjectFactory.SavedProperties(GameObjectFactory.PartType(type)).Select(p => p.Name).ToHashSet();
             // 沒寫的屬性跟藍圖一樣
             var full = GameObjectFactory.Has(o.Blueprint)

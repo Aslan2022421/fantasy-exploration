@@ -55,6 +55,6 @@ public static class Factions
     {
         if (id.Length == 0) return null;
         lock (Known) if (Known.TryGetValue(id, out var found)) return found;
-        return VillageOf(id) == null ? null : new Faction(id, "村莊", 0, VillageFeelings, 0);
+        return VillageOf(id) == null ? null : new Faction(id, ZoneManager.AnyName, 0, VillageFeelings, 0);
     }
 }

@@ -45,6 +45,8 @@ public static class VillageTrades
             "WorldReedMarsh" => new() { "種菜" },
             "WorldBananaGrove" => new() { "種水果" },
             "WorldHills" => new() { "養豬" },
+            "WorldTaiga" => new() { "伐木" },
+            "WorldTundra" or "WorldIceField" => new() { "打獵" },
             "WorldCanyon" or "WorldCraters" or "WorldMountains" => new() { "採礦" },
             _ => new List<string>(),
         };
@@ -63,6 +65,9 @@ public static class VillageTrades
             "採毒腺" => "VenomGland",
             "捕魚" => "FishMeat",
             "養豬" => "BoarMeat",
+            "伐木" => "SpruceWood",
+            // 凍原與冰原都有冬狼
+            "打獵" => "WinterWolfPelt",
             _ => Terrains.Tag(land, "Mine").Split(':')[0],
         }).ToList();
     }
@@ -82,6 +87,8 @@ public static class VillageTrades
         "種水果" => "MarketFruit",
         "捕魚" => "MarketFish",
         "養豬" => "Butcher",
+        "伐木" => "Carpenter",
+        "打獵" => "Tanner",
         "採礦" => "Blacksmith",
         _ => "",
     };

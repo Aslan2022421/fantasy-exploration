@@ -39,10 +39,10 @@ public sealed partial class GameState
         }
     }
 
-    // 說話時怎麼稱呼一個地方。村莊沒有名字，說是哪一國的
+    // 說話時怎麼稱呼一個地方。聚落沒有名字，說是哪一國的
     public string SiteName(Site s) => s.Kind switch
     {
-        Site.Village => $"{World.NationAt(s.WX, s.WY).Name}的村莊",
+        Site.Village => $"{World.NationAt(s.WX, s.WY).Name}的{World.KindName(s.WX, s.WY)}",
         Site.Lair => LairName(World.Lairs.At(s.WX, s.WY)!),
         _ => World.Ruins.At(s.WX, s.WY)!.Name,
     };

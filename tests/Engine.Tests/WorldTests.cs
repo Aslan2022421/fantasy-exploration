@@ -35,7 +35,8 @@ public class WorldTests
     public void 地表往下的樓梯與地下往上的樓梯在同一格()
     {
         var zm = new ZoneManager(4);
-        var (wx, wy) = zm.VillageCave(zm.Villages[1].x, zm.Villages[1].y)!.Value;
+        // 九區都有建築的沒有洞口
+        var (wx, wy) = zm.Villages.Select(v => zm.VillageCave(v.x, v.y)).First(c => c != null)!.Value;
         var down = zm.GetZone(wx, wy, 10).AllObjects().Single(o => o.HasPart<StairsDown>());
         var up = zm.GetZone(wx, wy, 11).AllObjects().Single(o => o.HasPart<StairsUp>());
         Assert.Equal((down.X, down.Y), (up.X, up.Y));

@@ -28,7 +28,7 @@ public sealed partial class GameState
             if (folk.Count == 0) return null;
             var who = folk[r.Next(folk.Count)];
             (q.Target, q.ReceiverId, q.Receiver, q.Place) = (ZoneManager.MakeId(to.x, to.y, Zone.SurfaceZ), who.EnsureId(), Person.Of(who).Name, g.VillageName(to.x, to.y));
-            (q.Title, q.Text) = Describe(q, $"村子{Compass(to.x - g.Town.WX, to.y - g.Town.WY)}邊", $"{q.Place}的{q.Receiver}（{who.Name}）");
+            (q.Title, q.Text) = Describe(q, $"{g.TownWord}{Compass(to.x - g.Town.WX, to.y - g.Town.WY)}邊", $"{q.Place}的{q.Receiver}（{who.Name}）");
             return q;
         }
 
@@ -60,9 +60,9 @@ public sealed partial class GameState
 
         public override (string Foe, string Place, string Thing) Deed(Quest q) => ("", q.Place, q.TargetName);
 
-        public override string Ask(Conversation c, Quest q) => c.Line(c.Suited($"quest.{q.Word}"), ("thing", q.TargetName), ("way", c.WayOf(q)), ("name", q.Receiver));
+        public override string Ask(Conversation c, Quest q) => c.Line(c.Suited($"quest.{q.Word}"), ("thing", q.TargetName), ("way", c.WayOf(q)), ("there", c.ThereOf(q)), ("name", q.Receiver));
         public override string Thanks(Conversation c, Quest q) => c.Line("accept.carry");
-        public override string Progress(Conversation c, Quest q) => c.Game.HeldFor(q) == null ? c.Line("progress.lost") : c.Line("progress.delivery", ("name", q.Receiver), ("way", c.WayOf(q)));
+        public override string Progress(Conversation c, Quest q) => c.Game.HeldFor(q) == null ? c.Line("progress.lost") : c.Line("progress.delivery", ("name", q.Receiver), ("way", c.WayOf(q)), ("there", c.ThereOf(q)));
     }
 
     private List<(int x, int y)> NearVillages => World.Villages.Where(v => v != (Town.WX, Town.WY))

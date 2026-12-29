@@ -207,7 +207,7 @@ public sealed partial class GameState
             var plain = road != Roads.Sides.None ? DfColor.Brown : Enum.Parse<DfColor>(land["Color"]);
             var lair = lairs.GetValueOrDefault(at);
             var ruin = ruins.GetValueOrDefault(at);
-            r.DisplayName = village ? "村莊" : ruin != null ? ruin.Name : lair != null ? LairName(lair) : own.TryGetValue(at, out var note) ? note : land["DisplayName"] + (road != Roads.Sides.None ? "，有路" : "");
+            r.DisplayName = village ? World.KindName(o.X * ZoneManager.ZonesPerCell, o.Y * ZoneManager.ZonesPerCell) : ruin != null ? ruin.Name : lair != null ? LairName(lair) : own.TryGetValue(at, out var note) ? note : land["DisplayName"] + (road != Roads.Sides.None ? "，有路" : "");
             (r.RenderString, r.Color) = quests.Contains(at) ? ("!", DfColor.LightCyan)
                 : village ? ("=", been ? DfColor.Yellow : DfColor.Brown)
                 : ruin != null ? ("☼", VisitedZone(ruin.WX, ruin.WY) ? DfColor.White : DfColor.LightMagenta)

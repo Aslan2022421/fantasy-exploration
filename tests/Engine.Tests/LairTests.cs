@@ -22,13 +22,13 @@ public class LairTests
     // ---- 擺在哪、誰當主人 ----
 
     [Fact]
-    public void 有125處_不在村莊與開局村那一格_路與河的起點優先_同一個種子一樣()
+    public void 有70處_不在村莊與開局村那一格_路與河的起點優先_同一個種子一樣()
     {
         for (var seed = 0; seed < 8; seed++)
         {
             var zm = new ZoneManager(seed);
             var all = zm.Lairs.All.ToList();
-            Assert.Equal(125, all.Count);
+            Assert.Equal(70, all.Count);
             Assert.All(all, l => Assert.False(zm.IsVillage(l.WX, l.WY) || (l.WX / 3, l.WY / 3) == (zm.Villages[0].x / 3, zm.Villages[0].y / 3)));
             // 不在海裡，也不在走不到的地方
             Assert.All(all, l => Assert.True(zm.CanReach(l.WX, l.WY) && zm.TerrainAt(l.WX, l.WY) is not (TerrainFeatures.Sea or TerrainFeatures.DeepSea or TerrainFeatures.Shoal)));
@@ -282,7 +282,7 @@ public class LairTests
         g.KnownLairs.Add(other.Id);
         SaveGame.Save(g, path);
         var back = SaveGame.Load(path)!;
-        Assert.Equal(125, back.World.Lairs.All.Count);
+        Assert.Equal(70, back.World.Lairs.All.Count);
         Assert.True(back.IsCleared(back.World.Lairs.At(lair.WX, lair.WY)!));
         Assert.Empty(Level(back.World, lair, lair.Bottom).AllObjects().Single(o => o.HasTag("Chest")).GetPart<Inventory>()!.Objects);
         Assert.True(back.KnowsLair(other.WX, other.WY));

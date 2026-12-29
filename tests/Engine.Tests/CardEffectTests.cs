@@ -24,7 +24,7 @@ public class CardEffectTests
     // ---- 據點 ----
 
     [Fact]
-    public void 各國的那群怪物真的有據點_主人對_總數125()
+    public void 各國的那群怪物真的有據點_主人對_總數70()
     {
         var found = 0;
         foreach (var w in Worlds.Value)

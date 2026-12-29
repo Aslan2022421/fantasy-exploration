@@ -9,26 +9,26 @@
 -->
 <card>
   <!-- 村莊在什麼樣的地方（每個村莊一個） -->
-  <where Id="border" Needs="border" Themes="war">村子在國境邊上。</where>
-  <where Id="hills" Needs="hills">村子在丘陵之間。</where>
-  <where Id="rivers" Needs="river" Themes="trade" Never="dry">村子就在河邊，喝水、洗衣服都靠它。</where>
-  <where Id="lake" Needs="lake" Never="dry">村子在大湖邊上。</where>
-  <where Id="wall" Needs="oldcity" Themes="ruin">村子旁邊有一片很老的城牆，沒有人說得準是誰蓋的。</where>
-  <where Id="waste" Mood="1" Themes="settler" Never="market">村子蓋在一塊原本沒有人要的荒地上。</where>
-  <where Id="open">村子四周都是{land}，站在村口就能看得很遠。</where>
-  <where Id="inn" Needs="road" Themes="trade" Never="wild">村子在大路旁邊。</where>
-  <where Id="field" Mood="1" Themes="war dead">村子旁邊那片空地打過仗，種田的時候偶爾會翻到生鏽的箭頭。</where>
-  <where Id="caves" Needs="lair" Mood="1" Themes="monster mine">村子附近有山洞。</where>
+  <where Id="border" Needs="border" Themes="war">{here}在國境邊上。</where>
+  <where Id="hills" Needs="hills">{here}在丘陵之間。</where>
+  <where Id="rivers" Needs="river" Themes="trade" Never="dry">{here}就在河邊，喝水、洗衣服都靠它。</where>
+  <where Id="lake" Needs="lake" Never="dry">{here}在大湖邊上。</where>
+  <where Id="wall" Needs="oldcity" Themes="ruin">{here}旁邊有一片很老的城牆，沒有人說得準是誰蓋的。</where>
+  <where Id="waste" Mood="1" Themes="settler" Never="market">{here}蓋在一塊原本沒有人要的荒地上。</where>
+  <where Id="open">{here}四周都是{land}，站在{here}口就能看得很遠。</where>
+  <where Id="inn" Needs="road" Themes="trade" Never="wild">{here}在大路旁邊。</where>
+  <where Id="field" Mood="1" Themes="war dead">{here}旁邊那片空地打過仗，種田的時候偶爾會翻到生鏽的箭頭。</where>
+  <where Id="caves" Needs="lair" Mood="1" Themes="monster mine">{here}附近有山洞。</where>
 
   <!-- 是什麼樣的村莊（每個村莊一個） -->
-  <place Id="market" Needs="road" Mood="-1" Themes="trade">村子不大，路過歇腳、換東西的人卻從來沒斷過。</place>
-  <place Id="books" Themes="ruin">村裡有幾戶人家世代替人抄書，以前發生過的事，問他們最清楚。</place>
+  <place Id="market" Needs="road" Mood="-1" Themes="trade">{here}不大，路過歇腳、換東西的人卻從來沒斷過。</place>
+  <place Id="books" Themes="ruin">{here}裡有幾戶人家世代替人抄書，以前發生過的事，問他們最清楚。</place>
   <place Id="between" Needs="border" Themes="war">兩個國家都說這裡是自己的，但是誰也沒真的來管過。</place>
-  <place Id="besieged" Needs="lair" Mood="2" Themes="monster" Never="creepy fun">村子外面不太平，天黑以後沒有人敢出門。</place>
+  <place Id="besieged" Needs="lair" Mood="2" Themes="monster" Never="creepy fun">{here}外面不太平，天黑以後沒有人敢出門。</place>
   <place Id="wild" Mood="1" Themes="monster settler" Never="merchants settlers clans">四周沒有別的人家，晚上聽得到野獸在叫。</place>
   <place Id="eerie" Needs="dead" Mood="2" Themes="dead" Never="creepy fun">老人家從小就教孩子，天黑以後聽到有人敲門，不要應。</place>
-  <place Id="far" Needs="remote" Mood="1" Themes="settler">這裡離首都太遠，出了什麼事，都是村裡的人自己想辦法。</place>
-  <place Id="burnt" Mood="1" Themes="war settler">村子以前燒掉過一次，現在的房子都是後來重蓋的。</place>
+  <place Id="far" Needs="remote" Mood="1" Themes="settler">這裡離首都太遠，出了什麼事，都是{here}裡的人自己想辦法。</place>
+  <place Id="burnt" Mood="1" Themes="war settler">{here}以前燒掉過一次，現在的房子都是後來重蓋的。</place>
   <place Id="sleepy" Mood="-2" Themes="calm" Never="tense busy">一年到頭沒什麼大事，誰家的羊跑了，就能聊上三天。</place>
 
   <!-- 國內找得到什麼（以下每個國家一個） -->
@@ -78,7 +78,7 @@
   <but Id="missing" Hopes="home truth sleep">這個月又有兩個人出了門就沒回來</but>
   <but Id="odd" Hopes="sleep truth">最近夜裡外面總有腳步聲，早上開門一看，什麼都沒有</but>
   <but Id="war" Needs="neighbor" Hopes="truce" Themes="war">兩邊的人在邊界上已經吵過好幾次，聽說就快打起來了</but>
-  <but Id="bold" Hopes="rid" Themes="monster thief">牠們的膽子越來越大，最近連白天都敢靠近村子</but>
+  <but Id="bold" Hopes="rid" Themes="monster thief">牠們的膽子越來越大，最近連白天都敢靠近聚落</but>
   <but Id="empty" Themes="hunger" Hopes="harvest truth">倉庫裡的糧食，不知道為什麼少得特別快</but>
   <but Id="dry" Themes="hunger" Hopes="water harvest">溪水一天比一天少，再這樣下去，田就要乾了</but>
   <but Id="nodig" Needs="mine" Hopes="strike home" Themes="mine">最近下過坑的人，都說什麼也不肯再下去了</but>
@@ -96,7 +96,7 @@
   <cause Id="vault" Needs="neighbor oldcity" Buts="war" Hopes="truce" Themes="war ruin mine">兩國爭的那塊地，底下埋著古國的寶庫。兩邊都知道，只是都不肯先說出來。</cause>
   <cause Id="fed" Buts="bold" Hopes="rid" Themes="thief monster" Foes="Goblin Kobold">村裡有人偷偷拿東西餵{foe}，牠們吃慣了，就不肯走了。</cause>
   <cause Id="chief" Buts="bold" Hopes="rid" Themes="monster" Foes="Goblin Kobold">{foe}換了新的頭目，每一隻都得帶東西回去，不然不准進洞睡覺。</cause>
-  <cause Id="canal" Buts="dry" Themes="settler">上游新來的人家把溪水引去澆自己的田，他們不知道下游還有村子。</cause>
+  <cause Id="canal" Buts="dry" Themes="settler">上游新來的人家把溪水引去澆自己的田，他們不知道下游還有聚落。</cause>
   <cause Id="crypt" Buts="nodig odd" Themes="mine dead ruin" Foes="Skeleton Zombie">坑道挖穿了一座古墓的牆，葬在裡面的人沿著坑道走了出來。</cause>
   <cause Id="letter" Buts="war" Hopes="truce" Themes="war monster" Foes="Goblin Kobold">鄰國派人送過信來，想好好談。送信的人在路上讓{foe}抓走了，兩邊都以為是對方不理人。</cause>
   <cause Id="keeper" Buts="empty" Themes="thief hunger trade">管倉庫的人偷偷把糧食賣了，本來想等新糧收進來再補回去。</cause>

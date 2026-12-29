@@ -9,7 +9,7 @@
   <say Id="join.yes" Temper="Warm">好啊！等我拿個東西，馬上就走。</say>
   <say Id="join.yes" Temper="Timid">……跟著你，應該比一個人安全吧。好。</say>
   <say Id="join.yes" Temper="Cool">行。反正在這裡也沒事做。</say>
-  <say Id="join.no" Temper="Warm">我很想去，可是大家還不太認識你。等你在村裡熟一點，再來找我吧。</say>
+  <say Id="join.no" Temper="Warm">我很想去，可是大家還不太認識你。等你在{here}裡熟一點，再來找我吧。</say>
   <say Id="join.no" Temper="Timid">我、我跟你還不熟……對不起。</say>
   <say Id="join.no" Temper="Cool">不要。我又不認識你。</say>
   <say Id="join.full" Temper="Warm">你們人這麼多了，我就不去擠了。</say>
@@ -82,7 +82,7 @@
   <say Id="mate.deed.Parcel" Temper="Warm">趕上了！我就說我們走得快吧。</say>
   <say Id="mate.deed.Parcel" Temper="Timid">趕上了……我一路上都在算日子。</say>
   <say Id="mate.deed.Parcel" Temper="Cool">趕上了。現在可以慢慢走了吧。</say>
-  <say Id="mate.deed.Gather" Temper="Warm">這樣村子裡就夠用了吧？太好了。</say>
+  <say Id="mate.deed.Gather" Temper="Warm">這樣{here}裡就夠用了吧？太好了。</say>
   <say Id="mate.deed.Gather" Temper="Timid">夠了吧？……不用再去找了吧？</say>
   <say Id="mate.deed.Gather" Temper="Cool">交完了，袋子輕多了。</say>
   <say Id="mate.deed.Site" Temper="Warm">原來真的找得到！下次再有這種事，記得叫我。</say>

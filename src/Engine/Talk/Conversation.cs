@@ -43,7 +43,8 @@ public sealed partial class Conversation
 
     // ---- 說話 ----
 
-    internal string Line(string id, params (string Key, string Value)[] with) => Speech.Say(id, me, with);
+    // {here} 是這個人住的聚落，說話時的叫法
+    internal string Line(string id, params (string Key, string Value)[] with) => Speech.Say(id, me, with.Append(("here", game.World.SpokenKind(game.Zone.WX, game.Zone.WY))).ToArray());
     internal static string You(string id, params (string Key, string Value)[] with) => Speech.Say(id, null, with);
 
     // 說完回到全部的話題；要接別的選項的用 Show
@@ -118,7 +119,7 @@ public sealed partial class Conversation
     {
         var news = game.NewsFor(me);
         if (news.Count == 0) { Say(Line("news.none")); return; }
-        var lines = news.Select(n => Line($"news.{n.Deed.Kind}.{n.How}", ("way", Way(n.Deed.WX, n.Deed.WY)), ("foe", n.Deed.Foe), ("place", n.Deed.Place), ("thing", n.Deed.Thing), ("giver", n.Deed.Who != "" ? n.Deed.Who : Elder ?? "村長"))).ToList();
+        var lines = news.Select(n => Line($"news.{n.Deed.Kind}.{n.How}", ("way", Way(n.Deed.WX, n.Deed.WY)), ("there", game.World.SpokenKind(n.Deed.WX, n.Deed.WY)), ("foe", n.Deed.Foe), ("place", n.Deed.Place), ("thing", n.Deed.Thing), ("giver", n.Deed.Who != "" ? n.Deed.Who : Elder ?? "村長"))).ToList();
         // 幫村長做的事本來就是衝著你說的，不接感想，也不用自己承認
         if (news.All(n => GameState.IsChore(n.Deed.Kind))) { Say(string.Join("\n", lines)); return; }
         Say(string.Join("\n", lines) + Line("news.tail"), new() { (You("you.me"), () => Line("me")) });

@@ -3,36 +3,35 @@ namespace FantasyExploration.Engine;
 // 一區屬於哪個聚落、是房子、市集還是郊外（大小與排法在 Settlements）
 public sealed partial class ZoneManager
 {
-    public const string VillageName = "村莊", MarketName = "市集", OutskirtsName = "村莊郊外";
+    // AnyName 是泛稱，不知道是哪一種時用
+    public const string AnyName = "聚落", MarketName = "市集";
+
+    // 這一區所在的聚落是哪一種，連郊外；不在聚落裡是泛稱
+    public string KindName(int wx, int wy) => SettlementAt(wx, wy)?.KindName ?? AnyName;
+
+    // 說話時怎麼叫那個聚落：村莊說「村子」，其他照種類說
+    public string SpokenKind(int wx, int wy) => SettlementAt(wx, wy) is { Kind: SettlementKind.Village } ? "村子" : KindName(wx, wy);
 
     // 村莊數量照 Qud：地表約 28 個，上下浮動兩成；一塊地形最多一個，在正中央那一區。
-    // 自訂：開局的村莊在世界挑好的那一格（Homeland）；其他的不管地形平均撒，不放在海裡與走不到的地方
-    // R23：廢墟、蘑菇林、古城、水晶地不放聚落（總數不變，抽到這些地形就重抽）
+    // 開局的村莊在世界挑好的那一格（Homeland）；其他的挑適合住人的地方（SettlementSites），不放在水裡與走不到的地方
+    // R23：廢墟、蘑菇林、古城、水晶地不放聚落（總數不變）
     private static readonly string[] NoVillages = { "WorldRuins", "WorldFungalForest", "WorldAncientCity", "WorldCrystalLand" };
 
     private List<(int x, int y)> PlaceVillages()
     {
         var rng = new Random(ZoneSeed(0, 0, 0, 2));
-        var cells = new List<(int x, int y)> { terrains.Value.Home };
         var count = (int)Math.Round(28 * rng.Next(80, 121) / 100.0);
-        while (cells.Count <= count)
-        {
-            var cell = (x: rng.Next(MapWidth), y: rng.Next(MapHeight));
-            if (cells.Contains(cell)) continue;
-            var land = terrains.Value.At(cell.x, cell.y);
-            if (NoVillages.Contains(land) || TerrainFeatures.IsSea(land) || !terrains.Value.CanReach(cell.x, cell.y)) continue;
-            cells.Add(cell);
-        }
-        return cells.Select(c => (c.x * ZonesPerCell + 1, c.y * ZonesPerCell + 1)).ToList();
+        return SettlementSites.Pick(terrains.Value, count, c => !NoVillages.Contains(terrains.Value.At(c.x, c.y)) && terrains.Value.CanReach(c.x, c.y), rng)
+            .Select(c => (c.x * ZonesPerCell + 1, c.y * ZonesPerCell + 1)).ToList();
     }
 
     public bool IsVillage(int wx, int wy) => villages.Contains((wx, wy));
 
-    // 地下只有聚落中心那一區叫村莊
-    public string PlaceName(int wx, int wy, int z = Zone.SurfaceZ) => IsVillage(wx, wy) ? VillageName
+    // 地下只有中心那一區照聚落的種類叫
+    public string PlaceName(int wx, int wy, int z = Zone.SurfaceZ) => IsVillage(wx, wy) ? KindName(wx, wy)
         : z == Zone.SurfaceZ && MarketHome(wx, wy) != null ? MarketName
-        : z == Zone.SurfaceZ && HasHouses(wx, wy) ? VillageName
-        : RuinLevel(wx, wy, z)?.Name ?? (z == Zone.SurfaceZ && SettlementAt(wx, wy) != null ? OutskirtsName : GameObjectFactory.NameOf(TerrainAt(wx, wy)));
+        : z == Zone.SurfaceZ && HasHouses(wx, wy) ? KindName(wx, wy)
+        : RuinLevel(wx, wy, z)?.Name ?? (z == Zone.SurfaceZ && SettlementAt(wx, wy) != null ? $"{KindName(wx, wy)}郊外" : GameObjectFactory.NameOf(TerrainAt(wx, wy)));
 
     // 第一次問到才算
     private Settlements? settlements;

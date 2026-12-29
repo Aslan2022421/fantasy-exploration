@@ -57,7 +57,7 @@ public sealed partial class NationHistory
                 $"{hero}和{Who()}都說首都那塊地是自己的，兩個人都拿得出地契。官司打了八年，最後發現兩張都是假的。"),
             "clans" when other != null => $"{me}和{other}為了邊界上的一塊地打起來，打了兩年。最後兩邊都沒有糧食了，才各自回家，地是誰的還是沒有說清楚。",
             _ when other != null && c.But.Id == "war" => $"{other}的人越過邊界來放羊，{hero}把羊扣了下來。兩國從此就不太來往。",
-            _ => Pick($"首都燒了一場大火，{hero}帶著大家重蓋，花了五年。", $"連著三年收成不好，{hero}打開自己家的糧倉，讓大家撐過冬天。", $"{hero}走遍全國，把每個村子在哪裡都畫下來，{me}才有了第一張地圖。"),
+            _ => Pick($"首都燒了一場大火，{hero}帶著大家重蓋，花了五年。", $"連著三年收成不好，{hero}打開自己家的糧倉，讓大家撐過冬天。", $"{hero}走遍全國，把每個聚落在哪裡都畫下來，{me}才有了第一張地圖。"),
         };
         var latest = c.But.Id switch
         {
@@ -65,7 +65,7 @@ public sealed partial class NationHistory
             "missing" => "有人出門以後沒有回來。大家找了十幾天，什麼也沒找到。過了一個月，又少了一個人。",
             "odd" => "開始有人說，半夜聽到屋子外面有腳步聲。起先大家還笑他，後來聽到的人越來越多。",
             "war" => $"{me}和{other}的人在邊界上吵了起來，差一點動手。之後每個月都要吵上一回。",
-            "bold" => $"有人大白天在村子外面看到{GameObjectFactory.NameOf(c.Foe)}，這是以前沒有過的事。",
+            "bold" => $"有人大白天在{(c.Village is { } v ? zm.SpokenKind(v.x, v.y) : ZoneManager.AnyName)}外面看到{GameObjectFactory.NameOf(c.Foe)}，這是以前沒有過的事。",
             "empty" => "秋天才剛收成，冬天還沒過完，糧倉就快空了。",
             "dry" => "夏天還沒到，溪水就只剩下平常的一半。",
             "nodig" => "下坑的人丟下工具跑了出來，之後就沒有人肯再下去。",

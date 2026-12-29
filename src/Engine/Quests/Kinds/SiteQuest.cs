@@ -39,7 +39,7 @@ public sealed partial class GameState
         // 任務頁寫的方向；距離照 Qud 寫數字，單位是世界地圖的格
         private static string RouteText(GameState g, Route r)
         {
-            var mark = r.Mark.Kind == Site.Village ? g.VillageName(r.Mark.WX, r.Mark.WY) : $"{g.SiteName(r.Mark)}（村子{Compass(r.Mark.WX - g.Town.WX, r.Mark.WY - g.Town.WY)}邊）";
+            var mark = r.Mark.Kind == Site.Village ? g.VillageName(r.Mark.WX, r.Mark.WY) : $"{g.SiteName(r.Mark)}（{g.TownWord}{Compass(r.Mark.WX - g.Town.WX, r.Mark.WY - g.Town.WY)}邊）";
             return r.Kind switch
             {
                 WayKind.Road => $"有一條路穿過{mark}，沿路往{r.Dir}走就會到",

@@ -88,8 +88,7 @@ public class SettlementTests
         foreach (var (x, y) in Cell(home))
         {
             var name = found.PlaceName(x, y);
-            Assert.NotEqual(ZoneManager.OutskirtsName, name);
-            Assert.True(name is ZoneManager.VillageName or ZoneManager.MarketName, name);
+            Assert.Equal(full.Markets.Contains((x, y)) ? ZoneManager.MarketName : full.KindName, name);
             Assert.False(found.HasStairsDown(x, y, Zone.SurfaceZ));
             if (full.Markets.Contains((x, y))) Assert.Equal(home, found.MarketHome(x, y));
             else Assert.True(found.HasHouses(x, y));
@@ -121,7 +120,7 @@ public class SettlementTests
                     var built = s.Zones.Contains((x, y));
                     Assert.Equal(built ? s.Home : null, zm.HomeOf(x, y));
                     if (built) Assert.False(zm.HasStairsDown(x, y, Zone.SurfaceZ));
-                    Assert.Equal(!built ? ZoneManager.OutskirtsName : s.Markets.Contains((x, y)) ? ZoneManager.MarketName : ZoneManager.VillageName, zm.PlaceName(x, y));
+                    Assert.Equal(!built ? s.KindName + "郊外" : s.Markets.Contains((x, y)) ? ZoneManager.MarketName : s.KindName, zm.PlaceName(x, y));
                 }
             }
         Assert.Null(Worlds.Value[0].SettlementAt(-1, -1));
@@ -180,7 +179,7 @@ public class SettlementTests
         g.GoTo(more.x, more.y);
         Assert.False(g.VisitedZone(s.Home.x, s.Home.y));
         Assert.True(g.KnowsVillage(s.Home.x, s.Home.y));
-        Assert.True(g.KnownPlaces().Single(p => p.Category == "村莊" && (p.WX, p.WY) == s.Home).Been);
+        Assert.True(g.KnownPlaces().Single(p => p.Category == "聚落" && (p.WX, p.WY) == s.Home).Been);
         g.RefreshWorldMap();
         var look = g.World.WorldMap.ObjectsAt(s.Home.x / 3, s.Home.y / 3).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!;
         Assert.Equal(("=", DfColor.Yellow), (look.RenderString, look.Color));

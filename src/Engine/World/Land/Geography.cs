@@ -67,6 +67,10 @@ public sealed class Geography
     // 雨量：1 是水氣滿的時候一格平地的雨量
     public double Rain(int x, int y) => rain[x, y];
 
+    // 流過那一格陸地的水有多少；RiverFlow 以上才是河
+    public double Flow(int x, int y) => rivers.Flow(x, y);
+    public bool IsBigRiver(int x, int y) => IsRiver(x, y) && Flow(x, y) >= BigRiver;
+
     // 多濕：0 是中間，越大越濕，大約 -1～1
     public double Wetness(int x, int y) => wet[x, y];
 

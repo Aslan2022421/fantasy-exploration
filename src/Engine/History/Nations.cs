@@ -28,7 +28,7 @@ public sealed record Nation(int Id, (int x, int y) Capital, int Size, IReadOnlyD
 // 世界上的種族與國家，一格是世界地圖的一格，由世界種子決定，不用存檔。
 // 種族的分布照 Azgaar 的 cultures-generator.ts（MIT）：每一族有幾支（Race.Branches），從裡面抽出 12 支，各從一個地方往外擴張，每支擴張力不同。
 // 國家照 Fantasy Map Simulator 的 generateStatesOnProvinces：首都彼此隔開，每國擴張力不同，往外佔地；一國的種族比例照各族占的地（使用者定）。
-// 兩邊都有看氣溫、高度的部分，我們沒有氣溫與高度，那些不做
+// 翻山、過河的花費也照它，國界多半停在山與大河；兩邊看氣溫的部分不做
 public sealed class Nations
 {
     // 幾個國家（Fantasy Map Simulator 的 startNations 預設）
@@ -52,17 +52,17 @@ public sealed class Nations
 
     public IReadOnlyList<Nation> All { get; }
 
-    // terrainAt、canReach 收世界地圖的格子。首都與種族的起點都在走得到的陸地上
-    public Nations(int seed, Func<int, int, string> terrainAt, Func<int, int, bool> canReach)
+    // 首都與種族的起點都在走得到的陸地上
+    public Nations(int seed, Terrains terrains)
     {
         var rng = new Random(seed);
         foreach (var (x, y) in Cells())
         {
-            var kind = land[x, y] = terrainAt(x, y);
+            var kind = land[x, y] = terrains.At(x, y);
             if (!costs.ContainsKey(kind)) costs[kind] = GameObjectFactory.Template(kind)!.GetPart<TerrainTravel>()!.Segments / SegmentsPerCost;
         }
         var dry = Cells().Where(p => !IsWater(p.x, p.y)).ToList();
-        var starts = dry.Where(p => canReach(p.x, p.y)).ToList();
+        var starts = dry.Where(p => terrains.CanReach(p.x, p.y)).ToList();
 
         branches = PickBranches(Races.All.SelectMany(r => r.Branches.Select(odd => (r.Id, odd))).ToList(), rng);
         // Azgaar 的 placeCenter：隔多遠從（寬＋高）÷2÷幾支開始，放不下就乘 0.9 再試
@@ -74,7 +74,7 @@ public sealed class Nations
         // 首都隔多遠從「面積 ÷ 國家數」的平方根開始，放不下就除以 1.2 再試；擴張力 1～6，取一位小數
         var capitals = Spread(starts, Count, Math.Sqrt(W * H / (double)Count), 1 / 1.2, rng);
         var power = capitals.Select(_ => Math.Round(rng.NextDouble() * 5 + 1, 1)).ToList();
-        owner = Grow(capitals, power, (home, _, to) => home == to ? Native : costs[to], branch);
+        owner = Grow(capitals, power, (home, _, to) => home == to ? Native : costs[to], branch, (x, y) => Barrier(terrains.Land, x, y));
 
         All = capitals.Select((c, i) =>
         {
@@ -143,8 +143,13 @@ public sealed class Nations
         }
     }
 
+    // 國家踏進那一格另外多花多少：山、高地、河（Fantasy Map Simulator 的 l$o、l$r）
+    private static double Barrier(Geography land, int x, int y) =>
+        (land.IsMountain(x, y) ? LandNumbers.MountainCost : land.Height(x, y) >= LandNumbers.HighGround ? LandNumbers.HighGroundCost : 0)
+        + (land.IsRiver(x, y) ? Math.Clamp(land.Flow(x, y) * LandNumbers.RiverCostPerFlow, LandNumbers.LeastRiverCost, LandNumbers.MostRiverCost) : 0);
+
     // 每一支從自己的起點往外佔，最便宜的先到；起點不會讓別人佔走。ground 有給的話，每一格再加同一支或別支的花費
-    private int[,] Grow(List<(int x, int y)> starts, List<double> power, Func<string, string, string, double> terrain, int[,]? ground)
+    private int[,] Grow(List<(int x, int y)> starts, List<double> power, Func<string, string, string, double> terrain, int[,]? ground, Func<int, int, double>? barrier = null)
     {
         var (taken, cost) = (new int[W, H], new double[W, H]);
         foreach (var (x, y) in Cells()) cost[x, y] = double.PositiveInfinity;
@@ -164,7 +169,7 @@ public sealed class Nations
             {
                 var (x, y) = (at.x + dx, at.y + dy);
                 if (x < 0 || y < 0 || x >= W || y >= H || homes.Contains((x, y))) continue;
-                var step = IsWater(x, y) ? Water : terrain(land[hx, hy], land[at.x, at.y], land[x, y]);
+                var step = IsWater(x, y) ? Water : terrain(land[hx, hy], land[at.x, at.y], land[x, y]) + (barrier?.Invoke(x, y) ?? 0);
                 var total = spent.Item1 + (ground == null
                     ? step / power[at.who]
                     : Step + Math.Max(0, step + (!IsWater(x, y) && ground[x, y] == ground[hx, hy] ? SameBranch : OtherBranch)) / power[at.who]);

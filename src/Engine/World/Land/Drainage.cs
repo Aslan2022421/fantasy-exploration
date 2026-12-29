@@ -2,8 +2,8 @@ namespace FantasyExploration.Engine;
 
 using static LandNumbers;
 
-// 一座湖：哪幾格；Outlet 是湖水流出去的那一格岸，沒有出口的是 null
-public sealed record LakeBody(IReadOnlyList<(int x, int y)> Cells, (int x, int y)? Outlet);
+// 一座湖：哪幾格；Outlet 是湖水流出去的那一格岸，沒有出口的是 null；Dry 是快乾掉的：沒有河流進來，蒸發比收到的水多很多
+public sealed record LakeBody(IReadOnlyList<(int x, int y)> Cells, (int x, int y)? Outlet, bool Dry);
 
 // 哪裡是海、低處積成湖，以及把窪地填平，讓每一格都有更低的地方可以流。一律照上下左右四邊算，河在區裡就是從四邊流進流出（RiverShape）
 internal sealed class Drainage

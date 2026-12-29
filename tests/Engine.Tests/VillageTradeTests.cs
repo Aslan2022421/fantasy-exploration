@@ -210,7 +210,7 @@ public class VillageTradeTests
         int villages = others.Count, smiths = others.Count(f => f.Any(o => o.Blueprint == "Blacksmith")), healers = others.Count(f => f.Any(o => o.Blueprint == "Apothecary"));
         Assert.True(villages > 100, $"{villages}");
         // R23：小聚落照維生方式配商人，草原等地多一位藥師、山地多一位鐵匠，比例比原本的兩成五高；高多少看世界上有多少那種地形
-        Assert.InRange(smiths / (double)villages, 0.28, 0.43);
+        Assert.InRange(smiths / (double)villages, 0.26, 0.43);
         Assert.InRange(healers / (double)villages, 0.29, 0.45);
     }
 

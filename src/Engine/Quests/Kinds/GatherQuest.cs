@@ -53,7 +53,7 @@ public sealed partial class GameState
                 Kind = Kind, Item = want, TargetName = name, Need = ore ? OreLeast : HerbsLeast, Most = ore ? OreMost : HerbsMost,
                 Place = $"{Compass(source.x - town.WX, source.y - town.WY)}邊的{GameObjectFactory.NameOf(world.TerrainAt(source.x, source.y))}", Title = $"找{name}回來",
             };
-            q.Text = $"村子缺{name}。{q.Place}{(ore ? "挖" : "採")}得到，帶 {q.Need}～{q.Most} {UnitOf(q)}回來，交越多拿越多。";
+            q.Text = $"{g.TownWord}缺{name}。{q.Place}{(ore ? "挖" : "採")}得到，帶 {q.Need}～{q.Most} {UnitOf(q)}回來，交越多拿越多。";
             return q;
         }
 

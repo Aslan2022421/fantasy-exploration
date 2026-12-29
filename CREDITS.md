@@ -63,6 +63,13 @@
 - 授權：MIT，Copyright 2017-2024 Max Haniyeu (Azgaar)，<https://github.com/Azgaar/Fantasy-Map-Generator/blob/master/LICENSE>
 - 修改：用 C# 重寫，只取擴張的規則與數字；沒有用到氣溫、高度、河流的部分
 
+## Azgaar 放城鎮的距離
+
+- 檔案：`src/Engine/World/SettlementSites.cs`（分數乘隨機數、從高到低放、彼此隔多遠）
+- 來源：Fantasy Map Generator v1.99，Max Haniyeu（Azgaar），<https://github.com/Azgaar/Fantasy-Map-Generator/blob/v1.99/modules/burgs-and-states.js>
+- 授權：MIT，Copyright 2017-2024 Max Haniyeu (Azgaar)，<https://github.com/Azgaar/Fantasy-Map-Generator/blob/master/LICENSE>
+- 修改：用 C# 重寫，只取規則與數字；距離不再隨機加減，放不滿時照它放首都的做法每次除以 1.2
+
 ## 開發用的技能（不隨遊戲散布）
 
 - 檔案：`.claude/skills/` 底下的 `procedural-gen/`、`roguelike/`、`rpg/`、`survival-crafting/`、`dialogue-systems/`

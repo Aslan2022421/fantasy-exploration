@@ -36,7 +36,7 @@ public class OutskirtsTests
         foreach (var (zm, s, p) in zones)
         {
             var z = zm.GetZone(p.x, p.y, Zone.SurfaceZ);
-            Assert.Equal(ZoneManager.OutskirtsName, z.Name);
+            Assert.Equal(s.KindName + "郊外", z.Name);
             var plants = z.AllObjects().Where(o => o.Tags.ContainsKey("Field")).ToList();
             var wells = z.AllObjects().Where(o => o.Blueprint == "Well").ToList();
             if (plants.Count == 0) Assert.Empty(wells);

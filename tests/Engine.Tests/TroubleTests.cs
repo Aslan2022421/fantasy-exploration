@@ -42,13 +42,13 @@ public class TroubleTests
         var sample = zm.Cards.Nations.First(c => c.Neighbor != null);
         CardOption But(string id) => WorldCards.Options.Single(o => o.Slot == "but" && o.Id == id);
         // 跟怪物無關的原因只有一句通用的
-        string Plain(string but, string foe) => NationHistory.Solved(sample with { Cause = WorldCards.Options.Single(o => o.Id == "canal"), Foe = foe, But = But(but) }, 1003).Text;
+        string Plain(string but, string foe) => NationHistory.Solved(sample with { Cause = WorldCards.Options.Single(o => o.Id == "canal"), Foe = foe, But = But(but) }, 1003, "村子").Text;
         var texts = new List<string>();
         foreach (var cause in WorldCards.Options.Where(o => o.Slot == "cause"))
             foreach (var but in cause.Buts)
                 foreach (var foe in cause.Foes.DefaultIfEmpty("Goblin"))
                 {
-                    var fact = NationHistory.Solved(sample with { Cause = cause, But = But(but), Foe = foe }, 1003);
+                    var fact = NationHistory.Solved(sample with { Cause = cause, But = But(but), Foe = foe }, 1003, "村子");
                     Assert.StartsWith("1003 年，有個冒險者清掉了", fact.Text);
                     Assert.EndsWith("。", fact.Text);
                     Assert.DoesNotMatch("[他她{}]", fact.Text);

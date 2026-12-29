@@ -25,17 +25,26 @@ internal sealed class RiverNetwork
     public RiverNetwork(Drainage land, double[,] rain)
     {
         this.land = land;
-        var outlets = Gather(rain);
-        Lakes = land.Lakes.Select(l => new LakeBody(l.Cells, outlets.Contains(l) ? l.Rim : null)).ToList();
+        var (outlets, held) = Gather(rain);
         Trace();
+        Lakes = land.Lakes.Select(l => new LakeBody(l.Cells, outlets.Contains(l) ? l.Rim : null, !outlets.Contains(l) && IsDry(l, held[l]))).ToList();
     }
 
     private double Height((int x, int y) p) => land.Height[p.x, p.y];
     private bool IsWater((int x, int y) p) => land.IsWater(p.x, p.y);
     private bool IsBig((int x, int y) p) => !IsWater(p) && flow[p.x, p.y] >= RiverFlow;
 
-    // 回傳有出口的湖
-    private HashSet<Drainage.Basin> Gather(double[,] rain)
+    private bool IsDry(Drainage.Basin lake, double held)
+    {
+        var lost = LakeEvaporation * lake.Cells.Count;
+        return lost > DryLake * (held + lost) && !Rivers.Any(r => lake.Cells.Contains(r.Mouth));
+    }
+
+    // 流過那一格的水有多少，單位跟雨量一樣
+    public double Flow(int x, int y) => flow[x, y];
+
+    // 回傳有出口的湖，與每座湖收到的水扣掉蒸發剩多少
+    private (HashSet<Drainage.Basin> Outlets, Dictionary<Drainage.Basin, double> Held) Gather(double[,] rain)
     {
         var held = land.Lakes.ToDictionary(l => l, l => l.Cells.Sum(p => rain[p.x, p.y] - LakeEvaporation));
         var (outlets, passed) = (new HashSet<Drainage.Basin>(), new HashSet<Drainage.Basin>());
@@ -58,7 +67,7 @@ internal sealed class RiverNetwork
             if (land.LakeAt(to.x, to.y) is { } into) held[into] += flow[at.x, at.y];
             else if (!land.Sea[to.x, to.y]) flow[to.x, to.y] += flow[at.x, at.y];
         }
-        return outlets;
+        return (outlets, held);
     }
 
     // 從每個河口往上找，水多的是主流，其他的是支流；水最多的先放

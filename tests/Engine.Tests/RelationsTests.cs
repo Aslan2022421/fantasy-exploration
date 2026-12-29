@@ -70,7 +70,7 @@ public class RelationsTests
             foreach (var rel in Relations.Of(who))
             {
                 seen.Add(rel.Kind);
-                Assert.Matches("^村裡(中央|[東西南北]{1,2}邊)$", rel.Where);
+                Assert.Matches("^村子(中央|[東西南北]{1,2}邊)$", rel.Where);
                 Assert.Equal((1, 1), (rel.Text.Count(c => c == '（'), rel.Text.Count(c => c == '）')));
             }
         }

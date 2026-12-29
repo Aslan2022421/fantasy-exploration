@@ -43,10 +43,10 @@ public static class Books
         var card = zm.Cards.Village(at.x, at.y)!;
         var nation = card.Nation.Nation;
         var (dx, dy) = (at.x / ZoneManager.ZonesPerCell - nation.Capital.x, at.y / ZoneManager.ZonesPerCell - nation.Capital.y);
-        return new($"{nation.Name}村莊記", new[]
+        return new($"{nation.Name}聚落記", new[]
         {
-            (dx, dy) == (0, 0) ? $"這個村莊在{nation.Name}的首都。" : $"這個村莊在{nation.Name}，從首都往{GameState.Compass(dx, dy)}走。",
-            card.Where.Text.Replace("{land}", GameObjectFactory.NameOf(zm.TerrainAt(at.x, at.y))) + card.Place.Text,
+            (dx, dy) == (0, 0) ? $"這座{zm.KindName(at.x, at.y)}在{nation.Name}的首都。" : $"這座{zm.KindName(at.x, at.y)}在{nation.Name}，從首都往{GameState.Compass(dx, dy)}走。",
+            (card.Where.Text.Replace("{land}", GameObjectFactory.NameOf(zm.TerrainAt(at.x, at.y))) + card.Place.Text).Replace("{here}", zm.SpokenKind(at.x, at.y)),
         });
     }
 

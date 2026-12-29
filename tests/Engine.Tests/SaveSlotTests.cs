@@ -88,7 +88,7 @@ public class SaveSlotTests
     [InlineData(9, false)]
     [InlineData(41, true)]
     [InlineData(55, true)]
-    [InlineData(55, false)]
+    [InlineData(57, true)]
     public void 太舊的存檔寫版本太舊_不當掉_檔案不動(int version, bool summary) => InSaves(saves =>
     {
         var path = SaveGame.NewSlot(saves, Day);
@@ -106,30 +106,6 @@ public class SaveSlotTests
         Assert.Equal("版本太舊", Assert.Single(SaveGame.Slots(saves)).Problem);
         Assert.Null(SaveGame.Load(path));
         Assert.Equal(before, File.ReadAllBytes(path));
-    });
-
-    // 第 56 版還讀得進來：多出來的那幾項與家人略過，再存一次就沒有了
-    [Fact]
-    public void 第五十六版的存檔照樣接著玩() => InSaves(saves =>
-    {
-        var path = SaveGame.NewSlot(saves, Day);
-        var g = new GameState(5);
-        for (var i = 0; i < 3; i++) g.Wait();
-        SaveGame.Save(g, path);
-        Edit(path, root =>
-        {
-            root["FormatVersion"] = 56;
-            (root["Plain"], root["OldLairSpots"]) = (false, false);
-            foreach (var name in new[] { "LostLairs", "LostRuins", "OldVillages", "OldWilds", "OldMarkets" }) root[name] = new JsonArray();
-            foreach (var part in root["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()).SelectMany(o => o!["Parts"]!.AsArray()).Where(p => (string?)p!["Type"] == "Relations"))
-                part!["KinName"] = "阿大";
-        });
-        Assert.Equal("", Assert.Single(SaveGame.Slots(saves)).Problem);
-        var back = SaveGame.Load(path)!;
-        Assert.Equal((g.Zone.Id, g.TurnsSurvived, g.Player.X, g.Player.Y), (back.Zone.Id, back.TurnsSurvived, back.Player.X, back.Player.Y));
-        Assert.Equal(g.Zone.AllObjects().Count(), back.Zone.AllObjects().Count());
-        SaveGame.Save(back, path);
-        Assert.All(new[] { "KinName", "OldVillages", "Plain" }, word => Assert.DoesNotContain($"\"{word}\"", File.ReadAllText(path)));
     });
 
     [Fact]

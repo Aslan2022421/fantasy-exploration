@@ -12,7 +12,7 @@
   <say Id="greet.first">嚇我一跳。……沒事，我叫{name}。你走路都沒聲音的。</say>
   <say Id="greet.first">你找誰？這裡我都熟。我叫{name}。</say>
   <say Id="greet.first">外地來的吧？看你的鞋就知道。我是{name}。</say>
-  <say Id="greet.first.elder">歡迎。我是{name}，村裡的事都是我在管。</say>
+  <say Id="greet.first.elder">歡迎。我是{name}，{here}裡的事都是我在管。</say>
   <say Id="greet.first.merchant">我是{name}。慢慢看，不買也沒關係。</say>
   <say Id="greet.first.butcher">我是{name}。要帶在路上吃的話，買烤過的。</say>
   <say Id="greet.first.tanner">我叫{name}。先說好，站遠一點，這屋子味道很重。</say>
@@ -43,10 +43,10 @@
   <say Id="trouble.cleared">以前最頭痛的是{way}那個洞，現在空了。</say>
   <say Id="trouble.none">麻煩？沒有吧。平平安安的，我還嫌無聊呢。</say>
   <say Id="you.where">洞在哪裡？</say>
-  <say Id="where.near">出村子往{dir}走，走一下就到。我幫你在地圖上點出來。</say>
+  <say Id="where.near">出{here}往{dir}走，走一下就到。我幫你在地圖上點出來。</say>
   <say Id="where.near.market">從這裡往{dir}走，走一下就到。我幫你在地圖上點出來。</say>
   <say Id="where.far.market">從這裡往{dir}走，有點路。我幫你在地圖上點出來。</say>
-  <say Id="where.far">出村子往{dir}走，有點路。我幫你在地圖上點出來。</say>
+  <say Id="where.far">出{here}往{dir}走，有點路。我幫你在地圖上點出來。</say>
   <say Id="you.handled">有人在處理嗎？</say>
   <say Id="handled" Temper="Warm">我說過大家一起去，沒有人要跟。</say>
   <say Id="handled" Temper="Timid">誰敢去啊。你可別說是我叫你去的。</say>
@@ -70,7 +70,7 @@
   <say Id="now.war">邊界那邊又吵起來了。住在那邊的親戚說，晚上都不敢點燈。</say>
   <say Id="now.war">大家都說快打起來了。我家的菜刀都磨好了，希望用不到。</say>
   <say Id="now.war">我有個表哥住在邊界另一邊，好久沒有來往了。現在誰敢過去啊。</say>
-  <say Id="now.bold">{foe}現在連白天都敢過來。昨天就站在村口看著我，也不跑。</say>
+  <say Id="now.bold">{foe}現在連白天都敢過來。昨天就站在{here}口看著我，也不跑。</say>
   <say Id="now.bold">以前{foe}看到火就跑。現在牠們當作沒看到。</say>
   <say Id="now.bold">我洗好的衣服讓{foe}拿走兩件。大白天的！</say>
   <say Id="now.empty">倉庫的糧食少得特別快。大家嘴上沒說，心裡都在猜是誰拿的。</say>
@@ -100,7 +100,7 @@
   <say Id="after.war">邊界那邊不吵了。聽說兩邊的人還一起喝了一杯。</say>
   <say Id="after.war">菜刀白磨了。白磨了最好。</say>
   <say Id="after.war">原來都是誤會。我總算可以去看住在那邊的表哥了。</say>
-  <say Id="after.bold">{foe}沒有再來了。村口只剩我一個人，還有點不習慣。</say>
+  <say Id="after.bold">{foe}沒有再來了。{here}口只剩我一個人，還有點不習慣。</say>
   <say Id="after.bold">衣服可以晾在外面了。少掉的那兩件就算了。</say>
   <say Id="after.bold">現在看到影子在晃，我還是會先去找棍子。結果只是樹。</say>
   <say Id="after.empty">倉庫沒有再少了。之前互相懷疑的人，現在見面都有點尷尬。</say>
@@ -124,7 +124,7 @@
   <say Id="you.far">很遠。</say>
   <say Id="how.far">那先喝口水吧，井就在街上，不用跟誰說。</say>
   <say Id="you.fine">還好。</say>
-  <say Id="how.fine">年輕真好。我走到村口就喘了。</say>
+  <say Id="how.fine">年輕真好。我走到{here}口就喘了。</say>
   <say Id="how.lair">一直在想{way}那個洞，睡不太好。</say>
   <say Id="how.market">走到腳都起水泡了。不過光用看的就值得了。</say>
   <say Id="how.market">逛到腳痠，什麼都還沒買。</say>
@@ -147,7 +147,7 @@
   <say Id="elder">{elder}？往{dir}邊找，不遠。</say>
 
   <!-- 附近還有別的村子嗎？ -->
-  <say Id="you.village">附近還有別的村子嗎？</say>
+  <say Id="you.village">附近還有別的聚落嗎？</say>
   <say Id="village">有，往{dir}走，{time}。</say>
   <say Id="village.none">我知道的都跟你說過了。再遠我也沒去過。</say>
   <say Id="time.half">半天就到</say>
@@ -157,8 +157,8 @@
   <say Id="nation.same">是啊，都是{nation}的人。</say>
   <say Id="nation.other">不是，那邊是{other}了。</say>
   <say Id="you.lost">我迷路了，這裡是哪裡？</say>
-  <say Id="lost">這裡是{nation}的村子。來，我畫給你看。……這樣清楚了嗎？</say>
-  <say Id="lost.wild">這裡是{nation}，前後都沒有村子。來，我畫給你看。……這樣清楚了嗎？</say>
+  <say Id="lost">這裡是{nation}的{here}。來，我畫給你看。……這樣清楚了嗎？</say>
+  <say Id="lost.wild">這裡是{nation}，前後都沒有聚落。來，我畫給你看。……這樣清楚了嗎？</say>
 
   <!-- 附近有什麼古老的地方嗎？ -->
   <say Id="you.ruin">附近有什麼古老的地方嗎？</say>
@@ -178,9 +178,9 @@
   <say Id="you.help">有什麼要幫忙的嗎？</say>
   <say Id="quest.again">上次{thing}的事多虧你了。這次又要麻煩你。</say>
   <say Id="quest.slay">這幾天有{count}隻{foe}跑進來，在{place}晃來晃去，放羊的人都不敢過去。你打得過的話，幫我們處理掉。</say>
-  <say Id="quest.scout">這兩天有{count}隻{foe}躲在{place}，一直往村裡看，好像在數我們有幾個人。要是跑回去報信，下次來的就是一大群了。你打得過的話，幫我們處理掉。</say>
+  <say Id="quest.scout">這兩天有{count}隻{foe}躲在{place}，一直往{here}裡看，好像在數我們有幾個人。要是跑回去報信，下次來的就是一大群了。你打得過的話，幫我們處理掉。</say>
   <say Id="quest.none">現在沒有。有事我再找你。</say>
-  <say Id="quest.great">有。{place}住著{foe}，已經殺過 {kills} 個人了，村裡沒有人敢往那邊去。你打得過的話，幫我們把牠除掉。</say>
+  <say Id="quest.great">有。{place}住著{foe}，已經殺過 {kills} 個人了，{here}裡沒有人敢往那邊去。你打得過的話，幫我們把牠除掉。</say>
   <say Id="quest.fetch">有件事不太好意思開口。哥布林半夜溜進來，把我家的{thing}拿走了。有人看到{count}隻還在{place}鬼鬼祟祟的，東西八成帶在身上。你能不能幫我拿回來？</say>
   <say Id="quest.site.travelers">上次有幾個過路的在這裡住了一晚，喝多了，說起{place}。問在哪裡，又沒有人肯講清楚。我一直想知道，你能不能幫我去找？</say>
   <say Id="quest.site.records">我整理以前的紀錄，翻到有人寫過{place}，怎麼走卻只寫了一半。那裡現在變成什麼樣子，沒有人知道。你能不能幫我去找？</say>
@@ -189,7 +189,7 @@
   <say Id="site.direction">只知道從{mark}往{dir}走，{time}。</say>
   <say Id="site.beside">只知道就在{mark}旁邊。</say>
   <say Id="site.within">只知道離{mark}不遠。</say>
-  <say Id="site.home">我們村子</say>
+  <say Id="site.home">我們{here}</say>
   <say Id="site.that">{way}那個{place}</say>
   <say Id="site.marked">{mark}在哪裡，我幫你在地圖上點出來了。</say>
   <say Id="you.site.why">為什麼想知道那裡？</say>
@@ -200,7 +200,7 @@
   <say Id="you.harm">有人受傷了嗎？</say>
   <say Id="harm">還沒。我就是不想等到那時候。</say>
   <say Id="you.harm.great">牠殺過很多人嗎？</say>
-  <say Id="harm.great">是啊，我聽到的就有 {kills} 個。再這樣下去，總有一天會輪到村裡的人。</say>
+  <say Id="harm.great">是啊，我聽到的就有 {kills} 個。再這樣下去，總有一天會輪到{here}裡的人。</say>
   <say Id="you.matter">那東西很重要嗎？</say>
   <say Id="matter.銀戒指">是我結婚那天戴的。</say>
   <say Id="matter.舊族譜">我們家幾代人的名字都在上面，沒有第二本。</say>
@@ -220,16 +220,16 @@
   <say Id="progress.site">{place}還沒找到？沒關係，慢慢找，別走丟了。</say>
 
   <!-- 跑腿的事（GameState.Errands）：開口、多問一句、做到一半、收件人收下、不做了。thing 是要送的、name 收件人、way 那個村子在哪一邊 -->
-  <say Id="quest.letter">我有封信要給{way}那個村子的{name}，一直等不到人順路。你能不能幫我送過去？</say>
+  <say Id="quest.letter">我有封信要給{way}那個{there}的{name}，一直等不到人順路。你能不能幫我送過去？</say>
   <say Id="you.letter.why">信裡寫什麼？</say>
   <say Id="letter.why">沒什麼大事。就是很久沒聯絡了，想問問那邊過得好不好。</say>
-  <say Id="quest.goods">我們這裡{thing}多到用不完，{way}那個村子倒是一點都沒有。{name}託人來問好幾次了，你能不能幫我送一箱過去？</say>
-  <say Id="quest.goods.trader">{thing}收太多了，賣都賣不完。{way}那個村子倒是一點都沒有，{name}也問過我好幾次了。你能不能幫我送一箱過去？</say>
-  <say Id="quest.goods.smith">{thing}堆得我這裡都沒地方站了。{way}那個村子倒是一點都沒有，{name}也問過我好幾次了。你能不能幫我送一箱過去？</say>
+  <say Id="quest.goods">我們這裡{thing}多到用不完，{way}那個{there}倒是一點都沒有。{name}託人來問好幾次了，你能不能幫我送一箱過去？</say>
+  <say Id="quest.goods.trader">{thing}收太多了，賣都賣不完。{way}那個{there}倒是一點都沒有，{name}也問過我好幾次了。你能不能幫我送一箱過去？</say>
+  <say Id="quest.goods.smith">{thing}堆得我這裡都沒地方站了。{way}那個{there}倒是一點都沒有，{name}也問過我好幾次了。你能不能幫我送一箱過去？</say>
   <say Id="you.goods.why">那邊自己沒有嗎？</say>
   <say Id="goods.why">沒有。那種地方出不了這個，只能等別人送。</say>
-  <say Id="quest.parcel">有樣東西要給{way}那個村子的{name}，是{thing}，那邊急著要。你腳程快的話，能不能幫我跑一趟？</say>
-  <say Id="quest.parcel.maker">{way}那個村子的{name}託我弄{thing}，早就弄好了，就是走不開。那邊急著要，你腳程快的話，能不能幫我跑一趟？</say>
+  <say Id="quest.parcel">有樣東西要給{way}那個{there}的{name}，是{thing}，那邊急著要。你腳程快的話，能不能幫我跑一趟？</say>
+  <say Id="quest.parcel.maker">{way}那個{there}的{name}託我弄{thing}，早就弄好了，就是走不開。那邊急著要，你腳程快的話，能不能幫我跑一趟？</say>
   <say Id="you.parcel.why">要是晚到了呢？</say>
   <say Id="parcel.why">路上的時間不算，我再等你兩天。再晚，那邊就自己想辦法了。東西你留著，不過我跟那邊都不會太高興。</say>
   <say Id="quest.late">上次託你送的{thing}一直沒有到，我跟那邊都很難交代。這次真的要拜託你了。</say>
@@ -246,7 +246,7 @@
   <say Id="gather.later">好啊，不急，我還撐得住。</say>
   <say Id="done.gather.all">太好了，這下可以放心了。錢你收好，這幾樣也挑一樣帶走。</say>
   <say Id="accept.carry">東西拿好，路上小心。</say>
-  <say Id="progress.delivery">還沒送到？沒關係，{name}就在{way}那個村子，不會跑掉。</say>
+  <say Id="progress.delivery">還沒送到？沒關係，{name}就在{way}那個{there}，不會跑掉。</say>
   <say Id="progress.parcel">還沒送過去？{name}在等呢，快一點。</say>
   <say Id="progress.parcel.lost">……{thing}呢？你不要跟我說不見了。{name}還在等啊。</say>
   <say Id="progress.lost">不見了？……你再回頭找找看。真的找不到，跟我說一聲就好。</say>
@@ -291,9 +291,9 @@
   <say Id="need.fetch">家裡的{thing}讓哥布林拿走了，急得不得了。</say>
   <say Id="need.great">想找人去對付{foe}。</say>
   <say Id="need.site">一直在打聽{place}在哪裡。</say>
-  <say Id="need.letter">有封信要送到別的村子，找不到人帶。</say>
-  <say Id="need.parcel">有東西急著要送到別的村子。</say>
-  <say Id="need.goods">有一箱{thing}要送到別的村子。</say>
+  <say Id="need.letter">有封信要送到別的聚落，找不到人帶。</say>
+  <say Id="need.parcel">有東西急著要送到別的聚落。</say>
+  <say Id="need.goods">有一箱{thing}要送到別的聚落。</say>
   <say Id="need.gather">{thing}快用完了，到處在問哪裡有。</say>
   <say Id="you.promised">我正在替{giver}做事。</say>
   <say Id="promised" Temper="Warm">原來{giver}找的人就是你？加油啊！</say>
@@ -308,7 +308,7 @@
   <say Id="goods.fruit">路上都用濕布蓋著，不會乾掉。壞掉的我自己先吃了。</say>
   <say Id="goods.fish">河裡抓的。生的要煮過再吃，怕麻煩就買烤好的。</say>
   <say Id="goods.veg">村邊水裡種的，早上才拔。泥還沒洗掉，這樣放得比較久。</say>
-  <say Id="goods.butcher">山豬是獵人賣給我的，羊是村裡的。你放心，沒有怪東西。</say>
+  <say Id="goods.butcher">山豬是獵人賣給我的，羊是{here}裡的。你放心，沒有怪東西。</say>
   <say Id="goods.tanner">跟肉販收皮，自己泡、自己縫。一張皮要泡上半個月。</say>
   <say Id="goods.carpenter">木頭是我自己挑、自己刨的。弓弦用的是獸筋。</say>
   <say Id="goods.smith">有些是我打的，有些是收來修好的。</say>
@@ -327,19 +327,19 @@
   <say Id="news.Relic.heard">聽說有人從{place}帶了東西出來，叫什麼{thing}。</say>
   <say Id="news.Relic.wrong">聽說{place}底下全是金子，讓人搬光了。</say>
   <say Id="news.Slay.seen">{giver}最近心情很好，逢人就說你的事。</say>
-  <say Id="news.Slay.heard">你就是幫{way}那個村子除掉{foe}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Slay.heard">你就是幫{way}那個{there}除掉{foe}的人？我們這邊也缺一個呢。</say>
   <say Id="news.Fetch.seen">{giver}最近心情很好，逢人就說你的事。</say>
-  <say Id="news.Fetch.heard">你就是幫{way}那個村子找回{thing}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Fetch.heard">你就是幫{way}那個{there}找回{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.Site.seen">{giver}一直在講你找到{place}的事，連怎麼走都寫下來了。</say>
-  <say Id="news.Site.heard">你就是幫{way}那個村子找到{place}的人？那麼遠你也肯走。</say>
+  <say Id="news.Site.heard">你就是幫{way}那個{there}找到{place}的人？那麼遠你也肯走。</say>
   <say Id="news.Letter.seen">{giver}最近心情很好，逢人就說你的事。</say>
-  <say Id="news.Letter.heard">你就是幫{way}那個村子送信的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Letter.heard">你就是幫{way}那個{there}送信的人？我們這邊也缺一個呢。</say>
   <say Id="news.Goods.seen">{giver}最近心情很好，逢人就說你的事。</say>
-  <say Id="news.Goods.heard">你就是幫{way}那個村子送{thing}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Goods.heard">你就是幫{way}那個{there}送{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.Parcel.seen">{giver}最近心情很好，逢人就說你的事。</say>
-  <say Id="news.Parcel.heard">你就是幫{way}那個村子送{thing}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Parcel.heard">你就是幫{way}那個{there}送{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.Gather.seen">{giver}最近心情很好，逢人就說你的事。</say>
-  <say Id="news.Gather.heard">你就是幫{way}那個村子找{thing}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.Gather.heard">你就是幫{way}那個{there}找{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.tail" Temper="Warm">哪天見到，我一定要請那個人喝一杯。</say>
   <say Id="news.tail" Temper="Timid">會做這種事的人，也挺可怕的吧。</say>
   <say Id="news.tail" Temper="Cool">跟我沒什麼關係就是了。</say>

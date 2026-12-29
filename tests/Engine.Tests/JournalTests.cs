@@ -14,7 +14,7 @@ public class JournalTests
     {
         var g = new GameState(5);
         var home = Assert.Single(g.KnownPlaces());
-        Assert.Equal(("村莊", "開局村", true, true), (home.Category, home.Name, home.Been, home.Marked));
+        Assert.Equal(("聚落", "開局村", true, true), (home.Category, home.Name, home.Been, home.Marked));
         var v = Far(g);
         g.KnownVillages.Add($"{v.x}.{v.y}");
         g.HearOf(g.World.Lairs.All.ElementAt(0));
@@ -30,13 +30,13 @@ public class JournalTests
         g.KnownVillages.Add($"{v.x}.{v.y}");
         g.RefreshWorldMap();
         string Shown() => g.World.WorldMap.ObjectsAt(v.x / ZoneManager.ZonesPerCell, v.y / ZoneManager.ZonesPerCell).First(o => o.HasPart<TerrainTravel>()).Name;
-        KnownPlace Place() => g.KnownPlaces().Single(p => p.Category == "村莊" && (p.WX, p.WY) == v);
-        Assert.Equal("村莊", Shown());
+        KnownPlace Place() => g.KnownPlaces().Single(p => p.Category == "聚落" && (p.WX, p.WY) == v);
+        Assert.Equal(g.World.KindName(v.x, v.y), Shown());
         g.ToggleMark(Place());
-        Assert.NotEqual("村莊", Shown());
+        Assert.NotEqual(g.World.KindName(v.x, v.y), Shown());
         Assert.False(Place().Marked);
         g.ToggleMark(Place());
-        Assert.Equal("村莊", Shown());
+        Assert.Equal(g.World.KindName(v.x, v.y), Shown());
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class JournalTests
         var g = new GameState(5);
         g.WriteJournal(JournalPage.Notes, "鑰匙在箱子裡");
         g.WriteJournal(JournalPage.Places, "好營地");
-        g.ToggleMark(g.KnownPlaces().First(p => p.Category == "村莊"));
+        g.ToggleMark(g.KnownPlaces().First(p => p.Category == "聚落"));
         var path = Path.Combine(Path.GetTempPath(), $"fe-journal-{Guid.NewGuid():N}.json");
         try
         {

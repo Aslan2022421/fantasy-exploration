@@ -77,28 +77,28 @@ public sealed partial class GameState
             var q = new Quest
             {
                 Kind = Kind, Target = kind, TargetName = GameObjectFactory.NameOf(kind), Need = count,
-                HuntZone = ZoneManager.MakeId(town.WX + way.dx, town.WY + way.dy, town.Z), Place = $"村子{Compass(way.dx, way.dy)}邊",
+                HuntZone = ZoneManager.MakeId(town.WX + way.dx, town.WY + way.dy, town.Z), Place = $"{g.TownWord}{Compass(way.dx, way.dy)}邊",
             };
-            if (kind == Goblin) return Goblins(q, count, r);
+            if (kind == Goblin) return Goblins(q, count, g.TownWord, r);
             q.Title = $"打倒{q.TargetName}";
             q.Text = $"{CountWord(q.Need)}隻{q.TargetName}跑進聚落，在{q.Place}徘徊，放羊的人都不敢過去。幫我們處理掉。";
             return q;
         }
 
         // 偷東西、偵查地形機會一樣
-        private static Quest Goblins(Quest q, int count, Random r)
+        private static Quest Goblins(Quest q, int count, string town, Random r)
         {
             if (r.Next(2) == 0)
             {
                 q.Story = Quest.Scouting;
                 q.Title = "處理來打探的哥布林";
-                q.Text = $"{CountWord(count)}隻哥布林躲在{q.Place}，打探村裡有多少人、路怎麼走。趁還沒回去報信，先處理掉。";
+                q.Text = $"{CountWord(count)}隻哥布林躲在{q.Place}，打探{town}裡有多少人、路怎麼走。趁還沒回去報信，先處理掉。";
                 return q;
             }
             // 世界地圖標在牠們那一區
             (q.Kind, q.Target, q.TargetName, q.Need, q.Thieves) = (QuestKind.Fetch, q.HuntZone, LostThings[r.Next(LostThings.Length)], 1, count);
             q.Title = $"找回{q.TargetName}";
-            q.Text = $"哥布林摸進村子，偷走了{q.TargetName}。{CountWord(count)}隻哥布林還在{q.Place}，東西帶在身上。去把它拿回來。";
+            q.Text = $"哥布林摸進{town}，偷走了{q.TargetName}。{CountWord(count)}隻哥布林還在{q.Place}，東西帶在身上。去把它拿回來。";
             return q;
         }
 

@@ -101,19 +101,21 @@ public class FactionTests
         Assert.False(g.IsHostile(there));
         Assert.Equal(0, g.ReputationWith(theirs));
         Assert.Equal("開局村", g.FactionName(mine));
-        Assert.StartsWith("村莊（開局村往", g.FactionName(theirs));
+        Assert.StartsWith(g.World.KindName(vx, vy) + "（開局村往", g.FactionName(theirs));
         Assert.Equal(g.World.Villages.Count, g.World.Villages.Select(v => g.VillageName(v.x, v.y)).Distinct().Count());
         // 村子裡的家具是那一派的
         Assert.All(g.Zone.AllObjects().Where(o => o.Blueprint == "Bed"), b => Assert.Equal(mine, b.Owner));
     }
 
     [Fact]
-    public void 村莊名稱寫跟開局村的相對位置()
+    public void 聚落名稱寫種類與跟開局村的相對位置()
     {
         var g = Quiet();
         var (x, y) = g.World.Villages[0];
-        Assert.Equal("村莊（開局村往東 3 格）", g.VillageName(x + 9, y));
-        Assert.Equal("村莊（開局村往西 1 格、往北 2 格）", g.VillageName(x - 3, y - 6));
+        // 那裡沒有聚落，用泛稱
+        Assert.Equal("聚落（開局村往東 3 格）", g.VillageName(x + 9, y));
+        Assert.Equal("聚落（開局村往西 1 格、往北 2 格）", g.VillageName(x - 3, y - 6));
+        foreach (var v in g.World.Villages.Skip(1)) Assert.StartsWith(g.World.SettlementAt(v.x, v.y)!.KindName + "（開局村往", g.VillageName(v.x, v.y));
     }
 
     [Fact]

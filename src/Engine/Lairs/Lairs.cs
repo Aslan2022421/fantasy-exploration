@@ -14,12 +14,12 @@ public sealed record Lair(int WX, int WY, string Owner, bool Solitary, int Outsi
     public string Strength => Solitary ? "" : Strengths[Math.Clamp((Total - Fewest) * Strengths.Length / (Most - Fewest), 0, Strengths.Length - 1)];
 }
 
-// 世界上的據點（照 Qud 的 JoppaWorldBuilder.BuildLairs、AddLairAt）：125 處，路與河的起點優先，其他隨機。整批由世界種子決定，不用存檔。
+// 世界上的據點（照 Qud 的 JoppaWorldBuilder.BuildLairs、AddLairAt）：70 處，路與河的起點優先，其他隨機。整批由世界種子決定，不用存檔。
 // 主人從那個地形本來就會出現的生物裡挑，機會一樣（Qud 的 LairOwners_ 各表也是）。
 // 開局前填的空格（WorldCards）排在最前面：各國麻煩的那群怪物先佔好地方；太平的國家少一點，怪物多的國家每一群多一點
 public sealed class Lairs
 {
-    public const int Count = 125;
+    public const int Count = 70;
 
     // 層數照 LairDepth 的 2-4：連地表一起算，所以往下是 1～3 層。每一層 7～10 群（SultanDungeon）
     private const int LeastDepth = 2, MostDepth = 4, LeastGroups = 7, MostGroups = 10;

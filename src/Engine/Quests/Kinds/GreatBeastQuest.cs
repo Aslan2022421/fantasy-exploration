@@ -30,7 +30,7 @@ public sealed partial class GameState
                 .OrderBy(b => Math.Max(Math.Abs(b.Lair.WX - town.WX), Math.Abs(b.Lair.WY - town.WY)))
                 .ThenBy(b => (b.Lair.WX, b.Lair.WY)).FirstOrDefault();
             if (prey == null) return null;
-            var place = $"村子{Compass(prey.Lair.WX - town.WX, prey.Lair.WY - town.WY)}邊的{prey.Name}的巢穴";
+            var place = $"{g.TownWord}{Compass(prey.Lair.WX - town.WX, prey.Lair.WY - town.WY)}邊的{prey.Name}的巢穴";
             return new Quest
             {
                 Kind = Kind, Target = prey.Blueprint, TargetName = prey.Name, Need = 1,

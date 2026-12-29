@@ -70,6 +70,29 @@ internal static class LandNumbers
     public const double LakeEvaporation = 4, RiverFlow = 15;
     public const int ShortestRiver = 4;
 
+    // 沒有河流進來的湖，蒸發超過收到的水幾倍算乾湖（Fantasy Map Simulator）
+    public const double DryLake = 4;
+
+    // 適居度，照 Fantasy Map Simulator：由乾到濕五段各值多少（它的荒漠、草原、溫帶林、溫帶雨林）；河的水量從平均到最多值多少
+    public static readonly double[] LivableByWetness = { 10, 30, 100, 90, 90 };
+    public const double FlowWorth = 250;
+
+    // 河口、海岸、港灣（八個方向只有一格是海）、有出口的淡水湖、沒有出口的鹹湖、乾湖各加多少
+    public const double EstuaryWorth = 15, CoastWorth = 5, HarborWorth = 20, FreshLakeWorth = 30, SaltLakeWorth = 10, DryLakeWorth = -5;
+
+    // 比 LivableHeight 每高 1 扣多少，低的反過來加。它的高度 0～100、海面 20、每高 5 扣 1；照海面與山地對到它的 20 與 67 換算
+    public const double HeightScale = 47 / (Mountain - Waterline), LivableHeight = Waterline + 30 / HeightScale, HeightLoss = HeightScale / 5;
+
+    // 聚落彼此的距離放不滿時每次除以多少
+    public const double SpacingShrink = 1.2;
+
+    // 國家踏進高地、山、河多花多少。Fantasy Map Simulator 是 300、2200、水量換算成 20～100，照搬的話國界只有四成停在山與大河；
+    // 這裡的山與河常常只有一格寬，高地又到處都是，所以高地從這麼高才算，山與河加重，大河接近一般一格的二十倍
+    public const double HighGround = 0.2, HighGroundCost = 300, MountainCost = 5000, RiverCostPerFlow = 20, LeastRiverCost = 20, MostRiverCost = 1000;
+
+    // 水量這麼多算大河，大約是河裡水量最大的三分之一：路過這種河的地方才算渡口
+    public const double BigRiver = 50;
+
     // 乾濕：雨量多少算中間；離水幾格以內比較濕、緊貼水邊加多少
     public const double MiddleRain = 0.6, ShoreWet = 0.25;
     public const int WetRange = 5;

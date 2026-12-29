@@ -28,7 +28,7 @@ internal static class RoadReport
             var mouths = RoadShape.Mouths(zm, x, y);
             var reach = AlongRoad(zone, (mouths[0].x, mouths[0].y));
             if (mouths.Any(m => !reach.Contains((m.x, m.y)))) apart++;
-            if (zm.IsVillage(x, y) && !reach.Any(p => Math.Abs(p.x - Zone.Width / 2) <= 3 && Math.Abs(p.y - Zone.Height / 2) <= 3)) loose++;
+            if (zm.IsVillage(x, y) && VillagePlan.Of(zm, x, y).Square.Center is var (sx, sy) && !reach.Any(p => Math.Abs(p.x - sx) <= 3 && Math.Abs(p.y - sy) <= 3)) loose++;
             bridges += zone.AllObjects().Count(o => o.Blueprint == RoadShape.Bridge);
             foreach (var m in mouths)
             {

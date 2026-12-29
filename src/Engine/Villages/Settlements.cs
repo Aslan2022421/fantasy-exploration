@@ -2,9 +2,29 @@ namespace FantasyExploration.Engine;
 
 public enum SettlementSize { Small, Medium, Large }
 
+// 哪一種聚落：小的是村莊；中的是城鎮，守著隘口或大河渡口的是要地；大的是城堡，守著的是要塞
+public enum SettlementKind { Village, Town, Outpost, Castle, Fortress }
+
 // 一個聚落：占世界地圖一格（3×3 區）。Zones 是有建築的區，中心排第一；Markets 是其中有哪幾區是市集（小的一次也沒有，中的一區，大的 1～2 區）。其他的區是郊外
 public sealed record Settlement((int x, int y) Home, SettlementSize Size, IReadOnlyList<(int x, int y)> Zones, IReadOnlyList<(int x, int y)> Markets)
 {
+    // 守著隘口或大河渡口
+    public bool Guards { get; init; }
+
+    public SettlementKind Kind => (Size, Guards) switch
+    {
+        (SettlementSize.Small, _) => SettlementKind.Village,
+        (SettlementSize.Medium, false) => SettlementKind.Town,
+        (SettlementSize.Medium, true) => SettlementKind.Outpost,
+        (_, false) => SettlementKind.Castle,
+        _ => SettlementKind.Fortress,
+    };
+
+    public string KindName => Kind switch
+    {
+        SettlementKind.Village => "村莊", SettlementKind.Town => "城鎮", SettlementKind.Outpost => "要地", SettlementKind.Castle => "城堡", _ => "要塞",
+    };
+
     // 第一個市集；沒有市集是 null（舊程式只問一個市集時用）
     public (int x, int y)? Market => Markets.Count > 0 ? Markets[0] : null;
 
@@ -40,7 +60,7 @@ public sealed class Settlements
         var medium = order.Where(v => !large.Contains(v)).Take((int)Math.Round(zm.Villages.Count * MediumPercent / 100.0)).ToHashSet();
         foreach (var v in order)
             all[v] = LayOut(v, large.Contains(v) ? SettlementSize.Large : medium.Contains(v) ? SettlementSize.Medium : SettlementSize.Small,
-                new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt)));
+                new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt))) with { Guards = zm.Passages.GuardedFrom(v.x / ZoneManager.ZonesPerCell, v.y / ZoneManager.ZonesPerCell) };
     }
 
     // 從中心一區一區往上下左右長到這一種大小的範圍裡抽的數目。

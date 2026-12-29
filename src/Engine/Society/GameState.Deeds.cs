@@ -33,7 +33,7 @@ public sealed partial class GameState
     internal void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "", string who = "")
     {
         Deeds.Add(new Deed { Kind = kind, WX = wx, WY = wy, Turn = (int)Actions.Turns, Foe = foe, Place = place, Thing = thing, Who = who });
-        Remark($"mate.deed.{kind}", ("foe", foe), ("thing", thing));
+        Remark($"mate.deed.{kind}", ("foe", foe), ("thing", thing), ("here", World.SpokenKind(wx, wy)));
     }
 
     // 打倒的是據點最後一隻，或是獨居的大傢伙（九頭蛇、山丘巨人）

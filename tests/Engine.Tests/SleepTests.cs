@@ -119,6 +119,26 @@ public class SleepTests
         Assert.InRange(500 - g.Player.GetStat(Stats.Hitpoints)!.Penalty, 43, 46);
     }
 
+    // 睡幾回合照遊戲時間，不照輪到自己幾次；從床旁邊睡的，走上床的時間也算在裡面，醒來才是選單寫的時刻
+    [Theory]
+    [InlineData(50, 150, 0)]
+    [InlineData(100, 375, 0)]
+    [InlineData(150, 600, 0)]
+    [InlineData(50, 150, 1)]
+    [InlineData(100, 150, 1)]
+    [InlineData(150, 150, 1)]
+    public void 迅捷不同_醒來的時刻都跟選單寫的一樣(int speed, int turns, int dx)
+    {
+        var (g, bed) = Bedroom(dx);
+        g.Player.GetStat(Stats.Speed)!.BaseValue = speed;
+        var wake = g.TurnsSurvived + turns;
+        Assert.True(g.Sleep(bed, turns));
+        do Assert.Equal($"睡覺中：還剩 {wake - g.TurnsSurvived} 回合", g.AutoProgress);
+        while (g.TickAuto());
+        Assert.False(g.Player.HasEffect<AsleepEffect>());
+        Assert.Equal(wake, g.TurnsSurvived);
+    }
+
     [Fact]
     public void 睡覺會躺下_先寫躺下再寫睡著_數值跟著變()
     {
@@ -183,6 +203,40 @@ public class SleepTests
         Assert.True(g.Player.HasEffect<DazedEffect>());
         Assert.Equal(1, Math.Abs(wolf.X - g.Player.X));
         Assert.Contains("你醒來了。", g.Log);
+    }
+
+    // 沒記 RestTurns 的舊存檔照 Duration 倒數
+    [Fact]
+    public void 舊存檔正在睡床鋪_讀回來睡得醒()
+    {
+        var (g, bed) = Bedroom(0);
+        g.Player.ApplyEffect(new AsleepEffect { Voluntary = true, Duration = 100, OnBed = true, BedX = bed.X, BedY = bed.Y });
+        var back = ConditionTests.Reload(g);
+        back.Actions.VaryEnergy = false;
+        Assert.Equal("睡覺中：還剩 100 回合", back.AutoProgress);
+        while (back.TickAuto()) { }
+        Assert.False(back.Player.HasEffect<AsleepEffect>());
+        Assert.InRange(back.TurnsSurvived - g.TurnsSurvived, 99, 101);
+    }
+
+    [Theory]
+    [InlineData(50)]
+    [InlineData(150)]
+    public void 迅捷不同_睡到一半存檔_讀回來醒來的時刻不變_疲勞與短休次數不動(int speed)
+    {
+        var (g, bed) = Bedroom(0);
+        g.Player.GetStat(Stats.Speed)!.BaseValue = speed;
+        g.Player.AddPart(new Fatigue { Value = 20000, ShortRests = 2 });
+        var wake = g.TurnsSurvived + 375;
+        Assert.True(g.Sleep(bed, 375));
+        while (g.TurnsSurvived < wake - 200) Assert.True(g.TickAuto());
+        var back = ConditionTests.Reload(g);
+        Assert.Equal($"睡覺中：還剩 {wake - g.TurnsSurvived} 回合", back.AutoProgress);
+        while (back.TickAuto()) { }
+        Assert.Equal(wake, back.TurnsSurvived);
+        // 醒來那一回合疲勞可能已經開始增加
+        Assert.InRange(back.Player.GetPart<Fatigue>()!.Value, 20000, 20020);
+        Assert.Equal(0, back.ShortRestsLeft);
     }
 
     [Fact]

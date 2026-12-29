@@ -16,10 +16,11 @@ public sealed partial class GameState
         return VisibleFoes is { Count: > 0 } foes ? $"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}，不能睡覺。" : null;
     }
 
-    // 睡 turns 回合。在床旁邊會先走上去（花走一步的時間）；走不上去、走過去之後不能睡了就算了
+    // 睡到 turns 回合之後。在床旁邊會先走上去，走的時間算在裡面，醒來才是選單寫的時刻；走不上去、走過去之後不能睡了就算了
     public bool Sleep(GameObject bed, int turns)
     {
         if (CannotSleep(bed) is { } why) { Log.Add(why); return false; }
+        var wake = TurnsSurvived + turns;
         if ((bed.X, bed.Y) != (Player.X, Player.Y))
         {
             PlayerStep(bed.X - Player.X, bed.Y - Player.Y);
@@ -28,8 +29,13 @@ public sealed partial class GameState
         else if (BlockedByEnclosure()) return false;
         Trespass(bed);
         if (CannotSleep(bed) is { } now) { Log.Add(now); return false; }
-        if (!Player.ApplyEffect(new AsleepEffect { Voluntary = true, Duration = turns, OnBed = true, BedX = bed.X, BedY = bed.Y })) return false;
-        BeginAuto(AutoKind.Sleep, turns);
+        var sleep = new AsleepEffect
+        {
+            Voluntary = true, Duration = Effect.Indefinite, OnBed = true, BedX = bed.X, BedY = bed.Y,
+            RestTurns = (int)Math.Max(1, wake - TurnsSurvived), KeepsFatigue = true,
+        };
+        if (!Player.ApplyEffect(sleep)) return false;
+        BeginAuto(AutoKind.Sleep, sleep.RestTurns);
         return true;
     }
 

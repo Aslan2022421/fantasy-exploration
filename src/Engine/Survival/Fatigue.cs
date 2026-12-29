@@ -59,7 +59,7 @@ public sealed class Fatigue : Part, IHandle<EndTurnEvent>, IHandle<DrankLiquidEv
         var spent = Stage == FatigueStage.Extreme;
         if (Parent.GetEffect<AsleepEffect>() is { } sleep)
         {
-            if (sleep.RestTurns > 0) Recover(RestPerTurn);
+            if (sleep is { RestTurns: > 0, KeepsFatigue: false }) Recover(RestPerTurn);
         }
         else
         {

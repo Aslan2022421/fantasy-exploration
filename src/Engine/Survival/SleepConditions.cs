@@ -15,8 +15,11 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
     public int BedY { get; set; }
     public int HealTurns { get; set; }
 
-    // 在營火旁休息（GameState.CampRest）還剩幾回合；0 是一般的睡覺，不恢復疲勞
+    // 冒險者睡床鋪、在營火旁休息（GameState.CampRest）還剩幾回合，照遊戲時間倒數，跟迅捷無關；
+    // 0 是照 Duration 倒數（輪到自己幾次）：村民睡覺、被弄睡著的，還有舊存檔裡在床鋪上睡到一半、沒記 RestTurns 的
     public int RestTurns { get; set; }
+    // 睡床鋪：疲勞停住，不恢復
+    public bool KeepsFatigue { get; set; }
     public bool LongRest { get; set; }
 
     public override string Name => "睡著";
@@ -63,6 +66,8 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
         if (RestTurns > 0 && --RestTurns == 0)
         {
             if (LongRest) Parent.GetPart<Fatigue>()?.LongRested();
+            // 時間到了馬上能動；等下一次輪到自己的話，迅捷低的會晚一兩回合才醒
+            if (Parent.GetStat(Stats.Energy) is { } energy) energy.BaseValue = Math.Max(energy.BaseValue, ActionManager.ActionCost);
             Parent.RemoveEffect(this);
         }
         return true;

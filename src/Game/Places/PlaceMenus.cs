@@ -9,6 +9,8 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
 
     // 打開製作頁（鐵砧）
     public required Action OpenCrafting { get; init; }
+    // 寫日誌的輸入框
+    public required Action WriteDiary { get; init; }
 
     // 身邊只有一樣能用就直接用，好幾樣就列出來選
     public void Use()
@@ -133,6 +135,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo,
             case MissileWeapon.ReloadAmmo: host.Close(); Reload(o); return;
             case Bed.SleepOn: AskSleep(o); return;
             case Anvil.Craft: OpenCrafting(); return;
+            case Writer.Write: WriteDiary(); return;
             case Campfire.LongRest: ChooseMeal(o); return;
             case Oven.CookWith: ChooseIngredients(o); return;
             case Oven.CookRecipe: ChooseRecipe(o); return;

@@ -94,6 +94,31 @@ public class JournalTests
         finally { File.Delete(path); }
     }
 
+    // 寫日誌由畫面開輸入框，記進筆記頁不花時間
+    [Fact]
+    public void 點自己有寫日誌_沒有寫詩與作曲()
+    {
+        var g = ConditionTests.Field();
+        var texts = g.ActionsFor(g.Player).Select(a => a.Text).ToList();
+        Assert.Single(texts, "寫日誌");
+        Assert.DoesNotContain(texts, t => t is "寫詩" or "作曲");
+        var turn = g.TurnsSurvived;
+        g.WriteJournal(JournalPage.Notes, "今天沒事。");
+        Assert.Equal(("今天沒事。", turn), (Assert.Single(g.OwnNotes()).Text, g.TurnsSurvived));
+    }
+
+    // 以前寫的詩與曲子是年表裡的一條；正在寫什麼本來就不存，讀回來是停著的
+    [Fact]
+    public void 舊存檔寫過的詩留在年表()
+    {
+        var g = ConditionTests.Field();
+        g.WriteJournal(JournalPage.Chronicle, "寫了一首詩（佳作）：自己看了也覺得滿意。");
+        var back = ConditionTests.Reload(g);
+        Assert.EndsWith("寫了一首詩（佳作）：自己看了也覺得滿意。", Assert.Single(back.Chronicle(), e => e.Own != null).Text);
+        Assert.False(back.AutoRunning);
+        Assert.Single(back.ActionsFor(back.Player), a => a.Command == Writer.Write);
+    }
+
     // R20：日誌食譜頁用清單列出學會的菜（菜名、材料、效果），沒學會的不列
     [Fact]
     public void 日誌的食譜頁列學會的菜()

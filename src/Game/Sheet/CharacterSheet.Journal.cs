@@ -25,14 +25,18 @@ internal sealed partial class CharacterSheet
         HelpAt = journalPage == 0 ? host.SheetSize.X * 3 / 5 : 0,
         SidePaint = journalPage == 0 ? (surface, x, y, w, h) => DrawPlaceMap(surface, x, y, w, h, SelectedPlace()) : null,
         SubTabs = JournalPages, SubTab = journalPage, OnSubTab = to => { journalPage = to; OpenJournal(); },
-        Insert = journalPage switch { 0 => () => Write(Page.Places, "記下這個地方"), 2 => () => Write(Page.Chronicle, "記進年表"), 3 => () => Write(Page.Notes, "寫筆記"), _ => null },
+        Insert = journalPage switch { 0 => () => Write(Page.Places, "記下這個地方", OpenJournal), 2 => () => Write(Page.Chronicle, "記進年表", OpenJournal), 3 => () => Write(Page.Notes, "寫筆記", OpenJournal), _ => null },
     });
 
-    private void Write(Page page, string title) => host.AskText(new TextSpec(title, "", 100, text =>
+    // 不從日誌頁進來的寫日誌（等待選單、點自己的選單）：寫完打開筆記頁，取消就關掉
+    public void WriteDiary() => Write(Page.Notes, "寫日誌", host.Close);
+
+    private void Write(Page page, string title, Action cancel) => host.AskText(new TextSpec(title, "", 100, text =>
     {
         host.Game.WriteJournal(page, text);
+        journalPage = page switch { Page.Places => 0, Page.Chronicle => 2, _ => 3 };
         OpenJournal();
-    }, OpenJournal));
+    }, cancel));
 
     private Action Erase(JournalNote note) => () => host.Open(WindowSpec.YesNo("日誌", $"真的要刪掉這一條嗎？\n{note.Text}",
         () => { host.Game.EraseJournal(note); OpenJournal(); }, OpenJournal, no: true));

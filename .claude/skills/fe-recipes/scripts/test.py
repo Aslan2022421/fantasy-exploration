@@ -1,5 +1,6 @@
 """編譯整個方案再跑測試。
-後面接類別名就只跑那幾組；--changed 看 git 改了哪裡自己挑（後面可接比較的提交，預設 HEAD）；--fast 跑快的；不接就全部跑。"""
+後面接類別名就只跑那幾組；--changed 看 git 改了哪裡自己挑（後面可接比較的提交，預設 HEAD），牽連太廣就不跑，要自己寫類別名；
+--fast 跑快的（1700 多個，幾乎是全部）、不接就全部跑：這兩種只在合併前跑，先問過使用者。"""
 import sys
 import time
 
@@ -14,7 +15,10 @@ if args[:1] == ["--changed"]:
     if names == []:
         print("沒有挑到測試")
         sys.exit(0)
-    kind = "快的" if names is None else "相關"
+    if names is None:
+        print("牽連太廣，沒有跑。自己挑幾組寫類別名，例如 test.py FatigueTests TreeTests")
+        sys.exit(2)
+    kind = "相關"
 elif args[:1] == ["--fast"]:
     names, kind = None, "快的"
 only = []

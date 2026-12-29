@@ -30,4 +30,9 @@
     <ProjectReference Include="..\..\src\Engine\Engine.csproj" />
   </ItemGroup>
 
+  <!-- 直接下 dotnet test 時也只用 2 個執行緒，不讓電腦變慢 -->
+  <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

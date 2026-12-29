@@ -39,14 +39,14 @@ description: >
 | 指令 | 做什麼 |
 |---|---|
 | `python .claude/skills/fe-recipes/scripts/test.py MarketTests RoadTests` | 編譯後只跑這幾組測試 |
-| `python .claude/skills/fe-recipes/scripts/test.py` | 編譯後跑全部測試（約 3 分多鐘，放背景；合併前跑一次就好） |
+| `python .claude/skills/fe-recipes/scripts/test.py` | 編譯後跑全部測試（合併前跑一次就好，先問使用者什麼時候可以跑） |
 | `python .claude/skills/fe-recipes/scripts/play.py <種子> <圖片資料夾>` | 視窗開在螢幕外，從主選單玩一遍並存圖。要走別的路線就改 `play/Scenario.cs` |
 | `python .claude/skills/fe-recipes/scripts/publish.py` | 打包、換上根目錄的執行檔並核對大小 |
 
 ## 容易踩到的
 
-- 測試只編測試專案，不會重編 `tools/Measure`。量測前先 `dotnet build FantasyExploration.sln -c Release`，不然量到的是舊引擎。`test.py` 已經會先編整個方案。
-- 全部測試分兩半同時跑不會比較快，因為本來就用滿 CPU。
+- 測試只編測試專案，不會重編 `tools/Measure`。不然量到的是舊引擎；量測前先跑一次 `test.py TreeTests`，它會先編整個方案。
+- 這些腳本只用 2 個核心、一次只准跑一批，使用者的電腦才不會變慢（`common.py`）。不要直接下 `dotnet build`、`dotnet test` 繞過去；測試在跑的時候不要同時截圖或打包。
 - 改了地圖生成，「沒動到的地方」要證明：同樣的種子，新舊兩版各把整區印成字再比。
 - `ZoneManager` 的路、國家、據點、遺跡、洞口都是用到才算，互相問會繞圈。新的判斷要能在 `pickingCaves` 時直接回答。
 - 亂數編號（`…Salt`）不能重複：`git grep -n -E "Salt[A-Za-z]* = [0-9]+" -- src/Engine`，挑沒用過的。`ZoneSeed` 也有直接寫數字的地方，一起搜。

@@ -16,7 +16,7 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
     public int HealTurns { get; set; }
 
     // 冒險者睡床鋪、在營火旁休息（GameState.CampRest）還剩幾回合，照遊戲時間倒數，跟迅捷無關；
-    // 0 是照 Duration 倒數（輪到自己幾次）：村民睡覺、被弄睡著的，還有舊存檔裡在床鋪上睡到一半、沒記 RestTurns 的
+    // 0 是照 Duration 倒數（輪到自己幾次）：村民睡覺、被弄睡著的
     public int RestTurns { get; set; }
     // 睡床鋪：疲勞停住，不恢復
     public bool KeepsFatigue { get; set; }

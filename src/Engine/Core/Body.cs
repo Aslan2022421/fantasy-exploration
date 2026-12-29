@@ -46,7 +46,7 @@ public sealed class Body : Part, IHandle<BeginTakeActionEvent>, IHandle<DeathEve
     // 照 Qud：每隻手各有一格遠程武器，弓佔兩格（佔兩格的東西只記在其中一格，另一格靠 In 查得到）
     public const string RightMissileSlot = "RightMissile";
     public const string LeftMissileSlot = "LeftMissile";
-    // 投擲武器格（S9）：任何東西都能裝在這一格；舊存檔沒有這一格，讀進來是空的
+    // 投擲武器格（S9）：任何東西都能裝在這一格
     public const string ThrownSlot = "Thrown";
 
 

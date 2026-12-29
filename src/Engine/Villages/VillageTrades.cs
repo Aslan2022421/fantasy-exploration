@@ -96,12 +96,11 @@ public static class VillageTrades
     }
 
     // 村子原本的人都定好種族與名字之後才來：開店的人進村，再給每個人身上的東西。
-    // 種族與名字的抽法跟其他村民一樣；村民沒有種族的村莊（很舊的存檔）新來的人也沒有
+    // 種族與名字的抽法跟其他村民一樣
     // trades 是開店的人來不來：大聚落多出來的區不來，都在中心
     public static void Fill(ZoneManager zm, Zone zone, string land, bool trades = true)
     {
         Random Rng(int salt) => new(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, salt));
-        var races = zone.AllObjects().Any(o => o.HasPart<Species>());
         if (trades)
         {
             AddTradesmen(zm, zone);
@@ -110,11 +109,11 @@ public static class VillageTrades
                 && LivelihoodTrader(zm, zone.WX, zone.WY) is { } who && !zone.AllObjects().Any(o => o.Blueprint == who))
                 AddTradesman(zone, who, Array.Empty<(string, int, int)>(), new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, LivelihoodSalt + 1)));
         }
-        var home = zm.HomeOf(zone.WX, zone.WY) ?? (zone.WX, zone.WY);
-        var card = zm.Cards?.Village(home.x, home.y);
-        if (races) VillageBuilder.AssignRaces(zone, zm.NationAt(zone.WX, zone.WY), Rng(FolkSalt), card?.Place.Id == "between" ? card.Nation.Neighbor : null, Rng(SideSalt));
-        Person.NamePeople(zone, Rng(NameSalt), Person.LeanOf(card?.Nation.Life.Id), Rng(TemperSalt));
-        if (!zone.AllObjects().Any(o => o.HasPart<Relations>())) Relations.Assign(zone, zm, Rng(Relations.Salt));
+        var home = zm.HomeOf(zone.WX, zone.WY)!.Value;
+        var card = zm.Cards.Village(home.x, home.y)!;
+        VillageBuilder.AssignRaces(zone, zm.NationAt(zone.WX, zone.WY), Rng(FolkSalt), card.Place.Id == "between" ? card.Nation.Neighbor : null, Rng(SideSalt));
+        Person.NamePeople(zone, Rng(NameSalt), Person.LeanOf(card.Nation.Life.Id), Rng(TemperSalt));
+        Relations.Assign(zone, zm, Rng(Relations.Salt));
         GiveGoods(zone, land, Rng(GoodsSalt));
     }
 
@@ -163,13 +162,13 @@ public static class VillageTrades
     }
 
     // 村長與村民身上的東西，像 Qud 那三種農夫。丘陵與峽谷是果農或牧人（AppleFarmer、PigFarmer 在 Hills_Creatures 與 DesertCanyon_Creatures 兩張表裡），
-    // 其他地方是種蘆葦的（WatervineFarmer）。沒有背包的（舊存檔）補上背包；已經有東西的不動
+    // 其他地方是種蘆葦的（WatervineFarmer）。已經有東西的不動
     private static void GiveGoods(Zone zone, string land, Random rng)
     {
         foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>() && !o.IsTrader).ToList())
         {
-            if (o.GetPart<Inventory>() is { Objects.Count: > 0 }) continue;
-            var bag = o.GetPart<Inventory>() ?? o.AddPart(new Inventory());
+            var bag = o.GetPart<Inventory>()!;
+            if (bag.Objects.Count > 0) continue;
             var (own, wares) = land is "WorldHills" or "WorldCanyon" ? rng.Next(2) == 0 ? ("Fruit Farmer", "Fruit Wares") : ("Herder", "Meat Wares") : ("Reed Farmer", "");
             foreach (var item in Populations.Create(own, zone.Tier, rng)) bag.Add(item);
             if (wares.Length > 0) o.AddPart(new Restocker { Table = wares, Chance = FarmerRestockPercent }).Stock(rng, zone.Tier);

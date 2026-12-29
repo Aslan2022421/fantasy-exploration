@@ -89,11 +89,4 @@ public sealed partial class GameState
         if (dy != 0) way.Add($"往{(dy > 0 ? "南" : "北")} {Math.Abs(dy)} 格");
         return $"村莊（開局村{string.Join("、", way)}）";
     }
-
-    // 第 22 版以前的存檔：已經翻臉的生物（村民、被打過的山羊）換成一筆「打牠」的恩怨，從讀檔當下算（自訂）
-    internal void RestoreGrudges(IEnumerable<GameObject> angry)
-    {
-        foreach (var o in angry)
-            if (!IsHostile(o)) o.GetPart<Brain>()?.AddOpinion(Player, OpinionKind.Attack, TurnNow);
-    }
 }

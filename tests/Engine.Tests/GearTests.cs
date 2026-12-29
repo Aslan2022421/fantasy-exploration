@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 第 1～5 階的裝備（Items.xml、Weapons.xml、Armor.xml）、掉落（Loot.xml、Loot2.xml）與舊存檔換名字
+// 第 1～5 階的裝備（Items.xml、Weapons.xml、Armor.xml）、掉落（Loot.xml、Loot2.xml）
 public class GearTests
 {
     public GearTests() => TestData.Load();
@@ -235,9 +235,6 @@ public class GearTests
         back.Unequip(Slot("Body"));
         Assert.Equal(0, Heat(back));
     }
-
-    // ---- 舊存檔 ----
-
     [Fact]
     public void 新存檔的青銅匕首還是青銅()
     {

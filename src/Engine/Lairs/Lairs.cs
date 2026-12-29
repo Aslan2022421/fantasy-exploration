@@ -16,7 +16,7 @@ public sealed record Lair(int WX, int WY, string Owner, bool Solitary, int Outsi
 
 // 世界上的據點（照 Qud 的 JoppaWorldBuilder.BuildLairs、AddLairAt）：125 處，路與河的起點優先，其他隨機。整批由世界種子決定，不用存檔。
 // 主人從那個地形本來就會出現的生物裡挑，機會一樣（Qud 的 LairOwners_ 各表也是）。
-// 開局前填的空格（WorldCards）排在最前面：各國麻煩的那群怪物先佔好地方；太平的國家少一點，怪物多的國家每一群多一點。舊存檔的世界沒有這些
+// 開局前填的空格（WorldCards）排在最前面：各國麻煩的那群怪物先佔好地方；太平的國家少一點，怪物多的國家每一群多一點
 public sealed class Lairs
 {
     public const int Count = 125;
@@ -38,19 +38,17 @@ public sealed class Lairs
             var land = zm.WildAt(x, y);
             return owners.TryGetValue(land, out var known) ? known : owners[land] = OwnersIn(land);
         }
-        // 聚落那一格世界地圖都不放（Qud 的 JoppaWorldBuilder.AddVillages 把整格鎖住；舊存檔只避開開局村那一格）；湖裡只放在岸邊的區，不放在海裡與走不到的地方
-        const int size = ZoneManager.ZonesPerCell;
-        var home = zm.Villages[0];
-        bool Fits((int x, int y) p) => (zm.OldLairSpots ? !zm.IsVillage(p.x, p.y) && (p.x / size, p.y / size) != (home.x / size, home.y / size) : zm.SettlementAt(p.x, p.y) == null) && OwnersAt(p.x, p.y).Count > 0
+        // 聚落那一格世界地圖都不放（Qud 的 JoppaWorldBuilder.AddVillages 把整格鎖住）；湖裡只放在岸邊的區，不放在海裡與走不到的地方
+        bool Fits((int x, int y) p) => zm.SettlementAt(p.x, p.y) == null && OwnersAt(p.x, p.y).Count > 0
             && zm.CanReach(p.x, p.y) && (!TerrainFeatures.IsOpenWater(zm.TerrainAt(p.x, p.y)) || Ruins.OnShore(zm, p.x, p.y));
 
         // 國家抽到的：和平或危險很少的地方少，成群的怪物或到處危險的地方多
         var cards = zm.Cards;
-        bool Calm((int x, int y) p) => cards?.At(p.x, p.y) is { } c && (c.Found.Id == "peace" || c.Danger.Id == "rare");
-        bool Crowded((int x, int y) p) => cards?.At(p.x, p.y) is { } c && (c.Found.Id == "hordes" || c.Danger.Id == "everywhere");
+        bool Calm((int x, int y) p) => cards.At(p.x, p.y) is var c && (c.Found.Id == "peace" || c.Danger.Id == "rare");
+        bool Crowded((int x, int y) p) => cards.At(p.x, p.y) is var c && (c.Found.Id == "hordes" || c.Danger.Id == "everywhere");
 
         // 兩國的麻煩剛好在同一區時，編號小的國家佔
-        foreach (var card in cards?.Nations ?? Array.Empty<NationCard>())
+        foreach (var card in cards.Nations)
             if (card is { Site: { } site, Foe.Length: > 0 } && !all.ContainsKey(site)) Place(site, card.Foe);
         foreach (var p in zm.Roads.Ends.Concat(zm.RiverSources).Where(p => Fits(p) && !IsSite(p))) Place(p);
         while (all.Count < Count)
@@ -60,7 +58,7 @@ public sealed class Lairs
             Place(Calm(p) ? Anywhere() : p);
         }
 
-        bool IsSite((int x, int y) p) => cards != null && cards.Nations.Any(c => c.Foe != "" && c.Site == p);
+        bool IsSite((int x, int y) p) => cards.Nations.Any(c => c.Foe != "" && c.Site == p);
 
         // 隨便一個放得下、還沒有據點的地方
         (int x, int y) Anywhere()
@@ -89,9 +87,6 @@ public sealed class Lairs
     }
 
     public Lair? At(int wx, int wy) => all.GetValueOrDefault((wx, wy));
-
-    // 舊存檔裡已經去過的地方不再冒出據點
-    internal void Remove(Lair lair) => all.Remove((lair.WX, lair.WY));
 
     // 一群幾隻（PopulationTables 的 Lairs_Encounters_*Default，六種挑一種）；隊長、打手這些職務我們沒有，都是同一種生物
     internal static int Group(Random rng) => rng.Next(6) switch

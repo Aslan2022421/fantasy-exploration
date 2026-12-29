@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 疲勞值、六個狀態與各自的影響、舊存檔（design/plan/world.md「疲勞與休息」）
+// 疲勞值、六個狀態與各自的影響（design/plan/world.md「疲勞與休息」）
 public class FatigueTests
 {
     public FatigueTests() => TestData.Load();

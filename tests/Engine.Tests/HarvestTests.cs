@@ -264,27 +264,6 @@ public class HarvestTests
     }
 
     [Fact]
-    public void 舊存檔裡的發光菇讀到就略過_其他東西都在()
-    {
-        var g = Quiet();
-        g.Bag.Add(GameObjectFactory.Create("Mint"));
-        g.Bag.Add(GameObjectFactory.Create("Aloe"));
-        var (plant, _) = Beside(g, "LemongrassPlant");
-        var path = Path.Combine(Path.GetTempPath(), $"fe-glow-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            // 借薄荷與香茅的位置，換成那時候的藍圖名
-            File.WriteAllText(path, File.ReadAllText(path).Replace("\"Blueprint\":\"Mint\"", "\"Blueprint\":\"GlowMushroom\"").Replace("\"Blueprint\":\"LemongrassPlant\"", "\"Blueprint\":\"GlowMushroomPlant\""));
-            var back = SaveGame.Load(path)!;
-            Assert.Equal((0, 1), (Have(back, "Mint"), Have(back, "Aloe")));
-            Assert.DoesNotContain(back.World.Zones.Values.SelectMany(z => z.AllObjects()), o => o.Blueprint.StartsWith("GlowMushroom"));
-            Assert.NotEmpty(back.Zone.ObjectsAt(plant.X, plant.Y));
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
     public void 存檔讀回來_熟不熟與哪時候採的都在()
     {
         var g = Quiet();

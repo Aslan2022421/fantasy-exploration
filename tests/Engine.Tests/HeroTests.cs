@@ -134,24 +134,19 @@ public class HeroTests
 
     [Fact]
     [Trait("Speed", "Slow")]
-    public void 洞穴約一成多有頭目_同一區每次一樣_舊存檔的世界沒有英雄()
+    public void 洞穴約一成多有頭目_同一區每次一樣()
     {
         int zones = 0, bosses = 0;
         for (var seed = 1; seed <= 3; seed++)
         {
-            ZoneManager zm = new(seed), again = new(seed), old = CardEffectTests.Old(seed);
+            ZoneManager zm = new(seed), again = new(seed);
             for (var x = 20; x < 220; x += 5)
             {
                 if (zm.Lairs.At(x, 30) != null || zm.Ruins.At(x, 30) != null) continue;
                 zones++;
                 var here = Hero(zm, x, 11);
                 if (here.Count > 0) bosses++;
-                if (x % 4 == 0)
-                {
-                    Assert.Equal(here, Hero(again, x, 11));
-                    Assert.Empty(Hero(old, x, 11));
-                    Assert.Empty(Hero(old, x, 10));
-                }
+                if (x % 4 == 0) Assert.Equal(here, Hero(again, x, 11));
             }
         }
         Assert.InRange(bosses / (double)zones, 0.05, 0.3);
@@ -159,10 +154,9 @@ public class HeroTests
     }
 
     [Fact]
-    public void 據點的主人是英雄_屬性加兩次生命四倍_獨居的與舊存檔的照舊()
+    public void 據點的主人是英雄_屬性加兩次生命四倍_獨居的照舊()
     {
         var zm = new ZoneManager(2);
-        var old = CardEffectTests.Old(2);
         GameObject Owner(ZoneManager w, Lair l) => w.GetZone(l.WX, l.WY, l.Bottom).Creatures.Single(o => o.HasTag(LairBuilder.OwnerTag));
         foreach (var lair in zm.Lairs.All.Where(l => !l.Solitary && l.Owner is not ("Goblin" or "Troll")).Take(12))
         {
@@ -174,7 +168,6 @@ public class HeroTests
             Assert.All(owner.Zone!.Creatures.Where(o => o != owner), o => Assert.False(Heroes.Is(o)));
         }
         foreach (var lair in zm.Lairs.All.Where(l => l.Solitary).Take(3)) Assert.False(Heroes.Is(Owner(zm, lair)));
-        foreach (var lair in old.Lairs.All.Where(l => !l.Solitary).Take(5)) Assert.False(Heroes.Is(Owner(old, lair)));
     }
 
     [Fact]

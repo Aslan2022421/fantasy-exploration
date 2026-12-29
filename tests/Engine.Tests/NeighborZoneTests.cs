@@ -155,9 +155,6 @@ public class NeighborZoneTests
             var back = SaveGame.Load(path)!;
             Assert.True(here.ActiveUntil > 0);
             Assert.Equal(here.ActiveUntil, back.World.Zones[here.Id].ActiveUntil);
-            // 沒有這一項的存檔（同一個版本號）照樣讀得進來
-            File.WriteAllText(path, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path), "\"ActiveUntil\":-?\\d+,", ""));
-            Assert.Equal(-1, SaveGame.Load(path)!.World.Zones[here.Id].ActiveUntil);
         }
         finally { File.Delete(path); }
     }

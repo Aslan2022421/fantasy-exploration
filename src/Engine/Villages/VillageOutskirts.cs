@@ -4,7 +4,6 @@ namespace FantasyExploration.Engine;
 // 山岩、河、湖原本的地形生成就有；地底入口就是村子的洞口（VillageCave，有往下的樓梯）。
 // 田用這個地形已經有的作物（Plant 標籤），屬於村子（Owner 是村子那一派；手採照現有規則不算偷，走過去的自動採會跳過有主人的）；
 // 每區田 1～2 塊、一塊大約 10×6 格（R34，放不下就縮小）分散在不同三分之一、村民 0～4 個（沒有商人與村長；有田就有採那種田的農夫或藥師）、大約六區一間房子。
-// 舊存檔已經生成過的郊外不動，沒去過的郊外才走到這裡生成
 public static class VillageOutskirts
 {
     private const int TendingSalt = 123;

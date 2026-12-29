@@ -33,7 +33,7 @@ public class LairTests
             // 不在海裡，也不在走不到的地方
             Assert.All(all, l => Assert.True(zm.CanReach(l.WX, l.WY) && zm.TerrainAt(l.WX, l.WY) is not (TerrainFeatures.Sea or TerrainFeatures.DeepSea or TerrainFeatures.Shoal)));
             // 各國麻煩的那群怪物不看地形（CardEffectTests）
-            var sites = zm.Cards!.Nations.Where(c => c.Foe != "").Select(c => c.Site).ToHashSet();
+            var sites = zm.Cards.Nations.Where(c => c.Foe != "").Select(c => c.Site).ToHashSet();
             Assert.All(all.Where(l => !sites.Contains((l.WX, l.WY))), l => Assert.Contains(l.Owner, Lairs.OwnersIn(zm.WildAt(l.WX, l.WY))));
             foreach (var p in zm.Roads.Ends.Concat(zm.RiverSources))
                 if (zm.SettlementAt(p.x, p.y) == null && !TerrainFeatures.IsOpenWater(zm.TerrainAt(p.x, p.y)) && Lairs.OwnersIn(zm.WildAt(p.x, p.y)).Count > 0) Assert.NotNull(zm.Lairs.At(p.x, p.y));
@@ -129,9 +129,9 @@ public class LairTests
     [Fact]
     public void 最底層的洞穴很小時_主人與寶箱還是放得下()
     {
-        // 種子 34 的舊世界這一處，走得到的只有二十幾格
-        var zm = CardEffectTests.Old(34);
-        var lair = zm.Lairs.At(92, 50)!;
+        // 種子 21 的這一處，走得到的只有六格
+        var zm = new ZoneManager(21);
+        var lair = zm.Lairs.At(108, 56)!;
         var bottom = Level(zm, lair, lair.Bottom);
         Assert.Single(bottom.Creatures, o => o.HasTag(LairBuilder.OwnerTag));
         Assert.Single(bottom.AllObjects(), o => o.HasTag("Chest"));

@@ -30,7 +30,7 @@ public class WorldCardTests
     [Fact]
     public void 同一個種子一樣_每個世界不一樣()
     {
-        string Of(ZoneManager w) => string.Join("|", w.Cards!.Nations.Select(n => string.Join(",", Parts(n).Select(p => p.Id)) + n.Site)) + string.Join("|", w.Villages.Select(v => w.Cards!.Village(v.x, v.y)!.Place.Id));
+        string Of(ZoneManager w) => string.Join("|", w.Cards.Nations.Select(n => string.Join(",", Parts(n).Select(p => p.Id)) + n.Site)) + string.Join("|", w.Villages.Select(v => w.Cards.Village(v.x, v.y)!.Place.Id));
         Assert.Equal(Of(Worlds.Value[0]), Of(new ZoneManager(1)));
         Assert.Equal(Worlds.Value.Count, Worlds.Value.Select(Of).Distinct().Count());
     }
@@ -39,7 +39,7 @@ public class WorldCardTests
     public void 國家的不打架_地點在村莊附近()
     {
         foreach (var w in Worlds.Value)
-            foreach (var c in w.Cards!.Nations)
+            foreach (var c in w.Cards.Nations)
             {
                 Assert.All(Parts(c), a => Assert.DoesNotContain(Parts(c), b => a.Never.Contains(b.Id)));
                 Assert.Contains(c.But.Id, c.Cause.Buts);
@@ -51,7 +51,7 @@ public class WorldCardTests
                 Assert.InRange(Math.Max(Math.Abs(s.x - c.Village!.Value.x), Math.Abs(s.y - c.Village.Value.y)), 1, WorldCards.SiteZones);
                 Assert.False(w.IsVillage(s.x, s.y));
             }
-        var home = Worlds.Value.Select(w => w.Cards!.At(w.Villages[0].x, w.Villages[0].y)).ToList();
+        var home = Worlds.Value.Select(w => w.Cards.At(w.Villages[0].x, w.Villages[0].y)).ToList();
         Assert.All(home.Zip(Worlds.Value), p => Assert.Equal(p.Second.Villages[0], p.First.Village));
     }
 
@@ -60,13 +60,13 @@ public class WorldCardTests
     public void 村莊的條件真的有_每個選項都抽得到()
     {
         foreach (var w in Worlds.Value)
-            foreach (var v in w.Villages.Select(v => w.Cards!.Village(v.x, v.y)!))
+            foreach (var v in w.Villages.Select(v => w.Cards.Village(v.x, v.y)!))
             {
                 if (v.Place.Id == "market" || v.Where.Id == "inn") Assert.NotEqual(Roads.Sides.None, w.Roads.At(v.At.x, v.At.y));
                 if (v.Where.Id == "caves") Assert.Contains(w.Lairs.All, l => Math.Max(Math.Abs(l.WX - v.At.x), Math.Abs(l.WY - v.At.y)) <= WorldCards.SiteZones);
             }
-        Assert.Null(Worlds.Value[0].Cards!.Village(0, 0));
-        var seen = Worlds.Value.SelectMany(w => w.Cards!.Nations.SelectMany(Parts).Concat(w.Villages.SelectMany(v => new[] { w.Cards!.Village(v.x, v.y)!.Where, w.Cards.Village(v.x, v.y)!.Place }))).ToHashSet();
+        Assert.Null(Worlds.Value[0].Cards.Village(0, 0));
+        var seen = Worlds.Value.SelectMany(w => w.Cards.Nations.SelectMany(Parts).Concat(w.Villages.SelectMany(v => new[] { w.Cards.Village(v.x, v.y)!.Where, w.Cards.Village(v.x, v.y)!.Place }))).ToHashSet();
         // eerie 要附近有死者的據點，據點照空格設置之後才有
         Assert.Empty(WorldCards.Options.Where(o => !seen.Contains(o) && o.Id != "eerie").Select(o => o.Id));
     }

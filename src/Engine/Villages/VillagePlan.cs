@@ -49,23 +49,22 @@ public sealed class VillagePlan
     public List<List<(int x, int y)>> Regions { get; private set; } = new();
     public int SquareRegion { get; private set; }
 
-    // 那一區村莊的格局。路口、往下的樓梯（只有舊存檔的村莊有）旁邊不蓋房子；舊存檔的世界全是方屋
+    // 那一區村莊的格局。路口旁邊不蓋房子
     public static VillagePlan Of(ZoneManager zm, int wx, int wy)
     {
-        if (zm.VillagePlans.TryGetValue((wx, wy, zm.Plain), out var known)) return known;
+        if (zm.VillagePlans.TryGetValue((wx, wy), out var known)) return known;
         var keep = RoadShape.Mouths(zm, wx, wy).Select(m => (m.x, m.y)).ToList();
-        if (zm.HasStairsDown(wx, wy, Zone.SurfaceZ)) keep.Add(zm.StairsDownPosition(wx, wy, Zone.SurfaceZ));
-        return zm.KeepPlan(wx, wy, Make(new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)), keep, zm.Cards == null ? null : new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt))));
+        return zm.KeepPlan(wx, wy, Make(new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)), keep, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt))));
     }
 
-    public static VillagePlan Make(Random rng, IReadOnlyList<(int x, int y)> keep, Random? styleRng = null)
+    public static VillagePlan Make(Random rng, IReadOnlyList<(int x, int y)> keep, Random styleRng)
     {
         for (var i = 0; i < Tries; i++)
             if (new VillagePlan().Lay(rng, keep, styleRng) is { } plan) { plan.Tried = i + 1; return plan; }
         throw new InvalidOperationException("切不出村莊");
     }
 
-    private VillagePlan? Lay(Random rng, IReadOnlyList<(int x, int y)> keep, Random? styleRng)
+    private VillagePlan? Lay(Random rng, IReadOnlyList<(int x, int y)> keep, Random styleRng)
     {
         var map = RegionMap.Open(rng);
         var lots = map.Seeds.Select((_, i) => map.Largest(i).Shrink(1)).ToList();
@@ -94,11 +93,11 @@ public sealed class VillagePlan
     }
 
     // 一間房子的大小與位置（FabricateHut）。擋到路口、或把空地圍成走不出去的死角就不蓋，換下一塊
-    private void Build(Rect lot, IReadOnlyList<(int x, int y)> keep, Random rng, Random? styleRng)
+    private void Build(Rect lot, IReadOnlyList<(int x, int y)> keep, Random rng, Random styleRng)
     {
         int Side(int most) => Math.Max(HouseSide, rng.Next(most - 2, most + 1));
         var ((cx, cy), w, h) = (lot.Center, Side(lot.Width), Side(lot.Height));
-        var house = new House(new Rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), styleRng != null && VillageHouses.IsRound(styleRng));
+        var house = new House(new Rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), VillageHouses.IsRound(styleRng));
         if (keep.Any(k => k.x >= house.Walls.X1 - 1 && k.x <= house.Walls.X2 + 1 && k.y >= house.Walls.Y1 - 1 && k.y <= house.Walls.Y2 + 1)) return;
         Houses.Add(house);
         if (!OneOutdoors()) { Houses.RemoveAt(Houses.Count - 1); return; }

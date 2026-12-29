@@ -86,10 +86,6 @@ public class JournalTests
             var back = SaveGame.Load(path)!;
             Assert.Equal("鑰匙在箱子裡", Assert.Single(back.OwnNotes()).Text);
             Assert.Equal(g.KnownPlaces().Select(p => (p.Id, p.Name, p.Marked)), back.KnownPlaces().Select(p => (p.Id, p.Name, p.Marked)));
-            var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            root.Remove("Journal");
-            File.WriteAllText(path, root.ToJsonString());
-            Assert.Empty(SaveGame.Load(path)!.JournalNotes);
         }
         finally { File.Delete(path); }
     }
@@ -107,9 +103,9 @@ public class JournalTests
         Assert.Equal(("今天沒事。", turn), (Assert.Single(g.OwnNotes()).Text, g.TurnsSurvived));
     }
 
-    // 以前寫的詩與曲子是年表裡的一條；正在寫什麼本來就不存，讀回來是停著的
+    // 寫過的詩與曲子是年表裡的一條；正在寫什麼不存，讀回來是停著的
     [Fact]
-    public void 舊存檔寫過的詩留在年表()
+    public void 寫過的詩留在年表()
     {
         var g = ConditionTests.Field();
         g.WriteJournal(JournalPage.Chronicle, "寫了一首詩（佳作）：自己看了也覺得滿意。");

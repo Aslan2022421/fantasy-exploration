@@ -102,7 +102,7 @@ public static class GameObjectFactory
         return o;
     });
 
-    // 照藍圖補上物件還沒有的數值（生物件時，以及讀到比較舊、少了幾項數值的存檔時）
+    // 照藍圖補上物件還沒有的數值（生物件時，以及讀檔時：存檔只寫跟藍圖不同的）
     public static void AddMissingStats(GameObject obj)
     {
         if (!Has(obj.Blueprint)) return;

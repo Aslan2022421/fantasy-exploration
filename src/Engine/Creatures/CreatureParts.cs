@@ -20,7 +20,7 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     public const int PlayerTarget = -1;
     public int TargetId { get; set; }
 
-    // 第 22 版以前的存檔只存 Locked，讀進來就是在追冒險者
+    // 是不是在追冒險者
     public bool Locked
     {
         get => TargetId == PlayerTarget;

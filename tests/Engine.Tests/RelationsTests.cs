@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 村民的關係：配偶、戀人、朋友、對頭兩邊互相；R24 拿掉問家人與搬去別村的家人，舊存檔裡的家人也不再顯示
+// 村民的關係：配偶、戀人、朋友、對頭兩邊互相；R24 沒有問家人的話題
 public class RelationsTests
 {
     public RelationsTests() => TestData.Load();
@@ -30,7 +30,6 @@ public class RelationsTests
                     var back = kind switch { "Spouse" => other.Spouse, "Lover" => other.Lover, "Friend" => other.Friend, _ => other.Rival };
                     Assert.Equal(o.Id.ToString(), back);
                 }
-                Assert.Equal("", r.KinName);
             }
             Assert.All(kinds.Values, n => Assert.True(n > 0));
         }
@@ -58,9 +57,9 @@ public class RelationsTests
         Assert.True(checkedPeople > 200, $"{checkedPeople}");
     }
 
-    // R24：沒有「家裡還有什麼人？」這個話題；配偶與戀人照看得到，舊存檔的家人不顯示
+    // R24：沒有「家裡還有什麼人？」這個話題；配偶與戀人照看得到
     [Fact]
-    public void 沒有問家人的話題_舊存檔的家人不顯示()
+    public void 沒有問家人的話題_配偶與戀人看得到()
     {
         var g = new GameState(4);
         var seen = new HashSet<string>();
@@ -68,14 +67,7 @@ public class RelationsTests
         {
             var talk = new Conversation(g, who);
             Assert.DoesNotContain(talk.Options, o => o.Label.Contains("家裡還有什麼人"));
-            var r = who.GetPart<Relations>()!;
-            // 舊存檔裡可能還留著家人欄位
-            r.KinName = "阿大";
-            r.KinX = g.World.Villages[1].x;
-            r.KinY = g.World.Villages[1].y;
-            var all = Relations.Of(who);
-            Assert.DoesNotContain(all, x => x.Kind == Relations.KinKind);
-            foreach (var rel in all)
+            foreach (var rel in Relations.Of(who))
             {
                 seen.Add(rel.Kind);
                 Assert.Matches("^村裡(中央|[東西南北]{1,2}邊)$", rel.Where);
@@ -98,7 +90,7 @@ public class RelationsTests
             static string Dump(List<GameObject> folk) => string.Join("|", folk.Select(o =>
             {
                 var r = o.GetPart<Relations>();
-                return $"{o.Id}:{r?.Spouse},{r?.Lover},{r?.Friend},{r?.Rival},{r?.KinName},{r?.KinX},{r?.KinY}";
+                return $"{o.Id}:{r?.Spouse},{r?.Lover},{r?.Friend},{r?.Rival}";
             }));
             Assert.Equal(Dump(Folk(g)), Dump(Folk(back)));
         }

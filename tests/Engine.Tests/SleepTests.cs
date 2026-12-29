@@ -205,20 +205,6 @@ public class SleepTests
         Assert.Contains("你醒來了。", g.Log);
     }
 
-    // 沒記 RestTurns 的舊存檔照 Duration 倒數
-    [Fact]
-    public void 舊存檔正在睡床鋪_讀回來睡得醒()
-    {
-        var (g, bed) = Bedroom(0);
-        g.Player.ApplyEffect(new AsleepEffect { Voluntary = true, Duration = 100, OnBed = true, BedX = bed.X, BedY = bed.Y });
-        var back = ConditionTests.Reload(g);
-        back.Actions.VaryEnergy = false;
-        Assert.Equal("睡覺中：還剩 100 回合", back.AutoProgress);
-        while (back.TickAuto()) { }
-        Assert.False(back.Player.HasEffect<AsleepEffect>());
-        Assert.InRange(back.TurnsSurvived - g.TurnsSurvived, 99, 101);
-    }
-
     [Theory]
     [InlineData(50)]
     [InlineData(150)]

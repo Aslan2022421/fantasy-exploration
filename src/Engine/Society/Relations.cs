@@ -2,19 +2,15 @@ namespace FantasyExploration.Engine;
 
 // 村裡的人跟誰有關係（G7）：配偶、戀人、朋友、對頭都是兩邊互相的，存對方編號。
 // 兩個人之間最多一種關係，有配偶的人沒有戀人。只給對話與查看用，不影響好感與打鬥。
-// R24：不再配「搬去別村的家人」（KinName／KinX／KinY 留著只為了讀舊存檔，不再寫入也不顯示）
 public sealed class Relations : Part
 {
     public string Spouse { get; set; } = "";
     public string Lover { get; set; } = "";
     public string Friend { get; set; } = "";
     public string Rival { get; set; } = "";
-    public string KinName { get; set; } = "";
-    public int KinX { get; set; } = -1;
-    public int KinY { get; set; } = -1;
 
     // 關係種類與顯示用的名字
-    public const string SpouseKind = "配偶", LoverKind = "戀人", FriendKind = "朋友", RivalKind = "對頭", KinKind = "家人";
+    public const string SpouseKind = "配偶", LoverKind = "戀人", FriendKind = "朋友", RivalKind = "對頭";
 
     // 一村的人配好的關係；rng 用自己的，不動村子生成的亂數
     public const int Salt = 102, MarketSalt = 103;
@@ -87,7 +83,6 @@ public sealed class Relations : Part
         Add(LoverKind, r.Lover);
         Add(FriendKind, r.Friend);
         Add(RivalKind, r.Rival);
-        // R24：舊存檔裡的家人（KinName、KinX、KinY）不再顯示
         return list;
     }
 
@@ -99,12 +94,12 @@ public sealed class Relations : Part
     }
 }
 
-// 一個關係：配偶、戀人、朋友、對頭，或搬去別村的家人
+// 一個關係：配偶、戀人、朋友、對頭
 public sealed record Relative(string Kind, string Name, string Where)
 {
-    // 配偶、戀人、搬走的家人算家裡的人；朋友與對頭只在查看時看得到
-    public bool IsFamily => Kind is Relations.SpouseKind or Relations.LoverKind or Relations.KinKind;
+    // 配偶、戀人算家裡的人；朋友與對頭只在查看時看得到
+    public bool IsFamily => Kind is Relations.SpouseKind or Relations.LoverKind;
 
-    // 查看視窗寫的：「朋友艾達（村裡西邊）」「家人艾達（搬去西邊的村子）」
-    public string Text => $"{Kind}{Name}（{(Kind == Relations.KinKind ? "搬去" : "")}{Where}）";
+    // 查看視窗寫的：「朋友艾達（村裡西邊）」
+    public string Text => $"{Kind}{Name}（{Where}）";
 }

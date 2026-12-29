@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// W1 派系與好感：好感門檻、聲望五級、各派對各派、每個村子自成一派、舊存檔翻臉的村民
+// W1 派系與好感：好感門檻、聲望五級、各派對各派、每個村子自成一派
 public class FactionTests
 {
     public FactionTests() => TestData.Load();

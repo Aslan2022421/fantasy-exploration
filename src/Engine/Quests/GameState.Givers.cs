@@ -63,12 +63,7 @@ public sealed partial class GameState
         && Actions.Turns < q.EndTurn + (long)IntruderDays * Calendar.TurnsPerDay);
 
     // 還沒接的那件事還在不在：開口的人還在，那件事也還成立
-    private bool StillNeeded(Quest q)
-    {
-        // 第 51 版以前只有村長會託
-        if (q.GiverId == 0 && ElderOf(Town) is { } elder) SetGiver(q, elder);
-        return !Gone(q.GiverId) && q.Type.StillNeeded(this, q);
-    }
+    private bool StillNeeded(Quest q) => !Gone(q.GiverId) && q.Type.StillNeeded(this, q);
 
     // 照 PLAN 的表挑一個人開口；已經有事的人不再挑，沒有合適的人是 false
     private bool Entrust(Quest q, List<Quest> others, Random r)
@@ -87,7 +82,7 @@ public sealed partial class GameState
 
     // ---- 找誰 ----
 
-    // 人不在了：死了，或成了冒險者的同伴。舊存檔的任務沒有記是誰託的，也當成不在，找村長
+    // 人不在了：死了，或成了冒險者的同伴。沒有記是誰託的（0）也當成不在，找村長
     private bool Gone(int id) => PersonWith(id) == null;
 
     private GameObject? PersonWith(int id) => id == 0 ? null : World.Zones.Values.Select(z => z.CreatureWithId(id)).FirstOrDefault(o => o is { IsCompanion: false });

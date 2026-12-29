@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace FantasyExploration.Engine;
 
 // 一份存檔或一局結束的紀錄，清單上要寫的東西。Problem 有字就是讀不了，寫為什麼；
-// Cause 是死因，還活著是空的；Level 是 0 表示存檔裡沒有記
+// Cause 是死因，還活著是空的；這時候其他幾項是空的
 public sealed record SaveInfo(string Path, DateTime When)
 {
     public string Problem { get; init; } = "";
@@ -18,7 +18,7 @@ public sealed record SaveInfo(string Path, DateTime When)
 }
 
 // 多個角色（照 Qud 的 SavesAPI）：一個角色一個資料夾，名稱是開局的日期時間，裡面是 save.json 與它的備份。
-// 直接放在 saves 底下的 save.json 是還沒有分資料夾時的那一份，照樣列出來、在原地接著玩
+// 直接放在 saves 底下的 save.json 是還沒有分資料夾時的那一份，照樣列出來
 public static partial class SaveGame
 {
     // 結束的那一局列最後幾則訊息
@@ -49,12 +49,12 @@ public static partial class SaveGame
         .Where(d => SlotName().IsMatch(Path.GetFileName(d))).Prepend(saves).Select(d => Path.Combine(d, FileName)).Where(File.Exists)
         .Select(p => ReadInfo(p, File.GetLastWriteTime(p))).OrderByDescending(i => i.When).ToList();
 
-    // 結束過的局，新的在前；日期時間照檔名
+    // 結束過的局，新的在前；日期時間照檔名。只看摘要，不接著玩，所以版本舊的也看得到
     public static List<SaveInfo> Deaths(string saves)
     {
         var folder = Path.Combine(saves, DeathsFolder);
         return !Directory.Exists(folder) ? new() : Directory.GetFiles(folder, "*.json")
-            .Select(p => ReadInfo(p, DateTime.TryParseExact(Path.GetFileNameWithoutExtension(p), "yyyy-MM-dd-HHmmss", null, default, out var when) ? when : File.GetLastWriteTime(p)))
+            .Select(p => ReadInfo(p, DateTime.TryParseExact(Path.GetFileNameWithoutExtension(p), "yyyy-MM-dd-HHmmss", null, default, out var when) ? when : File.GetLastWriteTime(p), ended: true))
             .OrderByDescending(i => i.When).ToList();
     }
 
@@ -89,7 +89,7 @@ public static partial class SaveGame
         w.WriteEndObject();
     }
 
-    private static SaveInfo ReadInfo(string path, DateTime when)
+    private static SaveInfo ReadInfo(string path, DateTime when, bool ended = false)
     {
         var none = new SaveInfo(path, when);
         try
@@ -101,14 +101,15 @@ public static partial class SaveGame
                     var i = head.RootElement;
                     return none with
                     {
-                        Problem = ProblemOf(FormatOf(path)), Level = i.GetProperty("Level").GetInt32(), Place = i.GetProperty("Place").GetString()!, Date = i.GetProperty("Date").GetString()!,
+                        Problem = ended ? "" : ProblemOf(FormatOf(path)), Level = i.GetProperty("Level").GetInt32(), Place = i.GetProperty("Place").GetString()!, Date = i.GetProperty("Date").GetString()!,
                         Turns = i.GetProperty("Turns").GetInt64(), Cause = i.TryGetProperty("Cause", out var cause) ? cause.GetString()! : "",
                         Chronicle = i.TryGetProperty("Chronicle", out var chronicle) ? chronicle.EnumerateArray().Select(m => m.GetString()!).ToList() : new(),
                         Messages = i.TryGetProperty("Messages", out var last) ? last.EnumerateArray().Select(m => m.GetString()!).ToList() : new(),
                     };
                 }
             }
-            return ReadWhole(none);
+            // 沒有寫摘要的是很舊的存檔
+            return none with { Problem = ProblemOf(FormatOf(path)) is { Length: > 0 } problem ? problem : "檔案壞了" };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
         {
@@ -146,30 +147,5 @@ public static partial class SaveGame
         while (reader.Read())
             if (reader.TokenType == JsonTokenType.PropertyName && reader.ValueTextEquals("FormatVersion") && reader.Read()) return reader.GetInt32();
         return 0;
-    }
-
-    // 沒有寫摘要的：整份讀進來，從冒險者與時間算
-    private static SaveInfo ReadWhole(SaveInfo none)
-    {
-        using var doc = JsonDocument.Parse(File.ReadAllBytes(none.Path));
-        var root = doc.RootElement;
-        if (ProblemOf(root.GetProperty("FormatVersion").GetInt32()) is { Length: > 0 } problem) return none with { Problem = problem };
-        var turns = root.GetProperty("Segments").GetInt64() / ActionManager.SegmentsPerTurn;
-        var now = Calendar.At(root.GetProperty("WorldSeed").GetInt32(), turns);
-        var current = root.GetProperty("CurrentZone").GetString();
-        var info = none with
-        {
-            Turns = turns, Date = $"{now.Year} 年 {now.DateText} {now.TimeText}",
-            Messages = root.GetProperty("Log").EnumerateArray().Select(m => m.GetString()!).TakeLast(LastMessages).ToList(),
-        };
-        foreach (var z in root.GetProperty("Zones").EnumerateArray())
-        {
-            var zone = new Zone { WX = z.GetProperty("WX").GetInt32(), WY = z.GetProperty("WY").GetInt32(), Z = z.GetProperty("Z").GetInt32(), Name = z.GetProperty("Name").GetString()! };
-            if (zone.Id != current) continue;
-            var me = z.GetProperty("Objects").EnumerateArray().FirstOrDefault(o => o.GetProperty("Blueprint").GetString() == "Adventurer");
-            var level = me.ValueKind != JsonValueKind.Object ? 0 : me.GetProperty("Stats").TryGetProperty(Stats.Level, out var s) ? s[0].GetInt32() : 1;
-            return info with { Place = zone.Location, Level = level };
-        }
-        return info;
     }
 }

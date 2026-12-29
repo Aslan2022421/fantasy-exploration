@@ -84,7 +84,7 @@ public class VillagerRaceTests
         {
             var world = new ZoneManager(seed);
             // 中立地帶的村子有兩國的人，另外測（CardEffectTests）
-            foreach (var (x, y) in world.Villages.Take(15).Where(v => world.Cards!.Village(v.x, v.y)!.Place.Id != "between"))
+            foreach (var (x, y) in world.Villages.Take(15).Where(v => world.Cards.Village(v.x, v.y)!.Place.Id != "between"))
             {
                 var nation = world.NationAt(x, y);
                 foreach (var race in Folk(world.GetZone(x, y, Zone.SurfaceZ)).Select(RaceOf))

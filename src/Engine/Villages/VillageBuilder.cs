@@ -85,7 +85,7 @@ public static partial class VillageBuilder
     }
 
     // 商人在一間不是村長家的屋子裡，1% 在屋外牆邊（照 Qud 的 Village：PlaceObjectInBuilding，If.OneIn(100) 是 Outside）。
-    // 用門和箱子認房子：有箱子的那一間是村長家。舊存檔補商人時也用這個，所以只看已經在區裡的門、地板和箱子
+    // 用門和箱子認房子：有箱子的那一間是村長家
     public static void AddMerchant(Zone zone, Random rng)
     {
         var rooms = Rooms(zone, elders: false);
@@ -98,12 +98,11 @@ public static partial class VillageBuilder
         if (spots.Count > 0) Stand(zone, "Merchant", spots, rng);
     }
 
-    // 開局村的商人固定賣一把鎬（Qud 只有 MafeoWares 那一位商人賣；放在開局村是自訂）。now 是現在就擺一把，不然等下次補貨
-    public static void SellPickaxe(Zone zone, bool now)
+    // 開局村的商人固定賣一把鎬（Qud 只有 MafeoWares 那一位商人賣；放在開局村是自訂）
+    public static void SellPickaxe(Zone zone)
     {
         if (zone.Creatures.FirstOrDefault(o => o.Blueprint == "Merchant") is not { } merchant) return;
         merchant.GetPart<Restocker>()!.AlwaysStock("Pickaxe");
-        if (!now) return;
         var pick = GameObjectFactory.Create("Pickaxe");
         pick.Tags[Restocker.StockTag] = "1";
         merchant.GetPart<Inventory>()!.Add(pick);

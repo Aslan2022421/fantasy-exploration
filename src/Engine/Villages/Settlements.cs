@@ -29,8 +29,7 @@ public sealed class Settlements
 
     public Settlement Of((int x, int y) home) => all[home];
 
-    // blocked 是不能蓋的區（舊存檔已經生成過的）
-    public Settlements(ZoneManager zm, Func<(int x, int y), bool> blocked)
+    public Settlements(ZoneManager zm)
     {
         var rng = new Random(zm.ZoneSeed(0, 0, 0, SizeSalt));
         // 開局的聚落是小的，不參加；固定 1 區有建築（R28）
@@ -41,12 +40,12 @@ public sealed class Settlements
         var medium = order.Where(v => !large.Contains(v)).Take((int)Math.Round(zm.Villages.Count * MediumPercent / 100.0)).ToHashSet();
         foreach (var v in order)
             all[v] = LayOut(v, large.Contains(v) ? SettlementSize.Large : medium.Contains(v) ? SettlementSize.Medium : SettlementSize.Small,
-                new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt)), blocked);
+                new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt)));
     }
 
-    // 從中心一區一區往上下左右長到這一種大小的範圍裡抽的數目；長不到最少的（被不能蓋的區擋住）維持小的 1 區。
+    // 從中心一區一區往上下左右長到這一種大小的範圍裡抽的數目。
     // 市集從中心以外的建築區挑：中的 1 區，大的 1～2 區；小的沒有市集
-    private static Settlement LayOut((int x, int y) v, SettlementSize size, Random rng, Func<(int x, int y), bool> blocked)
+    private static Settlement LayOut((int x, int y) v, SettlementSize size, Random rng)
     {
         var (fewest, most) = size switch
         {
@@ -58,14 +57,12 @@ public sealed class Settlements
         var zones = new List<(int x, int y)> { v };
         while (zones.Count < want)
         {
-            // 候選：在 3×3 裡、跟已經有的某一區共邊、不在裡面、不是不能蓋的區
+            // 候選：在 3×3 裡、跟已經有的某一區共邊、不在裡面
             var frontier = zones.SelectMany(z => Roads.Ways.Select(w => (x: z.x + w.DX, y: z.y + w.DY)))
-                .Where(p => Math.Abs(p.x - v.x) <= 1 && Math.Abs(p.y - v.y) <= 1 && !zones.Contains(p) && !blocked(p))
+                .Where(p => Math.Abs(p.x - v.x) <= 1 && Math.Abs(p.y - v.y) <= 1 && !zones.Contains(p))
                 .Distinct().OrderBy(_ => rng.Next()).ToList();
-            if (frontier.Count == 0) break;
             zones.Add(frontier[0]);
         }
-        if (zones.Count < fewest) return Settlement.Small(v);
         var markets = new List<(int x, int y)>();
         if (size != SettlementSize.Small && zones.Count > 1)
         {

@@ -6,8 +6,8 @@ namespace FantasyExploration.Engine;
 // 原因跟怪物無關的麻煩（vault、canal、keeper）還沒有辦法解決
 public sealed partial class GameState
 {
-    // 這一區的聚落碰上的麻煩；不是落在這裡、舊存檔的世界是 null
-    public NationCard? TroubleHere => World.Cards?.Village(HomeHere.x, HomeHere.y) is { } v && v.Nation.Village == v.At ? v.Nation : null;
+    // 這一區的聚落碰上的麻煩；不是落在這裡是 null
+    public NationCard? TroubleHere => World.Cards.Village(HomeHere.x, HomeHere.y) is { } v && v.Nation.Village == v.At ? v.Nation : null;
 
     // 佔著那裡的怪物清光了
     public bool IsSolved(NationCard c) => SiteOf(c) is { } lair && IsCleared(lair);
@@ -19,8 +19,8 @@ public sealed partial class GameState
     private Deed? SolvingDeed(NationCard c) => SiteOf(c) is { } lair ? Deeds.FirstOrDefault(d => d.Kind == DeedKind.Lair && (d.WX, d.WY) == (lair.WX, lair.WY)) : null;
 
     // 冒險者解決的那幾國，歷史各多一段；從做過的事（Deeds）算出來，不另外存
-    public IEnumerable<Fact> SolvedFacts => World.Cards == null ? Array.Empty<Fact>()
-        : from c in World.Cards.Nations let d = SolvingDeed(c) where d != null select NationHistory.Solved(c, Calendar.At(World.WorldSeed, d.Turn).Year);
+    public IEnumerable<Fact> SolvedFacts =>
+        from c in World.Cards.Nations let d = SolvingDeed(c) where d != null select NationHistory.Solved(c, Calendar.At(World.WorldSeed, d.Turn).Year);
 
     // 這一局全部的史事：開局就有的，加上冒險者留下的
     internal IEnumerable<Fact> AllFacts => World.Facts.Concat(SolvedFacts);
@@ -28,7 +28,7 @@ public sealed partial class GameState
     // 清掉據點時：解決了哪一國的麻煩就記進日誌
     internal void LearnSolved(Lair lair)
     {
-        foreach (var c in World.Cards?.Nations.Where(c => SiteOf(c) == lair) ?? Array.Empty<NationCard>())
+        foreach (var c in World.Cards.Nations.Where(c => SiteOf(c) == lair))
             Learn(NationHistory.Solved(c, Now.Year));
     }
 }

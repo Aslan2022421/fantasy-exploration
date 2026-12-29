@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
@@ -11,15 +9,6 @@ public class CardEffectTests
 
     private static readonly Lazy<List<ZoneManager>> Worlds = new(() => Enumerable.Range(1, 12).Select(s => new ZoneManager(s)).ToList());
 
-    // 舊存檔的世界：沒有設定值、據點照舊的規則（這兩樣只有引擎內部能設）
-    internal static ZoneManager Old(int seed)
-    {
-        var zm = new ZoneManager(seed);
-        typeof(ZoneManager).GetProperty("Plain")!.SetValue(zm, true);
-        typeof(ZoneManager).GetProperty("OldLairSpots")!.SetValue(zm, true);
-        return zm;
-    }
-
     private static string LairsOf(ZoneManager zm) => string.Join("\n", zm.Lairs.All.Select(l => $"{l.Id} {l.Owner} {l.Outside} {string.Join("/", l.Below.Select(b => string.Join(",", b)))}"));
 
     private static string Look(Zone z) => string.Join("\n", z.AllObjects().Select(o => $"{o.Blueprint} {o.X} {o.Y} {o.GetPart<Person>()?.Name} {o.GetPart<Person>()?.Temper} {o.GetPart<Species>()?.Race} {o.GetPart<Species>()?.Race2}").Order(StringComparer.Ordinal));
@@ -28,7 +17,7 @@ public class CardEffectTests
 
     // 抽到那一種的村莊，最多拿幾個
     private static List<(ZoneManager World, VillageCard Card, Zone Zone)> VillagesOf(Func<VillageCard, bool> want, int most = 12) =>
-        (from w in Worlds.Value from v in w.Villages let c = w.Cards!.Village(v.x, v.y)! where want(c) select (w, c, v)).Take(most).Select(t => (t.w, t.c, Surface(new ZoneManager(t.w.WorldSeed), t.v))).ToList();
+        (from w in Worlds.Value from v in w.Villages let c = w.Cards.Village(v.x, v.y)! where want(c) select (w, c, v)).Take(most).Select(t => (t.w, t.c, Surface(new ZoneManager(t.w.WorldSeed), t.v))).ToList();
 
     private static List<GameObject> Folk(Zone z) => z.AllObjects().Where(o => o.HasPart<Talker>()).ToList();
 
@@ -41,7 +30,7 @@ public class CardEffectTests
         foreach (var w in Worlds.Value)
         {
             Assert.Equal(Lairs.Count, w.Lairs.All.Count);
-            foreach (var g in w.Cards!.Nations.Where(c => c.Foe != "" && c.Site != null).GroupBy(c => c.Site!.Value))
+            foreach (var g in w.Cards.Nations.Where(c => c.Foe != "" && c.Site != null).GroupBy(c => c.Site!.Value))
             {
                 found++;
                 var lair = w.Lairs.At(g.Key.x, g.Key.y);
@@ -58,7 +47,7 @@ public class CardEffectTests
     public void 那群怪物的據點每一層都有主人那一種_最底層有主人與寶箱()
     {
         // 每一種怪物各看一處
-        var sites = (from w in Worlds.Value from c in w.Cards!.Nations where c.Foe != "" && c.Site != null
+        var sites = (from w in Worlds.Value from c in w.Cards.Nations where c.Foe != "" && c.Site != null
             let l = w.Lairs.At(c.Site!.Value.x, c.Site.Value.y)! where l.Owner == c.Foe select (w, l)).DistinctBy(t => t.l.Owner).ToList();
         Assert.Contains(sites, t => WorldCards.IsDead(t.l.Owner));
         foreach (var (w, lair) in sites)
@@ -78,27 +67,12 @@ public class CardEffectTests
     [Fact]
     public void 怪物多的國家每一群比較大_太平的比較小()
     {
-        double Average(Func<NationCard, bool> want) => (from w in Worlds.Value from l in w.Lairs.All where !l.Solitary && want(w.Cards!.At(l.WX, l.WY)) from level in l.Below from n in level select n).Average();
+        double Average(Func<NationCard, bool> want) => (from w in Worlds.Value from l in w.Lairs.All where !l.Solitary && want(w.Cards.At(l.WX, l.WY)) from level in l.Below from n in level select n).Average();
         bool Calm(NationCard c) => c.Found.Id == "peace" || c.Danger.Id == "rare";
         bool Crowded(NationCard c) => c.Found.Id == "hordes" || c.Danger.Id == "everywhere";
         var usual = Average(c => !Calm(c) && !Crowded(c));
         Assert.True(Average(c => Crowded(c) && !Calm(c)) > usual);
         Assert.True(Average(c => Calm(c) && !Crowded(c)) < usual);
-    }
-
-    // ---- 舊存檔的世界、同一個種子 ----
-
-    // 沒有設定值的時候據點該長的樣子（種子 2 的全部據點）；世界地圖改成先有海陸之後重新記的
-    private const string Before = "506C2E536FF5CE15B3196B35934C4B1F21BD06603";
-
-    [Fact]
-    public void 沒有設定值的世界_據點不受設定值影響_沒去過的村莊全是方屋()
-    {
-        var zm = Old(2);
-        Assert.Null(zm.Cards);
-        Assert.StartsWith(Before, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(LairsOf(zm)))));
-        Assert.All(zm.Villages.Take(12), v => Assert.All(VillagePlan.Of(zm, v.x, v.y).Houses, h => Assert.False(h.Round)));
-        Assert.All(zm.Villages.Take(12), v => Assert.DoesNotContain(Surface(zm, v).AllObjects(), o => o.Blueprint == "OldBook"));
     }
 
     [Fact]

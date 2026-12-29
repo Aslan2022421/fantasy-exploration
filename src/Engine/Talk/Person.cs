@@ -48,7 +48,7 @@ public sealed class Person : Part
         }
     }
 
-    // 這個人的名字與脾氣；還沒有的（舊存檔、不是村莊生成的）當場取一個
+    // 這個人的名字與脾氣；還沒有的（不是村莊生成的）當場取一個
     public static Person Of(GameObject o) => o.GetPart<Person>() ?? Give(o, new HashSet<string>(), o.X + o.Y, new Random(unchecked(o.X * 397 ^ o.Y * 7919 ^ (o.Zone?.WX ?? 0) * 31 ^ (o.Zone?.WY ?? 0))));
 
     private static Person Give(GameObject o, ICollection<string> used, int voice, Random rng)

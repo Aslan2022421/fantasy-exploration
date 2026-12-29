@@ -24,7 +24,7 @@ public class TroubleTests
     // 開局村的麻煩是怪物造成的那一局
     private static GameState Troubled(int skip = 0)
     {
-        var seed = Enumerable.Range(0, 200).Where(s => new ZoneManager(s) is var zm && zm.Cards!.At(zm.Villages[0].x, zm.Villages[0].y) is { Foe: not "", Site: not null }).ElementAt(skip);
+        var seed = Enumerable.Range(0, 200).Where(s => new ZoneManager(s) is var zm && zm.Cards.At(zm.Villages[0].x, zm.Villages[0].y) is { Foe: not "", Site: not null }).ElementAt(skip);
         return new GameState(seed);
     }
 
@@ -39,7 +39,7 @@ public class TroubleTests
     public void 每種原因都寫得出歷史_各不相同_跟怪物有關的都有自己的句子()
     {
         var zm = new ZoneManager(1);
-        var sample = zm.Cards!.Nations.First(c => c.Neighbor != null);
+        var sample = zm.Cards.Nations.First(c => c.Neighbor != null);
         CardOption But(string id) => WorldCards.Options.Single(o => o.Slot == "but" && o.Id == id);
         // 跟怪物無關的原因只有一句通用的
         string Plain(string but, string foe) => NationHistory.Solved(sample with { Cause = WorldCards.Options.Single(o => o.Id == "canal"), Foe = foe, But = But(but) }, 1003).Text;
@@ -116,9 +116,9 @@ public class TroubleTests
         var seen = 0;
         for (var seed = 1; seed <= 30 && seen < 2; seed++)
         {
-            if (new ZoneManager(seed).Cards!.Nations.All(n => n.Foe != "" || n.Village == null)) continue;
+            if (new ZoneManager(seed).Cards.Nations.All(n => n.Foe != "" || n.Village == null)) continue;
             var g = new GameState(seed);
-            var c = g.World.Cards!.Nations.First(n => n.Foe == "" && n.Village != null);
+            var c = g.World.Cards.Nations.First(n => n.Foe == "" && n.Village != null);
             g.GoTo(c.Village!.Value.x, c.Village.Value.y);
             seen++;
             Assert.Same(c, g.TroubleHere);

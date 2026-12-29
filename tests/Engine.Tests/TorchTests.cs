@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// W6 火把與火把架：拿在手上點著、燃料、併疊、自動點熄、燒完，村莊的燈與舊存檔補燈
+// W6 火把與火把架：拿在手上點著、燃料、併疊、自動點熄、燒完，村莊的燈
 public class TorchTests
 {
     public TorchTests() => TestData.Load();

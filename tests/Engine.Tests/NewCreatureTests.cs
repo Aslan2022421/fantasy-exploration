@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 換掉的 4 種與新加的 9 種生物：生得出來、出現在哪裡、反彈、射箭、丟石頭、舊存檔（Wildlife2.xml、Wildlife3.xml）
+// 換掉的 4 種與新加的 9 種生物：生得出來、出現在哪裡、反彈、射箭、丟石頭（Wildlife2.xml、Wildlife3.xml）
 public class NewCreatureTests
 {
     public NewCreatureTests() => TestData.Load();
@@ -190,6 +190,4 @@ public class NewCreatureTests
         Assert.Equal(5, g.Zone.AllObjects().Where(o => o.Blueprint == "LargeStone").Sum(o => o.Count));
         Assert.Contains(g.Log, l => l.Contains("山丘巨人") && l.Contains("砸中你"));
     }
-
-    // ---- 舊存檔 ----
 }

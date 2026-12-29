@@ -34,35 +34,25 @@ public sealed partial class ZoneManager
         : z == Zone.SurfaceZ && HasHouses(wx, wy) ? VillageName
         : RuinLevel(wx, wy, z)?.Name ?? (z == Zone.SurfaceZ && SettlementAt(wx, wy) != null ? OutskirtsName : GameObjectFactory.NameOf(TerrainAt(wx, wy)));
 
-    // 舊存檔裡維持野外、不蓋聚落的區（「x.y」）：已經生成過、有據點或遺跡、或是村子的洞口。跟著存檔走
-    public HashSet<string> OldWilds { get; } = new();
-
-    // 舊存檔裡市集占好幾區時就生成過的市集，照舊是市集；跟著存檔走
-    public HashSet<string> OldMarkets { get; } = new();
-
-    // 舊存檔的據點只避開開局村那一格，不避開其他聚落的郊外；整批據點由種子決定，要照當時的規則算才會一樣。跟著存檔走
-    public bool OldLairSpots { get; internal set; }
-
-    // 第一次問到才算；OldWilds、OldMarkets 改了之後要重算
+    // 第一次問到才算
     private Settlements? settlements;
-    internal void ForgetSettlements() => settlements = null;
 
-    // 這一區在哪個聚落的範圍裡（連郊外）；不在是 null。第 41 版以前的世界（Plain）都是小的
+    // 這一區在哪個聚落的範圍裡（連郊外）；不在是 null
     public Settlement? SettlementAt(int wx, int wy)
     {
         if (!Exists(wx, wy, Zone.SurfaceZ)) return null;
         var home = (x: wx / ZonesPerCell * ZonesPerCell + 1, y: wy / ZonesPerCell * ZonesPerCell + 1);
         if (!IsVillage(home.x, home.y)) return null;
-        return Plain ? Settlement.Small(home) : (settlements ??= new Settlements(this, p => OldWilds.Contains($"{p.x}.{p.y}") || OldMarkets.Contains($"{p.x}.{p.y}"))).Of(home);
+        return (settlements ??= new Settlements(this)).Of(home);
     }
 
     // 有建築的區是哪個聚落的（給中心那一區）；郊外與野外是 null
     public (int x, int y)? HomeOf(int wx, int wy) =>
-        SettlementAt(wx, wy) is { } s && (s.Zones.Contains((wx, wy)) || OldMarkets.Contains($"{wx}.{wy}")) ? s.Home : null;
+        SettlementAt(wx, wy) is { } s && s.Zones.Contains((wx, wy)) ? s.Home : null;
 
     // 這一區是哪個聚落的市集；不是市集是 null（R21：大的聚落可能有 1～2 區市集）
     public (int x, int y)? MarketHome(int wx, int wy) =>
-        SettlementAt(wx, wy) is { } s && (s.Markets.Contains((wx, wy)) || OldMarkets.Contains($"{wx}.{wy}")) ? s.Home : null;
+        SettlementAt(wx, wy) is { } s && s.Markets.Contains((wx, wy)) ? s.Home : null;
 
     // 有房子的區：中心，以及大聚落多出來的
     public bool HasHouses(int wx, int wy) => HomeOf(wx, wy) != null && MarketHome(wx, wy) == null;

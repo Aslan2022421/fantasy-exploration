@@ -17,7 +17,7 @@ public sealed partial class NationHistory
     public const int FoundedFact = 0, PastFact = 1, NowFact = 2;
 
     public NationHistory(ZoneManager zm) =>
-        Of = zm.Cards!.Nations.Select(c => Write(zm, c, new Random(zm.ZoneSeed(c.Nation.Id, 0, 0, Salt)))).ToList();
+        Of = zm.Cards.Nations.Select(c => Write(zm, c, new Random(zm.ZoneSeed(c.Nation.Id, 0, 0, Salt)))).ToList();
 
     private static IReadOnlyList<Fact> Write(ZoneManager zm, NationCard c, Random rng)
     {

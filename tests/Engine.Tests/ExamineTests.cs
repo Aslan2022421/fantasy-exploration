@@ -257,7 +257,7 @@ public class ExamineTests
     }
 
     [Fact]
-    public void 存檔記得認得哪些_沒有這一項的存檔讀得進來()
+    public void 存檔記得認得哪些()
     {
         var g = Field();
         Give(g, "SalvePotion");
@@ -271,10 +271,6 @@ public class ExamineTests
             var back = SaveGame.Load(path)!;
             Assert.Contains(back.Bag.Objects, o => o.Name == "癒傷藥水");
             Assert.Equal(unknown, back.Bag.Objects.Single(o => o.Blueprint == "BlazePotion").Name);
-            var old = File.ReadAllText(path).Replace("\"Understanding\":{\"SalvePotion\":1},", "");
-            Assert.DoesNotContain("Understanding", old);
-            File.WriteAllText(path, old);
-            Assert.EndsWith("色的藥水", SaveGame.Load(path)!.Bag.Objects.Single(o => o.Blueprint == "SalvePotion").Name);
         }
         finally { File.Delete(path); }
     }

@@ -37,7 +37,7 @@ public class BookTests
         for (var seed = 1; seed <= 10; seed++)
         {
             var zm = new ZoneManager(seed);
-            foreach (var c in zm.Cards!.Nations)
+            foreach (var c in zm.Cards.Nations)
             {
                 var t = Books.Write(zm, Books.OfNation, c.Nation.Id.ToString());
                 IsClean(t);
@@ -102,26 +102,6 @@ public class BookTests
         g.ReadBook(NewBook(g, Books.OfVillage, $"{x}.{y}"));
         Assert.True(g.KnowsVillage(x, y));
         Assert.Equal(known, g.KnownFacts.Count);
-    }
-
-    [Fact]
-    public void 沒有空格的世界只有歷史()
-    {
-        for (var seed = 1; seed <= 10; seed++)
-        {
-            var zm = new ZoneManager(seed);
-            // 只有讀舊存檔時會設，外面改不到
-            typeof(ZoneManager).GetProperty(nameof(ZoneManager.Plain))!.SetValue(zm, true);
-            var ruins = zm.Ruins.All.SelectMany(r => new[] { r.Name, r.Kingdom.Name }).ToHashSet();
-            for (var i = 0; i < 30; i++)
-            {
-                var v = zm.Villages[i % zm.Villages.Count];
-                var pick = Books.Pick(zm, v.x, v.y, new Random(i))!.Value;
-                Assert.Equal(Books.OfHistory, pick.Kind);
-                Assert.Contains(pick.Subject, ruins);
-                IsClean(Books.Write(zm, pick.Kind, pick.Subject));
-            }
-        }
     }
 
     [Theory]

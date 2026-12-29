@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace FantasyExploration.Engine;
 
-// 日誌裡要存的：自己寫的、世界地圖上不標的地點。沒有這一項的存檔照樣能讀，當成都沒有
+// 日誌裡要存的：自己寫的、世界地圖上不標的地點
 public static partial class SaveGame
 {
     private sealed record JournalData(List<JournalNote> Notes, List<string> Hidden);
@@ -15,7 +15,7 @@ public static partial class SaveGame
 
     private static void ReadJournal(JsonElement root, GameState g)
     {
-        if (!root.TryGetProperty("Journal", out var journal) || journal.Deserialize<JournalData>() is not { } data) return;
+        var data = root.GetProperty("Journal").Deserialize<JournalData>()!;
         g.JournalNotes.AddRange(data.Notes);
         g.HiddenPlaces.UnionWith(data.Hidden);
     }

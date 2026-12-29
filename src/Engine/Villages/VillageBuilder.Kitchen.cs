@@ -9,7 +9,7 @@ public static partial class VillageBuilder
     // 用自己的亂數，不動村子生成的
     public const int KitchenSalt = 46;
 
-    // 舊存檔補廚房也用這個。住家認床；桌子用屋裡原本的，沒有才補一張
+    // 住家認床；桌子用屋裡原本的，沒有才補一張
     public static void AddKitchen(Zone zone, Random rng)
     {
         if (zone.AllObjects().Any(o => o.HasPart<Oven>())) return;

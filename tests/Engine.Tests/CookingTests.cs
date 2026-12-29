@@ -279,7 +279,7 @@ public class CookingTests
         Assert.False(g.Player.HasEffect<IngredientMealEffect>());
     }
 
-    // R18：學會的菜與食譜書的菜都存讀檔；第 50 版的舊存檔讀得進來
+    // R18：學會的菜與食譜書的菜都存讀檔
     [Fact]
     public void 食譜書與學會的菜存讀檔()
     {

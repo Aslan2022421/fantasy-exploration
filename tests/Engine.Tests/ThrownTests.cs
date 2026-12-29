@@ -77,7 +77,7 @@ public class ThrownTests
         Assert.True(g.Equip(food, slot));
         Assert.Same(food, g.Body.In(Body.ThrownSlot));
         Assert.Null(g.CannotThrow());
-        // 舊存檔沒有這一格，讀進來是空的；新存檔裝好的東西讀得回來
+        // 裝好的東西存檔讀得回來
         var g2 = Field();
         Assert.Null(g2.Body.In(Body.ThrownSlot));
         var dagger = EquipThrown(g2, "CopperDagger");

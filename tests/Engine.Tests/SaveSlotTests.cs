@@ -18,11 +18,10 @@ public class SaveSlotTests
         finally { Directory.Delete(dir, recursive: true); }
     }
 
-    // 拿掉摘要，變成還沒有寫摘要時的存檔
-    private static void Strip(string path)
+    private static void Edit(string path, Action<JsonObject> change)
     {
         var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-        root.Remove("Info");
+        change(root);
         File.WriteAllText(path, root.ToJsonString());
     }
 
@@ -40,19 +39,14 @@ public class SaveSlotTests
     });
 
     [Fact]
-    public void 原本那一份沒有寫摘要也列得出來_不搬走_接著玩存在原地() => InSaves(saves =>
+    public void 直接放在存檔資料夾的那一份也列得出來_不搬走() => InSaves(saves =>
     {
         var old = Path.Combine(saves, "save.json");
         var g = new GameState(5);
         for (var i = 0; i < 3; i++) g.Wait();
         SaveGame.Save(g, old);
         var info = Assert.Single(SaveGame.Slots(saves));
-        Strip(old);
-        var before = File.ReadAllBytes(old);
-        var whole = Assert.Single(SaveGame.Slots(saves));
-        Assert.Equal((old, "", 1, g.Zone.Location, g.TurnsSurvived), (whole.Path, whole.Problem, whole.Level, whole.Place, whole.Turns));
-        Assert.Equal((info.Level, info.Place, info.Date, info.Turns), (whole.Level, whole.Place, whole.Date, whole.Turns));
-        Assert.Equal(before, File.ReadAllBytes(old));
+        Assert.Equal((old, "", 1, g.Zone.Location, g.TurnsSurvived), (info.Path, info.Problem, info.Level, info.Place, info.Turns));
         Assert.NotNull(SaveGame.Load(old));
     });
 
@@ -82,8 +76,60 @@ public class SaveSlotTests
         Assert.Equal(old, Assert.Single(SaveGame.Slots(saves)).Path);
         var death = Assert.Single(SaveGame.Deaths(saves));
         Assert.Equal(("你放棄了所有希望", 1, "最後一句"), (death.Cause, death.Level, death.Messages[^1]));
-        Strip(death.Path);
-        Assert.Equal("最後一句", Assert.Single(SaveGame.Deaths(saves)).Messages[^1]);
+        // 版本再舊也看得到：只看摘要，不用讀世界
+        Edit(death.Path, root => root["FormatVersion"] = 40);
+        var older = Assert.Single(SaveGame.Deaths(saves));
+        Assert.Equal(("", "你放棄了所有希望", "最後一句"), (older.Problem, older.Cause, older.Messages[^1]));
+    });
+
+    // 太舊的：清單上寫「版本太舊」，讀了不當掉也不接著玩，檔案不動
+    [Theory]
+    [InlineData(9, true)]
+    [InlineData(9, false)]
+    [InlineData(41, true)]
+    [InlineData(55, true)]
+    [InlineData(55, false)]
+    public void 太舊的存檔寫版本太舊_不當掉_檔案不動(int version, bool summary) => InSaves(saves =>
+    {
+        var path = SaveGame.NewSlot(saves, Day);
+        SaveGame.Save(new GameState(5), path);
+        Edit(path, root =>
+        {
+            root["FormatVersion"] = version;
+            if (!summary) root.Remove("Info");
+            // 以前的存檔裡有、現在已經沒有的東西
+            var first = root["Zones"]![0]!["Objects"]![0]!.AsObject();
+            first["Blueprint"] = "GlowMushroom";
+            first["Parts"]!.AsArray().Add(new JsonObject { ["Type"] = "Stomach", ["Water"] = "30000" });
+        });
+        var before = File.ReadAllBytes(path);
+        Assert.Equal("版本太舊", Assert.Single(SaveGame.Slots(saves)).Problem);
+        Assert.Null(SaveGame.Load(path));
+        Assert.Equal(before, File.ReadAllBytes(path));
+    });
+
+    // 第 56 版還讀得進來：多出來的那幾項與家人略過，再存一次就沒有了
+    [Fact]
+    public void 第五十六版的存檔照樣接著玩() => InSaves(saves =>
+    {
+        var path = SaveGame.NewSlot(saves, Day);
+        var g = new GameState(5);
+        for (var i = 0; i < 3; i++) g.Wait();
+        SaveGame.Save(g, path);
+        Edit(path, root =>
+        {
+            root["FormatVersion"] = 56;
+            (root["Plain"], root["OldLairSpots"]) = (false, false);
+            foreach (var name in new[] { "LostLairs", "LostRuins", "OldVillages", "OldWilds", "OldMarkets" }) root[name] = new JsonArray();
+            foreach (var part in root["Zones"]!.AsArray().SelectMany(z => z!["Objects"]!.AsArray()).SelectMany(o => o!["Parts"]!.AsArray()).Where(p => (string?)p!["Type"] == "Relations"))
+                part!["KinName"] = "阿大";
+        });
+        Assert.Equal("", Assert.Single(SaveGame.Slots(saves)).Problem);
+        var back = SaveGame.Load(path)!;
+        Assert.Equal((g.Zone.Id, g.TurnsSurvived, g.Player.X, g.Player.Y), (back.Zone.Id, back.TurnsSurvived, back.Player.X, back.Player.Y));
+        Assert.Equal(g.Zone.AllObjects().Count(), back.Zone.AllObjects().Count());
+        SaveGame.Save(back, path);
+        Assert.All(new[] { "KinName", "OldVillages", "Plain" }, word => Assert.DoesNotContain($"\"{word}\"", File.ReadAllText(path)));
     });
 
     [Fact]

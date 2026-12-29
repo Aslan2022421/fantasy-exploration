@@ -4,7 +4,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 聚落分大中小：各幾個、占哪幾區、郊外沒有據點與遺跡、多出來的區是誰的、去過哪一區都算去過、舊存檔（Settlements、ZoneManager.Settlements）
+// 聚落分大中小：各幾個、占哪幾區、郊外沒有據點與遺跡、多出來的區是誰的、去過哪一區都算去過（Settlements、ZoneManager.Settlements）
 public class SettlementTests
 {
     public SettlementTests() => TestData.Load();
@@ -104,7 +104,7 @@ public class SettlementTests
         {
             Assert.All(zm.Lairs.All, l => Assert.Null(zm.SettlementAt(l.WX, l.WY)));
             Assert.All(zm.Ruins.All, r => Assert.Null(zm.SettlementAt(r.WX, r.WY)));
-            Assert.All(zm.Cards!.Nations.Where(c => c.Site != null), c => Assert.Null(zm.SettlementAt(c.Site!.Value.x, c.Site.Value.y)));
+            Assert.All(zm.Cards.Nations.Where(c => c.Site != null), c => Assert.Null(zm.SettlementAt(c.Site!.Value.x, c.Site.Value.y)));
         }
         foreach (var zm in Worlds.Value.Take(3))
             foreach (var s in AllOf(zm))
@@ -193,7 +193,7 @@ public class SettlementTests
         var (seed, s) = Enumerable.Range(1, 60).SelectMany(n =>
         {
             var zm = new ZoneManager(n);
-            return AllOf(zm).Where(s => s.Size == SettlementSize.Large && zm.Cards!.Village(s.Home.x, s.Home.y)!.Nation.Village == s.Home).Select(s => (n, s));
+            return AllOf(zm).Where(s => s.Size == SettlementSize.Large && zm.Cards.Village(s.Home.x, s.Home.y)!.Nation.Village == s.Home).Select(s => (n, s));
         }).First();
         var g = new GameState(seed);
         TestData.NeverTired(g);
@@ -208,14 +208,4 @@ public class SettlementTests
         var me = Person.Of(g.Zone.Creatures.First(o => o.Blueprint == "Villager"));
         Assert.Equal("seen", g.NewsFor(me).Single().How);
     }
-
-    // 第 48 版的世界：聚落都只有中心一區，據點只避開開局村那一格；做買賣的村子外圍各區是市集（markets 是要當市集的）
-
-}
-
-internal static class SettlementTestTools
-{
-    // 改過 OldWilds、OldMarkets 之後重算（只有引擎內部叫得到）
-    public static void ForgetForTest(this ZoneManager zm) =>
-        typeof(ZoneManager).GetMethod("ForgetSettlements", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(zm, null);
 }

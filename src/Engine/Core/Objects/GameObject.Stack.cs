@@ -42,7 +42,7 @@ public sealed partial class GameObject
     // 重要的東西：用掉、切掉前要先問，自動動作會略過（照 Qud 的 IsImportant）
     public bool IsImportant => HasTag("Important") || HasTag("Quest") || HasTag("Stairs");
 
-    // 藍圖上的標籤：讀藍圖而不是物件，舊存檔裡的東西也算
+    // 藍圖上的標籤：讀藍圖而不是物件，標籤改過的東西也算
     public string? BlueprintTag(string tag) =>
         GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Tags.GetValueOrDefault(tag) : null;
 
@@ -58,7 +58,7 @@ public sealed partial class GameObject
         if (Blueprint != o.Blueprint || parts.Count != o.parts.Count || Statistics.Count != o.Statistics.Count) return false;
         if (!Tags.OrderBy(t => t.Key).SequenceEqual(o.Tags.OrderBy(t => t.Key))) return false;
         if (Statistics.Values.Any(s => !(o.GetStat(s.Name) is { } t && (s.BaseValue, s.Bonus, s.Penalty) == (t.BaseValue, t.Bonus, t.Penalty)))) return false;
-        // 不看零件的順序：舊存檔補上的零件排在最後面
+        // 不看零件的順序：後來才加上的零件排在最後面
         foreach (var a in parts)
         {
             if (o.parts.FirstOrDefault(p => p.GetType() == a.GetType()) is not { } b) return false;

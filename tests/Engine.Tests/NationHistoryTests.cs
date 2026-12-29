@@ -15,7 +15,7 @@ public class NationHistoryTests
         {
             var w = new ZoneManager(seed);
             var fallen = w.Ruins.Kingdoms.Max(k => k.Fallen);
-            foreach (var c in w.Cards!.Nations)
+            foreach (var c in w.Cards.Nations)
             {
                 var facts = w.History!.Of[c.Nation.Id];
                 Assert.Equal(3, facts.Count);

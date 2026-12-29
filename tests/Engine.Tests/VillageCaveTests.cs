@@ -4,7 +4,6 @@ using FantasyExploration.Engine;
 namespace FantasyExploration.Engine.Tests;
 
 // F1 村莊的洞口移到村外：村莊底下沒有樓梯，相鄰 8 區裡固定一區有洞口；
-// 舊存檔去過的村莊維持原樣
 public class VillageCaveTests
 {
     public VillageCaveTests() => TestData.Load();

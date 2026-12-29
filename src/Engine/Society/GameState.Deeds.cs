@@ -14,7 +14,7 @@ public sealed class Deed
     public string Place { get; set; } = "";
     public string Thing { get; set; } = "";
 
-    // 替誰做的；舊存檔是空的，當成村長
+    // 替誰做的；空的當成村長
     public string Who { get; set; } = "";
 }
 

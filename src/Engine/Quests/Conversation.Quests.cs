@@ -40,7 +40,7 @@ public sealed partial class Conversation
         if (game.InSettlement) rows.Add(Topic("you.need", WhoNeeds));
     }
 
-    // 是他自己託的；不是就是替不在了的人出面。舊存檔沒有記是誰託的，都算村長自己的
+    // 是他自己託的；不是就是替不在了的人出面。沒有記是誰託的，算村長自己的
     private bool IsOwn(Quest q) => q.GiverId == 0 || q.GiverId == who.Id;
 
     private TalkOption Errand(Quest q)

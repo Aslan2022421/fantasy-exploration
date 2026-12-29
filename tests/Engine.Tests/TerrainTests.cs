@@ -146,7 +146,7 @@ public class TerrainTests
         for (var seed = 0; seed < 30; seed++)
         {
             var zm = new ZoneManager(seed);
-            var sites = zm.Cards!.Nations.Select(c => c.Site).OfType<(int x, int y)>().Select(p => ("麻煩", p.x, p.y));
+            var sites = zm.Cards.Nations.Select(c => c.Site).OfType<(int x, int y)>().Select(p => ("麻煩", p.x, p.y));
             foreach (var (kind, x, y) in Landmarks.AllOf(zm).Select(s => (s.Kind, s.WX, s.WY)).Concat(sites))
                 Assert.True(zm.CanReach(x, y) && zm.TerrainAt(x, y) is not (TerrainFeatures.Sea or TerrainFeatures.DeepSea or TerrainFeatures.Shoal), $"種子 {seed} 的 {kind} {x}.{y} 在 {zm.TerrainAt(x, y)}");
             Assert.Equal(Ruins.Count, zm.Ruins.All.Count);

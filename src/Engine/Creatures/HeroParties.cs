@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 野外與洞穴裡的英雄從哪裡來（照 Qud）：混在平常的隊伍裡、洞穴的頭目、一整隊的派系隊伍。
-// 用自己的亂數，不動那一區原本放的東西；舊存檔的世界（ZoneManager.Plain）沒有英雄
+// 用自己的亂數，不動那一區原本放的東西
 public static class HeroParties
 {
     public const int Salt = 60, LairSalt = 61;
@@ -28,7 +28,6 @@ public static class HeroParties
     // packs 是這一區已經放好的一群一群；標籤 HeroPercent 是那種生物的一隊有多少機率帶著英雄（SnapjawParty 3、GoatfolkParty 5）
     public static void Place(ZoneManager zm, Zone zone, IEnumerable<List<GameObject>> packs, bool[,]? reach = null)
     {
-        if (zm.Plain) return;
         var rng = new Random(zm.ZoneSeed(zone.WX, zone.WY, zone.Z, Salt));
         foreach (var pack in packs)
             if (pack.FirstOrDefault() is { } first && int.TryParse(first.BlueprintTag("HeroPercent"), out var percent) && rng.Next(100) < percent)

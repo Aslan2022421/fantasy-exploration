@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// V2 商人：藍圖、開局村一定有、其他村約 30%、站在非村長家的門外、補貨、舊存檔補人、存檔讀檔
+// V2 商人：藍圖、開局村一定有、其他村約 30%、站在非村長家的門外、補貨、存檔讀檔
 public class MerchantTests
 {
     public MerchantTests() => TestData.Load();
@@ -85,7 +85,7 @@ public class MerchantTests
         {
             var zm = new ZoneManager(seed);
             // 做買賣的村子一定有商人，另外測（CardEffectTests）
-            foreach (var (wx, wy) in zm.Villages.Skip(1).Where(v => zm.Cards!.Village(v.x, v.y)!.Place.Id != "market"))
+            foreach (var (wx, wy) in zm.Villages.Skip(1).Where(v => zm.Cards.Village(v.x, v.y)!.Place.Id != "market"))
             {
                 var z = zm.GetZone(wx, wy, Zone.SurfaceZ);
                 villages++;

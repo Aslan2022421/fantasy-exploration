@@ -17,26 +17,6 @@ public class SlotTests
         Assert.Equal(Body.Slots.Length, Body.Slots.Select(s => s.Id).Distinct().Count());
     }
 
-    [Fact]
-    public void 舊檔的懸浮裝備不再提供閃避或負重()
-    {
-        var g = new GameState(5);
-        var before = (g.Player.DodgeValue, g.Player.CarriedWeight);
-        var path = Path.Combine(Path.GetTempPath(), $"fe-slot-{Guid.NewGuid():N}.json");
-        try
-        {
-            SaveGame.Save(g, path);
-            var json = File.ReadAllText(path);
-            var pos = json.IndexOf("\"@Equipped\":{", StringComparison.Ordinal) + "\"@Equipped\":{".Length;
-            var lens = "\"Floating\":{\"Blueprint\":\"ShadeLens\"}";
-            File.WriteAllText(path, json.Insert(pos, lens + (json[pos] == '}' ? "" : ",")));
-            var back = SaveGame.Load(path)!;
-            Assert.Equal(before, (back.Player.DodgeValue, back.Player.CarriedWeight));
-            Assert.False(GameObjectFactory.Has("ShadeLens"));
-        }
-        finally { File.Delete(path); }
-    }
-
     // 數值照 Qud 的同一件
     [Theory]
     [InlineData("FaceVeil", "面紗", "Face", 0, 1, 2, 9, "抗熱 +10")]

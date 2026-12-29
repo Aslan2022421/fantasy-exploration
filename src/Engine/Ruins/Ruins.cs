@@ -53,9 +53,6 @@ public sealed class Ruins
 
     public Ruin? At(int wx, int wy) => all.GetValueOrDefault((wx, wy));
 
-    // 舊存檔裡已經去過的地方不再冒出遺跡
-    internal void Remove(Ruin ruin) => all.Remove((ruin.WX, ruin.WY));
-
     // ---- 放在哪 ----
 
     // 先挑地形再挑那種地形的哪一格，同一階的幾種地形機會才一樣；這個世界沒有那一階的地形就用最接近的。

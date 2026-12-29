@@ -108,20 +108,6 @@ public class TradeTests
         foreach (var b in new[] { "BronzeDagger", "Potion", "Torch", "CuredLeather" }) Assert.False(Make(b).HasTag(GameState.EverydayTag), b);
     }
 
-    // 商人的貨帶著補貨標記，存檔寫自己一份標籤，舊存檔裡沒有 Everyday
-    [Fact]
-    public void 舊存檔的貨讀進來補上日常的標籤()
-    {
-        var g = Quiet(4);
-        var wood = Make("OakWood", 3);
-        wood.Tags[Restocker.StockTag] = "1";
-        wood.Tags.Remove(GameState.EverydayTag);
-        g.Bag.Add(wood);
-        var back = ConditionTests.Reload(g).Bag.Objects.Single(o => o.Blueprint == "OakWood");
-        Assert.True(back.HasTag(GameState.EverydayTag));
-        Assert.Equal(GameObjectFactory.Create("OakWood").Tags[GameState.EverydayTag], back.Tags[GameState.EverydayTag]);
-    }
-
     [Fact]
     public void 一疊只賣幾個_剩下的留著()
     {

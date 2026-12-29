@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// V6 訊息的顏色與傷害數字：照 Qud 的 Combat、Physics、ColorCoding；存檔、舊存檔
+// V6 訊息的顏色與傷害數字：照 Qud 的 Combat、Physics、ColorCoding；存檔
 public class LogColorTests
 {
     public LogColorTests() => TestData.Load();

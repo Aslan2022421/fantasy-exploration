@@ -14,7 +14,7 @@ public static class Books
 
     public static BookText Write(ZoneManager zm, string kind, string subject) => kind switch
     {
-        OfNation => WriteNation(zm.Cards!.Nations[int.Parse(subject)]),
+        OfNation => WriteNation(zm.Cards.Nations[int.Parse(subject)]),
         OfVillage => WriteVillage(zm, VillageOf(subject)),
         OfHistory => new($"{subject}史", zm.Facts.Where(f => f.Group == subject).OrderBy(f => f.Year).Select(f => f.Text).ToList()),
         _ => throw new InvalidOperationException($"不認得的書 {kind}"),
@@ -40,7 +40,7 @@ public static class Books
 
     private static BookText WriteVillage(ZoneManager zm, (int x, int y) at)
     {
-        var card = zm.Cards!.Village(at.x, at.y)!;
+        var card = zm.Cards.Village(at.x, at.y)!;
         var nation = card.Nation.Nation;
         var (dx, dy) = (at.x / ZoneManager.ZonesPerCell - nation.Capital.x, at.y / ZoneManager.ZonesPerCell - nation.Capital.y);
         return new($"{nation.Name}村莊記", new[]
@@ -54,12 +54,9 @@ public static class Books
     public static (string Kind, string Subject)? Pick(ZoneManager zm, int wx, int wy, Random rng)
     {
         var kinds = new List<(string Kind, List<string> Subjects)>();
-        if (zm.Cards != null)
-        {
-            var nation = zm.NationAt(wx, wy);
-            kinds.Add((OfNation, new() { nation.Id.ToString() }));
-            kinds.Add((OfVillage, zm.Villages.Where(v => zm.NationAt(v.x, v.y) == nation).Select(v => $"{v.x}.{v.y}").ToList()));
-        }
+        var nation = zm.NationAt(wx, wy);
+        kinds.Add((OfNation, new() { nation.Id.ToString() }));
+        kinds.Add((OfVillage, zm.Villages.Where(v => zm.NationAt(v.x, v.y) == nation).Select(v => $"{v.x}.{v.y}").ToList()));
         kinds.Add((OfHistory, Histories(zm, wx, wy)));
         kinds.RemoveAll(k => k.Subjects.Count == 0);
         if (kinds.Count == 0) return null;
@@ -67,16 +64,15 @@ public static class Books
         return (kind, subjects[rng.Next(subjects.Count)]);
     }
 
-    // 這一國的歷史、附近的遺跡和它們的古國。舊存檔的世界附近沒有遺跡時，寫最近的那一座，書才不會是空的
+    // 這一國的歷史、附近的遺跡和它們的古國
     private static List<string> Histories(ZoneManager zm, int wx, int wy)
     {
         const int size = ZoneManager.ZonesPerCell;
         int Away(Ruin r) => Math.Max(Math.Abs(r.WX / size - wx / size), Math.Abs(r.WY / size - wy / size));
         var ruins = zm.Ruins.All.OrderBy(Away).ThenBy(r => (r.WX, r.WY)).ToList();
         var near = ruins.Where(r => Away(r) <= RuinCells).ToList();
-        if (near.Count == 0 && zm.Cards == null) near = ruins.Take(1).ToList();
         var groups = near.SelectMany(r => new[] { r.Name, r.Kingdom.Name }).ToList();
-        if (zm.Cards != null) groups.Add(zm.NationAt(wx, wy).Name);
+        groups.Add(zm.NationAt(wx, wy).Name);
         var written = zm.Facts.Select(f => f.Group).ToHashSet();
         return groups.Distinct().Where(written.Contains).ToList();
     }

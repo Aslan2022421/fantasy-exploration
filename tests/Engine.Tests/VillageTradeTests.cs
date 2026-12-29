@@ -122,25 +122,6 @@ public class VillageTradeTests
         Assert.True(g.CanTrade(o, out _));
     }
 
-    [Fact]
-    public void 舊存檔的村民補上身上的東西_新存檔不重給()
-    {
-        var g = new GameState(4);
-        var emptied = Folk(g.Zone).First(o => o.Blueprint == "Villager");
-        BagOf(emptied).Clear();
-        Assert.Contains(Folk(Reload(g).Zone), o => BagOf(o).Count == 0);
-        var old = Reload(g, root =>
-        {
-            foreach (var zone in root["Zones"]!.AsArray())
-                foreach (var o in zone!["Objects"]!.AsArray().Where(o => (string?)o!["Blueprint"] is "Villager" or "VillageElder"))
-                {
-                    var parts = o!["Parts"]!.AsArray();
-                    parts.Remove(parts.Single(p => (string?)p!["Type"] == "Inventory"));
-                }
-        });
-        Assert.All(Folk(old.Zone), o => Assert.NotEmpty(BagOf(o)));
-    }
-
     // ---- 房子 ----
 
     // 用字畫出一村的牆
@@ -286,31 +267,5 @@ public class VillageTradeTests
         Assert.DoesNotContain("到處收的", talk.Text);
         talk.Options.Single(p => p.Label == "你是哪裡人？").Do();
         Assert.DoesNotContain("四處跑", talk.Text);
-    }
-
-    [Fact]
-    public void 舊存檔的開局村補上鐵匠與藥師_有種族有名字_再存一次不會變多()
-    {
-        var g = new GameState(4);
-        var old = Reload(g, root =>
-        {
-            foreach (var zone in root["Zones"]!.AsArray())
-            {
-                var objects = zone!["Objects"]!.AsArray();
-                foreach (var o in objects.Where(o => (string?)o!["Blueprint"] is "Blacksmith" or "Apothecary" or "Workbench").ToList()) objects.Remove(o);
-                foreach (var o in objects.Where(o => (string?)o!["Blueprint"] is "Villager" or "VillageElder"))
-                {
-                    var parts = o!["Parts"]!.AsArray();
-                    parts.Remove(parts.Single(p => (string?)p!["Type"] == "Inventory"));
-                }
-            }
-        });
-        foreach (var back in new[] { old, Reload(old) })
-        {
-            Assert.All(new[] { "Blacksmith", "Apothecary" }, b => Assert.True(Assert.Single(Folk(back.Zone), o => o.Blueprint == b).HasPart<Species>()));
-            // 鐵匠 2～3 張、木匠 1～2 張；木匠留在存檔裡，不會再來一個
-            Assert.InRange(back.Zone.AllObjects().Count(o => o.Blueprint == "Workbench"), 3, 5);
-        }
-        Assert.NotEqual("", Person.Of(Folk(old.Zone).Single(o => o.Blueprint == "Blacksmith")).Name);
     }
 }

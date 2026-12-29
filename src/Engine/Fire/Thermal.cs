@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 生物的體溫（自訂）：平常 25，夾在 −10000～10000。第一次改變時才掛上這個零件，
-// 所以物品、地板、植物沒有體溫、不會燒，舊存檔裡的生物也用預設 25。
+// 所以物品、地板、植物沒有體溫、不會燒。
 // 每回合結束往 25 靠近；外來的加熱加完超過 50 才乘（100−抗熱）%。體溫 350 以上就著火，低於 350 就熄
 public sealed class Thermal : Part, IHandle<EndTurnEvent>
 {

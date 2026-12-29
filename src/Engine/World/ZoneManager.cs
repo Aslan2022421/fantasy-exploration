@@ -32,54 +32,32 @@ public sealed partial class ZoneManager
     public Nations Nations => nations.Value;
     public Nation NationAt(int wx, int wy) => Nations.At(wx / ZonesPerCell, wy / ZonesPerCell);
 
-    // 開局前填好的空格，據點、村莊、歷史、書都照它設置。第 41 版以前的存檔沒有，照原來的樣子（Plain 跟著存檔走）
+    // 開局前填好的空格，據點、村莊、歷史、書都照它設置
     private readonly Lazy<WorldCards> cards;
-    public WorldCards? Cards => Plain ? null : cards.Value;
-    public bool Plain { get; internal set; }
+    public WorldCards Cards => cards.Value;
 
-    // 現在各國的歷史；舊存檔的世界沒有
+    // 現在各國的歷史
     private readonly Lazy<NationHistory> history;
-    public NationHistory? History => Plain ? null : history.Value;
+    public NationHistory History => history.Value;
 
     // 這個世界全部的史事：遺跡、古國、現在的國家
-    public IEnumerable<Fact> Facts => Ruins.Facts.Concat(History?.Facts ?? Array.Empty<Fact>());
+    public IEnumerable<Fact> Facts => Ruins.Facts.Concat(History.Facts);
 
     // 世界上的據點，與河流源頭的那一區
     private readonly Lazy<Lairs> lairs;
     public Lairs Lairs => lairs.Value;
 
-    // 舊存檔裡沒有的據點（那裡早就去過了），跟著存檔走
-    public HashSet<string> LostLairs { get; } = new();
-    internal void LoseLair(Lair lair)
-    {
-        _ = Ruins;
-        LostLairs.Add(lair.Id);
-        Lairs.Remove(lair);
-    }
-
-    // 世界上的遺跡。避開據點，所以要在據點因為舊存檔拿掉之前排好（LoseLair）
+    // 世界上的遺跡。避開據點，所以在據點之後排
     private readonly Lazy<Ruins> ruins;
     public Ruins Ruins => ruins.Value;
 
-    // 舊存檔裡沒有的遺跡，跟著存檔走
-    public HashSet<string> LostRuins { get; } = new();
-    internal void LoseRuin(Ruin ruin)
-    {
-        LostRuins.Add(ruin.Id);
-        Ruins.Remove(ruin);
-    }
-
-    // 舊存檔裡樓梯還在村子底下的村莊（區的編號「wx.wy」），跟著存檔走。其他村莊的洞口都在村外
-    public HashSet<string> OldVillages { get; } = new();
-
     // 算過的村莊格局（VillagePlan.Of），不用存檔
-    internal Dictionary<(int x, int y, bool plain), VillagePlan> VillagePlans { get; } = new();
-    internal VillagePlan KeepPlan(int x, int y, VillagePlan plan) => VillagePlans[(x, y, Plain)] = plan;
+    internal Dictionary<(int x, int y), VillagePlan> VillagePlans { get; } = new();
+    internal VillagePlan KeepPlan(int x, int y, VillagePlan plan) => VillagePlans[(x, y)] = plan;
 
     // 每個村莊的洞口在哪一區（同一個種子每次一樣，跟先問哪個村莊無關）；沒有洞口的記 null。
     // 挑一個要把候選的區整個生成一次，所以問到哪個村莊才算哪個，算過就留著
     private readonly Dictionary<(int x, int y), (int x, int y)?> villageCaves = new();
-    private bool? cavesApart;
     private bool pickingCaves;
 
     // 正在試算洞口那一區的樓梯時，把那一區當成有樓梯（生成地表時開路要用）
@@ -175,10 +153,9 @@ public sealed partial class ZoneManager
         }
     }
 
-    // 鋪上每一格的地形；已經有的先拿掉（舊存檔只有草原）
-    internal void DrawTerrain(Zone map)
+    // 鋪上每一格的地形
+    private void DrawTerrain(Zone map)
     {
-        foreach (var o in map.AllObjects().Where(o => o.HasPart<TerrainTravel>()).ToList()) map.Remove(o);
         for (var x = 0; x < MapWidth; x++)
             for (var y = 0; y < MapHeight; y++)
             {
@@ -197,15 +174,13 @@ public sealed partial class ZoneManager
 
     // ---- 上下與隔壁怎麼通 ----
 
-    // 深海沒有樓梯。據點與遺跡一路通到最底層。聚落有建築的區沒有往下的樓梯。地表的樓梯：舊存檔的村莊維持在村子底下，其他村莊的洞口在自己那一區，其他區照機率
+    // 深海沒有樓梯。據點與遺跡一路通到最底層。聚落有建築的區沒有往下的樓梯。地表的樓梯：村莊的洞口在郊外的某一區，其他區照機率
     public bool HasStairsDown(int wx, int wy, int z) => Exists(wx, wy, z) && z < MaxZ && (z < Zone.SurfaceZ + Lairs.MostBelow && z < Lairs.At(wx, wy)?.Bottom || z < RuinLevel(wx, wy, z)?.Bottom || (z == Zone.SurfaceZ
-        ? TerrainAt(wx, wy) != TerrainFeatures.DeepSea && (forcedStairs == (wx, wy) || IsOldVillage(wx, wy) || IsVillageCave(wx, wy)
+        ? TerrainAt(wx, wy) != TerrainFeatures.DeepSea && (forcedStairs == (wx, wy) || IsVillageCave(wx, wy)
           || (HomeOf(wx, wy) == null && new Random(ZoneSeed(wx, wy, z, 4)).Next(100) < SurfaceStairsPercent))
         : CaveExits(wx, wy, z).HasFlag(CaveMaze.Exits.Down)));
 
-    public bool IsOldVillage(int wx, int wy) => OldVillages.Contains($"{wx}.{wy}");
-
-    // 村莊的洞口在哪一區：相鄰 8 區裡由世界種子挑一區。不是村莊、舊存檔維持原樣的村莊、或世界外是 null
+    // 村莊的洞口在哪一區：相鄰 8 區裡由世界種子挑一區。不是村莊、九區都有建築的大聚落（R21）是 null
     public (int x, int y)? VillageCave(int wx, int wy)
     {
         if (!IsVillage(wx, wy)) return null;
@@ -213,64 +188,31 @@ public sealed partial class ZoneManager
         return villageCaves.GetValueOrDefault((wx, wy));
     }
 
-    // 這一區是不是某個村莊的洞口
-    public bool IsVillageCave(int wx, int wy)
-    {
-        if (!CavesApart)
-        {
-            foreach (var v in Villages) EnsureVillageCave(v);
-            return villageCaves.ContainsValue((wx, wy));
-        }
-        // 只可能是自己這一格聚落的；有建築的區不會有洞口
-        return SettlementAt(wx, wy) is { } s && HomeOf(wx, wy) == null && VillageCave(s.Home.x, s.Home.y) == (wx, wy);
-    }
+    // 這一區是不是某個村莊的洞口。只可能是自己這一格聚落的；有建築的區不會有洞口
+    public bool IsVillageCave(int wx, int wy) =>
+        SettlementAt(wx, wy) is { } s && HomeOf(wx, wy) == null && VillageCave(s.Home.x, s.Home.y) == (wx, wy);
 
-    // OldVillages 改了之後，洞口要重挑
-    internal void ForgetVillageCaves()
-    {
-        villageCaves.Clear();
-        cavesApart = null;
-    }
-
-    // 每個村莊都在自己那一格（3×3 區）裡挑得到洞口，互不影響，可以分開算。
-    // 舊存檔的聚落四周可能全是據點或遺跡，要往外找，會跟別的村莊挑到一起，那種世界照 Villages 的順序全部算
-    private bool CavesApart => cavesApart ??= Villages.All(v => IsOldVillage(v.x, v.y) || SettlementAt(v.x, v.y) is { Zones.Count: 9 } || Around(v, 1).Any(FitsCave));
-
+    // 每個村莊都在自己那一格（3×3 區）裡挑，互不影響，可以分開算
     private void EnsureVillageCave((int x, int y) village)
     {
         if (pickingCaves || villageCaves.ContainsKey(village)) return;
         pickingCaves = true;
-        try
-        {
-            foreach (var v in CavesApart ? new[] { village } : Villages)
-                // R21：9 區都有建築的大聚落沒有洞口（PickVillageCave 回 null）
-                if (!villageCaves.ContainsKey(v)) villageCaves[v] = IsOldVillage(v.x, v.y) ? null : PickVillageCave(v);
-        }
+        try { villageCaves[village] = PickVillageCave(village); }
         finally { pickingCaves = false; }
     }
 
-    // 離村莊剛好 r 區的一圈
-    private static IEnumerable<(int x, int y)> Around((int x, int y) v, int r) =>
-        from dx in Enumerable.Range(-r, 2 * r + 1) from dy in Enumerable.Range(-r, 2 * r + 1)
-        where Math.Max(Math.Abs(dx), Math.Abs(dy)) == r select (x: v.x + dx, y: v.y + dy);
-
     private bool FitsCave((int x, int y) p) => Exists(p.x, p.y, Zone.SurfaceZ) && !IsVillage(p.x, p.y) && HomeOf(p.x, p.y) == null && Lairs.At(p.x, p.y) == null && Ruins.At(p.x, p.y) == null;
 
-    // 避開聚落有建築的區、據點、遺跡、世界外面；河湖珊瑚礁、洞口走不到邊緣、別的村莊挑過的排後面。
-    // 8 區都不行時往外再找（整圈都是據點、遺跡或村莊幾乎不會發生，還是要永遠找得到）
+    // 從郊外挑；河湖珊瑚礁、洞口走不到邊緣的排後面。R21：聚落 9 區都有建築時沒有郊外，沒有洞口
     private (int x, int y)? PickVillageCave((int x, int y) v)
     {
-        // R21：聚落 9 區都有建築時沒有郊外，不挑洞口
         if (SettlementAt(v.x, v.y) is { Zones.Count: 9 }) return null;
         var rng = new Random(ZoneSeed(v.x, v.y, Zone.SurfaceZ, VillageCaveSalt));
-        var taken = villageCaves.Values.ToHashSet();
-        for (var r = 1; ; r++)
-        {
-            var valid = Around(v, r).Where(p => !IsVillage(p.x, p.y)).OrderBy(_ => rng.Next()).ToList().Where(FitsCave).ToList();
-            foreach (var p in valid.OrderBy(p => (WetLand(p.x, p.y) ? 1 : 0) + (taken.Contains(p) ? 1 : 0)))
-                if (StairsReachEdge(p.x, p.y)) return p;
-            if (valid.Count > 0) return valid[0];
-        }
+        var around = GameState.Neighbors(1, 1).Select(p => (x: v.x - 1 + p.x, y: v.y - 1 + p.y));
+        var valid = around.OrderBy(_ => rng.Next()).ToList().Where(FitsCave).ToList();
+        foreach (var p in valid.OrderBy(p => WetLand(p.x, p.y)))
+            if (StairsReachEdge(p.x, p.y)) return p;
+        return valid[0];
     }
 
     // 河、湖、海、珊瑚礁的地形

@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 從已經在區裡的門、木地板、箱子認出每一間屋子，再往裡面與門外擺東西。舊存檔補東西也用這些，所以不看 VillagePlan。
+// 從已經在區裡的門、木地板、箱子認出每一間屋子，再往裡面與門外擺東西，不看 VillagePlan。
 // 擺的東西都不放在門前後那一格
 public static partial class VillageBuilder
 {
@@ -77,7 +77,7 @@ public static partial class VillageBuilder
     // 椅子用的 salt，跟商人一樣不動村子生成的亂數
     public const int ChairSalt = 10;
 
-    // 椅子：每間屋子裡 0～1 張（Qud 的 PopulationTables：Villages_BuildingContents_Dwelling_House 的 *Seating，Hint 是 Inside）。舊存檔補椅子也用這個
+    // 椅子：每間屋子裡 0～1 張（Qud 的 PopulationTables：Villages_BuildingContents_Dwelling_House 的 *Seating，Hint 是 Inside）
     public static void AddChairs(Zone zone, Random rng)
     {
         foreach (var room in Rooms(zone, elders: true))

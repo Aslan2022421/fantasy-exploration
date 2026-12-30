@@ -83,8 +83,9 @@ public sealed class RegionMap
         }
     }
 
-    // 蓋了房子之後照新的牆與起點再切一次，長得多快照舊
-    public RegionMap Again(bool[,] newWalls, List<(int x, int y)> newSeeds, Random rng) => new(newWalls, newSeeds, growth, rng);
+    // 蓋了房子之後照新的牆與起點再切一次，長得多快照舊；多出來的起點長最快
+    public RegionMap Again(bool[,] newWalls, List<(int x, int y)> newSeeds, Random rng) =>
+        new(newWalls, newSeeds, growth.Concat(Enumerable.Repeat(FastestGrowth, newSeeds.Count - growth.Length)).ToArray(), rng);
 
     private void Grow(Random rng)
     {

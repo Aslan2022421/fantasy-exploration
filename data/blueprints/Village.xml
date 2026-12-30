@@ -119,6 +119,9 @@
   <!-- 酒館的椅子：跟一般椅子一樣，客人認這一種來坐（GameState.Tavern） -->
   <object Name="TavernChair" Inherits="Chair" />
 
+  <!-- 旅店客房的床：給客人睡的，村民不會來睡（GameState.VillageLife） -->
+  <object Name="InnBed" Inherits="Bed" />
+
   <object Name="Chest" Inherits="Object">
     <part Name="Render" DisplayName="箱子" RenderString="■" Color="Brown" RenderLayer="4" />
     <part Name="Physics" Takeable="true" Weight="1" />

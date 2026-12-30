@@ -144,7 +144,7 @@ public class SettlementTests
                 foreach (var zone in more.Select(p => Surface(zm, p)))
                 {
                     Assert.True(zm.HasHouses(zone.WX, zone.WY));
-                    Assert.InRange(VillageBuilder.Rooms(zone, elders: true).Count, VillagePlan.FewestHouses, VillagePlan.MostHouses);
+                    Assert.InRange(VillagePlan.Of(zm, zone.WX, zone.WY).Houses.Count(h => h.IsHome), VillagePlan.FewestHouses, VillagePlan.MostHouses);
                     Assert.DoesNotContain(zone.AllObjects(), o => onlyCenter.Contains(o.Blueprint));
                     Assert.DoesNotContain(zone.AllObjects(), o => o.Blueprint == "Well");
                     Assert.InRange(zone.Creatures.Count(o => o.Blueprint == "Villager"), VillageBuilder.FewestFolk, VillageBuilder.MostFolk);

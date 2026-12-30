@@ -12,10 +12,10 @@ public class VillageTradeTests
     private static List<GameObject> BagOf(GameObject o) => o.GetPart<Inventory>()!.Objects;
 
     // 六個世界的每一個村莊，只生成一次；測試只看不改
-    private static readonly Lazy<List<(Zone Zone, string Land, bool First)>> Villages = new(() => Enumerable.Range(1, 6).AsParallel().AsOrdered().SelectMany(seed =>
+    private static readonly Lazy<List<(Zone Zone, string Land, bool First, VillagePlan Plan)>> Villages = new(() => Enumerable.Range(1, 6).AsParallel().AsOrdered().SelectMany(seed =>
     {
         var zm = new ZoneManager(seed);
-        return zm.Villages.Select((v, i) => (zm.GetZone(v.x, v.y, Zone.SurfaceZ), zm.TerrainAt(v.x, v.y), i == 0)).ToList();
+        return zm.Villages.Select((v, i) => (zm.GetZone(v.x, v.y, Zone.SurfaceZ), zm.TerrainAt(v.x, v.y), i == 0, VillagePlan.Of(zm, v.x, v.y))).ToList();
     }).ToList());
 
     private static void Beside(GameState g, GameObject o)
@@ -69,7 +69,7 @@ public class VillageTradeTests
     public void 丘陵與峽谷是果農或牧人_其他地方種蘆葦()
     {
         int fruit = 0, herd = 0, reed = 0;
-        foreach (var (zone, land, _) in Villages.Value)
+        foreach (var (zone, land, _, _) in Villages.Value)
             foreach (var o in Folk(zone).Where(o => !o.IsTrader))
             {
                 var bag = BagOf(o);
@@ -131,7 +131,7 @@ public class VillageTradeTests
     public void 每間各抽方屋或圓屋_各半_圓屋也圍得起來()
     {
         int round = 0, square = 0, mixed = 0;
-        foreach (var (zone, _, _) in Villages.Value)
+        foreach (var (zone, _, _, _) in Villages.Value)
         {
             var rooms = VillageBuilder.Rooms(zone, elders: true);
             var kinds = rooms.Select(r =>
@@ -156,15 +156,17 @@ public class VillageTradeTests
     public void 屋子的用途_坐人的有椅子_儲藏室有藤籃_村長家照舊()
     {
         int seating = 0, storage = 0, all = 0;
-        foreach (var (zone, _, _) in Villages.Value)
+        foreach (var (zone, _, _, plan) in Villages.Value)
         {
             var others = VillageBuilder.Rooms(zone, elders: false);
             var elder = VillageBuilder.Rooms(zone, elders: true).Single(r => others.All(o => !o.SetEquals(r)));
             List<GameObject> In(HashSet<(int x, int y)> room, string blueprint) => room.SelectMany(p => zone.ObjectsAt(p.x, p.y)).Where(o => o.Blueprint == blueprint).ToList();
             Assert.Single(In(elder, "Bed"));
             Assert.Single(In(elder, "Chest"));
-            foreach (var room in others)
+            foreach (var room in plan.Houses.Skip(1).Where(h => h.IsHome).Select(h => h.Cells.ToHashSet()))
             {
+                // 沒有自己房子的店家借住家，屋裡會多他的東西
+                if (zone.Creatures.Any(o => o.IsTrader && plan.HouseOf(o.Blueprint) == null)) continue;
                 all++;
                 if (In(room, "Bed").Count > 0) { Assert.InRange(In(room, "Chair").Count, 0, 1); continue; }
                 if (In(room, "Chair").Count > 0) { seating++; Assert.InRange(In(room, "Chair").Count, 2, 4); }

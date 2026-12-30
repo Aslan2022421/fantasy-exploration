@@ -28,9 +28,10 @@ public static partial class VillageBuilder
     public static void Build(Zone zone, VillagePlan plan, int folk, Random rng, Random folkRng, Random? merchantRng = null, bool elder = true)
     {
         foreach (var house in plan.Houses) Raise(zone, house, plan, rng);
-        // 床與桌子靠牆（Villages_BuildingContents_Dwelling_House 的 *Sleep、*Storage：AlongInsideWall），村長家多一個箱子
+        // 住家的床與桌子靠牆（Villages_BuildingContents_Dwelling_House 的 *Sleep、*Storage：AlongInsideWall），村長家多一個箱子
         for (var i = 0; i < plan.Houses.Count; i++)
         {
+            if (!plan.Houses[i].IsHome) continue;
             var spots = FreeSpots(zone, plan.Houses[i].Cells);
             foreach (var thing in i == 0 && elder ? new[] { "Bed", "Table", "Chest" } : new[] { "Bed", "Table" })
                 if (PickSpot(spots, rng) is { } at) Put(zone, thing, at.x, at.y, rng);
@@ -43,7 +44,7 @@ public static partial class VillageBuilder
         // 每個人隨機挑一塊地、再挑裡面一格空的（ZoneBuilderSandbox.PlaceObject），屋裡屋外都有
         for (; folk > 0; folk--) Stand(zone, "Villager", Empty(zone, plan.Regions[folkRng.Next(plan.Regions.Count)]), folkRng);
         for (var i = 0; i < 3; i++) Stand(zone, "Goat", Empty(zone, plan.Regions[plan.SquareRegion]), rng);
-        if (merchantRng != null) AddMerchant(zone, merchantRng);
+        if (merchantRng != null) AddMerchant(zone, plan, merchantRng);
     }
 
     private static List<(int x, int y)> Empty(Zone zone, IEnumerable<(int x, int y)> cells) => cells.Where(p => zone.ObjectsAt(p.x, p.y).Count == 1).OrderBy(p => p).ToList();
@@ -84,13 +85,13 @@ public static partial class VillageBuilder
         }
     }
 
-    // 商人在一間不是村長家的屋子裡，1% 在屋外牆邊（照 Qud 的 Village：PlaceObjectInBuilding，If.OneIn(100) 是 Outside）。
-    // 用門和箱子認房子：有箱子的那一間是村長家
-    public static void AddMerchant(Zone zone, Random rng)
+    // 商人在自己的雜貨舖裡，1% 在屋外牆邊（照 Qud 的 Village：PlaceObjectInBuilding，If.OneIn(100) 是 Outside）。
+    // 沒有蓋雜貨舖的，隨機挑一間村長家以外的屋子；用門和箱子認房子，有箱子的那一間是村長家
+    public static void AddMerchant(Zone zone, VillagePlan plan, Random rng)
     {
         var rooms = Rooms(zone, elders: false);
         if (rooms.Count == 0) return;
-        var room = rooms[rng.Next(rooms.Count)];
+        var room = plan.HouseOf("Merchant")?.Cells.ToHashSet() ?? rooms[rng.Next(rooms.Count)];
         // 屋裡只剩地板的格子；屋外是貼著牆、什麼都沒有的格子
         var inside = Empty(zone, room);
         var outside = OutsideWalls(zone, room);

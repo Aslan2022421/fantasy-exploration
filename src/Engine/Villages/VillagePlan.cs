@@ -1,8 +1,11 @@
 namespace FantasyExploration.Engine;
 
-// 一間房子：外牆的長方形，圓屋的四個角空著、斜角各往裡補一格牆（VillageBase.FabricateHut）
-public sealed record House(Rect Walls, bool Round)
+// 一間房子：外牆的長方形，圓屋的四個角空著、斜角各往裡補一格牆（VillageBase.FabricateHut）。
+// Use 是誰在裡面開店（藍圖名，旅店是 Innkeeper）；空的是住家
+public sealed record House(Rect Walls, bool Round, string Use = "")
 {
+    public bool IsHome => Use == "";
+
     private bool Corner(int x, int y) => (x == Walls.X1 || x == Walls.X2) && (y == Walls.Y1 || y == Walls.Y2);
 
     public bool Covers(int x, int y) => Walls.Contains(x, y) && !(Round && Corner(x, y));
@@ -15,13 +18,14 @@ public sealed record House(Rect Walls, bool Round)
 }
 
 // 村莊的格局（照 Qud 的 Village.BuildZone）：整區切成一塊一塊（RegionMap），離中央最近的一塊留作廣場，
-// 其他夠大的照順序蓋房子，再從一塊走到下一塊，路穿過牆的地方就是門。由世界種子決定，同一區每次算出來都一樣
+// 再留最大的一塊蓋旅店，其他夠大的照順序蓋住家，店家在房子之間找空位蓋；最後從一塊走到下一塊，路穿過牆的地方就是門。
+// 由世界種子決定，同一區每次算出來都一樣
 public sealed class VillagePlan
 {
     // 用自己的亂數
     public const int Salt = 70;
 
-    // 幾間房子：Stat.Random(4, 9)
+    // 幾間住家：Stat.Random(4, 9)。旅店與店家另外算
     public const int FewestHouses = 4, MostHouses = 9;
 
     // 廣場找離 (40, 13) 最近、縮一格之後長寬至少 6 的那一塊；蓋房子的那一塊縮一格之後長寬至少 5；房子長寬至少抽 6
@@ -30,6 +34,12 @@ public sealed class VillagePlan
     // 穿牆的花費（VillageBase.CarvePathwaysFromLocations）
     private const int ThroughWall = 999;
 
+    // 店家的外牆多大（自訂）：長寬各從這兩個數之間抽，最小的跟最小的住家一樣
+    private const int ShopLeast = 7, ShopMost = 9;
+
+    // 找店家的空位時，最多試幾個位置
+    private const int ShopTries = 30;
+
     // 間數不到、或有房子開不了門就重切；幾乎都是一次就成（tools/Measure 的「村莊」）
     private const int Tries = 200;
 
@@ -37,6 +47,12 @@ public sealed class VillagePlan
 
     // 第一間是村長的
     public List<House> Houses { get; } = new();
+
+    // 這一行的房子；沒有是 null
+    public House? HouseOf(string use) => Houses.FirstOrDefault(h => h.Use == use);
+
+    // 那一格在哪一間裡；在屋外是 null
+    public House? HouseAt(int x, int y) => Houses.FirstOrDefault(h => h.Covers(x, y));
     public List<(int x, int y)> Doors { get; } = new();
 
     // 廣場裡最大的長方形，中央那一格是村子的中心，路接到這裡
@@ -54,17 +70,19 @@ public sealed class VillagePlan
     {
         if (zm.VillagePlans.TryGetValue((wx, wy), out var known)) return known;
         var keep = RoadShape.Mouths(zm, wx, wy).Select(m => (m.x, m.y)).ToList();
-        return zm.KeepPlan(wx, wy, Make(new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)), keep, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt))));
+        return zm.KeepPlan(wx, wy, Make(new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)), keep, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt)),
+            zm.HomeOf(wx, wy) == (wx, wy) ? VillageTrades.ShopsOf(zm, wx, wy).Prepend(VillageBuilder.Innkeeper).ToList() : null));
     }
 
-    public static VillagePlan Make(Random rng, IReadOnlyList<(int x, int y)> keep, Random styleRng)
+    // uses 是要蓋哪幾行的房子（藍圖名）；只有住家是 null
+    public static VillagePlan Make(Random rng, IReadOnlyList<(int x, int y)> keep, Random styleRng, IReadOnlyList<string>? uses = null)
     {
         for (var i = 0; i < Tries; i++)
-            if (new VillagePlan().Lay(rng, keep, styleRng) is { } plan) { plan.Tried = i + 1; return plan; }
+            if (new VillagePlan().Lay(rng, keep, styleRng, uses ?? Array.Empty<string>()) is { } plan) { plan.Tried = i + 1; return plan; }
         throw new InvalidOperationException("切不出村莊");
     }
 
-    private VillagePlan? Lay(Random rng, IReadOnlyList<(int x, int y)> keep, Random styleRng)
+    private VillagePlan? Lay(Random rng, IReadOnlyList<(int x, int y)> keep, Random styleRng, IReadOnlyList<string> uses)
     {
         var map = RegionMap.Open(rng);
         var lots = map.Seeds.Select((_, i) => map.Largest(i).Shrink(1)).ToList();
@@ -73,19 +91,37 @@ public sealed class VillagePlan
         if (squares.Count == 0) return null;
         SquareRegion = squares.MinBy(i => (int)Math.Sqrt((map.Seeds[i].x - CenterX) * (map.Seeds[i].x - CenterX) + (map.Seeds[i].y - CenterY) * (map.Seeds[i].y - CenterY)));
         Square = lots[SquareRegion];
-        for (var i = 0; i < lots.Count && Houses.Count < wanted; i++)
+        bool Fits(int i)
         {
-            if (i == SquareRegion || lots[i].Width < LotSide || lots[i].Height < LotSide) continue;
+            if (i == SquareRegion || lots[i].Width < LotSide || lots[i].Height < LotSide) return false;
             // Qud Village.BuildZone：內側只有一個相鄰分區且至少九格的地，不蓋一般住宅。
             var region = map.Regions[i];
-            if (region.Count >= 9 && !region.Any(p => p.x == 0 || p.y == 0 || p.x == Zone.Width - 1 || p.y == Zone.Height - 1)
-                && map.Touching(i) <= 1) continue;
-            Build(lots[i], keep, rng, styleRng);
+            return region.Count < 9 || region.Any(p => p.x == 0 || p.y == 0 || p.x == Zone.Width - 1 || p.y == Zone.Height - 1) || map.Touching(i) > 1;
         }
-        if (Houses.Count < FewestHouses) return null;
-
+        // 旅店佔最大的一塊，整塊蓋滿；蓋不下就換下一塊
+        var inn = -1;
+        if (uses.Contains(VillageBuilder.Innkeeper))
+            foreach (var i in Enumerable.Range(0, lots.Count).Where(i => Fits(i) && lots[i].Width >= ShopLeast && lots[i].Height >= ShopLeast).OrderByDescending(i => lots[i].Width * lots[i].Height))
+                if (Raise(new House(lots[i], false, VillageBuilder.Innkeeper), keep)) { inn = i; break; }
+        for (var i = 0; i < lots.Count && Houses.Count(h => h.IsHome) < wanted; i++)
+            if (i != inn && Fits(i)) Build(lots[i], keep, rng, styleRng);
+        if (Houses.Count(h => h.IsHome) < FewestHouses) return null;
+        // 旅店要隔得出客房，也不能比一般住家小，不然整座重切
+        if (HouseOf(VillageBuilder.Innkeeper) is { Walls: var big } && (Math.Max(big.Width, big.Height) < VillageBuilder.InnLength
+            || big.Width * big.Height < Houses.Where(h => h.IsHome).Average(h => h.Walls.Width * h.Walls.Height))) return null;
         // 每一塊的起點移到長方形的中央（PopulationLayout），房子的就在屋裡
         var seeds = lots.Select(l => l.Center).ToList();
+        foreach (var use in uses.Where(u => u != VillageBuilder.Innkeeper))
+            if (Squeeze(use, keep, rng, styleRng) is { } shop)
+            {
+                // 別塊地的起點讓店蓋住了，移到最近的屋外空地，不然路會在店的牆上多開一扇通不出去的門
+                for (var i = 0; i < seeds.Count; i++)
+                    if (shop.Covers(seeds[i].x, seeds[i].y))
+                        seeds[i] = GameState.Around(seeds[i].x, seeds[i].y).First(p => HouseAt(p.x, p.y) == null && !seeds.Contains(p));
+                seeds.Add(shop.Walls.Center);
+            }
+        // 村長家排第一
+        if (inn >= 0) (Houses[0], Houses[1]) = (Houses[1], Houses[0]);
         CutDoors(seeds, rng);
         if (Houses.Any(h => !Doors.Any(d => h.OnWall(d.x, d.y)))) return null;
         Regions = map.Again(walls, seeds, rng).Regions;
@@ -97,11 +133,36 @@ public sealed class VillagePlan
     {
         int Side(int most) => Math.Max(HouseSide, rng.Next(most - 2, most + 1));
         var ((cx, cy), w, h) = (lot.Center, Side(lot.Width), Side(lot.Height));
-        var house = new House(new Rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), VillageHouses.IsRound(styleRng));
-        if (keep.Any(k => k.x >= house.Walls.X1 - 1 && k.x <= house.Walls.X2 + 1 && k.y >= house.Walls.Y1 - 1 && k.y <= house.Walls.Y2 + 1)) return;
+        Raise(new House(new Rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), VillageHouses.IsRound(styleRng)), keep);
+    }
+
+    // 蓋得下就記下來，回傳有沒有蓋成
+    private bool Raise(House house, IReadOnlyList<(int x, int y)> keep)
+    {
+        if (keep.Any(k => k.x >= house.Walls.X1 - 1 && k.x <= house.Walls.X2 + 1 && k.y >= house.Walls.Y1 - 1 && k.y <= house.Walls.Y2 + 1)) return false;
         Houses.Add(house);
-        if (!OneOutdoors()) { Houses.RemoveAt(Houses.Count - 1); return; }
+        if (!OneOutdoors()) { Houses.RemoveAt(Houses.Count - 1); return false; }
         foreach (var (x, y) in house.Cells) walls[x, y] = house.OnWall(x, y);
+        return true;
+    }
+
+    // 店家：在房子之間找離廣場近的空位，跟別的房子至少隔一格。找不到就把一間住家改成店，住家只剩最少的間數時不改。
+    // 新蓋的才回傳，改的本來就有起點
+    private House? Squeeze(string use, IReadOnlyList<(int x, int y)> keep, Random rng, Random styleRng)
+    {
+        var (w, h) = (rng.Next(ShopLeast, ShopMost + 1), rng.Next(ShopLeast, ShopMost + 1));
+        bool Apart(Rect a, Rect b) => a.X2 + 1 < b.X1 || b.X2 + 1 < a.X1 || a.Y2 + 1 < b.Y1 || b.Y2 + 1 < a.Y1;
+        var round = VillageHouses.IsRound(styleRng);
+        var spots = (from x in Enumerable.Range(1, Zone.Width - w - 1) from y in Enumerable.Range(1, Zone.Height - h - 1)
+                     let walls = new Rect(x, y, x + w - 1, y + h - 1)
+                     where Apart(walls, Square) && Houses.All(o => Apart(walls, o.Walls))
+                     let far = Math.Abs(walls.Center.x - Square.Center.x) + Math.Abs(walls.Center.y - Square.Center.y)
+                     orderby far, x, y select walls).Take(ShopTries);
+        foreach (var walls in spots)
+            if (Raise(new House(walls, round, use), keep)) return Houses[^1];
+        var home = Houses.FindLastIndex(o => o.IsHome);
+        if (Houses.Count(o => o.IsHome) > FewestHouses) Houses[home] = Houses[home] with { Use = use };
+        return null;
     }
 
     // 屋外的空地是不是全部連在一起（上下左右）

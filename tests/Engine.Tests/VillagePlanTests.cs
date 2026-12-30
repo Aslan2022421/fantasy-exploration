@@ -31,19 +31,45 @@ public class VillagePlanTests
     }
 
     [Fact]
-    public void 房子四到九間_每種間數都有_不疊在一起_位置不固定()
+    public void 住家四到九間_每種間數都有_不疊在一起_位置不固定()
     {
         foreach (var v in Villages.Value)
         {
-            Assert.InRange(v.Plan.Houses.Count, VillagePlan.FewestHouses, VillagePlan.MostHouses);
+            Assert.InRange(v.Plan.Houses.Count(h => h.IsHome), VillagePlan.FewestHouses, VillagePlan.MostHouses);
             Assert.Equal(v.Plan.Houses.Count, VillageBuilder.Rooms(v.Zone, elders: true).Count);
             var cells = v.Plan.Houses.SelectMany(h => h.Cells).ToList();
             Assert.Equal(cells.Count, cells.Distinct().Count());
             Assert.All(cells, p => Assert.True(Zone.Inside(p.x, p.y)));
             Assert.All(v.Plan.Houses, h => Assert.True(h.Walls.Width >= 7 && h.Walls.Height >= 7));
         }
-        Assert.Equal(6, Villages.Value.Select(v => v.Plan.Houses.Count).Distinct().Count());
+        // 旅店佔掉一塊地，九間的很少見
+        Assert.True(Villages.Value.Select(v => v.Plan.Houses.Count(h => h.IsHome)).Distinct().Count() >= 5);
         Assert.True(Villages.Value.Select(v => v.Plan.Houses[1].Walls).Distinct().Count() > Villages.Value.Count * 0.8);
+    }
+
+    // 旅店是最大的一間；幾乎每家店都有自己的房子，開店的人就在裡面（2% 在屋外牆邊）
+    [Fact]
+    public void 旅店最大_店家各有自己的房子()
+    {
+        int shops = 0, own = 0, inside = 0;
+        foreach (var v in Villages.Value)
+        {
+            var inn = v.Plan.HouseOf(VillageBuilder.Innkeeper)!;
+            int Size(House h) => h.Walls.Width * h.Walls.Height;
+            Assert.True(Size(inn) >= v.Plan.Houses.Where(h => h != inn).Average(Size), $"{v.At}");
+            var keeper = v.Zone.Creatures.Single(o => o.Blueprint == VillageBuilder.Innkeeper);
+            Assert.True(inn.Covers(keeper.X, keeper.Y));
+            foreach (var who in VillageTrades.ShopsOf(v.World, v.At.x, v.At.y))
+            {
+                shops++;
+                var trader = v.Zone.Creatures.Single(o => o.Blueprint == who);
+                if (v.Plan.HouseOf(who) is not { } house) continue;
+                own++;
+                if (house.Covers(trader.X, trader.Y)) inside++;
+            }
+        }
+        Assert.True(own > shops * 0.9, $"{own}/{shops}");
+        Assert.True(inside > own * 0.9, $"{inside}/{own}");
     }
 
     [Fact]
@@ -108,8 +134,8 @@ public class VillagePlanTests
         }
         Assert.True(inside > 50 && outside > inside, $"{inside} {outside}");
         Assert.True(home >= Villages.Value.Count - 5, $"{home}");
-        Assert.Contains(Villages.Value, v => v.Zone.Creatures.Count(o => o.Blueprint == "Villager") > v.Plan.Houses.Count);
-        Assert.Contains(Villages.Value, v => v.Zone.Creatures.Count(o => o.Blueprint == "Villager") < v.Plan.Houses.Count);
+        Assert.Contains(Villages.Value, v => v.Zone.Creatures.Count(o => o.Blueprint == "Villager") > v.Plan.Houses.Count(h => h.IsHome));
+        Assert.Contains(Villages.Value, v => v.Zone.Creatures.Count(o => o.Blueprint == "Villager") < v.Plan.Houses.Count(h => h.IsHome));
     }
 
     [Fact]

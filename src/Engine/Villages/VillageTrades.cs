@@ -114,8 +114,8 @@ public static class VillageTrades
             // R23：小聚落照維生方式再放一位對應的商人；已經有那一種就不重複
             if (zm.SettlementAt(zone.WX, zone.WY) is { Size: SettlementSize.Small }
                 && LivelihoodTrader(zm, zone.WX, zone.WY) is { } who && !zone.AllObjects().Any(o => o.Blueprint == who))
-                AddTradesman(zone, who, Array.Empty<(string, int, int)>(), new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, LivelihoodSalt + 1)));
-            VillageBuilder.AddTavern(zone, Rng(VillageBuilder.TavernSalt));
+                AddTradesman(zone, VillagePlan.Of(zm, zone.WX, zone.WY), who, Counter, new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, LivelihoodSalt + 1)));
+            VillageBuilder.AddTavern(zone, VillagePlan.Of(zm, zone.WX, zone.WY), Rng(VillageBuilder.TavernSalt));
         }
         var home = zm.HomeOf(zone.WX, zone.WY)!.Value;
         var card = zm.Cards.Village(home.x, home.y)!;
@@ -136,27 +136,51 @@ public static class VillageTrades
     public static bool HasSmith(ZoneManager zm, int wx, int wy) => Comes(zm, wx, wy, SmithSalt, SmithPercent, true, out _);
     public static bool HasApothecary(ZoneManager zm, int wx, int wy) => Comes(zm, wx, wy, ApothecarySalt, ApothecaryPercent, true, out _);
 
+    // 商人（V2）：開局村與做買賣的村子一定有，其他村照 ZoneSeed 的 salt 7 擲 30%
+    public static bool HasMerchant(ZoneManager zm, int wx, int wy) => (wx, wy) == zm.Villages[0] || zm.Cards.Village(wx, wy)?.Place.Id == "market"
+        || new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt)).Next(100) < VillageBuilder.MerchantChancePercent;
+
+    // 這個聚落的中心有哪幾種人開店（藍圖名），格局照它蓋房子；旅店另外算
+    public static List<string> ShopsOf(ZoneManager zm, int wx, int wy)
+    {
+        var shops = new List<string>();
+        void Add(string who, bool comes) { if (comes && !shops.Contains(who)) shops.Add(who); }
+        Add("Merchant", HasMerchant(zm, wx, wy));
+        Add("Blacksmith", HasSmith(zm, wx, wy));
+        Add("Apothecary", HasApothecary(zm, wx, wy));
+        Add("Carpenter", Comes(zm, wx, wy, CarpenterSalt, CarpenterPercent, true, out _));
+        Add("Butcher", Comes(zm, wx, wy, ButcherSalt, ButcherPercent, false, out _));
+        Add("Tanner", Comes(zm, wx, wy, TannerSalt, TannerPercent, false, out _));
+        if (zm.SettlementAt(wx, wy) is { Size: SettlementSize.Small } && LivelihoodTrader(zm, wx, wy) is { } who) Add(who, true);
+        return shops;
+    }
+
+    // 沒有另外寫屋裡擺什麼的店：桌子當櫃檯，藤籃裝貨（舊版 v0.1.7 的雜貨鋪是桌子、椅子、櫃子、箱子、木桶）
+    private static readonly (string Blueprint, int Min, int Max)[] Counter = { ("Table", 1, 1), ("Basket", 1, 2) };
+
     // 這一村開店的人。屋裡擺的照 Village.BuildZone：
-    // 鐵匠鐵砧 1（使用者定，數量照 v0.1 的鐵匠舖）、工作台 2～3、桌子 0～2；藥師桌子 1～2、煉藥桌 0～1、藤籃 2～3；肉販與皮匠的屋子照原本的住家
+    // 鐵匠鐵砧 1（使用者定，數量照 v0.1 的鐵匠舖）、工作台 2～3、桌子 0～2；藥師桌子 1～2、煉藥桌 0～1、藤籃 2～3
     private static void AddTradesmen(ZoneManager zm, Zone zone)
     {
         void Come(string who, int salt, int percent, bool always, params (string Blueprint, int Min, int Max)[] things)
         {
-            if (Comes(zm, zone.WX, zone.WY, salt, percent, always, out var rng)) AddTradesman(zone, who, things, rng);
+            if (Comes(zm, zone.WX, zone.WY, salt, percent, always, out var rng)) AddTradesman(zone, VillagePlan.Of(zm, zone.WX, zone.WY), who, things, rng);
         }
         Come("Blacksmith", SmithSalt, SmithPercent, true, ("Anvil", 1, 1), ("Workbench", 2, 3), ("Table", 0, 2));
         Come("Apothecary", ApothecarySalt, ApothecaryPercent, true, ("Table", 1, 2), ("AlchemistTable", 0, 1), ("Basket", 2, 3));
-        Come("Butcher", ButcherSalt, ButcherPercent, false);
-        Come("Tanner", TannerSalt, TannerPercent, false);
+        Come("Butcher", ButcherSalt, ButcherPercent, false, Counter);
+        Come("Tanner", TannerSalt, TannerPercent, false, Counter);
         // 桌子、工作台、藤籃各 1～2 照 Qud 賣槍的帳篷（GunsmithTentContents 的 Table、GunsmithTable、Woven Basket）
         Come("Carpenter", CarpenterSalt, CarpenterPercent, true, ("Workbench", 1, 2), ("Table", 1, 2), ("Basket", 1, 2));
     }
 
-    // 開店的人各在一間屋子裡靠牆的地方，2% 連攤子一起擺在屋外牆邊；屋子不夠才跟別人擠（照 Village.BuildZone）
-    private static void AddTradesman(Zone zone, string who, (string Blueprint, int Min, int Max)[] things, Random rng)
+    // 開店的人在自己的店裡靠牆的地方，2% 連攤子一起擺在屋外牆邊；沒有自己的店才借住家、最後才跟別人擠（照 Village.BuildZone）
+    private static void AddTradesman(Zone zone, VillagePlan plan, string who, (string Blueprint, int Min, int Max)[] things, Random rng)
     {
         var rooms = VillageBuilder.Rooms(zone, elders: false);
         var free = rooms.Where(r => !zone.Creatures.Any(o => o.IsTrader && r.Contains((o.X, o.Y)))).ToList();
+        if (plan.HouseOf(who) is { } own) free = new() { own.Cells.ToHashSet() };
+        else free.RemoveAll(r => plan.HouseAt(r.First().x, r.First().y) is { IsHome: false });
         if (free.Count == 0) free = rooms.Count > 0 ? rooms : VillageBuilder.Rooms(zone, elders: true);
         if (free.Count == 0) return;
         var room = free[rng.Next(free.Count)];

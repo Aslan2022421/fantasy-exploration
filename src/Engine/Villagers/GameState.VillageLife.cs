@@ -65,7 +65,7 @@ public sealed partial class GameState
         var sleepy = !Now.IsDay && c.BlueprintTag("NoSleep") == null;
         bool Mine(GameObject o) => o.Owner.Length == 0 || o.Owner == brain.Faction;
         bool Open(GameObject o) => (o.X, o.Y) == (c.X, c.Y) || zone.CanEnter(c, o.X, o.Y);
-        var things = zone.AllObjects().Where(o => (o.HasPart<Bed>() || o.HasPart<Chair>()) && !o.IsBroken && Mine(o)).ToArray();
+        var things = zone.AllObjects().Where(o => (o.HasPart<Bed>() && o.Blueprint != VillageBuilder.InnBed || o.HasPart<Chair>()) && !o.IsBroken && Mine(o)).ToArray();
         rng.Shuffle(things);
         foreach (var o in things)
         {

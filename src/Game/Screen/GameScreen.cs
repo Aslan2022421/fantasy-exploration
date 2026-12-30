@@ -78,7 +78,7 @@ internal sealed partial class GameScreen : ScreenObject
         var host = new MenuHost(() => game, OpenList, CloseWindows, Redraw, AskNumber, AskText, OpenTrade, OpenGear, menus.Save,
             new Point(Math.Min(150, l.Window.X / l.TextCell.X), Math.Min(36, (l.BottomY - l.PanelY) / l.Row)));
         sheetSize = host.SheetSize;
-        places = new PlaceMenus(host, StartWalk, LookAt, OpenActions, StartPick) { PickFrom = (prompt, x, y, done) => StartPickAt(prompt, x, y, done, PickLimit.Explored), OpenCrafting = () => sheet!.Open(CharacterSheet.CraftPage), WriteDiary = () => sheet!.WriteDiary() };
+        places = new PlaceMenus(host, WalkToPlace, LookAt, OpenActions, StartPick) { PickFrom = (prompt, x, y, done) => StartPickAt(prompt, x, y, done, PickLimit.Explored), OpenCrafting = () => sheet!.Open(CharacterSheet.CraftPage), WriteDiary = () => sheet!.WriteDiary() };
         sheet = new CharacterSheet(host, places.Start);
         top = Add(new TopBar(uiFont, mapFont, l), 0, 0);
         map = Add(new MapView(app.Fonts.Map, l, DrawBottom, ClickMap, RightClickMap, Zoom), l.MapX, l.MapY);
@@ -189,6 +189,15 @@ internal sealed partial class GameScreen : ScreenObject
     {
         StopAuto();
         game.StartWalkTo(x, y);
+        Redraw();
+    }
+
+    // 走到選的地點；人會走動，所以跟著他走，到旁邊就用（說話）。已經在旁邊就直接用
+    private void WalkToPlace(GameObject o)
+    {
+        StopAuto();
+        game.StartWalkTo(o.X, o.Y, o.IsCreature ? o : null);
+        if (game.TakeAutoUseTarget() is { } use) places.UseReached(use);
         Redraw();
     }
 

@@ -94,7 +94,7 @@ internal sealed partial class PlaceMenus
 
     // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯、村長、有事要託或託了你的人（名字後面寫），
     // 和開店的人（商人與工匠，名字後面寫賣什麼，R4）；一般村民不列，不列箱子、地上的物品、敵對生物；
-    // 照距離由近到遠排，a～z 選；站在那裡時寫已經在這裡了
+    // 照距離由近到遠排，a～z 選；站在那裡時寫已經在這裡了。選人會跟著他走，到旁邊就說話，跟左鍵點他一樣
     public void PointsOfInterest()
     {
         var me = Game.Player;
@@ -115,7 +115,7 @@ internal sealed partial class PlaceMenus
             {
                 host.Close();
                 if (Far(o) == 0) { Game.Log.Add($"你已經在{o.Name}這裡了。"); host.Refresh(); return; }
-                walkTo(o.X, o.Y);
+                walkTo(o);
             })).ToList();
         if (rows.Count == 0)
         {

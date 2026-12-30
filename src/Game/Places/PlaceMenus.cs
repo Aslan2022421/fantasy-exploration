@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 namespace FantasyExploration.Game;
 
 // 跟身邊的人與物互動（空白鍵）、動作選單（右鍵）、對話、箱子、查看一格、重要地點清單（Backspace）
-internal sealed partial class PlaceMenus(MenuHost host, Action<int, int> walkTo, Action<int, int> lookAt, Action<ActionSpec> openActions, Action<string, Action<int, int>> pickCell)
+internal sealed partial class PlaceMenus(MenuHost host, Action<GameObject> walkTo, Action<int, int> lookAt, Action<ActionSpec> openActions, Action<string, Action<int, int>> pickCell)
 {
     private GameState Game => host.Game;
 

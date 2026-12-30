@@ -70,7 +70,7 @@
   <say Id="now.war">邊界那邊又吵起來了。住在那邊的親戚說，晚上都不敢點燈。</say>
   <say Id="now.war">大家都說快打起來了。我家的菜刀都磨好了，希望用不到。</say>
   <say Id="now.war">我有個表哥住在邊界另一邊，好久沒有來往了。現在誰敢過去啊。</say>
-  <say Id="now.bold">{foe}現在連白天都敢過來。昨天就站在{here}口看著我，也不跑。</say>
+  <say Id="now.bold">{foe}現在連白天都敢過來。昨天就站在路口看著我，也不跑。</say>
   <say Id="now.bold">以前{foe}看到火就跑。現在牠們當作沒看到。</say>
   <say Id="now.bold">我洗好的衣服讓{foe}拿走兩件。大白天的！</say>
   <say Id="now.empty">倉庫的糧食少得特別快。大家嘴上沒說，心裡都在猜是誰拿的。</say>
@@ -100,7 +100,7 @@
   <say Id="after.war">邊界那邊不吵了。聽說兩邊的人還一起喝了一杯。</say>
   <say Id="after.war">菜刀白磨了。白磨了最好。</say>
   <say Id="after.war">原來都是誤會。我總算可以去看住在那邊的表哥了。</say>
-  <say Id="after.bold">{foe}沒有再來了。{here}口只剩我一個人，還有點不習慣。</say>
+  <say Id="after.bold">{foe}沒有再來了。路口只剩我一個人，還有點不習慣。</say>
   <say Id="after.bold">衣服可以晾在外面了。少掉的那兩件就算了。</say>
   <say Id="after.bold">現在看到影子在晃，我還是會先去找棍子。結果只是樹。</say>
   <say Id="after.empty">倉庫沒有再少了。之前互相懷疑的人，現在見面都有點尷尬。</say>
@@ -124,7 +124,7 @@
   <say Id="you.far">很遠。</say>
   <say Id="how.far">那先喝口水吧，井就在街上，不用跟誰說。</say>
   <say Id="you.fine">還好。</say>
-  <say Id="how.fine">年輕真好。我走到{here}口就喘了。</say>
+  <say Id="how.fine">年輕真好。我走到路口就喘了。</say>
   <say Id="how.lair">一直在想{way}那個洞，睡不太好。</say>
   <say Id="how.market">走到腳都起水泡了。不過光用看的就值得了。</say>
   <say Id="how.market">逛到腳痠，什麼都還沒買。</say>
@@ -189,7 +189,7 @@
   <say Id="site.direction">只知道從{mark}往{dir}走，{time}。</say>
   <say Id="site.beside">只知道就在{mark}旁邊。</say>
   <say Id="site.within">只知道離{mark}不遠。</say>
-  <say Id="site.home">我們{here}</say>
+  <say Id="site.home">我們這裡</say>
   <say Id="site.that">{way}那個{place}</say>
   <say Id="site.marked">{mark}在哪裡，我幫你在地圖上點出來了。</say>
   <say Id="you.site.why">為什麼想知道那裡？</say>
@@ -307,7 +307,7 @@
 
   <say Id="goods.fruit">路上都用濕布蓋著，不會乾掉。壞掉的我自己先吃了。</say>
   <say Id="goods.fish">河裡抓的。生的要煮過再吃，怕麻煩就買烤好的。</say>
-  <say Id="goods.veg">村邊水裡種的，早上才拔。泥還沒洗掉，這樣放得比較久。</say>
+  <say Id="goods.veg">附近水裡種的，早上才拔。泥還沒洗掉，這樣放得比較久。</say>
   <say Id="goods.butcher">山豬是獵人賣給我的，羊是{here}裡的。你放心，沒有怪東西。</say>
   <say Id="goods.tanner">跟肉販收皮，自己泡、自己縫。一張皮要泡上半個月。</say>
   <say Id="goods.carpenter">木頭是我自己挑、自己刨的。弓弦用的是獸筋。</say>

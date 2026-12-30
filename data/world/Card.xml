@@ -15,13 +15,13 @@
   <where Id="lake" Needs="lake" Never="dry">{here}在大湖邊上。</where>
   <where Id="wall" Needs="oldcity" Themes="ruin">{here}旁邊有一片很老的城牆，沒有人說得準是誰蓋的。</where>
   <where Id="waste" Mood="1" Themes="settler" Never="market">{here}蓋在一塊原本沒有人要的荒地上。</where>
-  <where Id="open">{here}四周都是{land}，站在{here}口就能看得很遠。</where>
+  <where Id="open">{here}四周都是{land}，站在路口就能看得很遠。</where>
   <where Id="inn" Needs="road" Themes="trade" Never="wild">{here}在大路旁邊。</where>
   <where Id="field" Mood="1" Themes="war dead">{here}旁邊那片空地打過仗，種田的時候偶爾會翻到生鏽的箭頭。</where>
   <where Id="caves" Needs="lair" Mood="1" Themes="monster mine">{here}附近有山洞。</where>
 
   <!-- 是什麼樣的村莊（每個村莊一個） -->
-  <place Id="market" Needs="road" Mood="-1" Themes="trade">{here}不大，路過歇腳、換東西的人卻從來沒斷過。</place>
+  <place Id="market" Needs="road" Mood="-1" Themes="trade">到{here}歇腳、換東西的人從來沒斷過。</place>
   <place Id="books" Themes="ruin">{here}裡有幾戶人家世代替人抄書，以前發生過的事，問他們最清楚。</place>
   <place Id="between" Needs="border" Themes="war">兩個國家都說這裡是自己的，但是誰也沒真的來管過。</place>
   <place Id="besieged" Needs="lair" Mood="2" Themes="monster" Never="creepy fun">{here}外面不太平，天黑以後沒有人敢出門。</place>
@@ -44,7 +44,7 @@
   <!-- 危險 -->
   <danger Id="everywhere" Mood="2" Themes="monster" Never="risky quiet">出門不帶把刀，家裡的人是不會讓你走的</danger>
   <danger Id="unknown" Mood="1" Themes="dead ruin">偶爾會有人出事，可是問起來，誰也說不清楚是怎麼回事</danger>
-  <danger Id="rare" Mood="-2" Themes="calm">平常沒什麼危險，小孩自己跑出村子玩，也沒有人擔心</danger>
+  <danger Id="rare" Mood="-2" Themes="calm">平常沒什麼危險，小孩自己跑到外面玩，也沒有人擔心</danger>
   <danger Id="usual">危險當然有，不過大家住久了，都知道哪幾條路不能走</danger>
   <danger Id="creepy" Mood="2" Themes="dead" Never="fun">太陽一下山，家家戶戶就把門閂上了</danger>
   <danger Id="tense" Mood="1" Themes="war thief" Never="quiet fun">嘴上沒有人說，但是大家都覺得快要出事了</danger>
@@ -89,12 +89,12 @@
   <cause Id="spring" Buts="dry" Foes="Goblin Kobold" Themes="monster">{foe}在上游的山洞裡住了下來，挖洞挖出來的土石把水堵住了。</cause>
   <cause Id="framed" Buts="war" Hopes="truce" Themes="war thief monster" Foes="Goblin Kobold">兩國都丟了東西，都認定是對方拿的，其實全是{foe}偷走的。</cause>
   <cause Id="deep" Buts="nodig missing" Themes="mine monster" Foes="GiantCentipede GiantBeetle">礦坑挖得太深，挖穿了{foe}的窩。</cause>
-  <cause Id="keepsake" Buts="odd" Themes="dead ruin thief" Foes="Skeleton Mummy">村裡有人從遺跡帶了一件東西回來，沒有跟任何人說。守墓的死者一路找了過來。</cause>
+  <cause Id="keepsake" Buts="odd" Themes="dead ruin thief" Foes="Skeleton Mummy">有人從遺跡帶了一件東西回來，沒有跟任何人說。守墓的死者一路找了過來。</cause>
   <cause Id="granary" Buts="empty" Themes="hunger thief monster" Foes="Goblin Kobold">{foe}每天半夜溜進來偷一點，每次都拿得不多，所以一直沒有人發現。</cause>
   <cause Id="guide" Buts="road missing" Hopes="truth home reopen" Themes="thief trade" Foes="Goblin Kobold">有個帶路的人跟{foe}講好了，專挑有錢的客人往牠們那邊帶。</cause>
   <cause Id="driven" Hopes="rid" Themes="monster" Foes="Goblin Kobold" Buts="bold">{foe}原本住在更遠的地方，那裡來了一隻誰都惹不起的大傢伙，把牠們趕了過來。</cause>
   <cause Id="vault" Needs="neighbor oldcity" Buts="war" Hopes="truce" Themes="war ruin mine">兩國爭的那塊地，底下埋著古國的寶庫。兩邊都知道，只是都不肯先說出來。</cause>
-  <cause Id="fed" Buts="bold" Hopes="rid" Themes="thief monster" Foes="Goblin Kobold">村裡有人偷偷拿東西餵{foe}，牠們吃慣了，就不肯走了。</cause>
+  <cause Id="fed" Buts="bold" Hopes="rid" Themes="thief monster" Foes="Goblin Kobold">有人偷偷拿東西餵{foe}，牠們吃慣了，就不肯走了。</cause>
   <cause Id="chief" Buts="bold" Hopes="rid" Themes="monster" Foes="Goblin Kobold">{foe}換了新的頭目，每一隻都得帶東西回去，不然不准進洞睡覺。</cause>
   <cause Id="canal" Buts="dry" Themes="settler">上游新來的人家把溪水引去澆自己的田，他們不知道下游還有聚落。</cause>
   <cause Id="crypt" Buts="nodig odd" Themes="mine dead ruin" Foes="Skeleton Zombie">坑道挖穿了一座古墓的牆，葬在裡面的人沿著坑道走了出來。</cause>

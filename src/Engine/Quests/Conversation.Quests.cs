@@ -75,7 +75,6 @@ public sealed partial class Conversation
     private string DirTo(GameObject o) => GameState.Compass(
         (o.Zone!.WX - who.Zone!.WX) * Zone.Width + o.X - who.X, (o.Zone.WY - who.Zone.WY) * Zone.Height + o.Y - who.Y);
 
-    // 要送去的那個聚落在哪一邊
     // 要去的那個聚落，說話時怎麼叫
     internal string ThereOf(Quest q)
     {
@@ -83,6 +82,7 @@ public sealed partial class Conversation
         return game.World.SpokenKind(int.Parse(at[0]), int.Parse(at[1]));
     }
 
+    // 要送去的那個聚落在哪一邊
     internal string WayOf(Quest q)
     {
         var at = q.Target.Split('.');

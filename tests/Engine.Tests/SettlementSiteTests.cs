@@ -24,7 +24,9 @@ public class SettlementSiteTests
             var homes = Cells(zm).ToList();
             Assert.InRange(homes.Count, 23, 35);
             Assert.All(homes, p => Assert.True(land.IsLand(p.x, p.y) && zm.Terrains.CanReach(p.x, p.y)));
-            Assert.All(homes, a => Assert.All(homes.Where(b => b != a), b => Assert.True(Math.Sqrt((a.x - b.x) * (a.x - b.x) + 2.25 * (a.y - b.y) * (a.y - b.y)) >= 3)));
+            // 蓋在隘口與渡口上的不管跟一般聚落隔多遠
+            var usual = zm.Villages.Where(v => !zm.Strongholds.Built.Contains(v)).Select(v => (x: v.x / Side, y: v.y / Side)).ToList();
+            Assert.All(usual, a => Assert.All(usual.Where(b => b != a), b => Assert.True(Math.Sqrt((a.x - b.x) * (a.x - b.x) + 2.25 * (a.y - b.y) * (a.y - b.y)) >= 3)));
             near += homes.Count(p => Wet(land, p)) / (double)homes.Count;
             var ground = Geography.Cells.Where(p => land.IsLand(p.x, p.y)).ToList();
             anywhere += ground.Count(p => Wet(land, p)) / (double)ground.Count;
@@ -68,6 +70,37 @@ public class SettlementSiteTests
             }
         }
         Assert.True(passes > 0 && fords > 0);
+    }
+
+    [Fact]
+    public void 要地與要塞蓋在隘口或渡口上_路接到正中央_總數不變()
+    {
+        var kinds = new HashSet<SettlementKind>();
+        foreach (var zm in Worlds.Value)
+        {
+            var (built, p) = (zm.Strongholds.Built, zm.Passages);
+            // 原本要放幾座：28 上下兩成，另加開局村
+            Assert.Equal((int)Math.Round(28 * new Random(zm.ZoneSeed(0, 0, 0, 2)).Next(80, 121) / 100.0) + 1, zm.Villages.Count);
+            Assert.Equal(zm.Villages.Count, zm.Villages.Distinct().Count());
+            Assert.Equal(zm.Terrains.Home, (zm.Villages[0].x / Side, zm.Villages[0].y / Side));
+            if (p.Spots.Count == 0) Assert.Empty(built);
+            Assert.Equal(p.Spots.Count, built.Count + zm.Strongholds.Skipped.Count);
+            foreach (var v in built)
+            {
+                var cell = (x: v.x / Side, y: v.y / Side);
+                Assert.True(p.Passes.Contains(cell) || p.Fords.Contains(cell));
+                Assert.True(zm.IsVillage(v.x, v.y) && zm.Roads.HasRoad(v.x, v.y) && zm.CanReach(v.x, v.y));
+                Assert.All(built.Where(o => o != v), o => Assert.True(Math.Max(Math.Abs(o.x - v.x), Math.Abs(o.y - v.y)) >= Strongholds.Spacing * Side));
+                var kind = zm.SettlementAt(v.x, v.y)!.Kind;
+                Assert.True(kind is SettlementKind.Outpost or SettlementKind.Fortress);
+                kinds.Add(kind);
+            }
+            var sizes = zm.Villages.Select(v => (At: v, zm.SettlementAt(v.x, v.y)!.Size)).ToLookup(s => s.Size, s => s.At);
+            Assert.InRange(sizes[SettlementSize.Large].Count(), Settlements.FewestLarge, Settlements.MostLarge);
+            Assert.Equal((int)Math.Round(zm.Villages.Count * Settlements.MediumPercent / 100.0), sizes[SettlementSize.Medium].Count());
+            Assert.Equal(sizes[SettlementSize.Large].Count(), sizes[SettlementSize.Large].Select(v => zm.NationAt(v.x, v.y).Id).Distinct().Count());
+        }
+        Assert.Equal(2, kinds.Count);
     }
 
     [Fact]

@@ -68,6 +68,14 @@ public sealed class Roads
         Ends = ends.Where(e => !villages.Contains(e)).Distinct().ToList();
     }
 
+    // 世界地圖那一格有路、但沒有經過正中央那一區時，從中央接到那一格裡的路
+    internal void JoinCenter((int x, int y) center)
+    {
+        if (HasRoad(center.x, center.y)) return;
+        bool Outside((int x, int y) p) => Math.Abs(p.x - center.x) > 1 || Math.Abs(p.y - center.y) > 1;
+        if (Find(center, p => HasRoad(p.x, p.y), Outside) is { } path) Lay(path, IsWide(path[^1].x, path[^1].y));
+    }
+
     public Sides At(int wx, int wy) => Inside(wx, wy) ? sides[wx, wy] : Sides.None;
     public bool HasRoad(int wx, int wy) => At(wx, wy) != Sides.None;
     public bool IsWide(int wx, int wy) => Inside(wx, wy) && wide[wx, wy];

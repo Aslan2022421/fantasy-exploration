@@ -20,16 +20,18 @@ public sealed partial class ZoneManager
 
     private readonly Dictionary<string, Zone> zones = new();
     private readonly Lazy<CaveMaze> caves;
-    private readonly HashSet<(int x, int y)> villages;
+    private HashSet<(int x, int y)>? villages;
     private readonly Lazy<Terrains> terrains;
-    private readonly Lazy<Roads> roads;
+
+    // 要地與要塞；要先有一般聚落、路、隘口與渡口才蓋得了，所以那幾樣都從這裡拿
+    private readonly Lazy<Strongholds> strongholds;
+    public Strongholds Strongholds => strongholds.Value;
 
     // 世界的路網
-    public Roads Roads => roads.Value;
+    public Roads Roads => Strongholds.Roads;
 
     // 路經過的隘口與大河渡口
-    private readonly Lazy<Passages> passages;
-    public Passages Passages => passages.Value;
+    public Passages Passages => Strongholds.Passages;
 
     // 世界上的種族與國家
     private readonly Lazy<Nations> nations;
@@ -88,7 +90,7 @@ public sealed partial class ZoneManager
     public IReadOnlyDictionary<string, Zone> Zones => zones;
 
     // 有村莊的區，開局的那個在第一個
-    public IReadOnlyList<(int x, int y)> Villages { get; }
+    public IReadOnlyList<(int x, int y)> Villages => Strongholds.Villages;
 
     // 剛到坑洞那一格、還沒往下掉的東西（GameState.SettleFalls）
     private readonly Queue<GameObject> falling = new();
@@ -104,10 +106,7 @@ public sealed partial class ZoneManager
         WorldSeed = worldSeed;
         caves = new(() => new CaveMaze(WorldWidth, WorldHeight, MaxZ - Zone.SurfaceZ, ZoneSeed(0, 0, 0, 3)));
         terrains = new(() => new Terrains(ZoneSeed(0, 0, 0, 10)));
-        Villages = PlaceVillages();
-        villages = Villages.ToHashSet();
-        roads = new(() => new Roads(ZoneSeed(0, 0, 0, 20), TerrainAt, Villages));
-        passages = new(() => new Passages(terrains.Value.Land, Roads.OnMap));
+        strongholds = new(PlaceVillages);
         nations = new(() => new Nations(ZoneSeed(0, 0, 0, 32), terrains.Value));
         cards = new(() => new WorldCards(this));
         history = new(() => new NationHistory(this));

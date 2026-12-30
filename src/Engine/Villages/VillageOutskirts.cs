@@ -36,9 +36,9 @@ public static class VillageOutskirts
                 GameState.Carry(o, p.GetPart<Harvestable>()!.Product, GameState.MostCarried, tending);
     }
 
-    // 只有空地（腳下只有地板、沒有路、沒有樓梯、沒有生物）
+    // 只有空地（腳下只有地板、沒有路、沒有樓梯、沒有生物，也不是深水）
     private static bool Bare(Zone zone, int x, int y) =>
-        Zone.Inside(x, y) && zone.ObjectsAt(x, y).All(o => o.HasTag("Floor") && !o.HasTag("Road"));
+        Zone.Inside(x, y) && !zone.IsDeep(x, y) && zone.ObjectsAt(x, y).All(o => o.HasTag("Floor") && !o.HasTag("Road"));
 
     // 種得了田的格子：空地，或零星長著的野生植株（開田時拔掉）；長在水裡的作物才種在水裡
     private static bool Arable(Zone zone, int x, int y, bool inWater) => zone.ObjectsAt(x, y).All(o =>

@@ -20,7 +20,24 @@ internal static class RoadReport
         Console.WriteLine($"　　一區沒有連成一張網的 {zones.Count - Reached(roads, zm.Villages[0]).Count}；經過水的 {zones.Count(p => zm.TerrainAt(p.x, p.y) == TerrainFeatures.River)} 區是河、{zones.Count(p => zm.TerrainAt(p.x, p.y) is TerrainFeatures.Lake or TerrainFeatures.Reef)} 區是湖與礁石");
 
         // 村莊全看，其他抽樣
-        var picked = zones.Where(p => zm.IsVillage(p.x, p.y)).Concat(zones.OrderBy(p => zm.ZoneSeed(p.x, p.y, 0, 99)).Take(Sample)).Distinct().ToList();
+        Walk(zm, zones.Where(p => zm.IsVillage(p.x, p.y)).Concat(zones.OrderBy(p => zm.ZoneSeed(p.x, p.y, 0, 99)).Take(Sample)).Distinct().ToList());
+    }
+
+    // 蓋在隘口與渡口上的那幾座：九區裡有路的每一區都看
+    public static void Strongholds(int seed, int worlds)
+    {
+        foreach (var s in Enumerable.Range(seed, worlds))
+        {
+            var zm = new ZoneManager(s);
+            var built = zm.Strongholds.Built;
+            if (built.Count == 0) continue;
+            Console.WriteLine($"種子 {s}：{string.Join("、", built.Select(v => $"{zm.KindName(v.x, v.y)}（{v.x},{v.y}，中央{(zm.Roads.HasRoad(v.x, v.y) ? "有路" : "沒有路")}）"))}");
+            Walk(zm, built.SelectMany(v => Enumerable.Range(0, 9).Select(i => (v.x + i % 3 - 1, v.y + i / 3 - 1))).Where(p => zm.Roads.HasRoad(p.Item1, p.Item2)).ToList());
+        }
+    }
+
+    private static void Walk(ZoneManager zm, List<(int x, int y)> picked)
+    {
         int seams = 0, broken = 0, apart = 0, loose = 0, bridges = 0;
         foreach (var (x, y) in picked)
         {

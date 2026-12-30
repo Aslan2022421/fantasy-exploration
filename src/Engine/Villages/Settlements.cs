@@ -45,6 +45,9 @@ public sealed class Settlements
     // 有建築的區數範圍
     public const int SmallFewest = 1, SmallMost = 2, MediumFewest = 2, MediumMost = 4, LargeFewest = 4, LargeMost = 9;
 
+    // 這麼多座聚落（連開局村）裡，大的與中的各幾座
+    public static (int Large, int Medium) SlotsFor(int count, Random rng) => (rng.Next(FewestLarge, MostLarge + 1), (int)Math.Round(count * MediumPercent / 100.0));
+
     private readonly Dictionary<(int x, int y), Settlement> all = new();
 
     public Settlement Of((int x, int y) home) => all[home];
@@ -52,12 +55,21 @@ public sealed class Settlements
     public Settlements(ZoneManager zm)
     {
         var rng = new Random(zm.ZoneSeed(0, 0, 0, SizeSalt));
+        var (built, slots) = (zm.Strongholds.Built, zm.Strongholds.Slots);
         // 開局的聚落是小的，不參加；固定 1 區有建築（R28）
         all[zm.Villages[0]] = Settlement.Small(zm.Villages[0]);
         var order = Ruins.Shuffled(zm.Villages.Skip(1), rng);
         // 大的各在不同的國家
-        var large = order.DistinctBy(v => zm.NationAt(v.x, v.y).Id).Take(rng.Next(FewestLarge, MostLarge + 1)).ToHashSet();
-        var medium = order.Where(v => !large.Contains(v)).Take((int)Math.Round(zm.Villages.Count * MediumPercent / 100.0)).ToHashSet();
+        int Nation((int x, int y) v) => zm.NationAt(v.x, v.y).Id;
+        // 蓋在隘口與渡口上的先占名額：名額混在一起抽，抽到大的有幾座就挑幾座；中的放不下的一定是大的
+        var forts = order.Where(built.Contains).ToList();
+        var drawn = Ruins.Shuffled(Enumerable.Range(0, slots.Large + slots.Medium), rng).Take(forts.Count).Count(i => i < slots.Large);
+        var large = forts.DistinctBy(Nation).Take(Math.Max(drawn, forts.Count - slots.Medium)).ToHashSet();
+        // 剩下的名額給一般的聚落
+        var taken = large.Select(Nation).ToHashSet();
+        var others = order.Where(v => !built.Contains(v)).ToList();
+        large.UnionWith(others.Where(v => !taken.Contains(Nation(v))).DistinctBy(Nation).Take(slots.Large - large.Count).ToList());
+        var medium = forts.Concat(others).Where(v => !large.Contains(v)).Take(slots.Medium).ToHashSet();
         foreach (var v in order)
             all[v] = LayOut(v, large.Contains(v) ? SettlementSize.Large : medium.Contains(v) ? SettlementSize.Medium : SettlementSize.Small,
                 new Random(zm.ZoneSeed(v.x, v.y, Zone.SurfaceZ, LayoutSalt))) with { Guards = zm.Passages.GuardedFrom(v.x / ZoneManager.ZonesPerCell, v.y / ZoneManager.ZonesPerCell) };

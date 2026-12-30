@@ -12,20 +12,27 @@ public sealed partial class ZoneManager
     // 說話時怎麼叫那個聚落：村莊說「村子」，其他照種類說
     public string SpokenKind(int wx, int wy) => SettlementAt(wx, wy) is { Kind: SettlementKind.Village } ? "村子" : KindName(wx, wy);
 
+    // 蓋要地、要塞用自己的亂數
+    private const int StrongholdSalt = 46;
+
     // 村莊數量照 Qud：地表約 28 個，上下浮動兩成；一塊地形最多一個，在正中央那一區。
     // 開局的村莊在世界挑好的那一格（Homeland）；其他的挑適合住人的地方（SettlementSites），不放在水裡與走不到的地方
     // R23：廢墟、蘑菇林、古城、水晶地不放聚落（總數不變）
     private static readonly string[] NoVillages = { "WorldRuins", "WorldFungalForest", "WorldAncientCity", "WorldCrystalLand" };
 
-    private List<(int x, int y)> PlaceVillages()
+    private Strongholds PlaceVillages()
     {
         var rng = new Random(ZoneSeed(0, 0, 0, 2));
         var count = (int)Math.Round(28 * rng.Next(80, 121) / 100.0);
-        return SettlementSites.Pick(terrains.Value, count, c => !NoVillages.Contains(terrains.Value.At(c.x, c.y)) && terrains.Value.CanReach(c.x, c.y), rng)
-            .Select(c => (c.x * ZonesPerCell + 1, c.y * ZonesPerCell + 1)).ToList();
+        bool Allowed((int x, int y) c) => !NoVillages.Contains(terrains.Value.At(c.x, c.y)) && terrains.Value.CanReach(c.x, c.y);
+        var homes = SettlementSites.Pick(terrains.Value, count, Allowed, rng).Select(CenterOf).ToList();
+        return new Strongholds(terrains.Value, Nations, homes, new Roads(ZoneSeed(0, 0, 0, 20), TerrainAt, homes), Allowed, new Random(ZoneSeed(0, 0, 0, StrongholdSalt)));
     }
 
-    public bool IsVillage(int wx, int wy) => villages.Contains((wx, wy));
+    // 世界地圖那一格正中央的那一區
+    internal static (int x, int y) CenterOf((int x, int y) cell) => (cell.x * ZonesPerCell + 1, cell.y * ZonesPerCell + 1);
+
+    public bool IsVillage(int wx, int wy) => (villages ??= Villages.ToHashSet()).Contains((wx, wy));
 
     // 地下只有中心那一區照聚落的種類叫
     public string PlaceName(int wx, int wy, int z = Zone.SurfaceZ) => IsVillage(wx, wy) ? KindName(wx, wy)

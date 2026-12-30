@@ -9,7 +9,7 @@ internal static class SiteReport
     private static readonly int[] Tiers = { 1, 2, 4, 5, 6, 8 };
 
     private sealed record Row(int Seed, int Villages, Dictionary<string, int> Spots, Dictionary<string, double> Everywhere, double Nearest, Dictionary<int, int> Rings, int Lost, int Dead, int Seams, int Off, int Joined,
-        double[] Flows, int Passes, int Fords, Dictionary<string, int> Kinds, int Guards, int Border, int Held, double HeldAnywhere, int Lairs, int LostLairs, int Alone, double Top);
+        double[] Flows, int Passes, int Fords, Dictionary<string, int> Kinds, int Guards, int Border, int Held, double HeldAnywhere, int Lairs, int LostLairs, int Alone, double Top, int[] Sizes, Strongholds.Reason[] Skipped, int Built);
 
     public static void Print(int seed, int worlds)
     {
@@ -31,9 +31,20 @@ internal static class SiteReport
         Console.WriteLine($"　隘口 {Of(r => r.Passes)} 格，沒有的 {rows.Count(r => r.Passes == 0)} 個世界；大河渡口 {Of(r => r.Fords)} 格，沒有的 {rows.Count(r => r.Fords == 0)} 個世界；守著的聚落 {Of(r => r.Guards)} 座");
         foreach (var kind in rows.SelectMany(r => r.Kinds.Keys).Distinct().Order())
             Console.WriteLine($"　{kind}：{Of(r => r.Kinds.GetValueOrDefault(kind))} 座，共 {rows.Sum(r => r.Kinds.GetValueOrDefault(kind))}，沒有的 {rows.Count(r => r.Kinds.GetValueOrDefault(kind) == 0)} 個世界");
+        foreach (var (name, i) in new[] { "小", "中", "大" }.Select((n, i) => (n, i))) Console.WriteLine($"　{name}的：{Of(r => r.Sizes[i])} 座，共 {rows.Sum(r => r.Sizes[i])}");
+        int Forts(Row r) => r.Kinds.GetValueOrDefault("要地") + r.Kinds.GetValueOrDefault("要塞");
+        Console.WriteLine($"　要地與要塞都沒有的 {rows.Count(r => Forts(r) == 0)} 個世界；其中有隘口或渡口的 {rows.Count(r => Forts(r) == 0 && r.Passes + r.Fords > 0)} 個（全部有隘口或渡口的 {rows.Count(r => r.Passes + r.Fords > 0)} 個）");
+        Console.WriteLine($"　蓋在隘口或渡口上的 {Of(r => r.Built)} 座，共 {rows.Sum(r => r.Built)}；沒蓋成的地方：{Why(rows)}");
+        Console.WriteLine($"　　兩種都沒有的世界裡，沒蓋成的地方：{Why(rows.Where(r => Forts(r) == 0))}");
         Console.WriteLine($"　國界落在山或大河上：{100.0 * rows.Sum(r => r.Held) / rows.Sum(r => r.Border):0.0}%（隨便兩格相鄰的陸地 {100 * rows.Average(r => r.HeldAnywhere):0.0}%）；每個世界 {Of(r => 100.0 * r.Held / Math.Max(1, r.Border))}%");
         Console.WriteLine($"　據點 {Of(r => r.Lairs)} 處，走不到的 {rows.Sum(r => r.LostLairs)}；沒有聚落的國家 {Of(r => r.Alone)}");
     }
+
+    private static string Why(IEnumerable<Row> rows) => string.Join("、", rows.SelectMany(r => r.Skipped).GroupBy(r => r).OrderBy(g => g.Key).Select(g => $"{g.Key switch
+    {
+        Strongholds.Reason.Settled => "已經有一般聚落", Strongholds.Reason.Terrain => "不放聚落的地形或走不到", Strongholds.Reason.Close => "離另一座太近",
+        Strongholds.Reason.Full => "名額滿了", _ => "沒有可以拿掉的聚落",
+    }} {g.Count()}"));
 
     private static Row Look(int seed)
     {
@@ -68,7 +79,9 @@ internal static class SiteReport
             zm.Villages.GroupBy(v => KindOf(zm, v)).ToDictionary(g => g.Key, g => g.Count()),
             homes.Count(p => zm.Passages.GuardedFrom(p.x, p.y)),
             border.Count, border.Count(e => Holds(e.A) || Holds(e.B)), pairs.Count(e => Holds(e.A) || Holds(e.B)) / (double)pairs.Count,
-            zm.Lairs.All.Count, zm.Lairs.All.Count(l => !zm.CanReach(l.WX, l.WY)), Nations.Count - settled, ground.Max(p => land.Height(p.x, p.y)));
+            zm.Lairs.All.Count, zm.Lairs.All.Count(l => !zm.CanReach(l.WX, l.WY)), Nations.Count - settled, ground.Max(p => land.Height(p.x, p.y)),
+            new[] { SettlementSize.Small, SettlementSize.Medium, SettlementSize.Large }.Select(s => zm.Villages.Count(v => zm.SettlementAt(v.x, v.y)!.Size == s)).ToArray(),
+            zm.Strongholds.Skipped.ToArray(), zm.Strongholds.Built.Count);
     }
 
     private static string KindOf(ZoneManager zm, (int x, int y) v) => zm.KindName(v.x, v.y);

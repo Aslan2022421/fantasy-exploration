@@ -56,7 +56,7 @@ public sealed partial class GameState
     private static void GiveUp(Brain brain) => brain.ForgetTargets();
 
     // 沒有目標時，在隨機 5～15 格的方形範圍內找敵對、看得到的；只看冒險者探索過的格子。
-    // 冒險者優先，再來是近的；有好幾個時擲 1d10：1 隨機、2 挑排最後的、其餘挑第一個
+    // 下雪時只找得到看得清的那幾格（Weather.SnowSight）。冒險者優先，再來是近的；有好幾個時擲 1d10：1 隨機、2 挑排最後的、其餘挑第一個
     internal GameObject? FindTarget(GameObject c)
     {
         var zone = c.Zone!;
@@ -66,6 +66,8 @@ public sealed partial class GameState
         // 方形範圍的角落離得比 radius 遠
         var sight = Fov.Compute(zone, c.X, c.Y, radius * 3 / 2);
         near.RemoveAll(o => !sight[o.X, o.Y]);
+        if (near.Count > 0 && SnowSightFrom(zone, c.X, c.Y) is { } snow)
+            near.RemoveAll(o => (o.X - c.X) * (o.X - c.X) + (o.Y - c.Y) * (o.Y - c.Y) > snow * snow);
         return near.Count == 0 ? null : PickTarget(near.OrderBy(o => o == Player ? 0 : 1).ThenBy(o => Steps(c, o)).ToList(), rng);
     }
 

@@ -36,9 +36,13 @@ internal static class TestData
 
     public static void Load() => _ = Loaded.Value;
 
-    // 附加特性會讓名字與數值隨機改變，測試一律不擲；要測的（ItemModTests）自己開
+    // 附加特性會讓名字與數值隨機改變，測試一律不擲；要測的（ItemModTests）自己開。天氣也是，要測的（WeatherTests）自己開
     [System.Runtime.CompilerServices.ModuleInitializer]
-    internal static void NoRandomMods() => ItemMods.Chance = 0;
+    internal static void NothingRandom()
+    {
+        ItemMods.Chance = 0;
+        Weather.OnByDefault = false;
+    }
 
     // 跑很久的測試用：冒險者不會累，也不帶水袋
     public static void NeverTired(GameState g)

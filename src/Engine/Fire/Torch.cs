@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 火把（照 Qud 的 TorchProperties）：拿在手上自動點著，放進背包、卸下就熄；點著時每回合燒掉 1 份燃料，燒完就沒了。
+// 火把（照 Qud 的 TorchProperties）：拿在手上自動點著，放進背包、卸下就熄；點著時每回合燒掉 1 份燃料，拿著淋雨燒 2 份，燒完就沒了。
 // 亮不亮是同一樣東西上的 LightSource。燃料不一樣的不會併疊（GameObject.SameAs 比每個屬性）
 public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
@@ -79,7 +79,10 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
         if (HeldBy == null && Lit && Parent.Zone is { } here)
             foreach (var c in here.ObjectsAt(Parent.X, Parent.Y).Where(o => o.IsCreature && !o.IsDead).ToList())
                 if (Thermal.Of(c) < HeatMaxTemp && e.Rng.Next(100) < HeatPercent) Thermal.Heat(c, HeatAmount);
-        if (!Lit || --Fuel > 0) return true;
+        if (!Lit) return true;
+        var rained = holder is { Zone: { } at } && game?.SkyAt(at, holder.X, holder.Y) == Sky.Rain;
+        Fuel = Math.Max(0, Fuel - (rained ? 2 : 1));
+        if (Fuel > 0) return true;
         Set(false);
         game?.BurntOut(Parent, mine);
         return true;

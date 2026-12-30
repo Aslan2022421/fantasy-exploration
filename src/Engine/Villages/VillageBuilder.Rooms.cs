@@ -4,7 +4,8 @@ namespace FantasyExploration.Engine;
 // 擺的東西都不放在門前後那一格
 public static partial class VillageBuilder
 {
-    private static bool Indoors(Zone zone, int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
+    // 在屋子裡（鋪木地板的格子）
+    internal static bool Indoors(Zone zone, int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).Any(o => o.Blueprint == "WoodFloor");
     private static bool Walled(Zone zone, int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).Any(o => o.HasTag("Wall"));
     private static bool HasDoor(Zone zone, int x, int y) => Zone.Inside(x, y) && zone.ObjectsAt(x, y).Any(o => o.HasPart<Door>());
     private static bool ByDoor(Zone zone, int x, int y) => Roads.Ways.Any(w => HasDoor(zone, x + w.DX, y + w.DY));

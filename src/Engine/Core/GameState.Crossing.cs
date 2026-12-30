@@ -90,6 +90,7 @@ public sealed partial class GameState
         Hurts.Clear();
         Floats.Clear();
         Log.Add(Zone.Location);
+        WatchSky();
         if (!visitedBefore && World.RuinLevel(next.WX, next.WY, next.Z) is { } ruin && MarkRuin(ruin.Id)) Log.Add($"你發現了{ruin.Name}的遺跡。");
         if (discovered) AwardXp(VillageXp * next.Tier);
         // R24：第一次走到某個聚落有建築的區，年表記下一條（同一個村子只記一次）

@@ -106,6 +106,16 @@
     <description>柴火劈啪作響，旁邊架著一口鍋子。</description>
   </object>
 
+  <!-- Campfire Remains -->
+  <object Name="CampfireRemains" Inherits="Object">
+    <part Name="Render" DisplayName="營火的餘燼" RenderString="♠" Color="DarkGray" RenderLayer="4" />
+    <part Name="Physics" Weight="30" />
+    <part Name="CampfireRemains" />
+    <tag Name="Furniture" />
+    <tag Name="NoDamage" />
+    <description>燒黑的木柴，溼答答的，還可以再點。</description>
+  </object>
+
   <object Name="Well" Inherits="Object">
     <part Name="Render" DisplayName="井" RenderString="O" Color="LightGray" RenderLayer="4" />
     <part Name="Physics" Solid="true" />

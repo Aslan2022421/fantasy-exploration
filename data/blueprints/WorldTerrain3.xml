@@ -12,6 +12,7 @@
     <part Name="Render" DisplayName="針葉林" RenderString="↑" Color="Green" />
     <part Name="TerrainTravel" Segments="1500" LostPercent="12" />
     <tag Name="Tier" Value="2" />
+    <tag Name="Snow" Value="6" />
     <tag Name="Floor" Value="Dirt" />
     <tag Name="Marks" Value="DirtMarks" />
     <tag Name="Cover" Value="Moss" />
@@ -32,6 +33,7 @@
     <part Name="Render" DisplayName="凍原" RenderString="∙" Color="LightGray" />
     <part Name="TerrainTravel" Segments="1500" LostPercent="12" />
     <tag Name="Tier" Value="4" />
+    <tag Name="Snow" Value="3" />
     <tag Name="Floor" Value="Dirt" />
     <tag Name="Marks" Value="DirtMarks" />
     <tag Name="Cover" Value="Moss" />
@@ -51,6 +53,7 @@
     <part Name="Render" DisplayName="冰原" RenderString="░" Color="LightGray" />
     <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
     <tag Name="Tier" Value="6" />
+    <tag Name="Snow" Value="3" />
     <tag Name="Floor" Value="Snow" />
     <tag Name="Marks" Value="SnowMarks" />
     <tag Name="CoverPercent" Value="0" />

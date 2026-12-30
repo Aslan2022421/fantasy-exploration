@@ -52,7 +52,7 @@ public sealed partial class GameState
         rng = new Random(seed);
         World = new ZoneManager(seed) { Game = this };
         Actions.Rng = rng;
-        Actions.EachTurn = QuestsEachTurn;
+        Actions.EachTurn = TurnPassed;
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;
         Actions.ReturnEachTurn = () => VoluntarySleep != null;
         var (wx, wy) = World.Villages[0];
@@ -76,7 +76,7 @@ public sealed partial class GameState
         World = world;
         World.PlayedBy(this);
         Actions.Rng = rng;
-        Actions.EachTurn = QuestsEachTurn;
+        Actions.EachTurn = TurnPassed;
         Actions.ForcedPlayerTurn = ForcedPlayerTurn;
         Actions.ReturnEachTurn = () => VoluntarySleep != null;
         Zone = zone;
@@ -91,6 +91,13 @@ public sealed partial class GameState
         SyncLowHpState();
         // 睡到一半存的檔：接著睡
         if (VoluntarySleep is { } sleep) BeginAuto(AutoKind.Sleep, sleep.Duration);
+    }
+
+    // 每過一回合
+    private void TurnPassed()
+    {
+        QuestsEachTurn();
+        WatchSky();
     }
 
     // 等一回合：花一個動作。自動等待、休息、睡覺也呼叫這裡，不會拍火
@@ -257,18 +264,20 @@ public sealed partial class GameState
     }
 
     // 看得清要視線通、那一格有光；緊鄰的 8 格沒有光也看得到（Zone.AddVisibility）。身邊 3 格沒有光照樣記成看過。
-    // 失明時只看得到自己那一格
+    // 失明時只看得到自己那一格；下雪時遠的都看不清，再亮也一樣
     internal void UpdateFov()
     {
         Visible = Fov.Compute(Zone, Player.X, Player.Y, Zone.SightRadius);
         var blind = Player.HasEffect<BlindEffect>();
         var light = UseLight && !Zone.IsWorldMap ? LightHere() : null;
+        var far = SnowSightFrom(Zone, Player.X, Player.Y) ?? int.MaxValue;
+        var farSquared = (long)far * far;
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)
             {
                 if (!Visible[x, y]) continue;
                 int dx = x - Player.X, dy = y - Player.Y;
-                var lit = !blind && (light == null || light[x, y] > LightLevel.None || (Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1));
+                var lit = !blind && dx * dx + dy * dy <= farSquared && (light == null || light[x, y] > LightLevel.None || (Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1));
                 if (lit || dx * dx + dy * dy <= Lighting.FeelRadius * Lighting.FeelRadius) Seen[x, y] = true;
                 Visible[x, y] = lit || (dx, dy) == (0, 0);
             }

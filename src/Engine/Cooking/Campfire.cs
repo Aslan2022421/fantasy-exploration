@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 營火（照 Qud 的 Campfire）：短休、長休（怎麼煮在 Cooking，睡覺在 GameState.CampRest）、把生肉烤熟。
-// 煮好收進背包的在灶台與鍋爐（Oven）；烤肉只在營火
+// 煮好收進背包的在灶台與鍋爐（Oven）；烤肉只在營火。露天的淋到雨雪會熄，變成餘燼（CampfireRemains）
 public sealed class Campfire : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>, IHandle<EndTurnEvent>
 {
     // LongRest 由畫面開「煮食物」的視窗，選好煮什麼才煮、吃、睡
@@ -13,6 +13,11 @@ public sealed class Campfire : Part, IHandle<GetActionsEvent>, IHandle<PerformAc
     public bool HandleEvent(EndTurnEvent e)
     {
         if (Parent.Zone is not { } zone) return true;
+        if (Parent.FindGame() is { } game && game.SkyAt(zone, Parent.X, Parent.Y) is var sky && sky != Sky.Clear)
+        {
+            game.PutOutCamp(Parent, sky);
+            return true;
+        }
         foreach (var o in zone.ObjectsAt(Parent.X, Parent.Y).Where(o => o.IsCreature && !o.IsDead).ToList())
             if (Thermal.Of(o) < HeatMaxTemp && e.Rng.Next(100) < HeatPercent) Thermal.Heat(o, HeatAmount);
         return true;

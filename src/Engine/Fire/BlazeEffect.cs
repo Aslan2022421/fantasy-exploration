@@ -63,6 +63,9 @@ public sealed class BurningEffect : WoundEffect, IHandle<EndTurnEvent>, IHandle<
 {
     public const string BeatFire = "BeatFire";
     public const int BeatAmount = 100;
+
+    // 著火的人淋雨時每回合降溫多少，跟拍火一樣（使用者定）
+    public const int RainCool = 100;
     public const double HeatSpread = 0.035;
 
     public override string Name => "著火";
@@ -113,6 +116,7 @@ public sealed class BurningEffect : WoundEffect, IHandle<EndTurnEvent>, IHandle<
                 var delta = (int)((temperature - 5 - Thermal.Of(c)) * HeatSpread * Math.Max(0, 100 - c.Stat(Stats.HeatResistance)) / 100.0);
                 if (delta != 0) Thermal.Change(c, delta);
             }
+        if (Parent.FindGame()?.SkyAt(zone, Parent.X, Parent.Y) == Sky.Rain) Thermal.Cool(Parent, RainCool);
         if (Thermal.Of(Parent) < Thermal.BurningAt) Parent.RemoveEffect(this);
         return true;
     }

@@ -14,6 +14,7 @@
     <part Name="Render" DisplayName="蘆葦沼" RenderString="|" Color="Green" />
     <part Name="TerrainTravel" Segments="1250" LostPercent="12" />
     <tag Name="Tier" Value="1" />
+    <tag Name="Rain" Value="3" />
     <tag Name="Floor" Value="Mud" />
     <tag Name="Marks" Value="MudMarks" />
     <tag Name="Cover" Value="Reeds" />
@@ -92,6 +93,7 @@
     <part Name="Render" DisplayName="果林" RenderString="♣" Color="Brown" />
     <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
     <tag Name="Tier" Value="5" />
+    <tag Name="Rain" Value="6" />
     <tag Name="Floor" Value="Dirt" />
     <tag Name="Marks" Value="DirtMarks" />
     <tag Name="Cover" Value="Grass" />
@@ -108,6 +110,7 @@
     <part Name="Render" DisplayName="蘑菇林" RenderString="♠" Color="Magenta" />
     <part Name="TerrainTravel" Segments="2500" LostPercent="12" />
     <tag Name="Tier" Value="5" />
+    <tag Name="Rain" Value="6" />
     <tag Name="Floor" Value="Dirt" />
     <tag Name="Marks" Value="DirtMarks" />
     <tag Name="Cover" Value="Fungus" />
@@ -124,6 +127,7 @@
     <part Name="Render" DisplayName="深雨林" RenderString="▒" Color="Green" />
     <part Name="TerrainTravel" Segments="3000" LostPercent="12" />
     <tag Name="Tier" Value="6" />
+    <tag Name="Rain" Value="3" />
     <tag Name="Floor" Value="Dirt" />
     <tag Name="Marks" Value="DirtMarks" />
     <tag Name="Cover" Value="Grass" />
@@ -142,6 +146,7 @@
     <part Name="Render" DisplayName="大湖" RenderString="≈" Color="Blue" />
     <part Name="TerrainTravel" Segments="2500" LostPercent="12" />
     <tag Name="Tier" Value="6" />
+    <tag Name="Rain" Value="3" />
     <tag Name="Floor" Value="Sand" />
     <tag Name="Marks" Value="SandMarks" />
     <tag Name="CoverPercent" Value="0" />
@@ -206,6 +211,7 @@
     <part Name="Render" DisplayName="水晶地" RenderString="♦" Color="Cyan" />
     <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
     <tag Name="Tier" Value="8" />
+    <tag Name="Rain" Value="6" />
     <tag Name="Floor" Value="Gravel" />
     <tag Name="Marks" Value="GravelMarks" />
     <tag Name="Cover" Value="CrystalFlower" />

@@ -60,7 +60,11 @@ internal sealed class TopBar : Console
         UiText.Print(this, placeX, 0, place, Palette.Of(DfColor.LightGray));
         var clockX = placeX - 2 - ClockPhases * 2;
         clock.Position = new Point(clockX * FontSize.X, 0);
-        var dateX = clockX - 2 - UiText.Width(date);
+        // 正在下雨下雪時，日夜圖左邊寫一個字
+        var sky = game.SkyOver(game.Zone) switch { Sky.Rain => "雨", Sky.Snow => "雪", _ => "" };
+        var skyX = clockX - (sky == "" ? 0 : UiText.Width(sky) + 1);
+        UiText.Print(this, skyX, 0, sky, Palette.Of(sky == "雨" ? DfColor.LightBlue : DfColor.White));
+        var dateX = skyX - 2 - UiText.Width(date);
         UiText.Print(this, dateX, 0, date, Palette.Of(DfColor.LightGray));
 
         // 中間一組，放在兩邊之間

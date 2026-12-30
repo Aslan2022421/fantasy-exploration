@@ -1,13 +1,13 @@
 namespace FantasyExploration.Engine;
 
 // 村民沒事時做的事（照 Qud 的 Bored 問 IdleQueryEvent、Bed、Chair、AIShopper、GoOnAShoppingSpree；出處見 design/trades.md）：
-// 晚上去空床睡、坐椅子、逛店；採田在 GameState.Farming。藍圖標籤 IdlesAround 的才會，有主人的床椅只給主人那一派
+// 晚上去空床睡、坐椅子、去店裡買東西；採田在 GameState.Farming。藍圖標籤 IdlesAround 的才會，有主人的床椅只給主人那一派
 public sealed partial class GameState
 {
     // 一張床、一張椅子這麼多回合內只給一個人
     public const int IdleReuse = 50;
 
-    // 每次沒事做時：去逛店的機率、每張椅子去坐或站起來的機率（%）；店旁邊沒有空位時亂走幾步
+    // 每次沒事做時：今天還沒買東西的，去店裡的機率、每張椅子去坐或站起來的機率（%）；店旁邊沒有空位時亂走幾步
     private const int ShopPercent = 25, SitPercent = 1, CrowdedStroll = 6;
 
     private const string ToBed = "Bed", ToChair = "Chair", ToShop = "Shop";
@@ -36,6 +36,7 @@ public sealed partial class GameState
         if ((c.X, c.Y) != (x, y) && WalkTo(c, x, y)) return;
         brain.EndErrand();
         if ((c.X, c.Y) != (x, y)) return;
+        if (errand == ToShop) { BuyBeside(c, brain); return; }
         var here = c.Zone!.ObjectsAt(x, y).ToList();
         if (errand == ToBed && here.Any(o => o.HasPart<Bed>() && !o.IsBroken))
         {
@@ -91,14 +92,14 @@ public sealed partial class GameState
         return false;
     }
 
-    // 逛店：走到最近一家開店的人旁邊。有名望的人與開店的人自己不逛（Qud 是有專名的不逛）
+    // 買東西：一天一次，走到最近一家有貨可買的店，到了就買。有名望的人與開店的人自己不買
     internal bool GoShopping(GameObject c, Brain brain)
     {
-        if (c.BlueprintTag("Shopper") == null || c.IsTrader || c.HasTag("Notable") || rng.Next(100) >= ShopPercent) return false;
+        if (c.BlueprintTag("Shopper") == null || c.IsTrader || c.HasTag("Notable") || brain.ShopDay == Today || rng.Next(100) >= ShopPercent) return false;
         var zone = c.Zone!;
-        var shop = zone.Creatures.Where(o => o.IsTrader && !o.IsDead).MinBy(o => Math.Max(Math.Abs(o.X - c.X), Math.Abs(o.Y - c.Y)));
+        var shop = zone.Creatures.Where(o => ForSale(o).Count > 0).MinBy(o => Math.Max(Math.Abs(o.X - c.X), Math.Abs(o.Y - c.Y)));
         if (shop == null) return false;
-        var spots = Neighbors(shop.X, shop.Y).Where(p => zone.CanEnter(c, p.x, p.y)).ToList();
+        var spots = Neighbors(shop.X, shop.Y).Where(p => (p.x, p.y) == (c.X, c.Y) || zone.CanEnter(c, p.x, p.y)).ToList();
         if (spots.Count == 0)
         {
             brain.SetStroll(CrowdedStroll);
@@ -109,4 +110,32 @@ public sealed partial class GameState
         Begin(c, brain, ToShop, x, y);
         return true;
     }
+
+    private int Today => (int)(Now.Ticks / Calendar.TurnsPerDay);
+
+    // 村民會跟他買的：補貨補來的日常的貨，同一樣有好幾份才買，至少留一份給冒險者
+    private static List<GameObject> ForSale(GameObject shop) => shop.IsTrader && !shop.IsDead && !shop.HasEffect<AsleepEffect>() && shop.GetPart<Inventory>() is { } bag
+        ? bag.Objects.Where(o => o.HasTag(Restocker.StockTag) && o.HasTag(EverydayTag) && !o.IsImportant && o.Count > 1).ToList() : new();
+
+    // 跟旁邊開店的人買一份，照原價。上次買的到這時已經用掉了。
+    // 簡化：村民的錢不另外記，付的錢直接多在店家身上；要做村民的收入時再換
+    private void BuyBeside(GameObject c, Brain brain)
+    {
+        var goods = Neighbors(c.X, c.Y).Select(p => c.Zone!.CreatureAt(p.x, p.y)).OfType<GameObject>()
+            .SelectMany(shop => ForSale(shop).Select(item => (shop, item))).ToList();
+        if (goods.Count == 0 || c.GetPart<Inventory>() is not { } bag) return;
+        var (seller, thing) = goods[rng.Next(goods.Count)];
+        brain.Shopped(Today);
+        bag.Objects.RemoveAll(o => o.HasTag(BoughtTag));
+        var bought = thing.Split(1);
+        bought.Tags.Remove(Restocker.StockTag);
+        bought.Tags[BoughtTag] = "1";
+        bag.Add(bought);
+        var coins = GameObjectFactory.Create("Coin");
+        coins.GetPart<Stacker>()!.Count = Math.Max(1, (int)Math.Ceiling(bought.ValueEach));
+        seller.GetPart<Inventory>()!.Add(coins);
+        if (c.Zone == Zone && Visible[c.X, c.Y]) Log.Add($"{c.Name}跟{seller.Name}買了{bought.BaseName}。");
+    }
+
+    private const string BoughtTag = "Bought";
 }

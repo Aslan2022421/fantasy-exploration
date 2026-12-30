@@ -64,6 +64,10 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
         TargetId = LostCount = ChaseTurns = PathFails = WaitTurns = 0;
     }
 
+    // 村民上次去店裡買東西是哪一天（Calendar.Ticks 算的天數）
+    public int ShopDay { get; set; } = -1;
+    internal void Shopped(int day) => ShopDay = day;
+
     public int LostCount { get; set; }
     public int ChaseTurns { get; set; }
     public int PathFails { get; set; }

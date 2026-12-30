@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 村民沒事時做的事（GameState.VillageLife）：睡床、坐椅子、逛店
+// 村民沒事時做的事（GameState.VillageLife）：睡床、坐椅子、去店裡買東西
 public class VillageLifeTests
 {
     public VillageLifeTests() => TestData.Load();
@@ -27,6 +27,14 @@ public class VillageLifeTests
         var o = GameObjectFactory.Create(blueprint);
         o.GetPart<Physics>()!.Owner = owner;
         g.Zone.Add(o, g.Player.X + dx, g.Player.Y + dy);
+        return o;
+    }
+
+    // 開店的人，貨補滿（Put 會清掉身上的東西）
+    private static GameObject Shop(GameState g, string blueprint, int dx)
+    {
+        var o = ConditionTests.Put(g, blueprint, dx, 0, hostile: false);
+        o.GetPart<Restocker>()!.Stock(new Random(1), 1);
         return o;
     }
 
@@ -115,9 +123,42 @@ public class VillageLifeTests
         foreach (var (blueprint, shops) in new[] { ("Villager", true), ("VillageElder", false), ("Merchant", false) })
         {
             var (g, o, _) = One(blueprint);
-            var smith = ConditionTests.Put(g, "Blacksmith", 25, 0, hostile: false);
+            var smith = Shop(g, "Blacksmith", 25);
             Assert.Equal(shops, Until(g, 200, () => Math.Max(Math.Abs(o.X - smith.X), Math.Abs(o.Y - smith.Y)) == 1));
         }
+    }
+
+    [Fact]
+    public void 村民到店裡買一份_付錢_一天一次()
+    {
+        var (g, o, brain) = One("Villager");
+        var shop = Shop(g, "Butcher", 20);
+        int Meat() => shop.GetPart<Inventory>()!.Objects.Where(i => i.HasTag(Restocker.StockTag) && i.HasPart<Food>()).Sum(i => i.Count);
+        GameObject? Bought() => o.GetPart<Inventory>()!.Objects.SingleOrDefault(i => i.HasTag("Bought"));
+        var (meat, coins) = (Meat(), GameState.CoinsOf(shop));
+        Assert.True(Until(g, 300, () => Bought() != null));
+        Assert.Equal(meat - 1, Meat());
+        Assert.True(GameState.CoinsOf(shop) > coins);
+        Assert.Equal(1, Bought()!.Count);
+        Assert.Contains(g.Log, l => l.Contains("買了"));
+        // 同一天不再去，隔天再買一份，前一天的用掉了
+        var day = brain.ShopDay;
+        while (g.Now.Ticks / Calendar.TurnsPerDay == day)
+        {
+            Assert.Equal(meat - 1, Meat());
+            g.Wait();
+        }
+        Assert.True(Until(g, 600, () => Meat() == meat - 2));
+        Assert.Equal(1, Bought()!.Count);
+    }
+
+    [Fact]
+    public void 店裡每樣留一份_沒得買就不去()
+    {
+        var (g, o, _) = One("Villager");
+        var shop = Shop(g, "Butcher", 20);
+        foreach (var item in shop.GetPart<Inventory>()!.Objects.Where(i => i.HasPart<Stacker>())) item.GetPart<Stacker>()!.Count = 1;
+        Assert.False(Until(g, 300, () => o.GetPart<Inventory>()!.Objects.Any(i => i.HasTag("Bought"))));
     }
 
     [Fact]

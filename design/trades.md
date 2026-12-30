@@ -82,6 +82,6 @@ Qud 的房子樣式（`Villages_BuildingStyle`）有方屋、圓屋、帳篷、�
 | 睡床 | 晚上沒事做時走去自己村子的空床睡 150、375 或 600 回合；一張床 50 回合內只給一個人 | Qud `Bed` 的 `IdleQueryEvent`、`AttemptSleep` |
 | 不睡的 | 鐵匠、藥師 | Qud `HumanTinker`、`HumanApothecary` 的 `NoSleep` |
 | 坐椅子 | 每次沒事做，每張椅子 1%；在旁邊就坐，遠的要 1d40 大於距離；坐著的也是 1% 站起來；一張椅子 50 回合內只給一個人 | Qud `Chair` 的 `IdleQueryEvent` |
-| 逛店 | 一般村民每次沒事做 25% 去最近的店，站在開店的人旁邊 | Qud `AIShopper`、`GoOnAShoppingSpree` |
+| 買東西 | 一般村民一天一次：還沒買的，每次沒事做 25% 去最近、有貨可買的店，到了買一份日常的貨 | 25% 照 Qud `AIShopper`；真的買東西是使用者定的，一天一次、每樣留一份是 Claude 定的 |
 
 逛店在 Qud 是市集（Six Day Stilt）的客人才有，生成村莊時會拿掉；使用者指定要做，所以機率照市集的。

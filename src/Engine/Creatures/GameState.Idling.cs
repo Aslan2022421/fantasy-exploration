@@ -33,7 +33,7 @@ public sealed partial class GameState
             Stroll(c, brain);
             return;
         }
-        if (!strolls && brain.Wanders && rng.Next(100) < chance && StartWandering(c, brain)) return;
+        if (!strolls && brain.Wanders && rng.Next(100) < chance && (GoDrinking(c, brain) || StartWandering(c, brain))) return;
         if (FindErrand(c, brain)) return;
         // 等 1～10 回合，這一次也算
         brain.WaitTurns = rng.Next(1, 11) - 1;

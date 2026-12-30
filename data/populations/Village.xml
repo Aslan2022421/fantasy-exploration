@@ -203,6 +203,23 @@
     </group>
   </population>
 
+  <!-- 酒館老闆：兩種酒各 4～6 杯，照 Qud 賣酒的人（VintnerInventory 的 WineWaterskin 4-6）；一杯 0.5 照 DF 酒館的 2 元換算。
+       自己帶的跟皮匠一樣 -->
+  <population Name="Innkeeper 1">
+    <group>
+      <object Blueprint="LeatherBoots" />
+      <table Name="Loot 1" Number="1-3" />
+    </group>
+  </population>
+
+  <population Name="Tavern Wares 1">
+    <group>
+      <object Blueprint="WineMug" Number="4-6" />
+      <object Blueprint="CiderMug" Number="4-6" />
+      <object Blueprint="Coin" Number="4d65-4" />
+    </group>
+  </population>
+
   <!-- 木匠：Qud 沒有專賣弓的人，數量照賣槍的 GunsmithInventory，槍換成同一階的弓、鉛彈換成木箭：
        Guns 1 是 3～4（短弓，1 階）、Guns 3 是 1（複合弓，3 階）、Lead Slug 30～50。Guns 2 我們沒有 2 階的弓；另外 3～4 份霰彈、電池這類的彈藥不放。
        木盾 1 面照 Tier1Wares 的 Wooden Buckler。自己帶的照 Gunsmith 的 Leather Boots、Leather Cloak、Junk 1 擲 1～3 次；錢幣跟商人一樣。

@@ -37,6 +37,7 @@ public sealed partial class GameState
         brain.EndErrand();
         if ((c.X, c.Y) != (x, y)) return;
         if (errand == ToShop) { BuyBeside(c, brain); return; }
+        if (errand == ToDrink) { SitAndDrink(c); return; }
         var here = c.Zone!.ObjectsAt(x, y).ToList();
         if (errand == ToBed && here.Any(o => o.HasPart<Bed>() && !o.IsBroken))
         {
@@ -82,6 +83,8 @@ public sealed partial class GameState
                 c.RemoveEffect(sitting);
                 return true;
             }
+            // 開店的人不佔酒館客人的位子
+            if (c.IsTrader && o.Blueprint == VillageBuilder.TavernChair) continue;
             var chair = o.GetPart<Chair>()!;
             var far = Math.Max(Math.Abs(o.X - c.X), Math.Abs(o.Y - c.Y));
             if (now - chair.LastIdleUsed < IdleReuse || !Open(o) || (far > 1 && rng.Next(1, 41) <= far)) continue;
@@ -117,8 +120,7 @@ public sealed partial class GameState
     private static List<GameObject> ForSale(GameObject shop) => shop.IsTrader && !shop.IsDead && !shop.HasEffect<AsleepEffect>() && shop.GetPart<Inventory>() is { } bag
         ? bag.Objects.Where(o => o.HasTag(Restocker.StockTag) && o.HasTag(EverydayTag) && !o.IsImportant && o.Count > 1).ToList() : new();
 
-    // 跟旁邊開店的人買一份，照原價。上次買的到這時已經用掉了。
-    // 簡化：村民的錢不另外記，付的錢直接多在店家身上；要做村民的收入時再換
+    // 跟旁邊開店的人買一份，照原價。上次買的到這時已經用掉了
     private void BuyBeside(GameObject c, Brain brain)
     {
         var goods = Neighbors(c.X, c.Y).Select(p => c.Zone!.CreatureAt(p.x, p.y)).OfType<GameObject>()
@@ -131,9 +133,7 @@ public sealed partial class GameState
         bought.Tags.Remove(Restocker.StockTag);
         bought.Tags[BoughtTag] = "1";
         bag.Add(bought);
-        var coins = GameObjectFactory.Create("Coin");
-        coins.GetPart<Stacker>()!.Count = Math.Max(1, (int)Math.Ceiling(bought.ValueEach));
-        seller.GetPart<Inventory>()!.Add(coins);
+        Pay(seller, bought.ValueEach);
         if (c.Zone == Zone && Visible[c.X, c.Y]) Log.Add($"{c.Name}跟{seller.Name}買了{bought.BaseName}。");
     }
 

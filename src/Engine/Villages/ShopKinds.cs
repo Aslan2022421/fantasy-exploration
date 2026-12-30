@@ -13,6 +13,7 @@ public sealed record ShopKind(string Blueprint, string Sells, string Word = "mer
         new("Butcher", "肉", "butcher"),
         new("Tanner", "皮做的衣鞋", "tanner", Maker: true),
         new("Carpenter", "弓、箭、木盾、木材", "carpenter", Maker: true),
+        new("Innkeeper", "酒"),
         new("Greengrocer", "蘆葦根", Goods: "goods.veg"),
         new("MarketApothecary", "藥草、繃帶、藥水", "apothecary"),
         new("MarketFruit", "水果", Goods: "goods.fruit"),

@@ -116,6 +116,9 @@
     <description>幾塊木板釘成的椅子。</description>
   </object>
 
+  <!-- 酒館的椅子：跟一般椅子一樣，客人認這一種來坐（GameState.Tavern） -->
+  <object Name="TavernChair" Inherits="Chair" />
+
   <object Name="Chest" Inherits="Object">
     <part Name="Render" DisplayName="箱子" RenderString="■" Color="Brown" RenderLayer="4" />
     <part Name="Physics" Takeable="true" Weight="1" />
@@ -261,6 +264,16 @@
     <part Name="Restocker" Table="Carpenter Wares" />
     <tag Name="Merchant" />
     <description>頭髮裡卡著木屑，耳朵後面夾著一截炭筆。</description>
+  </object>
+
+  <!-- 酒館老闆：行業照紫色晶石的 Innkeeper 與 DF 的 tavern keeper，數值跟商人一樣（design/trades.md） -->
+  <object Name="Innkeeper" Inherits="Villager">
+    <part Name="Render" DisplayName="酒館老闆" Color="Magenta" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="40" />
+    <part Name="Restocker" Table="Tavern Wares" />
+    <tag Name="Merchant" />
+    <description>肩上搭著一條抹布，眼睛一直在數屋裡有幾個人。</description>
   </object>
 
   <object Name="Goat" Inherits="Animal">

@@ -35,6 +35,23 @@
     <description>獸皮縫的袋子，裡頭裝著蘋果酒，散著淡淡的果香。</description>
   </object>
 
+  <!-- 酒館賣的一杯酒：喝掉就沒了（Mug） -->
+  <object Name="WineMug" Inherits="Item">
+    <part Name="Render" DisplayName="一杯葡萄酒" RenderString="u" Color="Red" RenderLayer="4" />
+    <part Name="Physics" Takeable="true" Weight="1" />
+    <part Name="Stacker" />
+    <part Name="Mug" Holds="Wine" />
+    <part Name="Commerce" Value="0.5" />
+    <tag Name="Category" Value="食物" />
+    <description>陶杯裡的葡萄酒，杯口還沾著一點渣。</description>
+  </object>
+
+  <object Name="CiderMug" Inherits="WineMug">
+    <part Name="Render" DisplayName="一杯蘋果酒" Color="Yellow" />
+    <part Name="Mug" Holds="Cider" />
+    <description>陶杯裡的蘋果酒，聞起來甜甜的。</description>
+  </object>
+
   <object Name="Food" Inherits="Item">
     <part Name="Render" DisplayName="食物" RenderString="%" Color="Brown" RenderLayer="4" />
     <part Name="Physics" Takeable="true" Weight="1" />

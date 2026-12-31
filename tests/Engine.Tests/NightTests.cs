@@ -1,0 +1,151 @@
+using FantasyExploration.Engine;
+
+namespace FantasyExploration.Engine.Tests;
+
+// 晚上的作息（GameState.Nights）、每人一張床（VillageBuilder.AssignBeds）、旅店二樓（InnUpstairs）
+public class NightTests
+{
+    public NightTests() => TestData.Load();
+
+    private static int Turns(GameState g, int hour) => (hour * Calendar.TurnsPerHour - g.Now.TurnOfDay + Calendar.TurnsPerDay) % Calendar.TurnsPerDay;
+
+    // 等到幾點：時間照跑，冒險者站著不動
+    private static void Until(GameState g, int hour)
+    {
+        for (var i = Turns(g, hour); i > 0; i--) g.Wait();
+    }
+
+    private static GameState Home(int seed)
+    {
+        var g = new GameState(seed);
+        TestData.NeverTired(g);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
+        return g;
+    }
+
+    private static List<GameObject> Folk(GameState g) => g.World.Zones.Values.Where(z => (z.WX, z.WY) == (g.Zone.WX, g.Zone.WY))
+        .SelectMany(z => z.Creatures).Where(o => o.HasPart<Talker>() && !o.IsDead).ToList();
+
+    [Fact]
+    public void 每個人都有自己的床_店家睡店裡_老闆睡二樓()
+    {
+        foreach (var seed in new[] { 7, 8 })
+        {
+            var zm = new ZoneManager(seed);
+            foreach (var v in zm.Villages.Take(12))
+            {
+                var (zone, plan) = (zm.GetZone(v.x, v.y, Zone.SurfaceZ), VillagePlan.Of(zm, v.x, v.y));
+                var folk = zone.Creatures.Where(o => o.HasPart<Talker>()).ToList();
+                var beds = folk.Select(o => o.GetPart<Brain>()!).Select(b => (b.BedX, b.BedY, b.BedUp)).ToList();
+                Assert.All(beds, b => Assert.True(b.BedX >= 0));
+                Assert.Equal(beds.Count, beds.Distinct().Count());
+                foreach (var o in folk)
+                {
+                    var b = o.GetPart<Brain>()!;
+                    var level = b.BedUp ? zm.GetZone(v.x, v.y, InnUpstairs.Z) : zone;
+                    Assert.Contains(level.ObjectsAt(b.BedX, b.BedY), t => t.HasPart<Bed>() && t.HasTag(VillageBuilder.TakenBed));
+                    Assert.Equal(o.Blueprint == "Innkeeper", b.BedUp);
+                    if (o.IsTrader && plan.HouseOf(o.Blueprint) is { } shop) Assert.True(shop.Covers(b.BedX, b.BedY));
+                    if (o.Blueprint == "VillageElder") Assert.True(plan.Houses[0].Covers(b.BedX, b.BedY));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void 晚上十點睡自己的床_五點起來_老闆上樓又下樓()
+    {
+        var g = Home(1);
+        Until(g, 21);
+        Assert.DoesNotContain(Folk(g), o => o.HasEffect<AsleepEffect>());
+        Until(g, 0);
+        Assert.All(Folk(g), o =>
+        {
+            var b = o.GetPart<Brain>()!;
+            Assert.True(o.HasEffect<AsleepEffect>(), o.Name);
+            Assert.Equal((b.BedX, b.BedY, b.BedUp), (o.X, o.Y, o.Zone!.Z == InnUpstairs.Z));
+        });
+        // 睡到一半存檔，照樣睡、照樣起床
+        g = ConditionTests.Reload(g);
+        Until(g, 4);
+        Assert.All(Folk(g), o => Assert.True(o.HasEffect<AsleepEffect>(), o.Name));
+        Until(g, 7);
+        Assert.All(Folk(g), o => Assert.False(o.HasEffect<AsleepEffect>(), o.Name));
+        Assert.Equal(Zone.SurfaceZ, Folk(g).Single(o => o.Blueprint == "Innkeeper").Zone!.Z);
+    }
+
+    [Fact]
+    public void 半夜才走進聚落_大家已經在床上_衛兵守夜的醒著()
+    {
+        var g = Home(1);
+        Until(g, 1);
+        var s = g.World.Villages.Select(v => g.World.SettlementAt(v.x, v.y)!).First(s => s.Size == SettlementSize.Large);
+        var at = s.Zones.First(z => WorkHouses.Civic(g.World, z.x, z.y).Contains(WorkHouses.Castle));
+        g.GoTo(at.x, at.y);
+        Assert.All(Folk(g), o => Assert.Equal(!o.GetPart<Brain>()!.NightWatch, o.HasEffect<AsleepEffect>()));
+        Assert.Equal(WorkHouses.NightGuards, Folk(g).Count(o => o.GetPart<Brain>()!.NightWatch));
+        // 早上換班
+        Until(g, 9);
+        Assert.All(Folk(g).Where(o => o.Blueprint == WorkHouses.Guard), o => Assert.Equal(o.GetPart<Brain>()!.NightWatch, o.HasEffect<AsleepEffect>()));
+        Until(g, 15);
+        Assert.DoesNotContain(Folk(g), o => o.HasEffect<AsleepEffect>());
+    }
+
+    // 樓上的客床與樓下的樓梯；冒險者走上去、睡客床、走下來，樓上屋外走不出去
+    [Fact]
+    public void 冒險者上二樓睡客房()
+    {
+        var g = Home(1);
+        var stairs = g.Zone.AllObjects().Single(o => o.HasPart<StairsUp>());
+        g.Zone.TryMove(g.Player, stairs.X, stairs.Y);
+        Assert.True(g.Climb(down: false));
+        Assert.Equal((InnUpstairs.Z, stairs.X, stairs.Y), (g.Zone.Z, g.Player.X, g.Player.Y));
+        Assert.Equal("旅店，二樓", g.Zone.Location);
+        // 白天亮著
+        Assert.True(g.Visible.Cast<bool>().Count(v => v) > 5);
+        Assert.False(g.Climb(down: false));
+        var beds = g.Zone.AllObjects().Where(o => o.Blueprint == "InnBed").ToList();
+        Assert.Equal(3, beds.Count);
+        var reach = ZoneBuilder.Reachable(g.Zone, g.Player.X, g.Player.Y);
+        Assert.False(reach[0, 0]);
+        g.Zone.TryMove(g.Player, beds[0].X, beds[0].Y);
+        Assert.True(g.Sleep(beds[0], 150));
+        while (g.AutoRunning) g.TickAuto();
+        g.Zone.TryMove(g.Player, stairs.X, stairs.Y);
+        Assert.True(g.Climb(down: true));
+        Assert.Equal(Zone.SurfaceZ, g.Zone.Z);
+    }
+
+    // 冒險者在樓上待到半夜：樓下停著，老闆照樣上樓睡
+    [Fact]
+    public void 人在樓上時老闆也會上來睡()
+    {
+        var g = Home(1);
+        Until(g, 20);
+        var stairs = g.Zone.AllObjects().Single(o => o.HasPart<StairsUp>());
+        g.Zone.TryMove(g.Player, stairs.X, stairs.Y);
+        Assert.True(g.Climb(down: false));
+        var bed = g.Zone.AllObjects().First(o => o.Blueprint == "InnBed");
+        g.Zone.TryMove(g.Player, bed.X, bed.Y);
+        Until(g, 0);
+        var keeper = Folk(g).Single(o => o.Blueprint == "Innkeeper");
+        Assert.Equal(g.Zone, keeper.Zone);
+        Assert.True(keeper.HasEffect<AsleepEffect>());
+        Until(g, 7);
+        Assert.Equal(Zone.SurfaceZ, Folk(g).Single(o => o.Blueprint == "Innkeeper").Zone!.Z);
+    }
+
+    // 自己的床讓人佔了：不去睡，也不會卡住
+    [Fact]
+    public void 冒險者佔了村民的床()
+    {
+        var g = Home(2);
+        Until(g, 21);
+        var who = Folk(g).First(o => o.Blueprint == "Villager");
+        var b = who.GetPart<Brain>()!;
+        g.Zone.TryMove(g.Player, b.BedX, b.BedY);
+        Until(g, 0);
+        Assert.False(who.HasEffect<AsleepEffect>());
+        Assert.True(Folk(g).Count(o => o.HasEffect<AsleepEffect>()) >= Folk(g).Count - 1);
+    }
+}

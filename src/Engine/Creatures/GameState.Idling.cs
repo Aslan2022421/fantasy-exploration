@@ -20,10 +20,11 @@ public sealed partial class GameState
         if (brain.StrollSteps > 0) { Stroll(c, brain); return; }
         if (brain.Errand.Length > 0) { KeepErrand(c, brain); return; }
         if (brain.WaitTurns > 0) { brain.WaitTurns--; return; }
+        if (KeepHours(c, brain)) return;
         if (Flock(c) || GoHarvest(c, brain) || GoShopping(c, brain)) return;
 
         var strolls = c.HasTag("Wanderer");
-        if (!brain.Wanders && !strolls && brain.HomeX >= 0 && (c.X, c.Y) != (brain.HomeX, brain.HomeY)
+        if (!brain.Wanders && !strolls && brain.HomeX >= 0 && !c.HasEffect<SittingEffect>() && (c.X, c.Y) != (brain.HomeX, brain.HomeY)
             && WalkTo(c, brain.HomeX, brain.HomeY)) return;
 
         var chance = c.HasTag("Restless") ? 100 : strolls ? StrollPercent : WanderPercent;
@@ -33,7 +34,7 @@ public sealed partial class GameState
             Stroll(c, brain);
             return;
         }
-        if (!strolls && brain.Wanders && rng.Next(100) < chance && (GoSomewhere(c, brain) || StartWandering(c, brain))) return;
+        if (!strolls && brain.Wanders && rng.Next(100) < chance && (IsEvening(brain) ? GoDrinking(c, brain) || GoHome(c, brain) : GoSomewhere(c, brain) || StartWandering(c, brain))) return;
         if (FindErrand(c, brain)) return;
         // 等 1～10 回合，這一次也算
         brain.WaitTurns = rng.Next(1, 11) - 1;

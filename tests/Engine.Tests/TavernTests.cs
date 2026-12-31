@@ -17,7 +17,8 @@ public class TavernTests
             var keeper = Assert.Single(zone.Creatures, o => o.Blueprint == "Innkeeper");
             var chairs = zone.AllObjects().Where(o => o.Blueprint == "TavernChair").ToList();
             Assert.InRange(chairs.Count, 3, 4);
-            Assert.Equal(3, zone.AllObjects().Count(o => o.Blueprint == "InnBed"));
+            // 客房在二樓
+            Assert.DoesNotContain(zone.AllObjects(), o => o.Blueprint == "InnBed");
             var room = VillageBuilder.Rooms(zone, elders: true).Single(r => r.Contains((keeper.X, keeper.Y)));
             Assert.All(chairs, c => Assert.Contains((c.X, c.Y), room));
             // 老闆有種族與名字，跟其他村民一樣

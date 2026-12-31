@@ -66,7 +66,7 @@ public sealed class Torch : Part, IHandle<EndTurnEvent>, IHandle<GetActionsEvent
         // 自動點熄：冒險者拿著的，地表白天熄掉（自己點著的不熄），晚上與地下點著，不花時間
         if (mine && game!.Options.AutoTorch)
         {
-            if (game.Zone.Z != Zone.SurfaceZ || !game.Now.IsDay)
+            if (game.Zone.Z > Zone.SurfaceZ || !game.Now.IsDay)
             {
                 Set(true);
                 ByHand = false;

@@ -28,6 +28,8 @@ public static partial class VillageBuilder
     public static void Build(Zone zone, VillagePlan plan, int folk, Random rng, Random folkRng, Random? merchantRng = null, bool elder = true)
     {
         foreach (var house in plan.Houses) Raise(zone, house, plan, rng);
+        // 旅店往二樓的樓梯，先放好，其他東西才會避開
+        if (InnUpstairs.Of(plan) is { } up) zone.Add(GameObjectFactory.Create(InnUpstairs.GoingUp, rng), up.Stairs.x, up.Stairs.y);
         // 住家的床與桌子靠牆（Villages_BuildingContents_Dwelling_House 的 *Sleep、*Storage：AlongInsideWall），村長家多一個箱子
         for (var i = 0; i < plan.Houses.Count; i++)
         {

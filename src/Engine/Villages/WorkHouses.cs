@@ -42,8 +42,8 @@ public static class WorkHouses
 
     public const string Castle = "Castle", Barracks = "Barracks", Guard = "Guard", GuardBed = "GuardBed";
 
-    // 一座兵營幾個衛兵：一張床一個；城堡裡面站幾個（自訂）
-    public const int Guards = 5, InCastle = 2;
+    // 一座兵營幾個衛兵：一張床一個；其中幾個守夜（自訂），其他的站白天
+    public const int Guards = 5, NightGuards = 3;
 
     private const string Graveyard = "Graveyard", Grave = "VillageGrave";
     private const int EmptyGravePercent = 30;
@@ -143,20 +143,29 @@ public static class WorkHouses
         }
     }
 
-    // 衛兵站定點（Qud 的 Guard）：兩個在城堡裡，其他的在公家房子的牆外
+    // 衛兵站定點（Qud 的 Guard）：守夜的站在城堡與兵營的門旁，沒有城堡的加上鎮公所；白天的站在城堡裡，沒有城堡的在公家房子的牆外
     private static void AddGuards(Zone zone, VillagePlan plan, Random rng)
     {
         if (plan.HouseOf(Barracks) is not { } barracks) return;
         var castle = plan.HouseOf(Castle);
         var outside = new[] { castle, plan.HouseOf("Hall"), barracks }.OfType<House>().SelectMany(h => VillageBuilder.OutsideWalls(zone, h.Cells.ToHashSet())).Distinct().ToList();
+        var gates = new[] { castle ?? plan.HouseOf("Hall"), barracks }.OfType<House>().ToList();
         for (var i = 0; i < Guards; i++)
         {
-            var spots = i < InCastle && castle != null ? VillageBuilder.FreeSpots(zone, castle.Cells).Others : outside;
+            var night = i < NightGuards;
+            var spots = !night && castle != null ? VillageBuilder.FreeSpots(zone, castle.Cells).Others : outside.ToList();
             if (spots.Count == 0) spots = VillageBuilder.FreeSpots(zone, barracks.Cells).Others;
             if (spots.Count == 0) return;
             var (x, y) = spots[rng.Next(spots.Count)];
+            if (night)
+            {
+                var gate = gates[i % gates.Count];
+                var door = plan.Doors.First(d => gate.OnWall(d.x, d.y));
+                (x, y) = spots.OrderBy(p => (p.x - door.x) * (p.x - door.x) + (p.y - door.y) * (p.y - door.y)).ThenBy(p => p).First();
+            }
             outside.Remove((x, y));
-            VillageBuilder.Place(zone, Guard, x, y, rng, zone.Tier);
+            var guard = VillageBuilder.Place(zone, Guard, x, y, rng, zone.Tier).GetPart<Brain>()!;
+            if (night) guard.WatchesNights();
         }
     }
 

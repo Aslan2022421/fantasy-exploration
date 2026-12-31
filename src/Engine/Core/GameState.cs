@@ -97,6 +97,7 @@ public sealed partial class GameState
     private void TurnPassed()
     {
         QuestsEachTurn();
+        FloorsEachTurn();
         WatchSky();
     }
 
@@ -240,11 +241,11 @@ public sealed partial class GameState
     // 看不看得清要不要看亮度（測試不管光線時關掉）
     public bool UseLight { get; set; } = true;
 
-    // 這一區每一格多亮：光源，地表再加日光
+    // 這一區每一格多亮：光源，地表與樓上再加日光
     private LightLevel[,] LightHere()
     {
         var light = Lighting.Compute(Zone, Player);
-        if (Zone.Z == Zone.SurfaceZ) Lighting.AddDaylight(light, Player, Now.DaylightRadius);
+        if (Zone.Z <= Zone.SurfaceZ) Lighting.AddDaylight(light, Player, Now.DaylightRadius);
         return light;
     }
 

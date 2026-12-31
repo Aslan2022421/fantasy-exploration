@@ -101,6 +101,24 @@
     <description>桌上堆著一疊一疊的紙，墨水瓶沒有蓋。</description>
   </object>
 
+  <!-- 旅店的樓梯，與二樓屋外看出去的半空中（InnUpstairs） -->
+  <object Name="InnStairsUp" Inherits="StairsUp">
+    <part Name="Render" DisplayName="上二樓的樓梯" />
+    <description>木板釘的樓梯，中間踩得凹下去。</description>
+  </object>
+
+  <object Name="InnStairsDown" Inherits="StairsDown">
+    <part Name="Render" DisplayName="下樓的樓梯" />
+    <description>聽得到樓下大廳的聲音。</description>
+  </object>
+
+  <object Name="OpenAir" Inherits="Object">
+    <part Name="Render" DisplayName="半空中" RenderString=" " Color="Black" RenderLayer="0" />
+    <part Name="Physics" Solid="true" />
+    <tag Name="NoDamage" />
+    <description>窗外就是半空中。</description>
+  </object>
+
   <!-- 兵營的床：只給衛兵睡（GameState.VillageLife） -->
   <object Name="GuardBed" Inherits="Bed" />
 

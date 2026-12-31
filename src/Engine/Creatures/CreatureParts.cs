@@ -77,6 +77,15 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     public int HomeX { get; set; } = -1;
     public int HomeY { get; set; } = -1;
     public int StrollSteps { get; set; }
+
+    // 自己的床在哪一格，-1 是沒有；BedUp 是在旅店二樓。NightWatch 是守夜的衛兵（GameState.Nights）
+    public int BedX { get; set; } = -1;
+    public int BedY { get; set; } = -1;
+    public bool BedUp { get; set; }
+    public bool NightWatch { get; set; }
+    internal void SleepsAt(int x, int y, bool up) => (BedX, BedY, BedUp) = (x, y, up);
+    internal void WatchesNights() => NightWatch = true;
+
     public string Errand { get; set; } = "";
     public int ErrandX { get; set; } = -1;
     public int ErrandY { get; set; } = -1;
@@ -96,6 +105,9 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     // 去做一件閒事；做完或不做了
     internal void SetErrand(string errand, int x, int y) => (Errand, ErrandX, ErrandY) = (errand, x, y);
     internal void EndErrand() => Errand = "";
+
+    // 原地等幾次行動
+    internal void Pause(int turns) => WaitTurns = turns;
 
     // 隨便亂走幾步
     internal void SetStroll(int steps) => StrollSteps = steps;

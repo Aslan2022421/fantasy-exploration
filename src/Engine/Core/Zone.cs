@@ -46,7 +46,7 @@ public sealed partial class Zone
     public long ActiveUntil { get; set; } = -1;
 
     public int Depth => Z - SurfaceZ;
-    public string Location => IsWorldMap ? Name : Depth == 0 ? $"{Name}，地表" : $"{Name}，地下第{Depth}層";
+    public string Location => IsWorldMap ? Name : Depth == 0 ? $"{Name}，地表" : Depth < 0 ? $"{Name}，二樓" : $"{Name}，地下第{Depth}層";
 
     public Zone()
     {

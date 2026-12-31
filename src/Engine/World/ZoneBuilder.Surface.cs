@@ -64,7 +64,7 @@ public static partial class ZoneBuilder
                 Person.LeanOf(card.Nation.Life.Id), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Person.TemperSalt)));
             VillageTrades.Fill(zm, zone, land, trades: center);
             RoadShape.IntoVillage(zm, zone, plan.Square.Center);
-            VillageBuilder.AddStreetLamps(zone, plan, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.StreetLampSalt)));
+            VillageBuilder.AssignBeds(zone, plan, elder: center, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BedSalt)));
             VillageBuilder.AddKitchen(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.KitchenSalt)));
             return zone;
         }

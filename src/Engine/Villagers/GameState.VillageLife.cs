@@ -39,9 +39,11 @@ public sealed partial class GameState
         if (errand == ToShop) { BuyBeside(c, brain); return; }
         if (errand == ToDrink) { SitAndDrink(c); return; }
         if (errand == ToWork) { WorkBeside(c); return; }
+        if (errand == ToStairs) { ClimbHere(c); return; }
         var here = c.Zone!.ObjectsAt(x, y).ToList();
         if (errand == ToBed && here.Any(o => o.HasPart<Bed>() && !o.IsBroken))
         {
+            if ((x, y) == (brain.BedX, brain.BedY)) { LieDown(c, brain); return; }
             c.GetEffect<SittingEffect>()?.StandUp();
             c.ApplyEffect(new AsleepEffect { Voluntary = true, Duration = Bed.Lengths[rng.Next(Bed.Lengths.Length)], OnBed = true, BedX = x, BedY = y });
         }
@@ -63,10 +65,11 @@ public sealed partial class GameState
     {
         if (c.BlueprintTag("IdlesAround") == null) return false;
         var (zone, now) = (c.Zone!, (int)Actions.Turns);
-        var sleepy = !Now.IsDay && c.BlueprintTag("NoSleep") == null;
+        // 有自己的床的在 GameState.Nights
+        var sleepy = brain.BedX < 0 && !Now.IsDay && c.BlueprintTag("NoSleep") == null;
         bool Mine(GameObject o) => o.Owner.Length == 0 || o.Owner == brain.Faction;
         // 旅店的床給客人，兵營的床給衛兵，衛兵也只睡那裡
-        bool Beds(GameObject o) => o.HasPart<Bed>() && o.Blueprint != VillageBuilder.InnBed && (o.Blueprint == WorkHouses.GuardBed) == (c.Blueprint == WorkHouses.Guard);
+        bool Beds(GameObject o) => o.HasPart<Bed>() && o.Blueprint != VillageBuilder.InnBed && !o.HasTag(VillageBuilder.TakenBed) && (o.Blueprint == WorkHouses.GuardBed) == (c.Blueprint == WorkHouses.Guard);
         bool Open(GameObject o) => (o.X, o.Y) == (c.X, c.Y) || zone.CanEnter(c, o.X, o.Y);
         var things = zone.AllObjects().Where(o => (Beds(o) || o.HasPart<Chair>()) && !o.IsBroken && Mine(o)).ToArray();
         rng.Shuffle(things);
@@ -86,6 +89,8 @@ public sealed partial class GameState
                 c.RemoveEffect(sitting);
                 return true;
             }
+            // 守著一個地方的人只坐附近的，不然一坐下又走回去
+            if (!brain.Wanders && Math.Max(Math.Abs(o.X - brain.HomeX), Math.Abs(o.Y - brain.HomeY)) > AtHome) continue;
             // 開店的人不佔酒館客人的位子
             if (c.IsTrader && o.Blueprint == VillageBuilder.TavernChair) continue;
             var chair = o.GetPart<Chair>()!;
@@ -101,7 +106,7 @@ public sealed partial class GameState
     // 買東西：一天一次，走到最近一家有貨可買的店，到了就買。有名望的人與開店的人自己不買
     internal bool GoShopping(GameObject c, Brain brain)
     {
-        if (c.BlueprintTag("Shopper") == null || c.IsTrader || c.HasTag("Notable") || brain.ShopDay == Today || rng.Next(100) >= ShopPercent) return false;
+        if (c.BlueprintTag("Shopper") == null || c.IsTrader || c.HasTag("Notable") || brain.ShopDay == Today || IsEvening(brain) || rng.Next(100) >= ShopPercent) return false;
         var zone = c.Zone!;
         var shop = zone.Creatures.Where(o => ForSale(o).Count > 0).MinBy(o => Math.Max(Math.Abs(o.X - c.X), Math.Abs(o.Y - c.Y)));
         if (shop == null) return false;

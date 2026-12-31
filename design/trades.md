@@ -96,8 +96,8 @@ Qud 的房子樣式（`Villages_BuildingStyle`）有方屋、圓屋、帳篷、�
 
 | 做什麼 | 規則 | 出處 |
 |---|---|---|
-| 睡床 | 晚上沒事做時走去自己村子的空床睡 150、375 或 600 回合；一張床 50 回合內只給一個人 | Qud `Bed` 的 `IdleQueryEvent`、`AttemptSleep` |
-| 不睡的 | 鐵匠、藥師 | Qud `HumanTinker`、`HumanApothecary` 的 `NoSleep` |
+| 睡床 | 有自己的床的 22:00 睡到天亮（`plan/world.md`「聚落的房間」）；沒有的晚上沒事做時走去自己村子的空床睡 150、375 或 600 回合，一張床 50 回合內只給一個人 | Qud `Bed` 的 `IdleQueryEvent`、`AttemptSleep` |
+| 不睡的 | 沒有自己的床的鐵匠、藥師 | Qud `HumanTinker`、`HumanApothecary` 的 `NoSleep` |
 | 坐椅子 | 每次沒事做，每張椅子 1%；在旁邊就坐，遠的要 1d40 大於距離；坐著的也是 1% 站起來；一張椅子 50 回合內只給一個人 | Qud `Chair` 的 `IdleQueryEvent` |
 | 工作 | 白天閒下來要走走時，去一個工作的地方站著做，一個地方 50 回合內只給一個人 | DF 的村民在工坊做事；怎麼挑、站多久跟酒館一樣 |
 | 買東西 | 一般村民一天一次：還沒買的，每次沒事做 25% 去最近、有貨可買的店，到了買一份日常的貨 | 25% 照 Qud `AIShopper`；真的買東西是使用者定的，一天一次、每樣留一份是 Claude 定的 |

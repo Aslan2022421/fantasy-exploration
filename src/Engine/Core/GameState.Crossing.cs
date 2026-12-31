@@ -65,7 +65,7 @@ public sealed partial class GameState
     {
         if (PlayerDead || !Zone.ObjectsAt(Player.X, Player.Y).Any(o => down ? o.HasPart<StairsDown>() : o.HasPart<StairsUp>())) return false;
         var z = Zone.Z + (down ? 1 : -1);
-        if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || BlockedByEnclosure() || TooHeavyToMove() || !PlayerCanLeave()) return false;
+        if (!World.HasLevel(Zone.WX, Zone.WY, z) || BlockedByEnclosure() || TooHeavyToMove() || !PlayerCanLeave()) return false;
         MoveTo(World.GetZone(Zone.WX, Zone.WY, z), Player.X, Player.Y);
         Spend(ActionManager.MoveCost(PlayerMoveSpeed));
         return true;
@@ -83,6 +83,7 @@ public sealed partial class GameState
     {
         var visitedBefore = next.Seen.Cast<bool>().Any(seen => seen);
         var discovered = IsNewVillage(next);
+        SettleFolk(next);
         next.Add(Player, x, y);
         LeftZone(Player);
         Zone = next;

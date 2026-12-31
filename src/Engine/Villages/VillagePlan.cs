@@ -112,7 +112,7 @@ public sealed class VillagePlan
         for (var i = 0; i < lots.Count && Houses.Count(h => h.IsHome) < wanted; i++)
             if (i != inn && Fits(i)) Build(lots[i], keep, rng, styleRng);
         if (Houses.Count(h => h.IsHome) < FewestHouses) return null;
-        // 旅店要隔得出客房，也不能比一般住家小，不然整座重切
+        // 旅店的二樓要排得出客房，也不能比一般住家小，不然整座重切
         if (grand != null && HouseOf(grand) is { Walls: var big } && (Math.Max(big.Width, big.Height) < VillageBuilder.InnLength
             || big.Width * big.Height < Houses.Where(h => h.IsHome).Average(h => h.Walls.Width * h.Walls.Height))) return null;
         // 城堡裡面至少 11×6（舊版 v0.1.7 的 castle）

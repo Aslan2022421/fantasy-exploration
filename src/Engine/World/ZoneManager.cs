@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 管世界上所有的區（照 Qud 的 ZoneManager）：區用到才生成，生成用的種子由世界種子和區的編號決定，
 // 所以同一個世界、同一區不管什麼時候生成都一樣；生成過的區留著（存檔時一起存），回去時原樣還在。
-// 大小照 Qud：世界地圖 80×25 格，一格是 3×3 區；第 10 層是地表，11～49 是地下
+// 大小照 Qud：世界地圖 80×25 格，一格是 3×3 區；第 10 層是地表，11～49 是地下，第 9 層是旅店的二樓
 public sealed partial class ZoneManager
 {
     public const int MapWidth = Zone.Width, MapHeight = Zone.Height, ZonesPerCell = 3;
@@ -123,10 +123,19 @@ public sealed partial class ZoneManager
     public static bool Exists(int wx, int wy, int z) =>
         wx >= 0 && wy >= 0 && wx < WorldWidth && wy < WorldHeight && z >= Zone.SurfaceZ && z <= MaxZ;
 
+    // 有沒有這一層：地表與地下，加上旅店的二樓
+    public bool HasLevel(int wx, int wy, int z) => Exists(wx, wy, z)
+        || (z == InnUpstairs.Z && Exists(wx, wy, Zone.SurfaceZ) && HasHouses(wx, wy) && VillagePlan.Of(this, wx, wy).HouseOf(VillageBuilder.Innkeeper) != null);
+
     public Zone GetZone(int wx, int wy, int z)
     {
-        if (!Exists(wx, wy, z)) throw new ArgumentOutOfRangeException(nameof(z), $"世界外的區 {MakeId(wx, wy, z)}");
+        if (!HasLevel(wx, wy, z)) throw new ArgumentOutOfRangeException(nameof(z), $"世界外的區 {MakeId(wx, wy, z)}");
         if (zones.TryGetValue(MakeId(wx, wy, z), out var zone)) return zone;
+        if (z < Zone.SurfaceZ)
+        {
+            Restore(zone = InnUpstairs.Build(this, wx, wy));
+            return zone;
+        }
         var rng = new Random(ZoneSeed(wx, wy, z, 0));
         zone = z == Zone.SurfaceZ ? ZoneBuilder.Surface(this, wx, wy, rng) : ZoneBuilder.Cave(this, wx, wy, z, rng);
         zone.TierOverride = RuinLevel(wx, wy, z)?.Tier;

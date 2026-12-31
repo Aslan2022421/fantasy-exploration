@@ -147,7 +147,7 @@ public sealed partial class GameState
             return;
         }
         var z = Zone.Z + (dz > 0 ? 1 : -1);
-        if (!ZoneManager.Exists(Zone.WX, Zone.WY, z) || World.GetZone(Zone.WX, Zone.WY, z).CreatureAt(Player.X, Player.Y) is not { } target)
+        if (!World.HasLevel(Zone.WX, Zone.WY, z) || World.GetZone(Zone.WX, Zone.WY, z).CreatureAt(Player.X, Player.Y) is not { } target)
         {
             Log.Add("那裡沒有可以攻擊的對象。");
             return;

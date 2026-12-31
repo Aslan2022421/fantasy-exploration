@@ -51,6 +51,12 @@ def slowest(report):
     print(f"每一項加起來 {sum(r[0] for r in rows):.0f} 秒，最慢的 {SHOW} 項占 {sum(r[0] for r in rows[:SHOW]):.0f} 秒：")
     for seconds, name, slow in rows[:SHOW]:
         print(f"  {seconds:6.1f} 秒　{name}{'　← 沒標 Slow' if seconds > SLOW and not slow else ''}")
+    classes = {}
+    for seconds, name, _ in rows:
+        classes.setdefault(name.split(".")[0], []).append(seconds)
+    print(f"最花時間的 {SHOW * 2} 類：")
+    for name, each in sorted(classes.items(), key=lambda c: -sum(c[1]))[:SHOW * 2]:
+        print(f"  {sum(each):6.1f} 秒　{name}（{len(each)} 項）")
 
 
 args = sys.argv[1:]

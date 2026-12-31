@@ -1,6 +1,6 @@
 # 村莊的格局與人數
 
-村莊怎麼切地、蓋幾間房子、放幾個人，以及每個數字的出處。程式在 `src/Engine/Villages/VillagePlan.cs`（格局）、`World/RegionMap.cs`（切地）、`VillageBuilder.cs`（蓋房子、放人）、`VillageBuilder.Rooms.cs`（認出屋子、擺東西），測試在 `tests/Engine.Tests/VillagePlanTests.cs`。
+村莊怎麼切地、蓋幾間房子、放幾個人，以及每個數字的出處。程式在 `src/Engine/Villages/VillagePlan.cs`（格局）、`World/RegionMap.cs`（切地）、`VillageBuilder.cs`（蓋房子、放人）、`VillageBuilder.Rooms.cs`（認出屋子、擺東西），測試在 `tests/Engine.Tests/Villages/VillagePlanTests.cs`。
 
 出處都是本機 2.0.213 的 Caves of Qud：程式是反編譯的 `Assembly-CSharp.dll`，資料是 `StreamingAssets/Base/PopulationTables.xml`。只參考做法，沒有抄程式與文字。
 

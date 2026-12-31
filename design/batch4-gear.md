@@ -115,4 +115,4 @@
 3. 多抽亂數會改變同種子新生成區的內容，固定種子的測試可能要更新。
 
 ## 7. 測試
-`tests/Engine.Tests/GearTests.cs`（裝備、掉落、加值、舊存檔）、`ItemModTests.cs`（附加特性）。
+`tests/Engine.Tests/Items/GearTests.cs`（裝備、掉落、加值、舊存檔）、`ItemModTests.cs`（附加特性）。

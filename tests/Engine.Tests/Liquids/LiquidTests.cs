@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// D4-3 液體與容器。遊戲裡還沒有液體，這裡用測試自己的
+// D4-3 液體與容器。用測試自己的液體，數值不跟著遊戲的資料變
 public class LiquidTests
 {
     public LiquidTests()

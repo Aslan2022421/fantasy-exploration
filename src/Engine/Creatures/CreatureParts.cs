@@ -87,6 +87,9 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     // 出生、或要守著的那一格
     internal void SetHome(int x, int y) => (HomeX, HomeY) = (x, y);
 
+    // 不閒晃，離開了就走回出生的那一格
+    internal void StayHome() => Wanders = false;
+
     // 換了地方，原本要走去、要走回去的格子不算數
     internal void ForgetSpots() => WanderX = WanderY = HomeX = HomeY = -1;
 

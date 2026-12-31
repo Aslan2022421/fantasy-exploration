@@ -88,6 +88,18 @@ public class WorkHouseTests
         Assert.True(built > wanted * 0.85, $"{built}/{wanted}");
     }
 
+    [Fact]
+    public void 養的牲口不跑出去()
+    {
+        var g = new GameState(1);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
+        var stable = VillagePlan.Of(g.World, g.Zone.WX, g.Zone.WY).HouseOf("Stable")!;
+        var horses = g.Zone.Creatures.Where(o => o.Blueprint == "Horse").ToList();
+        Assert.NotEmpty(horses);
+        for (var i = 0; i < 400; i++) g.Wait();
+        Assert.All(horses.Where(o => !o.IsDead), o => Assert.True(stable.Covers(o.X, o.Y)));
+    }
+
     // 衛兵睡兵營的床，村民不去睡
     [Theory]
     [InlineData("Guard", "GuardBed", true)]

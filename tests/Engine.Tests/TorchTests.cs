@@ -128,17 +128,47 @@ public class TorchTests
     }
 
     [Fact]
-    public void 只在屋裡放一到兩盞_不擋路()
+    public void 廣場四角與公用房子的門旁有火把架_不在路上與門前_晚上照得亮()
+    {
+        var zm = new ZoneManager(7);
+        var corners = new List<int>();
+        int doors = 0, near = 0;
+        string[] lit = { "Innkeeper", "Hall", WorkHouses.Barracks, WorkHouses.Castle, "Watchtower" };
+        foreach (var z in zm.Villages.Select(v => zm.SettlementAt(v.x, v.y)!).SelectMany(s => s.Zones.Where(z => !s.Markets.Contains(z))))
+        {
+            var (zone, plan) = (zm.GetZone(z.x, z.y, Zone.SurfaceZ), VillagePlan.Of(zm, z.x, z.y));
+            var lamps = zone.AllObjects().Where(o => o.Blueprint == "TorchSconce" && !zone.ObjectsAt(o.X, o.Y).Any(f => f.Blueprint == "WoodFloor")).ToList();
+            var houses = plan.Houses.Where(h => lit.Contains(h.Use)).ToList();
+            Assert.InRange(lamps.Count, 2 + houses.Count, 4 + houses.Count);
+            Assert.Equal(lamps.Count, lamps.Select(o => (o.X, o.Y)).Distinct().Count());
+            // 一般住家與露天的房子裡沒有
+            Assert.All(lamps, o => Assert.Null(plan.HouseAt(o.X, o.Y)));
+            corners.Add(lamps.Count - houses.Count);
+            Assert.All(lamps, o => Assert.False(ZoneBuilder.IsRoad(zone, o.X, o.Y)));
+            Assert.All(lamps, o => Assert.DoesNotContain(plan.Doors, d => Math.Abs(d.x - o.X) + Math.Abs(d.y - o.Y) <= 1));
+            Assert.All(lamps, o => Assert.Equal(Factions.OfVillage(zm.HomeOf(z.x, z.y)!.Value.x, zm.HomeOf(z.x, z.y)!.Value.y), o.Owner));
+            foreach (var h in houses)
+            {
+                var door = plan.Doors.First(d => h.OnWall(d.x, d.y));
+                doors++;
+                if (lamps.Any(o => Math.Max(Math.Abs(o.X - door.x), Math.Abs(o.Y - door.y)) <= 3)) near++;
+            }
+        }
+        Assert.True(corners.Average() > 3.5, $"{corners.Average()}");
+        Assert.True(near >= doors * 0.95, $"{near}/{doors}");
+    }
+
+    [Fact]
+    public void 屋裡放一到兩盞_不擋路()
     {
         foreach (var seed in new[] { 3, 4, 5 })
         {
             var g = new GameState(seed);
             var lamps = g.Zone.AllObjects().Where(o => o.Blueprint == "TorchSconce").ToList();
-            var houses = g.Zone.AllObjects().Count(o => o.HasPart<Door>());
-            Assert.InRange(lamps.Count, houses, houses * 2);
+            var houses = VillageBuilder.Rooms(g.Zone, elders: true).Count;
             Assert.All(lamps, l => Assert.False(l.GetPart<Physics>()!.Solid || l.GetPart<Physics>()!.Takeable));
             var indoors = lamps.Count(l => g.Zone.ObjectsAt(l.X, l.Y).Any(o => o.Blueprint == "WoodFloor"));
-            Assert.Equal(lamps.Count, indoors);
+            Assert.InRange(indoors, houses, houses * 2);
         }
     }
 

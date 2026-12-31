@@ -56,7 +56,7 @@ public static partial class VillageBuilder
         room.SelectMany(p => GameState.Neighbors(p.x, p.y)).Distinct()
             .Where(p => !room.Contains(p) && !Indoors(zone, p.x, p.y) && !ByDoor(zone, p.x, p.y) && zone.ObjectsAt(p.x, p.y).All(o => o.HasTag("Floor"))).OrderBy(p => p).ToList();
 
-    // 火把架只放屋內角落，照 Qud 的 Torchpost InsideCorner。
+    // 屋裡的火把架放在角落，照 Qud 的 Torchpost InsideCorner。戶外的在 AddStreetLamps
     public static void AddLamps(Zone zone, Random rng)
     {
         foreach (var room in Rooms(zone, elders: true))
@@ -72,6 +72,35 @@ public static partial class VillageBuilder
                 Put(zone, "TorchSconce", x, y, rng);
                 if (--left == 0) break;
             }
+        }
+    }
+
+    // 戶外的火把架用的 salt
+    public const int StreetLampSalt = 129;
+
+    // 離廣場的角、離門最多幾格（自訂）；門前的大路有 3 格寬
+    private const int CornerReach = 2, DoorReach = 3;
+
+    // 門外有火把架的房子（使用者同意）：公用的，還有衛兵與守望的人在的
+    private static readonly string[] LitOutside = { Innkeeper, "Hall", WorkHouses.Barracks, WorkHouses.Castle, "Watchtower" };
+
+    // 戶外的火把架：廣場四個角各一盞，公用的房子門旁貼著外牆一盞。路鋪好之後才放，不放在路上與門前
+    public static void AddStreetLamps(Zone zone, VillagePlan plan, Random rng)
+    {
+        var square = plan.Square;
+        bool Clear((int x, int y) p) => Bare(zone, p.x, p.y) && plan.HouseAt(p.x, p.y) == null && !ZoneBuilder.IsRoad(zone, p.x, p.y) && !ByDoor(zone, p.x, p.y);
+        static int Gap((int x, int y) a, (int x, int y) b) => (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
+        static bool Near((int x, int y) a, (int x, int y) b, int reach) => Math.Max(Math.Abs(a.x - b.x), Math.Abs(a.y - b.y)) <= reach;
+        // 角落那一格有路或東西就用附近最近的空地，附近都是路就不放，才不會兩盞擠在一起
+        foreach (var corner in new[] { (square.X1, square.Y1), (square.X2, square.Y1), (square.X1, square.Y2), (square.X2, square.Y2) })
+            if (square.Shrink(-CornerReach).Cells.Where(p => Near(p, corner, CornerReach) && Clear(p)).OrderBy(p => Gap(p, corner)).ThenBy(p => p).Cast<(int x, int y)?>().FirstOrDefault() is { } at) Put(zone, "TorchSconce", at.x, at.y, rng);
+        foreach (var house in plan.Houses.Where(h => LitOutside.Contains(h.Use)))
+        {
+            var door = plan.Doors.First(d => house.OnWall(d.x, d.y));
+            var beside = house.Cells.SelectMany(p => Roads.Ways.Select(w => (x: p.x + w.DX, y: p.y + w.DY))).Distinct().Where(p => !house.Covers(p.x, p.y) && Clear(p));
+            // 門旁的牆邊都是路，就放在門附近離牆一點的地方
+            if (!beside.Any(p => Near(p, door, DoorReach)) && new Rect(door.x, door.y, door.x, door.y).Shrink(-DoorReach).Cells.Where(Clear).ToList() is { Count: > 0 } open) beside = open;
+            if (beside.OrderBy(p => Gap(p, door)).ThenBy(p => p).Cast<(int x, int y)?>().FirstOrDefault() is { } at) Put(zone, "TorchSconce", at.x, at.y, rng);
         }
     }
 

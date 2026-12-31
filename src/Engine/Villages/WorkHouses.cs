@@ -160,14 +160,16 @@ public static class WorkHouses
         }
     }
 
-    // 養在裡面的是村子的
+    // 養在裡面的是村子的；不閒晃，不然村民開了門就跑出去
     private static void AddAnimal(Zone zone, string blueprint, HashSet<(int x, int y)> room, Random rng)
     {
         var (walls, others) = VillageBuilder.FreeSpots(zone, room);
         var free = walls.Concat(others).ToList();
         if (free.Count == 0) return;
         var (x, y) = free[rng.Next(free.Count)];
-        VillageBuilder.Place(zone, blueprint, x, y, rng, zone.Tier).GetPart<Physics>()!.Owner = zone.VillageFaction;
+        var animal = VillageBuilder.Place(zone, blueprint, x, y, rng, zone.Tier);
+        animal.GetPart<Physics>()!.Owner = zone.VillageFaction;
+        animal.GetPart<Brain>()!.StayHome();
     }
 
     // 墳隔一格一座，中間留著走路

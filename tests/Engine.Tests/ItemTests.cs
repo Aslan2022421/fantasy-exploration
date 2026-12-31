@@ -32,7 +32,7 @@ public class ItemTests
         Assert.Equal((2, 6, 34, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
     }
 
-    // 真的開新的一局時多帶的：盾牌、鞋子穿上，肉乾、草藥、火把在背包，沒有錢；走得動、存得起來
+    // 真的開新的一局時多帶的：盾牌、鞋子穿上，肉乾、草藥、火把與 20 枚錢幣在背包；走得動、存得起來
     [Fact]
     public void 新的冒險者帶著基礎配備()
     {
@@ -45,7 +45,7 @@ public class ItemTests
         Assert.InRange(Count("GoatJerky"), 8, 10);
         Assert.InRange(Count("Yarrow"), 3, 4);
         Assert.Equal((2, 20, 1), (Count("Torch"), Count("WoodenArrow"), Count("HalfFullWaterskin")));
-        Assert.Equal(0, GameState.CoinsOf(who));
+        Assert.Equal(20, GameState.CoinsOf(who));
         Assert.True(who.CarriedWeight < who.MaxCarriedWeight / 2);
     }
 

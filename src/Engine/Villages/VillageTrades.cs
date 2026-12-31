@@ -123,8 +123,9 @@ public static class VillageTrades
             if (zm.SettlementAt(zone.WX, zone.WY) is { Size: SettlementSize.Small }
                 && LivelihoodTrader(zm, zone.WX, zone.WY) is { } who && !zone.AllObjects().Any(o => o.Blueprint == who))
                 AddTradesman(zone, VillagePlan.Of(zm, zone.WX, zone.WY), who, Counter, new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, LivelihoodSalt + 1)));
-            VillageBuilder.AddTavern(zone, VillagePlan.Of(zm, zone.WX, zone.WY), Rng(VillageBuilder.TavernSalt));
         }
+        // 大聚落多出來的區也可能有一間旅店
+        VillageBuilder.AddTavern(zone, VillagePlan.Of(zm, zone.WX, zone.WY), Rng(VillageBuilder.TavernSalt));
         var home = zm.HomeOf(zone.WX, zone.WY)!.Value;
         var card = zm.Cards.Village(home.x, home.y)!;
         VillageBuilder.AssignRaces(zone, zm.NationAt(zone.WX, zone.WY), Rng(FolkSalt), card.Place.Id == "between" ? card.Nation.Neighbor : null, Rng(SideSalt));

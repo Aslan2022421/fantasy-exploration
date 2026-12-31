@@ -34,7 +34,16 @@ public static class WorkHouses
         new("Watchtower", ("LookoutPost", 1, 1), ("Chair", 1, 1)),
         new(Graveyard) { Open = true, Wall = "Fence", Gate = "FenceGate" },
         new("BurntHouse") { Open = true, Wall = "CharredWall", Gate = "OldDoor", Broken = 30 },
+        // 鎮公所、兵營、城堡照舊版 v0.1.7 的 hall、barracks、castle（櫃子換成藤籃）；祭壇等有信仰再放
+        new("Hall", ("HallDesk", 2, 2), ("Chair", 3, 3), ("Basket", 1, 1)),
+        new(Barracks, ("GuardBed", Guards, Guards), ("Basket", 1, 1)),
+        new(Castle, ("Throne", 1, 1), ("Table", 2, 2), ("Chair", 4, 4), ("Basket", 2, 2)),
     };
+
+    public const string Castle = "Castle", Barracks = "Barracks", Guard = "Guard", GuardBed = "GuardBed";
+
+    // 一座兵營幾個衛兵：一張床一個；城堡裡面站幾個（自訂）
+    public const int Guards = 5, InCastle = 2;
 
     private const string Graveyard = "Graveyard", Grave = "VillageGrave";
     private const int EmptyGravePercent = 30;
@@ -72,6 +81,27 @@ public static class WorkHouses
         return list;
     }
 
+    // 這一區有哪些公家的房子（使用者同意，照舊版 v0.1.7）：城鎮、要地有鎮公所與兵營；城堡、要塞再加城堡，兵營與旅店各兩間。
+    // 鎮公所在中心，其他的放到多出來的區，沒有多的區才擠在中心；大聚落只多一區時，兵營只有一間、旅店不加
+    public static List<string> Civic(ZoneManager zm, int wx, int wy)
+    {
+        var list = new List<string>();
+        if (zm.SettlementAt(wx, wy) is not { } s || s.Size == SettlementSize.Small) return list;
+        var more = s.Zones.Where(z => z != s.Home && !s.Markets.Contains(z)).ToList();
+        var large = s.Size == SettlementSize.Large;
+        if (s.Home == (wx, wy))
+        {
+            list.Add("Hall");
+            if (more.Count == 0) list.Add(Barracks);
+            return list;
+        }
+        var at = more.IndexOf((wx, wy));
+        if (at == 0 && large) list.Add(Castle);
+        if (at == 1 && large) list.Add(VillageBuilder.Innkeeper);
+        if (at == 0 || (at == 1 && large)) list.Add(Barracks);
+        return list;
+    }
+
     // 在那裡工作做得出什麼（藍圖名），歸工作的人；空的是沒有東西。毒腺一個 50 枚，不讓村民人人都有
     private static string MadeIn(ZoneManager zm, int wx, int wy, string use)
     {
@@ -90,6 +120,7 @@ public static class WorkHouses
     // 房子蓋好、人站好之後擺東西；擋路的不堵住屋裡任何一格
     public static void Furnish(ZoneManager zm, Zone zone, VillagePlan plan, Random rng)
     {
+        AddGuards(zone, plan, rng);
         foreach (var house in plan.Houses)
         {
             if (Of(house.Use) is not { } kind) continue;
@@ -109,6 +140,23 @@ public static class WorkHouses
                     VillageBuilder.Put(zone, thing, at.x, at.y, rng);
                     foreach (var o in zone.ObjectsAt(at.x, at.y)) o.GetPart<Workplace>()?.Make(made);
                 }
+        }
+    }
+
+    // 衛兵站定點（Qud 的 Guard）：兩個在城堡裡，其他的在公家房子的牆外
+    private static void AddGuards(Zone zone, VillagePlan plan, Random rng)
+    {
+        if (plan.HouseOf(Barracks) is not { } barracks) return;
+        var castle = plan.HouseOf(Castle);
+        var outside = new[] { castle, plan.HouseOf("Hall"), barracks }.OfType<House>().SelectMany(h => VillageBuilder.OutsideWalls(zone, h.Cells.ToHashSet())).Distinct().ToList();
+        for (var i = 0; i < Guards; i++)
+        {
+            var spots = i < InCastle && castle != null ? VillageBuilder.FreeSpots(zone, castle.Cells).Others : outside;
+            if (spots.Count == 0) spots = VillageBuilder.FreeSpots(zone, barracks.Cells).Others;
+            if (spots.Count == 0) return;
+            var (x, y) = spots[rng.Next(spots.Count)];
+            outside.Remove((x, y));
+            VillageBuilder.Place(zone, Guard, x, y, rng, zone.Tier);
         }
     }
 

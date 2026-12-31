@@ -74,7 +74,9 @@ public sealed class VillagePlan
         if (zm.VillagePlans.TryGetValue((wx, wy), out var known)) return known;
         var keep = RoadShape.Mouths(zm, wx, wy).Select(m => (m.x, m.y)).ToList();
         return zm.KeepPlan(wx, wy, Make(new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)), keep, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt)),
-            zm.HomeOf(wx, wy) == (wx, wy) ? VillageTrades.ShopsOf(zm, wx, wy).Prepend(VillageBuilder.Innkeeper).Concat(WorkHouses.For(zm, wx, wy)).ToList() : null));
+            zm.HomeOf(wx, wy) == (wx, wy)
+                ? VillageTrades.ShopsOf(zm, wx, wy).Prepend(VillageBuilder.Innkeeper).Concat(WorkHouses.Civic(zm, wx, wy)).Concat(WorkHouses.For(zm, wx, wy)).ToList()
+                : WorkHouses.Civic(zm, wx, wy)));
     }
 
     // uses 是要蓋哪幾種房子（House.Use），前面的先挑地；只有住家是 null
@@ -101,20 +103,23 @@ public sealed class VillagePlan
             var region = map.Regions[i];
             return region.Count < 9 || region.Any(p => p.x == 0 || p.y == 0 || p.x == Zone.Width - 1 || p.y == Zone.Height - 1) || map.Touching(i) > 1;
         }
-        // 旅店佔最大的一塊，整塊蓋滿；蓋不下就換下一塊
+        // 旅店或城堡佔最大的一塊，整塊蓋滿；蓋不下就換下一塊
         var inn = -1;
-        if (uses.Contains(VillageBuilder.Innkeeper))
+        var grand = uses.FirstOrDefault(u => u is VillageBuilder.Innkeeper or WorkHouses.Castle);
+        if (grand != null)
             foreach (var i in Enumerable.Range(0, lots.Count).Where(i => Fits(i) && lots[i].Width >= ShopLeast && lots[i].Height >= ShopLeast).OrderByDescending(i => lots[i].Width * lots[i].Height))
-                if (Raise(new House(lots[i], false, VillageBuilder.Innkeeper), keep)) { inn = i; break; }
+                if (Raise(new House(lots[i], false, grand), keep)) { inn = i; break; }
         for (var i = 0; i < lots.Count && Houses.Count(h => h.IsHome) < wanted; i++)
             if (i != inn && Fits(i)) Build(lots[i], keep, rng, styleRng);
         if (Houses.Count(h => h.IsHome) < FewestHouses) return null;
         // 旅店要隔得出客房，也不能比一般住家小，不然整座重切
-        if (HouseOf(VillageBuilder.Innkeeper) is { Walls: var big } && (Math.Max(big.Width, big.Height) < VillageBuilder.InnLength
+        if (grand != null && HouseOf(grand) is { Walls: var big } && (Math.Max(big.Width, big.Height) < VillageBuilder.InnLength
             || big.Width * big.Height < Houses.Where(h => h.IsHome).Average(h => h.Walls.Width * h.Walls.Height))) return null;
+        // 城堡裡面至少 11×6（舊版 v0.1.7 的 castle）
+        if (HouseOf(WorkHouses.Castle) is { Walls: var keepWalls } && (Math.Max(keepWalls.Width, keepWalls.Height) < 13 || Math.Min(keepWalls.Width, keepWalls.Height) < 8)) return null;
         // 每一塊的起點移到長方形的中央（PopulationLayout），房子的就在屋裡
         var seeds = lots.Select(l => l.Center).ToList();
-        foreach (var use in uses.Where(u => u != VillageBuilder.Innkeeper))
+        foreach (var use in uses.Where(u => u != grand))
             if (Squeeze(use, keep, rng, styleRng) is { } shop)
             {
                 // 別塊地的起點讓店蓋住了，移到最近的屋外空地，不然路會在店的牆上多開一扇通不出去的門
@@ -123,6 +128,9 @@ public sealed class VillagePlan
                         seeds[i] = GameState.Around(seeds[i].x, seeds[i].y).First(p => HouseAt(p.x, p.y) == null && !seeds.Contains(p));
                 seeds.Add(shop.Walls.Center);
             }
+        // 工作的房子一間都塞不下就整座重切，村民才有地方去
+        var works = uses.Where(u => u != grand && WorkHouses.Of(u) != null).ToList();
+        if (works.Count > 0 && works.All(u => HouseOf(u) == null)) return null;
         // 村長家排第一
         if (inn >= 0) (Houses[0], Houses[1]) = (Houses[1], Houses[0]);
         CutDoors(seeds, rng);
@@ -149,20 +157,23 @@ public sealed class VillagePlan
         return true;
     }
 
-    // 店家：在房子之間找離廣場近的空位，跟別的房子至少隔一格。找不到就把一間住家改成店，住家只剩最少的間數時不改。
+    // 店家：在房子之間找離廣場近的空位，跟別的房子至少隔一格；抽到的大小放不下，再用最小的找一次。還是找不到就把一間住家改成店，住家只剩最少的間數時不改。
     // 新蓋的才回傳，改的本來就有起點
     private House? Squeeze(string use, IReadOnlyList<(int x, int y)> keep, Random rng, Random styleRng)
     {
-        var (w, h) = (rng.Next(ShopLeast, ShopMost + 1), rng.Next(ShopLeast, ShopMost + 1));
+        var size = (rng.Next(ShopLeast, ShopMost + 1), rng.Next(ShopLeast, ShopMost + 1));
         bool Apart(Rect a, Rect b) => a.X2 + 1 < b.X1 || b.X2 + 1 < a.X1 || a.Y2 + 1 < b.Y1 || b.Y2 + 1 < a.Y1;
         var round = VillageHouses.IsRound(styleRng);
-        var spots = (from x in Enumerable.Range(1, Zone.Width - w - 1) from y in Enumerable.Range(1, Zone.Height - h - 1)
-                     let walls = new Rect(x, y, x + w - 1, y + h - 1)
-                     where Apart(walls, Square) && Houses.All(o => Apart(walls, o.Walls))
-                     let far = Math.Abs(walls.Center.x - Square.Center.x) + Math.Abs(walls.Center.y - Square.Center.y)
-                     orderby far, x, y select walls).Take(ShopTries);
-        foreach (var walls in spots)
-            if (Raise(new House(walls, round, use), keep)) return Houses[^1];
+        foreach (var (w, h) in new[] { size, (ShopLeast, ShopLeast) }.Distinct())
+        {
+            var spots = (from x in Enumerable.Range(1, Zone.Width - w - 1) from y in Enumerable.Range(1, Zone.Height - h - 1)
+                         let walls = new Rect(x, y, x + w - 1, y + h - 1)
+                         where Apart(walls, Square) && Houses.All(o => Apart(walls, o.Walls))
+                         let far = Math.Abs(walls.Center.x - Square.Center.x) + Math.Abs(walls.Center.y - Square.Center.y)
+                         orderby far, x, y select walls).Take(ShopTries);
+            foreach (var walls in spots)
+                if (Raise(new House(walls, round, use), keep)) return Houses[^1];
+        }
         var home = Houses.FindLastIndex(o => o.IsHome);
         if (Houses.Count(o => o.IsHome) > FewestHouses) Houses[home] = Houses[home] with { Use = use };
         return null;

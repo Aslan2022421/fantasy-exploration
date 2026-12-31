@@ -94,6 +94,40 @@
     <description>碑前的草拔得很乾淨。</description>
   </object>
 
+  <object Name="HallDesk" Inherits="Table">
+    <part Name="Render" DisplayName="公文桌" Color="Yellow" />
+    <part Name="Workplace" Does="辦事" />
+    <tag Name="Furniture" />
+    <description>桌上堆著一疊一疊的紙，墨水瓶沒有蓋。</description>
+  </object>
+
+  <!-- 兵營的床：只給衛兵睡（GameState.VillageLife） -->
+  <object Name="GuardBed" Inherits="Bed" />
+
+  <!-- 高背椅：重量、生命、護甲、坐著回血的等級照 Qud 的 Throne -->
+  <object Name="Throne" Inherits="Chair">
+    <part Name="Render" DisplayName="王座" Color="Yellow" />
+    <part Name="Physics" Weight="100" />
+    <part Name="Chair" Level="1" />
+    <stat Name="Hitpoints" Value="100" Min="0" />
+    <stat Name="AV" Value="15" />
+    <description>椅背比人還高，扶手上的金漆磨掉了一塊。</description>
+  </object>
+
+  <!-- 衛兵：站定點、有敵人才打照 Qud 的 Guard；力量 +2 與裝備照 Qud 守望者的出身（StartingGear_Warden 的二階長劍、皮甲、鐵圓盾、軟鞋、山羊肉乾 8～10） -->
+  <object Name="Guard" Inherits="Villager">
+    <part Name="Render" DisplayName="衛兵" Color="LightBlue" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="Body" />
+    <inventoryobject Blueprint="BronzeLongSword" Equip="true" />
+    <inventoryobject Blueprint="LeatherArmor" Equip="true" />
+    <inventoryobject Blueprint="IronBuckler" Equip="true" />
+    <inventoryobject Blueprint="DeerskinShoes" Equip="true" />
+    <inventoryobject Blueprint="GoatJerky" Count="8-10" />
+    <stat Name="Strength" Value="18" />
+    <description>皮甲擦得很乾淨，手一直搭在劍柄上。</description>
+  </object>
+
   <object Name="CharredWall" Inherits="HouseWall">
     <part Name="Render" DisplayName="燒黑的牆" Color="DarkGray" />
     <description>石頭燻得漆黑，頂上的木梁都燒光了。</description>

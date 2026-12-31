@@ -55,7 +55,7 @@ public static partial class ZoneBuilder
             VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
             VillageBuilder.AddChairs(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.ChairSalt)));
             VillageHouses.AddUses(zone, plan, elder: center, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.UseSalt)));
-            if (center) WorkHouses.Furnish(zm, zone, plan, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, WorkHouses.Salt)));
+            WorkHouses.Furnish(zm, zone, plan, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, WorkHouses.Salt)));
             if (card.Place.Id == "books") VillageBuilder.AddBooks(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BookSalt)));
             if (card.Place.Id == "burnt") VillageBuilder.AddRubble(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BurntSalt)));
             VillageBuilder.AssignRaces(zone, zm.NationAt(wx, wy), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Races.FolkSalt)),

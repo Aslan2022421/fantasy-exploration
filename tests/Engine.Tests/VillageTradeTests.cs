@@ -70,7 +70,7 @@ public class VillageTradeTests
     {
         int fruit = 0, herd = 0, reed = 0;
         foreach (var (zone, land, _, _) in Villages.Value)
-            foreach (var o in Folk(zone).Where(o => !o.IsTrader))
+            foreach (var o in Folk(zone).Where(o => !o.IsTrader && o.Blueprint != WorkHouses.Guard))
             {
                 var bag = BagOf(o);
                 if (land is not ("WorldHills" or "WorldCanyon"))

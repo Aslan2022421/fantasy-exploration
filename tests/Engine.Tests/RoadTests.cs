@@ -79,9 +79,9 @@ public class RoadTests
                 var plan = VillagePlan.Of(zm, wx, wy);
                 Assert.Contains(zone.AllObjects(), o => Math.Abs(o.X - plan.Square.Center.x) <= 3 && Math.Abs(o.Y - plan.Square.Center.y) <= 3 && ZoneBuilder.IsRoad(zone, o.X, o.Y));
                 Assert.DoesNotContain(zone.AllObjects(), o => (o.HasTag("Wall") || o.HasPart<Door>() || o.Blueprint == "WoodFloor") && ZoneBuilder.IsRoad(zone, o.X, o.Y));
-                // 每一面牆底下都還是木地板，四個角都在（方屋一間一個左上角的字，圓屋削掉角之後是三個）
+                // 每一面牆底下都還是木地板，四個角都在，露天的不算（方屋一間一個左上角的字，圓屋削掉角之後是三個）
                 Assert.All(zone.AllObjects().Where(o => o.Blueprint == "HouseWall"), w => Assert.Contains(zone.ObjectsAt(w.X, w.Y), o => o.Blueprint == "WoodFloor"));
-                Assert.Equal(plan.Houses.Sum(h => h.Round ? 3 : 1), zone.AllObjects().Count(o => o.GetPart<Render>()?.RenderString == "╔"));
+                Assert.Equal(plan.Houses.Where(h => !h.Open).Sum(h => h.Round ? 3 : 1), zone.AllObjects().Count(o => o.Blueprint == "HouseWall" && o.GetPart<Render>()?.RenderString == "╔"));
                 Assert.All(plan.Doors, d => Assert.Contains(zone.ObjectsAt(d.x, d.y), o => o.HasPart<Door>()));
                 Assert.DoesNotContain(zone.AllObjects(), o => o.Blueprint == "Well");
             }

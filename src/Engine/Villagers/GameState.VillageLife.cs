@@ -65,8 +65,10 @@ public sealed partial class GameState
         var (zone, now) = (c.Zone!, (int)Actions.Turns);
         var sleepy = !Now.IsDay && c.BlueprintTag("NoSleep") == null;
         bool Mine(GameObject o) => o.Owner.Length == 0 || o.Owner == brain.Faction;
+        // 旅店的床給客人，兵營的床給衛兵，衛兵也只睡那裡
+        bool Beds(GameObject o) => o.HasPart<Bed>() && o.Blueprint != VillageBuilder.InnBed && (o.Blueprint == WorkHouses.GuardBed) == (c.Blueprint == WorkHouses.Guard);
         bool Open(GameObject o) => (o.X, o.Y) == (c.X, c.Y) || zone.CanEnter(c, o.X, o.Y);
-        var things = zone.AllObjects().Where(o => (o.HasPart<Bed>() && o.Blueprint != VillageBuilder.InnBed || o.HasPart<Chair>()) && !o.IsBroken && Mine(o)).ToArray();
+        var things = zone.AllObjects().Where(o => (Beds(o) || o.HasPart<Chair>()) && !o.IsBroken && Mine(o)).ToArray();
         rng.Shuffle(things);
         foreach (var o in things)
         {

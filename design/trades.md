@@ -87,6 +87,9 @@ Qud 的房子樣式（`Villages_BuildingStyle`）有方屋、圓屋、帳篷、�
 | 書庫 | 書架 3～4（一座 0～1 本）、桌 1、椅 1～2 | Qud `VillageBookshelf`；幾座是自訂 |
 | 瞭望塔 | 瞭望台 1、椅 1 | 舊版的 `village-tower`；紫色晶石 `Watchtower` |
 | 墓地 | 一格隔一格的墓碑，三成空位 | 舊版的墓地 |
+| 鎮公所 | 公文桌 2、椅 3、藤籃 1 | 舊版的 `hall` |
+| 兵營 | 床 5、藤籃 1；衛兵 5 | 舊版的 `barracks`；衛兵的裝備與力量照 Qud 守望者的出身（`StartingGear_Warden`），站定點照 Qud `Guard`，人數照床數 |
+| 城堡 | 王座 1、桌 2、椅 4、藤籃 2 | 舊版的 `castle`；王座的數值照 Qud `Throne` |
 | 焦屋 | 沒有東西，牆塌掉三成 | 自訂 |
 
 ## 作息

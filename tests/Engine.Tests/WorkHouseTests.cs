@@ -25,6 +25,7 @@ public class WorkHouseTests
             Assert.Contains("Granary", uses);
             Assert.Equal(uses.Count, uses.Distinct().Count());
             if (VillageTrades.LivelihoodOf(zm, at.x, at.y) == "捕魚") Assert.Contains("FishHouse", uses);
+            Assert.True(uses.Any(u => plan.HouseOf(u) != null) || plan.HouseOf("Hall") != null, $"{at}");
             foreach (var use in uses)
             {
                 wanted++;
@@ -51,6 +52,56 @@ public class WorkHouseTests
                     Assert.InRange(kept.Count, 2, 6);
                     Assert.All(kept, o => Assert.Equal(Factions.OfVillage(at.x, at.y), o.Owner));
                 }
+    }
+
+    [Fact]
+    public void 越大的聚落越多_兵營有衛兵()
+    {
+        int wanted = 0, built = 0;
+        foreach (var zm in new[] { new ZoneManager(7), new ZoneManager(8) })
+            foreach (var s in zm.Villages.Select(v => zm.SettlementAt(v.x, v.y)!))
+            {
+                var zones = s.Zones.Where(z => !s.Markets.Contains(z)).ToList();
+                var uses = zones.SelectMany(z => WorkHouses.Civic(zm, z.x, z.y)).ToList();
+                Assert.Equal(s.Size == SettlementSize.Small ? 0 : 1, uses.Count(u => u == "Hall"));
+                Assert.Equal(s.Size == SettlementSize.Large ? 1 : 0, uses.Count(u => u == WorkHouses.Castle));
+                Assert.Equal(s.Size switch { SettlementSize.Small => 0, SettlementSize.Medium => 1, _ => zones.Count > 2 ? 2 : 1 }, uses.Count(u => u == WorkHouses.Barracks));
+                if (s.Size == SettlementSize.Small) continue;
+                foreach (var z in zones)
+                {
+                    var (zone, plan) = (zm.GetZone(z.x, z.y, Zone.SurfaceZ), VillagePlan.Of(zm, z.x, z.y));
+                    wanted += WorkHouses.Civic(zm, z.x, z.y).Count;
+                    built += WorkHouses.Civic(zm, z.x, z.y).Count(u => plan.HouseOf(u) != null);
+                    var guards = zone.Creatures.Where(o => o.Blueprint == WorkHouses.Guard).ToList();
+                    Assert.Equal(plan.HouseOf(WorkHouses.Barracks) == null ? 0 : WorkHouses.Guards, guards.Count);
+                    Assert.All(guards, o =>
+                    {
+                        Assert.Equal(Factions.OfVillage(s.Home.x, s.Home.y), o.GetPart<Brain>()!.Faction);
+                        Assert.Equal("BronzeLongSword", o.GetPart<Body>()!.In("RightHand")!.Blueprint);
+                        Assert.NotNull(o.GetPart<Body>()!.ReadyShield);
+                    });
+                    if (plan.HouseOf(WorkHouses.Castle) is not { } castle) continue;
+                    Assert.True(Math.Max(castle.Walls.Width, castle.Walls.Height) >= 13 && Math.Min(castle.Walls.Width, castle.Walls.Height) >= 8);
+                    if (guards.Count > 0) Assert.Contains(guards, o => castle.Covers(o.X, o.Y));
+                }
+            }
+        Assert.True(built > wanted * 0.85, $"{built}/{wanted}");
+    }
+
+    // 衛兵睡兵營的床，村民不去睡
+    [Theory]
+    [InlineData("Guard", "GuardBed", true)]
+    [InlineData("Guard", "Bed", false)]
+    [InlineData("Villager", "GuardBed", false)]
+    public void 兵營的床只給衛兵(string who, string bed, bool sleeps)
+    {
+        var g = ConditionTests.Field();
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
+        g.Actions.PassAlone(g.Player, 700, ActionManager.ActionCost);
+        var o = ConditionTests.Put(g, who, 8, 0, hostile: false);
+        g.Zone.Add(GameObjectFactory.Create(bed), g.Player.X + 12, g.Player.Y);
+        for (var i = 0; i < 150 && !o.HasEffect<AsleepEffect>(); i++) g.Wait();
+        Assert.Equal(sleeps, o.HasEffect<AsleepEffect>());
     }
 
     // 空地上一個村民、一個工作的地方

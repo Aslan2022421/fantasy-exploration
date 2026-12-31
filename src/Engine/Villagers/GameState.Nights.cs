@@ -38,6 +38,8 @@ public sealed partial class GameState
             return true;
         }
         if (upstairs && brain.BedUp) return TakeStairs(c, brain);
+        // 天黑了還在屋外的不閒站著，馬上去旅店或回家
+        if (brain.Wanders && IsEvening(brain) && !VillageBuilder.Indoors(zone, c.X, c.Y)) return GoDrinking(c, brain) || GoHome(c, brain);
         if (c.Blueprint != WorkHouses.Guard || brain.NightWatch == Now.IsDay) return false;
         if ((c.X, c.Y) == (brain.HomeX, brain.HomeY) || !WalkTo(c, brain.HomeX, brain.HomeY)) brain.Pause(rng.Next(10));
         return true;

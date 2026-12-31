@@ -84,6 +84,7 @@ public sealed partial class GameState
         var visitedBefore = next.Seen.Cast<bool>().Any(seen => seen);
         var discovered = IsNewVillage(next);
         SettleFolk(next);
+        CarryTorches(next);
         next.Add(Player, x, y);
         LeftZone(Player);
         Zone = next;

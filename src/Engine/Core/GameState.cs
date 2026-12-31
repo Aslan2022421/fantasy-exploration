@@ -98,6 +98,7 @@ public sealed partial class GameState
     {
         QuestsEachTurn();
         FloorsEachTurn();
+        CarryTorches(Zone);
         WatchSky();
     }
 

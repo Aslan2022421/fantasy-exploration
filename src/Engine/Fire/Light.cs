@@ -49,6 +49,8 @@ public static class Lighting
             Add(o, o);
             // 著火的生物也照亮 3 格
             if (o.HasEffect<BurningEffect>()) Shine(o, BurningRadius, LightLevel.Light);
+            // 聚落裡拿著火把的人
+            if (o.HasEffect<TorchInHandEffect>()) Shine(o, TorchInHandEffect.Radius, LightLevel.Light);
             if (o.GetPart<Body>() is not { } body) continue;
             foreach (var worn in body.Equipped.Values.Distinct()) Add(worn, o);
         }

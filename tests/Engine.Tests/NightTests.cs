@@ -135,6 +135,36 @@ public class NightTests
         Assert.Equal(Zone.SurfaceZ, Folk(g).Single(o => o.Blueprint == "Innkeeper").Zone!.Z);
     }
 
+    // 傍晚在屋外的村民拿著火把，進屋就收；半夜只剩守夜的衛兵；天亮沒有人拿
+    [Fact]
+    public void 天黑後在屋外的人拿著火把()
+    {
+        var g = Home(1);
+        bool Outside(GameObject o) => o.Zone!.Z == Zone.SurfaceZ && !o.Zone.ObjectsAt(o.X, o.Y).Any(f => f.Blueprint == "WoodFloor");
+        bool Holds(GameObject o) => o.HasEffect<TorchInHandEffect>();
+        Assert.DoesNotContain(Folk(g), Holds);
+        Until(g, 19);
+        var seen = 0;
+        for (var i = 0; i < 100; i++)
+        {
+            g.Wait();
+            seen += Folk(g).Count(Holds);
+            // 這一回合之內剛進出門口的可以差一次
+            Assert.True(Folk(g).Count(o => Holds(o) != Outside(o)) <= 2);
+        }
+        Assert.True(seen > 50, $"{seen}");
+        var who = Folk(g).FirstOrDefault(Holds);
+        if (who != null) Assert.True(Lighting.Compute(g.Zone, null)[who.X, who.Y] >= LightLevel.Light);
+        Until(g, 1);
+        Assert.DoesNotContain(Folk(g), Holds);
+        var s = g.World.Villages.Select(v => g.World.SettlementAt(v.x, v.y)!).First(s => s.Size == SettlementSize.Large);
+        var at = s.Zones.First(z => WorkHouses.Civic(g.World, z.x, z.y).Contains(WorkHouses.Castle));
+        g.GoTo(at.x, at.y);
+        Assert.All(Folk(g), o => Assert.Equal(o.GetPart<Brain>()!.NightWatch, Holds(o)));
+        Until(g, 8);
+        Assert.DoesNotContain(Folk(g), Holds);
+    }
+
     // 自己的床讓人佔了：不去睡，也不會卡住
     [Fact]
     public void 冒險者佔了村民的床()

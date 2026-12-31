@@ -57,8 +57,14 @@ public static class VillageTrades
     // 這個聚落產什麼（藍圖名），照維生方式與地形；礦石只算那種地形的主礦
     public static List<string> ProductsOf(ZoneManager zm, int wx, int wy)
     {
+        return Livelihoods(zm, wx, wy).Select(kind => ProductOf(zm, wx, wy, kind)).ToList();
+    }
+
+    // 那一種維生方式在這裡的產物
+    public static string ProductOf(ZoneManager zm, int wx, int wy, string kind)
+    {
         var land = zm.TerrainAt(wx, wy);
-        return Livelihoods(zm, wx, wy).Select(kind => kind switch
+        return kind switch
         {
             "種藥草" or "種菜" => GameObjectFactory.Template(Terrains.Tag(land, "Plant"))!.GetPart<Harvestable>()!.Product,
             "種水果" => "Banana",
@@ -69,7 +75,7 @@ public static class VillageTrades
             // 凍原與冰原都有冬狼
             "打獵" => "WinterWolfPelt",
             _ => Terrains.Tag(land, "Mine").Split(':')[0],
-        }).ToList();
+        };
     }
 
     // 這裡賣這種產物的是哪一種商人（藍圖名）；沒有是空的
@@ -93,14 +99,16 @@ public static class VillageTrades
         _ => "",
     };
 
-    // 這一村照維生方式配的商人；沒有對應的是 null
-    public static string? LivelihoodTrader(ZoneManager zm, int wx, int wy)
+    // 這個聚落抽到靠哪一種維生；地形不在表上是 null
+    public static string? LivelihoodOf(ZoneManager zm, int wx, int wy)
     {
         var kinds = Livelihoods(zm, wx, wy);
-        if (kinds.Count == 0) return null;
-        var trader = TraderOf(kinds[new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, LivelihoodSalt)).Next(kinds.Count)]);
-        return trader == "" ? null : trader;
+        return kinds.Count == 0 ? null : kinds[new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, LivelihoodSalt)).Next(kinds.Count)];
     }
+
+    // 這一村照維生方式配的商人；沒有對應的是 null
+    public static string? LivelihoodTrader(ZoneManager zm, int wx, int wy) =>
+        LivelihoodOf(zm, wx, wy) is { } kind && TraderOf(kind) is { Length: > 0 } trader ? trader : null;
 
     // 村子原本的人都定好種族與名字之後才來：開店的人進村，再給每個人身上的東西。
     // 種族與名字的抽法跟其他村民一樣

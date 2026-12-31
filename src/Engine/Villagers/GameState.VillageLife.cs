@@ -38,6 +38,7 @@ public sealed partial class GameState
         if ((c.X, c.Y) != (x, y)) return;
         if (errand == ToShop) { BuyBeside(c, brain); return; }
         if (errand == ToDrink) { SitAndDrink(c); return; }
+        if (errand == ToWork) { WorkBeside(c); return; }
         var here = c.Zone!.ObjectsAt(x, y).ToList();
         if (errand == ToBed && here.Any(o => o.HasPart<Bed>() && !o.IsBroken))
         {

@@ -124,17 +124,19 @@ public static partial class VillageBuilder
         }
     }
 
-    // 蓋一間：木地板鋪滿（牆與門底下也有），牆接到哪幾邊就畫哪一種
+    // 蓋一間：木地板鋪滿（牆與門底下也有），牆接到哪幾邊就畫哪一種。露天的不鋪地板
     private static void Raise(Zone zone, House house, VillagePlan plan, Random rng)
     {
+        var kind = WorkHouses.Of(house.Use);
         foreach (var (x, y) in house.Cells)
         {
-            foreach (var old in zone.ObjectsAt(x, y).ToList()) zone.Remove(old);
-            zone.Add(GameObjectFactory.Create("WoodFloor", rng), x, y);
-            if (plan.Doors.Contains((x, y))) { zone.Add(GameObjectFactory.Create("Door", rng), x, y); continue; }
-            if (!house.OnWall(x, y)) continue;
-            var wall = GameObjectFactory.Create("HouseWall", rng);
-            wall.GetPart<Render>()!.RenderString = (house.OnWall(x, y - 1), house.OnWall(x, y + 1), house.OnWall(x - 1, y), house.OnWall(x + 1, y)) switch
+            if (!house.Open || kind?.Broken > 0) foreach (var old in zone.ObjectsAt(x, y).ToList()) zone.Remove(old);
+            if (!house.Open) zone.Add(GameObjectFactory.Create("WoodFloor", rng), x, y);
+            else if (kind!.Broken > 0) zone.Add(GameObjectFactory.Create(RuinBuilder.Rubble, rng), x, y);
+            if (plan.Doors.Contains((x, y))) { zone.Add(GameObjectFactory.Create(kind?.Gate ?? "Door", rng), x, y); continue; }
+            if (!house.OnWall(x, y) || (kind != null && rng.Next(100) < kind.Broken)) continue;
+            var wall = GameObjectFactory.Create(kind?.Wall ?? "HouseWall", rng);
+            if (kind?.Wall != MarketBuilder.Fence) wall.GetPart<Render>()!.RenderString = (house.OnWall(x, y - 1), house.OnWall(x, y + 1), house.OnWall(x - 1, y), house.OnWall(x + 1, y)) switch
             {
                 (false, true, false, true) => "╔",
                 (false, true, true, false) => "╗",

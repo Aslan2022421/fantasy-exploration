@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  店與住家以外的房子裡擺的東西（WorkHouses），出處在 design/trades.md。
+  有 Workplace 的是村民工作的地方，Does 是查看那個人時寫的。生命與護甲跟桌子一樣。
+-->
+<objects>
+  <object Name="WorkFurniture" Inherits="Object">
+    <part Name="Render" DisplayName="架子" RenderString="╤" Color="Brown" RenderLayer="3" />
+    <stat Name="Hitpoints" Value="25" Min="0" />
+    <stat Name="AV" Value="2" />
+    <tag Name="Furniture" />
+    <description>木條釘的架子。</description>
+  </object>
+
+  <object Name="DryingRack" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="曬藥架" Color="Green" />
+    <part Name="Workplace" Does="翻曬藥材" />
+    <description>一層一層的竹篩，鋪滿半乾的葉子。</description>
+  </object>
+
+  <object Name="SawBench" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="鋸木架" RenderString="╥" />
+    <part Name="Workplace" Does="鋸木頭" />
+    <description>兩個木叉架著一段樹幹，底下積了厚厚的木屑。</description>
+  </object>
+
+  <object Name="TanningRack" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="繃皮架" RenderString="╦" />
+    <part Name="Workplace" Does="刮皮" />
+    <description>一張皮四角拉緊綁在框上，味道很重。</description>
+  </object>
+
+  <!-- 熔爐：字、重量、生命、護甲、照 3 格照 Qud 的 Kiln -->
+  <object Name="Smelter" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="熔爐" RenderString="Ω" Color="LightRed" RenderLayer="4" />
+    <part Name="Physics" Weight="500" />
+    <part Name="LightSource" Radius="3" Lit="true" />
+    <part Name="Workplace" Does="看著爐火" />
+    <stat Name="Hitpoints" Value="500" Min="0" />
+    <stat Name="AV" Value="15" />
+    <description>石頭和黏土砌的爐子，爐口燒得發紅。</description>
+  </object>
+
+  <object Name="FishTable" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="剖魚檯" RenderString="π" Color="Cyan" />
+    <part Name="Workplace" Does="剖魚" />
+    <description>檯面斜斜的，上面黏著魚鱗。</description>
+  </object>
+
+  <object Name="Trough" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="飼料槽" RenderString="╩" />
+    <part Name="Workplace" Does="餵牲口" />
+    <description>半截挖空的樹幹，裡面剩一點草料。</description>
+  </object>
+
+  <!-- 穀倉的箱子與木桶：字照舊版 v0.1.7 的 crate、barrel -->
+  <object Name="GrainCrate" Inherits="Basket">
+    <part Name="Render" DisplayName="糧箱" RenderString="Æ" />
+    <part Name="RandomItem" Table="Granary Crate" />
+    <part Name="Workplace" Does="清點糧食" />
+    <tag Name="Furniture" />
+    <description>釘得很密的木箱，角落塞了防蟲的乾草。</description>
+  </object>
+
+  <object Name="Barrel" Inherits="Basket">
+    <part Name="Render" DisplayName="木桶" RenderString="÷" />
+    <part Name="Physics" Weight="30" />
+    <tag Name="Furniture" />
+    <description>箍著鐵圈的木桶，敲起來是空的。</description>
+  </object>
+
+  <!-- 書架：字、重量照 Qud 的 BaseBookshelf；一座 0～1 本照 VillageBookshelf -->
+  <object Name="Bookshelf" Inherits="Basket">
+    <part Name="Render" DisplayName="書架" RenderString="╢" />
+    <part Name="Physics" Weight="50" />
+    <part Name="RandomItem" Table="Village Bookshelf" />
+    <part Name="Workplace" Does="抄書" />
+    <tag Name="Furniture" />
+    <description>木板釘的架子，書背上積了一層灰。</description>
+  </object>
+
+  <object Name="LookoutPost" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="瞭望台" RenderString="■" RenderLayer="4" />
+    <part Name="Workplace" Does="守望" />
+    <description>木梯通到屋頂上，那裡看得到村子外面。</description>
+  </object>
+
+  <!-- 墳：樣子跟遺跡的墓碑一樣，沒有史事 -->
+  <object Name="VillageGrave" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="墓碑" RenderString="∩" Color="White" RenderLayer="4" />
+    <part Name="Workplace" Does="掃墓" />
+    <stat Name="Hitpoints" Value="100" Min="0" />
+    <stat Name="AV" Value="5" />
+    <description>碑前的草拔得很乾淨。</description>
+  </object>
+
+  <object Name="CharredWall" Inherits="HouseWall">
+    <part Name="Render" DisplayName="燒黑的牆" Color="DarkGray" />
+    <description>石頭燻得漆黑，頂上的木梁都燒光了。</description>
+  </object>
+
+  <!-- 豬：等級 1、生命 8、護甲 2 照 Qud 的 Pig；屍體與咬人照野豬 -->
+  <object Name="Pig" Inherits="Animal">
+    <part Name="BeastLife" />
+    <part Name="Render" DisplayName="豬" RenderString="p" Color="LightRed" />
+    <part Name="Brain" Faction="Prey" SightRadius="6" Calm="true" />
+    <part Name="MeleeWeapon" Verb="頂" MinDamage="1" MaxDamage="3" />
+    <part Name="Corpse" Meat="BoarMeat" Weight="40" Chance="15" />
+    <stat Name="Hitpoints" Value="8" />
+    <stat Name="AV" Value="2" />
+    <stat Name="Level" Value="1" />
+    <tag Name="Role" Value="Brute" />
+    <description>滿身是泥，鼻子一直在地上拱。</description>
+  </object>
+</objects>

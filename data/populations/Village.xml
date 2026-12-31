@@ -220,6 +220,21 @@
     </group>
   </population>
 
+  <!-- 穀倉的糧箱：放村民自己種的，數量照他們帶的（Reed Farmer、Fruit Wares） -->
+  <population Name="Granary Crate 1">
+    <group Style="pickone">
+      <object Blueprint="ReedRoot" Number="2-3" />
+      <object Blueprint="ColdBerry" Number="2-3" />
+    </group>
+  </population>
+
+  <!-- 書庫的書架：0～1 本照 Qud 的 VillageBookshelf -->
+  <population Name="Village Bookshelf 1">
+    <group>
+      <object Blueprint="OldBook" Number="0-1" />
+    </group>
+  </population>
+
   <!-- 木匠：Qud 沒有專賣弓的人，數量照賣槍的 GunsmithInventory，槍換成同一階的弓、鉛彈換成木箭：
        Guns 1 是 3～4（短弓，1 階）、Guns 3 是 1（複合弓，3 階）、Lead Slug 30～50。Guns 2 我們沒有 2 階的弓；另外 3～4 份霰彈、電池這類的彈藥不放。
        木盾 1 面照 Tier1Wares 的 Wooden Buckler。自己帶的照 Gunsmith 的 Leather Boots、Leather Cloak、Junk 1 擲 1～3 次；錢幣跟商人一樣。

@@ -1,10 +1,13 @@
 namespace FantasyExploration.Engine;
 
 // 一間房子：外牆的長方形，圓屋的四個角空著、斜角各往裡補一格牆（VillageBase.FabricateHut）。
-// Use 是誰在裡面開店（藍圖名，旅店是 Innkeeper）；空的是住家
+// Use 是誰在裡面開店（藍圖名，旅店是 Innkeeper），或是哪一種工作的房子（WorkHouse.Id）；空的是住家
 public sealed record House(Rect Walls, bool Round, string Use = "")
 {
     public bool IsHome => Use == "";
+
+    // 露天的（豬圈、墓地、焦屋），裡面沒有木地板
+    public bool Open => WorkHouses.IsOpen(Use);
 
     private bool Corner(int x, int y) => (x == Walls.X1 || x == Walls.X2) && (y == Walls.Y1 || y == Walls.Y2);
 
@@ -71,10 +74,10 @@ public sealed class VillagePlan
         if (zm.VillagePlans.TryGetValue((wx, wy), out var known)) return known;
         var keep = RoadShape.Mouths(zm, wx, wy).Select(m => (m.x, m.y)).ToList();
         return zm.KeepPlan(wx, wy, Make(new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)), keep, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.StyleSalt)),
-            zm.HomeOf(wx, wy) == (wx, wy) ? VillageTrades.ShopsOf(zm, wx, wy).Prepend(VillageBuilder.Innkeeper).ToList() : null));
+            zm.HomeOf(wx, wy) == (wx, wy) ? VillageTrades.ShopsOf(zm, wx, wy).Prepend(VillageBuilder.Innkeeper).Concat(WorkHouses.For(zm, wx, wy)).ToList() : null));
     }
 
-    // uses 是要蓋哪幾行的房子（藍圖名）；只有住家是 null
+    // uses 是要蓋哪幾種房子（House.Use），前面的先挑地；只有住家是 null
     public static VillagePlan Make(Random rng, IReadOnlyList<(int x, int y)> keep, Random styleRng, IReadOnlyList<string>? uses = null)
     {
         for (var i = 0; i < Tries; i++)

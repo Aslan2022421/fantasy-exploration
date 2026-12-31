@@ -13,6 +13,12 @@ public sealed partial class GameState
             || horse.GetPart<Steed>() is not { Mounted: false } steed
             || Math.Max(Math.Abs(horse.X - Player.X), Math.Abs(horse.Y - Player.Y)) > 1) return false;
         steed.Mounted = true;
+        // 騎走馬廄裡的算偷，看到的人記一筆；騎過就不再算
+        if (horse.Owner.Length > 0)
+        {
+            CallForHelp(horse, Player, HelpCause.Theft, null);
+            horse.GetPart<Physics>()!.Owner = "";
+        }
         Player.ApplyEffect(new RidingEffect { Duration = Effect.Indefinite });
         Log.Add($"你騎上了{horse.Name}。");
         return true;

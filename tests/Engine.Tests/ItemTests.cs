@@ -32,6 +32,23 @@ public class ItemTests
         Assert.Equal((2, 6, 34, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
     }
 
+    // 真的開新的一局時多帶的：盾牌、鞋子穿上，肉乾、草藥、火把在背包，沒有錢；走得動、存得起來
+    [Fact]
+    public void 新的冒險者帶著基礎配備()
+    {
+        var who = GameObjectFactory.Create("NewAdventurer", new Random(1));
+        var (body, bag) = (who.GetPart<Body>()!, who.GetPart<Inventory>()!);
+        Assert.Equal(("CopperLongSword", "LeatherArmor", "DeerskinShoes"), (body.In("RightHand")!.Blueprint, body.In("Body")!.Blueprint, body.In("Feet")!.Blueprint));
+        Assert.Equal("WoodenShield", body.ReadyShield!.Parent.Blueprint);
+        Assert.Null(body.In("LeftHand"));
+        int Count(string blueprint) => bag.Objects.Where(o => o.Blueprint == blueprint).Sum(o => o.Count);
+        Assert.InRange(Count("GoatJerky"), 8, 10);
+        Assert.InRange(Count("Yarrow"), 3, 4);
+        Assert.Equal((2, 20, 1), (Count("Torch"), Count("WoodenArrow"), Count("HalfFullWaterskin")));
+        Assert.Equal(0, GameState.CoinsOf(who));
+        Assert.True(who.CarriedWeight < who.MaxCarriedWeight / 2);
+    }
+
     [Fact]
     public void 地圖字照Qud_武器反斜線_護甲右中括號_盾右大括號()
     {

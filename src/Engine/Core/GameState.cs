@@ -45,6 +45,9 @@ public sealed partial class GameState
     // 腳下的樓梯物件（沒有就是 null）
     public GameObject? StairsHere => Zone.ObjectsAt(Player.X, Player.Y).FirstOrDefault(o => o.HasTag("Stairs"));
 
+    // 新的冒險者是哪個藍圖；多數測試用沒有盾牌與補給的 Adventurer，數字才不受影響
+    public static string StartsAs { get; set; } = "NewAdventurer";
+
     // 開新的一局：冒險者站在開局村的街上。
     // openField 是同一個地方只鋪地面，沒有村子、沒有人（測試用：不用生成整個村莊再清掉，快好幾倍）
     public GameState(int seed, bool openField = false)
@@ -57,7 +60,7 @@ public sealed partial class GameState
         Actions.ReturnEachTurn = () => VoluntarySleep != null;
         var (wx, wy) = World.Villages[0];
         Zone = openField ? ZoneBuilder.OpenField(World, wx, wy) : World.GetZone(wx, wy, Zone.SurfaceZ);
-        Player = GameObjectFactory.Create("Adventurer", rng);
+        Player = GameObjectFactory.Create(StartsAs, rng);
         Player.GetStat(Stats.Energy)!.BaseValue = ActionManager.ActionCost;
         // 從廣場中央開始
         var square = openField ? (x: Zone.Width / 2, y: Zone.Height / 2) : VillagePlan.Of(World, wx, wy).Square.Center;

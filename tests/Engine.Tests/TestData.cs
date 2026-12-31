@@ -42,6 +42,7 @@ internal static class TestData
     {
         ItemMods.Chance = 0;
         Weather.OnByDefault = false;
+        GameState.StartsAs = "Adventurer";
     }
 
     // 跑很久的測試用：冒險者不會累，也不帶水袋

@@ -34,6 +34,16 @@
     <tag Name="Player" />
   </object>
 
+  <!-- 開新的一局時的冒險者：多帶的照舊版 v0.1.7 戰士的盾牌，與 Qud 守望者的出身（StartingGear_Warden 的軟鞋、山羊肉乾、草藥；
+       樹皮換成蓍草）。火把 2 支沒有出處（使用者同意）。沒有錢：舊版與 Qud 都沒給 -->
+  <object Name="NewAdventurer" Inherits="Adventurer">
+    <inventoryobject Blueprint="WoodenShield" Equip="true" />
+    <inventoryobject Blueprint="DeerskinShoes" Equip="true" />
+    <inventoryobject Blueprint="GoatJerky" Count="8-10" />
+    <inventoryobject Blueprint="Yarrow" Count="3-4" />
+    <inventoryobject Blueprint="Torch" Count="2" />
+  </object>
+
   <object Name="Wolf" Inherits="Animal">
     <part Name="BeastLife" />
     <part Name="Render" DisplayName="狼" RenderString="C" Color="LightGray" />

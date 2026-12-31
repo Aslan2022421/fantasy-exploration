@@ -2,6 +2,7 @@
 
 使用者會一邊用這台電腦，所以載入這一份就會：
 - 只用 CORES 個核心；之後叫起來的 dotnet、測試、遊戲視窗都照這個限制。優先權也調低，但 dotnet test 會自己改回一般，靠的是核心數。
+- 每支 .NET 程式的記憶體最多用 MEMORY_GB；超過時是那支程式自己失敗，不會把整台電腦的記憶體吃光。
 - 不留編譯用的背景程式。
 - 一次只准跑一支，別的對話、別的工作樹也算；已經有人在跑就說明並結束。
 """
@@ -20,7 +21,8 @@ sys.stderr.reconfigure(encoding="utf-8")
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "FantasyExploration.sln").exists())
 DOTNET = r"C:\Program Files\dotnet\dotnet.exe"
 SLN = ROOT / "FantasyExploration.sln"
-CORES = 2
+CORES = 4  # 要改的話，tests/Engine.Tests/xunit.runner.json 的 maxParallelThreads 一起改
+MEMORY_GB = 5
 BELOW_NORMAL = 0x4000
 
 
@@ -38,6 +40,7 @@ def _go_easy():
         sys.exit(f"限制不了 CPU（錯誤 {ctypes.get_last_error()}），先不跑，免得電腦變慢。")
     os.environ["MSBUILDDISABLENODEREUSE"] = "1"
     os.environ["UseSharedCompilation"] = "false"
+    os.environ["DOTNET_GCHeapHardLimit"] = f"{MEMORY_GB << 30:X}"  # .NET 規定寫十六進位
 
 
 def _only_one():

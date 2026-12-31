@@ -13,7 +13,7 @@
 dotnet 在 `C:\Program Files\dotnet\dotnet.exe`（.NET 10 SDK）。
 
 - `dotnet build FantasyExploration.sln`：建置。
-- 測試一律用 `python .claude/skills/fe-recipes/scripts/test.py`，不直接下 `dotnet build`、`dotnet test`：使用者會同時用這台電腦，腳本只用 2 個核心、不留背景程式，而且一次只准跑一批（實玩截圖與打包也算）。
+- 測試一律用 `python .claude/skills/fe-recipes/scripts/test.py`，不直接下 `dotnet build`、`dotnet test`：使用者會同時用這台電腦，腳本只用 4 個核心、每支程式最多 5 GB 記憶體、不留背景程式，而且一次只准跑一批（實玩截圖與打包也算）。
   - 改到一半：`test.py 類別名 類別名`，只挑跟這次改動相關的幾組；或 `--changed` 看 git 改了哪裡自己挑，牽連太廣它會停下來，改成自己寫類別名。它只比對名字，可能漏挑，所以不能代替合併前那一次。
   - 合併前：不接參數跑一次全部（1830 多個），必須通過（看它自己的結束代碼）。`--fast` 有 1700 多個，也當成跑全部。這兩種跑之前先問使用者什麼時候可以跑；規格還在談的時候不跑。
 - 寫測試：不需要村子的用 `new GameState(種子, openField: true)`，只鋪地面，不用生成整個村莊再清掉。單獨跑超過 3 秒的（多半是掃好幾個世界、算機率）標 `[Trait("Speed", "Slow")]`。

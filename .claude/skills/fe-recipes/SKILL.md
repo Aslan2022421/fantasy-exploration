@@ -50,7 +50,7 @@ description: >
 ## 容易踩到的
 
 - 測試只編測試專案，不會重編 `tools/Measure`。不然量到的是舊引擎；量測前先跑一次 `test.py TreeTests`，它會先編整個方案。
-- 這些腳本只用 2 個核心、一次只准跑一批，使用者的電腦才不會變慢（`common.py`）。不要直接下 `dotnet build`、`dotnet test` 繞過去；測試在跑的時候不要同時截圖或打包。
+- 這些腳本只用 4 個核心、每支程式最多 5 GB 記憶體、一次只准跑一批，使用者的電腦才不會變慢（`common.py`）。不要直接下 `dotnet build`、`dotnet test` 繞過去；測試在跑的時候不要同時截圖或打包。
 - 改了地圖生成，「沒動到的地方」要證明：同樣的種子，新舊兩版各把整區印成字再比。
 - `ZoneManager` 的路、國家、據點、遺跡、洞口都是用到才算，互相問會繞圈。新的判斷要能在 `pickingCaves` 時直接回答。
 - 亂數編號（`…Salt`）不能重複：`git grep -n -E "Salt[A-Za-z]* = [0-9]+" -- src/Engine`，挑沒用過的。`ZoneSeed` 也有直接寫數字的地方，一起搜。

@@ -34,7 +34,7 @@ public static class MarketBuilder
         // 每個口都要從路上走得到：樹剛好圍住的（很少）就把這一區的樹拿掉
         if (Unreached(zone).Count > 0) foreach (var tree in zone.AllObjects().Where(o => o.HasTag("Tree")).ToList()) zone.Remove(tree);
         VillageBuilder.AssignRaces(zone, zm.NationAt(wx, wy), Rng(FolkSalt));
-        Person.NamePeople(zone, Rng(NameSalt));
+        Person.NamePeople(zone, zm, Rng(NameSalt));
         Relations.Assign(zone, zm, Rng(Relations.MarketSalt));
         return zone;
     }

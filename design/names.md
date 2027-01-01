@@ -51,3 +51,15 @@ Azgaar `name-bases/dovahzul.ts`：阿克林沃（Ahkrinvul）、阿齊多爾（A
 - 半身人（9 個，`halfling`）：巴姆利（Balmley）、布林德（Brindle）、巴特利（Butterley）、丁伯利（Dimbley）、芬奇利（Finchley）、哈克比（Huckleby）、韓伯頓（Humbleton）、梅里戴爾（Merridale）、尼伯利（Nibley）
 - 地精（8 個，`gnome`）：巴佐克（Bazzok）、布里齊克（Brizzik）、費諾克（Fennok）、格魯波（Grubbo）、克林尼克（Klinnik）、科祖姆（Kozzum）、洛梅林（Lommellin）、諾庫姆（Nokkum）
 - 龍裔（10 個，`dovahzul`）：巴克萊恩（Bahkrein）、達克萊恩（Dahkrein）、戈克拉（Golkrah）、卡戈爾特（Kaalgolt）、凱斯科（Kestkol）、克里拉羅（Krilahrol）、洛克海姆（Lokheim）、馬爾米爾（Malmiir）、拉斯沃（Rathvul）、隆拉斯（Ronrath）
+
+# 聚落名
+
+聚落所在的地是哪一族的，就從那一族的名單抽，同一個世界不重複；用完了改抽人類的（`TownNames`）。後面接種類：村、鎮、要地、城堡、要塞。取自 Azgaar 各族的地名（`name-bases`，MIT），中文是音譯，跟人名、國名都不重複。
+
+- 人類（27 個，`human-generic`）：阿爾多（Aldor）、阿德爾（Ardel）、班威克（Banwick）、巴倫（Barran）、考德（Calder）、卡洛（Carrow）、科倫（Corran）、達內爾（Darnel）、達羅（Darrow）、多蘭（Dorran）、艾爾登（Elden）、芬尼克（Fennick）、加隆（Garron）、哈爾多（Haldor）、哈羅（Harrow）、凱倫（Kerran）、洛林（Lorrin）、莫爾登（Malden）、馬瑞克（Marrick）、梅羅（Merrow）、莫登（Morden）、奧文（Orwen）、倫尼克（Rennick）、坦威克（Tarnwick）、托蘭德（Tolland）、崔文（Trevan）、溫洛（Wenlow）
+- 精靈（18 個，`sindarin`）：阿達貝斯（Adabeth）、阿莫奈爾（Amonel）、安達拉德（Andalad）、阿拉諾斯特（Aranost）、巴拉德爾（Baradel）、卡蘭巴爾（Calenbar）、凱勒布洛斯（Celebros）、多希爾（Dorthil）、法拉斯迪（Falasdir）、費倫諾斯特（Ferenost）、吉爾隆德（Gilrond）、伊姆拉德爾（Imladel）、琳達拉德（Lindalad）、米斯隆德（Mithrond）、納洛斯特（Narost）、寧洛斯特（Nimrost）、薩內爾（Sarnel）、提瑞希爾（Tirithel）
+- 矮人（18 個，`dwarven`）：阿哈濟爾（Ahazil）、巴拉克濟爾（Barakzir）、比爾加巴（Bilgabar）、布納蘭（Bunaram）、布尊達（Buzundab）、加巴蘭（Gabaram）、貢杜蒙（Gundumunz）、卡濟拉（Khaziraz）、庫拉蒙（Khuramunz）、基巴拉（Kibarak）、金巴蘭（Kinbaram）、納雷札（Naledzar）、納拉札（Narazar）、舒拉蒙（Shuramunz）、圖蒙濟爾（Tumunzir）、烏倫札（Ulunzar）、溫杜爾（Undur）、濟拉濟爾（Zirakzir）
+- 獸人（18 個，`orc`）：安格舒姆（Angshum）、阿爾舒姆（Arshum）、布魯克隆（Brukronk）、達布卡恩（Dabkarn）、多姆格洛（Domgroth）、法爾克敦（Falkdun）、加紹德（Ghashord）、格洛布魯（Globrud）、戈克格拉（Gorkgrat）、格拉特敦（Gratdun）、格洛努爾（Grothnur）、卡努爾（Karnur）、拉克敦（Lakhdun）、魯德敦（Ruddun）、舒姆敦（Shumdun）、圖姆卡恩（Tumbkarn）、烏什努爾（Ushnur）、瓦格布茲（Vagburz）
+- 半身人（20 個，`halfling`）：艾爾漢（Aleham）、布羅克利（Brockley）、布魯克漢（Brookham）、科布利（Cobbley）、克德利（Curdley）、杜利（Dewley）、金傑福（Gingerford）、霍普利（Hopley）、凱特比（Kettleby）、蘭布利（Lambley）、林奈比（Linnetby）、洛姆利（Loamley）、莫特比（Maltby）、明特利（Mintley）、歐特利（Oatley）、帕德比（Puddleby）、奎爾比（Quillby）、拉德利（Radley）、坦斯利（Tansley）、溫布利（Wimbley）
+- 地精（20 個，`gnome`）：比貝爾（Bibbel）、波寇（Bokkel）、迪貝爾（Dibbel）、佛齊基（Fozzikibb）、法佐（Fuzzel）、格洛姆（Glomm）、格洛波（Gloppo）、基比特（Kibbit）、克里波（Klippo）、諾克（Knokk）、科魯姆（Kollum）、洛梅（Lommet）、努貝爾（Nubbel）、翁布爾（Ombul）、佩尼克（Pernik）、提齊克（Tizzik）、崔克（Trikk）、圖尼克（Tunnik）、威佐（Wizzel）、佐比克（Zobbik）
+- 龍裔（20 個，`dovahzul`）：布羅德海姆（Brodheim）、布隆戈（Bromgol）、多夫海姆（Dovheim）、多夫科（Dovkol）、敦戈茲（Dungolz）、費米爾（Feymiir）、戈海姆（Golheim）、戈米爾（Golmiir）、傑拉（Jerlaar）、尤海姆（Junheim）、柯達科（Kodaavkol）、克拉納（Krahnaar）、拉沃（Laarvul）、梅弗洛（Meyfrod）、奧達羅（Odahrol）、魯斯戈（Ruthgol）、蘇弗洛（Sulfrod）、瑟戴恩（Thurdein）、約海姆（Yolheim）、澤海姆（Zeinheim）

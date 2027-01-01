@@ -77,11 +77,14 @@ public class ConversationTests
     {
         var g = new GameState(3);
         var plain = Folk(g).Where(o => o.Blueprint == "Villager").Take(3).ToList();
+        Assert.All(plain, o => Assert.EndsWith("村民", o.Name));
         var first = plain.Select(o => new Conversation(g, o)).ToList();
         for (var i = 0; i < plain.Count; i++)
         {
             Assert.Contains(plain[i].GetPart<Person>()!.Name, first[i].Text);
-            Assert.Equal($"{plain[i].GetPart<Person>()!.Name}（{plain[i].Name}）", first[i].Title);
+            Assert.Equal(plain[i].GetPart<Person>()!.Name, first[i].Title);
+            // 說過話以後到處都寫名字
+            Assert.Equal(first[i].Title, plain[i].Name);
         }
         Assert.Equal(3, first.Zip(plain, (c, o) => c.Text.Replace(o.GetPart<Person>()!.Name, "")).Distinct().Count());
         Assert.DoesNotContain(plain[0].GetPart<Person>()!.Name, new Conversation(g, plain[0]).Text);
@@ -421,7 +424,9 @@ public class ConversationTests
         var g = new GameState(1);
         var o = ConditionTests.Put(g, "Villager", 1, 0, hostile: false);
         Assert.False(o.HasPart<Person>());
-        Assert.Matches(new Regex("^.+（村民）$"), new Conversation(g, o).Title);
-        Assert.True(o.HasPart<Person>());
+        Assert.Equal("村民", o.Name);
+        var talk = new Conversation(g, o);
+        Assert.Equal(o.GetPart<Person>()!.Name, talk.Title);
+        Assert.Equal(talk.Title, o.Name);
     }
 }

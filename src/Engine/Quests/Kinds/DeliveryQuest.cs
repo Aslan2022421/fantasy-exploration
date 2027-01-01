@@ -16,8 +16,9 @@ public sealed partial class GameState
         // 接下時交到冒險者手上的那一件
         protected abstract GameObject Item(GameState g, Quest q);
 
-        // 任務的名稱與內容；way 是在村子哪一邊，who 是哪個聚落的誰
-        protected abstract (string Title, string Text) Describe(Quest q, string way, string who);
+        // 送的是什麼，寫在任務與重要地點清單上
+        public virtual string Cargo(Quest q) => q.TargetName;
+        protected virtual string TitleOf(Quest q) => $"把{q.TargetName}送給{q.Receiver}";
 
         // 挑一個聚落與那裡的一個人。那裡的人先生成好，名字才對得上；先生成的不算去過
         protected Quest? SendTo(GameState g, List<(int x, int y)> villages, Random r, Quest q)
@@ -28,7 +29,7 @@ public sealed partial class GameState
             if (folk.Count == 0) return null;
             var who = folk[r.Next(folk.Count)];
             (q.Target, q.ReceiverId, q.Receiver, q.Place) = (ZoneManager.MakeId(to.x, to.y, Zone.SurfaceZ), who.EnsureId(), Person.Of(who).Name, g.VillageName(to.x, to.y));
-            (q.Title, q.Text) = Describe(q, $"{g.TownWord}{Compass(to.x - g.Town.WX, to.y - g.Town.WY)}邊", $"{q.Place}的{q.Receiver}（{who.Name}）");
+            (q.Title, q.Text) = (TitleOf(q), $"把{Cargo(q)}送給{q.Receiver}，人在{g.VillageName(g.Town.WX, g.Town.WY)}{Compass(to.x - g.Town.WX, to.y - g.Town.WY)}邊的{q.Place}。");
             return q;
         }
 
@@ -47,7 +48,7 @@ public sealed partial class GameState
 
         public override void Recount(GameState g, Quest q) => q.Progress = g.HeldFor(q) != null ? 1 : 0;
 
-        public override string StatusOf(GameState g, Quest q) => q.TurnedIn ? q.Status : g.HeldFor(q) == null ? "東西不在身上" : "還沒送到";
+        public override string StatusOf(GameState g, Quest q) => q.TurnedIn ? q.Status : g.HeldFor(q) == null ? "東西不在身上" : g.InSettlement && g.Town.Id == q.Target ? $"收件人在這個{g.TownWord}" : "還沒送到";
 
         public override bool CanGiveUp(GameState g, Quest q) => true;
         public override bool CanTurnIn(GameState g, Quest q) => !q.TurnedIn && g.HeldFor(q) != null;
@@ -80,6 +81,9 @@ public sealed partial class GameState
 
     // 這個人收得下的、東西也在身上的委託
     public Quest? DeliveryFor(GameObject who) => Quests.FirstOrDefault(q => q is { IsDelivery: true, TurnedIn: false } && HeldFor(q) != null && Receives(who, q));
+
+    // 這個人要收你手上的哪一件委託，寫在重要地點清單的名字後面；沒有是空的
+    public string ReceiveText(GameObject who) => Quests.FirstOrDefault(q => q is { IsDelivery: true, TurnedIn: false } && Receives(who, q)) is { Type: DeliveryQuest kind } q ? $"{kind.Cargo(q)}的收件人" : "";
 
     // 收件人本人；人不在了就由那個村子的村長代收，村長也不在就誰都行
     private bool Receives(GameObject who, Quest q) => StandsFor(who, q.ReceiverId, q.Target);

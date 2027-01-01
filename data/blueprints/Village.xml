@@ -146,6 +146,15 @@
     <description>鐵架上插著火把，火一直燒著。</description>
   </object>
 
+  <!-- 掛牌（Qud 的 Sign）：掛在門外，查看時寫牌上的字；牌上寫什麼在 Signboards。不擋路 -->
+  <object Name="Signboard" Inherits="Object">
+    <part Name="Render" DisplayName="掛牌" RenderString="=" Color="Brown" RenderLayer="4" />
+    <part Name="Signboard" />
+    <stat Name="Hitpoints" Value="20" Min="0" />
+    <tag Name="Furniture" />
+    <description>掛在門外的木牌。</description>
+  </object>
+
   <object Name="QuestItem" Inherits="Equipment">
     <part Name="Render" DisplayName="失物" RenderString="*" Color="LightCyan" />
     <part Name="Physics" Weight="1" />

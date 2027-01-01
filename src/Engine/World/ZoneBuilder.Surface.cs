@@ -60,7 +60,7 @@ public static partial class ZoneBuilder
             if (card.Place.Id == "burnt") VillageBuilder.AddRubble(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BurntSalt)));
             VillageBuilder.AssignRaces(zone, zm.NationAt(wx, wy), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Races.FolkSalt)),
                 card.Place.Id == "between" ? card.Nation.Neighbor : null, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.SideSalt)));
-            Person.NamePeople(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Names.PeopleSalt)),
+            Person.NamePeople(zone, zm, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Names.PeopleSalt)),
                 Person.LeanOf(card.Nation.Life.Id), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Person.TemperSalt)));
             VillageTrades.Fill(zm, zone, land, trades: center);
             RoadShape.IntoVillage(zm, zone, plan.Square.Center);

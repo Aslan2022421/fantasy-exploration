@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 市集的各種攤（Qud 的 StiltTents 與各 …TentContents）：抽到的是攤商的藍圖名，貨在 data/populations/Market.xml，這裡是帳篷裡擺什麼。
-// 招牌、酒瓶、金屬錠我們沒有，不擺；箱子在 Qud 是空的
+// 酒瓶、金屬錠我們沒有，不擺；掛牌在 Signboards；箱子在 Qud 是空的
 public static class MarketStalls
 {
     // 抽攤的表；空帳篷抽到的是 Empty
@@ -65,6 +65,7 @@ public static class MarketStalls
                 left--;
             }
         }
+        if (tent.Spots(TentSpot.OutsideDoor).Where(Free).ToList() is [var sign, ..]) Signboards.Put(zone, sign, tent.Door, Signboards.StallText(stall), zone.VillageFaction);
     }
 
     // 市集的人：身上帶的是同名的表

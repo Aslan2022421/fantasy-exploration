@@ -76,20 +76,11 @@ public sealed partial class GameState
     // 那一派對冒險者的好感：每一級 50（Reputation.GetFeeling）
     public static int FeelingAtReputation(int reputation) => ReputationLevel(reputation) * 50;
 
-    // 派系的名稱。聚落還沒有名字，寫種類與跟開局村的相對位置（世界地圖的格數）
+    // 派系的名稱；聚落那一派就叫聚落的名字
     public string FactionName(string id) => Factions.VillageOf(id) is { } v ? VillageName(v.x, v.y) : Factions.Get(id)?.Name ?? "";
 
     // 託事情的那個聚落，說話時怎麼叫
     internal string TownWord => World.SpokenKind(Town.WX, Town.WY);
 
-    public string VillageName(int wx, int wy)
-    {
-        var (hx, hy) = World.Villages[0];
-        int dx = wx / ZoneManager.ZonesPerCell - hx / ZoneManager.ZonesPerCell, dy = wy / ZoneManager.ZonesPerCell - hy / ZoneManager.ZonesPerCell;
-        if (dx == 0 && dy == 0) return "開局村";
-        var way = new List<string>();
-        if (dx != 0) way.Add($"往{(dx > 0 ? "東" : "西")} {Math.Abs(dx)} 格");
-        if (dy != 0) way.Add($"往{(dy > 0 ? "南" : "北")} {Math.Abs(dy)} 格");
-        return $"{World.KindName(wx, wy)}（開局村{string.Join("、", way)}）";
-    }
+    public string VillageName(int wx, int wy) => World.TownName(wx, wy);
 }

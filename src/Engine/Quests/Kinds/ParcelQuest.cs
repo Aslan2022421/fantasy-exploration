@@ -39,9 +39,6 @@ public sealed partial class GameState
 
         public override List<GameObject> Givers(GameState g, Quest q, List<GameObject> folk) => folk.Where(o => IsVillager(o) || IsMaker(o)).ToList();
 
-        protected override (string Title, string Text) Describe(Quest q, string way, string who) =>
-            ($"把{q.TargetName}送給{q.Receiver}", $"把{q.TargetName}送到{way}，交給{who}。");
-
         // 接下時才開始算期限，寫進任務內容
         protected override GameObject Item(GameState g, Quest q)
         {

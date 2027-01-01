@@ -85,6 +85,7 @@ public sealed partial class GameState
         var discovered = IsNewVillage(next);
         SettleFolk(next);
         CarryTorches(next);
+        Signboards.Hang(World, next);
         next.Add(Player, x, y);
         LeftZone(Player);
         Zone = next;
@@ -94,7 +95,11 @@ public sealed partial class GameState
         Log.Add(Zone.Location);
         WatchSky();
         if (!visitedBefore && World.RuinLevel(next.WX, next.WY, next.Z) is { } ruin && MarkRuin(ruin.Id)) Log.Add($"你發現了{ruin.Name}的遺跡。");
-        if (discovered) AwardXp(VillageXp * next.Tier);
+        if (discovered)
+        {
+            Log.Add($"你來到了{VillageName(next.WX, next.WY)}。");
+            AwardXp(VillageXp * next.Tier);
+        }
         // R24：第一次走到某個聚落有建築的區，年表記下一條（同一個村子只記一次）
         if (!next.IsWorldMap && next.Z == Zone.SurfaceZ && World.SettlementAt(next.WX, next.WY) is { } sett && sett.Zones.Contains((next.WX, next.WY)))
         {

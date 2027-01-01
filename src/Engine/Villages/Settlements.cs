@@ -25,6 +25,12 @@ public sealed record Settlement((int x, int y) Home, SettlementSize Size, IReadO
         SettlementKind.Village => "村莊", SettlementKind.Town => "城鎮", SettlementKind.Outpost => "要地", SettlementKind.Castle => "城堡", _ => "要塞",
     };
 
+    // 接在聚落名字後面的字
+    public string Suffix => Kind switch
+    {
+        SettlementKind.Village => "村", SettlementKind.Town => "鎮", _ => KindName,
+    };
+
     // 第一個市集；沒有市集是 null（舊程式只問一個市集時用）
     public (int x, int y)? Market => Markets.Count > 0 ? Markets[0] : null;
 

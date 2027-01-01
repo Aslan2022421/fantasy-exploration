@@ -156,7 +156,7 @@ public class FindSiteTests
         c.Options.Single(o => o.Label == You("you.help")).Do();
         var q = g.OfferQuest()!;
         Assert.Contains(q.TargetName, c.Text);
-        Assert.EndsWith($"回開局村告訴{Person.Of(Giver(g)).Name}（{Giver(g).Name}）。", q.Text);
+        Assert.EndsWith($"回{g.VillageName(home.WX, home.WY)}告訴{Person.Of(Giver(g)).Name}。", q.Text);
         c.Options.Single(o => o.Label == You("you.site.why")).Do();
         c.Options.Single(o => o.Label == You("you.accept")).Do();
         Assert.Same(q, g.CurrentQuest);

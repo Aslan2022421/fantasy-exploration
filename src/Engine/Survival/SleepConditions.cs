@@ -45,6 +45,7 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
     public override void OnRemove()
     {
         if (!Voluntary) Parent.ApplyEffect(new WakefulEffect { Duration = Rng.Next(3, 6) });
+        if (Parent.FindGame() is { } game) Parent.GetPart<Brain>()?.StayUp((int)game.Actions.Turns + GameState.AwakeTurns);
     }
 
     public bool HandleEvent(TookDamageEvent e)

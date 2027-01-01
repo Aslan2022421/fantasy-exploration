@@ -31,7 +31,7 @@ public static partial class SaveGame
             var zone = new Zone
             {
                 WX = ze.GetProperty("WX").GetInt32(), WY = ze.GetProperty("WY").GetInt32(), Z = ze.GetProperty("Z").GetInt32(),
-                Name = ze.GetProperty("Name").GetString()!,
+                Name = world.NameOnLoad(ze.GetProperty("WX").GetInt32(), ze.GetProperty("WY").GetInt32(), ze.GetProperty("Z").GetInt32(), ze.GetProperty("Name").GetString()!),
                 SurfaceTier = ze.GetProperty("Z").GetInt32() == Zone.WorldMapZ ? 1 : world.SurfaceTierAt(ze.GetProperty("WX").GetInt32(), ze.GetProperty("WY").GetInt32()),
                 ActiveUntil = ze.GetProperty("ActiveUntil").GetInt64(),
             };

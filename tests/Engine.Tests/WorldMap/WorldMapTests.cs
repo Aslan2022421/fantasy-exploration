@@ -237,7 +237,7 @@ public class WorldMapTests
         Render At(int x, int y) => g.Zone.ObjectsAt(x, y).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!;
         var home = g.World.Villages[0];
         var here = At(home.x / 3, home.y / 3);
-        Assert.Equal(("=", DfColor.Yellow, "村莊"), (here.RenderString, here.Color, here.DisplayName));
+        Assert.Equal(("=", DfColor.Yellow, g.VillageName(home.x, home.y)), (here.RenderString, here.Color, here.DisplayName));
         var h = At(heard[0] / 3, heard[1] / 3);
         Assert.Equal(("=", DfColor.Brown), (h.RenderString, h.Color));
         // 沒聽過的村莊看起來就是那裡的地形

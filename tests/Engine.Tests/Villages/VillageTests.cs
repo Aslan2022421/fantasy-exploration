@@ -35,7 +35,7 @@ public class VillageTests
         for (var seed = 0; seed < 40; seed++)
         {
             var g = new GameState(seed);
-            Assert.Equal("村莊，地表", g.Zone.Location);
+            Assert.EndsWith("村，地表", g.Zone.Location);
             Assert.Single(g.Zone.AllObjects(), o => o.Blueprint == "VillageElder");
             Assert.Single(g.Zone.AllObjects(), o => o.Blueprint == "Chest");
             Assert.InRange(g.Zone.AllObjects().Count(o => o.Blueprint == "Villager"), VillageBuilder.FewestFolk, VillageBuilder.MostFolk);

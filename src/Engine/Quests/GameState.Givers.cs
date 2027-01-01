@@ -71,10 +71,12 @@ public sealed partial class GameState
         var folk = Town.Creatures.Where(o => o.HasPart<Talker>() && !o.IsDead && !o.IsCompanion && !IsHostile(o) && (o.Id == 0 || others.All(p => p.GiverId != o.Id))).ToList();
         var from = q.Type.Givers(this, q, folk);
         if (from.Count == 0) return false;
+        // 收件人跟託的人不同名
+        if (from.Where(o => Person.Of(o).Name != q.Receiver).ToList() is { Count: > 0 } apart) from = apart;
         var who = from[r.Next(from.Count)];
         q.GiverZone = Town.Id;
         SetGiver(q, who);
-        q.Text += q.Type.Closing(q, $"{q.Giver}（{who.Name}）", VillageName(Town.WX, Town.WY));
+        q.Text += q.Type.Closing(q, q.Giver, VillageName(Town.WX, Town.WY));
         return true;
     }
 
@@ -101,6 +103,9 @@ public sealed partial class GameState
 
     // 這個人託的、還沒結束的；替不在了的人出面的也算
     public List<Quest> MattersOf(GameObject who) => ActiveQuests.Where(q => StandsFor(who, q.GiverId, q.GiverZone)).ToList();
+
+    // 手上的委託要找這個人：託的人、收件人
+    internal bool IsSought(GameObject who) => who.Id != 0 && ActiveQuests.Any(q => q.ReceiverId == who.Id || q.GiverId == who.Id);
 
     // 這個人想託你的事；沒有是 null
     public Quest? OfferOf(GameObject who) => who.Id == 0 && !InSettlement ? null : OffersHere.FirstOrDefault(q => q.GiverId != 0 && q.GiverId == who.Id);

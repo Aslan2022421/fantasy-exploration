@@ -90,7 +90,6 @@ public class CompanionTests
         // 一般村民；做買賣的、有事要託的不走
         bool Free(GameObject o) => o.Blueprint == "Villager" && !o.HasPart<Restocker>() && g.OffersHere.All(q => q.GiverId != o.Id);
         var v = g.Zone.Creatures.First(Free);
-        var kind = v.Name;
         var ask = Speech.Say("you.join", null);
         var talk = new Conversation(g, v);
         talk.Options.Single(o => o.Label == from).Do();
@@ -102,7 +101,7 @@ public class CompanionTests
         talk.Options.Single(o => o.Label == ask).Do();
         Assert.Contains(talk.Text, Speech.Raw("join.yes"));
         Assert.Contains(talk.Options, o => o.Label == Speech.Say("you.mate.how", null));
-        Assert.EndsWith($"（{kind}）", new Conversation(g, v).Title);
+        Assert.Equal(v.Name, new Conversation(g, v).Title);
     }
 
     [Fact]

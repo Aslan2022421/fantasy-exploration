@@ -107,7 +107,7 @@ public static class VillageOutskirts
     {
         if (!zone.Creatures.Any(o => o.HasPart<Talker>())) return;
         VillageBuilder.AssignRaces(zone, zm.NationAt(zone.WX, zone.WY), new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, Races.FolkSalt)));
-        Person.NamePeople(zone, new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, Names.PeopleSalt)),
+        Person.NamePeople(zone, zm, new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, Names.PeopleSalt)),
             Person.LeanOf(null), new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, Person.TemperSalt)));
     }
 

@@ -66,6 +66,7 @@ public sealed partial class GameState
         var square = openField ? (x: Zone.Width / 2, y: Zone.Height / 2) : VillagePlan.Of(World, wx, wy).Square.Center;
         var spot = Around(square.x, square.y).First(p => Zone.CanEnter(Player, p.x, p.y));
         Zone.Add(Player, spot.x, spot.y);
+        Signboards.Hang(World, Zone);
         UpdateFov();
         SyncLowHpState();
     }
@@ -90,6 +91,7 @@ public sealed partial class GameState
         foreach (var v in knownVillages) MarkVillage(v);
         RestoreAutoPicks(autoPickOverrides ?? Enumerable.Empty<KeyValuePair<string, bool>>());
         RestoreLoadouts(loadouts ?? Enumerable.Empty<Loadout>());
+        Signboards.Hang(World, Zone);
         UpdateFov();
         SyncLowHpState();
         // 睡到一半存的檔：接著睡

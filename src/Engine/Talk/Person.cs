@@ -17,6 +17,9 @@ public sealed class Person : Part
     public int Chats { get; set; }
     public int Refused { get; set; }
 
+    // 冒險者知道他叫什麼：說過話了，或手上的委託要找他（GameState.IsSought）。知道了到處都寫名字，不然寫「混血村民」
+    internal bool Known => Met || Parent.FindGame()?.IsSought(Parent) == true;
+
     internal void Rename(string name) => Name = name;
 
     // 拒絕現在這件事；第一次是 true。答應了就重新算
@@ -36,26 +39,28 @@ public sealed class Person : Part
     };
 
     // 一村還沒有名字的人各取一個不重複的；混血的隨父母哪一邊都可以。
+    // 名字先避開 world 裡別處已經有人用的，那一族的名單用完了才會重複。
     // lean 是這一國比較多的脾氣：每個人多抽一次（用 temperRng），兩次有一次抽到就是
-    public static void NamePeople(Zone zone, Random rng, Temper? lean = null, Random? temperRng = null)
+    public static void NamePeople(Zone zone, ZoneManager world, Random rng, Temper? lean = null, Random? temperRng = null)
     {
         var (used, voice) = (zone.AllObjects().Select(o => o.GetPart<Person>()?.Name).OfType<string>().ToHashSet(), rng.Next(60));
+        var elsewhere = world.Zones.Values.SelectMany(z => z.Creatures).Select(o => o.GetPart<Person>()?.Name).OfType<string>().ToHashSet();
         foreach (var o in zone.AllObjects().Where(o => o.HasPart<Talker>() && !o.HasPart<Person>()).ToList())
         {
-            var person = Give(o, used, voice++, rng);
+            var person = Give(o, used, elsewhere, voice++, rng);
             used.Add(person.Name);
             if (lean is { } more && (Temper)temperRng!.Next(3) == more && o.GetPart<Talker>() is { QuestGiver: false }) person.Temper = more;
         }
     }
 
     // 這個人的名字與脾氣；還沒有的（不是村莊生成的）當場取一個
-    public static Person Of(GameObject o) => o.GetPart<Person>() ?? Give(o, new HashSet<string>(), o.X + o.Y, new Random(unchecked(o.X * 397 ^ o.Y * 7919 ^ (o.Zone?.WX ?? 0) * 31 ^ (o.Zone?.WY ?? 0))));
+    public static Person Of(GameObject o) => o.GetPart<Person>() ?? Give(o, Array.Empty<string>(), Array.Empty<string>(), o.X + o.Y, new Random(unchecked(o.X * 397 ^ o.Y * 7919 ^ (o.Zone?.WX ?? 0) * 31 ^ (o.Zone?.WY ?? 0))));
 
-    private static Person Give(GameObject o, ICollection<string> used, int voice, Random rng)
+    private static Person Give(GameObject o, ICollection<string> used, ICollection<string> elsewhere, int voice, Random rng)
     {
         var species = o.GetPart<Species>();
         var race = species == null ? Races.All[0].Id : species.Race2.Length > 0 && rng.Next(2) == 0 ? species.Race2 : species.Race;
-        var name = Names.Pick(Names.People(race), used, rng);
+        var name = Names.Pick(Names.People(race), used, elsewhere, rng);
         var temper = (Temper)rng.Next(3);
         return o.AddPart(new Person { Name = name, Temper = o.GetPart<Talker>() is { QuestGiver: true } ? Temper.Warm : temper, Voice = voice });
     }

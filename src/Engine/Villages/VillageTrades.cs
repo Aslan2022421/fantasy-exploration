@@ -129,7 +129,7 @@ public static class VillageTrades
         var home = zm.HomeOf(zone.WX, zone.WY)!.Value;
         var card = zm.Cards.Village(home.x, home.y)!;
         VillageBuilder.AssignRaces(zone, zm.NationAt(zone.WX, zone.WY), Rng(FolkSalt), card.Place.Id == "between" ? card.Nation.Neighbor : null, Rng(SideSalt));
-        Person.NamePeople(zone, Rng(NameSalt), Person.LeanOf(card.Nation.Life.Id), Rng(TemperSalt));
+        Person.NamePeople(zone, zm, Rng(NameSalt), Person.LeanOf(card.Nation.Life.Id), Rng(TemperSalt));
         Relations.Assign(zone, zm, Rng(Relations.Salt));
         GiveGoods(zone, land, Rng(GoodsSalt));
     }

@@ -100,22 +100,37 @@ public class FactionTests
         Assert.True(g.IsHostile(here));
         Assert.False(g.IsHostile(there));
         Assert.Equal(0, g.ReputationWith(theirs));
-        Assert.Equal("開局村", g.FactionName(mine));
-        Assert.StartsWith(g.World.KindName(vx, vy) + "（開局村往", g.FactionName(theirs));
+        Assert.Equal(g.World.TownName(g.Zone.WX, g.Zone.WY), g.FactionName(mine));
+        Assert.Equal(g.World.TownName(vx, vy), g.FactionName(theirs));
         Assert.Equal(g.World.Villages.Count, g.World.Villages.Select(v => g.VillageName(v.x, v.y)).Distinct().Count());
         // 村子裡的家具是那一派的
         Assert.All(g.Zone.AllObjects().Where(o => o.Blueprint == "Bed"), b => Assert.Equal(mine, b.Owner));
     }
 
     [Fact]
-    public void 聚落名稱寫種類與跟開局村的相對位置()
+    public void 聚落的名字照那塊地的種族_不重複_後面接種類_同一個種子一樣()
     {
-        var g = Quiet();
-        var (x, y) = g.World.Villages[0];
-        // 那裡沒有聚落，用泛稱
-        Assert.Equal("聚落（開局村往東 3 格）", g.VillageName(x + 9, y));
-        Assert.Equal("聚落（開局村往西 1 格、往北 2 格）", g.VillageName(x - 3, y - 6));
-        foreach (var v in g.World.Villages.Skip(1)) Assert.StartsWith(g.World.SettlementAt(v.x, v.y)!.KindName + "（開局村往", g.VillageName(v.x, v.y));
+        for (var seed = 1; seed <= 8; seed++)
+        {
+            var (zm, again) = (new ZoneManager(seed), new ZoneManager(seed));
+            var bare = new List<string>();
+            foreach (var v in zm.Villages)
+            {
+                var (name, end) = (zm.TownName(v.x, v.y), zm.SettlementAt(v.x, v.y)!.Suffix);
+                Assert.Equal(name, again.TownName(v.x, v.y));
+                // 郊外也算那個聚落的
+                Assert.Equal(name, zm.TownName(v.x + 1, v.y));
+                Assert.EndsWith(end, name);
+                bare.Add(name[..^end.Length]);
+                var own = Names.Towns(zm.Nations.RaceAt(v.x / ZoneManager.ZonesPerCell, v.y / ZoneManager.ZonesPerCell).Id);
+                Assert.True(own.Contains(bare[^1]) || own.All(bare.Contains) && Names.Towns("Human").Contains(bare[^1]), name);
+            }
+            Assert.Equal(bare.Count, bare.Distinct().Count());
+        }
+        // 聚落的名字跟人名、國名都不重複
+        var towns = Races.All.SelectMany(r => Names.Towns(r.Id)).ToList();
+        Assert.Equal(towns.Count, towns.Distinct().Count());
+        Assert.Empty(towns.Intersect(Races.All.SelectMany(r => Names.People(r.Id).Concat(Names.Nations(r.Id)))));
     }
 
     [Fact]

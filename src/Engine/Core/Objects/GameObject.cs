@@ -27,8 +27,8 @@ public sealed partial class GameObject
     // 放在背包或身上時，直接裝著它的那個物件（不在容器裡、不在身上就是 null）；找主人、找所在位置用
     internal GameObject? Holder { get; set; }
 
-    // 光是這一種東西的名字，不加附加特性與任何後綴；還不認得的東西是代稱（Examiner）。要寫給玩家看的名字都從這裡來，不直接讀 Render.DisplayName
-    public string PlainName => GetPart<Examiner>()?.Alias ?? GetPart<Render>()?.DisplayName ?? Blueprint;
+    // 光是這一種東西的名字，不加附加特性與任何後綴；還不認得的東西是代稱（Examiner）；認識的人是他的名字（Person.Known）；掛牌連上面寫的字。要寫給玩家看的名字都從這裡來，不直接讀 Render.DisplayName
+    public string PlainName => GetPart<Examiner>()?.Alias ?? (GetPart<Person>() is { Known: true } who ? who.Name : GetPart<Signboard>()?.Title) ?? GetPart<Render>()?.DisplayName ?? Blueprint;
 
     // 名字前面加上附加特性：「銳利、配重的鋼長劍」
     public string FullName => GetPart<ItemMods>()?.Prefix + PlainName;
@@ -77,7 +77,7 @@ public sealed partial class GameObject
     }
 
     // 查看時的一句描述，寫在藍圖裡；還不認得的寫代稱的那一句。有種族的後面接那一族的外觀，礦坑接還剩幾層
-    public string Description => GetPart<LairMouth>()?.Text ?? GetPart<Relic>()?.Story ?? GetPart<Monument>()?.Text ?? GetPart<Examiner>()?.AliasDescription ?? (GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "") + GetPart<Species>()?.Look + GetPart<Mine>()?.Look;
+    public string Description => GetPart<LairMouth>()?.Text ?? GetPart<Relic>()?.Story ?? GetPart<Monument>()?.Text ?? GetPart<Examiner>()?.AliasDescription ?? (GameObjectFactory.Has(Blueprint) ? GameObjectFactory.Get(Blueprint).Description : "") + GetPart<Signboard>()?.Look + GetPart<Species>()?.Look + GetPart<Mine>()?.Look;
 
     // 傷勢文字（照 Qud 的 WoundLevel）：看剩下的生命比例，不分數字；滿的完好，低於 100% 輕傷、66% 受傷、33% 重傷、15% 瀕死
     public string WoundLevel

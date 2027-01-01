@@ -49,7 +49,7 @@ public class MarketTests
                 foreach (var (x, y) in Around(v))
                 {
                     Assert.Equal(s.Markets.Contains((x, y)) ? v : null, zm.MarketHome(x, y));
-                    Assert.Equal(s.Markets.Contains((x, y)), zm.PlaceName(x, y) == ZoneManager.MarketName);
+                    Assert.Equal(s.Markets.Contains((x, y)), zm.PlaceName(x, y) == zm.TownName(x, y) + ZoneManager.MarketName);
                 }
             }
         }
@@ -140,7 +140,7 @@ public class MarketTests
         var g = new GameState(m.World.WorldSeed);
         TestData.NeverTired(g);
         g.GoTo(m.Zones[0].WX, m.Zones[0].WY);
-        Assert.Equal(ZoneManager.MarketName, g.Zone.Name);
+        Assert.Equal(g.World.TownName(m.Home.x, m.Home.y) + ZoneManager.MarketName, g.Zone.Name);
         GameObject Beside(string blueprint)
         {
             var o = GameObjectFactory.Create(blueprint, new Random(1), 2);
@@ -153,7 +153,7 @@ public class MarketTests
         {
             var o = Beside(blueprint);
             var talk = new Conversation(g, o);
-            Assert.EndsWith($"{o.Name}）", talk.Title);
+            Assert.Equal(o.Name, talk.Title);
             if (blueprint != "MarketTraveler")
             {
                 Assert.True(g.CanTrade(o, out _), blueprint);

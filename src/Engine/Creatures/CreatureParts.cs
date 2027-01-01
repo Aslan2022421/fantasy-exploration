@@ -86,6 +86,10 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     internal void SleepsAt(int x, int y, bool up) => (BedX, BedY, BedUp) = (x, y, up);
     internal void WatchesNights() => NightWatch = true;
 
+    // 睡到一半醒來，到第幾回合以前不回去睡（GameState.Nights）
+    public int AwakeUntil { get; set; }
+    internal void StayUp(int until) => AwakeUntil = until;
+
     public string Errand { get; set; } = "";
     public int ErrandX { get; set; } = -1;
     public int ErrandY { get; set; } = -1;

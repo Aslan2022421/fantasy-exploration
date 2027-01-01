@@ -44,6 +44,8 @@ public class ChickenTests
                 if (b.HomeOf(x, y) == null) PlantBuilder.PlaceBank(bare, b.TerrainAt(x, y), new Random(b.ZoneSeed(x, y, Zone.SurfaceZ, PlantBuilder.BankSalt)));
                 Assert.DoesNotContain(bare.AllObjects(), Critter);
                 Assert.Equal(Look(bare), Look(a.GetZone(x, y, Zone.SurfaceZ)));
+                // 後面的村子取名會避開這裡的人
+                b.Restore(bare);
             }
         }
     }

@@ -22,15 +22,14 @@ public sealed partial class GameState
 
         public override List<GameObject> Givers(GameState g, Quest q, List<GameObject> folk) => Keeper(folk, VillageTrades.SellerOf(g.World, g.Town.WX, g.Town.WY, q.Item));
 
-        protected override (string Title, string Text) Describe(Quest q, string way, string who) =>
-            ($"把{q.TargetName}送給{q.Receiver}", $"那邊不產{q.TargetName}。把貨箱送到{way}，交給{who}。");
+        public override string Cargo(Quest q) => $"一箱{q.TargetName}";
 
         // 貨箱是任務物品，不是裡面那種東西，所以吃不了、賣不掉，也不會拿去煮、醃、當材料；重量照裡面的
         protected override GameObject Item(GameState g, Quest q)
         {
             var inside = GameObjectFactory.Template(q.Item)!;
             var cargo = GameObjectFactory.Create("Cargo", g.rng);
-            cargo.GetPart<Render>()!.DisplayName = $"一箱{q.TargetName}";
+            cargo.GetPart<Render>()!.DisplayName = Cargo(q);
             cargo.GetPart<Physics>()!.Weight = Math.Max(1, inside.GetPart<Physics>()!.Weight * (inside.Category == "礦石" ? OreLeast : HerbsLeast));
             cargo.Tags["Quest"] = q.Id.ToString();
             return cargo;

@@ -49,7 +49,7 @@
 - 授權：CC BY 3.0，<https://creativecommons.org/licenses/by/3.0/legalcode>
 - 修改：從人類的名單挑 40 個音譯成中文；古國名、遺跡名與史事的句子是自己寫的
 
-## 村民的人名與國名
+## 村民的人名、國名與聚落名
 
 - 檔案：`data/names/Names.xml`，原文對照在 `design/names.md`
 - 來源一：Dungeon World，Sage LaTorra、Adam Koebel，各職業建議的名字，CC BY 3.0，<https://creativecommons.org/licenses/by/3.0/legalcode>

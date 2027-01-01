@@ -185,10 +185,11 @@ public class ReputationTests
         g.ChangeReputation(home, 100);
         g.ChangeReputation(home, -50);
         g.ChangeReputation(home, -1);
+        var town = g.VillageName(g.Zone.WX, g.Zone.WY);
         Assert.Equal(new[]
         {
-            "你在開局村的聲望增加 200，現在是 200。", "你在開局村的聲望增加 100，現在是 300。", "開局村現在喜歡你。",
-            "你在開局村的聲望減少 50，現在是 250。", "你在開局村的聲望減少 1，現在是 249。", "開局村現在對你無所謂。",
+            $"你在{town}的聲望增加 200，現在是 200。", $"你在{town}的聲望增加 100，現在是 300。", $"{town}現在喜歡你。",
+            $"你在{town}的聲望減少 50，現在是 250。", $"你在{town}的聲望減少 1，現在是 249。", $"{town}現在對你無所謂。",
         }, g.Log);
         Assert.Equal(new[] { false, true, false, true }, g.ReputationNotes.Select(n => n.Crossed));
         Assert.Contains('G', g.ColorsOf(0));

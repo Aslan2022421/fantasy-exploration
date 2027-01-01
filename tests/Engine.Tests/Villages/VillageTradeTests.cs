@@ -263,7 +263,7 @@ public class VillageTradeTests
         var o = Folk(g.Zone).Single(o => o.Blueprint == blueprint);
         Beside(g, o);
         var talk = new Conversation(g, o);
-        Assert.EndsWith(job + "）", talk.Title);
+        Assert.EndsWith(job, o.GetPart<Render>()!.DisplayName);
         Assert.Contains(Person.Of(o).Name, talk.Text);
         talk.Options.Single(p => p.Label == "這些東西是哪裡來的？").Do();
         Assert.DoesNotContain("到處收的", talk.Text);

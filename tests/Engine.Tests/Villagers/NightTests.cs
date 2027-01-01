@@ -165,6 +165,30 @@ public class NightTests
         Assert.DoesNotContain(Folk(g), Holds);
     }
 
+    // 叫醒後醒著 1 小時，存讀檔也一樣，之後回去睡
+    [Theory]
+    [InlineData("VillageElder")]
+    [InlineData("Villager")]
+    public void 半夜叫醒的人醒著一小時再回去睡(string blueprint)
+    {
+        var g = Home(1);
+        Until(g, 23);
+        var who = Folk(g).First(o => o.Blueprint == blueprint);
+        Assert.True(who.HasEffect<AsleepEffect>());
+        var (x, y) = GameState.Neighbors(who.X, who.Y).First(p => g.Zone.CanEnter(g.Player, p.x, p.y));
+        g.Zone.TryMove(g.Player, x, y);
+        g.Perform(who, AsleepEffect.Wake);
+        for (var i = 0; i < 20; i++) g.Wait();
+        Assert.True(g.CanTalk(who, out _));
+        var id = who.Id;
+        g = ConditionTests.Reload(g);
+        who = Folk(g).First(o => o.Blueprint == blueprint && o.Id == id);
+        for (var i = 0; i < GameState.AwakeTurns - 25; i++) g.Wait();
+        Assert.False(who.HasEffect<AsleepEffect>());
+        for (var i = 0; i < 30; i++) g.Wait();
+        Assert.True(who.HasEffect<AsleepEffect>());
+    }
+
     // 自己的床讓人佔了：不去睡，也不會卡住
     [Fact]
     public void 冒險者佔了村民的床()

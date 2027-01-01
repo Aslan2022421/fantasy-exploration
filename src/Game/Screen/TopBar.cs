@@ -55,7 +55,7 @@ internal sealed class TopBar : Console
         x = Value(x, "錢幣", game.Coins.ToString(), Color.White);
 
         // 右邊一組，從右往左排
-        string date = $"{game.Now.DateText} {game.Now.TimeText}", place = game.Zone.Location;
+        string date = $"{game.Now.DateText} {game.Now.TimeText}", place = game.PlaceHere;
         var placeX = Width - 2 - UiText.Width(place);
         UiText.Print(this, placeX, 0, place, Palette.Of(DfColor.LightGray));
         var clockX = placeX - 2 - ClockPhases * 2;

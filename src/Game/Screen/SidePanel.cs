@@ -52,7 +52,7 @@ internal sealed class SidePanel : Console
         if (mini.IsVisible)
         {
             mini.Draw(game);
-            Header(0, game.Zone.Location);
+            Header(0, game.PlaceHere);
         }
         glyphs.IsVisible = game.Options.ShowNearby;
         header = mini.IsVisible ? miniRows : 0;

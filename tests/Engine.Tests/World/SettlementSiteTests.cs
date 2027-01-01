@@ -116,7 +116,7 @@ public class SettlementSiteTests
                 {
                     (SettlementSize.Small, _) => "村莊", (SettlementSize.Medium, false) => "城鎮", (SettlementSize.Medium, true) => "要地", (_, false) => "城堡", _ => "要塞",
                 }, s.KindName);
-                Assert.Equal(s.KindName, zm.PlaceName(v.x, v.y));
+                Assert.Equal(zm.TownName(v.x, v.y), zm.PlaceName(v.x, v.y));
                 Assert.Equal(s.KindName == "村莊" ? "村子" : s.KindName, zm.SpokenKind(v.x, v.y));
                 seen.Add(s.KindName);
             }

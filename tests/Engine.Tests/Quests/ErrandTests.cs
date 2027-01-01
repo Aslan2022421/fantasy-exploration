@@ -83,7 +83,14 @@ public class ErrandTests
 
         Go(g, q.Target);
         var who = g.Zone.Creatures.Single(o => o.Id == q.ReceiverId);
-        Assert.Equal(q.Receiver, Person.Of(who).Name);
+        // 沒說過話也寫名字，清單上寫他要收什麼，任務頁寫已經到了
+        Assert.False(Person.Of(who).Met);
+        Assert.Equal(q.Receiver, who.Name);
+        Assert.EndsWith("的收件人", g.ReceiveText(who));
+        Assert.All(g.Zone.Creatures.Where(o => o != who && o.HasPart<Talker>()), o => Assert.Equal("", g.ReceiveText(o)));
+        Assert.StartsWith("收件人在這個", g.StatusOf(q));
+        Assert.NotEqual(q.Giver, q.Receiver);
+        Assert.DoesNotContain("（", q.Text);
         Assert.All(g.Zone.Creatures.Where(o => o != who && o.HasPart<Talker>()), o => Assert.Null(g.DeliveryFor(o)));
         var (xp, coins) = (g.Xp, Coins(g));
         talk = Pick(new Conversation(g, who), "you.deliver", ("thing", g.HeldFor(q)!.Name));

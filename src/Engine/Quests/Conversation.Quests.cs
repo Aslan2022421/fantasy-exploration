@@ -79,7 +79,7 @@ public sealed partial class Conversation
     internal string ThereOf(Quest q)
     {
         var at = q.Target.Split('.');
-        return game.World.SpokenKind(int.Parse(at[0]), int.Parse(at[1]));
+        return game.World.TownName(int.Parse(at[0]), int.Parse(at[1]));
     }
 
     // 要送去的那個聚落在哪一邊

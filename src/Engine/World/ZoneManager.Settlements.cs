@@ -12,6 +12,26 @@ public sealed partial class ZoneManager
     // 說話時怎麼叫那個聚落：村莊說「村子」，其他照種類說
     public string SpokenKind(int wx, int wy) => SettlementAt(wx, wy) is { Kind: SettlementKind.Village } ? "村子" : KindName(wx, wy);
 
+    // 替聚落取名用自己的亂數
+    private const int TownNameSalt = 133;
+
+    private Dictionary<(int x, int y), string>? townNames;
+
+    // 聚落的名字，連種類：「莫登村」。這一區所在的聚落，連郊外；不在聚落裡是泛稱。
+    // 所在的地是哪一族的就從那一族的名單抽，同一個世界不重複，用完了抽人類的。由世界種子決定，不用存檔
+    public string TownName(int wx, int wy) => SettlementAt(wx, wy) is { } s ? (townNames ??= NameTowns())[s.Home] + s.Suffix : AnyName;
+
+    private Dictionary<(int x, int y), string> NameTowns()
+    {
+        var (rng, names) = (new Random(ZoneSeed(0, 0, 0, TownNameSalt)), new Dictionary<(int x, int y), string>());
+        foreach (var home in Villages)
+        {
+            var own = Names.Towns(Nations.RaceAt(home.x / ZonesPerCell, home.y / ZonesPerCell).Id);
+            names[home] = Names.Pick(own.Any(n => !names.ContainsValue(n)) ? own : Names.Towns(Races.All[0].Id), names.Values, rng);
+        }
+        return names;
+    }
+
     // 蓋要地、要塞用自己的亂數
     private const int StrongholdSalt = 46;
 
@@ -34,11 +54,15 @@ public sealed partial class ZoneManager
 
     public bool IsVillage(int wx, int wy) => (villages ??= Villages.ToHashSet()).Contains((wx, wy));
 
-    // 地下只有中心那一區照聚落的種類叫
-    public string PlaceName(int wx, int wy, int z = Zone.SurfaceZ) => IsVillage(wx, wy) ? KindName(wx, wy)
-        : z == Zone.SurfaceZ && MarketHome(wx, wy) != null ? MarketName
-        : z == Zone.SurfaceZ && HasHouses(wx, wy) ? KindName(wx, wy)
-        : RuinLevel(wx, wy, z)?.Name ?? (z == Zone.SurfaceZ && SettlementAt(wx, wy) != null ? $"{KindName(wx, wy)}郊外" : GameObjectFactory.NameOf(TerrainAt(wx, wy)));
+    // 地下只有中心那一區照聚落的名字叫
+    public string PlaceName(int wx, int wy, int z = Zone.SurfaceZ) => IsVillage(wx, wy) ? TownName(wx, wy)
+        : z == Zone.SurfaceZ && MarketHome(wx, wy) != null ? TownName(wx, wy) + MarketName
+        : z == Zone.SurfaceZ && HasHouses(wx, wy) ? TownName(wx, wy)
+        : RuinLevel(wx, wy, z)?.Name ?? (z == Zone.SurfaceZ && SettlementAt(wx, wy) != null ? $"{TownName(wx, wy)}郊外" : GameObjectFactory.NameOf(TerrainAt(wx, wy)));
+
+    // 讀檔時這一區叫什麼：聚落的照現在的叫法，其他照存下來的
+    internal string NameOnLoad(int wx, int wy, int z, string saved) =>
+        z == Zone.SurfaceZ && SettlementAt(wx, wy) != null || z > Zone.SurfaceZ && IsVillage(wx, wy) ? PlaceName(wx, wy, z) : saved;
 
     // 第一次問到才算
     private Settlements? settlements;

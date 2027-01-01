@@ -193,11 +193,11 @@ public sealed partial class GameState
     }
 
     // 要找的是會走動的（說話的人、要打的敵人）：每一步前照牠現在的位置換目的地（照 v0.1.7 actions.js 的 chase）。
-    // 要說話的人見過了就一直跟得到；敵人看不到就走到最後看到的地方。路上擋住的格子換了位置要重看
+    // 要說話的人見過了、或委託要找他，就一直跟得到；敵人看不到就走到最後看到的地方。路上擋住的格子換了位置要重看
     private void Chase()
     {
         if ((walkUseTarget ?? walkTowardFoe) is not { IsCreature: true, IsDead: false } who || who.Zone != Zone) return;
-        if (!Visible[who.X, who.Y] && (who != walkUseTarget || who.GetPart<Talker>() is not { Met: true })) return;
+        if (!Visible[who.X, who.Y] && (who != walkUseTarget || who.GetPart<Talker>() is not { Met: true } && !IsSought(who))) return;
         if ((who.X, who.Y) == (walkX, walkY)) return;
         (walkX, walkY) = (who.X, who.Y);
         walkBlocked.Clear();

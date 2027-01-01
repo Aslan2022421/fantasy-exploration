@@ -72,7 +72,7 @@ public class CarpenterTests
         Assert.True(g.Zone.TryMove(who, g.Player.X + dx, g.Player.Y + dy));
         Assert.True(g.CanTrade(who, out _));
         var talk = new Conversation(g, who);
-        Assert.EndsWith("木匠）", talk.Title);
+        Assert.EndsWith("木匠", who.GetPart<Render>()!.DisplayName);
         talk.Options.Single(p => p.Label == "這些東西是哪裡來的？").Do();
         Assert.Contains("木頭", talk.Text);
     }

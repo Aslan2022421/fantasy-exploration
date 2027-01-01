@@ -9,6 +9,9 @@ public sealed partial class GameState
     public const int Bedtime = 22 * Calendar.TurnsPerHour, NightWatchUp = 13 * Calendar.TurnsPerHour;
     private const int Dawn = 5 * Calendar.TurnsPerHour;
 
+    // 睡到一半被叫醒、打醒的，醒著 1 小時才回去睡（使用者定）
+    public const int AwakeTurns = Calendar.TurnsPerHour;
+
     private const string ToStairs = "Stairs", ToHome = "Home";
 
     // 離床幾格以內算在家
@@ -32,6 +35,12 @@ public sealed partial class GameState
         var upstairs = zone.Z < Zone.SurfaceZ;
         if (ShouldSleep(c, brain))
         {
+            if (Actions.Turns < brain.AwakeUntil)
+            {
+                c.GetEffect<ProneEffect>()?.StandUpToWalk();
+                brain.Pause(rng.Next(10));
+                return true;
+            }
             if (brain.BedUp != upstairs) return TakeStairs(c, brain);
             if (!BedFree(c, zone, brain.BedX, brain.BedY)) return false;
             Begin(c, brain, ToBed, brain.BedX, brain.BedY);

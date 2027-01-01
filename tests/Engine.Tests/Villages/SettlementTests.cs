@@ -88,7 +88,7 @@ public class SettlementTests
         foreach (var (x, y) in Cell(home))
         {
             var name = found.PlaceName(x, y);
-            Assert.Equal(full.Markets.Contains((x, y)) ? ZoneManager.MarketName : full.KindName, name);
+            Assert.Equal(found.TownName(home.x, home.y) + (full.Markets.Contains((x, y)) ? ZoneManager.MarketName : ""), name);
             Assert.False(found.HasStairsDown(x, y, Zone.SurfaceZ));
             if (full.Markets.Contains((x, y))) Assert.Equal(home, found.MarketHome(x, y));
             else Assert.True(found.HasHouses(x, y));
@@ -120,7 +120,7 @@ public class SettlementTests
                     var built = s.Zones.Contains((x, y));
                     Assert.Equal(built ? s.Home : null, zm.HomeOf(x, y));
                     if (built) Assert.False(zm.HasStairsDown(x, y, Zone.SurfaceZ));
-                    Assert.Equal(!built ? s.KindName + "郊外" : s.Markets.Contains((x, y)) ? ZoneManager.MarketName : s.KindName, zm.PlaceName(x, y));
+                    Assert.Equal(zm.TownName(x, y) + (!built ? "郊外" : s.Markets.Contains((x, y)) ? ZoneManager.MarketName : ""), zm.PlaceName(x, y));
                 }
             }
         Assert.Null(Worlds.Value[0].SettlementAt(-1, -1));

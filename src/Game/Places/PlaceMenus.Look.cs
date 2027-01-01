@@ -36,6 +36,8 @@ internal sealed partial class PlaceMenus
         void Dim(string line, int most) => rows.AddRange(UiText.Wrap("     " + line, ListWindow.Cols - 4, most).Select(l => new ListRow(null, l, "", null, Dim: true)));
         var shownName = o.IsCreature ? o.Name : Game.DisplayName(o);
         rows.Add(new ListRow(o.GetPart<Render>(), shownName, o.GetPart<Physics>()?.Takeable == true ? MenuHost.Describe(o) : "", null, Tint: MenuHost.TintOf(o), Colors: UiText.BadSuffix(shownName)));
+        // 名字已經換成他叫什麼的，這裡才寫是哪一種人
+        if (o.HasPart<Person>() && o.GetPart<Render>()!.DisplayName is var kind && kind != shownName) Dim(kind + "。", 1);
         if (o.Description.Length > 0) Dim(o.Description, 5);
         if (GameState.DemeanorOf(o) is { Length: > 0 } demeanor) rows.Add(new ListRow(null, "     " + demeanor, "", null, Tint: Palette.OfQud('g')));
         if (Game.SwarmTextOf(o) is { Length: > 0 } swarm) rows.Add(new ListRow(null, "     " + swarm, "", null, Tint: Palette.OfQud('C')));
@@ -92,7 +94,8 @@ internal sealed partial class PlaceMenus
         })).ToList()));
     }
 
-    // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯、見過的村長（走到哪裡都列）、有事要託或託了你的人（名字後面寫），
+    // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯、見過的村長（走到哪裡都列）、有事要託或託了你的人（名字後面寫）、
+    // 手上委託的收件人（沒見過也列），
     // 和開店的人（商人與工匠，名字後面寫賣什麼，R4）；一般村民不列，不列箱子、地上的物品、敵對生物；
     // 照距離由近到遠排，a～z 選；站在那裡時寫已經在這裡了。選人會跟著他走，到旁邊就說話，跟左鍵點他一樣
     public void PointsOfInterest()
@@ -103,12 +106,11 @@ internal sealed partial class PlaceMenus
         string Label(GameObject o)
         {
             var matter = o.HasPart<Talker>() ? Game.MatterText(o) : "";
-            var name = matter == "" ? o.Name : $"{Person.Of(o).Name}（{o.Name}）";
-            return string.Join("，", new[] { name, matter, o.IsTrader ? "賣" + ShopKind.Of(o).Sells : "" }.Where(t => t != ""));
+            return string.Join("，", new[] { matter == "" ? o.Name : Person.Of(o).Name, o.GetPart<Person>() is { Met: true } && o.GetPart<Talker>()?.QuestGiver == true ? "村長" : "", matter, Game.ReceiveText(o), o.IsTrader ? "賣" + ShopKind.Of(o).Sells : "" }.Where(t => t != ""));
         }
         var rows = Game.Zone.AllObjects()
-            .Where(o => (Game.Seen[o.X, o.Y] || o.GetPart<Talker>()?.Met == true) && !o.IsDead && !Game.IsHostile(o) &&
-                        (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true || o.IsTrader || o.HasPart<Talker>() && Game.MatterText(o) != ""))
+            .Where(o => !o.IsDead && !Game.IsHostile(o) && (o.HasPart<Talker>() && Game.ReceiveText(o) != "" || (Game.Seen[o.X, o.Y] || o.GetPart<Talker>()?.Met == true) &&
+                        (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true || o.IsTrader || o.HasPart<Talker>() && Game.MatterText(o) != "")))
             .OrderBy(Far)
             .Select(o => new ListRow(o.GetPart<Render>(), Label(o),
                 Far(o) == 0 ? "腳下" : $"{GameState.Compass(o.X - me.X, o.Y - me.Y)}　{Far(o)} 格", () =>

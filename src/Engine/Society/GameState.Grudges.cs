@@ -7,7 +7,7 @@ public enum HelpCause { Assault, Murder, Killed, Trespass, Theft }
 public sealed partial class GameState
 {
     // 求援傳多遠；聽到的人離攻擊者這麼近才會馬上動手
-    private const int HelpRadius = 20;
+    internal const int HelpRadius = 20;
 
     // target 被 attacker 打了：還沒敵對才記恨並求援，已經敵對就不再累加；敵對就去打他，正在打別人的話排進等候名單。
     // 近戰不管打沒打中都算，射箭與投擲要真的受傷
@@ -84,7 +84,7 @@ public sealed partial class GameState
     }
 
     // 同伴離開了原本的派系
-    private static bool SameFaction(GameObject a, GameObject b) => !a.IsCompanion && !b.IsCompanion &&
+    internal static bool SameFaction(GameObject a, GameObject b) => !a.IsCompanion && !b.IsCompanion &&
         a.GetPart<Brain>() is { Faction.Length: > 0 } brain && b.GetPart<Brain>()?.Faction == brain.Faction;
 
     // 有生物死了：看到的人來報仇（Brain.HandleEvent(BeforeDeathRemovalEvent)）

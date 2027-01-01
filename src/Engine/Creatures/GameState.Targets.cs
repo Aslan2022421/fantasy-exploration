@@ -56,9 +56,20 @@ public sealed partial class GameState
     private static void GiveUp(Brain brain) => brain.ForgetTargets();
 
     // 敢不敢主動打 o（使用者定；Qud 只看敵不敵對）：看起來「難」以上的不主動惹，記恨的照打；一般村民不惹野獸與獸人。
+    // 對別的生物還要比生命：自己這邊剩下的加起來不到對方那邊剩下的就不打。等級一樣的狼跟鹿，狼 8 點、鹿 15 點，單挑只贏一半；
+    // 咬一隻，整群鹿會來幫忙（CallForHelp），兩隻狼九成會死
     // 只管主動動手：被打了會還手（Attacked）。同伴照冒險者的
     internal bool Dares(GameObject c, GameObject o) => c.IsCompanion
-        || !Shuns(c, o) && (Difficulty.Value(c, o) < Difficulty.Hard || c.GetPart<Brain>()!.OpinionOf(o, TurnNow) < 0);
+        || !Shuns(c, o) && (c.GetPart<Brain>()!.OpinionOf(o, TurnNow) < 0
+            || Difficulty.Value(c, o) < Difficulty.Hard && (o == Player || o.IsCompanion || PackHitpoints(c) >= HelpedHitpoints(o)));
+
+    // 自己加上 8 格內同一種的同伴（跟成群一樣的距離），一共剩多少生命
+    private static int PackHitpoints(GameObject c) => c.Zone!.Creatures
+        .Where(o => o == c || o.Blueprint == c.Blueprint && !o.IsDead && SameFaction(o, c) && Steps(c, o) <= FlockSight).Sum(o => o.Stat(Stats.Hitpoints));
+
+    // 被打的加上會來幫忙的（同一派、聽得到求援的距離），一共剩多少生命
+    private static int HelpedHitpoints(GameObject o) => o.Zone!.Creatures
+        .Where(h => h == o || !h.IsDead && SameFaction(h, o) && Steps(o, h) <= HelpRadius).Sum(h => h.Stat(Stats.Hitpoints));
 
     // c 是衛兵以外的村裡人（養的牲口也算），o 是村子討厭的那幾派：交給衛兵，自己避開
     internal static bool Shuns(GameObject c, GameObject o) => !c.IsCompanion && !o.IsCompanion && c.Blueprint != WorkHouses.Guard

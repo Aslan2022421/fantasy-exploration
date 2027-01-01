@@ -48,26 +48,66 @@ public class InfightTests
 
     private static GameObject ConditionTestsAt(GameState g, string blueprint, int x, int y) => Put(g, blueprint, x - g.Player.X, y - g.Player.Y);
 
-    // 使用者定：看起來「難」以上的不主動惹；被打了照樣還手
+    // 使用者定：看起來「難」以上的不主動惹；自己這邊剩下的生命加起來不到對方（連會來幫忙的同伴）的也不打
     [Theory]
-    [InlineData("Goat", true)]
-    [InlineData("Horse", false)]
-    [InlineData("GiantEagle", false)]
-    public void 狼先看打不打得過(string prey, bool attacks)
+    [InlineData(1, "Goat", 1, false)]
+    [InlineData(2, "Goat", 1, true)]
+    [InlineData(2, "Goat", 3, false)]
+    [InlineData(2, "Horse", 1, false)]
+    [InlineData(2, "GiantEagle", 1, false)]
+    public void 狼先看打不打得過(int wolves, string prey, int herd, bool attacks)
+    {
+        var (g, pack, others) = Hunt(wolves, prey, herd);
+        for (var i = 0; i < 40; i++) g.Wait();
+        Assert.Equal(attacks, others.Any(o => o.GetStat(Stats.Hitpoints)!.Penalty > 0));
+        Assert.All(pack, o => Assert.False(o.IsDead));
+    }
+
+    [Fact]
+    public void 受了傷的狼不再去惹下一隻()
+    {
+        var (g, pack, others) = Hunt(2, "Goat", 1);
+        foreach (var o in pack)
+        {
+            o.RemovePart(o.GetPart<NaturalHealing>()!);
+            o.GetStat(Stats.Hitpoints)!.Penalty = 1;
+        }
+        for (var i = 0; i < 40; i++) g.Wait();
+        Assert.Equal(0, others[0].GetStat(Stats.Hitpoints)!.Penalty);
+    }
+
+    [Fact]
+    public void 野獸血少就跑_怪物不會()
+    {
+        var (g, pack, others) = Hunt(1, "Goat", 1);
+        foreach (var o in others) g.Zone.Remove(o);
+        var wolf = pack[0];
+        wolf.RemovePart(wolf.GetPart<NaturalHealing>()!);
+        var ogre = GameObjectFactory.Create("Ogre");
+        g.Zone.Add(ogre, wolf.X, wolf.Y + 5);
+        foreach (var o in new[] { wolf, ogre }) o.GetStat(Stats.Hitpoints)!.Penalty = o.GetStat(Stats.Hitpoints)!.BaseValue * 3 / 4;
+        g.Wait();
+        g.Wait();
+        Assert.True(wolf.GetPart<SelfPreservation>()!.RetreatTurns > 0);
+        Assert.Null(ogre.GetPart<SelfPreservation>());
+    }
+
+    // 空地上幾隻狼，3 格外幾隻不會動的動物；冒險者在遠處，整區都看過
+    private static (GameState G, List<GameObject> Pack, List<GameObject> Others) Hunt(int wolves, string prey, int herd)
     {
         var g = ConditionTests.Field();
         g.UseLight = false;
         for (var x = 0; x < Zone.Width; x++) for (var y = 0; y < Zone.Height; y++) g.Zone.Seen[x, y] = true;
-        var wolf = ConditionTests.Put(g, "Wolf", -12, 0, hostile: false);
-        wolf.GetPart<Brain>()!.Faction = "Beasts";
-        // 離冒險者遠一點，狼才不會先找冒險者
         g.Zone.TryMove(g.Player, 70, 12);
-        var other = GameObjectFactory.Create(prey);
-        other.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
-        g.Zone.Add(other, wolf.X + 3, wolf.Y);
-        other.ApplyEffect(new ParalyzedEffect { Duration = 9999 });
-        for (var i = 0; i < 40; i++) g.Wait();
-        Assert.Equal(attacks, other.GetStat(Stats.Hitpoints)!.Penalty > 0);
+        List<GameObject> Line(string blueprint, int count, int x) => Enumerable.Range(0, count).Select(i =>
+        {
+            var o = GameObjectFactory.Create(blueprint);
+            g.Zone.Add(o, x, 10 + i);
+            return o;
+        }).ToList();
+        var (pack, others) = (Line("Wolf", wolves, 20), Line(prey, herd, 23));
+        foreach (var o in others) o.ApplyEffect(new ParalyzedEffect { Duration = 9999 });
+        return (g, pack, others);
     }
 
     [Theory]

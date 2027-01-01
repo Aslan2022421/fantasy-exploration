@@ -6,11 +6,14 @@ public sealed partial class GameState
     // 選撤退點時最多走幾步
     private const int RetreatReach = 30;
 
-    // 有 SelfPreservation 的生物：生命太低就開始撤退。撤退中不打人：走到撤退點就休息，敵人靠近再換地方。
+    // 有 SelfPreservation 的生物，和野獸（有公母的，BeastLife；門檻是 Qud 的預設 35%）：生命太低就開始撤退。撤退中不打人：走到撤退點就休息，敵人靠近再換地方。
     // 時間到還是太低就再撤退一次。回傳這次行動是不是用在撤退
     private bool Retreat(GameObject c, Brain brain)
     {
-        if (c.GetPart<SelfPreservation>() is not { } self) return false;
+        var self = c.GetPart<SelfPreservation>();
+        // 用到才加上去，以前的存檔裡的野獸也會跑
+        if (self == null && c.HasPart<BeastLife>() && !c.Rooted) self = c.AddPart(new SelfPreservation());
+        if (self == null) return false;
         if (self.RetreatTurns <= 0)
         {
             self.Hiding = !self.Hurt && !HasTarget(brain) && ShouldHide(c);

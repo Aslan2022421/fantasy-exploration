@@ -288,10 +288,29 @@ public class WorldMapTests
 
     // ---- 迷路 ----
 
+    // 測試用的機率（%）；遊戲裡是 1，走到迷路要很久
+    private const int TestLostPercent = 12;
+
+    private static void EasyToLose(GameState g)
+    {
+        foreach (var o in g.World.WorldMap.AllObjects())
+            if (o.GetPart<TerrainTravel>() is { LostPercent: > 0 } t) t.LostPercent = TestLostPercent;
+    }
+
+    [Fact]
+    public void 每種地形迷路的機率都是一_深海不會()
+    {
+        Assert.Equal(1, new TerrainTravel().LostPercent);
+        var g = new GameState(5);
+        foreach (var o in g.World.WorldMap.AllObjects().Where(o => o.HasPart<TerrainTravel>()))
+            Assert.True(o.GetPart<TerrainTravel>()!.LostPercent == (TerrainFeatures.IsSea(o.Blueprint) && o.GetPart<TerrainTravel>()!.LostPercent == 0 ? 0 : 1), o.Blueprint);
+    }
+
     // 走到迷路為止
     private static GameState GetLost(int seed)
     {
         var g = new GameState(seed);
+        EasyToLose(g);
         TestData.NeverTired(g);
         Assert.True(g.EnterWorldMap());
         for (var i = 0; i < 500 && !g.IsLost; i++) g.PlayerStep(i % 2 == 0 ? 1 : -1, 0);
@@ -301,12 +320,13 @@ public class WorldMapTests
 
     [Fact]
     [Trait("Speed", "Slow")]
-    public void 每離開一格約一成二會迷路_掉到那一格的某一區()
+    public void 每離開一格照地形的機率迷路_掉到那一格的某一區()
     {
         int steps = 0, lost = 0;
         for (var seed = 0; seed < 40; seed++)
         {
             var g = new GameState(seed);
+            EasyToLose(g);
             TestData.NeverTired(g);
             Assert.True(g.EnterWorldMap());
             for (var i = 0; i < 30 && !g.IsLost; i++)

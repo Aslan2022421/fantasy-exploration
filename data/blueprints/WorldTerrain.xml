@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   世界地圖上的地形，和那種地形的一區長什麼樣子（ZoneBuilder.Surface 照這些標籤生）。
-  Segments、LostPercent 與階級照本機 Qud 2.0.213 的 WorldTerrain.xml：草原是 Flowerfields 的速度、峽谷 DesertCanyon、沼澤 Saltmarsh、
+  LostPercent 都是 1：照 Qud 學會地形求生技能的數字（使用者定；沒學是 12、沙丘 10，等有技能系統再分）。
+  Segments 與階級照本機 Qud 2.0.213 的 WorldTerrain.xml：草原是 Flowerfields 的速度、峽谷 DesertCanyon、沼澤 Saltmarsh、
   丘陵 Hills、沙漠 Saltdunes、雨林 Jungle、山地 Mountains。PartyPercent 是十塊裡每一塊有一隊哥布林的機率（Qud 各地形的 PerSector 表；
   雨林的山羊人改成哥布林）。樹的多寡照各地形的 ZoneGlobals，岩石多少是自訂。
   標籤：Tier 階級；Floor、Marks 地面（各半）；Cover、CoverPercent 蓋在地面的植物；Groves 幾片樹林、Loose 幾棵零星的、Trees 有哪些樹；
@@ -15,7 +16,7 @@
 
   <object Name="WorldGrassland" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="草原" RenderString="&quot;" Color="Green" />
-    <part Name="TerrainTravel" Segments="1000" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="1000" LostPercent="1" />
     <tag Name="Tier" Value="1" />
     <tag Name="Rain" Value="6" />
     <tag Name="Floor" Value="Dirt" />
@@ -36,7 +37,7 @@
 
   <object Name="WorldCanyon" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="峽谷" RenderString="╦" Color="Red" />
-    <part Name="TerrainTravel" Segments="1250" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="1250" LostPercent="1" />
     <tag Name="Tier" Value="1" />
     <tag Name="Rain" Value="30" />
     <tag Name="Floor" Value="Dirt" />
@@ -55,7 +56,7 @@
 
   <object Name="WorldMarsh" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="沼澤" RenderString="√" Color="Cyan" />
-    <part Name="TerrainTravel" Segments="1250" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="1250" LostPercent="1" />
     <tag Name="Tier" Value="1" />
     <tag Name="Rain" Value="3" />
     <tag Name="Floor" Value="Mud" />
@@ -76,7 +77,7 @@
 
   <object Name="WorldHills" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="丘陵" RenderString="n" Color="Brown" />
-    <part Name="TerrainTravel" Segments="1500" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="1500" LostPercent="1" />
     <tag Name="Tier" Value="2" />
     <tag Name="Rain" Value="6" />
     <tag Name="Floor" Value="Dirt" />
@@ -99,7 +100,7 @@
 
   <object Name="WorldDesert" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="沙漠" RenderString="≈" Color="Brown" />
-    <part Name="TerrainTravel" Segments="2500" LostPercent="10" />
+    <part Name="TerrainTravel" Segments="2500" LostPercent="1" />
     <tag Name="Tier" Value="2" />
     <tag Name="Rain" Value="30" />
     <tag Name="Floor" Value="Sand" />
@@ -116,7 +117,7 @@
 
   <object Name="WorldJungle" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="雨林" RenderString="♠" Color="Green" />
-    <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="2000" LostPercent="1" />
     <tag Name="Tier" Value="3" />
     <tag Name="Rain" Value="3" />
     <tag Name="Floor" Value="Dirt" />
@@ -136,7 +137,7 @@
 
   <object Name="WorldMountains" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="山地" RenderString="▲" Color="LightGray" />
-    <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="2000" LostPercent="1" />
     <tag Name="Tier" Value="4" />
     <tag Name="Snow" Value="6" />
     <tag Name="Floor" Value="Gravel" />

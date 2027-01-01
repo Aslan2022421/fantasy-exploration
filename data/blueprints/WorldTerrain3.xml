@@ -10,7 +10,7 @@
        礦的權重照舊版：鐵礦 20，針葉林與凍原再加 25；冰晶礦 40；石塊 10、錫礦 12。冰原舊版沒寫植物與礦，所以沒有 -->
   <object Name="WorldTaiga" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="針葉林" RenderString="↑" Color="Green" />
-    <part Name="TerrainTravel" Segments="1500" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="1500" LostPercent="1" />
     <tag Name="Tier" Value="2" />
     <tag Name="Snow" Value="6" />
     <tag Name="Floor" Value="Dirt" />
@@ -31,7 +31,7 @@
 
   <object Name="WorldTundra" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="凍原" RenderString="∙" Color="LightGray" />
-    <part Name="TerrainTravel" Segments="1500" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="1500" LostPercent="1" />
     <tag Name="Tier" Value="4" />
     <tag Name="Snow" Value="3" />
     <tag Name="Floor" Value="Dirt" />
@@ -51,7 +51,7 @@
   <!-- 地面是冰雪：照舊版 old-v37.1 的冰川 -->
   <object Name="WorldIceField" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="冰原" RenderString="░" Color="LightGray" />
-    <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="2000" LostPercent="1" />
     <tag Name="Tier" Value="6" />
     <tag Name="Snow" Value="3" />
     <tag Name="Floor" Value="Snow" />
@@ -93,7 +93,7 @@
   <!-- 近處普通的湖：水的多寡照大湖，沒有珍珠。生物與階級照岸邊的地形（Terrains.WildAt），底下寫的用不到；水裡的魚（Fish）照這裡 -->
   <object Name="WorldLake" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="湖" RenderString="≈" Color="Cyan" />
-    <part Name="TerrainTravel" Segments="2500" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="2500" LostPercent="1" />
     <tag Name="Tier" Value="1" />
     <tag Name="Floor" Value="Sand" />
     <tag Name="Marks" Value="SandMarks" />
@@ -113,7 +113,7 @@
   <!-- 海的近岸：大多是淺水，走得進去。生物近處照岸邊的地形，遠處照大湖 -->
   <object Name="WorldSea" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="近海" RenderString="~" Color="Cyan" />
-    <part Name="TerrainTravel" Segments="2500" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="2500" LostPercent="1" />
     <tag Name="Tier" Value="1" />
     <tag Name="Floor" Value="Sand" />
     <tag Name="Marks" Value="SandMarks" />
@@ -132,7 +132,7 @@
   <!-- 被深海隔開的陸地之間開的一條路：全是淺水，沒有深的 -->
   <object Name="WorldShoal" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="淺灘" RenderString="~" Color="Brown" />
-    <part Name="TerrainTravel" Segments="2500" LostPercent="12" />
+    <part Name="TerrainTravel" Segments="2500" LostPercent="1" />
     <tag Name="Tier" Value="1" />
     <tag Name="Floor" Value="Sand" />
     <tag Name="Marks" Value="SandMarks" />

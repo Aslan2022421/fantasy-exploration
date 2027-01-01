@@ -1,11 +1,11 @@
 namespace FantasyExploration.Engine;
 
 // 世界地圖上的一格地形（照 Qud 的 TerrainTravel）：Segments 是走過去要多久（草原 1000，數字越大越慢），
-// LostPercent 是離開這一格時迷路的機率
+// LostPercent 是離開這一格時迷路的機率（%）
 public sealed class TerrainTravel : Part
 {
     public int Segments { get; set; } = 1000;
-    public int LostPercent { get; set; } = 12;
+    public int LostPercent { get; set; } = 1;
 }
 
 // 據點的洞口：查看時寫是誰的、勢力怎麼樣

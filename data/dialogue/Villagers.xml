@@ -314,6 +314,16 @@
   <say Id="goods.smith">有些是我打的，有些是收來修好的。</say>
   <say Id="goods.apothecary">草是我自己採、自己曬的。繃帶都洗過了，放心用。</say>
 
+  <!-- 旅店租床。價錢是 GameState.InnPrice -->
+  <say Id="you.lodge">我想住一晚。</say>
+  <say Id="lodge">有床。一晚五枚，先付。</say>
+  <say Id="you.lodge.yes">好，給你。</say>
+  <say Id="lodge.done">上樓，客房的床挑一張空的。門記得帶上。</say>
+  <say Id="you.lodge.no">我再想想。</say>
+  <say Id="lodge.no">隨你。天黑以後床就不好找了。</say>
+  <say Id="lodge.poor">你的錢不夠。樓下的椅子可以坐，不收錢。</say>
+  <say Id="lodge.paid">你付過了，上去睡吧。</say>
+
   <!-- 傳聞：seen 像親眼看到、heard 聽來的、wrong 聽錯的 -->
   <say Id="you.news">有聽到什麼消息嗎？</say>
   <say Id="news.none">沒有。這裡一年到頭都沒什麼事。</say>

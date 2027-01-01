@@ -16,25 +16,27 @@ public sealed partial class GameState
         return VisibleFoes is { Count: > 0 } foes ? $"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}，不能睡覺。" : null;
     }
 
-    // 睡到 turns 回合之後。在床旁邊會先走上去，走的時間算在裡面，醒來才是選單寫的時刻；走不上去、走過去之後不能睡了就算了
+    // 付過錢的客床等於長休：固定睡 8 小時，恢復疲勞（GameState.Lodging）。其他的床睡到 turns 回合之後。在床旁邊會先走上去，走的時間算在裡面，醒來才是選單寫的時刻；走不上去、走過去之後不能睡了就算了
     public bool Sleep(GameObject bed, int turns)
     {
         if (CannotSleep(bed) is { } why) { Log.Add(why); return false; }
-        var wake = TurnsSurvived + turns;
+        var rented = IsRented(bed);
+        var wake = TurnsSurvived + (rented ? LongRestTurns : turns);
         if ((bed.X, bed.Y) != (Player.X, Player.Y))
         {
             PlayerStep(bed.X - Player.X, bed.Y - Player.Y);
             if (PlayerDead || (bed.X, bed.Y) != (Player.X, Player.Y)) return false;
         }
         else if (BlockedByEnclosure()) return false;
-        Trespass(bed);
+        if (!rented) Trespass(bed);
         if (CannotSleep(bed) is { } now) { Log.Add(now); return false; }
         var sleep = new AsleepEffect
         {
             Voluntary = true, Duration = Effect.Indefinite, OnBed = true, BedX = bed.X, BedY = bed.Y,
-            RestTurns = (int)Math.Max(1, wake - TurnsSurvived), KeepsFatigue = true,
+            RestTurns = (int)Math.Max(1, wake - TurnsSurvived), KeepsFatigue = !rented, LongRest = rented,
         };
         if (!Player.ApplyEffect(sleep)) return false;
+        if (rented) UseRentedBed(bed);
         BeginAuto(AutoKind.Sleep, sleep.RestTurns);
         return true;
     }

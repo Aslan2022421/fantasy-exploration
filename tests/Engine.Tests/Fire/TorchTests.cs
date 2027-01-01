@@ -19,6 +19,9 @@ public class TorchTests
         return (g, g.Bag.Add(torch));
     }
 
+    // 火把有沒有照到冒險者右邊第幾格（不算月光）
+    private static bool Shines(GameState g, int right) => Lighting.Compute(g.Zone, g.Player)[g.Player.X + right, g.Player.Y] == LightLevel.Light;
+
     private static Torch Held(GameState g) => g.Body.In("LeftHand")!.GetPart<Torch>()!;
 
     [Fact]
@@ -26,11 +29,11 @@ public class TorchTests
     {
         var (g, pile) = WithTorches(2);
         Assert.False(pile.GetPart<Torch>()!.Lit);
-        Assert.False(g.Visible[44, 12]);
+        Assert.False(Shines(g, 1));
         Assert.True(g.Equip(pile, Hand("LeftHand")));
         Assert.True(Held(g).Lit);
-        Assert.True(g.Visible[45, 12]);
-        Assert.False(g.Visible[46, 12]);
+        Assert.True(Shines(g, 5));
+        Assert.False(Shines(g, 6));
         g.Unequip(Hand("LeftHand"));
         Assert.All(g.Bag.Objects.Where(o => o.HasPart<Torch>()), o => Assert.False(o.GetPart<Torch>()!.Lit));
         // 投擲武器格不算拿在手上
@@ -98,7 +101,7 @@ public class TorchTests
         Assert.Null(g.Body.In("LeftHand"));
         Assert.Contains("你的火把燒完了。", g.Log);
         Assert.Contains("你停下等待，因為火把燒完了。", g.Log);
-        Assert.False(g.Visible[43, 12]);
+        Assert.False(Shines(g, 1));
     }
 
     [Fact]

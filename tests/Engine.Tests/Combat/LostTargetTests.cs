@@ -50,7 +50,8 @@ public class LostTargetTests
     [Fact]
     public void 天黑()
     {
-        var (g, _) = Field();
+        // 月光照不到的遠處
+        var (g, _) = Field(Lighting.MoonRadius + 4);
         DaylightTests.SetTurnOfDay(g, 1100);
         LostOnce(g);
     }
@@ -58,9 +59,9 @@ public class LostTargetTests
     [Fact]
     public void 火把熄掉()
     {
-        var (g, wolf) = Field(4);
+        var (g, wolf) = Field(Lighting.MoonRadius + 4);
         var torch = GameObjectFactory.Create("Torch");
-        g.Zone.Drop(torch, g.Player.X + 1, g.Player.Y);
+        g.Zone.Drop(torch, wolf.X - 2, wolf.Y);
         torch.GetPart<Torch>()!.Set(true);
         DaylightTests.SetTurnOfDay(g, 1100);
         Assert.Same(wolf, g.Target);

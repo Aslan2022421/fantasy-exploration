@@ -36,17 +36,17 @@ public class DaylightTests
     public void 日夜圖的段(int turn, int phase) => Assert.Equal(phase, new Calendar(turn).ClockPhase);
 
     [Fact]
-    public void 白天整區看得到_清晨只看得到亮圈裡_半夜只剩身邊()
+    public void 白天整區看得到_清晨只看得到亮圈裡_半夜有月光()
     {
         var g = ConditionTests.Field();
         SetTurnOfDay(g, 600);
         Assert.True(g.Visible[40, 12] && g.Visible[1, 12] && g.Visible[78, 12]);
-        SetTurnOfDay(g, 260);
-        Assert.True(g.Visible[50, 12]);
-        Assert.False(g.Visible[51, 12]);
+        SetTurnOfDay(g, 265);
+        Assert.True(g.Visible[55, 12]);
+        Assert.False(g.Visible[56, 12]);
         SetTurnOfDay(g, 1100);
-        Assert.True(g.Visible[41, 13]);
-        Assert.False(g.Visible[42, 12]);
+        Assert.True(g.Visible[40 + Lighting.MoonRadius, 12]);
+        Assert.False(g.Visible[41 + Lighting.MoonRadius, 12]);
     }
 
     [Fact]
@@ -83,14 +83,14 @@ public class DaylightTests
     {
         var g = ConditionTests.Field();
         SetTurnOfDay(g, 600);
-        var wolf = ConditionTests.Put(g, "Wolf", 8, 0);
+        var wolf = ConditionTests.Put(g, "Wolf", 12, 0);
         // 站著不動：看得到牠是不是盯上你就好
         wolf.ApplyEffect(new StuckEffect { Duration = 9999 });
         g.SetTarget(wolf);
         Assert.Same(wolf, g.DefaultAimTarget);
         wolf.GetPart<Brain>()!.ForgetTargets();
         SetTurnOfDay(g, 1100);
-        for (var i = 0; i < 30 && !wolf.GetPart<Brain>()!.Locked; i++) g.Wait();
+        for (var i = 0; i < 60 && !wolf.GetPart<Brain>()!.Locked; i++) g.Wait();
         Assert.True(wolf.GetPart<Brain>()!.Locked);
         Assert.False(g.Visible[wolf.X, wolf.Y]);
         Assert.True(g.Seen[wolf.X, wolf.Y]);

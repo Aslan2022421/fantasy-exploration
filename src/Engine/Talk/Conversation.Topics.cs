@@ -6,7 +6,7 @@ public sealed partial class Conversation
     // 一個村民知道幾件事（Claude 定）
     private const int KnownTopics = 2;
 
-    private static readonly string[] All = { "trouble", "howareyou", "village", "news", "ruin" };
+    private static readonly string[] All = { "trouble", "howareyou", "village", "news", "ruin", "living" };
 
     private void AddKnown(List<TalkOption> rows)
     {
@@ -16,7 +16,7 @@ public sealed partial class Conversation
 
     private IEnumerable<string> KnownBy()
     {
-        if (IsElder) return new[] { "trouble", "ruin" }.Where(HasAnswer);
+        if (IsElder) return new[] { "trouble", "ruin", "living" }.Where(HasAnswer);
         // 四處跑的商人看得多；守著一間店的聊近況
         if (IsMerchant) return (Trade == "merchant" ? new[] { "howareyou", "village", "news" } : new[] { "howareyou" }).Where(HasAnswer);
         if (AtMarket) return new[] { "howareyou" };
@@ -30,8 +30,9 @@ public sealed partial class Conversation
         "news" => game.NewsFor(me).Count > 0,
         "village" => game.UnheardVillage != null,
         "ruin" => game.NearestRuin != null,
+        "living" => CanTellLiving,
         _ => true,
     };
 
-    private Action ActOf(string id) => id switch { "trouble" => Trouble, "news" => News, "village" => OtherVillage, "ruin" => OldPlace, _ => HowAreYou };
+    private Action ActOf(string id) => id switch { "trouble" => Trouble, "news" => News, "village" => OtherVillage, "ruin" => OldPlace, "living" => Living, _ => HowAreYou };
 }

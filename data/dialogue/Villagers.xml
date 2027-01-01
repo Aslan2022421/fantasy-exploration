@@ -160,6 +160,22 @@
   <say Id="lost">這裡是{nation}的{here}。來，我畫給你看。……這樣清楚了嗎？</say>
   <say Id="lost.wild">這裡是{nation}，前後都沒有聚落。來，我畫給你看。……這樣清楚了嗎？</say>
 
+  <!-- 你們這裡都靠什麼過日子？ thing 是產的東西，living 是維生方式，there 是別的聚落 -->
+  <say Id="you.living">你們這裡都靠什麼過日子？</say>
+  <say Id="living.herbs">種藥草啊。你聞聞看，到處都是{thing}的味道。</say>
+  <say Id="living.veg">種菜，種的是蘆葦根。一整天腳都泡在水裡。</say>
+  <say Id="living.fruit">種水果，香蕉最多。吃到後來，看到都怕。</say>
+  <say Id="living.wheat">種麥。收成了就磨成麵粉。</say>
+  <say Id="living.fish">捕魚啊。這裡什麼不多，就是魚多。</say>
+  <say Id="living.pigs">養豬。風往這邊吹的時候，你就知道了。</say>
+  <say Id="living.hunt">打獵。這裡冷，{thing}賣得掉，自己也穿得到。</say>
+  <say Id="living.wood">砍樹。附近的樹多到砍不完。</say>
+  <say Id="living.mine">挖礦，大家都是去挖{thing}的。</say>
+  <say Id="living.venom">採毒腺，賣給人家做藥。手腳要輕，弄破就糟了。</say>
+  <say Id="living.none">沒什麼特別的，過得去就是了。</say>
+  <say Id="living.other">往{dir}走還有個{there}，那邊的人多半靠{living}過日子。</say>
+  <say Id="living.pit">礦坑？出{here}往{dir}走，走一下就到。</say>
+
   <!-- 附近有什麼古老的地方嗎？ -->
   <say Id="you.ruin">附近有什麼古老的地方嗎？</say>
   <say Id="ruin">往{dir}走，有個叫{place}的地方，早就沒有人住了。</say>
@@ -309,6 +325,8 @@
   <say Id="goods.fish">河裡抓的。生的要煮過再吃，怕麻煩就買烤好的。</say>
   <say Id="goods.veg">附近水裡種的，早上才拔。泥還沒洗掉，這樣放得比較久。</say>
   <say Id="goods.butcher">山豬是獵人賣給我的，羊是{here}裡的。你放心，沒有怪東西。</say>
+  <say Id="goods.butcher.own">豬是{here}自己養的，今天早上才殺。</say>
+  <say Id="goods.miller">麥子是{here}自己種的，在磨坊磨好就送過來。</say>
   <say Id="goods.tanner">跟肉販收皮，自己泡、自己縫。一張皮要泡上半個月。</say>
   <say Id="goods.carpenter">木頭是我自己挑、自己刨的。弓弦用的是獸筋。</say>
   <say Id="goods.smith">有些是我打的，有些是收來修好的。</say>

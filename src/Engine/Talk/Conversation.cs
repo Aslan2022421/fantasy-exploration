@@ -27,8 +27,6 @@ public sealed partial class Conversation
     internal bool IsMerchant => who.IsTrader;
     // 開店的是哪一種：商人、鐵匠、藥師各有自己的幾句話，寫在台詞編號後面
     internal string Trade => ShopKind.Of(who).Word;
-    // 吃的另外有一句是哪裡來的
-    private string Goods => ShopKind.Of(who).GoodsLine;
     private bool AtMarket => who.Blueprint.StartsWith("Market");
     private bool IsNight => !game.Now.IsDay;
 
@@ -84,7 +82,7 @@ public sealed partial class Conversation
         }));
         AddLodging(rows);
         if (game.CanTrade(who, out _)) rows.Add(new TalkOption(You("you.trade"), TalkAct.Trade, () => { }));
-        if (IsMerchant) rows.Add(Topic("you.goods", () => Say(Line(Goods))));
+        if (IsMerchant && GoodsHere is { } goods) rows.Add(Topic("you.goods", () => Say(Line(goods))));
         AddKnown(rows);
         if (known)
         {

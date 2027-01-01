@@ -46,6 +46,12 @@ internal static class OreReport
         bool Open(Zone z, GameObject o) => GameState.Neighbors(o.X, o.Y).Any(n => !z.ObjectsAt(n.x, n.y).Any(w => w.HasTag("Wall")));
         Console.WriteLine($"　{where} {zones.Count} 區：{100.0 * some.Count / zones.Count:0}% 有，有的平均 {(some.Count == 0 ? 0 : some.Average(r => r.Count)):0.0} 塊（最少 {some.Select(r => r.Count).DefaultIfEmpty().Min()}、最多 {some.Select(r => r.Count).DefaultIfEmpty().Max()}），岩石 {walls:0} 格，"
             + $"貼著空地的礦岩平均 {zones.Average(z => z.AllObjects().Count(o => o.HasPart<OreRock>() && Open(z, o))):0.0} 塊");
+        // 地圖上深灰與淺灰畫成同一個顏色（Palette.OfMap）
+        static DfColor Shown(DfColor c) => c == DfColor.DarkGray ? DfColor.LightGray : c;
+        var all = rocks.SelectMany(r => r).ToList();
+        var hosts = CaveShapes.Rocks.Select(k => GameObjectFactory.Create(k)).ToList();
+        var alike = all.Count(r => Shown(hosts.First(h => h.Stat(Stats.Hitpoints) == r.Parent.Stat(Stats.Hitpoints)).GetPart<Render>()!.Color) == Shown(r.Parent.GetPart<Render>()!.Color));
+        if (all.Count > 0) Console.WriteLine($"　　跟所在的岩石同色、看不出來的 {100.0 * alike / all.Count:0}%");
         Console.WriteLine("　　" + string.Join("、", rocks.SelectMany((r, i) => r.GroupBy(o => o.Ore).Select(g => (g.Key, Count: g.Count()))).GroupBy(g => g.Key).OrderByDescending(g => g.Sum(k => k.Count))
             .Select(g => $"{GameObjectFactory.NameOf(g.Key)} {100.0 * g.Count() / zones.Count:0}% 的區、一處 {g.Average(k => k.Count):0.0} 塊")));
     }

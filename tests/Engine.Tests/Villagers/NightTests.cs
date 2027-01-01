@@ -27,7 +27,7 @@ public class NightTests
         .SelectMany(z => z.Creatures).Where(o => o.HasPart<Talker>() && !o.IsDead).ToList();
 
     [Fact]
-    public void 每個人都有自己的床_店家睡店裡_老闆與夜班的睡二樓()
+    public void 每個人都有自己的床_店家睡店裡_老闆睡二樓()
     {
         foreach (var seed in new[] { 7, 8 })
         {
@@ -44,7 +44,7 @@ public class NightTests
                     var b = o.GetPart<Brain>()!;
                     var level = b.BedUp ? zm.GetZone(v.x, v.y, InnUpstairs.Z) : zone;
                     Assert.Contains(level.ObjectsAt(b.BedX, b.BedY), t => t.HasPart<Bed>() && t.HasTag(VillageBuilder.TakenBed));
-                    Assert.Equal(VillageBuilder.IsInnStaff(o), b.BedUp);
+                    Assert.Equal(o.Blueprint == "Innkeeper", b.BedUp);
                     if (o.IsTrader && plan.HouseOf(o.Blueprint) is { } shop) Assert.True(shop.Covers(b.BedX, b.BedY));
                     if (o.Blueprint == "VillageElder") Assert.True(plan.Houses[0].Covers(b.BedX, b.BedY));
                 }
@@ -59,7 +59,7 @@ public class NightTests
         Until(g, 21);
         Assert.DoesNotContain(Folk(g), o => o.HasEffect<AsleepEffect>());
         Until(g, 0);
-        Assert.All(Folk(g).Where(o => o.Blueprint != "InnClerk"), o =>
+        Assert.All(Folk(g), o =>
         {
             var b = o.GetPart<Brain>()!;
             Assert.True(o.HasEffect<AsleepEffect>(), o.Name);
@@ -68,9 +68,9 @@ public class NightTests
         // 睡到一半存檔，照樣睡、照樣起床
         g = ConditionTests.Reload(g);
         Until(g, 4);
-        Assert.All(Folk(g), o => Assert.Equal(o.Blueprint != "InnClerk", o.HasEffect<AsleepEffect>()));
+        Assert.All(Folk(g), o => Assert.True(o.HasEffect<AsleepEffect>(), o.Name));
         Until(g, 7);
-        Assert.All(Folk(g), o => Assert.Equal(o.Blueprint == "InnClerk", o.HasEffect<AsleepEffect>()));
+        Assert.All(Folk(g), o => Assert.False(o.HasEffect<AsleepEffect>(), o.Name));
         Assert.Equal(Zone.SurfaceZ, Folk(g).Single(o => o.Blueprint == "Innkeeper").Zone!.Z);
     }
 
@@ -118,21 +118,10 @@ public class NightTests
 
     // ---- 租床 ----
 
-    private static Conversation Ask(GameState g, string id, string who = "Innkeeper")
+    private static Conversation Ask(GameState g, string id)
     {
-        var c = new Conversation(g, Folk(g).Single(o => o.Blueprint == who));
+        var c = new Conversation(g, Folk(g).Single(o => o.Blueprint == "Innkeeper"));
         return Pick(c, id);
-    }
-
-    // 說的是哪一句，{when} 換成什麼都算
-    private static bool Said(string id, string text) => Speech.Raw(id).Any(t => text.StartsWith(t.Split('{')[0]) && text.EndsWith(t.Split('}')[^1]));
-
-    private static void Tire(Fatigue fatigue, int to) => fatigue.Recover(fatigue.Value - to);
-
-    private static void SleepThrough(GameState g, GameObject bed, int turns)
-    {
-        Assert.True(g.Sleep(bed, turns));
-        while (g.AutoRunning) g.TickAuto();
     }
 
     private static Conversation Pick(Conversation c, string id)
@@ -152,7 +141,7 @@ public class NightTests
     }
 
     [Fact]
-    public void 付錢租一天_睡幾次都是長休_存讀檔還在_到期可以再租()
+    public void 付錢租床_睡一次等於長休_存讀檔還在_用掉就沒了()
     {
         var g = new GameState(1);
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
@@ -165,92 +154,39 @@ public class NightTests
         Assert.Equal(mine, g.Coins);
         Pick(Ask(g, "you.lodge"), "you.lodge.yes");
         Assert.Equal((mine - GameState.InnPrice, his + GameState.InnPrice), (g.Coins, GameState.CoinsOf(keeper)));
-        // 付過了不會再收，說得出租到什麼時候
-        var paid = Ask(g, "you.lodge").Text;
-        Assert.True(Said("lodge.paid", paid), paid);
-        Assert.Contains("明天早上六點半", paid);
+        // 付過了不會再收
+        Assert.Equal(Speech.Say("lodge.paid", null), Ask(g, "you.lodge").Text);
         Assert.Equal(mine - GameState.InnPrice, g.Coins);
-        var end = g.TurnsSurvived + GameState.InnTurns;
 
         g = ConditionTests.Reload(g);
         var bed = GuestBed(g);
+        Assert.True(g.IsRented(bed));
         var fatigue = g.Player.GetPart<Fatigue>()!;
-        for (var time = 0; time < 2; time++)
-        {
-            Assert.True(g.IsRented(bed));
-            Assert.Contains("你租到", g.LodgingTextOf(bed));
-            Tire(fatigue, 30000);
-            var from = g.TurnsSurvived;
-            SleepThrough(g, bed, 1);
-            Assert.Equal(GameState.LongRestTurns, g.TurnsSurvived - from);
-            Assert.True(fatigue.Value < 30000, $"{fatigue.Value}");
-        }
+        fatigue.Recover(-fatigue.Value - 5000);
+        var (tired, from) = (fatigue.Value, g.TurnsSurvived);
+        Assert.True(g.Sleep(bed, 1));
+        Assert.False(g.IsRented(bed));
+        while (g.AutoRunning) g.TickAuto();
+        Assert.Equal(GameState.LongRestTurns, g.TurnsSurvived - from);
+        Assert.True(fatigue.Value < tired, $"{tired} → {fatigue.Value}");
         // 沒有另外的效果
         Assert.DoesNotContain(g.Player.Effects, e => e is CookedEffect);
 
-        // 快到期才躺下也睡得完
-        while (g.TurnsSurvived < end - 10) g.Wait();
-        Tire(fatigue, 30000);
-        SleepThrough(g, bed, 1);
-        Assert.True(fatigue.Value < 30000);
-
-        // 到期了，沒付錢的照舊：疲勞不恢復
-        Assert.False(g.IsRented(bed));
-        Assert.Contains("先跟老闆租", g.LodgingTextOf(bed));
-        Tire(fatigue, 30000);
-        SleepThrough(g, bed, 150);
-        Assert.Equal(30000, fatigue.Value);
-        // 可以再租
-        Assert.True(Said("lodge.done", Pick(Ask(g, "you.lodge"), "you.lodge.yes").Text));
-        Assert.True(g.IsRented(bed));
-    }
-
-    // 老闆去睡了，夜班的在櫃台：租得到床、買得到酒；早上換回來，貨不會變兩份
-    [Fact]
-    public void 整晚都有人在櫃台()
-    {
-        var g = Home(1);
-        var purse = GameObjectFactory.Create("Coin");
-        purse.GetPart<Stacker>()!.Count = 20;
-        g.Bag.Add(purse);
-        GameObject Staff(string who) => Folk(g).Single(o => o.Blueprint == who);
-        int Mugs(string who) => Staff(who).GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Mug>()).Sum(o => o.Count);
-        var all = Mugs("Innkeeper");
-        Assert.InRange(all, 8, 12);
-        for (var i = 0; i < Calendar.TurnsPerDay; i++)
-        {
-            g.Wait();
-            Assert.True(Folk(g).Any(o => VillageBuilder.IsInnStaff(o) && o.Zone!.Z == Zone.SurfaceZ && !o.HasEffect<AsleepEffect>()), g.Now.TimeText);
-            Assert.Equal(all, Mugs("Innkeeper") + Mugs("InnClerk"));
-            if (g.Now.TurnOfDay != 0) continue;
-            Assert.Equal((0, all), (Mugs("Innkeeper"), Mugs("InnClerk")));
-            var clerk = Staff("InnClerk");
-            var (x, y) = GameState.Neighbors(clerk.X, clerk.Y).First(p => g.Zone.CanEnter(g.Player, p.x, p.y));
-            g.Zone.TryMove(g.Player, x, y);
-            Assert.True(g.CanTrade(clerk, out _));
-            Assert.True(Said("lodge.done", Pick(Ask(g, "you.lodge", "InnClerk"), "you.lodge.yes").Text));
-        }
-        Until(g, 8);
-        Assert.Equal((all, 0), (Mugs("Innkeeper"), Mugs("InnClerk")));
-    }
-
-    // 二樓做出來之前就生成的旅店：沒有樓梯，不收錢
-    [Fact]
-    public void 沒有樓梯的旅店不租床()
-    {
-        var g = Home(1);
-        Assert.True(g.RentsBeds(Folk(g).Single(o => o.Blueprint == "Innkeeper")));
-        g.Zone.Remove(g.Zone.AllObjects().Single(o => o.HasPart<StairsUp>()));
-        Assert.All(Folk(g), o => Assert.False(g.RentsBeds(o)));
+        // 沒付錢的照舊：疲勞不恢復
+        fatigue.Recover(fatigue.Value - tired);
+        tired = fatigue.Value;
+        Assert.True(g.Sleep(bed, 150));
+        while (g.AutoRunning) g.TickAuto();
+        Assert.Equal(tired, fatigue.Value);
     }
 
     [Fact]
-    public void 租的床不算別人的_錢不夠租不到_只有旅店的人租()
+    public void 租的床不算別人的_錢不夠租不到_只有旅店老闆租()
     {
         var g = Home(1);
         foreach (var coin in g.Bag.Objects.Where(o => o.HasTag("Currency")).ToList()) g.Bag.Objects.Remove(coin);
         Assert.Equal(Speech.Say("lodge.poor", null), Pick(Ask(g, "you.lodge"), "you.lodge.yes").Text);
-        Assert.All(Folk(g), o => Assert.Equal(VillageBuilder.IsInnStaff(o), g.RentsBeds(o)));
+        Assert.All(Folk(g).Where(o => o.Blueprint != "Innkeeper"), o => Assert.False(g.RentsBeds(o)));
         var coins = GameObjectFactory.Create("Coin");
         coins.GetPart<Stacker>()!.Count = GameState.InnPrice;
         g.Bag.Add(coins);
@@ -346,12 +282,6 @@ public class NightTests
         g.Zone.TryMove(g.Player, b.BedX, b.BedY);
         Until(g, 0);
         Assert.False(who.HasEffect<AsleepEffect>());
-        // 醒著的只有旅店夜班的與床被佔了的（也可能是羊），在床邊等，不在外面走來走去
-        foreach (var o in Folk(g).Where(o => !o.HasEffect<AsleepEffect>() && o.Blueprint != "InnClerk"))
-        {
-            var bed = o.GetPart<Brain>()!;
-            Assert.Contains(g.Zone.ObjectsAt(bed.BedX, bed.BedY), t => t.IsCreature && t != o);
-            Assert.True(Math.Max(Math.Abs(o.X - bed.BedX), Math.Abs(o.Y - bed.BedY)) <= 3, $"{o.X},{o.Y}");
-        }
+        Assert.True(Folk(g).Count(o => o.HasEffect<AsleepEffect>()) >= Folk(g).Count - 1);
     }
 }

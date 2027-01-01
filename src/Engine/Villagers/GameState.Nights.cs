@@ -3,15 +3,11 @@ namespace FantasyExploration.Engine;
 // 有自己的床的人（VillageBuilder.AssignBeds）晚上怎麼過（使用者同意，時刻是自訂的）：
 // 天黑（18:15）收工，去旅店喝酒或回家；22:00 睡自己的床，睡到天亮（5:00）。
 // 衛兵分兩班：守夜的天黑到天亮站崗，早上睡到 13:00；白天那班天黑就去睡。
-// 旅店也分兩班（使用者定）：老闆 22:00 去睡，夜班的顧櫃台到老闆下樓，6:30 去睡，一樣睡 8 小時。
 // 床在二樓的走樓梯上去。沒有自己的床的（郊外的、以前存檔裡的）照舊找空床，在 GameState.VillageLife
 public sealed partial class GameState
 {
     public const int Bedtime = 22 * Calendar.TurnsPerHour, NightWatchUp = 13 * Calendar.TurnsPerHour;
     private const int Dawn = 5 * Calendar.TurnsPerHour;
-
-    // 夜班的幾點去睡、幾點起來：老闆最晚 6:00 醒，留半小時讓他下樓
-    private const int ClerkBedtime = 6 * Calendar.TurnsPerHour + Calendar.TurnsPerHour / 2, ClerkUp = ClerkBedtime + 8 * Calendar.TurnsPerHour;
 
     // 睡到一半被叫醒、打醒的，醒著 1 小時才回去睡（使用者定）
     public const int AwakeTurns = Calendar.TurnsPerHour;
@@ -25,7 +21,6 @@ public sealed partial class GameState
     {
         var t = Now.TurnOfDay;
         if (brain.BedX < 0) return false;
-        if (c.Blueprint == VillageBuilder.InnClerk) return t >= ClerkBedtime && t < ClerkUp;
         if (c.Blueprint != WorkHouses.Guard) return t >= Bedtime || t < Dawn;
         return brain.NightWatch ? t >= Dawn && t < NightWatchUp : !Now.IsDay;
     }
@@ -47,12 +42,7 @@ public sealed partial class GameState
                 return true;
             }
             if (brain.BedUp != upstairs) return TakeStairs(c, brain);
-            // 床讓人（或羊）佔了：在床邊等，不去外面走來走去
-            if (!BedFree(c, zone, brain.BedX, brain.BedY))
-            {
-                if (!GoHome(c, brain)) brain.Pause(rng.Next(10));
-                return true;
-            }
+            if (!BedFree(c, zone, brain.BedX, brain.BedY)) return false;
             Begin(c, brain, ToBed, brain.BedX, brain.BedY);
             return true;
         }
@@ -70,7 +60,7 @@ public sealed partial class GameState
     // 躺上自己的床；大家不會剛好同一刻醒來
     private void LieDown(GameObject c, Brain brain)
     {
-        var wake = c.Blueprint == VillageBuilder.InnClerk ? ClerkUp : c.Blueprint == WorkHouses.Guard && brain.NightWatch ? NightWatchUp : Dawn;
+        var wake = c.Blueprint == WorkHouses.Guard && brain.NightWatch ? NightWatchUp : Dawn;
         var turns = (wake - Now.TurnOfDay + Calendar.TurnsPerDay) % Calendar.TurnsPerDay + rng.Next(Calendar.TurnsPerHour);
         c.GetEffect<SittingEffect>()?.StandUp();
         c.ApplyEffect(new AsleepEffect { Voluntary = true, Duration = Effect.Indefinite, RestTurns = turns, OnBed = true, BedX = brain.BedX, BedY = brain.BedY });
@@ -116,7 +106,6 @@ public sealed partial class GameState
         if (!IsRunning(next)) (x, y) = sleeps && brain.BedUp ? (brain.BedX, brain.BedY) : brain.HomeX >= 0 && !brain.Wanders ? (brain.HomeX, brain.HomeY) : (x, y);
         var spot = Around(x, y).Where(p => next.CanEnter(c, p.x, p.y)).Cast<(int x, int y)?>().FirstOrDefault();
         if (spot is not { } to) return;
-        if (sleeps) HandOver(c);
         Resettle(c, next, to.x, to.y);
         if (sleeps && to == (brain.BedX, brain.BedY) && next.Z < Zone.SurfaceZ) LieDown(c, brain);
     }

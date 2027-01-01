@@ -6,24 +6,9 @@ public sealed partial class GameState
 {
     private const string ToDrink = "Drink";
 
-    // 樓下有人醒著顧櫃台才算開著；老闆在就是老闆，不在是夜班的
+    // 老闆醒著才算開著
     private static GameObject? OpenTavern(Zone zone) =>
-        zone.Creatures.Where(o => VillageBuilder.IsInnStaff(o) && !o.IsDead && !o.IsCompanion && !o.HasEffect<AsleepEffect>()).MinBy(o => o.Blueprint == VillageBuilder.Innkeeper ? 0 : 1);
-
-    // 換班：要去睡的把店裡的酒與錢交給另一個，不管那個人現在在哪一層
-    private void HandOver(GameObject c)
-    {
-        if (!VillageBuilder.IsInnStaff(c) || c.Zone is not { } zone) return;
-        var other = zone.Creatures.Concat(OtherFloor(zone)?.Creatures ?? Enumerable.Empty<GameObject>())
-            .FirstOrDefault(o => o != c && VillageBuilder.IsInnStaff(o) && !o.IsDead && !o.IsCompanion);
-        if (other == null) return;
-        var bag = c.GetPart<Inventory>()!;
-        foreach (var o in bag.Objects.Where(o => (o.HasTag(Restocker.StockTag) || o.HasTag("Currency")) && !o.IsImportant).ToList())
-        {
-            bag.Objects.Remove(o);
-            other.GetPart<Inventory>()!.Add(o);
-        }
-    }
+        zone.Creatures.FirstOrDefault(o => o.Blueprint == VillageBuilder.Innkeeper && !o.IsDead && !o.HasEffect<AsleepEffect>());
 
     internal bool GoDrinking(GameObject c, Brain brain)
     {

@@ -7,6 +7,15 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
 {
     public const string StockTag = "Stock";
 
+    // 村裡自己做、送來賣的（GameState.Processing）：一樣是店裡的貨，補貨時不清掉
+    public const string LocalTag = "LocalStock";
+
+    public static void TakeLocal(GameObject shop, GameObject goods)
+    {
+        goods.Tags[StockTag] = goods.Tags[LocalTag] = "1";
+        shop.GetPart<Inventory>()!.Add(goods);
+    }
+
     public string Table { get; set; } = "Wares";
 
     // 除了表上的，每次固定再有一個這種東西（藍圖名；開局村的商人是鎬）
@@ -45,7 +54,7 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
     public void Stock(Random rng, int tier)
     {
         if (Parent.GetPart<Inventory>() is not { } bag) return;
-        bag.Objects.RemoveAll(o => o.HasTag(StockTag) && !o.IsImportant);
+        bag.Objects.RemoveAll(o => o.HasTag(StockTag) && !o.HasTag(LocalTag) && !o.IsImportant);
         foreach (var o in Populations.Create(Table, tier, rng).Concat(Always.Length > 0 ? new[] { GameObjectFactory.Create(Always, rng) } : Array.Empty<GameObject>()))
         {
             o.Tags[StockTag] = "1";

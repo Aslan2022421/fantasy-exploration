@@ -36,6 +36,7 @@ public class FarmingTests
 
     [Theory]
     [InlineData("Farmer", "ReedRootPlant", "ReedRoot", "MintPlant")]
+    [InlineData("Farmer", "WheatPlant", "Wheat", "MintPlant")]
     [InlineData("Herbalist", "MintPlant", "Mint", "ReedRootPlant")]
     [InlineData("Herbalist", "YarrowPlant", "Yarrow", "ReedRootPlant")]
     [InlineData("Herbalist", "AloePlant", "Aloe", "ReedRootPlant")]

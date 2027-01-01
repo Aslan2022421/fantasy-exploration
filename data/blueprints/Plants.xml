@@ -3,6 +3,7 @@
   地表採得到的植株（Harvestable）；哪種地形長幾株在 WorldTerrain*.xml 的標籤 Plant、PlantCount。
   熟的機率照本機 Qud 2.0.213：蓍草照 Lahbloom 1:5，蘆葦照 Watervine 1:20；
   薄荷、蘆薈、香茅、寒地漿果、杜香 Qud 沒有對應的植物，用 StartRipeChance 沒寫時的 1:1。採完 30 天再長是使用者定的。
+  麥子只種在田裡（VillageOutskirts），野外不長；四季都能種照 DF 的 SOFT_WHEAT。
   不擋路；圖層比物品低，掉在上面的東西看得到。標籤 GrowsInWater 的也長在淺水裡。
   標籤 Harvester 是種在田裡時由哪一種村民採（GameState.Farming）：藥草是藥師，農作物是農夫。
 -->
@@ -53,6 +54,13 @@
     <part Name="Harvestable" Product="ColdBerry" RipeColor="LightRed" UnripeColor="Green" />
     <tag Name="Harvester" Value="Farmer" />
     <description>貼著地長的小灌木，枝上掛著一粒一粒的紅果。</description>
+  </object>
+
+  <object Name="WheatPlant" Inherits="HarvestPlant">
+    <part Name="Render" DisplayName="麥子" Color="Yellow" />
+    <part Name="Harvestable" Product="Wheat" RipeColor="Yellow" UnripeColor="Green" />
+    <tag Name="Harvester" Value="Farmer" />
+    <description>一整片齊腰高的麥稈，風一吹就往同一邊倒。</description>
   </object>
 
   <object Name="LabradorTeaPlant" Inherits="HarvestPlant">

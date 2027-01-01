@@ -44,7 +44,8 @@ public sealed partial class GameState
         }
         brain.KeepBusy(0);
         if (working != null) c.RemoveEffect(working);
-        if (sitting == null) return false;
+        // 做好的馬上送去店裡
+        if (sitting == null) return !ShouldSleep(c, brain) && GoDeliver(c, brain);
         c.RemoveEffect(sitting);
         // 喝完先去做別的，不馬上又坐回去
         return !ShouldSleep(c, brain) && (GoWorking(c, brain) || GoHome(c, brain));

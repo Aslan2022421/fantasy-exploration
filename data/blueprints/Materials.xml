@@ -139,6 +139,23 @@
     <description>細細的一叢，頂上開著淡藍色的小花。</description>
   </object>
 
+  <!-- 麥子、麵粉：照 DF 的 SOFT_WHEAT，賣 4 與 20，除以 4；重量照「經濟」的表。生的麥子與麵粉都不能直接吃 -->
+  <object Name="Wheat" Inherits="Material">
+    <part Name="Render" DisplayName="麥子" RenderString="ƒ" Color="Yellow" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="1" />
+    <tag Name="Everyday" />
+    <description>紮成一把的麥穗，抖一抖就掉出幾粒。</description>
+  </object>
+
+  <object Name="Flour" Inherits="Material">
+    <part Name="Render" DisplayName="麵粉" RenderString="%" Color="White" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="5" />
+    <tag Name="Everyday" />
+    <description>粗布袋裝的麵粉，袋口紮緊了還是會漏出一點白灰。</description>
+  </object>
+
   <!-- v0.1.7 的 cured-leather，價值 3；重量照 DF 的 LEATHER_TEMPLATE 密度是生皮的一半 -->
   <object Name="CuredLeather" Inherits="Material">
     <part Name="Render" DisplayName="皮革" RenderString="*" Color="Brown" />

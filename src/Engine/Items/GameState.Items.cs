@@ -118,7 +118,7 @@ public sealed partial class GameState
     internal static GameObject Disown(GameObject item)
     {
         item.Tags.Remove("DroppedByPlayer");
-        item.Tags.Remove(Restocker.StockTag);
+        foreach (var tag in new[] { Restocker.StockTag, Restocker.LocalTag, ForShopTag }) item.Tags.Remove(tag);
         if (item.GetPart<Physics>() is { } p) p.Owner = "";
         return item;
     }

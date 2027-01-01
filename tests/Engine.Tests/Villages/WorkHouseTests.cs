@@ -91,7 +91,8 @@ public class WorkHouseTests
     [Fact]
     public void 養的牲口不跑出去()
     {
-        var g = new GameState(1);
+        // 第一個蓋了馬廄的開局村
+        var g = new GameState(Enumerable.Range(1, 40).First(seed => new ZoneManager(seed) is var zm && VillagePlan.Of(zm, zm.Villages[0].x, zm.Villages[0].y).HouseOf("Stable") != null));
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
         var stable = VillagePlan.Of(g.World, g.Zone.WX, g.Zone.WY).HouseOf("Stable")!;
         var horses = g.Zone.Creatures.Where(o => o.Blueprint == "Horse").ToList();

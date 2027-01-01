@@ -64,8 +64,8 @@ public class OutskirtsTests : IClassFixture<OutskirtsTests.Shared>
                 Assert.DoesNotContain(plants, o => o.X == well.X && o.Y == well.Y);
             }
             var land = zm.TerrainAt(p.x, p.y);
-            var crops = Terrains.Tag(land, "Plant").Split(',', StringSplitOptions.RemoveEmptyEntries);
-            if (crops.Length == 0) { Assert.Empty(plants); continue; }
+            var crops = VillageOutskirts.CropsOf(zm, s.Home, land);
+            if (crops.Count == 0) { Assert.Empty(plants); continue; }
             farmland++;
             (ripe, all) = (ripe + plants.Count(o => o.GetPart<Harvestable>()!.Ripe), all + plants.Count);
             var patches = plants.GroupBy(o => o.Tags["Field"]).ToList();
@@ -119,7 +119,7 @@ public class OutskirtsTests : IClassFixture<OutskirtsTests.Shared>
                 Assert.True(o.HasPart<Species>());
             });
             // 有田就有採那種田的人，一種一個；沒有田就沒有
-            var jobs = z.AllObjects().Where(o => o.Tags.ContainsKey("Field")).Select(o => o.Blueprint == "ReedRootPlant" ? "Farmer" : "Herbalist").Distinct();
+            var jobs = z.AllObjects().Where(o => o.Tags.ContainsKey("Field")).Select(o => o.Blueprint is "ReedRootPlant" or "WheatPlant" ? "Farmer" : "Herbalist").Distinct();
             Assert.Equal(jobs.OrderBy(j => j), folks.Where(o => o.Blueprint != "Villager").Select(o => o.Blueprint).OrderBy(j => j));
             seen += folks.Count;
         }

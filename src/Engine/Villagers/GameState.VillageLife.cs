@@ -40,6 +40,8 @@ public sealed partial class GameState
         if (errand == ToDrink) { SitAndDrink(c, brain); return; }
         if (errand == ToWork) { WorkBeside(c, brain); return; }
         if (errand == ToChat) { StartChatting(c, brain); return; }
+        if (errand == ToFetch) { FetchBeside(c, brain); return; }
+        if (errand == ToDeliver) { DeliverBeside(c); return; }
         if (errand == ToStairs) { ClimbHere(c); return; }
         var here = c.Zone!.ObjectsAt(x, y).ToList();
         if (errand == ToBed && here.Any(o => o.HasPart<Bed>() && !o.IsBroken))
@@ -138,6 +140,7 @@ public sealed partial class GameState
         bag.Objects.RemoveAll(o => o.HasTag(BoughtTag));
         var bought = thing.Split(1);
         bought.Tags.Remove(Restocker.StockTag);
+        bought.Tags.Remove(Restocker.LocalTag);
         bought.Tags[BoughtTag] = "1";
         bag.Add(bought);
         Pay(seller, bought.ValueEach);

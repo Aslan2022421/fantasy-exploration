@@ -47,6 +47,20 @@
     <description>檯面斜斜的，上面黏著魚鱗。</description>
   </object>
 
+  <!-- 手推磨：照 DF 的 Quern，1 份麥子磨 1 份麵粉。做出什麼由 WorkHouses 填 -->
+  <object Name="Quern" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="手推磨" RenderString="Θ" Color="LightGray" />
+    <part Name="Workplace" Does="磨麵粉" Uses="Wheat" SellsTo="Miller" />
+    <description>兩塊圓石疊在一起，上面那塊插著一根木柄。</description>
+  </object>
+
+  <!-- 蒸餾器：照 DF 的 Still 與 BREW_DRINK_FROM_PLANT，1 份作物釀 5 份酒，要一個空桶 -->
+  <object Name="Still" Inherits="WorkFurniture">
+    <part Name="Render" DisplayName="蒸餾器" RenderString="δ" Color="Brown" />
+    <part Name="Workplace" Does="釀酒" Uses="Wheat" Yield="5" SellsTo="Innkeeper" Fills="Barrel" />
+    <description>大肚子的銅鍋，頂上伸出一根彎管，旁邊都是酒糟的味道。</description>
+  </object>
+
   <object Name="Trough" Inherits="WorkFurniture">
     <part Name="Render" DisplayName="飼料槽" RenderString="╩" />
     <part Name="Workplace" Does="餵牲口" />

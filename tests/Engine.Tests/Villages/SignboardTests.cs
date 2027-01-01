@@ -40,6 +40,27 @@ public class SignboardTests
         }
     }
 
+    // 重要地點清單：只有看過的掛牌才算，旅店、每一家店、村長家都認得出門在哪、誰在顧
+    [Fact]
+    public void 看過掛牌才認得那是什麼店()
+    {
+        var g = new GameState(1);
+        var plan = VillagePlan.Of(g.World, g.Zone.WX, g.Zone.WY);
+        var signs = Signs(g.Zone);
+        foreach (var s in signs) g.Seen[s.X, s.Y] = false;
+        Assert.Empty(g.SeenShops());
+        foreach (var s in signs) g.Seen[s.X, s.Y] = true;
+        var shops = g.SeenShops().ToList();
+        // 住家只有村長那一間，穀倉這些不是店的不列
+        Assert.Equal(plan.Houses.Count(h => h.Use == VillageBuilder.Innkeeper || VillageTrades.ShopsOf(g.World, g.Zone.WX, g.Zone.WY).Contains(h.Use)) + 1, shops.Count);
+        Assert.All(shops, s => Assert.True(s.Door.HasPart<Door>()));
+        var inn = shops.Single(s => s.Text == "旅店");
+        Assert.Equal("Innkeeper", inn.Keeper!.Blueprint);
+        Assert.True(plan.HouseOf(VillageBuilder.Innkeeper)!.OnWall(inn.Door.X, inn.Door.Y));
+        Assert.Single(shops, s => s.Keeper?.Blueprint == "VillageElder");
+        Assert.Single(shops, s => s.Keeper?.Blueprint == "Blacksmith" && s.Text == "鐵匠鋪");
+    }
+
     [Fact]
     public void 進屋寫是誰的家_出來寫地名()
     {

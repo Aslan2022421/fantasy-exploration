@@ -63,6 +63,7 @@ public sealed class Butcherable : Part, IHandle<GetActionsEvent>, IHandle<Perfor
             e.Game.Log.Add($"你剝下了{pelt.BaseName}。");
             e.Game.Stow(pelt);
         }
+        if (e.Game.Player.IsOverburdened) e.Game.Log.Add("你帶的東西太重，走不動了。");
         e.Energy = ActionManager.ActionCost;
         return true;
     }

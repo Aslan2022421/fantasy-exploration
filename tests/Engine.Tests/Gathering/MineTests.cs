@@ -145,6 +145,40 @@ public class MineTests
         Assert.Equal(left - 1, m.Left);
     }
 
+    // 背包裝到剛好不超重，再多 1 就走不動
+    private static void FillUp(GameState g)
+    {
+        var heavy = GameObjectFactory.Create("OakWood");
+        heavy.GetPart<Physics>()!.Weight = (int)(g.Player.MaxCarriedWeight - g.Player.CarriedWeight);
+        g.Bag.Add(heavy);
+        Assert.False(g.Player.IsOverburdened);
+    }
+
+    private const string TooHeavy = "你帶的東西太重，走不動了。";
+
+    [Fact]
+    public void 挖礦與切肉後太重會提醒_不重的不提()
+    {
+        var (light, lightMine) = Site();
+        Dig(light, lightMine);
+        Assert.DoesNotContain(TooHeavy, light.Log);
+        var (g, m) = Site();
+        FillUp(g);
+        Dig(g, m);
+        Assert.Single(g.Log, l => l == TooHeavy);
+
+        foreach (var full in new[] { false, true })
+        {
+            var at = ConditionTests.Field();
+            if (full) FillUp(at);
+            var corpse = GameObjectFactory.Create("Corpse");
+            corpse.AddPart(new Butcherable { Meat = "WolfMeat", Amount = 2 });
+            at.Zone.Add(corpse, 40, 12);
+            at.Perform(corpse, Butcherable.Butcher);
+            Assert.Equal(full ? 1 : 0, at.Log.Count(l => l == TooHeavy));
+        }
+    }
+
     [Fact]
     [Trait("Speed", "Slow")]
     public void 組成第一次挖就固定_金屬礦兩種都有_晶礦一到兩種_丘陵只出石塊與煤()

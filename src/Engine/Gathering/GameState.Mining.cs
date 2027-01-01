@@ -24,6 +24,7 @@ public sealed partial class GameState
             Log.Add($"你挖到了{got.PlainName}（{count}）。");
             Stow(got);
             CheckQuestItems();
+            if (Player.IsOverburdened) Log.Add("你帶的東西太重，走不動了。");
         }
         else Log.Add("什麼都沒挖到。");
 

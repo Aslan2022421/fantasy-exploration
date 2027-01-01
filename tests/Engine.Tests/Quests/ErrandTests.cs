@@ -141,8 +141,8 @@ public class ErrandTests
             {
                 g.GoTo(v.x, v.y);
                 if (g.OfferQuest(q => q.Kind == QuestKind.Goods) is not { } q) continue;
-                Assert.Contains(q.Item, VillageTrades.ProductsOf(g.World, v.x, v.y));
-                Assert.DoesNotContain(q.Item, VillageTrades.ProductsOf(g.World, At(q.Target).x, At(q.Target).y));
+                Assert.Equal(q.Item, VillageTrades.ProductHere(g.World, v.x, v.y));
+                Assert.NotEqual(q.Item, VillageTrades.ProductHere(g.World, At(q.Target).x, At(q.Target).y));
                 g.AcceptQuest(q);
                 var cargo = g.HeldFor(q)!;
                 Assert.Contains(q.TargetName, cargo.Name);
@@ -382,7 +382,7 @@ public class ErrandTests
                 bool Grows(string land) => ore ? Mine.ParseWeights(Terrains.Tag(land, "Mine")).ContainsKey(q.Item)
                     : Terrains.Tag(land, "Plant") is { Length: > 0 } plant && GameObjectFactory.Create(plant).GetPart<Harvestable>()!.Product == q.Item;
                 Assert.False(Grows(g.World.TerrainAt(v.x, v.y)));
-                Assert.DoesNotContain(q.Item, VillageTrades.ProductsOf(g.World, v.x, v.y));
+                Assert.NotEqual(q.Item, VillageTrades.ProductHere(g.World, v.x, v.y));
                 Assert.Contains(from dx in Enumerable.Range(-6, 13) from dy in Enumerable.Range(-6, 13)
                     where ZoneManager.Exists(v.x + dx * 3, v.y + dy * 3, Zone.SurfaceZ) select g.World.TerrainAt(v.x + dx * 3, v.y + dy * 3), Grows);
                 Assert.Contains(q.Place, q.Text);

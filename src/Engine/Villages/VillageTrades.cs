@@ -54,11 +54,9 @@ public static class VillageTrades
         return list;
     }
 
-    // 這個聚落產什麼（藍圖名），照維生方式與地形；礦石只算那種地形的主礦
-    public static List<string> ProductsOf(ZoneManager zm, int wx, int wy)
-    {
-        return Livelihoods(zm, wx, wy).Select(kind => ProductOf(zm, wx, wy, kind)).ToList();
-    }
+    // 這個聚落產什麼（藍圖名）：抽到的那一種維生方式的產物；礦石只算那種地形的主礦。沒有維生方式的是 null
+    public static string? ProductHere(ZoneManager zm, int wx, int wy) =>
+        LivelihoodOf(zm, wx, wy) is { } kind ? ProductOf(zm, wx, wy, kind) : null;
 
     // 那一種維生方式在這裡的產物
     public static string ProductOf(ZoneManager zm, int wx, int wy, string kind)
@@ -79,11 +77,8 @@ public static class VillageTrades
     }
 
     // 這裡賣這種產物的是哪一種商人（藍圖名）；沒有是空的
-    public static string SellerOf(ZoneManager zm, int wx, int wy, string product)
-    {
-        var at = ProductsOf(zm, wx, wy).IndexOf(product);
-        return at < 0 ? "" : TraderOf(Livelihoods(zm, wx, wy)[at]);
-    }
+    public static string SellerOf(ZoneManager zm, int wx, int wy, string product) =>
+        LivelihoodOf(zm, wx, wy) is { } kind && ProductOf(zm, wx, wy, kind) == product ? TraderOf(kind) : "";
 
     // 維生方式對應的商人（貨只用已有的東西；賣菜的「菜販」賣蘆葦根）
     public static string TraderOf(string livelihood) => livelihood switch

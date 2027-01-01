@@ -12,11 +12,9 @@ public sealed partial class GameState
 
         public override Quest? Make(GameState g, Random r)
         {
-            var goods = VillageTrades.ProductsOf(g.World, g.Town.WX, g.Town.WY)
-                .Select(p => (Product: p, To: g.NearVillages.Where(v => !VillageTrades.ProductsOf(g.World, v.x, v.y).Contains(p)).ToList()))
-                .Where(x => x.To.Count > 0).ToList();
-            if (goods.Count == 0) return null;
-            var (product, to) = goods[r.Next(goods.Count)];
+            if (VillageTrades.ProductHere(g.World, g.Town.WX, g.Town.WY) is not { } product) return null;
+            var to = g.NearVillages.Where(v => VillageTrades.ProductHere(g.World, v.x, v.y) != product).ToList();
+            if (to.Count == 0) return null;
             return SendTo(g, to, r, new Quest { Kind = Kind, Item = product, TargetName = GameObjectFactory.NameOf(product) });
         }
 

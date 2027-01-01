@@ -36,7 +36,7 @@ public sealed partial class GameState
         {
             const int size = ZoneManager.ZonesPerCell;
             var (world, town) = (g.World, g.Town);
-            var here = GatheredIn(world.TerrainAt(town.WX, town.WY)).Concat(VillageTrades.ProductsOf(world, town.WX, town.WY)).ToHashSet();
+            var here = GatheredIn(world.TerrainAt(town.WX, town.WY)).Append(VillageTrades.ProductHere(world, town.WX, town.WY)).ToHashSet();
             // 每一種最近在哪裡，由近到遠找
             var found = new Dictionary<string, (int x, int y)>();
             foreach (var (x, y) in (from dx in Enumerable.Range(-Cells, 2 * Cells + 1) from dy in Enumerable.Range(-Cells, 2 * Cells + 1)

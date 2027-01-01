@@ -18,6 +18,8 @@ internal sealed class App(Fonts fonts, Layout layout, Settings settings, string 
     public Settings Settings => settings;
     public string SettingsPath => settingsPath;
     public string Saves => saves;
+    // 測試模式的存檔另外放，不跟平常的混在一起
+    public string TestSaves => Path.Combine(saves, "test");
 
     public IScreenObject Title() => Show(new TitleScreen(this));
 
@@ -28,13 +30,42 @@ internal sealed class App(Fonts fonts, Layout layout, Settings settings, string 
         Show(playing);
     }
 
+    // 開新的測試世界：用預設配點，直接開始
+    public void NewTest()
+    {
+        var game = new GameState(Environment.TickCount);
+        game.Begin(new AttributeBuild());
+        Test(game);
+    }
+
+    // 把一份存檔複製成測試用的，原本那一份不動；讀不了就回傳原因
+    public string? CopyToTest(string path)
+    {
+        if (Read(path) is not { } game) return Unreadable;
+        Test(game);
+        return null;
+    }
+
+    private void Test(GameState game)
+    {
+        game.StartTesting();
+        game.SavePath = SaveGame.NewSlot(TestSaves, DateTime.Now);
+        playing = new GameScreen(this, game, fresh: false);
+        Show(playing);
+    }
+
+    private const string Unreadable = "這份存檔讀不了。檔案還在，沒有動它。";
+
+    private static GameState? Read(string path)
+    {
+        try { return SaveGame.Load(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or KeyNotFoundException or FormatException or InvalidOperationException) { return null; }
+    }
+
     // 接著玩那一份；讀不了就回傳原因
     public string? Continue(string path)
     {
-        GameState? game;
-        try { game = SaveGame.Load(path); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or KeyNotFoundException or FormatException or InvalidOperationException) { game = null; }
-        if (game == null) return "這份存檔讀不了。檔案還在，沒有動它。";
+        if (Read(path) is not { } game) return Unreadable;
         game.SavePath = path;
         // 先留備份；備份不成（磁碟滿了、檔案被佔住）照樣開始玩
         try { SaveGame.RollBackups(path, settings.Options.Backups); }

@@ -18,7 +18,7 @@ internal sealed partial class GameScreen
         if (k.KeysPressed.Count > 0 && game.AutoRunning) game.InterruptAuto("你按了鍵");
         if (deathOpen)
         {
-            if (k.IsKeyPressed(Keys.R)) { app.NewGame(); return true; }
+            if (k.IsKeyPressed(Keys.R)) { StartOver(); return true; }
             list?.Press(k);
             return true;
         }
@@ -52,6 +52,7 @@ internal sealed partial class GameScreen
     private bool PressInGame(Keyboard k)
     {
         if (ChordOf(k) is not { } chord) return false;
+        if (game.IsTest && k.IsKeyPressed(Keys.F12)) { StopAuto(); OpenTesting(GoPage); return true; }
         var id = settings.Keys.CommandOf(chord);
         if (id != null && KeyBindings.Way(id) == null) { Run(id); return true; }
         // 方向：Alt 走到那一側（Alt 同時也是疊加資訊）、Ctrl 強制攻擊，都沒按就走一步

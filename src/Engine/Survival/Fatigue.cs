@@ -61,7 +61,7 @@ public sealed class Fatigue : Part, IHandle<EndTurnEvent>, IHandle<DrankLiquidEv
         {
             if (sleep is { RestTurns: > 0, KeepsFatigue: false }) Recover(RestPerTurn);
         }
-        else
+        else if (!Parent.HasTag(TestTags.NoFatigue))
         {
             Add(Parent.GetEffect<IngredientMealEffect>() is { LessFatigue: true } ? PerTurn / 2 : PerTurn);
             // 長休睡到一半就醒、還是太累：那一餐的加成沒了

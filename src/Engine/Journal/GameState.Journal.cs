@@ -114,17 +114,27 @@ public sealed partial class GameState
     public List<string> NewJournalEntries()
     {
         if (noted != null && LearnedCount == notedCount) return new();
-        var places = KnownPlaces().Where(IsHeard).ToList();
-        var facts = AllFacts.Where(f => KnownFacts.Contains(f.Id)).ToList();
         var before = noted;
-        noted = places.Select(p => p.Id).Concat(facts.Select(f => f.Id)).ToHashSet();
-        notedCount = LearnedCount;
+        var (places, facts) = NoteAll();
         if (before == null) return new();
         var lines = places.Where(p => !before.Contains(p.Id)).Select(p => $"你在日誌的「地點 > {p.Category}」記下{p.Name}的位置。").ToList();
         foreach (var line in lines) Log.Add(line);
         lines.AddRange(facts.Where(f => !before.Contains(f.Id)).GroupBy(f => f.Group).Select(g => LearnedText(g.Key)));
         return lines;
     }
+
+    // 現在知道的都當成已經提示過
+    private (List<KnownPlace> Places, List<Fact> Facts) NoteAll()
+    {
+        var places = KnownPlaces().Where(IsHeard).ToList();
+        var facts = AllFacts.Where(f => KnownFacts.Contains(f.Id)).ToList();
+        noted = places.Select(p => p.Id).Concat(facts.Select(f => f.Id)).ToHashSet();
+        notedCount = LearnedCount;
+        return (places, facts);
+    }
+
+    // 一次記下很多的時候（測試模式打開整張地圖）不提示
+    internal void SkipJournalNews() => NoteAll();
 
     internal static string LearnedText(string group) => $"你在日誌的「史事」記下{group}的一段往事。";
 }

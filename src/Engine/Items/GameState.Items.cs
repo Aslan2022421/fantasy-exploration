@@ -50,7 +50,7 @@ public sealed partial class GameState
         .Where(o => o.GetPart<Physics>()?.Takeable == true && (auto ? AutoPickKind(o) : Options.TakeAllCorpses || !o.HasTag("Corpse"))).ToList();
 
     // 本來不會太重、全部拿走就會超過負重上限：畫面先問一次
-    public bool TakeAllOverloads(GameObject? box, bool auto = false) => (box == null || !Holds(box)) && !Player.IsOverburdened
+    public bool TakeAllOverloads(GameObject? box, bool auto = false) => (box == null || !Holds(box)) && !Player.IsOverburdened && !Player.HasTag(TestTags.NoWeight)
         && Player.CarriedWeight + TakeAllOf(box, auto).Sum(o => o.Weight) > Player.MaxCarriedWeight;
 
     // 全部拿走：一樣花一個動作，從箱子拿也是。看得到敵人就不讓開始；每拿一樣之前再看一次，看到敵人、受傷就停

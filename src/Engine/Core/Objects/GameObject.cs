@@ -150,7 +150,7 @@ public sealed partial class GameObject
         .Concat(GetPart<Body>()?.Equipped.Select(kv => kv.Value) ?? Enumerable.Empty<GameObject>())
         .Sum(o => o.Weight);
     public int MaxCarriedWeight => (int)(Stat(Stats.Strength) * 15 * (GetPart<Body>()?.CarryFactor ?? 1));
-    public bool IsOverburdened => CarriedWeight > MaxCarriedWeight;
+    public bool IsOverburdened => CarriedWeight > MaxCarriedWeight && !HasTag(TestTags.NoWeight);
 
     // 永久改變一項數值的基礎值。體質改變幾點，生命上限就跟著改變幾點，再加上「修正變多少 ×（等級 − 1）」；
     // 已受的傷照比例縮放，但不會因此死掉（Qud 的 Leveler.OnConstitutionChange）

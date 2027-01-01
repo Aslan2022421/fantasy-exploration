@@ -117,6 +117,13 @@ internal sealed partial class GameScreen
         DrawBottom();
     }
 
+    // 死了再開一局；測試的局開的還是測試世界
+    private void StartOver()
+    {
+        if (game.IsTest) app.NewTest();
+        else app.NewGame();
+    }
+
     // 冒險者死掉：地圖中間開「你死了」視窗，寫死因、日期、等級、活了幾回合，下面列最後 30 則訊息，新的在上
     // （照 Qud 的 XRLCore.ConstructScore）；存檔在引擎裡已經刪掉
     private void ShowDeath()
@@ -129,7 +136,7 @@ internal sealed partial class GameScreen
         map.Marks = new();
         var rows = new List<ListRow>
         {
-            new(null, "開始新的世界", "R", app.NewGame),
+            new(null, "開始新的世界", "R", StartOver),
             new(null, "回主選單", "Esc", app.Leave),
             new(null, "", "", null),
         };

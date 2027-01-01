@@ -6,14 +6,14 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 主選單（照 Qud 的 MainMenu）：繼續、新遊戲、紀錄、選項、離開；字母照 Qud（C、N、H、O），Esc 是離開。
+// 主選單（照 Qud 的 MainMenu）：繼續、新遊戲、紀錄、選項、離開；字母照 Qud（C、N、H、O），Esc 是離開。另外加了測試模式（T）。
 // 繼續列出每個角色的存檔（SaveManagement），紀錄列出結束過的局（HighScoresScreen），都可以按 Delete 刪，刪前先問
 internal sealed class TitleScreen : ScreenObject
 {
     private const string Name = "Fantasy Exploration";
     private readonly App app;
     private readonly SettingsMenus menus;
-    private readonly ListPlace savePlace = new(), recordPlace = new();
+    private readonly ListPlace savePlace = new(), recordPlace = new(), testPlace = new(), copyPlace = new();
     private ActionMenu? menu;
     private ListWindow? list;
 
@@ -48,6 +48,7 @@ internal sealed class TitleScreen : ScreenObject
         var items = new List<ActionItem>
         {
             new('N', "新遊戲", app.NewGame), new('H', "紀錄", OpenRecords), new('O', "選項", menus.OpenOptions),
+            new('T', "測試模式", OpenTests),
             new(' ', "離開", AskQuit),
         };
         // 沒有存檔就沒有「繼續」
@@ -80,18 +81,38 @@ internal sealed class TitleScreen : ScreenObject
     {
         var saves = SaveGame.Slots(app.Saves);
         if (saves.Count == 0) { Main(); return; }
-        Open(new WindowSpec("繼續", saves.Select(s => new ListRow(null, SaveName(s), $"{(s.Problem == "" ? $"{s.Turns} 回合　" : "")}{s.When:yyyy-MM-dd HH:mm} 存檔", () => Load(s), Dim: s.Problem != "")
-        {
-            Delete = () => AskDelete("刪除存檔", $"真的要刪掉這個角色的存檔嗎？刪掉就沒有了。\n{SaveName(s)}", () => SaveGame.DeleteSlot(s.Path), OpenSaves),
-        }).ToList()) { Back = Main, Place = savePlace });
+        Open(new WindowSpec("繼續", saves.Select(s => SaveRow(s, OpenSaves)).ToList()) { Back = Main, Place = savePlace });
     }
+
+    // 一份存檔一列：選了接著玩，Delete 刪掉；做完或讀不了回到 back
+    private ListRow SaveRow(SaveInfo s, Action back) => new(null, SaveName(s), SaveWhen(s), () => Try(s, app.Continue, back), Dim: s.Problem != "")
+    {
+        Delete = () => AskDelete("刪除存檔", $"真的要刪掉這個角色的存檔嗎？刪掉就沒有了。\n{SaveName(s)}", () => SaveGame.DeleteSlot(s.Path), back),
+    };
+
+    private static string SaveWhen(SaveInfo s) => $"{(s.Problem == "" ? $"{s.Turns} 回合　" : "")}{s.When:yyyy-MM-dd HH:mm} 存檔";
 
     private static string SaveName(SaveInfo s) => s.Problem != "" ? $"讀不了（{s.Problem}）" : $"等級 {s.Level}　{s.Place}";
 
-    private void Load(SaveInfo s)
+    private void Try(SaveInfo s, Func<string, string?> open, Action back)
     {
-        if ((s.Problem != "" ? $"這份存檔讀不了（{s.Problem}）。" : app.Continue(s.Path)) is { } why) Open(Notice("繼續", why, OpenSaves));
+        if ((s.Problem != "" ? $"這份存檔讀不了（{s.Problem}）。" : open(s.Path)) is { } why) Open(Notice("讀取存檔", why, back));
     }
+
+    // ---- 測試模式：開新的、複製平常的存檔，或接著用之前的測試存檔 ----
+
+    private void OpenTests()
+    {
+        var rows = new List<ListRow> { new(null, "開新的測試世界", "", app.NewTest) };
+        if (SaveGame.Slots(app.Saves).Count > 0) rows.Add(new ListRow(null, "複製現有的存檔來測試", "", OpenCopies));
+        var tests = SaveGame.Slots(app.TestSaves);
+        if (tests.Count > 0) rows.Add(new ListRow(null, "接著用之前的測試存檔", "", null, Tint: Palette.Of(DfColor.Yellow)));
+        rows.AddRange(tests.Select(s => SaveRow(s, OpenTests)));
+        Open(new WindowSpec("測試模式", rows) { Back = Main, Place = testPlace });
+    }
+
+    private void OpenCopies() => Open(new WindowSpec("複製哪一份存檔？", SaveGame.Slots(app.Saves)
+        .Select(s => new ListRow(null, SaveName(s), SaveWhen(s), () => Try(s, app.CopyToTest, OpenCopies), Dim: s.Problem != "")).ToList()) { Text = "原本的存檔不會動到。", Back = OpenTests, Place = copyPlace });
 
     private void AskDelete(string title, string text, Action delete, Action back) => Open(WindowSpec.YesNo(title, text, () =>
     {

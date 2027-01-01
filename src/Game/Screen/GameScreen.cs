@@ -100,6 +100,7 @@ internal sealed partial class GameScreen : ScreenObject
             new("下樓", KeyOf("GoDown"), FromButton(() => Run("GoDown"))),
             new("上樓", KeyOf("GoUp"), FromButton(() => Run("GoUp")))), l.PanelX + (l.PanelW - Layout.Buttons * Layout.ButtonW * l.K) / 2, l.Row);
         AddEdgeArrows(l);
+        AddTestButton(l);
         UseKeyboard = true;
         game.NewJournalEntries();
         Redraw();

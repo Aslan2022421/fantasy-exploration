@@ -43,10 +43,13 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<GameObject> walkT
         .Where(o => o != Game.Player && !o.IsDead && (!o.IsCreature || Game.Visible[x, y]) && Game.UseOf(o) != null)
         .OrderByDescending(o => o.IsCreature).ToList();
 
-    // 自動走到旁邊了：用原本要找的那一個，不照格子重挑
+    public GameObject? OreAt(int x, int y) => Game.Zone.ObjectsAt(x, y).FirstOrDefault(o => o.HasPart<OreRock>() && !o.IsDead);
+
+    // 自動走到旁邊了：用原本要找的那一個，不照格子重挑。礦岩是一直敲到打穿，跟「挖到指定的格子」同一套，會照樣中斷
     public void UseReached(GameObject o)
     {
-        if (!o.IsDead && Game.UseOf(o) is { } a && Game.InReach(o, a)) UseOne(o);
+        if (!o.IsDead && o.HasPart<OreRock>()) Game.StartDigTo(o.X, o.Y);
+        else if (!o.IsDead && Game.UseOf(o) is { } a && Game.InReach(o, a)) UseOne(o);
     }
 
     private string Direction(GameObject o)

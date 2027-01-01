@@ -52,9 +52,18 @@ public sealed partial class GameState
             {
                 Kind = Kind, Item = want, TargetName = name, Need = ore ? OreLeast : HerbsLeast, Most = ore ? OreMost : HerbsMost,
                 Place = $"{Compass(source.x - town.WX, source.y - town.WY)}邊的{GameObjectFactory.NameOf(world.TerrainAt(source.x, source.y))}", Title = $"找{name}回來",
+                Source = ZoneManager.MakeId(source.x, source.y, Zone.SurfaceZ),
             };
             q.Text = $"{g.TownWord}缺{name}。{q.Place}{(ore ? "挖" : "採")}得到，帶 {q.Need}～{q.Most} {UnitOf(q)}回來，交越多拿越多。";
             return q;
+        }
+
+        // 還沒接以前，說好的那裡挖光了就收回；已經接的照樣能交
+        public override bool StillNeeded(GameState g, Quest q)
+        {
+            if (!IsOre(q.Item) || q.Source == "") return true;
+            var (x, y) = ZoneOf(q.Source);
+            return HasOre(g.World, x, y, q.Item);
         }
 
         // 這一格世界地圖（中間那一區是 (x, y)）的地表，或從那裡下得去的地底，有沒有那種礦岩

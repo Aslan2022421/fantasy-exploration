@@ -118,6 +118,27 @@ public class MinedOutTests
 
     [Fact]
     [Trait("Speed", "Slow")]
+    public void 還沒接的採礦委託_說好的那裡挖光就收回_接了的不受影響()
+    {
+        var (g, q) = ErrandTests.Offered(QuestKind.Gather, q => GameState.IsOre(q.Item));
+        var at = q.Source.Split('.').Select(int.Parse).ToArray();
+        void Clear(int z)
+        {
+            foreach (var (x, y) in from dx in Enumerable.Range(-1, 3) from dy in Enumerable.Range(-1, 3) select (at[0] + dx, at[1] + dy))
+                if (z == Zone.SurfaceZ || g.World.HasStairsDown(x, y, Zone.SurfaceZ))
+                    foreach (var r in Rocks(g.World.GetZone(x, y, z), q.Item)) r.Zone!.Remove(r);
+        }
+        Assert.Contains(g.OffersHere, o => o == q);
+        Clear(Zone.SurfaceZ);
+        Clear(Zone.SurfaceZ + 1);
+        Assert.DoesNotContain(g.OffersHere, o => o == q);
+        // 先接下的照樣在
+        g.AcceptQuest(q);
+        Assert.Contains(g.Quests, o => o == q && !o.TurnedIn);
+    }
+
+    [Fact]
+    [Trait("Speed", "Slow")]
     public void 郊外都蓋滿的大聚落_熔爐照舊開工_試生成的地底跟走進去一樣()
     {
         var (full, below) = (0, 0);

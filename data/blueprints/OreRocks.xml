@@ -1,42 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  礦岩：長在岩石裡的礦，跟岩石一樣是牆、畫法也一樣，只換成那種礦的顏色（跟礦石物品同色）。
+  礦岩：長在岩石裡的礦，跟岩石一樣是牆。顏色跟礦石物品一樣；銅、銀、煤這些跟岩石同色，所以靠字分開（使用者定）：
+  金屬礦 £、煤 ☼ 照 DF（inorganic_stone_mineral.txt 的 TILE），冰晶 ☼、碎石 • 是 v0.1 礦坑圖樣的字。
   藍圖名是礦的名字加 Rock（OreBuilder）；生命與護甲在生成時照它所在的岩石。名稱使用者定。
 -->
 <objects>
   <object Name="CopperOreRock" Inherits="Rock">
-    <part Name="Render" DisplayName="銅礦岩" Color="Brown" />
+    <part Name="Render" DisplayName="銅礦岩" RenderString="£" Color="Brown" />
     <part Name="OreRock" Ore="CopperOre" />
   </object>
 
   <object Name="TinOreRock" Inherits="Rock">
-    <part Name="Render" DisplayName="錫礦岩" Color="LightGray" />
+    <part Name="Render" DisplayName="錫礦岩" RenderString="£" Color="LightGray" />
     <part Name="OreRock" Ore="TinOre" />
   </object>
 
   <object Name="IronOreRock" Inherits="Rock">
-    <part Name="Render" DisplayName="鐵礦岩" Color="Red" />
+    <part Name="Render" DisplayName="鐵礦岩" RenderString="£" Color="Red" />
     <part Name="OreRock" Ore="IronOre" />
   </object>
 
   <object Name="SilverOreRock" Inherits="Rock">
-    <part Name="Render" DisplayName="銀礦岩" Color="White" />
+    <part Name="Render" DisplayName="銀礦岩" RenderString="£" Color="White" />
     <part Name="OreRock" Ore="SilverOre" />
   </object>
 
   <object Name="CoalRock" Inherits="Rock">
-    <part Name="Render" DisplayName="煤礦岩" Color="DarkGray" />
+    <part Name="Render" DisplayName="煤礦岩" RenderString="☼" Color="DarkGray" />
     <part Name="OreRock" Ore="Coal" />
   </object>
 
   <object Name="StoneRock" Inherits="Rock">
-    <part Name="Render" DisplayName="碎石岩" Color="DarkGray" />
+    <part Name="Render" DisplayName="碎石岩" RenderString="•" Color="DarkGray" />
     <part Name="OreRock" Ore="Stone" />
   </object>
 
   <!-- DF 有單顆的礦（CLUSTER_ONE）：不成脈也不成叢，只出 1 塊 -->
   <object Name="FrostCrystalRock" Inherits="Rock">
-    <part Name="Render" DisplayName="冰晶礦岩" Color="LightBlue" />
+    <part Name="Render" DisplayName="冰晶礦岩" RenderString="☼" Color="LightBlue" />
     <part Name="OreRock" Ore="FrostCrystal" Single="true" />
   </object>
 </objects>

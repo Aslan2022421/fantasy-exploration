@@ -41,8 +41,9 @@ public sealed class Quest
     public int ReceiverId { get; set; }
     public string Receiver { get; set; } = "";
 
-    // 採東西的：最多收幾份（最少是 Need）
+    // 採東西的：最多收幾份（最少是 Need）；說好去哪一格世界地圖採（中間那一區的編號）
     public int Most { get; set; }
+    public string Source { get; set; } = "";
 
     // 送一件物品的：抽到哪一件用的亂數、第幾回合以前要送到（接下時才算）
     public int Seed { get; set; }

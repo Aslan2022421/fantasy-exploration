@@ -209,21 +209,22 @@ public class OreTests
     }
 
     [Theory]
-    [InlineData("CopperOre", "銅礦岩")]
-    [InlineData("TinOre", "錫礦岩")]
-    [InlineData("IronOre", "鐵礦岩")]
-    [InlineData("SilverOre", "銀礦岩")]
-    [InlineData("Coal", "煤礦岩")]
-    [InlineData("FrostCrystal", "冰晶礦岩")]
-    [InlineData("Stone", "碎石岩")]
-    public void 名稱照說好的_畫法跟岩石一樣_顏色照那種礦_硬度照所在的岩石(string ore, string name)
+    [InlineData("CopperOre", "銅礦岩", "£")]
+    [InlineData("TinOre", "錫礦岩", "£")]
+    [InlineData("IronOre", "鐵礦岩", "£")]
+    [InlineData("SilverOre", "銀礦岩", "£")]
+    [InlineData("Coal", "煤礦岩", "☼")]
+    [InlineData("FrostCrystal", "冰晶礦岩", "☼")]
+    [InlineData("Stone", "碎石岩", "•")]
+    public void 名稱與字照說好的_跟岩石分得開_顏色照那種礦_硬度照所在的岩石(string ore, string name, string glyph)
     {
         foreach (var rock in CaveShapes.Rocks)
         {
             var g = Site(ore, rock);
             var (o, host) = (Middle(g).Parent, GameObjectFactory.Create(rock));
             Assert.Equal(name, o.Name);
-            Assert.Equal(host.GetPart<Render>()!.RenderString, o.GetPart<Render>()!.RenderString);
+            Assert.Equal(glyph, o.GetPart<Render>()!.RenderString);
+            Assert.NotEqual(host.GetPart<Render>()!.RenderString, o.GetPart<Render>()!.RenderString);
             Assert.Equal(GameObjectFactory.Create(ore).GetPart<Render>()!.Color, o.GetPart<Render>()!.Color);
             Assert.Equal((host.Stat(Stats.Hitpoints), host.Stat(Stats.AV)), (o.Stat(Stats.Hitpoints), o.Stat(Stats.AV)));
             Assert.True(g.Zone.BlocksSight(42, 12));

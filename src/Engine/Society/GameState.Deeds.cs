@@ -14,7 +14,7 @@ public sealed class Deed
     public string Place { get; set; } = "";
     public string Thing { get; set; } = "";
 
-    // 替誰做的；空的當成村長
+    // 替誰做的；空的當成首領
     public string Who { get; set; } = "";
 }
 
@@ -22,7 +22,7 @@ public sealed class Deed
 // 同一個人講同一件事永遠同一種說法
 public sealed partial class GameState
 {
-    // 替村長做的事
+    // 替聚落裡的人做的事
     public static bool IsChore(DeedKind kind) => kind is DeedKind.Slay or DeedKind.Fetch or DeedKind.Site or DeedKind.Letter or DeedKind.Goods or DeedKind.Parcel or DeedKind.Gather;
 
     // 走過一區要幾回合（一區的寬）、最遠傳幾區、一個人最多講幾件、聽來的說錯的機率（%）；後三個沿用 v0.1

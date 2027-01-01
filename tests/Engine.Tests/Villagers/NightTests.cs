@@ -46,7 +46,7 @@ public class NightTests
                     Assert.Contains(level.ObjectsAt(b.BedX, b.BedY), t => t.HasPart<Bed>() && t.HasTag(VillageBuilder.TakenBed));
                     Assert.Equal(VillageBuilder.IsInnStaff(o), b.BedUp);
                     if (o.IsTrader && plan.HouseOf(o.Blueprint) is { } shop) Assert.True(shop.Covers(b.BedX, b.BedY));
-                    if (o.Blueprint == "VillageElder") Assert.True(plan.Houses[0].Covers(b.BedX, b.BedY));
+                    if (o.Blueprint == "VillageElder") Assert.True(plan.LeaderHouse.Covers(b.BedX, b.BedY));
                 }
             }
         }

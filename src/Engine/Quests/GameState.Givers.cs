@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 誰託哪一種事（使用者定：不只有村長會給任務，由碰到事情的人開口；design/PLAN.md「誰託哪一種」）。
+// 誰託哪一種事（使用者定：不只有首領會給任務，由碰到事情的人開口；design/PLAN.md「誰託哪一種」）。
 // 一個聚落同時最多兩件，不同的人、不同種。開口的人都在聚落中心那一區，挑好就記著（Quest.GiverId），
 // 問幾次、過幾天、存讀檔都是同一個人，直到接下、或那件事不成立了
 public sealed partial class GameState
@@ -68,7 +68,9 @@ public sealed partial class GameState
     // 照 PLAN 的表挑一個人開口；已經有事的人不再挑，沒有合適的人是 false
     private bool Entrust(Quest q, List<Quest> others, Random r)
     {
-        var folk = Town.Creatures.Where(o => o.HasPart<Talker>() && !o.IsDead && !o.IsCompanion && !IsHostile(o) && (o.Id == 0 || others.All(p => p.GiverId != o.Id))).ToList();
+        // 國王在城堡那一區，不在中心
+        var leader = LeaderOf(Town.WX, Town.WY);
+        var folk = (leader == null || leader.Zone == Town ? Town.Creatures : Town.Creatures.Append(leader)).Where(o => o.HasPart<Talker>() && !o.IsDead && !o.IsCompanion && !IsHostile(o) && (o.Id == 0 || others.All(p => p.GiverId != o.Id))).ToList();
         var from = q.Type.Givers(this, q, folk);
         if (from.Count == 0) return false;
         // 收件人跟託的人不同名
@@ -84,27 +86,27 @@ public sealed partial class GameState
 
     // ---- 找誰 ----
 
-    // 人不在了：死了，或成了冒險者的同伴。沒有記是誰託的（0）也當成不在，找村長
+    // 人不在了：死了，或成了冒險者的同伴。沒有記是誰託的（0）也當成不在，找首領
     internal bool Gone(int id) => PersonWith(id) == null;
 
     // 找不了這個人：不在了，或翻臉了不肯說話（使用者定：都由首領出面）
     private bool Unreachable(int id) => PersonWith(id) is not { } who || IsHostile(who);
 
-    // 託的人找不了，出面的村長也翻臉了：沒有人可以回報，冒險者在任務頁就能放棄
-    public bool NobodyToTell(Quest q) => Unreachable(q.GiverId) && ElderAt(q.GiverZone) is { } elder && IsHostile(elder);
+    // 託的人找不了，出面的首領也翻臉了：沒有人可以回報，冒險者在任務頁就能放棄
+    public bool NobodyToTell(Quest q) => Unreachable(q.GiverId) && LeaderAt(q.GiverZone) is { } leader && IsHostile(leader);
 
-    // 那個聚落的村長；zone 是它中心那一區的編號
-    private GameObject? ElderAt(string zone) => World.Zones.TryGetValue(zone, out var at) ? ElderOf(at) : null;
+    // 那個聚落的首領；zone 是它中心那一區的編號
+    private GameObject? LeaderAt(string zone) => LeaderOf(ZoneOf(zone).WX, ZoneOf(zone).WY);
 
     private GameObject? PersonWith(int id) => id == 0 ? null : World.Zones.Values.Select(z => z.CreatureWithId(id)).FirstOrDefault(o => o is { IsCompanion: false });
 
-    // 要找的是 id 這個人、他在 zone 那一區。人不在了或翻臉了就由那一區的村長出面，村長也不在就誰都行
+    // 要找的是 id 這個人、他那個聚落的中心是 zone。人不在了或翻臉了就由那裡的首領出面，首領也不在就中心那一區的誰都行
     private bool StandsFor(GameObject who, int id, string zone)
     {
         if (who.IsCompanion) return false;
         if (id != 0 && who.Id == id) return true;
-        if (who.Zone?.Id != zone || !who.HasPart<Talker>() || !Unreachable(id)) return false;
-        return ElderOf(who.Zone) is not { } elder || who == elder;
+        if (who.Zone is not { } at || !who.HasPart<Talker>() || at.Id != zone && !who.GetPart<Talker>()!.QuestGiver || !Unreachable(id)) return false;
+        return LeaderAt(zone) is { } leader ? who == leader : at.Id == zone;
     }
 
     // 託這件事的人在哪；不在了是 null

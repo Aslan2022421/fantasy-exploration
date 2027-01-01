@@ -130,14 +130,16 @@ public class SettlementTests
     [Trait("Speed", "Slow")]
     public void 大聚落多出來的區有房子與村民_都是同一個聚落的_村長與開店的只在中心()
     {
-        string[] onlyCenter = { "VillageElder", "Merchant", "Blacksmith", "Apothecary", "Butcher", "Tanner", "Carpenter", "Chest" };
+        string[] onlyCenter = { "Merchant", "Blacksmith", "Apothecary", "Butcher", "Tanner", "Carpenter" };
         for (var seed = 1; seed <= 3; seed++)
         {
             var zm = new ZoneManager(seed);
             foreach (var s in AllOf(zm).Where(s => s.Size == SettlementSize.Large))
             {
-                Assert.Single(Surface(zm, s.Home).AllObjects(), o => o.Blueprint == "VillageElder");
-                Assert.Single(Surface(zm, s.Home).AllObjects(), o => o.Blueprint == "Chest");
+                // 首領與他的箱子一個聚落一份：國王在城堡那一區，其他在中心
+                foreach (var z in s.Zones.Select(p => Surface(zm, p)))
+                    foreach (var only in new[] { "VillageElder", "Chest" })
+                        Assert.Equal(Leaders.ZoneOf(zm, s) == (z.WX, z.WY) ? 1 : 0, z.AllObjects().Count(o => o.Blueprint == only));
                 var more = s.Zones.Skip(1).Where(z => !s.Markets.Contains(z)).ToList();
                 Assert.NotEmpty(more);
                 Assert.Equal(s.Zones.Count - 1 - s.Markets.Count, more.Count);

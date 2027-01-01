@@ -50,7 +50,7 @@ public class GiverTests
                     {
                         var who = g.GiverOf(q)!;
                         Assert.Contains(who.Blueprint, Allowed(g, q, has));
-                        Assert.Same(g.Zone, who.Zone);
+                        Assert.Same(who.Blueprint == Leaders.Blueprint ? ErrandTests.Elder(g).Zone : g.Zone, who.Zone);
                         Assert.Equal(q.Giver, Person.Of(who).Name);
                         Assert.Contains(q.Giver, q.Text);
                         // 每一種身分說的話都代得完
@@ -210,7 +210,7 @@ public class GiverTests
         }
         else
         {
-            g.Zone.Remove(elder);
+            elder.Zone!.Remove(elder);
             var anyone = g.Zone.Creatures.First(o => o.HasPart<Talker>());
             Assert.Same(q, Assert.Single(g.MattersOf(anyone)));
             Pick(Pick(new Conversation(g, anyone), "you.giveup.for", ("giver", q.Giver)), "you.giveup.yes");

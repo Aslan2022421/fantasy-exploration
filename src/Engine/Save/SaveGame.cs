@@ -68,6 +68,7 @@ public static partial class SaveGame
         game.KnownRecipes.UnionWith(Read<List<string>>("KnownRecipes"));
         game.KnownDishes.UnionWith(Read<List<string>>("KnownDishes"));
         ReadJournal(root, game);
+        Leaders.Settle(world);
         return game;
     }
 

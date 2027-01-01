@@ -32,7 +32,7 @@ public sealed partial class Conversation
             rows.Add(Errand(q));
             if (game.CanGiveUp(q)) rows.Add(GiveUp(q));
         }
-        // 沒有事的人不列；村長沒有事也可以問
+        // 沒有事的人不列；首領沒有事也可以問
         var offer = game.OfferOf(who);
         if (offer != null || IsElder && mine.Count == 0) rows.Add(Topic("you.help", () => Offer(offer)));
         if (!IsElder && game.Quests.FirstOrDefault(q => !q.TurnedIn && !mine.Contains(q) && q.GiverZone == who.Zone?.Id && game.GiverOf(q) != null) is { } other)
@@ -40,7 +40,7 @@ public sealed partial class Conversation
         if (game.InSettlement) rows.Add(Topic("you.need", WhoNeeds));
     }
 
-    // 是他自己託的；不是就是替不在了的人出面。沒有記是誰託的，算村長自己的
+    // 是他自己託的；不是就是替不在了的人出面。沒有記是誰託的，算首領自己的
     private bool IsOwn(Quest q) => q.GiverId == 0 || q.GiverId == who.Id;
 
     private TalkOption Errand(Quest q)
@@ -75,7 +75,7 @@ public sealed partial class Conversation
     }
 
     // 從說話的人看過去；在同一個聚落的別一區也講得出方向
-    private string DirTo(GameObject o) => GameState.Compass(
+    internal string DirTo(GameObject o) => GameState.Compass(
         (o.Zone!.WX - who.Zone!.WX) * Zone.Width + o.X - who.X, (o.Zone.WY - who.Zone.WY) * Zone.Height + o.Y - who.Y);
 
     // 要去的那個聚落，說話時怎麼叫

@@ -117,7 +117,7 @@ public sealed partial class GameState
 
         private static string CountWord(int count) => count == 1 ? "一" : "兩";
 
-        // 來打探的由村長開口，其他是村民
+        // 來打探的由首領開口，其他是村民
         public override List<GameObject> Givers(GameState g, Quest q, List<GameObject> folk) => q.Story == Quest.Scouting ? folk.Where(IsElder).ToList() : Villagers(folk);
 
         // 狼與哥布林還有來源

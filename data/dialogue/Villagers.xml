@@ -2,7 +2,7 @@
 <!--
   村民的對話（使用者核可的草稿在 design/dialogue.md）。Id 是哪一種話，同一個 Id 好幾句時同一村的人輪流分到不同的。
   Temper 是照脾氣分的：Warm 熱心、Timid 怕事、Cool 不在乎。{ } 由 Conversation 代入：
-  name 自己的名字、elder 村長、nation 這裡的國家、way 方向（東邊、附近）、foe 怪物、place 地方、thing 東西、count 數量、text 史事、mark 指路用的地標、path 路或河、a b 混血的兩族、time 路程。
+  name 自己的名字、elder 首領的名字、leader 首領的稱呼、nation 這裡的國家、way 方向（東邊、附近）、foe 怪物、place 地方、thing 東西、count 數量、text 史事、mark 指路用的地標、path 路或河、a b 混血的兩族、time 路程。
   you. 開頭的是冒險者說的話。
 -->
 <dialogue>
@@ -13,6 +13,8 @@
   <say Id="greet.first">你找誰？這裡我都熟。我叫{name}。</say>
   <say Id="greet.first">外地來的吧？看你的鞋就知道。我是{name}。</say>
   <say Id="greet.first.elder">歡迎。我是{name}，{here}裡的事都是我在管。</say>
+  <say Id="greet.first.commander">我是{name}，這裡歸我守。進來歇腳可以，別惹事就好。</say>
+  <say Id="greet.first.king">不用多禮。我是{name}，外面的人叫我陛下，你叫我名字就行。</say>
   <say Id="greet.first.merchant">我是{name}。慢慢看，不買也沒關係。</say>
   <say Id="greet.first.butcher">我是{name}。要帶在路上吃的話，買烤過的。</say>
   <say Id="greet.first.tanner">我叫{name}。先說好，站遠一點，這屋子味道很重。</say>
@@ -136,6 +138,8 @@
   <say Id="how.smith">敲了一整天，現在耳朵裡還在響。</say>
   <say Id="how.apothecary">大家都沒生病的時候最好。就是沒生意。</say>
   <say Id="how.elder">每天都有人來找我講事情。你算是最客氣的一個。</say>
+  <say Id="how.commander">每天都盯著路口看。沒有動靜，就是好日子。</say>
+  <say Id="how.king">每天都有人來告狀，兩邊說的都有道理，最難辦。</say>
 
   <!-- 你是哪裡人？ -->
   <say Id="you.from">你是哪裡人？</say>
@@ -143,7 +147,7 @@
   <say Id="from.mixed">就這裡啊，{nation}。我家一邊是{a}，一邊是{b}，過年的時候特別熱鬧。</say>
   <say Id="from.merchant">四處跑，現在算是住在{nation}吧。</say>
   <say Id="you.nationpast">{nation}以前發生過什麼事？</say>
-  <say Id="you.elder">村長在哪裡？</say>
+  <say Id="you.elder">{leader}在哪裡？</say>
   <say Id="elder">{elder}？往{dir}邊找，不遠。</say>
 
   <!-- 附近還有別的村子嗎？ -->
@@ -191,7 +195,7 @@
   <say Id="you.inside">現在裡面有什麼？</say>
   <say Id="inside">不知道，我沒那個膽子去看。</say>
 
-  <!-- 村長託你做事 -->
+  <!-- 託你做事 -->
   <say Id="you.help">有什麼要幫忙的嗎？</say>
   <say Id="quest.again">上次{thing}的事多虧你了。這次又要麻煩你。</say>
   <say Id="quest.slay">這幾天有{count}隻{foe}跑進來，在{place}晃來晃去，放羊的人都不敢過去。你打得過的話，幫我們處理掉。</say>
@@ -294,7 +298,7 @@
   <say Id="you.done.fetch">你看，是不是這個？</say>
   <say Id="done.fetch">就是它！……謝謝你。來，這幾樣你挑一樣帶走。</say>
   <say Id="rewarded">好好用。</say>
-  <!-- 託的人不在了，由村長出面；hostile 是還在、翻臉了 -->
+  <!-- 託的人不在了，由首領出面；hostile 是還在、翻臉了 -->
   <say Id="you.progress.for">{giver}託我的事……</say>
   <say Id="progress.for">{giver}啊……人已經不在了。那件事你要是還願意做，做完跟我說一聲就好。</say>
   <say Id="done.for">你還記得啊。{giver}要是知道，一定很高興。來，這幾樣你挑一樣，算是替{giver}謝你。</say>

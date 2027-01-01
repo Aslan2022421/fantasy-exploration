@@ -160,8 +160,10 @@ public class VillageTradeTests
         foreach (var (zone, _, _, plan) in Villages.Value)
         {
             var others = VillageBuilder.Rooms(zone, elders: false);
-            var elder = VillageBuilder.Rooms(zone, elders: true).Single(r => others.All(o => !o.SetEquals(r)));
+            // 國王住城堡那一區，中心沒有首領的家，第一間也是一般住家（LeaderTests）
+            var elder = VillageBuilder.Rooms(zone, elders: true).SingleOrDefault(r => others.All(o => !o.SetEquals(r)));
             List<GameObject> In(HashSet<(int x, int y)> room, string blueprint) => room.SelectMany(p => zone.ObjectsAt(p.x, p.y)).Where(o => o.Blueprint == blueprint).ToList();
+            if (elder == null) continue;
             Assert.Single(In(elder, "Bed"));
             Assert.Single(In(elder, "Chest"));
             foreach (var room in plan.Houses.Skip(1).Where(h => h.IsHome).Select(h => h.Cells.ToHashSet()))

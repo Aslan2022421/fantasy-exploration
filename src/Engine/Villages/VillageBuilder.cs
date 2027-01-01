@@ -41,7 +41,7 @@ public static partial class VillageBuilder
         if (elder)
         {
             var home = plan.Houses[0].Cells.ToHashSet();
-            Stand(zone, "VillageElder", rng.Next(100) < ElderOutsidePercent ? OutsideWalls(zone, home) : Empty(zone, home), rng);
+            Stand(zone, Leaders.Blueprint, rng.Next(100) < ElderOutsidePercent ? OutsideWalls(zone, home) : Empty(zone, home), rng);
         }
         // 每個人隨機挑一塊地、再挑裡面一格空的（ZoneBuilderSandbox.PlaceObject），屋裡屋外都有
         for (; folk > 0; folk--) Stand(zone, "Villager", Empty(zone, plan.Regions[folkRng.Next(plan.Regions.Count)]), folkRng);

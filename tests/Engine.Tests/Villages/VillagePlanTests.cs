@@ -129,6 +129,8 @@ public class VillagePlanTests
         {
             foreach (var o in v.Zone.Creatures.Where(o => o.Blueprint == "Villager"))
                 if (v.Plan.Houses.Any(h => h.Covers(o.X, o.Y))) inside++; else outside++;
+            // 國王住城堡那一區（LeaderTests）
+            if (v.World.SettlementAt(v.At.x, v.At.y)!.Kind == SettlementKind.Castle) { home++; continue; }
             var elder = v.Zone.Creatures.Single(o => o.Blueprint == "VillageElder");
             if (v.Plan.Houses[0].Covers(elder.X, elder.Y)) home++;
         }

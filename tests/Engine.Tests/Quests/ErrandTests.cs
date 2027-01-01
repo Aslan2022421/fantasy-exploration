@@ -22,7 +22,14 @@ public class ErrandTests
         throw new InvalidOperationException($"找不到託 {kind} 的村子");
     }
 
-    internal static GameObject Elder(GameState g) => g.Zone.Creatures.Single(o => !o.IsDead && o.GetPart<Talker>() is { QuestGiver: true });
+    // 這個聚落的首領；國王在城堡那一區
+    internal static GameObject Elder(GameState g) => LeaderZone(g).Creatures.Single(o => !o.IsDead && o.GetPart<Talker>() is { QuestGiver: true });
+
+    private static Zone LeaderZone(GameState g)
+    {
+        var (x, y) = Leaders.ZoneOf(g.World, g.World.SettlementAt(g.Zone.WX, g.Zone.WY)!);
+        return g.World.GetZone(x, y, Zone.SurfaceZ);
+    }
 
     internal static bool Has(Conversation c, string id, params (string, string)[] with) => c.Options.Any(o => o.Label == Speech.Say(id, null, with));
 
@@ -197,9 +204,10 @@ public class ErrandTests
         Assert.Same(q, g.DeliveryFor(elder));
         var other = g.Zone.Creatures.First(o => o != elder && o.HasPart<Talker>());
         Assert.Null(g.DeliveryFor(other));
-        g.Zone.Remove(elder);
+        var there = elder.Zone!;
+        there.Remove(elder);
         Assert.Same(q, g.DeliveryFor(other));
-        g.Zone.Add(elder, elder.X, elder.Y);
+        there.Add(elder, elder.X, elder.Y);
         var coins = Coins(g);
         var talk = Pick(new Conversation(g, elder), "you.deliver.other", ("thing", "信"), ("name", q.Receiver));
         Assert.Equal(Speech.Say("receive.letter.other", null, ("name", q.Receiver)), talk.Text);

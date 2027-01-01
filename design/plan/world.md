@@ -599,8 +599,8 @@ DF 沒有蓍草、薄荷、蘆薈、香茅、蘆葦根：野生的採完 30 天�
 - 換成 FE 除以 4：DF 的酒 2 枚、住宿 20 枚，對上 0.5 與 5。
 - 煤與礦石一塊的重量拿 DF 的密度跟石塊比（石塊重 10、密度 2670），跟木材同一種算法；銅礦用孔雀石、鐵礦用赤鐵礦、錫礦用錫石、銀礦用自然銀。
 - [x] 鐵錠改成 1 塊鐵礦加 1 塊煤煉 1 條，照這裡的原價成本 6.75、賣 12.5；其他 25 張配方不變（見 `crafting.md`）。
-- 水果 0.5：香蕉、芒果、木瓜現在都是 8，一起改（使用者定，2027-01-01）。
-- 還沒定：藥草的原價；果乾的原價（現在是 8）。
+- 水果 0.5：香蕉、芒果、木瓜現在都是 8，一起改；三種果乾也從 8 改成 0.5，1 個曬成 1 份，曬乾不會憑空賺錢（使用者定，2027-01-01）。
+- 還沒定：藥草的原價。
 - 之後再加：過路費與關稅、食物會壞、護衛。
 - 出處：雜費是 Munro 引 Sapori，十四世紀初的 Caen 毛料一匹 11.5 弗羅林，運費 1.01、全部費用 2.20，扣掉運費約占一成（二手，第 11 頁註 20，<https://mpra.ub.uni-muenchen.de/10924/1/MPRA_paper_10924.pdf>），套到日常的貨是簡化；運費是 Söderberg〈Grain Prices in Cairo and Europe in the Middle Ages〉引 Masschaele 1993（二手，<https://www.diva-portal.org/smash/get/diva2:346017/FULLTEXT01.pdf>）；一天 20 英里是 Bracton（只看到搜尋摘要）；漲幅是 1699 年的 King–Davenant 歉收表（二手，<https://www.hetwebsite.net/het/essays/theorem/kingdavenant.htm>）；DF 賣的價錢是 DFHack `Items.cpp` 的 `getItemBaseValue`、`getValue`（<https://raw.githubusercontent.com/DFHack/dfhack/develop/library/modules/Items.cpp>），材料價值與密度是 `inorganic_metal.txt`、`inorganic_stone_mineral.txt`、`plant_crops.txt`、`material_template_default.txt`，酒與住宿是遊玩紀錄 299580 行。
 

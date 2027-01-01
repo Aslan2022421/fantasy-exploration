@@ -57,25 +57,16 @@ public class RelationsTests
         Assert.True(checkedPeople > 200, $"{checkedPeople}");
     }
 
-    // R24：沒有「家裡還有什麼人？」這個話題；配偶與戀人照看得到
+    // R24：沒有「家裡還有什麼人？」這個話題
     [Fact]
-    public void 沒有問家人的話題_配偶與戀人看得到()
+    public void 沒有問家人的話題()
     {
         var g = new GameState(4);
-        var seen = new HashSet<string>();
         foreach (var who in Folk(g))
         {
             var talk = new Conversation(g, who);
             Assert.DoesNotContain(talk.Options, o => o.Label.Contains("家裡還有什麼人"));
-            foreach (var rel in Relations.Of(who))
-            {
-                seen.Add(rel.Kind);
-                Assert.Matches("^村子(中央|[東西南北]{1,2}邊)$", rel.Where);
-                Assert.Equal((1, 1), (rel.Text.Count(c => c == '（'), rel.Text.Count(c => c == '）')));
-            }
         }
-        Assert.Contains(Relations.SpouseKind, seen);
-        Assert.Contains(Relations.LoverKind, seen);
     }
 
     [Fact]

@@ -55,9 +55,6 @@ internal sealed partial class PlaceMenus
         rows.Add(new ListRow(null, "     " + Game.ConditionOf(o), "", null, Dim: true));
         var effects = string.Join("、", o.Effects.Select(e => e.Name).Where(n => n != ""));
         if (effects != "") Dim("狀態：" + effects, 5);
-        // 聊過天的人才看得到他的關係（G7）
-        if (o.GetPart<Person>() is { Met: true } && Relations.Of(o) is { Count: > 0 } kin)
-            Dim("關係：" + string.Join("、", kin.Select(r => r.Text)), 5);
         return rows;
     }
 
@@ -106,7 +103,7 @@ internal sealed partial class PlaceMenus
         string Label(GameObject o)
         {
             var matter = o.HasPart<Talker>() ? Game.MatterText(o) : "";
-            return string.Join("，", new[] { matter == "" ? o.Name : Person.Of(o).Name, o.GetPart<Person>() is { Met: true } && o.GetPart<Talker>()?.QuestGiver == true ? "村長" : "", matter, Game.ReceiveText(o), o.IsTrader ? "賣" + ShopKind.Of(o).Sells : "" }.Where(t => t != ""));
+            return string.Join("，", new[] { matter == "" ? o.Name : Person.Of(o).Name, matter, Game.ReceiveText(o), o.IsTrader ? "賣" + ShopKind.Of(o).Sells : "" }.Where(t => t != ""));
         }
         var rows = Game.Zone.AllObjects()
             .Where(o => !o.IsDead && !Game.IsHostile(o) && (o.HasPart<Talker>() && Game.ReceiveText(o) != "" || (Game.Seen[o.X, o.Y] || o.GetPart<Talker>()?.Met == true) &&

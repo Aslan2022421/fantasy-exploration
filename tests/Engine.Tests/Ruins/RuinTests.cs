@@ -131,7 +131,7 @@ public class RuinTests
     // ---- 世界地圖 ----
 
     [Fact]
-    public void 知道的標在世界地圖上_路過會發現_走進去就知道()
+    public void 知道的標在世界地圖上_路過不去也記住_第一次走進去寫發現()
     {
         var g = new GameState(5) { CanGetLost = false };
         TestData.NeverTired(g);
@@ -150,9 +150,17 @@ public class RuinTests
             g.PlayerStep(1, 0);
         }
         Assert.Equal((ruin.WX, ruin.WY), g.Discovery);
-        g.AnswerDiscovery(true);
-        Assert.True(g.KnowsRuin(ruin.WX, ruin.WY));
-        Assert.Contains($"你發現了{ruin.Name}的遺跡。", g.Log);
+        // 不去：記下位置；之後第一次走進去照樣寫發現，離開再回來不再寫
+        g.AnswerDiscovery(false);
+        Assert.True(g.KnowsRuin(ruin.WX, ruin.WY) && g.OnWorldMap);
+        Assert.Equal(("☼", DfColor.LightMagenta), (At().RenderString, At().Color));
+        var line = $"你發現了{ruin.Name}的遺跡。";
+        Assert.DoesNotContain(line, g.Log);
+        g.GoTo(ruin.WX, ruin.WY);
+        Assert.Single(g.Log, l => l == line);
+        g.GoTo(ruin.WX + 1, ruin.WY);
+        g.GoTo(ruin.WX, ruin.WY);
+        Assert.Single(g.Log, l => l == line);
         g.RefreshWorldMap();
         Assert.Equal(("☼", DfColor.White, ruin.Name), (At().RenderString, At().Color, At().DisplayName));
     }

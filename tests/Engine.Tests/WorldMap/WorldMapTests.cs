@@ -250,7 +250,7 @@ public class WorldMapTests
     }
 
     [Fact]
-    public void 路過村莊約一成機率發現_去了就到那一區_知道的不再問()
+    public void 路過村莊約一成機率發現_不去就記住位置_去了就到那一區()
     {
         var g = OnMap(5);
         var v = g.World.Villages[1];
@@ -266,6 +266,12 @@ public class WorldMapTests
             found++;
             g.AnswerDiscovery(false);
             Assert.True(g.OnWorldMap);
+            // 記住了、還沒去過，地圖上是暗黃的 =；經驗要真的走到才有
+            Assert.True(g.KnowsVillage(v.x, v.y) && !g.VisitedVillage(v.x, v.y));
+            var mark = g.Zone.ObjectsAt(mx, my).Single(o => o.HasPart<TerrainTravel>()).GetPart<Render>()!;
+            Assert.Equal(("=", DfColor.Brown, 0), (mark.RenderString, mark.Color, g.Xp));
+            // 忘掉再試，才量得出機率
+            g.KnownVillages.Clear();
         }
         Assert.InRange(found / 600.0, 0.06, 0.14);
         while (g.Discovery == null)

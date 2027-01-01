@@ -220,12 +220,20 @@ internal sealed partial class GameScreen
         else Go();
     }
 
-    // 在世界地圖上經過還不知道的地方：問要不要去看看
+    // 在世界地圖上經過還不知道的地方：問要不要去看看。不去就記下位置，剛選過，所以只寫進訊息紀錄，不再跳日誌的視窗
+    private void PassBy()
+    {
+        CloseWindows();
+        game.AnswerDiscovery(false);
+        game.NewJournalEntries();
+        AfterAction();
+    }
+
     private void AskDiscovery() => OpenList(new WindowSpec("發現", new List<ListRow>
     {
         new(null, "去看看", "", () => { CloseWindows(); game.AnswerDiscovery(true); AfterAction(); }),
-        new(null, "繼續趕路", "", () => { CloseWindows(); game.AnswerDiscovery(false); }),
-    }) { Text = $"你發現了{(game.Discovery is not { } d ? "一個地方" : game.World.IsVillage(d.wx, d.wy) ? game.World.TownName(d.wx, d.wy) : game.World.Ruins.At(d.wx, d.wy) != null ? "一座遺跡" : "一處據點")}。要去看看嗎？", Back = () => { CloseWindows(); game.AnswerDiscovery(false); } });
+        new(null, "繼續趕路", "", PassBy),
+    }) { Text = $"你發現了{(game.Discovery is not { } d ? "一個地方" : game.World.IsVillage(d.wx, d.wy) ? game.World.TownName(d.wx, d.wy) : game.World.Ruins.At(d.wx, d.wy) != null ? "一座遺跡" : "一處據點")}。要去看看嗎？", Back = PassBy });
 
     // 走向別人的牆：先問要不要挖
     private void AskDig() => AskYesNo("挖牆", "這是別人的牆，被看到會惹上麻煩。真的要挖嗎？",

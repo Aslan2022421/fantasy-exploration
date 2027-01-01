@@ -68,12 +68,19 @@ public sealed partial class GameState
         return true;
     }
 
-    // 走到路上發現的地方；不去就只是清掉，下次經過還可能再發現
+    // 走到路上發現的地方；不去就記下位置，以後自己去（使用者定；Qud 不去就不記，下次經過再碰運氣）
     public void AnswerDiscovery(bool go)
     {
         var found = Discovery;
         Discovery = null;
-        if (go && found is { } d) GoTo(d.wx, d.wy);
+        if (found is not { } d) return;
+        if (go)
+        {
+            GoTo(d.wx, d.wy);
+            return;
+        }
+        Reveal(new Site(World.IsVillage(d.wx, d.wy) ? Site.Village : World.Ruins.At(d.wx, d.wy) != null ? Site.Ruin : Site.Lair, d.wx, d.wy));
+        RefreshWorldMap();
     }
 
     // 在世界地圖上走一格

@@ -94,7 +94,13 @@ public sealed partial class GameState
         Floats.Clear();
         Log.Add(Zone.Location);
         WatchSky();
-        if (!visitedBefore && World.RuinLevel(next.WX, next.WY, next.Z) is { } ruin && MarkRuin(ruin.Id)) Log.Add($"你發現了{ruin.Name}的遺跡。");
+        // 第一次走進這座遺跡（哪一層都算）就寫，先前聽說過或路過記下了位置的也一樣
+        if (!visitedBefore && World.RuinLevel(next.WX, next.WY, next.Z) is { } ruin)
+        {
+            MarkRuin(ruin.Id);
+            if (!World.Zones.Values.Any(z => z != next && (z.WX, z.WY) == (next.WX, next.WY) && World.RuinLevel(z.WX, z.WY, z.Z) != null && z.Seen.Cast<bool>().Any(seen => seen)))
+                Log.Add($"你發現了{ruin.Name}的遺跡。");
+        }
         if (discovered)
         {
             Log.Add($"你來到了{VillageName(next.WX, next.WY)}。");

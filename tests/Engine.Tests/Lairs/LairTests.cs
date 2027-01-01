@@ -239,7 +239,8 @@ public class LairTests
     }
 
     [Fact]
-    public void 路過據點約一成機率發現_去了就到那一區_知道的不再問()
+    [Trait("Speed", "Slow")]
+    public void 路過據點約一成機率發現_不去就記住位置_知道的不再問()
     {
         var g = new GameState(5) { CanGetLost = false };
         TestData.NeverTired(g);
@@ -259,8 +260,17 @@ public class LairTests
             if (g.Discovery == null) continue;
             found++;
             g.AnswerDiscovery(false);
+            Assert.True(g.KnowsLair(lair.WX, lair.WY));
+            g.KnownLairs.Clear();
         }
         Assert.InRange(found / 600.0, 0.06, 0.14);
+        g.KnownLairs.Add(lair.Id);
+        for (var i = 0; i < 100; i++)
+        {
+            Pass();
+            Assert.Null(g.Discovery);
+        }
+        g.KnownLairs.Clear();
         while (g.Discovery == null) Pass();
         g.AnswerDiscovery(true);
         Assert.Equal((lair.WX, lair.WY), (g.Zone.WX, g.Zone.WY));

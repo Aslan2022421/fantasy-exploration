@@ -28,6 +28,9 @@ public static class WorkHouses
         new("TanHouse", ("TanningRack", 2, 2), ("Barrel", 1, 2)),
         new("SmelterHouse", ("Smelter", 1, 1), ("Workbench", 1, 1), ("Basket", 1, 2)),
         new("FishHouse", ("FishTable", 2, 2), ("Barrel", 1, 2)),
+        // 磨坊的手推磨、釀酒工坊的蒸餾器照 DF 的 Quern、Still
+        new("Mill", ("Quern", 2, 2), ("Basket", 1, 2)),
+        new("Brewery", ("Still", 2, 2), (Barrel, 2, 2)),
         new("Pigsty", ("Trough", 2, 2), ("Pig", 2, 6)) { Open = true, Wall = "Fence", Gate = "FenceGate" },
         new("Stable", ("Trough", 2, 2), ("Horse", 2, 6)),
         new("Library", ("Bookshelf", 3, 4), ("Table", 1, 1), ("Chair", 1, 2)),
@@ -39,6 +42,9 @@ public static class WorkHouses
         new(Barracks, ("GuardBed", Guards, Guards), ("Basket", 1, 1)),
         new(Castle, ("Throne", 1, 1), ("Table", 2, 2), ("Chair", 4, 4), ("Basket", 2, 2)),
     };
+
+    // 裝酒的桶子
+    public const string Barrel = "Barrel";
 
     public const string Castle = "Castle", Barracks = "Barracks", Guard = "Guard", GuardBed = "GuardBed";
 
@@ -64,8 +70,15 @@ public static class WorkHouses
             "採礦" => "SmelterHouse",
             "養豬" => "Pigsty",
             "捕魚" => "FishHouse",
+            "種麥" => "Mill",
             _ => null,
         });
+        // 種麥的還有釀酒工坊；兩間的麥子都放在穀倉，所以穀倉先挑地
+        if (VillageTrades.LivelihoodOf(zm, wx, wy) == "種麥")
+        {
+            Add("Granary");
+            Add("Brewery");
+        }
         var card = zm.Cards.Village(wx, wy);
         Add(card?.Place.Id switch
         {
@@ -102,6 +115,9 @@ public static class WorkHouses
         return list;
     }
 
+    // 麥子釀成哪一種酒（一杯的藍圖名）。名字還沒定，所以是空的：有人在釀酒工坊做事，但是不用麥子、也沒有酒
+    private const string Brewed = "";
+
     // 在那裡工作做得出什麼（藍圖名），歸工作的人；空的是沒有東西。毒腺一個 50 枚，不讓村民人人都有
     private static string MadeIn(ZoneManager zm, int wx, int wy, string use)
     {
@@ -112,6 +128,8 @@ public static class WorkHouses
             "DryingHouse" => product == "VenomGland" ? "" : product,
             "Sawmill" or "FishHouse" => product,
             "TanHouse" => "CuredLeather",
+            "Mill" => VillageTrades.Flour,
+            "Brewery" => Brewed,
             "SmelterHouse" => product switch { "CopperOre" => "BronzeIngot", "IronOre" => "IronIngot", _ => "" },
             _ => "",
         };
@@ -127,6 +145,7 @@ public static class WorkHouses
             var room = house.Cells.ToHashSet();
             if (kind.Id == Graveyard) { AddGraves(zone, house, rng); continue; }
             var made = MadeIn(zm, zone.WX, zone.WY, kind.Id);
+            var wheat = kind.Id == "Granary" && VillageTrades.LivelihoodOf(zm, zone.WX, zone.WY) == "種麥";
             var spots = VillageBuilder.FreeSpots(zone, room);
             foreach (var (thing, min, max) in kind.Things)
                 for (var left = rng.Next(min, max + 1); left > 0; left--)
@@ -138,7 +157,11 @@ public static class WorkHouses
                     }
                     if (VillageBuilder.PickSpot(spots, rng) is not { } at) break;
                     VillageBuilder.Put(zone, thing, at.x, at.y, rng);
-                    foreach (var o in zone.ObjectsAt(at.x, at.y)) o.GetPart<Workplace>()?.Make(made);
+                    foreach (var o in zone.ObjectsAt(at.x, at.y).ToList())
+                    {
+                        o.GetPart<Workplace>()?.Make(made);
+                        if (wheat && o.Blueprint == "GrainCrate") o.AddPart(new WheatStore()).Fill(GameState.MostCarried, rng);
+                    }
                 }
         }
     }
@@ -191,11 +214,19 @@ public static class WorkHouses
     }
 }
 
-// 村民工作的地方：站在旁邊做。Does 是在做什麼（查看那個人時看得到），Makes 是做得出什麼
+// 村民工作的地方：站在旁邊做。Does 是在做什麼（查看那個人時看得到），Makes 是做得出什麼。
+// 要用掉材料的寫 Uses（藍圖名）：一次用 Needs 份，做出 Yield 份，送給 SellsTo 那種人賣；Fills 是要用哪一種空的容器裝（GameState.Processing）
 public sealed class Workplace : Part
 {
     public string Does { get; set; } = "";
     public string Makes { get; set; } = "";
+    public string Uses { get; set; } = "";
+    public int Needs { get; set; } = 1;
+    public int Yield { get; set; } = 1;
+    public string SellsTo { get; set; } = "";
+    public string Fills { get; set; } = "";
+
+    public bool UsesUp => Uses != "" && Makes != "";
 
     // 上次是第幾回合有人來；跟椅子一樣，50 回合內不給別人
     public int LastIdleUsed { get; set; } = -GameState.IdleReuse;

@@ -25,10 +25,11 @@ public static class Signboards
     private static readonly Dictionary<string, string> Words = new()
     {
         ["Merchant"] = "雜貨鋪", ["Blacksmith"] = "鐵匠鋪", ["Apothecary"] = "藥草鋪", ["Butcher"] = "肉鋪", ["Tanner"] = "皮匠鋪", ["Carpenter"] = "木匠鋪",
-        ["Greengrocer"] = "菜鋪", ["MarketFruit"] = "水果鋪", ["MarketFish"] = "魚鋪", ["MarketApothecary"] = "藥草鋪", ["MarketBooks"] = "書鋪",
+        ["Greengrocer"] = "菜鋪", ["Miller"] = "麵粉鋪", ["MarketFruit"] = "水果鋪", ["MarketFish"] = "魚鋪", ["MarketApothecary"] = "藥草鋪", ["MarketBooks"] = "書鋪",
         ["MarketShoes"] = "鞋鋪", ["MarketHats"] = "帽子鋪", ["MarketGloves"] = "手套鋪", ["MarketCloaks"] = "斗篷鋪", ["MarketArmor"] = "護甲鋪",
         [VillageBuilder.Innkeeper] = "旅店",
         ["Granary"] = "穀倉", ["DryingHouse"] = "曬藥房", ["Sawmill"] = "鋸木場", ["TanHouse"] = "鞣皮場", ["SmelterHouse"] = "熔爐", ["FishHouse"] = "漁屋",
+        ["Mill"] = "磨坊", ["Brewery"] = "釀酒工坊",
         ["Pigsty"] = "豬圈", ["Stable"] = "馬廄", ["Library"] = "書庫", ["Watchtower"] = "瞭望塔", ["Graveyard"] = "墓地",
         ["Hall"] = "鎮公所", [WorkHouses.Barracks] = "兵營", [WorkHouses.Castle] = "城堡",
     };

@@ -268,6 +268,16 @@
     <description>手染成深褐色，洗不掉，指頭上戴著一個磨亮的頂針。</description>
   </object>
 
+  <!-- 磨坊主人：行業照紫色晶石與 DF 的 MILLER，數值跟商人一樣。麵粉是村裡磨的，補貨只補錢 -->
+  <object Name="Miller" Inherits="Villager">
+    <part Name="Render" DisplayName="磨坊主人" Color="White" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="40" />
+    <part Name="Restocker" Table="Miller Wares" />
+    <tag Name="Merchant" />
+    <description>眉毛和頭髮上都是白粉，拍也拍不掉。</description>
+  </object>
+
   <!-- 木匠：行業照紫色晶石的 Carpenter's Workshop 與 DF 的 Carpenter's shop；顏色與撤退 30 照 Qud 的 Gunsmith，貨的數量也是（data/populations/Village.xml） -->
   <object Name="Carpenter" Inherits="Villager">
     <part Name="Render" DisplayName="木匠" Color="DarkGray" />

@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// R23：小聚落照維生方式放商人；草原只抽種藥草（靠水加捕魚）；四種地形不放聚落
+// R23：小聚落照維生方式放商人；草原抽種藥草或種麥（靠水加捕魚）；四種地形不放聚落
 public class LivelihoodTests
 {
     public LivelihoodTests() => TestData.Load();
@@ -20,7 +20,7 @@ public class LivelihoodTests
     }
 
     [Fact]
-    public void 維生方式對應地形_草原只有種藥草_靠水加捕魚()
+    public void 維生方式對應地形_草原種藥草或種麥_靠水加捕魚()
     {
         var sawGrass = 0;
         foreach (var seed in Enumerable.Range(1, 12))
@@ -35,17 +35,16 @@ public class LivelihoodTests
                 {
                     sawGrass++;
                     Assert.Contains("種藥草", kinds);
-                    Assert.DoesNotContain("種麥", kinds);
-                    if (kinds.Count == 1) Assert.Single(kinds);
-                    else Assert.Equal(2, kinds.Count);
-                    if (kinds.Count == 2) Assert.Contains("捕魚", kinds);
+                    Assert.Contains("種麥", kinds);
+                    Assert.InRange(kinds.Count, 2, 3);
+                    if (kinds.Count == 3) Assert.Contains("捕魚", kinds);
                 }
                 if (land is TerrainFeatures.River or TerrainFeatures.Lake or TerrainFeatures.Reef)
                 {
                     Assert.Equal(new[] { "捕魚" }, kinds.ToArray());
                     sawGrass++;
                 }
-                foreach (var k in kinds) Assert.NotEqual("種麥", k);
+                if (land != "WorldGrassland") Assert.DoesNotContain("種麥", kinds);
             }
         }
         Assert.True(sawGrass > 0);

@@ -20,6 +20,7 @@
 | 藥師 | 25%，開局村一定有 | 繃帶 9～11、草藥 2～5、蘆葦根；2 階以上的村子有機會賣藥水 | 桌子 1～2、煉藥桌 0～1、藤籃 2～3 | Qud `generateApothecary`、`Village Apothecary 1`～`5` |
 | 肉販 | 25%，包括開局村（使用者定跟鐵匠一樣；Qud 的村莊沒有） | 山豬肉、羊肉，生的或烤過的，一共 2d4+10 份 | 照住家 | 行業：紫色晶石 `npc_butcher`、DF `Butcher's Shop`；數量：Qud `PigFarmerInventory` |
 | 皮匠 | 同肉販 | 皮做的衣物 1 階 5～6 件、2 階 3～4 件 | 照住家 | 行業：紫色晶石 `Tanner`、DF `Tanner's Shop`、`Leather clothing shop`；數量：Qud `ShoemakerInventory`、`GloverInventory`、`HaberdasherInventory` |
+| 磨坊主人 | 抽到種麥的小聚落 | 麵粉，磨坊磨好送來的，最多 5 份 | 桌子 1、藤籃 1～2 | 行業：紫色晶石 `MillersLostKey`、DF `MILLER` |
 | 酒館老闆 | 每個聚落一位（使用者同意） | 葡萄酒、蘋果酒各 4～6 杯 | 酒館的椅子 2～4、桌子 1 | 行業：紫色晶石 `Innkeeper`、DF 的 tavern keeper；杯數：Qud `VintnerInventory`；椅子：Qud 坐人的屋子 |
 
 對照時換掉或拿掉的：
@@ -59,7 +60,7 @@ Qud 另有一處市集（Six Day Stilt），帳篷的比重是有的：蘋果、
 | 珠寶匠、切寶石的 | 首飾、寶石（只有珍珠） | 紫色晶石 `npc_jeweller01gq`；DF `Gem cutter's shop`；Qud `JewelerInventory` |
 | 布店、織布的 | 布、布衣 | DF `Cloth shop`、`Woven clothing shop` |
 | 骨雕、石雕、陶、玻璃 | 工藝品 | DF `Bone carver's shop`、`Stone furniture shop`、`POTTER`、`GLASSMAKER` |
-| 麵包、磨坊 | 麵粉、麵包 | 紫色晶石 `MillersLostKey`；DF `MILLER` |
+| 麵包 | 麵包 | 紫色晶石的麵包師 |
 | 附魔師 | 附魔 | 紫色晶石 `npc_enchanter_recipeManticore_leave_tavern` |
 | 機械師 | 機關零件 | DF `Mechanic's Shop` |
 
@@ -82,6 +83,8 @@ Qud 的房子樣式（`Villages_BuildingStyle`）有方屋、圓屋、帳篷、�
 | 穀倉 | 糧箱 3、木桶 2 | 舊版 v0.1.7 的 `barn` |
 | 熔爐 | 熔爐 1、工作台 1、藤籃 1～2 | DF `Smelter`；爐子的數值照 Qud `Kiln` |
 | 鞣皮場、漁屋、鋸木場 | 工作的架子 2，木桶或藤籃 1～2 | DF `Tanner's Shop`、`Fishery`、`Sawmill`；裡面幾樣是自訂 |
+| 磨坊 | 手推磨 2、藤籃 1～2 | DF `Quern`；裡面幾樣是自訂 |
+| 釀酒工坊 | 蒸餾器 2、木桶 2 | DF `Still`；裡面幾樣是自訂 |
 | 曬藥房 | 曬藥架 2、藤籃 1～2 | 自訂 |
 | 豬圈、馬廄 | 飼料槽 2，豬或馬 2～6 | 隻數照 Qud 市集牲口欄的山羊；豬的數值照 Qud `Pig` |
 | 書庫 | 書架 3～4（一座 0～1 本）、桌 1、椅 1～2 | Qud `VillageBookshelf`；幾座是自訂 |

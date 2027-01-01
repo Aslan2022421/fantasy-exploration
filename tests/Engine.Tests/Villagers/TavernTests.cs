@@ -46,11 +46,14 @@ public class TavernTests
     {
         var (g, keeper, chair, who) = Bar();
         var coins = GameState.CoinsOf(keeper);
+        int Mugs() => keeper.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Mug>()).Sum(o => o.Count);
+        var mugs = Mugs();
         for (var i = 0; i < 3000 && !g.Log.Any(l => l.Contains("點了")); i++) g.Wait();
         Assert.Contains(g.Log, l => l.Contains("點了一杯"));
         Assert.Equal((chair.X, chair.Y), (who.X, who.Y));
         Assert.True(who.HasEffect<SittingEffect>());
         Assert.Equal(coins + 1, GameState.CoinsOf(keeper));
+        Assert.Equal(mugs - 1, Mugs());
         // 坐著的時候人不動
         for (var i = 0; i < 5000 && who.HasEffect<SittingEffect>(); i++)
         {
@@ -58,6 +61,17 @@ public class TavernTests
             g.Wait();
         }
         Assert.False(who.HasEffect<SittingEffect>());
+    }
+
+    [Fact]
+    public void 每種酒留一杯給冒險者_只剩一杯就坐著不點()
+    {
+        var (g, keeper, _, who) = Bar();
+        foreach (var o in keeper.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Mug>())) o.GetPart<Stacker>()!.Count = 1;
+        for (var i = 0; i < 3000 && !who.HasEffect<SittingEffect>(); i++) g.Wait();
+        Assert.True(who.HasEffect<SittingEffect>());
+        Assert.DoesNotContain(g.Log, l => l.Contains("點了"));
+        Assert.Equal(2, keeper.GetPart<Inventory>()!.Objects.Count(o => o.HasPart<Mug>()));
     }
 
     [Fact]

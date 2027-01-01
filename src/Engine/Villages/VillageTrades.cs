@@ -32,7 +32,7 @@ public static class VillageTrades
             select zm.TerrainAt(x * ZoneManager.ZonesPerCell, y * ZoneManager.ZonesPerCell)).Any(TerrainFeatures.IsWater);
     }
 
-    // 小聚落靠什麼維生（PLAN 的表）；地形不在表上就是空的。種麥先不做（沒有麵粉、餅乾），草原只抽種藥草。
+    // 小聚落靠什麼維生（PLAN 的表）；地形不在表上就是空的。
     // 靠水多一種捕魚；聚落本身在河、湖、珊瑚礁上就固定捕魚
     public static List<string> Livelihoods(ZoneManager zm, int wx, int wy)
     {
@@ -40,7 +40,8 @@ public static class VillageTrades
         if (TerrainFeatures.IsWater(land)) return new() { "捕魚" };
         var list = land switch
         {
-            "WorldGrassland" or "WorldMarsh" or "WorldDesert" or "WorldJungle" => new List<string> { "種藥草" },
+            "WorldGrassland" => new List<string> { "種藥草", "種麥" },
+            "WorldMarsh" or "WorldDesert" or "WorldJungle" => new() { "種藥草" },
             "WorldDeepJungle" => new() { "採毒腺" },
             "WorldReedMarsh" => new() { "種菜" },
             "WorldBananaGrove" => new() { "種水果" },
@@ -67,6 +68,7 @@ public static class VillageTrades
         return kind switch
         {
             "種藥草" or "種菜" => GameObjectFactory.Template(Terrains.Tag(land, "Plant"))!.GetPart<Harvestable>()!.Product,
+            "種麥" => WheatStore.Wheat,
             "種水果" => "Banana",
             "採毒腺" => "VenomGland",
             "捕魚" => "FishMeat",
@@ -85,10 +87,14 @@ public static class VillageTrades
         return at < 0 ? "" : TraderOf(Livelihoods(zm, wx, wy)[at]);
     }
 
+    // 賣麵粉的：貨是村裡的磨坊磨好送來的（GameState.Processing），補貨只補錢
+    public const string Miller = "Miller", Flour = "Flour";
+
     // 維生方式對應的商人（貨只用已有的東西；賣菜的「菜販」賣蘆葦根）
     public static string TraderOf(string livelihood) => livelihood switch
     {
         "種藥草" or "採毒腺" => "Apothecary",
+        "種麥" => Miller,
         "種菜" => "Greengrocer",
         "種水果" => "MarketFruit",
         "捕魚" => "MarketFish",
@@ -198,6 +204,13 @@ public static class VillageTrades
         if (VillageBuilder.PickSpot(spots, rng) is not { } stand) return;
         var o = VillageBuilder.Place(zone, who, stand.x, stand.y, rng, zone.Tier);
         foreach (var item in Populations.Create(who, zone.Tier, rng)) o.GetPart<Inventory>()!.Add(item);
+        // 磨坊一直在磨，店裡本來就有一些
+        if (who == Miller)
+        {
+            var flour = GameObjectFactory.Create(Flour, rng);
+            flour.GetPart<Stacker>()!.Count = GameState.MostCarried;
+            Restocker.TakeLocal(o, flour);
+        }
         foreach (var (thing, min, max) in things)
             for (var left = rng.Next(min, max + 1); left > 0 && VillageBuilder.PickSpot(spots, rng) is { } at; left--) VillageBuilder.Put(zone, thing, at.x, at.y, rng);
     }

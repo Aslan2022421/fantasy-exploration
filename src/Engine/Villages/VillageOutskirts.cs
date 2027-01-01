@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 聚落郊外（R22）：聚落範圍裡沒有建築的區。底還是原本地形的生成，再照地形放：田、村民、零星的房子。
 // 山岩、河、湖原本的地形生成就有；地底入口就是村子的洞口（VillageCave，有往下的樓梯）。
-// 田用這個地形已經有的作物（Plant 標籤），屬於村子（Owner 是村子那一派；手採照現有規則不算偷，走過去的自動採會跳過有主人的）；
+// 靠種麥維生的聚落種麥子，其他的用這個地形已經有的作物（Plant 標籤）；田屬於村子（Owner 是村子那一派；手採照現有規則不算偷，走過去的自動採會跳過有主人的）；
 // 每區田 1～2 塊、一塊大約 10×6 格（R34，放不下就縮小）分散在不同三分之一、村民 0～4 個（沒有商人與村長；有田就有採那種田的農夫或藥師）、大約六區一間房子。
 public static class VillageOutskirts
 {
@@ -23,7 +23,7 @@ public static class VillageOutskirts
         var owner = Factions.OfVillage(home.x, home.y);
         // 熟不熟、補上的人用自己的亂數，田、村民與房子的位置不受影響
         var tending = new Random(zm.ZoneSeed(zone.WX, zone.WY, Zone.SurfaceZ, TendingSalt));
-        var crops = AddFields(zone, land, owner, zm.Game?.TurnsSurvived ?? 0, rng, tending);
+        var crops = AddFields(zone, CropsOf(zm, home, land), owner, zm.Game?.TurnsSurvived ?? 0, rng, tending);
         var jobs = crops.Select(p => p.BlueprintTag(Harvestable.HarvesterTag)).OfType<string>().Distinct().ToList();
         var count = rng.Next(0, MostVillagers + 1);
         for (var i = 0; i < count; i++) AddVillager(zone, i < jobs.Count ? jobs[i] : "Villager", owner, rng);
@@ -44,11 +44,14 @@ public static class VillageOutskirts
     private static bool Arable(Zone zone, int x, int y, bool inWater) => zone.ObjectsAt(x, y).All(o =>
         PlantBuilder.IsSoil(o, inWater) || o.HasPart<Harvestable>() && o.Owner == "" && o.GetPart<Physics>()?.Solid != true);
 
-    // 田：這個地形有 Plant 才放。1～2 塊，分散在整區的不同三分之一；作物用這個地形已經有的那一種。回傳每塊田的一株
-    private static List<GameObject> AddFields(Zone zone, string land, string owner, long turn, Random rng, Random tending)
+    // 田裡種什麼（藍圖名），看聚落抽到的維生方式
+    public static List<string> CropsOf(ZoneManager zm, (int x, int y) home, string land) => VillageTrades.LivelihoodOf(zm, home.x, home.y) == "種麥" ? new() { WheatStore.Plant }
+        : Terrains.Tag(land, "Plant").Split(',', StringSplitOptions.RemoveEmptyEntries).Where(GameObjectFactory.Has).ToList();
+
+    // 田：有作物可種才放。1～2 塊，分散在整區的不同三分之一。回傳每塊田的一株
+    private static List<GameObject> AddFields(Zone zone, List<string> crops, string owner, long turn, Random rng, Random tending)
     {
         var fields = new List<GameObject>();
-        var crops = Terrains.Tag(land, "Plant").Split(',', StringSplitOptions.RemoveEmptyEntries).Where(GameObjectFactory.Has).ToList();
         if (crops.Count == 0) return fields;
         var count = 1 + rng.Next(MostFields);
         var columns = Enumerable.Range(0, 3).OrderBy(_ => rng.Next()).ToList();

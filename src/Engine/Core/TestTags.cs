@@ -7,4 +7,7 @@ public static class TestTags
 
     // 生命最少留 1（Physics）；疲勞不增加（Fatigue）；背多重都走得動（GameObject.IsOverburdened）
     public const string NoDeath = "TestNoDeath", NoFatigue = "TestNoFatigue", NoWeight = "TestNoWeight";
+
+    // 指定的天氣（Sky 的名字）；沒有就照世界原本的（GameState.SkyOver）
+    public const string Sky = "TestSky";
 }

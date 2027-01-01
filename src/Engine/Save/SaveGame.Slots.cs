@@ -58,11 +58,12 @@ public static partial class SaveGame
             .OrderByDescending(i => i.When).ToList();
     }
 
-    // 刪掉一個角色：存檔、備份，資料夾空了也刪
+    // 刪掉一個角色：存檔、備份、測試的存取點，資料夾空了也刪
     public static void DeleteSlot(string savePath)
     {
         Delete(savePath);
         for (var n = 1; n <= MostBackups; n++) Delete(BackupPath(savePath, n));
+        foreach (var point in Points(savePath)) Delete(point.Path);
         var folder = Path.GetDirectoryName(Path.GetFullPath(savePath))!;
         if (SlotName().IsMatch(Path.GetFileName(folder)) && Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
     }

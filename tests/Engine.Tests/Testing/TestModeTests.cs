@@ -208,7 +208,151 @@ public class TestModeTests
         Assert.Equal(0, map.TestSpawn("Wolf", 1));
     }
 
+    // ---- 冒險者 ----
+
+    [Fact]
+    public void 補滿_生命疲勞狀態體溫都回來()
+    {
+        var g = Testing();
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
+        var tired = g.Player.GetPart<Fatigue>() ?? g.Player.AddPart(new Fatigue());
+        var before = ConditionTests.Numbers(g.Player);
+        tired.Value = 60_000;
+        foreach (var c in GameState.TestConditions.Where(c => c.Name is "中毒" or "流血" or "跛腳" or "失明" or "著火")) g.TestAfflict(c, 50);
+        g.Wait();
+        Assert.True(g.Player.HasEffect<BurningEffect>() && g.Player.HasEffect<BlindEffect>());
+        g.TestHeal();
+        Assert.Equal((1000, 0), (g.Player.Stat(Stats.Hitpoints), tired.Value));
+        Assert.DoesNotContain(g.Player.Effects, e => e.Kind.HasFlag(EffectKind.Negative));
+        Assert.Equal(before, ConditionTests.Numbers(g.Player));
+        g.Wait();
+        Assert.False(g.Player.HasEffect<BurningEffect>());
+    }
+
+    [Fact]
+    public void 升級_經驗_屬性_錢幣_配方食譜()
+    {
+        var g = Testing();
+        g.TestLevelUp(7);
+        Assert.Equal((8, GameState.XpForLevel(8), 7), (g.Level, g.Xp, g.LevelUps.Count));
+        g.TestAddXp(5);
+        Assert.Equal(GameState.XpForLevel(8) + 5, g.Xp);
+        var points = g.AttributePoints;
+        g.TestAddPoints(3);
+        Assert.Equal(points + 3, g.AttributePoints);
+        foreach (var (stat, _) in GameState.Attributes) { g.TestSetAttribute(stat, 30); Assert.Equal(30, g.Player.Stat(stat)); }
+        var coins = g.Coins;
+        g.TestGive("Coin", 500);
+        Assert.Equal(coins + 500, g.Coins);
+        g.TestLearnAll();
+        Assert.All(Recipes.All, r => Assert.True(g.Knows(r)));
+        Assert.All(CookbookRecipes.All, d => Assert.True(g.KnowsDish(d)));
+    }
+
+    [Fact]
+    public void 每一種狀態都掛得上_名字不重複_時間過了不會卡住()
+    {
+        Assert.Equal(GameState.TestConditions.Count, GameState.TestConditions.Select(c => c.Name).Distinct().Count());
+        foreach (var c in GameState.TestConditions)
+        {
+            var g = Testing();
+            g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1000;
+            g.TestAfflict(c, 5);
+            Assert.DoesNotContain(g.Log, l => l.Contains("沒有作用"));
+            Assert.Contains(g.Log, l => l.StartsWith("你"));
+            for (var i = 0; i < 10; i++) g.Wait();
+            Assert.False(g.Player.CannotAct, c.Name);
+        }
+    }
+
+    // ---- 時間與天氣 ----
+
+    [Fact]
+    public void 跳到幾點_村民照作息_冒險者不累_再跳回白天都起來()
+    {
+        var g = Testing(field: false);
+        var tired = g.Player.GetPart<Fatigue>()?.Value;
+        g.TestGoToHour(22);
+        Assert.Equal((22, 0), (g.Now.Hour, g.Now.Minute));
+        List<GameObject> Folk() => g.Zone.Creatures.Where(o => o.GetPart<Brain>() is { BedX: >= 0, BedUp: false }).ToList();
+        Assert.NotEmpty(Folk());
+        Assert.All(Folk().Where(o => o.Blueprint != WorkHouses.Guard), o => Assert.True(o.HasEffect<AsleepEffect>(), o.Name));
+        Assert.Equal(tired, g.Player.GetPart<Fatigue>()?.Value);
+        g.TestGoToHour(12);
+        Assert.Equal(12, g.Now.Hour);
+        Assert.All(Folk().Where(o => o.Blueprint != WorkHouses.Guard), o => Assert.False(o.HasEffect<AsleepEffect>(), o.Name));
+        for (var i = 0; i < 5; i++) g.Wait();
+    }
+
+    [Fact]
+    public void 過幾天_採過的植物長回來_世界地圖上也能跳()
+    {
+        var g = Testing();
+        g.Zone.Add(GameObjectFactory.Create("Dirt"), g.Player.X + 1, g.Player.Y);
+        var plant = GameObjectFactory.Create("MintPlant");
+        g.Zone.Add(plant, g.Player.X + 1, g.Player.Y);
+        g.Perform(plant, Harvestable.Harvest);
+        Assert.False(plant.GetPart<Harvestable>()!.Ripe);
+        var (turns, at) = (g.TurnsSurvived, (g.Player.X, g.Player.Y));
+        g.TestPassTime(31L * Calendar.TurnsPerDay);
+        Assert.Equal((turns + 31 * Calendar.TurnsPerDay, at), (g.TurnsSurvived, (g.Player.X, g.Player.Y)));
+        Assert.True(plant.GetPart<Harvestable>()!.Ripe);
+        Assert.True(g.EnterWorldMap());
+        var hour = (g.Now.Hour + 5) % 24;
+        g.TestGoToHour(hour);
+        Assert.True(g.OnWorldMap && g.Now.Hour == hour);
+    }
+
+    [Fact]
+    public void 指定天氣_存讀檔還在_照原本的就解除()
+    {
+        var g = Testing();
+        Assert.Equal(Sky.Clear, g.SkyOver(g.Zone));
+        g.TestSetSky(Sky.Snow);
+        Assert.Equal(Sky.Snow, g.SkyOver(g.Zone));
+        Assert.Contains("下起大雪了。", g.Log);
+        Assert.Equal(Sky.Snow, ConditionTests.Reload(g).TestSky);
+        g.TestSetSky(Sky.Rain);
+        Assert.Equal(Sky.Rain, g.SkyOver(g.Zone));
+        g.TestSetSky(null);
+        Assert.Null(g.TestSky);
+    }
+
     // ---- 存檔 ----
+
+    [Fact]
+    public void 存取點_想留幾個都行_死了存檔還在_放棄才全部刪掉()
+    {
+        var saves = Path.Combine(Path.GetTempPath(), $"fe-testmode-{Guid.NewGuid():N}");
+        try
+        {
+            var g = Testing();
+            g.SavePath = SaveGame.NewSlot(Path.Combine(saves, "test"), DateTime.Now);
+            SaveGame.Save(g, g.SavePath);
+            var when = DateTime.Now;
+            for (var i = 0; i < 3; i++) SaveGame.Save(g, SaveGame.NewPoint(g.SavePath, when));
+            Assert.Equal(3, SaveGame.Points(g.SavePath).Count);
+            Assert.Single(SaveGame.Slots(Path.Combine(saves, "test")));
+
+            var back = SaveGame.Load(SaveGame.Points(g.SavePath)[0].Path)!;
+            Assert.Equal((g.TurnsSurvived, g.Player.X, true), (back.TurnsSurvived, back.Player.X, back.IsTest));
+
+            Set(g, TestTags.NoDeath, false);
+            // 真的在回合裡燒死，才會走到記死亡的那一步
+            g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1;
+            g.TestAfflict(GameState.TestConditions.Single(c => c.Name == "著火"), 0);
+            for (var i = 0; i < 5; i++) g.Wait();
+            Assert.True(g.PlayerDead);
+            Assert.True(File.Exists(g.SavePath));
+            Assert.Equal(3, SaveGame.Points(g.SavePath).Count);
+
+            back.SavePath = g.SavePath;
+            back.Abandon();
+            Assert.Empty(SaveGame.Slots(Path.Combine(saves, "test")));
+            Assert.Empty(SaveGame.Points(g.SavePath));
+        }
+        finally { Directory.Delete(saves, recursive: true); }
+    }
 
     [Fact]
     public void 測試的存檔不會列在平常的清單裡()

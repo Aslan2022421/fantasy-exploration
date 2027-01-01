@@ -140,6 +140,7 @@ internal sealed partial class GameScreen
             new(null, "回主選單", "Esc", app.Leave),
             new(null, "", "", null),
         };
+        if (game.IsTest && TestPoints.Count > 0) rows.Insert(0, new ListRow(null, "回到存取點", "", OpenPointsAfterDeath));
         rows.AddRange(Summaries.Chronicle(game.Chronicle().Select(e => e.Text).ToList()));
         rows.Add(new ListRow(null, "最後的訊息（新的在上）", "", null, Tint: Palette.Of(DfColor.Yellow)));
         for (var i = game.Log.Count - 1; i >= Math.Max(0, game.Log.Count - SaveGame.LastMessages); i--)

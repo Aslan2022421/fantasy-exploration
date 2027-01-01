@@ -9,12 +9,12 @@ namespace FantasyExploration.Game;
 // 測試視窗（規格見 design/plan/test-mode.md）：只有測試的局打得開，右上的按鈕或 F12。做什麼都在引擎的 GameState.Testing
 internal sealed partial class GameScreen
 {
-    private static readonly string[] TestPages = { "去哪裡", "叫出東西", "作弊開關" };
-    private const int GoPage = 0, SpawnPage = 1, SwitchPage = 2;
-    private const int MostSpawned = 30, MostGiven = 999;
+    private static readonly string[] TestPages = { "去哪裡", "叫出東西", "冒險者", "時間天氣", "存取點", "作弊開關" };
+    private const int GoPage = 0, SpawnPage = 1, HeroPage = 2, TimePage = 3, PointPage = 4, SwitchPage = 5;
+    private const int MostSpawned = 30, MostGiven = 999, MostLevels = 50, MostXp = 1_000_000, MostPoints = 99, MostDays = 400, MostTurns = 500;
 
     // 每一頁、每一種清單停在哪一列；上次找的字
-    private readonly ListPlace[] testPages = { new(), new(), new() };
+    private readonly ListPlace[] testPages = TestPages.Select(_ => new ListPlace()).ToArray();
     private readonly Dictionary<string, ListPlace> testLists = new();
     private readonly Dictionary<bool, string> testSearch = new() { [true] = "", [false] = "" };
 
@@ -23,13 +23,16 @@ internal sealed partial class GameScreen
         if (game.IsTest) Add(new TestButton(uiFont, l.TextCell, FromButton(() => OpenTesting(GoPage))), l.MapW - TestButton.Cols * l.TextCell.X, l.Row);
     }
 
-    private void OpenTesting(int page) => OpenList(new WindowSpec("", page switch { GoPage => GoRows(), SpawnPage => SpawnRows(), _ => SwitchRows() })
+    private void OpenTesting(int page) => OpenList(new WindowSpec("", page switch
+    {
+        GoPage => GoRows(), SpawnPage => SpawnRows(), HeroPage => HeroRows(), TimePage => TimeRows(), PointPage => PointRows(() => OpenTesting(PointPage)), _ => SwitchRows(),
+    })
     {
         Tabs = TestPages, Tab = page, OnTab = OpenTesting, Place = testPages[page], MinRows = 9, Keys = new[] { (Keys.F12, (Action)CloseWindows) },
     });
 
-    private void OpenTestList(string title, List<ListRow> rows, Action back) => OpenList(new WindowSpec(title, rows)
-        { Back = back, Place = testLists.TryGetValue(title, out var place) ? place : testLists[title] = new ListPlace() });
+    private void OpenTestList(string title, List<ListRow> rows, Action back, int helpAt = 0) => OpenList(new WindowSpec(title, rows)
+        { Back = back, Place = testLists.TryGetValue(title, out var place) ? place : testLists[title] = new ListPlace(), HelpAt = helpAt });
 
     // 做完關掉視窗，回到地圖
     private void DoTest(Action act)
@@ -87,6 +90,76 @@ internal sealed partial class GameScreen
         if (rows.Count == 0) rows.Add(new ListRow(null, $"沒有叫「{testSearch[creatures]}」的", "", null, Dim: true));
         OpenTestList(KindTitle(creatures), rows, () => AskKind(creatures));
     }
+
+    // ---- 冒險者 ----
+
+    private List<ListRow> HeroRows()
+    {
+        void Back() => OpenTesting(HeroPage);
+        // 問一個數字，做完留在這一頁
+        ListRow Ask(string name, string title, int most, int start, Action<int> act) => new(null, name, "", () => AskNumber(new NumberSpec(title, most, start, n =>
+        {
+            act(n);
+            Redraw();
+            Back();
+        }, Back)));
+        return new List<ListRow>
+        {
+            new(null, "補滿生命，消除疲勞與狀態", "", () => DoTest(game.TestHeal)),
+            // 升級會跳視窗寫得到什麼，所以關掉這裡
+            new(null, "升級", $"現在 {game.Level} 級", () => AskNumber(new NumberSpec("升幾級？", MostLevels, 1, n => DoTest(() => game.TestLevelUp(n)), Back))),
+            new(null, "加經驗", $"現在 {game.Xp}", () => AskNumber(new NumberSpec("加多少經驗？", MostXp, 1000, n => DoTest(() => game.TestAddXp(n)), Back))),
+            new(null, "調屬性", "", OpenTestAttributes),
+            Ask("加屬性點", "加幾點？", MostPoints, 10, game.TestAddPoints),
+            Ask("加錢幣", "加幾枚？", 99_999, 1000, n => game.TestGive("Coin", n)),
+            new(null, "學會全部配方與食譜", "", () => { game.TestLearnAll(); Redraw(); Back(); }),
+            new(null, "加上狀態", "", () => OpenTestList("加上狀態", GameState.TestConditions.Select(c => new ListRow(null, c.Name, "", () =>
+            {
+                if (c.Timed) AskNumber(new NumberSpec($"{c.Name}幾回合？", MostTurns, 10, n => DoTest(() => game.TestAfflict(c, n)), Back));
+                else DoTest(() => game.TestAfflict(c, 0));
+            }) { Help = c.Help }).ToList(), Back, helpAt: 16)),
+        };
+    }
+
+    private void OpenTestAttributes() => OpenTestList("調屬性", GameState.Attributes.Select(a => new ListRow(null, a.Name, game.Player.GetStat(a.Stat)!.BaseValue.ToString(), () =>
+        AskNumber(new NumberSpec($"{a.Name}改成多少？", GameState.MaxAttribute, game.Player.GetStat(a.Stat)!.BaseValue, n =>
+        {
+            game.TestSetAttribute(a.Stat, n);
+            Redraw();
+            OpenTestAttributes();
+        }, OpenTestAttributes)))).ToList(), () => OpenTesting(HeroPage));
+
+    // ---- 時間與天氣 ----
+
+    private List<ListRow> TimeRows()
+    {
+        ListRow At(string name, int hour) => new(null, name, $"{hour:00}:00", () => DoTest(() => game.TestGoToHour(hour)));
+        ListRow Weather(string name, Sky? sky) => new(null, name, game.TestSky == sky ? "現在" : "", () => DoTest(() => game.TestSetSky(sky)));
+        return new List<ListRow>
+        {
+            At("天亮", 6), At("中午", 12), At("傍晚", 18), At("睡覺時間", 22), At("半夜", 0),
+            new(null, "過幾天", "", () => AskNumber(new NumberSpec("過幾天？", MostDays, 1, n => DoTest(() => game.TestPassTime((long)n * Calendar.TurnsPerDay)), () => OpenTesting(TimePage)))),
+            Weather("下雨", Sky.Rain), Weather("下大雪", Sky.Snow), Weather("放晴", Sky.Clear), Weather("照原本的天氣", null),
+        };
+    }
+
+    // ---- 存取點 ----
+
+    private List<SaveInfo> TestPoints => game.SavePath is { } path ? SaveGame.Points(path) : new();
+
+    // 一個存取點一列，選了回到那一刻，Delete 刪掉；again 是重開這一頁
+    private List<ListRow> PointRows(Action again)
+    {
+        var rows = TestPoints.Select(p => new ListRow(null, p.Problem != "" ? $"讀不了（{p.Problem}）" : $"等級 {p.Level}　{p.Place}", $"{p.Date}　{p.When:HH:mm:ss} 記的", () =>
+        {
+            if (app.BackTo(p.Path) is { } why) OpenList(new WindowSpec("存取點", new List<ListRow> { new(null, "我知道了", "空白鍵、Enter", again) }) { Text = why, Confirm = again, Back = again });
+        }, Dim: p.Problem != "") { Delete = () => { SaveGame.Delete(p.Path); again(); } }).ToList();
+        if (!game.PlayerDead) rows.Insert(0, new ListRow(null, "記住現在", "", () => { app.KeepPoint(); again(); }));
+        return rows;
+    }
+
+    // 死了之後：挑一個回去；不挑就回到「你死了」
+    private void OpenPointsAfterDeath() => OpenList(new WindowSpec("回到存取點", PointRows(OpenPointsAfterDeath)) { Back = () => { deathOpen = false; Redraw(); } });
 
     // ---- 作弊開關 ----
 

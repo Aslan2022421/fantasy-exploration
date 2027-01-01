@@ -241,7 +241,8 @@ public sealed partial class GameState
 
     internal void RecordDeath()
     {
-        if (SavePath is { } path) SaveGame.ArchiveDeath(this, path, DateTime.Now);
+        // 測試的局死了，存檔與存取點留著，回得去
+        if (SavePath is { } path && !(PlayerDead && Player.HasTag(TestTags.Mode))) SaveGame.ArchiveDeath(this, path, DateTime.Now);
     }
 
     // 看不看得清要不要看亮度（測試不管光線時關掉）

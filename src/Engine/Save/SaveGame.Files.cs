@@ -33,6 +33,23 @@ public static partial class SaveGame
         File.Copy(savePath, BackupPath(savePath, 1), overwrite: true);
     }
 
+    // ---- 測試模式的存取點：跟那一份存檔放在同一個資料夾，想留幾個就幾個 ----
+
+    private const string PointPrefix = "point-";
+    private static string FolderOf(string savePath) => Path.GetDirectoryName(Path.GetFullPath(savePath))!;
+
+    public static string NewPoint(string savePath, DateTime when)
+    {
+        var name = Path.Combine(FolderOf(savePath), PointPrefix + when.ToString("yyyyMMdd-HHmmss"));
+        var path = name + ".json";
+        for (var n = 2; File.Exists(path); n++) path = $"{name}-{n}.json";
+        return path;
+    }
+
+    // 剛記下的在前
+    public static List<SaveInfo> Points(string savePath) => !Directory.Exists(FolderOf(savePath)) ? new() : Directory.GetFiles(FolderOf(savePath), PointPrefix + "*.json")
+        .Select(p => ReadInfo(p, File.GetLastWriteTime(p))).OrderByDescending(i => i.When).ThenByDescending(i => i.Path, StringComparer.Ordinal).ToList();
+
     // 刪掉存檔；檔案已經不在就什麼都不做
     public static void Delete(string path)
     {

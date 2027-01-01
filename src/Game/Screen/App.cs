@@ -52,6 +52,27 @@ internal sealed class App(Fonts fonts, Layout layout, Settings settings, string 
         game.SavePath = SaveGame.NewSlot(TestSaves, DateTime.Now);
         playing = new GameScreen(this, game, fresh: false);
         Show(playing);
+        // 一開始就存一份，死了也回得到主選單的清單裡
+        SaveCurrent();
+    }
+
+    // 測試模式的存取點：把現在另存一份
+    public void KeepPoint()
+    {
+        if (playing?.Game is not { PlayerDead: false, SavePath: { } path } game) return;
+        try { SaveGame.Save(game, SaveGame.NewPoint(path, DateTime.Now)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { game.SaveFailed = true; }
+    }
+
+    // 回到那一刻，之後照樣存在同一份存檔；讀不了就回傳原因
+    public string? BackTo(string point)
+    {
+        if (playing?.Game.SavePath is not { } path || Read(point) is not { } game) return Unreadable;
+        game.SavePath = path;
+        game.TestShuffle(Environment.TickCount);
+        playing = new GameScreen(this, game, fresh: false);
+        Show(playing);
+        return null;
     }
 
     private const string Unreadable = "這份存檔讀不了。檔案還在，沒有動它。";

@@ -11,7 +11,7 @@ public sealed partial class GameState
     public bool UseWeather { get; set; } = Weather.OnByDefault;
 
     // 這一區的天空；世界地圖與地底是 Clear
-    public Sky SkyOver(Zone zone) => UseWeather && zone.Z == Zone.SurfaceZ
+    public Sky SkyOver(Zone zone) => zone.Z == Zone.SurfaceZ && TestSky is { } set ? set : UseWeather && zone.Z == Zone.SurfaceZ
         ? Weather.At(zone.WX / ZoneManager.ZonesPerCell, zone.WY / ZoneManager.ZonesPerCell, Now.Ticks) : Sky.Clear;
 
     // 淋在這一格的是什麼

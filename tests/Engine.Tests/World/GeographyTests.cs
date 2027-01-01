@@ -23,6 +23,15 @@ public class GeographyTests
     [Fact]
     public void 三種形狀都抽得到() => Assert.Equal(3, Worlds.Select(w => w.World.Shape).Distinct().Count());
 
+    // 只抽形狀與翻面，不算後面的雨和河（RawLand 是引擎內部的，所以用反射）。陸地太小會重抽，這裡看的是第一次抽到的
+    private static (WorldShape Shape, bool X, bool Y) FirstDraw(int seed)
+    {
+        var land = Activator.CreateInstance(RawLand, seed, 0)!;
+        return ((WorldShape)RawLand.GetProperty("Shape")!.GetValue(land)!, (bool)RawLand.GetProperty("FlipX")!.GetValue(land)!, (bool)RawLand.GetProperty("FlipY")!.GetValue(land)!);
+    }
+
+    private static readonly Type RawLand = typeof(Geography).Assembly.GetType("FantasyExploration.Engine.RawLand", throwOnError: true)!;
+
     // .NET 的 Random 拿到相差固定值的種子，抽出來的也差不多相差固定值；沒打散時，抽到半島就幾乎都不翻面
     [Theory]
     [InlineData(false)]
@@ -30,13 +39,22 @@ public class GeographyTests
     public void 每種形狀左右上下翻面都接近一半(bool big)
     {
         var rng = new Random(7);
-        var worlds = Enumerable.Range(0, 1500).Select(s => new Geography(big ? rng.Next() : s)).ToList();
+        var worlds = Enumerable.Range(0, 1500).Select(s => FirstDraw(big ? rng.Next() : s)).ToList();
         foreach (var shape in Enum.GetValues<WorldShape>())
         {
             var some = worlds.Where(w => w.Shape == shape).ToList();
-            Assert.InRange(some.Count(w => w.Flipped.X) / (double)some.Count, 0.4, 0.6);
-            Assert.InRange(some.Count(w => w.Flipped.Y) / (double)some.Count, 0.4, 0.6);
+            Assert.InRange(some.Count(w => w.X) / (double)some.Count, 0.4, 0.6);
+            Assert.InRange(some.Count(w => w.Y) / (double)some.Count, 0.4, 0.6);
         }
+    }
+
+    // 重抽時形狀不變，只有翻面重來
+    [Fact]
+    public void 做好的世界用的是抽到的形狀_翻面兩種都有()
+    {
+        Assert.All(Worlds, w => Assert.Equal(FirstDraw(w.Seed).Shape, w.World.Shape));
+        Assert.Equal(2, Worlds.Select(w => w.World.Flipped.X).Distinct().Count());
+        Assert.Equal(2, Worlds.Select(w => w.World.Flipped.Y).Distinct().Count());
     }
 
     [Fact]

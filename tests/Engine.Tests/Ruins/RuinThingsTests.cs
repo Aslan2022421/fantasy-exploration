@@ -24,6 +24,30 @@ public class RuinThingsTests
     private static IEnumerable<(Ruin Ruin, Zone Level)> Levels(ZoneManager zm) =>
         zm.Ruins.All.SelectMany(r => Enumerable.Range(Zone.SurfaceZ, r.Below.Count + 1).Select(z => (r, zm.GetZone(r.WX, r.WY, z))));
 
+    // 地底一層裡有什麼；只記數字，不留著整層，免得佔記憶體
+    private sealed record Seen(Ruin Ruin, Dictionary<string, int> Counts, int FullCoffins, List<(bool Flame, string Spawn, bool Open)> Traps, int Z, int Seed)
+    {
+        public int Count(string blueprint) => Counts.GetValueOrDefault(blueprint);
+    }
+
+    // 棺材、家具、機關三個測試看同一批，只生成一次：種子 0～3 每一層，4～7 只有陵墓
+    private static readonly Lazy<List<Seen>> Looked = new(() => (from seed in Enumerable.Range(0, 8)
+        let zm = new ZoneManager(seed)
+        from ruin in zm.Ruins.All
+        where seed < 4 || ruin.Kind == RuinKind.Tomb
+        from z in Enumerable.Range(Zone.SurfaceZ, ruin.Below.Count + 1)
+        select Look(seed, ruin, zm.GetZone(ruin.WX, ruin.WY, z))).ToList());
+
+    private static Seen Look(int seed, Ruin ruin, Zone level)
+    {
+        var all = level.AllObjects().ToList();
+        return new(ruin, all.GroupBy(o => o.Blueprint).ToDictionary(g => g.Key, g => g.Count()),
+            all.Count(o => o.Blueprint == RuinFurnisher.Coffin && o.GetPart<Inventory>()!.Objects.Count > 0),
+            all.Where(o => o.HasPart<WallTrap>()).Select(o => (o.GetPart<WallTrap>()!.Flame, o.GetPart<WallTrap>()!.Spawn,
+                RuinPlan.Sides.Any(s => level.ObjectsAt(o.X + s.dx, o.Y + s.dy).All(n => n.GetPart<Physics>()?.Solid != true)))).ToList(),
+            level.Z, seed);
+    }
+
     // 空的一局，冒險者站在正中間，周圍 10 格是空地，沒有別的東西
     private static GameState Arena(int seed = 3)
     {
@@ -219,16 +243,14 @@ public class RuinThingsTests
     public void 陵墓有棺材_死者爬起來的都推開了_其他的一半有陪葬品_打開不會跑出怪()
     {
         int full = 0, all = 0;
-        for (var seed = 0; seed < 8; seed++)
-            foreach (var (ruin, level) in Levels(new ZoneManager(seed)).Where(l => l.Ruin.Kind == RuinKind.Tomb && l.Level.Z > Zone.SurfaceZ))
-            {
-                var closed = level.AllObjects().Where(o => o.Blueprint == RuinFurnisher.Coffin).ToList();
-                var open = level.AllObjects().Count(o => o.Blueprint == "OpenCoffin");
-                if (ruin.Fate == RuinFate.Risen) { Assert.Empty(closed); Assert.True(open > 0); continue; }
-                Assert.Equal(0, open);
-                all += closed.Count;
-                full += closed.Count(o => o.GetPart<Inventory>()!.Objects.Count > 0);
-            }
+        foreach (var level in Looked.Value.Where(l => l.Ruin.Kind == RuinKind.Tomb && l.Z > Zone.SurfaceZ))
+        {
+            var (closed, open) = (level.Count(RuinFurnisher.Coffin), level.Count("OpenCoffin"));
+            if (level.Ruin.Fate == RuinFate.Risen) { Assert.Equal(0, closed); Assert.True(open > 0); continue; }
+            Assert.Equal(0, open);
+            all += closed;
+            full += level.FullCoffins;
+        }
         Assert.True(all > 100);
         Assert.InRange((double)full / all, 0.35, 0.65);
     }
@@ -237,14 +259,14 @@ public class RuinThingsTests
     [Trait("Speed", "Slow")]
     public void 家具看得出以前是做什麼的_神殿每層一座祭壇()
     {
-        for (var seed = 0; seed < 4; seed++)
-            foreach (var group in Levels(new ZoneManager(seed)).Where(l => l.Level.Z > Zone.SurfaceZ).GroupBy(l => l.Ruin))
-            {
-                int Count(string blueprint) => group.Sum(l => l.Level.AllObjects().Count(o => o.Blueprint == blueprint));
-                if (group.Key.Kind == RuinKind.Temple) Assert.Equal(group.Count(), Count("Altar"));
-                else Assert.Equal(0, Count("Altar"));
-                if (group.Key.Kind is RuinKind.Castle or RuinKind.Town or RuinKind.Tower) Assert.True(Count("Bed") + Count("Table") > group.Count());
-            }
+        foreach (var group in Looked.Value.Where(l => l.Seed < 4 && l.Z > Zone.SurfaceZ).GroupBy(l => (l.Seed, l.Ruin.WX, l.Ruin.WY)))
+        {
+            int Count(string blueprint) => group.Sum(l => l.Count(blueprint));
+            var kind = group.First().Ruin.Kind;
+            if (kind == RuinKind.Temple) Assert.Equal(group.Count(), Count("Altar"));
+            else Assert.Equal(0, Count("Altar"));
+            if (kind is RuinKind.Castle or RuinKind.Town or RuinKind.Tower) Assert.True(Count("Bed") + Count("Table") > group.Count());
+        }
     }
 
     // ---- 牆上的機關 ----
@@ -309,16 +331,14 @@ public class RuinThingsTests
     public void 機關放的是合那一階的蟲()
     {
         var count = 0;
-        for (var seed = 0; seed < 4; seed++)
-            foreach (var (ruin, level) in Levels(new ZoneManager(seed)))
-                foreach (var trap in level.AllObjects().Where(o => o.HasPart<WallTrap>()))
-                {
-                    count++;
-                    var wall = trap.GetPart<WallTrap>()!;
-                    if (wall.Flame) Assert.True(ruin.Tier >= 4);
-                    else Assert.Equal(ruin.Tier <= 2 ? "GiantCentipede" : "GiantBeetle", wall.Spawn);
-                    Assert.Contains(RuinPlan.Sides, s => level.ObjectsAt(trap.X + s.dx, trap.Y + s.dy).All(o => o.GetPart<Physics>()?.Solid != true));
-                }
+        foreach (var level in Looked.Value.Where(l => l.Seed < 4))
+            foreach (var trap in level.Traps)
+            {
+                count++;
+                if (trap.Flame) Assert.True(level.Ruin.Tier >= 4);
+                else Assert.Equal(level.Ruin.Tier <= 2 ? "GiantCentipede" : "GiantBeetle", trap.Spawn);
+                Assert.True(trap.Open);
+            }
         Assert.InRange(count, 20, 90);
     }
 }

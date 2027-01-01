@@ -3,11 +3,28 @@ using FantasyExploration.Engine;
 namespace FantasyExploration.Engine.Tests;
 
 // R22：聚落郊外放東西：田（照地形作物、屬於村子）、村民 0～4 個、大約六區一間房子；路與洞口走得到
-public class OutskirtsTests
+public class OutskirtsTests : IClassFixture<OutskirtsTests.Shared>
 {
-    public OutskirtsTests() => TestData.Load();
+    private readonly Shared shared;
 
-    private static List<(ZoneManager zm, Settlement s, (int x, int y) p)> Sample(int worlds = 4)
+    public OutskirtsTests(Shared shared) => this.shared = shared;
+
+    // 幾個測試看同一批郊外，只生成一次，只讀不改；這一類跑完就放掉，不佔記憶體
+    public sealed class Shared
+    {
+        public List<(ZoneManager zm, Settlement s, (int x, int y) p)> All { get; }
+
+        public Shared()
+        {
+            TestData.Load();
+            All = Sample(8);
+        }
+    }
+
+    // 前幾個世界的郊外
+    private List<(ZoneManager zm, Settlement s, (int x, int y) p)> Worlds(int count) => shared.All.Where(t => t.zm.WorldSeed <= count).ToList();
+
+    private static List<(ZoneManager zm, Settlement s, (int x, int y) p)> Sample(int worlds)
     {
         var list = new List<(ZoneManager, Settlement, (int, int))>();
         foreach (var seed in Enumerable.Range(1, worlds))
@@ -28,7 +45,7 @@ public class OutskirtsTests
     [Trait("Speed", "Slow")]
     public void 郊外田一到兩塊_用那個地形的作物_屬於村子且分散()
     {
-        var zones = Sample();
+        var zones = Worlds(4);
         Assert.NotEmpty(zones);
         var farmland = 0;
         var sizes = new List<(int w, int h)>();
@@ -87,7 +104,7 @@ public class OutskirtsTests
     [Trait("Speed", "Slow")]
     public void 郊外村民零到四個_沒有商人與村長_都是村子的人()
     {
-        var zones = Sample();
+        var zones = Worlds(4);
         var seen = 0;
         foreach (var (zm, s, p) in zones)
         {
@@ -138,7 +155,7 @@ public class OutskirtsTests
     [Trait("Speed", "Slow")]
     public void 郊外房子大約六區一間_門走得到_東西都是村子的()
     {
-        var zones = Sample(worlds: 8);
+        var zones = Worlds(8);
         var houseZones = zones.Count(t => t.zm.GetZone(t.p.x, t.p.y, Zone.SurfaceZ).AllObjects().Any(o => o.Tags.ContainsKey("House")));
         Assert.InRange(houseZones, 1, zones.Count / 3 + 2);
         foreach (var z in zones.Select(t => t.zm.GetZone(t.p.x, t.p.y, Zone.SurfaceZ)).Where(z => z.AllObjects().Any(o => o.Tags.ContainsKey("House"))))

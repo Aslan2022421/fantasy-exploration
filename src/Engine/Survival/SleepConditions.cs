@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 睡著（出處：本機 Qud 2.0.213 的 Effects.Asleep）：不能行動、不能說話，閃避值 -12，打中牠的穿透 +4。
-// 睡著時躺下（ProneEffect），醒來後還躺著，自己睡的走動時才站起。受傷就醒，暈眩 3～4 回合；旁邊的人可以叫醒牠，不暈眩。Voluntary 是自願睡的（冒險者睡床）；
+// 睡著時躺下（ProneEffect），醒來後還躺著，自己睡的走動時才站起；冒險者自己睡的，醒來就站著，被打醒的下一次行動先站起來（使用者定）。受傷就醒，暈眩 3～4 回合；旁邊的人可以叫醒牠，不暈眩。Voluntary 是自願睡的（冒險者睡床）；
 // 不是自願的醒來後 3～5 回合不會再睡著
 public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<EndTurnEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
@@ -21,6 +21,9 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
     // 睡床鋪：疲勞停住，不恢復
     public bool KeepsFatigue { get; set; }
     public bool LongRest { get; set; }
+
+    // 是被打醒的
+    private bool hurt;
 
     public override string Name => "睡著";
     public override string Details => "不能行動，閃避值 -12，被打中時穿透 +4，箭一定閃不掉。受傷會醒來，還會暈眩一陣子。";
@@ -45,11 +48,21 @@ public sealed class AsleepEffect : Effect, IHandle<TookDamageEvent>, IHandle<End
     public override void OnRemove()
     {
         if (!Voluntary) Parent.ApplyEffect(new WakefulEffect { Duration = Rng.Next(3, 6) });
+        else if (Parent.HasTag("Player")) GetUp();
         if (Parent.FindGame() is { } game) Parent.GetPart<Brain>()?.StayUp((int)game.Actions.Turns + GameState.AwakeTurns);
+    }
+
+    // 當成被打倒在地的，下次輪到自己就自動站起；不是被打醒、身體也動得了的馬上站著
+    private void GetUp()
+    {
+        if (Parent.GetEffect<ProneEffect>() is not { } prone) return;
+        prone.StandNextTurn();
+        if (!hurt && Parent.IsMobile) Parent.RemoveEffect(prone);
     }
 
     public bool HandleEvent(TookDamageEvent e)
     {
+        hurt = true;
         Parent.RemoveEffect(this);
         Parent.ApplyEffect(new DazedEffect { Duration = Rng.Next(3, 5) });
         return true;

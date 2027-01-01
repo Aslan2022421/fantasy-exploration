@@ -113,7 +113,7 @@ public sealed class DazedEffect : Effect
 }
 
 // 倒地（Prone）：不是自願的，下次輪到自己而且能動就自動站起，用掉那一次行動；攢好的能量不變（Qud 的 ForfeitTurn EnergyNeutral）。
-// 自願躺下的（睡覺）走動時才站起，多花一個動作。已經倒地、有 NoProne 標籤（沒有腳、扎根）的不會倒
+// 自願躺下的（睡覺）走動時才站起，多花一個動作；冒險者睡醒另外處理（AsleepEffect.GetUp）。已經倒地、有 NoProne 標籤（沒有腳、扎根）的不會倒
 public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const string StandUp = "BeStoodUp";
@@ -173,6 +173,9 @@ public sealed class ProneEffect : Effect, IHandle<BeginTakeActionEvent>, IHandle
         Parent.GetStat(Stats.Energy)!.BaseValue -= ActionManager.ActionCost;
         Parent.RemoveEffect(this);
     }
+
+    // 不再是自願躺著：下次輪到自己就自動站起來
+    internal void StandNextTurn() => Voluntary = false;
 
     // 站起來了，壓著他的東西也跟著鬆開（Qud 的 Immobilized.LinkedToProne）
     public override void OnRemove() => Parent.RemoveEffects(e => e is ImmobilizedEffect { LinkedToProne: true });

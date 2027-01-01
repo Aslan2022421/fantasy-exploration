@@ -149,11 +149,9 @@ public class SleepTests
         Assert.Equal(new[] { "你躺下了。", "你睡著了。" }, g.Log.TakeLast(2));
         Assert.Equal(dodge - 12 - 5 - 3, g.Player.DodgeValue);
         while (g.TickAuto()) { }
-        // 醒來原地打架不用站起來，走開才站
-        g.Wait();
-        Assert.True(g.Player.HasEffect<ProneEffect>());
-        g.PlayerStep(1, 0);
-        Assert.Contains("你站起來了。", g.Log);
+        // 醒來就站著，不另外花時間
+        Assert.False(g.Player.HasEffect<ProneEffect>());
+        Assert.Equal(new[] { "你醒來了。", "你站起來了。", "你結束睡覺。" }, g.Log.TakeLast(3));
         Assert.Equal(before, ConditionTests.Numbers(g.Player));
     }
 
@@ -175,14 +173,12 @@ public class SleepTests
         for (var i = 0; i < 30; i++) Assert.True(g.TickAuto());
         g.InterruptAuto("你按了鍵");
         Assert.False(g.AutoRunning);
-        // 醒來還躺著
-        Assert.True(Assert.Single(g.Player.Effects) is ProneEffect { Voluntary: true });
+        Assert.Empty(g.Player.Effects);
         Assert.Contains("你停下睡覺，因為你按了鍵。", g.Log);
         Assert.Equal(30, g.TurnsSurvived - start);
         var x = g.Player.X;
         g.PlayerStep(1, 0);
-        // 站起來一個動作，走一步一個動作
-        Assert.Equal((x + 1, 32L), (g.Player.X, g.TurnsSurvived - start));
+        Assert.Equal((x + 1, 31L), (g.Player.X, g.TurnsSurvived - start));
         Assert.Empty(g.Player.Effects);
     }
 
@@ -203,6 +199,25 @@ public class SleepTests
         Assert.True(g.Player.HasEffect<DazedEffect>());
         Assert.Equal(1, Math.Abs(wolf.X - g.Player.X));
         Assert.Contains("你醒來了。", g.Log);
+        // 輪到冒險者下決定時已經站起來了
+        Assert.False(g.Player.HasEffect<ProneEffect>());
+        Assert.Contains("你站起來了。", g.Log);
+    }
+
+    [Fact]
+    public void 被打醒的先躺著_下一次行動自動站起來_花一個動作()
+    {
+        var (g, bed) = Bedroom(0);
+        g.Sleep(bed, 600);
+        Assert.True(g.TickAuto());
+        Damage.Deal(g.Player, 1);
+        Assert.False(g.Player.HasEffect<AsleepEffect>());
+        Assert.True(g.Player.GetEffect<ProneEffect>() is { Voluntary: false });
+        // 等待 1 回合、站起來 1 回合
+        var start = g.TurnsSurvived;
+        g.Wait();
+        Assert.False(g.Player.HasEffect<ProneEffect>());
+        Assert.Equal(2, g.TurnsSurvived - start);
     }
 
     [Theory]
@@ -238,7 +253,7 @@ public class SleepTests
         while (back.TickAuto()) ticks++;
         Assert.Equal(100, ticks);
         Assert.Equal(g.TurnsSurvived + 100, back.TurnsSurvived);
-        Assert.True(Assert.Single(back.Player.Effects) is ProneEffect { Voluntary: true });
+        Assert.Empty(back.Player.Effects);
     }
 
     [Theory]
@@ -273,7 +288,7 @@ public class SleepTests
         if (broken) Damage.Deal(bed, 250);
         else g.Zone.Remove(bed);
         Assert.False(g.AutoRunning);
-        Assert.True(Assert.Single(g.Player.Effects) is ProneEffect);
+        Assert.Empty(g.Player.Effects);
         Assert.Contains(broken ? "你停下睡覺，因為床壞了。" : "你停下睡覺，因為床不在了。", g.Log);
     }
 

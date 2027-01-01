@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 種麥的村子，穀倉的糧箱裝著麥子：郊外的農夫收下的麥子，超過自己留的都送回村裡（GameState.Farming），一天送一次。
+// 種麥的村子，穀倉的糧箱（沒有穀倉的是磨坊的藤籃）裝著麥子：郊外的農夫收下的麥子，超過自己留的都送回村裡（GameState.Farming），一天送一次。
 // 磨坊與釀酒工坊的人從這裡拿（GameState.Processing）。
 // 簡化：村民的差事只在同一區走，所以送回來的那一段路看不到，直接算進糧箱；做了會跨區走的村民再換
 public sealed class WheatStore : Part, IHandle<EndTurnEvent>
@@ -12,6 +12,9 @@ public sealed class WheatStore : Part, IHandle<EndTurnEvent>
     // 上次送到是哪一天（Calendar.Ticks 算的天數）
     public int LastDay { get; set; } = NotYet;
 
+    // 上次不到一份、留到下一天再算的零頭；每個糧箱記一樣的
+    public double Leftover { get; set; }
+
     public bool HandleEvent(EndTurnEvent e)
     {
         if (Parent.Zone is not { World: { Game: { } game } world } zone || game.Zone != zone) return true;
@@ -22,7 +25,9 @@ public sealed class WheatStore : Part, IHandle<EndTurnEvent>
         var stores = zone.AllObjects().Select(o => o.GetPart<WheatStore>()).OfType<WheatStore>().ToList();
         foreach (var s in stores) s.LastDay = day;
         if (days <= 0 || zone.World.HomeOf(zone.WX, zone.WY) is not { } home) return true;
-        var left = (int)(days * PerDay(world, home));
+        var grown = days * PerDay(world, home) + Leftover;
+        var left = (int)grown;
+        foreach (var s in stores) s.Leftover = grown - (int)grown;
         foreach (var s in stores) left -= s.Fill(left, e.Rng);
         return true;
     }

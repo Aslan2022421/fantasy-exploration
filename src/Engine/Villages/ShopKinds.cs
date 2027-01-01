@@ -16,7 +16,7 @@ public sealed record ShopKind(string Blueprint, string Sells, string Word = "mer
         new("Innkeeper", "酒"),
         new("InnClerk", "酒"),
         new("Greengrocer", "蘆葦根", Goods: "goods.veg"),
-        new("Miller", "麵粉"),
+        new("Miller", "麵粉、餅乾", Goods: "goods.miller"),
         new("MarketApothecary", "藥草、繃帶、藥水", "apothecary"),
         new("MarketFruit", "水果", Goods: "goods.fruit"),
         new("MarketFish", "魚肉", Goods: "goods.fish"),

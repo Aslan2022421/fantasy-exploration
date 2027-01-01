@@ -76,7 +76,7 @@ public sealed class Fatigue : Part, IHandle<EndTurnEvent>, IHandle<DrankLiquidEv
     // 每種成分各送一次；水、酒、樹液才算，摻了別的照比例
     public bool HandleEvent(DrankLiquidEvent e)
     {
-        if (e.Liquid is "Water" or "Wine" or "Cider" or "Sap") Recover(Bite * e.Permille / 1000);
+        if (e.Liquid is "Water" or "Wine" or "Cider" or "Beer" or "Sap") Recover(Bite * e.Permille / 1000);
         return true;
     }
 

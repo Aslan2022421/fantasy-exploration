@@ -1,17 +1,15 @@
 namespace FantasyExploration.Engine;
 
 // 村民閒下來做什麼（使用者定：盡量減少沒有意義的走動）：有事才出門，做了就做一陣子，沒事留在原地或回家坐著，不在村裡隨便走。
-// 白天去工作（GameState.Working）或喝酒（GameState.Tavern）；傍晚去旅店，坐不下的到廣場兩個兩個聊天，快十點才回家。
+// 白天去工作（GameState.Working）或喝酒（GameState.Tavern）；傍晚去旅店，跟旁邊坐著的人聊天，九點到十點陸續回家；坐不下的直接回家。
 // 工作、喝酒多久是自訂的
 public sealed partial class GameState
 {
-    private const string ToChat = "Chat";
-
     private const int WorkTurns = 3 * Calendar.TurnsPerHour, WorkSpread = 2 * Calendar.TurnsPerHour,
         DrinkTurns = 3 * Calendar.TurnsPerHour / 2, DrinkSpread = Calendar.TurnsPerHour;
 
-    // 傍晚的喝酒與聊天，在睡覺時間之前這麼多回合內陸續散場
-    private const int LeaveEarly = Calendar.TurnsPerHour / 2;
+    // 旅店在睡覺時間之前這麼多回合內陸續散場（使用者定，21:00～22:00）
+    private const int LeaveEarly = Calendar.TurnsPerHour;
 
     // 不是守著一個地方的村民
     internal static bool IsVillager(GameObject c) => c.BlueprintTag("Shopper") != null && !c.IsTrader && !c.HasTag("Notable");
@@ -24,14 +22,15 @@ public sealed partial class GameState
         return now + Math.Min(turns + rng.Next(spread), Now.TurnsUntilNight);
     }
 
-    // 工作、喝酒、聊天做到一半：留在那裡。做完了收拾，坐旅店的把位子讓出來
+    // 工作、喝酒做到一半：留在那裡。做完了收拾，坐旅店的把位子讓出來
     internal bool StayBusy(GameObject c, Brain brain)
     {
         if (brain.BusyUntil == 0) return false;
         var working = c.GetEffect<WorkingEffect>();
         var sitting = c.GetEffect<SittingEffect>();
-        if (Actions.Turns < brain.BusyUntil && !ShouldSleep(c, brain) && (sitting?.Seat != null || working != null && (working.Does != Chatting || HasPartner(c))))
+        if (Actions.Turns < brain.BusyUntil && !ShouldSleep(c, brain) && (sitting?.Seat != null || working != null))
         {
+            ChatBeside(c);
             brain.Pause(rng.Next(10));
             return true;
         }
@@ -53,39 +52,39 @@ public sealed partial class GameState
 
     // 去做下一件事
     internal bool SpendTime(GameObject c, Brain brain) =>
-        IsEvening(brain) ? GoDrinking(c, brain) || GoChatting(c, brain) || GoHome(c, brain) : GoSomewhere(c, brain) || GoHome(c, brain);
+        IsEvening(brain) ? GoDrinking(c, brain) || GoHome(c, brain) : GoSomewhere(c, brain) || GoHome(c, brain);
 
     // ---- 聊天 ----
 
-    private const string Chatting = "聊天";
+    // 坐在旅店、幾格以內也坐著的人算在旁邊：桌子兩側的椅子隔兩格
+    private const int ChatRange = 2;
 
-    // 旁邊有人一起聊，或對方還在走過來
-    private bool HasPartner(GameObject c) =>
-        c.Zone!.Creatures.Any(o => o != c && !o.IsDead && (o.GetEffect<WorkingEffect>()?.Does == Chatting ? Gap(c, o.X, o.Y) <= 1
-            : o.GetPart<Brain>() is { Errand: ToChat } b && Gap(c, b.ErrandX, b.ErrandY) <= 1));
+    private static bool InTavernSeat(GameObject o) => IsVillager(o) && !o.IsDead && !o.IsCompanion && !o.HasEffect<AsleepEffect>()
+        && o.GetEffect<SittingEffect>()?.Seat?.Blueprint == VillageBuilder.TavernChair;
 
-    // 傍晚找一個也閒著的人，兩個一起走到廣場上
-    private bool GoChatting(GameObject c, Brain brain)
+    // 一起聊天的人；沒有坐在旅店、旁邊沒有人是 null
+    internal static GameObject? ChatPartner(GameObject c) => c.Zone != null && InTavernSeat(c)
+        ? c.Zone.Creatures.FirstOrDefault(o => o != c && Gap(c, o.X, o.Y) <= ChatRange && InTavernSeat(o)) : null;
+
+    private static void ChatBeside(GameObject c)
     {
-        if (!IsVillager(c) || !IsEvening(brain) || Now.TurnOfDay >= Bedtime - Calendar.TurnsPerHour || c.Zone is not { Z: Zone.SurfaceZ } zone || !World.HasHouses(zone.WX, zone.WY)) return false;
-        var free = zone.Creatures.Where(o => o != c && IsVillager(o) && !o.IsDead && !o.IsCompanion && !o.HasEffect<AsleepEffect>()
-            && o.GetPart<Brain>() is { Wanders: true, BusyUntil: 0, Errand: "", TargetId: 0, StrollSteps: 0 } b && IsEvening(b)).ToList();
-        if (free.Count == 0) return false;
-        var spots = VillagePlan.Of(World, zone.WX, zone.WY).Square.Cells.Where(p => zone.CanEnter(c, p.x, p.y) && zone.ObjectsAt(p.x, p.y).All(o => o.HasTag("Floor"))).ToList();
-        var pairs = spots.SelectMany(p => spots.Where(q => q.y == p.y && q.x == p.x + 1).Select(q => (p, q))).ToList();
-        if (pairs.Count == 0) return false;
-        var (mine, other) = pairs[rng.Next(pairs.Count)];
-        var partner = free.MinBy(o => Gap(o, other.x, other.y))!;
-        partner.GetPart<Brain>()!.SetErrand(ToChat, other.x, other.y);
-        partner.GetPart<Brain>()!.Pause(0);
-        Begin(c, brain, ToChat, mine.x, mine.y);
-        return true;
+        if (ChatPartner(c) is not { } other) return;
+        foreach (var o in new[] { c, other })
+            if (!o.HasEffect<ChattingEffect>()) o.ApplyEffect(new ChattingEffect());
     }
+}
 
-    private void StartChatting(GameObject c, Brain brain)
+// 坐在旅店跟旁邊的人聊天：只用來看得出他在聊天，自己站起來、旁邊沒人了就停
+public sealed class ChattingEffect : Effect, IHandle<EndTurnEvent>
+{
+    public ChattingEffect() => Duration = Indefinite;
+
+    public override string Name => "聊天";
+    public override bool CountsDown => false;
+
+    public bool HandleEvent(EndTurnEvent e)
     {
-        if (c.GetEffect<WorkingEffect>() is { } before) c.RemoveEffect(before);
-        c.ApplyEffect(new WorkingEffect { Does = Chatting, AtX = c.X, AtY = c.Y });
-        brain.KeepBusy(BusyTill(0, 1));
+        if (GameState.ChatPartner(Parent) == null) Parent.RemoveEffect(this);
+        return true;
     }
 }

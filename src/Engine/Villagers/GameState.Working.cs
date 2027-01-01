@@ -15,7 +15,7 @@ public sealed partial class GameState
         if (!IsVillager(c) || !Now.IsDay || c.Zone is not { } zone) return false;
         if (GoDeliver(c, brain)) return true;
         var now = (int)Actions.Turns;
-        var places = zone.AllObjects().Where(o => o.GetPart<Workplace>() is { } w && !o.IsBroken && o.Owner == brain.Faction && now - w.LastIdleUsed >= IdleReuse).ToArray();
+        var places = zone.AllObjects().Where(o => o.GetPart<Workplace>() is { } w && !o.IsBroken && MayUse(brain, o, w) && now - w.LastIdleUsed >= IdleReuse).ToArray();
         rng.Shuffle(places);
         foreach (var place in places)
         {

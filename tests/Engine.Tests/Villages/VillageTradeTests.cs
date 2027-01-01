@@ -46,7 +46,8 @@ public class VillageTradeTests
     public void 開局村每個人都能交易_買得到也賣得掉()
     {
         var g = new GameState(3);
-        foreach (var o in Folk(g.Zone))
+        // 白天酒與錢都在老闆手上，酒館夥計接班才有東西賣
+        foreach (var o in Folk(g.Zone).Where(o => o.Blueprint != VillageBuilder.InnClerk))
         {
             Beside(g, o);
             Assert.True(g.CanTrade(o, out var reason), $"{o.Name}：{reason}");
@@ -166,7 +167,7 @@ public class VillageTradeTests
             foreach (var room in plan.Houses.Skip(1).Where(h => h.IsHome).Select(h => h.Cells.ToHashSet()))
             {
                 // 沒有自己房子的店家借住家，屋裡會多他的東西
-                if (zone.Creatures.Any(o => o.IsTrader && plan.HouseOf(o.Blueprint) == null)) continue;
+                if (zone.Creatures.Any(o => o.IsTrader && plan.HouseOf(VillageBuilder.IsInnStaff(o) ? VillageBuilder.Innkeeper : o.Blueprint) == null)) continue;
                 all++;
                 if (In(room, "Bed").Count > 0) { Assert.InRange(In(room, "Chair").Count, 0, 1); continue; }
                 if (In(room, "Chair").Count > 0) { seating++; Assert.InRange(In(room, "Chair").Count, 2, 4); }

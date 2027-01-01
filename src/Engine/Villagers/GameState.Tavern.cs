@@ -38,7 +38,8 @@ public sealed partial class GameState
         return true;
     }
 
-    // 到了椅子那一格：坐下，點一杯，老闆的貨就少一杯。每種至少留一杯給冒險者，跟村民買東西一樣；沒有酒就只是坐著
+    // 到了椅子那一格：坐下，點一杯。自己釀酒的村子，老闆的貨就少一杯，每種留一杯給冒險者，只剩一杯就坐著不點（使用者定）；
+    // 沒有釀酒工坊的不扣，老闆的酒是外面買來的，等補貨
     private void SitAndDrink(GameObject c, Brain brain)
     {
         if (c.Zone!.ObjectsAt(c.X, c.Y).FirstOrDefault(o => o.HasPart<Chair>() && !o.IsBroken) is not { } chair) return;
@@ -46,9 +47,11 @@ public sealed partial class GameState
         c.ApplyEffect(new SittingEffect { ChairX = chair.X, ChairY = chair.Y });
         brain.KeepBusy(BusyTill(DrinkTurns, DrinkSpread));
         if (OpenTavern(c.Zone!) is not { } keeper) return;
-        var drinks = keeper.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Mug>() && !o.IsImportant && o.Count > 1).ToList();
+        var brews = c.Zone!.AllObjects().Any(o => o.GetPart<Workplace>() is { Fills.Length: > 0 });
+        var drinks = keeper.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Mug>() && !o.IsImportant && (!brews || o.Count > 1)).ToList();
         if (drinks.Count == 0) return;
-        var drink = drinks[rng.Next(drinks.Count)].Split(1);
+        var drink = drinks[rng.Next(drinks.Count)];
+        if (brews) drink = drink.Split(1);
         Pay(keeper, drink.ValueEach);
         if (c.Zone == Zone && Visible[c.X, c.Y]) Log.Add($"{c.Name}點了{drink.PlainName}。");
     }

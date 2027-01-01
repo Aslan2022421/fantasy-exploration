@@ -39,7 +39,6 @@ public sealed partial class GameState
         if (errand == ToShop) { BuyBeside(c, brain); return; }
         if (errand == ToDrink) { SitAndDrink(c, brain); return; }
         if (errand == ToWork) { WorkBeside(c, brain); return; }
-        if (errand == ToChat) { StartChatting(c, brain); return; }
         if (errand == ToFetch) { FetchBeside(c, brain); return; }
         if (errand == ToDeliver) { DeliverBeside(c); return; }
         if (errand == ToStairs) { ClimbHere(c); return; }

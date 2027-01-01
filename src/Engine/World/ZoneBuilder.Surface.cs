@@ -69,6 +69,7 @@ public static partial class ZoneBuilder
             RoadShape.IntoVillage(zm, zone, plan.Square.Center);
             VillageBuilder.AssignBeds(zone, plan, elder: center, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BedSalt)));
             VillageBuilder.AddKitchen(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.KitchenSalt)));
+            if (center) WorkHouses.OpenKitchen(zm, zone);
             return zone;
         }
         // R22：聚落範圍裡沒有建築的區是郊外；R33：郊外不放會攻擊人的生物與隊伍（Qud 的 VillageOutskirts.BuildZone 也先清掉原本的生物）
@@ -78,7 +79,7 @@ public static partial class ZoneBuilder
         if (ruin != null) RuinBuilder.AddOutside(zm, zone, ruin, (sx, sy), rng);
         foreach (var o in Enumerable.Range(0, Dice.Roll(Terrains.Tag(land, "SpecialCount", "0"), rng)).Select(_ => GameObjectFactory.Create(Terrains.Tag(land, "Special"), rng))) DropSomewhere(zone, o, rng);
         ScatterItems(zone, rng);
-        MineBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, MineBuilder.Salt)), always: MineBuilder.Promised(zm, wx, wy));
+        MineBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, MineBuilder.Salt)), always: zm.PromisesMine(wx, wy));
         PlantBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, PlantBuilder.Salt)));
         if (ruin == null && !outskirts) HeroParties.Place(zm, zone, packs);
         AddFish(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, FishSalt)));

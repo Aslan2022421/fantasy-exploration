@@ -57,7 +57,7 @@ public class WheatTests : IClassFixture<WheatTests.Shared>
             }
             if (town.Size != SettlementSize.Small) continue;
             var miller = Assert.Single(zone.Creatures, o => o.Blueprint == "Miller");
-            Assert.Equal("麵粉", ShopKind.Of(miller).Sells);
+            Assert.Equal("麵粉、餅乾", ShopKind.Of(miller).Sells);
             Assert.Equal(GameState.MostCarried, Has(miller, "Flour"));
         }
         Assert.True(crates > 0 && mills > 0);
@@ -152,19 +152,19 @@ public class WheatTests : IClassFixture<WheatTests.Shared>
         Assert.Equal(0, Total(g, "Flour"));
     }
 
-    // 酒的名字還沒定，先拿葡萄酒試規則：1 份作物 5 份酒，一批佔一個空桶，喝完桶才空出來
+    // 1 份作物 5 份酒，一批佔一個空桶，喝完桶才空出來
     [Fact]
     public void 釀酒_一份作物五杯_要空桶_喝完才有桶再釀()
     {
-        var (g, _, _, _, keeper) = Yard("Still", "WineMug", 3, "Innkeeper");
+        var (g, _, _, _, keeper) = Yard("Still", "BeerMug", 3, "Innkeeper");
         for (var i = 0; i < 200; i++) Step(g);
-        Assert.Equal((3, 0), (Total(g, "Wheat"), Total(g, "WineMug")));
+        Assert.Equal((3, 0), (Total(g, "Wheat"), Total(g, "BeerMug")));
         Thing(g, WorkHouses.Barrel, 16, 3);
-        Assert.True(Until(g, 600, () => Has(keeper, "WineMug") == 5));
+        Assert.True(Until(g, 600, () => Has(keeper, "BeerMug") == 5));
         for (var i = 0; i < 100; i++) Step(g);
-        Assert.Equal((2, 5), (Total(g, "Wheat"), Total(g, "WineMug")));
-        keeper.GetPart<Inventory>()!.Objects.RemoveAll(o => o.Blueprint == "WineMug");
-        Assert.True(Until(g, 600, () => Has(keeper, "WineMug") == 5));
+        Assert.Equal((2, 5), (Total(g, "Wheat"), Total(g, "BeerMug")));
+        keeper.GetPart<Inventory>()!.Objects.RemoveAll(o => o.Blueprint == "BeerMug");
+        Assert.True(Until(g, 600, () => Has(keeper, "BeerMug") == 5));
         Assert.Equal(1, Total(g, "Wheat"));
     }
 
@@ -217,5 +217,112 @@ public class WheatTests : IClassFixture<WheatTests.Shared>
         g.Wait();
         g.Wait();
         Assert.Equal(GameState.MostCarried, Has(crate, "Wheat"));
+    }
+
+    [Fact]
+    public void 沒有空桶就不站著釀()
+    {
+        var (g, who, _, _, _) = Yard("Still", "BeerMug", 3, "Innkeeper");
+        for (var i = 0; i < 300; i++)
+        {
+            g.Wait();
+            Assert.False(who.HasEffect<WorkingEffect>());
+        }
+    }
+
+    [Fact]
+    public void 麵粉先留一批給廚房_兩份做兩份餅乾_送給磨坊主人()
+    {
+        var (g, _, crate, _, miller) = Yard("Quern", "Flour", 2, "Miller");
+        // 店裡已經滿了，廚房要的照樣磨
+        var full = GameObjectFactory.Create("Flour");
+        full.GetPart<Stacker>()!.Count = GameState.MostCarried;
+        Restocker.TakeLocal(miller, full);
+        var oven = GameObjectFactory.Create("Oven");
+        oven.AddPart(new Workplace { Does = "烤餅乾", Uses = "Flour", Needs = 2, Yield = 2, Makes = WorkHouses.Biscuit, SellsTo = "Miller" });
+        g.Zone.Add(oven, g.Player.X + 14, g.Player.Y + 5);
+        Assert.True(Until(g, 2000, () => Has(miller, "Biscuit") > 0));
+        Assert.Equal((0, 2), (Total(g, "Wheat"), Total(g, "Biscuit")));
+        Assert.Equal(0, Has(crate, "Flour"));
+        Assert.InRange(Has(miller, "Flour"), 1, GameState.MostCarried);
+    }
+
+    [Fact]
+    public void 餅乾五枚_恢復一千_小麥啤酒跟別的酒一樣_會醉()
+    {
+        Assert.Equal(5, GameObjectFactory.Create("Biscuit").ValueEach);
+        Assert.Equal(GameObjectFactory.Create("CiderMug").ValueEach, GameObjectFactory.Create("BeerMug").ValueEach);
+        var g = ConditionTests.Field();
+        var fatigue = g.Player.GetPart<Fatigue>() ?? g.Player.AddPart(new Fatigue());
+        fatigue.Value = 5000;
+        g.Perform(g.Bag.Add(GameObjectFactory.Create("BeerMug")), Mug.DrinkIt);
+        Assert.InRange(fatigue.Value, 3900, 4100);
+        Assert.Contains("你喝了一杯小麥啤酒。", g.Log);
+        Assert.Equal(1, g.Player.GetPart<Alcohol>()!.Servings);
+    }
+
+    // 郊外只剩十株麥子：一天不到半份，攢到第三天有一份
+    [Fact]
+    public void 一天不到一份的零頭留到下一天_存讀檔還在()
+    {
+        var g = new GameState(1);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
+        var home = (x: g.Zone.WX, y: g.Zone.WY);
+        var plants = ZoneManager.OutskirtsOf(g.World.SettlementAt(home.x, home.y)!).Select(p => g.World.GetZone(p.x, p.y, Zone.SurfaceZ))
+            .SelectMany(z => z.AllObjects().Where(o => o.Blueprint == WheatStore.Plant).ToList()).ToList();
+        foreach (var o in plants.Skip(10)) o.Zone!.Remove(o);
+        var perDay = WheatStore.PerDay(g.World, home);
+        Assert.InRange(perDay, 0.34, 0.99);
+        List<GameObject> Crates() => g.Zone.AllObjects().Where(o => o.HasPart<WheatStore>()).ToList();
+        foreach (var o in Crates()) o.GetPart<Inventory>()!.Objects.Clear();
+        g.Wait();
+        for (var day = 1; day <= 3; day++)
+        {
+            foreach (var o in Crates()) o.GetPart<WheatStore>()!.LastDay--;
+            g.Wait();
+            Assert.Equal((int)(day * perDay), Crates().Sum(o => Has(o, "Wheat")));
+            g = ConditionTests.Reload(g);
+            Assert.All(Crates(), o => Assert.Equal(day * perDay % 1, o.GetPart<WheatStore>()!.Leftover, 6));
+        }
+        Assert.True(Crates().Sum(o => Has(o, "Wheat")) > 0);
+    }
+
+    [Fact]
+    public void 沒蓋成穀倉的_麥子放在磨坊的藤籃()
+    {
+        var zm = Enumerable.Range(1, 30).Select(seed => new ZoneManager(seed)).First(zm => VillageTrades.LivelihoodOf(zm, zm.Villages[0].x, zm.Villages[0].y) == "種麥"
+            && VillagePlan.Of(zm, zm.Villages[0].x, zm.Villages[0].y).HouseOf("Granary") == null);
+        var (x, y) = zm.Villages[0];
+        var (zone, mill) = (zm.GetZone(x, y, Zone.SurfaceZ), VillagePlan.Of(zm, x, y).HouseOf("Mill")!);
+        var stores = zone.AllObjects().Where(o => o.HasPart<WheatStore>()).ToList();
+        Assert.NotEmpty(stores);
+        Assert.All(stores, o => Assert.True(mill.Covers(o.X, o.Y) && Has(o, "Wheat") == GameState.MostCarried));
+    }
+
+    // 真的村子過三天：麥子變成麵粉、餅乾、小麥啤酒，都送到店裡；老闆一直有酒賣
+    [Fact]
+    [Trait("Speed", "Slow")]
+    public void 種麥的村子過三天_磨麵粉_烤餅乾_釀小麥啤酒_都送到店裡()
+    {
+        // 第一個蓋了釀酒工坊的開局村
+        var g = new GameState(Enumerable.Range(1, 30).First(seed => new ZoneManager(seed) is var zm && VillagePlan.Of(zm, zm.Villages[0].x, zm.Villages[0].y).HouseOf("Brewery") != null));
+        TestData.NeverTired(g);
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 1_000_000;
+        Assert.Equal("種麥", VillageTrades.LivelihoodOf(g.World, g.Zone.WX, g.Zone.WY));
+        var miller = g.Zone.Creatures.Single(o => o.Blueprint == "Miller");
+        var seen = new Dictionary<string, int>();
+        var (flour, delivered) = (Has(miller, "Flour"), 0);
+        int Mugs(string blueprint) => g.World.Zones.Values.Where(z => (z.WX, z.WY) == (g.Zone.WX, g.Zone.WY)).SelectMany(z => z.Creatures).Where(VillageBuilder.IsInnStaff).Sum(o => Has(o, blueprint));
+        for (var i = 0; i < 3 * Calendar.TurnsPerDay; i++)
+        {
+            g.Wait();
+            delivered += Math.Max(0, Has(miller, "Flour") - flour);
+            flour = Has(miller, "Flour");
+            seen["Biscuit"] = Math.Max(seen.GetValueOrDefault("Biscuit"), Has(miller, "Biscuit"));
+            seen["BeerMug"] = Math.Max(seen.GetValueOrDefault("BeerMug"), Mugs("BeerMug"));
+            Assert.True(Mugs("WineMug") > 0 && Mugs("CiderMug") > 0);
+        }
+        Assert.True(delivered > 0 && seen["Biscuit"] > 0 && seen["BeerMug"] > 0, $"麵粉 {delivered}、餅乾 {seen["Biscuit"]}、小麥啤酒 {seen["BeerMug"]}");
+        Assert.True(Mugs("BeerMug") > 0);
     }
 }

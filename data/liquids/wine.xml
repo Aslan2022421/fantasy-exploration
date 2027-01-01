@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 酒（G3）：自訂，格式見 src/Engine/Liquids.cs。蒸發比水快一點（3），一份值半枚錢幣；喝了跟水一樣恢復疲勞，醉意由 Alcohol 零件算（GameState.DrankEffect 的 Wine）。
-     葡萄酒紅、蘋果酒黃，兩種都用 Drink="Wine" -->
+     葡萄酒紅、蘋果酒黃、小麥啤酒棕（DF 的 soft wheat beer 是 6:0:0），都用 Drink="Wine" -->
 <liquids>
   <!-- Wine -->
   <liquid Name="Wine" DisplayName="葡萄酒" Adjective="帶酒" Smeared="溼了" Color="Red" Weight="0.5" Evaporativity="3" Value="0.5"
@@ -8,4 +8,7 @@
   <!-- Cider -->
   <liquid Name="Cider" DisplayName="蘋果酒" Adjective="帶蘋果酒" Smeared="溼了" Color="Yellow" Weight="0.5" Evaporativity="3" Value="0.5"
     Fluidity="30" Combustibility="0" ThermalConductivity="30" DrinkText="甜甜的，帶一點蘋果香。" Drink="Wine" />
+  <!-- Beer：種麥的村子自己釀的，數字照蘋果酒 -->
+  <liquid Name="Beer" DisplayName="小麥啤酒" Adjective="帶小麥啤酒" Smeared="溼了" Color="Brown" Weight="0.5" Evaporativity="3" Value="0.5"
+    Fluidity="30" Combustibility="0" ThermalConductivity="30" DrinkText="有一點苦，喝完嘴裡都是麥子的香味。" Drink="Wine" />
 </liquids>

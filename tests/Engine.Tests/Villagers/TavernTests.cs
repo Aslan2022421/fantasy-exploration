@@ -28,7 +28,7 @@ public class TavernTests
     }
 
     // 空地上一個老闆、一張酒館椅子、一個會閒晃的村民
-    private static (GameState g, GameObject keeper, GameObject chair, GameObject who) Bar()
+    private static (GameState g, GameObject keeper, GameObject chair, GameObject who) Bar(bool brewery = false)
     {
         var g = ConditionTests.Field();
         g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
@@ -38,13 +38,17 @@ public class TavernTests
         g.Zone.Add(chair, g.Player.X + 14, g.Player.Y);
         var who = ConditionTests.Put(g, "Villager", 6, 0, hostile: false);
         who.GetPart<Brain>()!.Wanders = true;
+        // 有蒸餾器就是自己釀酒的村子
+        if (brewery) g.Zone.Add(GameObjectFactory.Create("Still"), g.Player.X + 18, g.Player.Y);
         return (g, keeper, chair, who);
     }
 
-    [Fact]
-    public void 村民來坐下點酒_錢給老闆()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void 村民來坐下點酒_錢給老闆_自己釀酒的村子才少一杯(bool brewery)
     {
-        var (g, keeper, chair, who) = Bar();
+        var (g, keeper, chair, who) = Bar(brewery);
         var coins = GameState.CoinsOf(keeper);
         int Mugs() => keeper.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Mug>()).Sum(o => o.Count);
         var mugs = Mugs();
@@ -53,7 +57,7 @@ public class TavernTests
         Assert.Equal((chair.X, chair.Y), (who.X, who.Y));
         Assert.True(who.HasEffect<SittingEffect>());
         Assert.Equal(coins + 1, GameState.CoinsOf(keeper));
-        Assert.Equal(mugs - 1, Mugs());
+        Assert.Equal(brewery ? mugs - 1 : mugs, Mugs());
         // 坐著的時候人不動
         for (var i = 0; i < 5000 && who.HasEffect<SittingEffect>(); i++)
         {
@@ -66,7 +70,7 @@ public class TavernTests
     [Fact]
     public void 每種酒留一杯給冒險者_只剩一杯就坐著不點()
     {
-        var (g, keeper, _, who) = Bar();
+        var (g, keeper, _, who) = Bar(brewery: true);
         foreach (var o in keeper.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Mug>())) o.GetPart<Stacker>()!.Count = 1;
         for (var i = 0; i < 3000 && !who.HasEffect<SittingEffect>(); i++) g.Wait();
         Assert.True(who.HasEffect<SittingEffect>());

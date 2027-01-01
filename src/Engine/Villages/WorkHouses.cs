@@ -115,8 +115,18 @@ public static class WorkHouses
         return list;
     }
 
-    // 麥子釀成哪一種酒（一杯的藍圖名）。名字還沒定，所以是空的：有人在釀酒工坊做事，但是不用麥子、也沒有酒
-    private const string Brewed = "";
+    // 麥子釀成哪一種酒（一杯的藍圖名）
+    private const string Brewed = "BeerMug";
+
+    public const string Biscuit = "Biscuit";
+
+    // 種麥的村子，廚房的灶也有人來做餅乾：2 份麵粉做 2 份（DF），送給磨坊主人賣
+    public static void OpenKitchen(ZoneManager zm, Zone zone)
+    {
+        if (VillageTrades.LivelihoodOf(zm, zone.WX, zone.WY) != "種麥") return;
+        foreach (var o in zone.AllObjects().Where(o => o.HasPart<Oven>() && !o.HasPart<Workplace>()).ToList())
+            o.AddPart(new Workplace { Does = "烤餅乾", Uses = VillageTrades.Flour, Needs = 2, Yield = 2, Makes = Biscuit, SellsTo = VillageTrades.Miller });
+    }
 
     // 在那裡工作做得出什麼（藍圖名），歸工作的人；空的是沒有東西。毒腺一個 50 枚，不讓村民人人都有
     private static string MadeIn(ZoneManager zm, int wx, int wy, string use)
@@ -145,7 +155,8 @@ public static class WorkHouses
             var room = house.Cells.ToHashSet();
             if (kind.Id == Graveyard) { AddGraves(zone, house, rng); continue; }
             var made = MadeIn(zm, zone.WX, zone.WY, kind.Id);
-            var wheat = kind.Id == "Granary" && VillageTrades.LivelihoodOf(zm, zone.WX, zone.WY) == "種麥";
+            // 麥子放在穀倉的糧箱；地不夠沒蓋成穀倉的，放在磨坊的藤籃
+            var store = VillageTrades.LivelihoodOf(zm, zone.WX, zone.WY) != "種麥" ? "" : kind.Id == "Granary" ? "GrainCrate" : kind.Id == "Mill" && plan.HouseOf("Granary") == null ? "Basket" : "";
             var spots = VillageBuilder.FreeSpots(zone, room);
             foreach (var (thing, min, max) in kind.Things)
                 for (var left = rng.Next(min, max + 1); left > 0; left--)
@@ -160,7 +171,7 @@ public static class WorkHouses
                     foreach (var o in zone.ObjectsAt(at.x, at.y).ToList())
                     {
                         o.GetPart<Workplace>()?.Make(made);
-                        if (wheat && o.Blueprint == "GrainCrate") o.AddPart(new WheatStore()).Fill(GameState.MostCarried, rng);
+                        if (o.Blueprint == store) o.AddPart(new WheatStore()).Fill(GameState.MostCarried, rng);
                     }
                 }
         }

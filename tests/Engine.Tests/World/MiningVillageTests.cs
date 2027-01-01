@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 靠採礦維生的聚落，郊外真的有礦坑（MineBuilder.Promised）
+// 靠採礦維生的聚落，郊外真的有礦坑（ZoneManager.PromisesMine）
 public class MiningVillageTests
 {
     public MiningVillageTests() => TestData.Load();
@@ -22,9 +22,12 @@ public class MiningVillageTests
                     let p = (x: v.x + dx, y: v.y + dy) where !s.Zones.Contains(p) select p).ToList();
                 if (outskirts.Count == 0) continue;
                 villages++;
-                var sure = outskirts.Where(p => MineBuilder.Promised(zm, p.x, p.y)).ToList();
+                var sure = outskirts.Where(p => zm.PromisesMine(p.x, p.y)).ToList();
                 Assert.InRange(sure.Count, 0, 1);
                 promised += sure.Count;
+                // 試生成看到的，跟真的走進去一樣
+                Assert.True(zm.HoldsMine(sure[0].x, sure[0].y));
+                Assert.Contains(zm.GetZone(sure[0].x, sure[0].y, Zone.SurfaceZ).AllObjects(), o => o.HasPart<Mine>());
                 Assert.Contains(outskirts, p => MineBuilder.Expected(zm, p.x, p.y));
                 var ore = VillageTrades.ProductOf(zm, v.x, v.y, "採礦");
                 // 說好的那幾區先看，找到就不用生成其他的
@@ -35,5 +38,13 @@ public class MiningVillageTests
         }
         Assert.True(villages >= 5 && promised > 0, $"採礦村 {villages}，保底 {promised}");
         Assert.True(missing.Count == 0, $"{missing.Count}/{villages}：{string.Join("、", missing)}");
+    }
+
+    [Fact]
+    public void 抽中的那一區放不下就換下一區_都放不下就沒有()
+    {
+        var order = new[] { (1, 1), (2, 1), (3, 1) };
+        Assert.Equal((2, 1), ZoneManager.FirstFit(order, p => p != (1, 1)));
+        Assert.Null(ZoneManager.FirstFit(order, _ => false));
     }
 }

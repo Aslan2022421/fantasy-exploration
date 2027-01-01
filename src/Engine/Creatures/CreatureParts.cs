@@ -90,7 +90,7 @@ public sealed class Brain : Part, IHandle<TookDamageEvent>
     public int AwakeUntil { get; set; }
     internal void StayUp(int until) => AwakeUntil = until;
 
-    // 正在工作、喝酒、聊天，做到第幾回合；0 是沒有（GameState.Leisure）
+    // 正在工作、喝酒，做到第幾回合；0 是沒有（GameState.Leisure）
     public int BusyUntil { get; set; }
     internal void KeepBusy(int until) => BusyUntil = until;
 

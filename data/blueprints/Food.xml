@@ -52,6 +52,13 @@
     <description>陶杯裡的蘋果酒，聞起來甜甜的。</description>
   </object>
 
+  <!-- 釀酒工坊用麥子釀的（WorkHouses.Brewed），價錢照別的酒 -->
+  <object Name="BeerMug" Inherits="WineMug">
+    <part Name="Render" DisplayName="一杯小麥啤酒" Color="Brown" />
+    <part Name="Mug" Holds="Beer" />
+    <description>陶杯裡的小麥啤酒，上面浮著一層細細的泡沫。</description>
+  </object>
+
   <object Name="Food" Inherits="Item">
     <part Name="Render" DisplayName="食物" RenderString="%" Color="Brown" RenderLayer="4" />
     <part Name="Physics" Takeable="true" Weight="1" />
@@ -83,6 +90,13 @@
     <part Name="Render" DisplayName="木瓜" Color="Brown" />
     <part Name="Preservable" Result="DriedPapaya" />
     <description>熟透的木瓜，切開是橘紅色的果肉。</description>
+  </object>
+
+  <!-- 餅乾：5 枚是使用者定的；DF 的公式是兩疊麵粉 20＋20＝40，除以 4 是 10 -->
+  <object Name="Biscuit" Inherits="Food">
+    <part Name="Render" DisplayName="餅乾" Color="Yellow" />
+    <part Name="Commerce" Value="5" />
+    <description>烤得硬硬的小圓餅，咬下去會掉屑。</description>
   </object>
 
   <object Name="ColdBerry" Inherits="Food">

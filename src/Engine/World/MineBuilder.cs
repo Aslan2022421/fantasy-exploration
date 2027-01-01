@@ -12,21 +12,11 @@ public static class MineBuilder
     // 離區的邊緣至少幾格
     public const int Margin = 2;
 
-    // 這一區還沒生成時也答得出來：抽到了，或是採礦村說好有的那一區
-    public static bool Expected(ZoneManager zm, int wx, int wy) => Roll(zm, wx, wy) < Percent || Promised(zm, wx, wy);
-
-    // 靠採礦維生的聚落，郊外至少有一處：每一區都沒抽到時，抽到最小的那一區一定放。9 區都有建築的沒有郊外，就沒有
-    public static bool Promised(ZoneManager zm, int wx, int wy)
-    {
-        if (zm.SettlementAt(wx, wy) is not { } s || s.Zones.Contains((wx, wy)) || VillageTrades.LivelihoodOf(zm, s.Home.x, s.Home.y) != "採礦") return false;
-        var outskirts = (from dx in Enumerable.Range(-1, 3) from dy in Enumerable.Range(-1, 3)
-            let p = (x: s.Home.x + dx, y: s.Home.y + dy)
-            where !s.Zones.Contains(p) orderby Roll(zm, p.x, p.y), p.x, p.y select p).ToList();
-        return Roll(zm, outskirts[0].x, outskirts[0].y) >= Percent && outskirts[0] == (wx, wy);
-    }
+    // 這一區還沒生成時也答得出來：抽到了，或是採礦村說好有的那一區（ZoneManager.PromisesMine）
+    public static bool Expected(ZoneManager zm, int wx, int wy) => Roll(zm, wx, wy) < Percent || zm.PromisesMine(wx, wy);
 
     // 跟 Place 第一次抽的一樣
-    private static int Roll(ZoneManager zm, int wx, int wy) => new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)).Next(100);
+    internal static int Roll(ZoneManager zm, int wx, int wy) => new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Salt)).Next(100);
 
     // always 是不管有沒有抽到都放
     public static void Place(Zone zone, string land, Random rng, bool always = false)

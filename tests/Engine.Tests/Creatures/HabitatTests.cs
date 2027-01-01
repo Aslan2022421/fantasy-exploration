@@ -162,4 +162,25 @@ public class HabitatTests
         }
         Assert.True(count > 10);
     }
+
+    // 近的湖住的是岸邊地形的生物，發光魚另外放；海也用大湖那一張生物表，不能跟著有
+    [Fact]
+    [Trait("Speed", "Slow")]
+    public void 近的湖與大湖都有發光魚_海與蘆葦沼沒有()
+    {
+        List<Zone> Some(string land, int most) => (from seed in Enumerable.Range(1, 8) let world = new ZoneManager(seed)
+            from p in (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
+                where world.TerrainAt(x, y) == land && world.SettlementAt(x, y) == null select (x, y)).Take(5)
+            select world.GetZone(p.x, p.y, Zone.SurfaceZ)).Take(most).ToList();
+        int Fish(Zone z) => z.Creatures.Count(o => o.Blueprint == "Glowfish");
+        foreach (var land in new[] { TerrainFeatures.SmallLake, TerrainFeatures.Lake })
+        {
+            var zones = Some(land, 20);
+            Assert.True(zones.Count >= 10, land);
+            // 75% 的區有，留寬一點
+            Assert.InRange(zones.Count(z => Fish(z) > 0) / (double)zones.Count, 0.45, 1);
+            Assert.All(zones, z => Assert.InRange(Fish(z), 0, 8));
+        }
+        foreach (var land in new[] { TerrainFeatures.Sea, TerrainFeatures.Shoal, TerrainFeatures.DeepSea, "WorldReedMarsh" }) Assert.All(Some(land, 10), z => Assert.Equal(0, Fish(z)));
+    }
 }

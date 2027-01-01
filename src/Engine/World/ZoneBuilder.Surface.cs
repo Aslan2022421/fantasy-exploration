@@ -3,6 +3,9 @@ namespace FantasyExploration.Engine;
 // 地表的一區：地面、植物、岩石、水照地形的標籤（data/blueprints/WorldTerrain*.xml），形狀在 SurfaceShapes 與 RiverShape，走不走得通在 SurfacePaths
 public static partial class ZoneBuilder
 {
+    // 湖裡的魚用自己的亂數，不動那一區原本放的東西
+    private const int FishSalt = 134;
+
     // 只鋪地面的一區，收進世界裡（GameState 的 openField）
     internal static Zone OpenField(ZoneManager zm, int wx, int wy)
     {
@@ -78,9 +81,18 @@ public static partial class ZoneBuilder
         MineBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, MineBuilder.Salt)));
         PlantBuilder.Place(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, PlantBuilder.Salt)));
         if (ruin == null && !outskirts) HeroParties.Place(zm, zone, packs);
+        AddFish(zone, land, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, FishSalt)));
         // 再照地形放田、村民與零星的房子
         if (outskirts) VillageOutskirts.Add(zone, land, zm, rng);
         return zone;
+    }
+
+    // 湖與大湖水裡的魚（地形標籤 Fish）：看地形本身，不看住著哪種地形的生物，近的湖才會有，海不會有
+    private static void AddFish(Zone zone, string land, Random rng)
+    {
+        if (Terrains.Tag(land, "Fish") is not { Length: > 0 } table) return;
+        foreach (var (blueprint, count) in Populations.Roll(table, rng))
+            for (var i = 0; i < count; i++) Place(zone, blueprint, rng, null, null);
     }
 
     // 每一格鋪上路、橋、地面、水或蓋在上面的植物，再放擋路的東西；深水自己就是地面。floors 是指定要鋪什麼的那幾格（遺跡）

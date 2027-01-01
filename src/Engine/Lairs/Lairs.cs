@@ -99,9 +99,11 @@ public sealed class Lairs
         _ => rng.Next(2, 4) + rng.Next(2) + rng.Next(2) + rng.Next(2) + 1,
     };
 
-    // 那個地形的哪些生物當得了主人：一開始就敵視人、會走動、離得開水
+    // 那個地形的哪些生物當得了主人：一開始就敵視人、會走動、離得開水。標籤 NoLairs 的地形不放據點；
+    // 哪些地形放得下會影響每一處據點抽到哪裡，改了舊存檔的據點就對不上
     public static List<string> OwnersIn(string land)
     {
+        if (GameObjectFactory.Get(land).Tags.ContainsKey("NoLairs")) return new();
         var kinds = Populations.BlueprintsIn(Terrains.Tag(land, "Creatures"));
         if (Terrains.Number(land, "PartyPercent") > 0) kinds.Add("Goblin");
         return kinds.Distinct().Where(kind =>

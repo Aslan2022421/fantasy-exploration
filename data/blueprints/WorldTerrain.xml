@@ -182,8 +182,9 @@
     <part Name="RandomGlyph" Glyphs=".,`'" />
   </object>
 
+  <!-- 長在沼澤與河岸，採不了。矮人要塞的 CATTAIL，長在各種溼地（ANY_WETLAND） -->
   <object Name="Reeds" Inherits="Floor">
-    <part Name="Render" DisplayName="蘆葦" RenderString="|" Color="Cyan" />
+    <part Name="Render" DisplayName="香蒲" RenderString="|" Color="Cyan" />
     <part Name="RandomGlyph" Glyphs="&quot;|" />
   </object>
 

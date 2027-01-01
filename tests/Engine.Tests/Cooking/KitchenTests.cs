@@ -114,6 +114,8 @@ public class KitchenTests
     [InlineData("ColdBerry", 5, "寒地漿果醬", 2)]
     [InlineData("ReedRoot", 3, "蘆葦根束", 0.01)]
     [InlineData("Banana", 1, "香蕉乾", 8)]
+    [InlineData("Mango", 1, "芒果乾", 8)]
+    [InlineData("Papaya", 1, "木瓜乾", 8)]
     public void 醃一份變幾份_重量零_價錢照Qud(string raw, int number, string name, double value)
     {
         var (g, oven) = ByOven();

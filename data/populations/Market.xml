@@ -54,11 +54,13 @@
 
   <!-- ==== 貨 ==== -->
 
-  <!-- AppleMerchantInventory 的 Starapple 2～3（我們是寒地漿果）；香蕉照 BananaRancherInventory 的 Banana 1～2 -->
+  <!-- AppleMerchantInventory 的 Starapple 2～3（我們是寒地漿果）；香蕉照 BananaRancherInventory 的 Banana 1～2，芒果與木瓜照香蕉 -->
   <population Name="Market Fruit 1">
     <group>
       <object Blueprint="ColdBerry" Number="2-3" />
       <object Blueprint="Banana" Number="1-2" />
+      <object Blueprint="Mango" Number="1-2" />
+      <object Blueprint="Papaya" Number="1-2" />
       <!-- R18：水果商 10% 有食譜書 -->
       <object Blueprint="Cookbook" Chance="10" />
       <object Blueprint="Coin" Number="4d65-4" />

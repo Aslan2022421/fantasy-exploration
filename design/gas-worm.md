@@ -30,7 +30,7 @@
 | 其他行動 | 不打人、不移動 | 同上（每次行動都花掉） |
 | 繞路 | 不友好的把旁邊一圈當成 97 | `GetAdjacentNavigationWeightEvent` |
 | 數值 | 23 級、生命 150、護甲 0，原本就有，沒改 | `FungusPuffer` |
-| 出現 | 蘑菇林 75%、2～7 株（原本就有）；任何階級的一般洞穴 5／130 × 50%、0～2 株，約 1.3% 的洞穴有 | `RainbowWoodZoneGlobals`、`CaveGlobals` 的 Mushroomy |
+| 出現 | 蘑菇林 75%、0～2 株（使用者定，Qud 是 2～7）；任何階級的一般洞穴 5／130 × 50%、0～2 株，約 1.3% 的洞穴有 | `RainbowWoodZoneGlobals`、`CaveGlobals` 的 Mushroomy |
 
 洞穴那一份在 `data/populations/CaveGlobals.xml`，亂數編號 85。86～89 沒有用到。
 

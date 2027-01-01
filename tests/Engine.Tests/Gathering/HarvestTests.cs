@@ -47,6 +47,8 @@ public class HarvestTests
     [InlineData("LemongrassPlant", "Lemongrass", "香茅")]
     [InlineData("ReedRootPlant", "ReedRoot", "蘆葦根")]
     [InlineData("BananaTree", "Banana", "香蕉")]
+    [InlineData("MangoTree", "Mango", "芒果")]
+    [InlineData("PapayaTree", "Papaya", "木瓜")]
     public void 熟的採得到一到兩個_花一個動作_採完留著變沒熟(string plant, string product, string name)
     {
         var g = Quiet();
@@ -138,16 +140,18 @@ public class HarvestTests
     private static long DayOfYear(GameState g) => g.Now.Ticks / Day % Calendar.DaysPerYear;
 
     [Theory]
-    [InlineData(50, 50)]
-    [InlineData(120, 345)]
-    [InlineData(200, 265)]
-    public void 香蕉採完等到下一次進入產季(int pickedOn, int daysToSeason)
+    [InlineData("BananaTree", 50, 50)]
+    [InlineData("BananaTree", 120, 345)]
+    [InlineData("BananaTree", 200, 265)]
+    [InlineData("MangoTree", 120, 345)]
+    [InlineData("PapayaTree", 200, 265)]
+    public void 果樹採完等到下一次進入產季(string tree, int pickedOn, int daysToSeason)
     {
         var g = Quiet();
         g.Actions.Segments += (pickedOn - DayOfYear(g) + Calendar.DaysPerYear) % Calendar.DaysPerYear * Day * ActionManager.SegmentsPerTurn;
         g.Wait();
         Assert.Equal(pickedOn, DayOfYear(g));
-        var (o, h) = Beside(g, "BananaTree");
+        var (o, h) = Beside(g, tree);
         g.Perform(o, Harvestable.Harvest);
         Leave(g, (daysToSeason - 1) * Day);
         Assert.False(h.Ripe);
@@ -293,7 +297,9 @@ public class HarvestTests
     [InlineData("WorldDesert", "AloePlant", 1, 4, 100)]
     [InlineData("WorldJungle", "LemongrassPlant", 2, 5, 100)]
     [InlineData("WorldReedMarsh", "ReedRootPlant", 160, 200, 5)]
-    [InlineData("WorldBananaGrove", "BananaTree", 1, 2000, 2)]
+    [InlineData("WorldBananaGrove", "BananaTree", 1, 2000, 6)]
+    [InlineData("WorldBananaGrove", "MangoTree", 1, 2000, 6)]
+    [InlineData("WorldBananaGrove", "PapayaTree", 1, 2000, 6)]
     [Trait("Speed", "Slow")]
     public void 各地形長出該有的植株_熟的比例差不多_不長在路上與別的東西上(string land, string plant, int min, int max, int percent)
     {
@@ -306,7 +312,7 @@ public class HarvestTests
             var here = z.AllObjects().Where(o => o.Blueprint == plant).ToList();
             Assert.InRange(here.Count, min, max);
             all.AddRange(here);
-            if (plant == "BananaTree") continue;
+            if (land == "WorldBananaGrove") continue;
             Assert.All(here, o =>
             {
                 Assert.False(o.GetPart<Physics>()!.Solid || o.GetPart<Physics>()!.Takeable);

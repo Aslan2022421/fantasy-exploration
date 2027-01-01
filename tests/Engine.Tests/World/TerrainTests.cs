@@ -7,6 +7,13 @@ public class TerrainTests
 {
     public TerrainTests() => TestData.Load();
 
+    [Fact]
+    public void 蘆葦沼只有採得到的蘆葦_沼澤的叫香蒲()
+    {
+        Assert.Equal(("", "Reeds", "Reeds"), (Terrains.Tag("WorldReedMarsh", "Cover"), Terrains.Tag("WorldMarsh", "Cover"), Terrains.Tag("WorldRiver", "Cover")));
+        Assert.Equal(("香蒲", "蘆葦"), (GameObjectFactory.Create("Reeds").Name, GameObjectFactory.Get("ReedRootPlant").Parts.First(p => p.Name == "Render").Attrs["DisplayName"]));
+    }
+
     public static TheoryData<string> KindData => new(Kinds.Except(new[] { TerrainFeatures.DeepSea, TerrainFeatures.Shoal }).ToArray());
 
     private static readonly string[] Kinds =

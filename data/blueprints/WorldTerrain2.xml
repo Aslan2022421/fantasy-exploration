@@ -3,13 +3,15 @@
   其餘 11 種地形。標籤的意思在 WorldTerrain.xml，這裡多出來的：
   WaterPercent、DeepPercent 整區幾成有水、幾成是走不過去的深水，WaterCover、WaterCoverPercent 長在淺水裡的；River 是一條流過去的河；
   RockGrain 岩石碎不碎（越大塊越小）；Craters 幾圈隕坑；Rooms 幾間房間，GapPercent 牆塌掉幾成。形狀在 src/Engine/SurfaceShapes.cs。
+  Fish 是水裡另外放哪一張表的魚，不管那一格住著哪種地形的生物；NoLairs 不放據點。
   Floor、Cover 是陸地上的，村莊那一區沒有水與岩石，只有它們。
   Segments 與階級照本機 Qud 2.0.213 的 WorldTerrain.xml；LostPercent 照現有地形用 12；PartyPercent 照各地形的 PerSector 表。
   樹與特產數量的出處寫在各自前面；水、岩石、隕坑、房間的多寡是自訂。
   世界地圖上的顏色只用暗的 8 色：去過的格子會亮一階（GameState.RefreshWorldMap）。
 -->
 <objects>
-  <!-- TerrainWatervine（沿用鹽沼的 ZoneGlobals：零星樹約 7；蘆葦多寡自訂） -->
+  <!-- TerrainWatervine（沿用鹽沼的 ZoneGlobals：零星樹約 7）。蘆葦只有採得到的那一種（Plant）。
+       巨蛙會敵視人，但這裡不放據點（NoLairs，見 Lairs.OwnersIn） -->
   <object Name="WorldReedMarsh" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="蘆葦沼" RenderString="|" Color="Green" />
     <part Name="TerrainTravel" Segments="1250" LostPercent="12" />
@@ -17,13 +19,13 @@
     <tag Name="Rain" Value="3" />
     <tag Name="Floor" Value="Mud" />
     <tag Name="Marks" Value="MudMarks" />
-    <tag Name="Cover" Value="Reeds" />
-    <tag Name="CoverPercent" Value="45" />
+    <tag Name="CoverPercent" Value="0" />
     <tag Name="Groves" Value="1" />
     <tag Name="Loose" Value="7" />
     <tag Name="Trees" Value="BanyanTree,WillowTree,AlderTree" />
     <tag Name="WaterPercent" Value="38" />
     <tag Name="Creatures" Value="ReedMarsh" />
+    <tag Name="NoLairs" />
     <tag Name="PartyPercent" Value="0" />
     <tag Name="Plant" Value="ReedRootPlant" />
     <tag Name="PlantCount" Value="160-200" />
@@ -88,7 +90,7 @@
     <tag Name="SpecialCount" Value="1-2" />
   </object>
 
-  <!-- TerrainBananaGrove（Banana Tree 12d8；香蕉數量照 Yonderbrush 那一列 3-12） -->
+  <!-- TerrainBananaGrove（Banana Tree 12d8）；芒果與木瓜是使用者加的，三種樹機會一樣 -->
   <object Name="WorldBananaGrove" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="果林" RenderString="♣" Color="Brown" />
     <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
@@ -100,7 +102,7 @@
     <tag Name="CoverPercent" Value="30" />
     <tag Name="Groves" Value="8" />
     <tag Name="Loose" Value="55" />
-    <tag Name="Trees" Value="BananaTree" />
+    <tag Name="Trees" Value="BananaTree,MangoTree,PapayaTree" />
     <tag Name="Creatures" Value="BananaGrove" />
     <tag Name="PartyPercent" Value="0" />
   </object>
@@ -158,6 +160,7 @@
     <tag Name="WaterCover" Value="WaterWeed" />
     <tag Name="WaterCoverPercent" Value="18" />
     <tag Name="Creatures" Value="GreatLake" />
+    <tag Name="Fish" Value="LakeFish" />
     <tag Name="PartyPercent" Value="0" />
     <tag Name="Special" Value="Pearl" />
     <tag Name="SpecialCount" Value="1-2" />
@@ -255,14 +258,27 @@
     <part Name="Render" DisplayName="晶花" RenderString="*" Color="LightMagenta" />
   </object>
 
-  <!-- 熟的機率照 Qud 的 Banana Tree 1:50；第 100～166 天有果實照矮人要塞 -->
+  <!-- 三種果樹熟的機率都是 6%（使用者定；Qud 的 Banana Tree 是 1:50）。第 100～166 天有果實照矮人要塞的 BANANA、MANGO、PAPAYA（GROWTH_TIMING 都是 120000:200000），
+       只管採過的什麼時候再結。木瓜樹的字照矮人要塞的 TREE_TILE -->
   <object Name="BananaTree" Inherits="OakTree">
     <removepart Name="Choppable" />
     <part Name="Render" DisplayName="香蕉樹" RenderString="♠" Color="Yellow" />
-    <part Name="Harvestable" Product="Banana" RipePercent="2" SeasonStart="100" SeasonEnd="166" RipeColor="Yellow" UnripeColor="Green" />
+    <part Name="Harvestable" Product="Banana" RipePercent="6" SeasonStart="100" SeasonEnd="166" RipeColor="Yellow" UnripeColor="Green" />
     <stat Name="Hitpoints" Value="25" />
     <stat Name="AV" Value="2" />
     <description>葉子又寬又大，結果時一串串掛下來。</description>
+  </object>
+
+  <object Name="MangoTree" Inherits="BananaTree">
+    <part Name="Render" DisplayName="芒果樹" RenderString="♣" />
+    <part Name="Harvestable" Product="Mango" />
+    <description>樹冠又圓又密，果子垂在長長的梗上。</description>
+  </object>
+
+  <object Name="PapayaTree" Inherits="BananaTree">
+    <part Name="Render" DisplayName="木瓜樹" RenderString="Γ" />
+    <part Name="Harvestable" Product="Papaya" />
+    <description>樹幹不分枝，果子一顆挨一顆長在樹幹頂上。</description>
   </object>
 
   <object Name="GiantMushroom" Inherits="OakTree">

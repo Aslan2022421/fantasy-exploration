@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 其餘 11 種地形的生成表。數字照本機 Qud 2.0.213 的 PopulationTables.xml，各表的出處寫在前面 -->
 <populations>
-  <!-- SaltMarshZoneGlobals 的 GiantDragonfly、Glowfish -->
+  <!-- SaltMarshZoneGlobals 的 GiantDragonfly；河魚用 Glowfish 那一列，巨蛙照沼澤那一列（使用者定） -->
   <population Name="ReedMarsh">
     <group>
       <object Blueprint="GiantDragonfly" Chance="50" Number="2d6" />
-      <object Blueprint="Glowfish" Chance="75" Number="2d4" />
+      <object Blueprint="RiverFish" Chance="75" Number="2d4" />
+      <object Blueprint="GiantFrog" Chance="50" Number="1" />
     </group>
   </population>
 
@@ -41,10 +42,10 @@
     </group>
   </population>
 
-  <!-- RainbowWoodZoneGlobals 的 FungusPuffer1、FungusPuffer2 -->
+  <!-- RainbowWoodZoneGlobals 的 FungusPuffer1、FungusPuffer2；噴孢菇的數量改用洞穴那一份的 0-2（使用者定，原本 2-7） -->
   <population Name="FungalForest">
     <group>
-      <object Blueprint="PuffMushroom" Chance="75" Number="2-7" />
+      <object Blueprint="PuffMushroom" Chance="75" Number="0-2" />
       <object Blueprint="MushroomMan" Chance="75" Number="2-7" />
     </group>
   </population>
@@ -67,6 +68,14 @@
     <group>
       <object Blueprint="LizardMan" Chance="12" Number="1" />
       <object Blueprint="Hydra" Chance="5" Number="1" />
+    </group>
+  </population>
+
+  <!-- 湖與大湖水裡的魚，照 SaltMarshZoneGlobals 的 Glowfish。近的湖住的是岸邊地形的生物、海也用大湖那一張表，所以不放進去，
+       由地形的標籤 Fish 另外放 -->
+  <population Name="LakeFish">
+    <group>
+      <object Blueprint="Glowfish" Chance="75" Number="2d4" />
     </group>
   </population>
 

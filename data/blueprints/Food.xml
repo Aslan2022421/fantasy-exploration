@@ -72,6 +72,19 @@
     <description>熟透的香蕉，皮上有幾個黑點。</description>
   </object>
 
+  <!-- Qud 沒有芒果與木瓜，價錢、重量、上限都照香蕉（使用者定） -->
+  <object Name="Mango" Inherits="Banana">
+    <part Name="Render" DisplayName="芒果" Color="LightRed" />
+    <part Name="Preservable" Result="DriedMango" />
+    <description>熟透的芒果，皮黃裡透紅，聞起來很甜。</description>
+  </object>
+
+  <object Name="Papaya" Inherits="Banana">
+    <part Name="Render" DisplayName="木瓜" Color="Brown" />
+    <part Name="Preservable" Result="DriedPapaya" />
+    <description>熟透的木瓜，切開是橘紅色的果肉。</description>
+  </object>
+
   <object Name="ColdBerry" Inherits="Food">
     <part Name="Render" DisplayName="寒地漿果" Color="LightRed" />
     <part Name="Food" />

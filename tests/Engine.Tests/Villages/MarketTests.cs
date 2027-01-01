@@ -253,7 +253,8 @@ public class MarketTests
         {
             List<GameObject> Stock(string stall) => BagOf(GameObjectFactory.Create(stall, new Random(seed), 2)).Where(o => !o.HasTag("Currency")).ToList();
             int Worn(string stall, string where) => Stock(stall).Where(o => o.GetPart<Armor>()?.WornOn == where).Sum(o => o.Count);
-            Assert.InRange(Stock("MarketFruit").Sum(o => o.Count), 3, 5);
+            foreach (var fruit in new[] { "Banana", "Mango", "Papaya" }) Assert.InRange(Stock("MarketFruit").Where(o => o.Blueprint == fruit).Sum(o => o.Count), 1, 2);
+            Assert.InRange(Stock("MarketFruit").Where(o => o.Blueprint == "ColdBerry").Sum(o => o.Count), 2, 3);
             Assert.InRange(Stock("MarketBooks").Where(o => o.HasPart<Book>()).Sum(o => o.Count), 3, 4);
             Assert.InRange(Stock("MarketFish").Sum(o => o.Count), 30, 40);
             Assert.InRange(Worn("MarketShoes", "Feet"), 8, 10);

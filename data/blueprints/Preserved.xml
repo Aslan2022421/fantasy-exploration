@@ -73,4 +73,15 @@
     <part Name="Commerce" Value="8" />
     <description>切成片曬乾的，邊緣捲了起來。</description>
   </object>
+
+  <!-- 照香蕉乾（使用者定） -->
+  <object Name="DriedMango" Inherits="DriedBanana">
+    <part Name="Render" DisplayName="芒果乾" Color="LightRed" />
+    <description>切成長條曬乾的，嚼起來有韌性。</description>
+  </object>
+
+  <object Name="DriedPapaya" Inherits="DriedBanana">
+    <part Name="Render" DisplayName="木瓜乾" Color="Brown" />
+    <description>切成塊曬乾的，表面皺皺的。</description>
+  </object>
 </objects>

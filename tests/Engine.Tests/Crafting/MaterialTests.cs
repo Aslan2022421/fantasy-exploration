@@ -66,9 +66,9 @@ public class MaterialTests
     }
 
     [Fact]
-    public void 香蕉樹_巨菇_晶柱砍不到木材()
+    public void 果樹_巨菇_晶柱砍不到木材()
     {
-        foreach (var kind in new[] { "BananaTree", "GiantMushroom", "CrystalPillar" }) Assert.False(GameObjectFactory.Create(kind).HasPart<Choppable>());
+        foreach (var kind in new[] { "BananaTree", "MangoTree", "PapayaTree", "GiantMushroom", "CrystalPillar" }) Assert.False(GameObjectFactory.Create(kind).HasPart<Choppable>());
     }
 
     [Fact]

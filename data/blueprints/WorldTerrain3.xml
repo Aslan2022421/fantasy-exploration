@@ -90,7 +90,7 @@
     <description>樹形尖尖的像一座塔，枝條往下垂。</description>
   </object>
 
-  <!-- 近處普通的湖：水的多寡照大湖，沒有珍珠。生物與階級照岸邊的地形（Terrains.WildAt），底下寫的用不到 -->
+  <!-- 近處普通的湖：水的多寡照大湖，沒有珍珠。生物與階級照岸邊的地形（Terrains.WildAt），底下寫的用不到；水裡的魚（Fish）照這裡 -->
   <object Name="WorldLake" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="湖" RenderString="≈" Color="Cyan" />
     <part Name="TerrainTravel" Segments="2500" LostPercent="12" />
@@ -106,6 +106,7 @@
     <tag Name="WaterCover" Value="WaterWeed" />
     <tag Name="WaterCoverPercent" Value="18" />
     <tag Name="Creatures" Value="GreatLake" />
+    <tag Name="Fish" Value="LakeFish" />
     <tag Name="PartyPercent" Value="0" />
   </object>
 

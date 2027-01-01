@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 砍得到木材的樹（照 v0.1.7 的 objects.json：chop 一次就倒，得到 2～4 段，留下樹樁）；要拿斧頭照 DF 冒險模式。
-// 香蕉樹、巨菇、晶柱在舊版沒有對應的木材，沒有這個零件
+// 香蕉樹、巨菇、晶柱在舊版沒有對應的木材，芒果樹與木瓜樹照香蕉樹，都沒有這個零件
 public sealed class Choppable : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const string Chop = "ChopTree";

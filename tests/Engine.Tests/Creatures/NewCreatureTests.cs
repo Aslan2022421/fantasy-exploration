@@ -39,6 +39,11 @@ public class NewCreatureTests
     [InlineData("Mountains", "Orc", 23.75, 1, 4)]
     [InlineData("Mountains", "HillGiant", 2.85, 1, 3)]
     [InlineData("Cave 1", "Kobold", 25, 1, 4)]
+    [InlineData("ReedMarsh", "GiantFrog", 50, 1, 1)]
+    [InlineData("ReedMarsh", "RiverFish", 75, 2, 8)]
+    [InlineData("LakeFish", "Glowfish", 75, 2, 8)]
+    [InlineData("FungalForest", "PuffMushroom", 50, 1, 2)]
+    [InlineData("FungalForest", "MushroomMan", 75, 2, 7)]
     public void 生成表的機率與數量(string table, string blueprint, double percent, int min, int max)
     {
         const int times = 20_000;
@@ -58,12 +63,15 @@ public class NewCreatureTests
     [InlineData("Treant", "DeepJungle")]
     [InlineData("AmethystMan", "CrystalLand")]
     [InlineData("Unicorn", "DeepJungle")]
+    [InlineData("GiantFrog", "Marsh,ReedMarsh")]
+    [InlineData("RiverFish", "ReedMarsh,River")]
+    [InlineData("Glowfish", "")]
     public void 只在說好的地方(string blueprint, string where)
     {
         var tables = new[] { "Cave 1", "Cave 2", "Cave 3", "Cave 4", "Cave 5", "Cave 7", "Grassland", "Canyon", "Marsh", "Hills", "Desert", "Jungle", "Mountains",
             "ReedMarsh", "Craters", "River", "Ruins", "BananaGrove", "FungalForest", "DeepJungle", "GreatLake", "CoralReef", "AncientCity", "CrystalLand" };
         var rng = new Random(4);
-        Assert.Equal(where.Split(','), tables.Where(t => Enumerable.Range(0, 1000).Any(_ => Populations.Roll(t, rng).Any(p => p.Blueprint == blueprint))));
+        Assert.Equal(where.Split(',', StringSplitOptions.RemoveEmptyEntries), tables.Where(t => Enumerable.Range(0, 1000).Any(_ => Populations.Roll(t, rng).Any(p => p.Blueprint == blueprint))));
     }
 
     [Theory]

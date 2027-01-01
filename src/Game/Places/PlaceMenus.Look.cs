@@ -39,6 +39,7 @@ internal sealed partial class PlaceMenus
         // 名字已經換成他叫什麼的，這裡才寫是哪一種人
         if (o.HasPart<Person>() && o.GetPart<Render>()!.DisplayName is var kind && kind != shownName) Dim(kind + "。", 1);
         if (o.Description.Length > 0) Dim(o.Description, 5);
+        if (Game.LodgingTextOf(o) is { Length: > 0 } lodging) Dim(lodging, 2);
         if (GameState.DemeanorOf(o) is { Length: > 0 } demeanor) rows.Add(new ListRow(null, "     " + demeanor, "", null, Tint: Palette.OfQud('g')));
         if (Game.SwarmTextOf(o) is { Length: > 0 } swarm) rows.Add(new ListRow(null, "     " + swarm, "", null, Tint: Palette.OfQud('C')));
         if (o.GetPart<BeastLife>() is { } life) Dim(life.Text, 1);

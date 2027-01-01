@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 旅店的二樓：地表的上一層，外牆跟樓下對齊，屋外是半空中。長的那一邊一條走廊，樓梯在走廊的一頭，
-// 旁邊一排房間：離樓梯最遠的是老闆的，其他是客房。只看村莊的格局算出來，樓上樓下的樓梯在同一格
+// 旁邊一排房間：離樓梯最遠的是老闆與夜班的，其他是客房。只看村莊的格局算出來，樓上樓下的樓梯在同一格
 public sealed class InnUpstairs
 {
     public const int Z = Zone.SurfaceZ - 1;
@@ -26,8 +26,9 @@ public sealed class InnUpstairs
 
     public (int x, int y) Stairs { get; }
 
-    // 老闆的床在哪一格
+    // 老闆的床、夜班的床在哪一格
     public (int x, int y) KeeperBed => At(rooms[keeper].First, far);
+    public (int x, int y) ClerkBed => At(rooms[keeper].Last, far);
 
     public static InnUpstairs? Of(VillagePlan plan) => plan.HouseOf(VillageBuilder.Innkeeper) is { } inn ? new InnUpstairs(plan, inn.Walls) : null;
 
@@ -91,9 +92,13 @@ public sealed class InnUpstairs
         // 走廊另一頭與每間房間各一盞
         Put("TorchSconce", At(Stairs == At(start, corridor) ? end : start, corridor));
         foreach (var room in rooms) Put("TorchSconce", At(room.First, near));
-        Put("Bed", KeeperBed);
-        zone.ObjectsAt(KeeperBed.x, KeeperBed.y).Single(o => o.HasPart<Bed>()).Tags[VillageBuilder.TakenBed] = "1";
-        Put("Basket", At(rooms[keeper].Last, far));
+        foreach (var at in new[] { KeeperBed, ClerkBed })
+        {
+            Put("Bed", at);
+            zone.ObjectsAt(at.x, at.y).Single(o => o.HasPart<Bed>()).Tags[VillageBuilder.TakenBed] = "1";
+        }
+        // 旅店外牆短的那邊至少 7 格，房間至少三排深，中間那一排放得下
+        Put("Basket", At(rooms[keeper].First, far + Math.Sign(near - far)));
         // 客床一間一張輪著放，多的放第二張；只有一張的那間多一張桌子
         var guests = rooms.Where((_, i) => i != keeper).ToList();
         for (var i = 0; i < GuestBeds; i++)

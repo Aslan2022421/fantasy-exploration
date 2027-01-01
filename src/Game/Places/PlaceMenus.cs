@@ -104,7 +104,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<GameObject> walkT
         var name = Game.DisplayName(o);
         var ask = new List<string>();
         if (a.Command == Physics.Attack && !Game.IsHostile(o) && o != Game.Target) ask.Add($"真的要攻擊{name}嗎？");
-        if (a.TouchesOwned && Game.WouldOffend(o) && !(a.Command == Bed.SleepOn && Game.IsRented(o))) ask.Add($"{name}是別人的東西，被看到會惹上麻煩。真的要{a.Text}嗎？");
+        if (a.TouchesOwned && Game.WouldOffend(o) && !(a.Command == Bed.SleepOn && Game.IsRented(o))) ask.Add($"{(a.Command == Bed.SleepOn && GameState.IsGuestBed(o) ? "這是客房的床，要先跟老闆租。沒租就睡，" : $"{name}是別人的東西，")}被看到會惹上麻煩。真的要{a.Text}嗎？");
         if (a.Consumes && o.IsImportant) ask.Add($"{name}很重要。真的要{a.Text}嗎？");
         if (a.Warning != "") ask.Add(a.Warning);
         Next();
@@ -162,7 +162,7 @@ internal sealed partial class PlaceMenus(MenuHost host, Action<GameObject> walkT
             host.Refresh();
             return;
         }
-        // 付過錢的客床只有睡一晚
+        // 租下來的客床每次都是長休
         var lengths = Game.IsRented(bed) ? new[] { GameState.LongRestTurns } : Bed.Lengths;
         host.Open(new WindowSpec("要睡多久？", lengths.Select(turns => new ListRow(null,
             $"睡到 {new Calendar(Game.Now.Ticks + turns).TimeText}", $"{turns} 回合", () => Finish(() => Game.Sleep(bed, turns)))).ToList()));

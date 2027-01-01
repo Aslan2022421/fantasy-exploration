@@ -172,7 +172,7 @@ public class MerchantTests
     [Fact]
     public void 開店的人名字後面寫賣什麼()
     {
-        foreach (var name in new[] { "Merchant", "Blacksmith", "Apothecary", "Butcher", "Tanner", "Carpenter", "Innkeeper",
+        foreach (var name in new[] { "Merchant", "Blacksmith", "Apothecary", "Butcher", "Tanner", "Carpenter", "Innkeeper", "InnClerk",
                      "MarketFruit", "MarketBooks", "MarketFish", "MarketShoes", "MarketHats", "MarketGloves", "MarketCloaks", "MarketArmor", "MarketHerder" })
         {
             var o = GameObjectFactory.Create(name);

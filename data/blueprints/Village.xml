@@ -288,6 +288,15 @@
     <description>肩上搭著一條抹布，眼睛一直在數屋裡有幾個人。</description>
   </object>
 
+  <!-- 旅店夜班的（使用者定）：老闆去睡時顧櫃台，數值跟老闆一樣。自己不補貨，換班時老闆把酒與錢交給他（GameState.Tavern） -->
+  <object Name="InnClerk" Inherits="Villager">
+    <part Name="Render" DisplayName="酒館夥計" Color="Magenta" />
+    <part Name="Brain" Wanders="false" />
+    <part Name="SelfPreservation" Threshold="40" />
+    <tag Name="Merchant" />
+    <description>袖口沾著酒漬，手裡總是有一個擦到一半的杯子。</description>
+  </object>
+
   <object Name="Goat" Inherits="Animal">
     <part Name="BeastLife" />
     <part Name="Render" DisplayName="山羊" RenderString="g" Color="Brown" />

@@ -28,7 +28,8 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
     // 每回合（10 段）看一次：冒險者在同一區而且滿了 Interval 回合就補貨
     public bool HandleEvent(EndTurnEvent e)
     {
-        if (Parent.Zone?.World?.Game is not { } game || game.Zone != Parent.Zone) return true;
+        // 睡著的不補；旅店老闆睡覺時貨在夜班的手上，這時候補會變成兩份
+        if (Parent.Zone?.World?.Game is not { } game || game.Zone != Parent.Zone || Parent.HasEffect<AsleepEffect>()) return true;
         if (LastTurn == NotYet) LastTurn = (int)game.Actions.Turns;
         if (game.Actions.Turns < LastTurn + Interval) return true;
         var chance = Chance * ((int)game.Actions.Turns - LastTurn) / Interval;

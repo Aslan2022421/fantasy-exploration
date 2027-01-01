@@ -62,15 +62,15 @@ internal sealed partial class GameScreen
         return true;
     }
 
-    // 走一步。按住方向鍵會連發：看到新的敵人、走進沒去過的區（照選項）就停，放開再按才走
+    // 走一步。按住方向鍵會連發：走進新的敵人的警戒範圍、走進沒去過的區（照選項）就停，放開再按才走
     private void HeldStep(int dx, int dy)
     {
         if (holdStopped) return;
-        var known = game.VisibleFoes;
+        var known = game.AlarmingFoes;
         var before = game.Zone;
         var been = game.Options.StopHeldMoveOnNewZone ? game.World.Zones.Values.Where(z => z.Seen.Cast<bool>().Any(s => s)).ToHashSet() : null;
         game.PlayerStep(dx, dy);
-        holdStopped = (game.Options.StopHeldMoveOnFoe && game.VisibleFoes.Except(known).Any())
+        holdStopped = (game.Options.StopHeldMoveOnFoe && game.AlarmingFoes.Except(known).Any())
             || (been != null && game.Zone != before && !been.Contains(game.Zone));
         AfterAction();
     }

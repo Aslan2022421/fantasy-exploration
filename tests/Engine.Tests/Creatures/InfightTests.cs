@@ -48,6 +48,45 @@ public class InfightTests
 
     private static GameObject ConditionTestsAt(GameState g, string blueprint, int x, int y) => Put(g, blueprint, x - g.Player.X, y - g.Player.Y);
 
+    // 使用者定：看起來「難」以上的不主動惹；被打了照樣還手
+    [Theory]
+    [InlineData("Goat", true)]
+    [InlineData("Horse", false)]
+    [InlineData("GiantEagle", false)]
+    public void 狼先看打不打得過(string prey, bool attacks)
+    {
+        var g = ConditionTests.Field();
+        g.UseLight = false;
+        for (var x = 0; x < Zone.Width; x++) for (var y = 0; y < Zone.Height; y++) g.Zone.Seen[x, y] = true;
+        var wolf = ConditionTests.Put(g, "Wolf", -12, 0, hostile: false);
+        wolf.GetPart<Brain>()!.Faction = "Beasts";
+        // 離冒險者遠一點，狼才不會先找冒險者
+        g.Zone.TryMove(g.Player, 70, 12);
+        var other = GameObjectFactory.Create(prey);
+        other.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
+        g.Zone.Add(other, wolf.X + 3, wolf.Y);
+        other.ApplyEffect(new ParalyzedEffect { Duration = 9999 });
+        for (var i = 0; i < 40; i++) g.Wait();
+        Assert.Equal(attacks, other.GetStat(Stats.Hitpoints)!.Penalty > 0);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(5, true)]
+    [InlineData(6, false)]
+    public void 冒險者練起來以後狼不主動來咬(int level, bool attacks)
+    {
+        var g = ConditionTests.Field();
+        g.UseLight = false;
+        for (var x = 0; x < Zone.Width; x++) for (var y = 0; y < Zone.Height; y++) g.Zone.Seen[x, y] = true;
+        g.Player.GetStat(Stats.Level)!.BaseValue = level;
+        g.Player.GetStat(Stats.Hitpoints)!.BaseValue = 100_000;
+        var wolf = ConditionTests.Put(g, "Wolf", 3, 0, hostile: false);
+        wolf.GetPart<Brain>()!.Faction = "Beasts";
+        for (var i = 0; i < 40; i++) g.Wait();
+        Assert.Equal(attacks, wolf.GetPart<Brain>()!.Locked);
+    }
+
     [Fact]
     public void 沒探索過的地方不會互打()
     {

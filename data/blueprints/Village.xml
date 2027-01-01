@@ -166,7 +166,7 @@
     <description>木板釘死的箱子，外面綁了兩圈麻繩。</description>
   </object>
 
-  <!-- 看到野獸與獸人會去打（Factions.VillageFeelings），所以不設 Calm；只對冒險者溫和（GameState.CalmToPlayer）。生命剩幾 % 撤退照 Qud：
+  <!-- 討厭野獸與獸人（Factions.VillageFeelings）：衛兵會去打，其他人避開（GameState.Dares、ShouldHide），所以不設 Calm；只對冒險者溫和（GameState.CalmToPlayer）。生命剩幾 % 撤退照 Qud：
        農夫（BaseFarmer）30、Joppa 村長（ElderBob）40、商人（DromadMerchant）40 -->
   <object Name="Villager" Inherits="Creature">
     <part Name="Render" DisplayName="村民" RenderString="U" Color="Cyan" />

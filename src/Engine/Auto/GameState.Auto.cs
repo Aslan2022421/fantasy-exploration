@@ -81,10 +81,13 @@ public sealed partial class GameState
         .Where(o => IsFoe(o) && Visible[o.X, o.Y])
         .OrderBy(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y))).ToList();
 
-    // 會打斷自動動作的敵人：照選項忽略弱於某難度或遠於某格的；休息時一律不忽略
-    internal List<GameObject> InterruptingFoes(bool resting)
+    // 看得到、冒險者又在牠警戒範圍內的敵人：走路只為了這些停（使用者定）
+    public List<GameObject> AlarmingFoes => VisibleFoes.Where(o => Math.Max(Math.Abs(o.X - Player.X), Math.Abs(o.Y - Player.Y)) <= AlarmRange(o)).ToList();
+
+    // 會打斷自動動作的敵人：走路（moving）只看警戒範圍內的；照選項忽略弱於某難度或遠於某格的；休息時一律不忽略
+    internal List<GameObject> InterruptingFoes(bool resting, bool moving = false)
     {
-        var foes = VisibleFoes;
+        var foes = moving ? AlarmingFoes : VisibleFoes;
         if (resting) return foes;
         foes.RemoveAll(o => o == walkTowardFoe);
         if (Options.IgnoreBeyondDistance is { } far)
@@ -95,9 +98,9 @@ public sealed partial class GameState
     }
 
     // 可以看到敵人就不讓開始等待或休息，寫看到誰
-    internal bool VisibleFoesBlock(string what, bool resting)
+    internal bool VisibleFoesBlock(string what, bool resting, bool moving = false)
     {
-        var foes = InterruptingFoes(resting);
+        var foes = InterruptingFoes(resting, moving);
         if (foes.Count == 0) return false;
         Log.Add($"看到{string.Join("、", foes.Select(f => f.Name).Distinct())}，不能開始{what}。");
         return true;
@@ -227,7 +230,7 @@ public sealed partial class GameState
     private bool CheckInterrupt(AutoKind kind)
     {
         var resting = kind is AutoKind.Rest or AutoKind.RestToDay or AutoKind.RestParty;
-        if (InterruptingFoes(resting) is { Count: > 0 } foes)
+        if (InterruptingFoes(resting, moving: kind is AutoKind.Walk or AutoKind.Explore) is { Count: > 0 } foes)
         {
             var first = foes[0];
             InterruptCell = (first.X, first.Y);

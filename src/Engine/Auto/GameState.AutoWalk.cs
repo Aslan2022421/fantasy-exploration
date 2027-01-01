@@ -25,7 +25,7 @@ public sealed partial class GameState
     }
 
     // 走到 (tx, ty)；useTarget 不是 null 時，走到它旁邊就停，並把 AutoUseTarget 設成它。
-    // 看得到敵人就不讓開始（foe 是正要走過去打的那一個，不算）；已經沒路就寫沒有路可以走過去，不花時間
+    // 敵人在警戒範圍內就不讓開始（foe 是正要走過去打的那一個，不算）；已經沒路就寫沒有路可以走過去，不花時間
     public bool StartWalkTo(int tx, int ty, GameObject? useTarget = null, GameObject? foe = null)
     {
         if (PlayerDead || !Zone.Inside(tx, ty) || NoAutoOnWorldMap()) return false;
@@ -37,7 +37,7 @@ public sealed partial class GameState
             AutoUseTarget = useTarget;
             return false;
         }
-        if ((tx, ty) == (Player.X, Player.Y) || VisibleFoesBlock("走過去", resting: false)) return false;
+        if ((tx, ty) == (Player.X, Player.Y) || VisibleFoesBlock("走過去", resting: false, moving: true)) return false;
         walkBlocked.Clear();
         if (Pathfinder.FirstStep(Zone, Player, tx, ty, walkBlocked, unseenPassable: true) == null
             && Math.Max(Math.Abs(tx - Player.X), Math.Abs(ty - Player.Y)) > 1)
@@ -52,13 +52,13 @@ public sealed partial class GameState
         return true;
     }
 
-    // 滑鼠點遠處（V5，自訂）：平常就是自動走過去；看得到敵人時改成往那裡走一步就停，不自動走。
+    // 滑鼠點遠處（V5，自訂）：平常就是自動走過去；敵人在警戒範圍內時改成往那裡走一步就停，不自動走。
     // 走不到照樣寫原因、不花時間。回傳有沒有開始自動走
     public bool WalkOrStep(int tx, int ty, GameObject? useTarget = null)
     {
         if (PlayerDead || !Zone.Inside(tx, ty) || (tx, ty) == (Player.X, Player.Y)) return false;
         walkTowardFoe = null;
-        if (OnWorldMap || InterruptingFoes(resting: false).Count == 0 || (useTarget != null && Beside(useTarget)))
+        if (OnWorldMap || InterruptingFoes(resting: false, moving: true).Count == 0 || (useTarget != null && Beside(useTarget)))
             return StartWalkTo(tx, ty, useTarget);
         if (BlockedByEnclosure()) return false;
         if (Pathfinder.FirstStep(Zone, Player, tx, ty, null, unseenPassable: true) is not { } step)
@@ -74,7 +74,7 @@ public sealed partial class GameState
     public bool StartWalkEdge(int dx, int dy)
     {
         walkTowardFoe = null;
-        if (PlayerDead || (dx == 0 && dy == 0) || NoAutoOnWorldMap() || BlockedByEnclosure() || VisibleFoesBlock("走過去", resting: false)) return false;
+        if (PlayerDead || (dx == 0 && dy == 0) || NoAutoOnWorldMap() || BlockedByEnclosure() || VisibleFoesBlock("走過去", resting: false, moving: true)) return false;
         var candidates = new List<(int x, int y)>();
         if (dx != 0 && dy != 0)
         {

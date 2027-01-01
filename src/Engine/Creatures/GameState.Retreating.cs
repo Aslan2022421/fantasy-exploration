@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 低血量撤退（照 Qud 的 GoalHandlers.Retreat）與保持距離
+// 低血量撤退（照 Qud 的 GoalHandlers.Retreat）與保持距離；一般村民避開野獸、獸人也是這樣躲（使用者定）
 public sealed partial class GameState
 {
     // 選撤退點時最多走幾步
@@ -13,11 +13,17 @@ public sealed partial class GameState
         if (c.GetPart<SelfPreservation>() is not { } self) return false;
         if (self.RetreatTurns <= 0)
         {
-            if (!self.Hurt) return false;
+            self.Hiding = !self.Hurt && !HasTarget(brain) && ShouldHide(c);
+            if (!self.Hurt && !self.Hiding) return false;
             self.RetreatTurns = rng.Next(30, 51);
             self.RetreatX = -1;
             brain.ForgetTargets();
             brain.WanderX = brain.WanderY = -1;
+        }
+        else if (self.Hiding && HasTarget(brain))
+        {
+            self.RetreatTurns = 0;
+            return false;
         }
         self.RetreatTurns--;
         if ((c.X, c.Y) == (self.RetreatX, self.RetreatY))

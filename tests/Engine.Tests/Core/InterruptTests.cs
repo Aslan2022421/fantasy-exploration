@@ -129,6 +129,34 @@ public class InterruptTests
         Assert.Equal((x + 2, y), (g.Player.X, g.Player.Y));
     }
 
+    // 使用者定：近戰的 15 格內才停，有弓有箭的 80 格；等待照舊看得到就不行
+    [Theory]
+    [InlineData(18, false, false)]
+    [InlineData(14, false, true)]
+    [InlineData(18, true, true)]
+    public void 走路只為了警戒範圍內的敵人停(int far, bool bow, bool stops)
+    {
+        var g = Quiet();
+        var goblin = GameObjectFactory.Create("Goblin");
+        goblin.GetPart<Inventory>()!.Objects.Clear();
+        g.Zone.Add(goblin, g.Player.X + far, g.Player.Y);
+        goblin.ApplyEffect(new ParalyzedEffect { Duration = 50 });
+        if (bow)
+        {
+            goblin.GetPart<Inventory>()!.Objects.Add(GameObjectFactory.Create("ShortBow"));
+            goblin.GetPart<Inventory>()!.Objects.Add(TestData.Arrows(5));
+        }
+        Assert.Contains(goblin, g.VisibleFoes);
+        Assert.Equal(stops, g.AlarmingFoes.Contains(goblin));
+        Assert.False(g.StartWait(5));
+        Assert.Equal(!stops, g.WalkOrStep(g.Player.X + 8, g.Player.Y));
+        if (stops) return;
+        // 走到 15 格內就停
+        while (g.TickAuto()) { }
+        Assert.Equal(15, goblin.X - g.Player.X);
+        Assert.Contains("你停下走路，因為看到哥布林。", g.Log);
+    }
+
     [Fact]
     public void 有敵人時點走不到的地方_寫原因不花時間()
     {

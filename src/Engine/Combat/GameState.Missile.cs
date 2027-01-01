@@ -148,7 +148,7 @@ public sealed partial class GameState
     }
 
     // 敵人身上的遠程武器：先找裝備在遠程武器欄的，沒有身體部位的找背包裡的
-    private static GameObject? EnemyMissileWeapon(GameObject c)
+    internal static GameObject? EnemyMissileWeapon(GameObject c)
     {
         if (c.GetPart<Body>() is { } body && (body.In(Body.RightMissileSlot) ?? body.In(Body.LeftMissileSlot)) is { } equipped)
             return equipped;
@@ -158,13 +158,16 @@ public sealed partial class GameState
     internal static GameObject? EnemyAmmo(GameObject c, MissileWeapon w) =>
         c.GetPart<Inventory>()?.Objects.FirstOrDefault(o => o.GetPart<Ammo>()?.Kind == w.AmmoKind);
 
+    // 敵人最遠射幾格（Qud 的 Brain.MaxMissileRange）
+    internal const int MissileReach = 80;
+
     // 敵人射一發（照 Qud 的 Kill.TakeAction、TryMissileWeapon）：用 MissileCombat 同一套判定。
     // 條件：距離 80 以內、箭的直線路線上沒有牠不敵對的生物、
     // 沒有牆、樹、關著的門擋住，背包裡要有箭；
     // 不能射就回傳 false，輪到牠時照舊走近。相鄰的近戰不走這個
     internal bool TryEnemyShot(GameObject c, GameObject target)
     {
-        if (Steps(c, target) > 80) return false;
+        if (Steps(c, target) > MissileReach) return false;
         if (EnemyMissileWeapon(c) is not { } bowObject || bowObject.GetPart<MissileWeapon>() is not { } bow) return false;
         if (bowObject.IsBusted) return false;
         var arrowObject = EnemyAmmo(c, bow);

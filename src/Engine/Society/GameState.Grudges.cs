@@ -79,7 +79,7 @@ public sealed partial class GameState
             kind = cause == HelpCause.Assault ? OpinionKind.AttackAlly : OpinionKind.KilledAlly;
             if (AttitudeOf(o, attacker) != Attitude.Hostile) brain.AddOpinion(attacker, kind, TurnNow, magnitude);
         }
-        if (AttitudeOf(o, attacker) == Attitude.Hostile && attacker.Zone == o.Zone
+        if (AttitudeOf(o, attacker) == Attitude.Hostile && !Shuns(o, attacker) && attacker.Zone == o.Zone
             && Math.Max(Math.Abs(o.X - attacker.X), Math.Abs(o.Y - attacker.Y)) <= MaxSpotRadius) WantToKill(o, attacker);
     }
 

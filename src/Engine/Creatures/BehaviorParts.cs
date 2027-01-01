@@ -10,6 +10,8 @@ public sealed class SelfPreservation : Part
     public int RetreatTurns { get; set; }
     public int RetreatX { get; set; } = -1;
     public int RetreatY { get; set; } = -1;
+    // 這一次是在避開野獸、獸人（GameState.ShouldHide），不是血少：被打了會停下來還手
+    public bool Hiding { get; set; }
 
     public bool Hurt => Parent.GetStat(Stats.Hitpoints) is { } hp && hp.Penalty * 100 >= hp.BaseValue * (100 - Threshold);
 }

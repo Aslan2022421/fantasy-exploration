@@ -1150,7 +1150,7 @@ W10 做完後的現況：
 - Qud：隨機村莊的村民也不主動打，求援的規則一樣（`Brain.Attacked`、`AIHelpBroadcastEvent`）。村長剩 40%、有名字的村民剩 55% 生命就撤退（`ObjectBlueprints/Data.xml` 的 `HeroSelfPreservationThreshold`），撤退 30～50 回合（`Retreat`）；廣場有一位守望者（`Warden`，力量、堅韌、敏捷各 +3，最低等級 20）。
 - DF：有逃跑、呼救（「Help!  Save me!」）、示警與士兵，本機查不到距離、機率、門檻。紫色晶石有 Morale 欄，查不到怎麼用。
 
-做法（使用者選「會打也會撤退」，照 Qud 的 Joppa 村）：
+做法（使用者選「會打也會撤退」，照 Qud 的 Joppa 村；2027-01-01 起主動打的只有衛兵，一般村民避開，見 `review.md`「試玩新版的想法」）：
 
 - 村莊對野獸 −50、對獸人 −50（Joppa 對 Beasts、Goatfolk；獸人的數值借自 Goatfolk），看得到就主動去打；對哥布林是 0，被打才還手。
 - 村民、村長、商人對野獸、獸人不是溫和的（溫和會把 −50 當 0，就不會去打）；對冒險者是溫和的，見 W4「動村民的東西」。

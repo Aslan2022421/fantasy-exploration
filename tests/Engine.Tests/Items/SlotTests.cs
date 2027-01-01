@@ -48,6 +48,22 @@ public class SlotTests
             Assert.Contains(Populations.BlueprintsIn($"Armor {tier}R"), b => GameObjectFactory.Get(b).Tags.ContainsKey("NoRelic"));
     }
 
+    // 物品欄點兩下、地上直接裝備都用這個挑
+    [Fact]
+    public void 直接穿上時空的部位優先_沒有空的換下第一個_不是穿戴用的沒有部位()
+    {
+        var g = new GameState(5, openField: true);
+        g.Body.Equipped.Clear();
+        var dagger = g.Bag.Add(GameObjectFactory.Create("CopperDagger"));
+        Assert.Equal("RightHand", g.SlotToFill(dagger)!.Id);
+        Assert.True(g.Equip(dagger, g.SlotToFill(dagger)!));
+        var second = g.Bag.Add(GameObjectFactory.Create("CopperDagger"));
+        Assert.Equal("LeftHand", g.SlotToFill(second)!.Id);
+        Assert.True(g.Equip(second, g.SlotToFill(second)!));
+        Assert.Equal("RightHand", g.SlotToFill(GameObjectFactory.Create("CopperDagger"))!.Id);
+        Assert.Null(g.SlotToFill(GameObjectFactory.Create("Coin")));
+    }
+
     // 遺跡照種子現算：底的清單變了，舊存檔的遺物就會換一件
     [Fact]
     public void 新的衣物不當遺物的底()

@@ -22,15 +22,15 @@ public class TorchTests
     private static Torch Held(GameState g) => g.Body.In("LeftHand")!.GetPart<Torch>()!;
 
     [Fact]
-    public void 拿在手上點著_照四格_收起來就熄()
+    public void 拿在手上點著_照五格_收起來就熄()
     {
         var (g, pile) = WithTorches(2);
         Assert.False(pile.GetPart<Torch>()!.Lit);
         Assert.False(g.Visible[44, 12]);
         Assert.True(g.Equip(pile, Hand("LeftHand")));
         Assert.True(Held(g).Lit);
-        Assert.True(g.Visible[44, 12]);
-        Assert.False(g.Visible[45, 12]);
+        Assert.True(g.Visible[45, 12]);
+        Assert.False(g.Visible[46, 12]);
         g.Unequip(Hand("LeftHand"));
         Assert.All(g.Bag.Objects.Where(o => o.HasPart<Torch>()), o => Assert.False(o.GetPart<Torch>()!.Lit));
         // 投擲武器格不算拿在手上

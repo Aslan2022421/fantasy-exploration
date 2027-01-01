@@ -21,7 +21,7 @@ internal sealed class GearPlace
 // 裝備與物品欄合成的一頁（照 Qud 的 InventoryAndEquipmentStatusScreen）：左邊部位（人形或清單，Tab 換），右邊物品，
 // 上面一排分類。上下左右移動，Enter 或空白鍵看能做什麼，字母直接選那一樣；Ctrl＋F 搜尋，S 換排法，＋－全部展開或收合，
 // Ctrl＋D 丟、Ctrl＋A 吃、Ctrl＋Q 喝、Ctrl＋P 用（鍵都是 Qud 的，S 是我們原本的）。
-// 用滑鼠把東西拖到部位就裝備，部位拖到部位就換過去，拖到右邊就卸下
+// 滑鼠左鍵點一下是選，點兩下就穿上或使用（身上的是卸下），右鍵列出能做什麼；把東西拖到部位就裝備，部位拖到部位就換過去，拖到右邊就卸下
 internal sealed partial class GearWindow : Console
 {
     private const int Divider = 62, RightX = Divider + 2, BarY = 4, SearchY = 5, RowTop = 7;

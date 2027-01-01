@@ -245,11 +245,11 @@ public sealed partial class GameState
     // 看不看得清要不要看亮度（測試不管光線時關掉）
     public bool UseLight { get; set; } = true;
 
-    // 這一區每一格多亮：光源，地表與樓上再加日光
+    // 這一區每一格多亮：光源，地表與樓上再加日光；日光比月光弱時算月光
     private LightLevel[,] LightHere()
     {
         var light = Lighting.Compute(Zone, Player);
-        if (Zone.Z <= Zone.SurfaceZ) Lighting.AddDaylight(light, Player, Now.DaylightRadius);
+        if (Zone.Z <= Zone.SurfaceZ) Lighting.AddDaylight(light, Player, Math.Max(Now.DaylightRadius, Lighting.MoonRadius));
         return light;
     }
 
@@ -286,6 +286,9 @@ public sealed partial class GameState
                 if (lit || dx * dx + dy * dy <= Lighting.FeelRadius * Lighting.FeelRadius) Seen[x, y] = true;
                 Visible[x, y] = lit || (dx, dy) == (0, 0);
             }
+        // 見過的人記下來，重要地點之後一直找得到他
+        foreach (var o in Zone.Creatures)
+            if (Visible[o.X, o.Y] && o.GetPart<Talker>() is { Met: false } who) who.Met = true;
     }
 
     // 往 (dx, dy) 是哪一個方位

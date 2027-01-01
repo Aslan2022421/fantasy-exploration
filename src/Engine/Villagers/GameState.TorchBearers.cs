@@ -20,8 +20,8 @@ public sealed partial class GameState
 // 拿著火把：照得跟冒險者的火把一樣遠（Lighting.Compute）
 public sealed class TorchInHandEffect : Effect
 {
-    // 火把的藍圖 Torch 照 4 格
-    public const int Radius = 4;
+    // 跟火把的藍圖 Torch 一樣
+    public const int Radius = 5;
 
     public TorchInHandEffect() => Duration = Indefinite;
 

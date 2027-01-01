@@ -75,6 +75,45 @@ public class AutoWalkTests
         Assert.Same(villager, g.TakeAutoUseTarget());
     }
 
+    // 走進沒去過、看不到的屋子裡，也跟得到見過的人；沒見過的人只走到點的那一格
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void 見過的人走出視野也找得到(bool met)
+    {
+        var g = Field();
+        var villager = GameObjectFactory.Create("Villager");
+        villager.RemovePart(villager.GetPart<Brain>()!);
+        g.Zone.Add(villager, 20, 12);
+        for (var y = 3; y < Zone.Height; y++) g.Zone.Add(GameObjectFactory.Create("Wall"), 24, y);
+        TestData.Look(g);
+        Assert.True(villager.GetPart<Talker>()!.Met);
+        Assert.True(g.StartWalkTo(20, 12, villager));
+        Assert.True(g.Zone.TryMove(villager, 30, 20));
+        for (var x = 25; x < Zone.Width; x++) for (var y = 0; y < Zone.Height; y++) g.Zone.Seen[x, y] = false;
+        TestData.Look(g);
+        Assert.False(g.Visible[30, 20]);
+        villager.GetPart<Talker>()!.Met = met;
+        Run(g);
+        if (met) Assert.Same(villager, g.TakeAutoUseTarget());
+        else Assert.Null(g.TakeAutoUseTarget());
+    }
+
+    [Fact]
+    public void 要找的人離開這一區_走到最後的地方說一聲()
+    {
+        var g = Field();
+        var villager = GameObjectFactory.Create("Villager");
+        villager.RemovePart(villager.GetPart<Brain>()!);
+        g.Zone.Add(villager, 20, 12);
+        TestData.Look(g);
+        Assert.True(g.StartWalkTo(20, 12, villager));
+        g.Zone.Remove(villager);
+        Run(g);
+        Assert.Null(g.TakeAutoUseTarget());
+        Assert.Contains($"{villager.Name}已經離開這裡了。", g.Log);
+    }
+
     // 把所有格子改成沒看過，只留冒險者腳下那一格：沒看過的格子當成走得過去
     [Fact]
     public void 沒看過的格子照樣走過去()

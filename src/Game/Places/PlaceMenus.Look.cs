@@ -92,7 +92,7 @@ internal sealed partial class PlaceMenus
         })).ToList()));
     }
 
-    // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯、村長、有事要託或託了你的人（名字後面寫），
+    // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯、見過的村長（走到哪裡都列）、有事要託或託了你的人（名字後面寫），
     // 和開店的人（商人與工匠，名字後面寫賣什麼，R4）；一般村民不列，不列箱子、地上的物品、敵對生物；
     // 照距離由近到遠排，a～z 選；站在那裡時寫已經在這裡了。選人會跟著他走，到旁邊就說話，跟左鍵點他一樣
     public void PointsOfInterest()
@@ -107,7 +107,7 @@ internal sealed partial class PlaceMenus
             return string.Join("，", new[] { name, matter, o.IsTrader ? "賣" + ShopKind.Of(o).Sells : "" }.Where(t => t != ""));
         }
         var rows = Game.Zone.AllObjects()
-            .Where(o => Game.Seen[o.X, o.Y] && !o.IsDead && !Game.IsHostile(o) &&
+            .Where(o => (Game.Seen[o.X, o.Y] || o.GetPart<Talker>()?.Met == true) && !o.IsDead && !Game.IsHostile(o) &&
                         (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true || o.IsTrader || o.HasPart<Talker>() && Game.MatterText(o) != ""))
             .OrderBy(Far)
             .Select(o => new ListRow(o.GetPart<Render>(), Label(o),

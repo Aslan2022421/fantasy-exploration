@@ -58,6 +58,20 @@ internal sealed class ItemMenus(MenuHost host, Action<int> openSheet, Action<Gam
         if (Game.ActionsFor(o).FirstOrDefault(a => commands.Contains(a.Command)) is { } action) startAction(o, action);
     }
 
+    // 點兩下：穿戴用的直接穿上，吃的、喝的、藥、書這類直接用；都不是就列出能做什麼
+    public void Use(GameObject o)
+    {
+        if (Game.SlotToFill(o) is { } slot)
+        {
+            Game.Equip(o, slot);
+            Done(CharacterSheet.EquipmentPage);
+        }
+        else if (Game.ActionsFor(o).FirstOrDefault(a => Uses.Contains(a.Command)) is { } action) startAction(o, action);
+        else OpenItem(o);
+    }
+
+    private static readonly string[] Uses = { Food.Eat, LiquidVolume.Drink, Tonic.Apply, Bandage.Apply, Salve.Apply, Schematic.LearnIt, Cookbook.Read, Book.Read };
+
     // 拖到部位：不能放那裡的不動；原本就在身上的先卸下
     public void MoveTo(GameObject o, BodySlot? from, BodySlot to)
     {

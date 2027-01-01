@@ -81,12 +81,11 @@ public sealed partial class GameState
 
     private bool CanTake(GameObject item) => Beside(item) && item.GetPart<Physics>()?.Takeable == true;
 
-    // 地上的東西直接裝備（照 Qud 的 CommandAutoEquipObject）：空的部位優先，沒有空的就換下第一個部位原本的；花一個動作
+    // 地上的東西直接裝備（照 Qud 的 CommandAutoEquipObject）；花一個動作
     public void EquipFromGround(GameObject item)
     {
         if (PlayerDead || !CanTake(item)) return;
-        var slots = Body.SlotsFor(item).ToList();
-        if (slots.Count == 0) return;
+        if (SlotToFill(item) is not { } slot) return;
         if (item.IsBusted)
         {
             Log.Add($"{item.BaseName}{item.BustedText}，不能裝備。");
@@ -98,7 +97,14 @@ public sealed partial class GameState
         Bag.Objects.Add(item);
         Disown(item);
         RelicDeed(item);
-        Equip(item, slots.FirstOrDefault(s => Body.In(s.Id) == null) ?? slots[0]);
+        Equip(item, slot);
+    }
+
+    // 直接穿上時裝在哪：空的部位優先，沒有空的就是第一個；不是穿戴用的東西是 null
+    public BodySlot? SlotToFill(GameObject item)
+    {
+        var slots = Body.SlotsFor(item).ToList();
+        return slots.FirstOrDefault(s => Body.In(s.Id) == null) ?? slots.FirstOrDefault();
     }
 
     // 放進背包，一樣的併成一疊；拿到手就是自己的了

@@ -153,7 +153,7 @@ internal sealed partial class GearWindow
         Draw();
     }
 
-    // ---- 滑鼠：點了就選，按著拖到別的地方放開就裝備、換位置或卸下 ----
+    // ---- 滑鼠：左鍵點了就選、點兩下穿上或使用，右鍵列出能做什麼；按著拖到別的地方放開就裝備、換位置或卸下 ----
 
     private GameObject? dragged;
     private BodySlot? draggedFrom;
@@ -161,6 +161,11 @@ internal sealed partial class GearWindow
     private int dragOver = -1;
     private bool held;
     private Point? mouse;
+
+    // 上一次點的是哪一樣、什麼時候：同一樣在 DoubleClickMs 之內再點一次算點兩下（Windows 預設的間隔）
+    private const int DoubleClickMs = 500;
+    private GameObject? lastClicked;
+    private long lastClickAt;
 
     private int SlotAt(int x, int y)
     {
@@ -180,6 +185,13 @@ internal sealed partial class GearWindow
         var (x, y) = (state.CellPosition.X, state.CellPosition.Y);
         var (slot, item) = (SlotAt(x, y), ItemAt(x, y));
         if (state.Mouse.ScrollWheelValueChange != 0 && x > Divider) ScrollBy(state.Mouse.ScrollWheelValueChange > 0 ? 3 * -1 : 3);
+        if (state.Mouse.RightClicked && !held)
+        {
+            if (typing) StopTyping();
+            Pick(slot, item);
+            if (Selected != null) Choose();
+            return true;
+        }
         if (state.Mouse.LeftButtonDown && !held)
         {
             (held, pressedAt) = (true, state.CellPosition);
@@ -238,9 +250,22 @@ internal sealed partial class GearWindow
                 if (x >= bx && x < bx + w) { place.Category = name; (place.Item, place.Scroll) = (0, 0); Draw(); return; }
             return;
         }
+        if (!Pick(slot, item)) return;
+        // 分類那一列是展開、收合；空的部位列出能裝什麼
+        if (Selected is not { } o) { Choose(); return; }
+        var twice = o == lastClicked && Environment.TickCount64 - lastClickAt <= DoubleClickMs;
+        (lastClicked, lastClickAt) = (twice ? null : o, Environment.TickCount64);
+        if (!twice) Draw();
+        else if (SelectedSlot is { } worn) items.TakeOff(worn);
+        else items.Use(o);
+    }
+
+    // 選起滑鼠指的部位或東西；兩個都沒指到是 false
+    private bool Pick(int slot, int item)
+    {
         if (slot >= 0) (place.OnEquipment, place.OnBar, place.Slot) = (true, false, slot);
         else if (item >= 0) (place.OnEquipment, place.OnBar, place.Item) = (false, false, item);
-        else return;
-        Choose();
+        else return false;
+        return true;
     }
 }

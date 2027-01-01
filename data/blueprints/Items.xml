@@ -27,12 +27,12 @@
     <description>磨得發亮的小銅錢。</description>
   </object>
 
-  <!-- 火把（W6）：照 4 格、燒 5000 回合、價值 1（Qud 的 Torch）；拿在手上打人是 1d2（PhysicalObject 預設的武器）；點著時打中有 25% 機率加 400 度，也就是著火（數字是 Qud 放在地上的火把，用在打人是自訂） -->
+  <!-- 火把（W6）：照 5 格（使用者定；Qud 的 Torch 是 4）、燒 5000 回合、價值 1（照 Qud）；拿在手上打人是 1d2（PhysicalObject 預設的武器）；點著時打中有 25% 機率加 400 度，也就是著火（數字是 Qud 放在地上的火把，用在打人是自訂） -->
   <object Name="Torch" Inherits="Equipment">
     <part Name="Render" DisplayName="火把" RenderString="*" Color="Brown" RenderLayer="5" />
     <part Name="Physics" Weight="0" />
     <part Name="MeleeWeapon" Kind="Cudgel" Verb="敲" MinDamage="1" MaxDamage="2" MaxStrengthBonus="0" />
-    <part Name="LightSource" Radius="4" Lit="false" />
+    <part Name="LightSource" Radius="5" Lit="false" />
     <part Name="Torch" />
     <part Name="TemperatureOnHit" Percent="25" Heat="400" MaxTemp="400" RequiresLit="true" />
     <part Name="Commerce" Value="1" />

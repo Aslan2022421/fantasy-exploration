@@ -171,6 +171,7 @@ public sealed partial class GameState
         Chase();
         if ((Player.X, Player.Y) == (walkX, walkY))
         {
+            SayGone();
             FinishWalk();
             return false;
         }
@@ -181,6 +182,7 @@ public sealed partial class GameState
             case AutoMove.Arrived:
                 // 走到能用東西的旁邊了；人已經不在那裡就只是走到
                 var use = walkUseTarget is { } wanted && Beside(wanted) ? wanted : null;
+                SayGone();
                 FinishWalk();
                 AutoUseTarget = use;
                 return false;
@@ -191,13 +193,20 @@ public sealed partial class GameState
     }
 
     // 要找的是會走動的（說話的人、要打的敵人）：每一步前照牠現在的位置換目的地（照 v0.1.7 actions.js 的 chase）。
-    // 看不到就走到最後看到的地方；路上擋住的格子換了位置要重看
+    // 要說話的人見過了就一直跟得到；敵人看不到就走到最後看到的地方。路上擋住的格子換了位置要重看
     private void Chase()
     {
-        if ((walkUseTarget ?? walkTowardFoe) is not { IsCreature: true, IsDead: false } who || who.Zone != Zone || !Visible[who.X, who.Y]) return;
+        if ((walkUseTarget ?? walkTowardFoe) is not { IsCreature: true, IsDead: false } who || who.Zone != Zone) return;
+        if (!Visible[who.X, who.Y] && (who != walkUseTarget || who.GetPart<Talker>() is not { Met: true })) return;
         if ((who.X, who.Y) == (walkX, walkY)) return;
         (walkX, walkY) = (who.X, who.Y);
         walkBlocked.Clear();
+    }
+
+    // 要找的人在路上離開了這一區（例如上樓睡覺）：走到最後的地方時說一聲
+    private void SayGone()
+    {
+        if (walkUseTarget is { IsCreature: true, IsDead: false } who && who.Zone != Zone) Log.Add($"{who.Name}已經離開這裡了。");
     }
 
     private void FinishWalk()

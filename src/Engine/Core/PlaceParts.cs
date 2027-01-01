@@ -86,6 +86,9 @@ public sealed class Talker : Part, IHandle<GetActionsEvent>
 
     public bool QuestGiver { get; set; }
 
+    // 冒險者見過他了
+    public bool Met { get; set; }
+
     // 說話由畫面開對話
     public bool HandleEvent(GetActionsEvent e)
     {

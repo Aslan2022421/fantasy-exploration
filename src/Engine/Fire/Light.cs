@@ -26,6 +26,9 @@ public static class Lighting
     // 沒有光時，身邊幾格照樣記成看過（Qud 的 Daylight）
     public const int FeelRadius = 3;
 
+    // 月光：夜裡地表至少看得清幾格
+    public static int MoonRadius { get; set; }
+
     // 日光：以冒險者為中心 radius 格，超過一區的寬就是整區。牆會不會擋不用算：看不看得到本來就要視線通
     public static void AddDaylight(LightLevel[,] map, GameObject viewer, int radius)
     {

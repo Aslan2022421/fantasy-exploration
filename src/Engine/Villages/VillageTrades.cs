@@ -21,6 +21,8 @@ public static class VillageTrades
     // R23：小聚落照維生方式抽一種配商人，用自己的亂數，不動村子的
     public const int LivelihoodSalt = 120;
 
+    public const string Mining = "採礦";
+
     // 靠水：自己或周圍 8 格（世界地圖的格）有河、湖、海、珊瑚礁
     private static bool Watered(ZoneManager zm, int wx, int wy)
     {

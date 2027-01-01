@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 聚落郊外（R22）：聚落範圍裡沒有建築的區。底還是原本地形的生成，再照地形放：田、村民、零星的房子。
 // 山岩、河、湖原本的地形生成就有；地底入口就是村子的洞口（VillageCave，有往下的樓梯）。
 // 靠種麥維生的聚落種麥子，其他的用這個地形已經有的作物（Plant 標籤）；田屬於村子（Owner 是村子那一派；手採照現有規則不算偷，走過去的自動採會跳過有主人的）；
-// 每區田 1～2 塊、一塊大約 10×6 格（R34，放不下就縮小）分散在不同三分之一、村民 0～4 個（沒有商人與村長；有田就有採那種田的農夫或藥師）、大約六區一間房子。
+// 每區田 1～2 塊、一塊大約 10×6 格（R34，放不下就縮小）分散在不同三分之一、村民 0～4 個（沒有商人與村長；有田就有採那種田的農夫或藥師，採礦村有主礦礦岩的那一區就有村民）、大約六區一間房子。
 public static class VillageOutskirts
 {
     private const int TendingSalt = 123;
@@ -29,6 +29,9 @@ public static class VillageOutskirts
         for (var i = 0; i < count; i++) AddVillager(zone, i < jobs.Count ? jobs[i] : "Villager", owner, rng);
         if (rng.Next(HousesPerZone) == 0) AddHouse(zone, owner, rng);
         foreach (var job in jobs.Skip(count)) AddVillager(zone, job, owner, tending);
+        // 有主礦的那一區至少一個人在挖（GameState.Miners）
+        if (VillageTrades.LivelihoodOf(zm, home.x, home.y) == VillageTrades.Mining && !zone.Creatures.Any(o => o.Blueprint == "Villager")
+            && zone.AllObjects().Any(o => o.GetPart<OreRock>()?.Ore == OreBuilder.MainOre(land))) AddVillager(zone, "Villager", owner, tending);
         NameVillagers(zone, zm);
         // 他們一直在收，身上本來就有一些
         foreach (var o in zone.Creatures.Where(o => jobs.Contains(o.Blueprint)).ToList())

@@ -1,6 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 村民白天去工作（WorkHouses 的房子）：閒下來時去沒有人用的工作的地方，站在旁邊做 3～5 小時，做好的歸自己，可以跟他買。
+// 採礦村郊外的去挖礦（GameState.Miners）。
 // 要用掉材料的（磨坊、釀酒工坊）在 GameState.Processing
 public sealed partial class GameState
 {
@@ -13,7 +14,7 @@ public sealed partial class GameState
     internal bool GoWorking(GameObject c, Brain brain)
     {
         if (!IsVillager(c) || !Now.IsDay || c.Zone is not { } zone) return false;
-        if (GoDeliver(c, brain)) return true;
+        if (GoDeliver(c, brain) || GoMining(c, brain)) return true;
         var now = (int)Actions.Turns;
         var places = zone.AllObjects().Where(o => o.GetPart<Workplace>() is { } w && !o.IsBroken && MayUse(brain, o, w) && now - w.LastIdleUsed >= IdleReuse).ToArray();
         rng.Shuffle(places);

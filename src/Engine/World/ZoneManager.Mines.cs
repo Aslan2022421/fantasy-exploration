@@ -19,7 +19,7 @@ public sealed partial class ZoneManager
     public bool PromisesMine(int wx, int wy)
     {
         if (trying is { } now) return now == (wx, wy);
-        if (SettlementAt(wx, wy) is not { } s || s.Zones.Contains((wx, wy)) || VillageTrades.LivelihoodOf(this, s.Home.x, s.Home.y) != "採礦") return false;
+        if (SettlementAt(wx, wy) is not { } s || s.Zones.Contains((wx, wy)) || VillageTrades.LivelihoodOf(this, s.Home.x, s.Home.y) != VillageTrades.Mining) return false;
         if (!mineSites.TryGetValue(s.Home, out var site))
         {
             site = FirstFit(OutskirtsOf(s).OrderBy(p => OreBuilder.Roll(this, p.x, p.y)).ThenBy(p => p), FitsMine);

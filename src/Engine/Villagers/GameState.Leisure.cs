@@ -41,10 +41,12 @@ public sealed partial class GameState
             brain.Pause(rng.Next(10));
             return true;
         }
+        // 挖到一半，旁邊的礦岩沒了
+        var cutShort = working == null && sitting == null && Actions.Turns < brain.BusyUntil;
         brain.KeepBusy(0);
         if (working != null) c.RemoveEffect(working);
         // 做好的馬上送去店裡
-        if (sitting == null) return !ShouldSleep(c, brain) && GoDeliver(c, brain);
+        if (sitting == null) return !ShouldSleep(c, brain) && (GoDeliver(c, brain) || cutShort && GoMining(c, brain));
         c.RemoveEffect(sitting);
         // 喝完先去做別的，不馬上又坐回去
         return !ShouldSleep(c, brain) && (GoWorking(c, brain) || GoHome(c, brain));

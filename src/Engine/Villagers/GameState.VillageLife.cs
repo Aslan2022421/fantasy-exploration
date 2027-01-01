@@ -33,12 +33,14 @@ public sealed partial class GameState
             ReapAt(c, x, y);
             return;
         }
+        if (errand == ToMine && OreGone(c, brain)) return;
         if ((c.X, c.Y) != (x, y) && WalkTo(c, x, y)) return;
         brain.EndErrand();
         if ((c.X, c.Y) != (x, y)) return;
         if (errand == ToShop) { BuyBeside(c, brain); return; }
         if (errand == ToDrink) { SitAndDrink(c, brain); return; }
         if (errand == ToWork) { WorkBeside(c, brain); return; }
+        if (errand == ToMine) { MineBeside(c, brain); return; }
         if (errand == ToFetch) { FetchBeside(c, brain); return; }
         if (errand == ToDeliver) { DeliverBeside(c); return; }
         if (errand == ToStairs) { ClimbHere(c); return; }

@@ -246,12 +246,13 @@ public sealed class Workplace : Part
     internal void IdleUsed(int turn) => LastIdleUsed = turn;
 }
 
-// 正在工作：只用來看得出他在做什麼，走開就沒了
+// 正在工作：只用來看得出他在做什麼，走開就沒了。Ore 是在挖哪一種礦岩（藍圖名），旁邊沒有那種礦岩了也停
 public sealed class WorkingEffect : Effect, IHandle<EndTurnEvent>
 {
     public WorkingEffect() => Duration = Indefinite;
 
     public string Does { get; set; } = "";
+    public string Ore { get; set; } = "";
     public int AtX { get; set; }
     public int AtY { get; set; }
 
@@ -260,7 +261,7 @@ public sealed class WorkingEffect : Effect, IHandle<EndTurnEvent>
 
     public bool HandleEvent(EndTurnEvent e)
     {
-        if ((Parent.X, Parent.Y) != (AtX, AtY) || Parent.HasEffect<AsleepEffect>()) Parent.RemoveEffect(this);
+        if ((Parent.X, Parent.Y) != (AtX, AtY) || Parent.HasEffect<AsleepEffect>() || Ore != "" && !GameState.OreBeside(Parent.Zone!, AtX, AtY, Ore)) Parent.RemoveEffect(this);
         return true;
     }
 }

@@ -94,33 +94,29 @@ internal sealed partial class PlaceMenus
 
     // 重要地點（照 Qud 的 GetPointsOfInterestEvent、Interesting）：只列看過的樓梯、見過的村長（走到哪裡都列）、有事要託或託了你的人（名字後面寫）、
     // 手上委託的收件人（沒見過也列），
-    // 和開店的人（商人與工匠，名字後面寫賣什麼，R4）；看過店或村長家的掛牌，人還沒見到也列，選了走到門口（使用者定），人已經在清單上就寫在他後面；一般村民不列，不列箱子、地上的物品、敵對生物；
+    // 和開店的人（商人與工匠，名字後面寫賣什麼，R4）；一般村民不列，不列箱子、地上的物品、敵對生物；
     // 照距離由近到遠排，a～z 選；站在那裡時寫已經在這裡了。選人會跟著他走，到旁邊就說話，跟左鍵點他一樣
     public void PointsOfInterest()
     {
         var me = Game.Player;
         int Far(GameObject o) => Math.Max(Math.Abs(o.X - me.X), Math.Abs(o.Y - me.Y));
-        var shops = Game.SeenShops().ToList();
         // 有事的人寫名字，才跟村民講的對得起來
         string Label(GameObject o)
         {
             var matter = o.HasPart<Talker>() ? Game.MatterText(o) : "";
-            return string.Join("，", new[] { matter == "" ? o.Name : Person.Of(o).Name, matter, Game.ReceiveText(o), shops.FirstOrDefault(s => s.Keeper == o).Text ?? "", o.IsTrader ? "賣" + ShopKind.Of(o).Sells : "" }.Where(t => t != ""));
+            return string.Join("，", new[] { matter == "" ? o.Name : Person.Of(o).Name, matter, Game.ReceiveText(o), o.IsTrader ? "賣" + ShopKind.Of(o).Sells : "" }.Where(t => t != ""));
         }
-        var listed = Game.Zone.AllObjects()
+        var rows = Game.Zone.AllObjects()
             .Where(o => !o.IsDead && !Game.IsHostile(o) && (o.HasPart<Talker>() && Game.ReceiveText(o) != "" || (Game.Seen[o.X, o.Y] || o.GetPart<Talker>()?.Met == true) &&
                         (o.HasTag("Stairs") || o.GetPart<Talker>()?.QuestGiver == true || o.IsTrader || o.HasPart<Talker>() && Game.MatterText(o) != "")))
-            .ToList();
-        ListRow Row(GameObject o, string text) => new(o.GetPart<Render>(), text,
+            .OrderBy(Far)
+            .Select(o => new ListRow(o.GetPart<Render>(), Label(o),
                 Far(o) == 0 ? "腳下" : $"{GameState.Compass(o.X - me.X, o.Y - me.Y)}　{Far(o)} 格", () =>
             {
                 host.Close();
                 if (Far(o) == 0) { Game.Log.Add($"你已經在{o.Name}這裡了。"); host.Refresh(); return; }
                 walkTo(o);
-            });
-        var rows = listed.Select(o => (Thing: o, Text: Label(o)))
-            .Concat(shops.Where(s => s.Keeper == null || !listed.Contains(s.Keeper)).Select(s => (Thing: s.Door, s.Text)))
-            .OrderBy(r => Far(r.Thing)).Select(r => Row(r.Thing, r.Text)).ToList();
+            })).ToList();
         if (rows.Count == 0)
         {
             Game.Log.Add("附近沒有找到重要地點。");

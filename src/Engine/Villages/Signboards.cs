@@ -10,9 +10,6 @@ public sealed class Signboard : Part
     public string Look => Text == "" ? "" : $"上面寫著「{Text}」。";
 
     internal void Write(string text) => Text = text;
-
-    // 那扇門在哪一格
-    internal (int x, int y) At => Door.Split(',') is [var x, var y] ? (int.Parse(x), int.Parse(y)) : (-1, -1);
 }
 
 // 每間房子門外掛一塊牌：店寫行業，公家的寫是什麼地方，住家寫誰住在裡面（使用者定；Qud 的掛牌在店與公共的地方）。
@@ -32,22 +29,6 @@ public static class Signboards
         ["Pigsty"] = "豬圈", ["Stable"] = "馬廄", ["Library"] = "書庫", ["Watchtower"] = "瞭望塔", ["Graveyard"] = "墓地",
         ["Hall"] = "鎮公所", [WorkHouses.Barracks] = "兵營", [WorkHouses.Castle] = "城堡",
     };
-
-    // 掛牌上的字是哪幾種店（藍圖名）；不是店的是空的
-    private static List<string> ShopsNamed(string text) => Words.Where(w => (w.Value == text || w.Value.Replace('鋪', '攤') == text)
-        && GameObjectFactory.Has(w.Key) && GameObjectFactory.Template(w.Key)!.IsTrader).Select(w => w.Key).ToList();
-
-    // 店與村長家的掛牌是誰的：現在顧店的人、村長，不在這一層的是 null。IsPlace 是不是店或村長家
-    public static (bool IsPlace, GameObject? Keeper) KeeperOf(ZoneManager zm, Zone zone, Signboard sign)
-    {
-        if (ShopsNamed(sign.Text) is { Count: > 0 } shops)
-        {
-            var keepers = zone.Creatures.Where(o => !o.IsDead && !o.IsCompanion && (shops.Contains(o.Blueprint) || (shops.Contains(VillageBuilder.Innkeeper) && VillageBuilder.IsInnStaff(o)))).ToList();
-            return (true, keepers.OrderBy(o => o.HasEffect<AsleepEffect>()).ThenBy(o => o.Blueprint == VillageBuilder.InnClerk).FirstOrDefault());
-        }
-        return GameState.ElderOf(zone) is { } elder && zm.HasHouses(zone.WX, zone.WY) && VillagePlan.Of(zm, zone.WX, zone.WY).Houses[0] is var home && home.OnWall(sign.At.x, sign.At.y)
-            ? (true, elder) : (false, null);
-    }
 
     public static string StallText(string stall) => Words.GetValueOrDefault(stall, "").Replace('鋪', '攤');
 
@@ -90,15 +71,6 @@ public static class Signboards
 
 public sealed partial class GameState
 {
-    // 看過的掛牌裡，店與村長家的：牌上的字、那扇門、現在顧店的人（重要地點清單）
-    public IEnumerable<(string Text, GameObject Door, GameObject? Keeper)> SeenShops() =>
-        from o in Zone.AllObjects()
-        let sign = o.GetPart<Signboard>()
-        where sign != null && Seen[o.X, o.Y]
-        let who = Signboards.KeeperOf(World, Zone, sign)
-        where who.IsPlace
-        select (sign.Text, Zone.Inside(sign.At.x, sign.At.y) ? Zone.ObjectsAt(sign.At.x, sign.At.y).FirstOrDefault(d => d.HasPart<Door>()) ?? o : o, who.Keeper);
-
     // 冒險者在哪裡，寫在畫面上方與右欄：在屋子裡寫是誰的家、什麼店，在外面寫地名
     public string PlaceHere => HouseHere is { Length: > 0 } house ? house : Zone.Location;
 

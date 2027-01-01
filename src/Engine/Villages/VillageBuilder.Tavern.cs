@@ -4,7 +4,10 @@ namespace FantasyExploration.Engine;
 // （規格見 design/plan/world.md「聚落的房間」）。村民來坐下喝酒在 GameState.Tavern
 public static partial class VillageBuilder
 {
-    public const string Innkeeper = "Innkeeper", TavernChair = "TavernChair", InnBed = "InnBed";
+    public const string Innkeeper = "Innkeeper", InnClerk = "InnClerk", TavernChair = "TavernChair", InnBed = "InnBed";
+
+    // 顧旅店櫃台的：老闆與夜班的
+    public static bool IsInnStaff(GameObject o) => o.Blueprint is Innkeeper or InnClerk;
 
     // 用自己的亂數，不動村子生成的
     public const int TavernSalt = 127;
@@ -36,5 +39,9 @@ public static partial class VillageBuilder
         var edge = FreeSpots(zone, hall);
         for (var short_ = Seats - hall.Count(p => zone.ObjectsAt(p.x, p.y).Any(o => o.Blueprint == TavernChair)); short_ > 0 && PickSpot(edge, rng) is { } at; short_--)
             Put(zone, TavernChair, at.x, at.y, rng);
+        // 夜班的站在老闆旁邊
+        var (walls, others) = FreeSpots(zone, hall);
+        var (cx, cy) = walls.Concat(others).OrderBy(p => (p.x - stand.x) * (p.x - stand.x) + (p.y - stand.y) * (p.y - stand.y)).ThenBy(p => p).FirstOrDefault(stand);
+        Place(zone, InnClerk, cx, cy, rng, zone.Tier).GetPart<Brain>()!.WatchesNights();
     }
 }

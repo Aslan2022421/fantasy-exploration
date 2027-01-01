@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 住在這裡的人每人一張床（使用者同意；Qud 是一間住家一張，搶不到的不睡）：村長睡自己家，村民平分到其他住家，
-// 開店的睡自己店裡，衛兵睡兵營，旅店老闆睡二樓。床記在各人身上（Brain.BedX、BedY、BedUp）
+// 開店的睡自己店裡，衛兵睡兵營，旅店老闆與夜班的睡二樓同一間。床記在各人身上（Brain.BedX、BedY、BedUp）
 public static partial class VillageBuilder
 {
     // 用自己的亂數，不動村子生成的
@@ -35,6 +35,7 @@ public static partial class VillageBuilder
         foreach (var who in zone.Creatures.Where(o => o.HasPart<Talker>()))
         {
             if (who.Blueprint == Innkeeper && InnUpstairs.Of(plan) is { } up) who.GetPart<Brain>()!.SleepsAt(up.KeeperBed.x, up.KeeperBed.y, up: true);
+            else if (who.Blueprint == InnClerk && InnUpstairs.Of(plan) is { } above) who.GetPart<Brain>()!.SleepsAt(above.ClerkBed.x, above.ClerkBed.y, up: true);
             else if (who.Blueprint == "VillageElder") Give(who, plan.Houses[0]);
             else if (who.Blueprint == WorkHouses.Guard) { if (plan.HouseOf(WorkHouses.Barracks) is { } barracks) Give(who, barracks, WorkHouses.GuardBed); }
             else if (who.IsTrader && plan.HouseOf(who.Blueprint) is { } shop) Give(who, shop);

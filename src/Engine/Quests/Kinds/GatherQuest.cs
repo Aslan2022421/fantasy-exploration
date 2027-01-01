@@ -57,10 +57,10 @@ public sealed partial class GameState
             return q;
         }
 
-        // 這一格世界地圖（中間那一區是 (x, y)）有沒有還能挖的礦坑。還沒生成的區照放礦坑的機率算，跟生成時抽的一樣
+        // 這一格世界地圖（中間那一區是 (x, y)）有沒有還能挖的礦坑。還沒生成的區跟生成時抽的一樣
         private static bool HasMine(ZoneManager world, int x, int y) => (from dx in Enumerable.Range(-1, 3) from dy in Enumerable.Range(-1, 3) select (x: x + dx, y: y + dy)).Any(p =>
             world.Zones.TryGetValue(ZoneManager.MakeId(p.x, p.y, Zone.SurfaceZ), out var zone) ? zone.AllObjects().Any(o => o.HasPart<Mine>())
-                : world.HomeOf(p.x, p.y) == null && new Random(world.ZoneSeed(p.x, p.y, Zone.SurfaceZ, MineBuilder.Salt)).Next(100) < MineBuilder.Percent);
+                : world.HomeOf(p.x, p.y) == null && MineBuilder.Expected(world, p.x, p.y));
 
         public override List<GameObject> Givers(GameState g, Quest q, List<GameObject> folk) => Keeper(folk, IsOre(q.Item) ? "Blacksmith" : "Apothecary");
 

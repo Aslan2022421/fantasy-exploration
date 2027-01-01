@@ -6,7 +6,7 @@ using Console = SadConsole.Console;
 
 namespace FantasyExploration.Game;
 
-// 地圖：看得到的格子照原色，去過但現在看不到的字與底色都調暗（只畫地形與東西，不畫生物），沒去過的留黑。
+// 地圖：看得到的格子照原色，去過但現在看不到的一律畫成暗青色（只畫地形與東西，不畫生物），沒去過的留黑。
 // Overlay（按住 Alt）：只畫生物、可以撿的東西、箱子、樓梯，各自的字用疊加資訊的顏色，其他整格黑。LookCell 是查看中的格子。
 // 瞄準時箭會飛過的格子加暗黃底，目標那格跟查看一樣亮黃底。Marks 是剛才的命中結果，暫時蓋掉被打的那個角色的字，時間到再變回來。
 // 右欄蓋住最右邊幾格時只畫看得到的寬度，靠近邊緣畫面才跟著移。
@@ -108,7 +108,6 @@ internal sealed class MapView : Console
         var sky = game.Options.MapBackground && !game.Zone.IsWorldMap
             ? MapBackground.At(game.Now.TurnOfDay, game.Zone.Depth) : (R: 0, G: 0, B: 0);
         var bg = new Color(sky.R, sky.G, sky.B);
-        var faded = Palette.RememberedGround(bg);
         if (Overlay) bg = Color.Black;
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)
@@ -139,7 +138,7 @@ internal sealed class MapView : Console
                     if (o?.GetPart<Render>() is not { } r) continue;
                     var (glyph, color) = visible ? WithEffects(o, r) : (r.RenderString, r.ShownColor);
                     if (o == game.Player && confused && EffectPhase % 2 == 0) glyph = "?";
-                    this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.OfMap(color) : Palette.RememberedText(Palette.OfMap(color)), visible ? bg : faded);
+                    this.SetGlyph(x, y, Cp437.Of(glyph), visible ? Palette.OfMap(color) : Palette.Remembered, bg);
                     // 冒險者的字照剩下的生命變色（Qud 的 HPColor）；有效果記號時照記號
                     if (o == game.Player && game.Options.HpColor && color == r.Color && glyph == r.RenderString)
                     {

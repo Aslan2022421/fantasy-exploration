@@ -50,7 +50,7 @@ public class DaylightTests
     }
 
     [Fact]
-    public void 地下沒有日光()
+    public void 地下沒有日光也沒有月光_身邊三格記成看過()
     {
         var g = ConditionTests.Field();
         SetTurnOfDay(g, 600);
@@ -67,6 +67,12 @@ public class DaylightTests
             for (var j = 0; j < Zone.Height; j++)
                 if (g.Visible[i, j]) { seen++; Assert.True(Math.Max(Math.Abs(i - g.Player.X), Math.Abs(j - g.Player.Y)) <= 1); }
         Assert.InRange(seen, 1, 9);
+        // 洞裡可能四面都是岩壁：清開附近再看
+        foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && o.GetPart<Physics>()?.Solid == true && Math.Max(Math.Abs(o.X - g.Player.X), Math.Abs(o.Y - g.Player.Y)) <= 5).ToList()) g.Zone.Remove(o);
+        TestData.Look(g);
+        var felt = Geography.Cells.Where(p => p.x < Zone.Width && p.y < Zone.Height && g.Seen[p.x, p.y] && !g.Visible[p.x, p.y]).ToList();
+        Assert.NotEmpty(felt);
+        Assert.All(felt, p => Assert.True((p.x - g.Player.X) * (p.x - g.Player.X) + (p.y - g.Player.Y) * (p.y - g.Player.Y) <= Lighting.FeelRadius * Lighting.FeelRadius));
     }
 
     [Fact]

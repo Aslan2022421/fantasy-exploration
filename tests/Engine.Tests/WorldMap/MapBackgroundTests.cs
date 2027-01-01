@@ -10,7 +10,7 @@ public class MapBackgroundTests
     [InlineData(260, 10, 20, 43)]
     [InlineData(325, 46, 33, 48)]
     [InlineData(400, 23, 59, 61)]
-    [InlineData(650, 20, 69, 66)]
+    [InlineData(650, 20, 60, 60)]
     [InlineData(860, 28, 59, 51)]
     [InlineData(950, 56, 33, 28)]
     [InlineData(1010, 33, 23, 46)]

@@ -464,7 +464,7 @@ public class WorldMapTests
     }
 
     [Fact]
-    public void 打開光線之後_暗的地方看不到_身邊三格記成看過()
+    public void 打開光線之後_夜裡月光外的暗處看不到_遠處有燈的看得到()
     {
         var g = new GameState(5);
         foreach (var o in g.Zone.AllObjects().Where(o => o != g.Player && (o.IsCreature || o.GetPart<Physics>()?.Solid == true || o.HasPart<Door>() || o.HasPart<LightSource>())).ToList()) g.Zone.Remove(o);
@@ -477,15 +477,14 @@ public class WorldMapTests
         g.Actions.Segments = 700 * ActionManager.SegmentsPerTurn; // 晚上
         g.Wait();
         Assert.True(g.Visible[40, 12]);
-        Assert.True(g.Visible[41, 13]);
-        Assert.False(g.Visible[42, 12]);
-        Assert.True(g.Seen[43, 12]);
-        Assert.False(g.Seen[44, 12]);
+        Assert.True(g.Visible[40 + Lighting.MoonRadius, 12]);
+        Assert.False(g.Visible[41 + Lighting.MoonRadius, 12]);
+        Assert.False(g.Seen[41 + Lighting.MoonRadius, 12]);
         // 遠處有光的地方看得到
         Assert.True(g.Visible[60, 12]);
         Assert.True(g.Seen[60, 12]);
         g.Actions.Segments = 0;
         g.Wait();
-        Assert.True(g.Visible[44, 12]);
+        Assert.True(g.Visible[41 + Lighting.MoonRadius, 12]);
     }
 }

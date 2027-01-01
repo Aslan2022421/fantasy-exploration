@@ -174,7 +174,8 @@
   <say Id="living.venom">採毒腺，賣給人家做藥。手腳要輕，弄破就糟了。</say>
   <say Id="living.none">沒什麼特別的，過得去就是了。</say>
   <say Id="living.other">往{dir}走還有個{there}，那邊的人多半靠{living}過日子。</say>
-  <say Id="living.pit">礦坑？出{here}往{dir}走，走一下就到。</say>
+  <say Id="living.pit">要挖礦？出{here}往{dir}走，地面上就看得到。</say>
+  <say Id="living.minedout">上面的都挖完了。還想挖，得到底下的洞裡去找。</say>
 
   <!-- 附近有什麼古老的地方嗎？ -->
   <say Id="you.ruin">附近有什麼古老的地方嗎？</say>

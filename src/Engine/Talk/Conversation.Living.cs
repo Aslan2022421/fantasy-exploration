@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 問這裡靠什麼過日子（使用者核可的台詞）：講聚落抽到的那一種維生；有礦坑的講在哪裡，附近有別的聚落的講那裡靠什麼。
+// 問這裡靠什麼過日子（使用者核可的台詞）：講聚落抽到的那一種維生；採礦村講地面上哪裡有礦、挖光了就說到底下找，附近有別的聚落的講那裡靠什麼。
 // 維生看聚落中心那一區，旁邊幾區與郊外問到的都一樣。跟實際對不上的不講
 public sealed partial class Conversation
 {
@@ -14,11 +14,12 @@ public sealed partial class Conversation
 
     private string? KindOf(Settlement town) => VillageTrades.LivelihoodOf(game.World, town.Home.x, town.Home.y);
 
-    // 田與礦坑都在郊外：9 區都蓋滿的聚落沒有，說靠它過日子就對不上
+    // 田與礦岩都在郊外：9 區都蓋滿的聚落沒有，說靠它過日子就對不上
     private bool LivesUpTo(Settlement town) => KindOf(town) switch
     {
         "種藥草" or "種菜" or "種麥" => ZoneManager.OutskirtsOf(town).Count > 0,
-        "採礦" => ZoneManager.OutskirtsOf(town).Any(p => game.World.HoldsOre(p.x, p.y, OreBuilder.MainOre(game.World.TerrainAt(p.x, p.y)))),
+        // 挖光了還是講得出來
+        VillageTrades.Mining => ZoneManager.OutskirtsOf(town).Any(p => game.World.PromisesMine(p.x, p.y)),
         _ => true,
     };
 
@@ -33,7 +34,8 @@ public sealed partial class Conversation
         // 在有房子的區從這裡算，在郊外從聚落中心算
         var from = town.Zones.Contains((game.Zone.WX, game.Zone.WY)) ? (x: game.Zone.WX, y: game.Zone.WY) : town.Home;
         int Far((int x, int y) p) => Math.Max(Math.Abs(p.x - from.x), Math.Abs(p.y - from.y));
-        if (kind == "採礦" && ZoneManager.OutskirtsOf(town).OrderBy(Far).ThenBy(p => p).Where(p => game.World.HoldsOre(p.x, p.y, OreBuilder.MainOre(game.World.TerrainAt(p.x, p.y)))).Cast<(int x, int y)?>().FirstOrDefault() is { } pit)
+        if (kind == VillageTrades.Mining && game.World.MinedOut(town)) lines.Add(Line("living.minedout"));
+        else if (kind == VillageTrades.Mining && ZoneManager.OutskirtsOf(town).OrderBy(Far).ThenBy(p => p).Where(p => game.World.HoldsOre(p.x, p.y, OreBuilder.MainOre(game.World.TerrainAt(p.x, p.y)))).Cast<(int x, int y)?>().FirstOrDefault() is { } pit)
             lines.Add(Line("living.pit", ("dir", GameState.Compass(pit.x - from.x, pit.y - from.y))));
         if (NextTown(town) is { } other)
             lines.Add(Line("living.other", ("dir", GameState.Compass(other.Home.x - wx, other.Home.y - wy)), ("there", game.World.SpokenKind(other.Home.x, other.Home.y)), ("living", KindOf(other)!)));

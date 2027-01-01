@@ -44,7 +44,7 @@ public class LivingTests
 
     [Fact]
     [Trait("Speed", "Slow")]
-    public void 每個聚落問得到_講的是中心抽到的維生_礦坑的方向真的有礦()
+    public void 每個聚落問得到_講的是中心抽到的維生_說的方向真的有礦()
     {
         var kinds = new HashSet<string>();
         var pits = 0;
@@ -58,7 +58,7 @@ public class LivingTests
                 var kind = VillageTrades.LivelihoodOf(g.World, v.x, v.y);
                 if (Answer(g) is not { } text)
                 {
-                    // 9 區都蓋滿的沒有田也沒有礦坑，不說
+                    // 9 區都蓋滿的沒有田也沒有礦岩，不說
                     Assert.True(kind is "種藥草" or "種菜" or "種麥" or "採礦" && ZoneManager.OutskirtsOf(s).Count == 0, $"{seed} {v} {kind}");
                     continue;
                 }
@@ -66,7 +66,7 @@ public class LivingTests
                 Assert.Equal(kind == null ? "沒什麼特別的，過得去就是了。" : Expected(g.World, s, kind), lines[0]);
                 Assert.DoesNotMatch("[{}]", text);
                 if (kind != null) kinds.Add(kind);
-                var pit = lines.SingleOrDefault(l => l.StartsWith("礦坑？"));
+                var pit = lines.SingleOrDefault(l => l.StartsWith("要挖礦？"));
                 Assert.Equal(kind == "採礦", pit != null);
                 if (pit == null) continue;
                 pits++;
@@ -74,7 +74,7 @@ public class LivingTests
                     && g.World.GetZone(p.x, p.y, Zone.SurfaceZ).AllObjects().Any(o => o.GetPart<OreRock>()?.Ore == VillageTrades.ProductOf(g.World, v.x, v.y, "採礦")));
             }
         }
-        Assert.True(kinds.Count >= 5 && pits > 0, $"{string.Join("、", kinds)}，礦坑 {pits}");
+        Assert.True(kinds.Count >= 5 && pits > 0, $"{string.Join("、", kinds)}，有礦 {pits}");
     }
 
     [Fact]

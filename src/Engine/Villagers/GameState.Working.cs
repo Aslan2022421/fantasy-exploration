@@ -20,7 +20,7 @@ public sealed partial class GameState
         rng.Shuffle(places);
         foreach (var place in places)
         {
-            if (!CanWorkAt(c, place.GetPart<Workplace>()!)) continue;
+            if (!CanWorkAt(c, place.GetPart<Workplace>()!) || WorkHouses.IsIdle(World, place)) continue;
             if (GoFetch(c, brain, place.GetPart<Workplace>()!)) return true;
             var spots = Neighbors(place.X, place.Y).Where(p => zone.CanEnter(c, p.x, p.y) && !zone.ObjectsAt(p.x, p.y).Any(o => o.HasPart<Door>())).ToList();
             if (spots.Count == 0) continue;
@@ -36,8 +36,8 @@ public sealed partial class GameState
     private void WorkBeside(GameObject c, Brain brain)
     {
         var place = Neighbors(c.X, c.Y).SelectMany(p => c.Zone!.ObjectsAt(p.x, p.y)).FirstOrDefault(o => o.HasPart<Workplace>() && !o.IsBroken);
-        // 走到時天黑了、材料或空桶讓人先用掉了，就不做
-        if (!Now.IsDay || place?.GetPart<Workplace>() is not { } work || !Produce(c, work)) return;
+        // 走到時天黑了、材料或空桶讓人先用掉了、熔爐停工了，就不做
+        if (!Now.IsDay || place?.GetPart<Workplace>() is not { } work || WorkHouses.IsIdle(World, place) || !Produce(c, work)) return;
         if (c.GetEffect<WorkingEffect>() is { } before) c.RemoveEffect(before);
         c.ApplyEffect(new WorkingEffect { Does = work.Does, AtX = c.X, AtY = c.Y });
         brain.KeepBusy(BusyTill(WorkTurns, WorkSpread));

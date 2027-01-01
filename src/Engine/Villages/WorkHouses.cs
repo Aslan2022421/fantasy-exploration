@@ -43,6 +43,10 @@ public static class WorkHouses
         new(Castle, ("Throne", 1, 1), ("Table", 2, 2), ("Chair", 4, 4), ("Basket", 2, 2)),
     };
 
+    // 熔爐停工：郊外的主礦都挖光了。沒有郊外的大聚落照舊開工
+    public static bool IsIdle(ZoneManager zm, GameObject place) => place.Blueprint == "Smelter" && place.Zone is { } zone
+        && zm.SettlementAt(zone.WX, zone.WY) is { } s && zm.MinedOut(s);
+
     // 裝酒的桶子
     public const string Barrel = "Barrel";
 

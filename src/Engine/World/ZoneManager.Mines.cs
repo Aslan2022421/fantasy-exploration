@@ -41,6 +41,10 @@ public sealed partial class ZoneManager
             && Trial(wx, wy, Zone.SurfaceZ).Contains(ore);
     }
 
+    // 採礦村郊外的地表，主礦都挖光了。不是採礦村、9 區都有建築而沒有郊外的不算
+    public bool MinedOut(Settlement s) => VillageTrades.LivelihoodOf(this, s.Home.x, s.Home.y) == VillageTrades.Mining && OutskirtsOf(s) is { Count: > 0 } around
+        && !around.Any(p => HoldsOre(p.x, p.y, OreBuilder.MainOre(TerrainAt(p.x, p.y))));
+
     // 從那一區的地表下得去的第一層地底，現在有沒有那種礦岩
     public bool HoldsOreBelow(int wx, int wy, string ore)
     {

@@ -10,9 +10,14 @@ public sealed partial class GameState
     {
         public override QuestKind Kind => QuestKind.Goods;
 
+        // 郊外的主礦挖光了就不再託人送；已經接的不受影響
+        private static bool RunsOut(GameState g) => g.World.SettlementAt(g.Town.WX, g.Town.WY) is { } s && g.World.MinedOut(s);
+
+        public override bool StillNeeded(GameState g, Quest q) => !RunsOut(g);
+
         public override Quest? Make(GameState g, Random r)
         {
-            if (VillageTrades.ProductHere(g.World, g.Town.WX, g.Town.WY) is not { } product) return null;
+            if (VillageTrades.ProductHere(g.World, g.Town.WX, g.Town.WY) is not { } product || RunsOut(g)) return null;
             var to = g.NearVillages.Where(v => VillageTrades.ProductHere(g.World, v.x, v.y) != product).ToList();
             if (to.Count == 0) return null;
             return SendTo(g, to, r, new Quest { Kind = Kind, Item = product, TargetName = GameObjectFactory.NameOf(product) });

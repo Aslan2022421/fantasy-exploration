@@ -385,6 +385,10 @@ public class ErrandTests
                 Assert.NotEqual(q.Item, VillageTrades.ProductHere(g.World, v.x, v.y));
                 Assert.Contains(from dx in Enumerable.Range(-6, 13) from dy in Enumerable.Range(-6, 13)
                     where ZoneManager.Exists(v.x + dx * 3, v.y + dy * 3, Zone.SurfaceZ) select g.World.TerrainAt(v.x + dx * 3, v.y + dy * 3), Grows);
+                // 說的那個方向、那種地形真的有那種礦岩，地面上或下得去的地底
+                if (ore) Assert.Contains(from dx in Enumerable.Range(-19, 39) from dy in Enumerable.Range(-19, 39) let p = (x: v.x + dx, y: v.y + dy)
+                    where ZoneManager.Exists(p.x, p.y, Zone.SurfaceZ) && Grows(g.World.TerrainAt(p.x, p.y)) && q.Place.Contains(GameObjectFactory.NameOf(g.World.TerrainAt(p.x, p.y))) select p,
+                    p => g.World.HoldsOre(p.x, p.y, q.Item) || g.World.HoldsOreBelow(p.x, p.y, q.Item));
                 Assert.Contains(q.Place, q.Text);
             }
         }

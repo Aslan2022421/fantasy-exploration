@@ -56,6 +56,10 @@
       <object Blueprint="ManEatingFlower" Chance="10" Number="6-10" />
       <object Blueprint="Treant" Chance="8" Number="1-3" />
     </group>
+    <!-- 獨角獸住森林、一群幾隻照矮人要塞（ANY_TROPICAL_FOREST、CLUSTER_NUMBER 3:7） -->
+    <group Chance="10">
+      <object Blueprint="Unicorn" Number="3-7" />
+    </group>
   </population>
 
   <!-- LakeHinnomZoneGlobals 的 Svardym Scrounge（蜥蜴人）；九頭蛇照 LakeHinnomPerSector 的 Sultan Croc（十塊合起來約 5%） -->
@@ -84,13 +88,10 @@
     </group>
   </population>
 
-  <!-- MoonStairZoneGlobals 的 Unimax；紫晶人借 MoonStairZoneGlobals-Creatures 的 n-Dimensional Starshell 那一列 -->
+  <!-- 只有紫晶人；機率跟山地的棕熊一樣（使用者定） -->
   <population Name="CrystalLand">
-    <group Chance="10">
-      <object Blueprint="Unicorn" Number="5-10" />
-    </group>
     <group Chance="95">
-      <object Blueprint="AmethystMan" Chance="7" Number="2-4" />
+      <object Blueprint="AmethystMan" Chance="25" Number="2-4" />
     </group>
   </population>
 

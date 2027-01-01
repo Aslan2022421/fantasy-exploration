@@ -206,7 +206,7 @@
     <tag Name="PartyPercent" Value="0" />
   </object>
 
-  <!-- TerrainMoonStair（Moon Stair Tree 200-300、Crystal Flowers） -->
+  <!-- 結晶礦床露出地面：晶柱成群，群跟群之間是開闊的碎石地（使用者定；群數與零散幾根是自訂） -->
   <object Name="WorldCrystalLand" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="水晶地" RenderString="♦" Color="Cyan" />
     <part Name="TerrainTravel" Segments="2000" LostPercent="12" />
@@ -214,10 +214,8 @@
     <tag Name="Rain" Value="6" />
     <tag Name="Floor" Value="Gravel" />
     <tag Name="Marks" Value="GravelMarks" />
-    <tag Name="Cover" Value="CrystalFlower" />
-    <tag Name="CoverPercent" Value="4" />
-    <tag Name="Groves" Value="6" />
-    <tag Name="Loose" Value="250" />
+    <tag Name="Groves" Value="14" />
+    <tag Name="Loose" Value="25" />
     <tag Name="Trees" Value="CrystalPillar" />
     <tag Name="Creatures" Value="CrystalLand" />
     <tag Name="PartyPercent" Value="0" />
@@ -252,6 +250,7 @@
     <part Name="RandomGlyph" Glyphs=".,°" />
   </object>
 
+  <!-- 不再生成；以前的存檔裡去過的水晶地還有 -->
   <object Name="CrystalFlower" Inherits="Floor">
     <part Name="Render" DisplayName="晶花" RenderString="*" Color="LightMagenta" />
   </object>

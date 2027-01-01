@@ -57,6 +57,7 @@ public class NewCreatureTests
     [InlineData("Ghoul", "AncientCity")]
     [InlineData("Treant", "DeepJungle")]
     [InlineData("AmethystMan", "CrystalLand")]
+    [InlineData("Unicorn", "DeepJungle")]
     public void 只在說好的地方(string blueprint, string where)
     {
         var tables = new[] { "Cave 1", "Cave 2", "Cave 3", "Cave 4", "Cave 5", "Cave 7", "Grassland", "Canyon", "Marsh", "Hills", "Desert", "Jungle", "Mountains",

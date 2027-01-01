@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 採集與挖礦共用的規則（照 v0.1 的 gather.js）：每種東西有全世界的上限（藍圖標籤 Cap，沒寫就沒有上限），
+// 採集與砍樹共用的規則（照 v0.1 的 gather.js）：每種東西有全世界的上限（藍圖標籤 Cap，沒寫就沒有上限），
 // 越接近上限越採不到。玩家看不到
 public sealed partial class GameState
 {

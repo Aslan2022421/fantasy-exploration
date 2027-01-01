@@ -41,14 +41,15 @@ public class CaveShapeTests
     [Trait("Speed", "Slow")]
     public void 同一個種子結果一樣_兩種岩石混在一起()
     {
-        static string Dump(Zone z) => string.Concat(from y in Enumerable.Range(0, Zone.Height) from x in Enumerable.Range(0, Zone.Width)
-            select z.ObjectsAt(x, y).FirstOrDefault(o => o.HasTag("Wall"))?.Blueprint[0] ?? '.');
+        static List<string> Dump(Zone z) => (from y in Enumerable.Range(0, Zone.Height) from x in Enumerable.Range(0, Zone.Width)
+            select z.ObjectsAt(x, y).FirstOrDefault(o => o.HasTag("Wall"))?.Blueprint ?? "").ToList();
         var kinds = new List<int>();
         for (var i = 0; i < 12; i++)
         {
             var a = Dump(new ZoneManager(9).GetZone(20 + i, 30, 12));
             Assert.Equal(a, Dump(new ZoneManager(9).GetZone(20 + i, 30, 12)));
-            kinds.Add(a.Replace(".", "").Distinct().Count());
+            // 礦岩長在岩石裡，不算岩石的種類
+            kinds.Add(a.Distinct().Count(CaveShapes.Rocks.Contains));
         }
         Assert.All(kinds, k => Assert.InRange(k, 1, 2));
         Assert.Contains(2, kinds);

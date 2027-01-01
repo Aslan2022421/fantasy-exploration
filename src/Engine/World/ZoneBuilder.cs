@@ -15,9 +15,10 @@ public static partial class ZoneBuilder
         var openings = zm.CaveOpenings(wx, wy, z);
         var (ux, uy) = openings[0];
         var rock = CaveShapes.Build(openings, rng);
+        var ores = OreBuilder.Below(zm, wx, wy, z, rock);
         for (var x = 0; x < Zone.Width; x++)
             for (var y = 0; y < Zone.Height; y++)
-                zone.Add(GameObjectFactory.Create(rock[x, y] ?? (rng.Next(100) < 50 ? "CaveFloor" : "CaveFloorMarks"), rng), x, y);
+                zone.Add(ores[x, y] ?? GameObjectFactory.Create(rock[x, y] ?? (rng.Next(100) < 50 ? "CaveFloor" : "CaveFloorMarks"), rng), x, y);
         if (zm.HasStairsDown(wx, wy, z - 1))
         {
             var (x, y) = zm.StairsDownPosition(wx, wy, z - 1);

@@ -379,7 +379,7 @@ public class ErrandTests
                 var ore = GameState.IsOre(q.Item);
                 if (ore) ores++; else herbs++;
                 Assert.Equal(ore ? (3, 6) : (5, 10), (q.Need, q.Most));
-                bool Grows(string land) => ore ? Mine.ParseWeights(Terrains.Tag(land, "Mine")).ContainsKey(q.Item)
+                bool Grows(string land) => ore ? OreBuilder.OnSurface(land).ContainsKey(q.Item)
                     : Terrains.Tag(land, "Plant") is { Length: > 0 } plant && GameObjectFactory.Create(plant).GetPart<Harvestable>()!.Product == q.Item;
                 Assert.False(Grows(g.World.TerrainAt(v.x, v.y)));
                 Assert.NotEqual(q.Item, VillageTrades.ProductHere(g.World, v.x, v.y));

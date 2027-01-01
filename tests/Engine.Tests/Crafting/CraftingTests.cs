@@ -31,7 +31,7 @@ public class CraftingTests
     public void 每張配方的材料都有來源()
     {
         var lands = GameObjectFactory.Names.Where(n => n.StartsWith("World")).ToList();
-        var sources = lands.SelectMany(l => Mine.ParseWeights(Terrains.Tag(l, "Mine")).Keys)
+        var sources = lands.SelectMany(l => OreBuilder.OnSurface(l).Keys)
             // 樹與植株要真的有地形會長
             .Concat(lands.SelectMany(l => Terrains.Tag(l, "Trees").Split(',')).Where(GameObjectFactory.Has).Select(t => GameObjectFactory.Create(t).GetPart<Choppable>()?.Wood ?? ""))
             .Concat(lands.SelectMany(l => new[] { Terrains.Tag(l, "Plant"), Terrains.Tag(l, "BankPlant") }).Where(GameObjectFactory.Has).Select(p => GameObjectFactory.Create(p).GetPart<Harvestable>()!.Product))

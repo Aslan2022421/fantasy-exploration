@@ -71,6 +71,8 @@ public sealed partial class GameState
         if (TryDig(dx, dy)) return AutoRunning;
         if (Zone.PitAt(x, y) != null) { InterruptAuto("前面是坑洞"); return false; }
         if (!AutoMayEnter(x, y)) { InterruptAuto($"前面是{(Zone.IsDeep(x, y) ? "深水" : Zone.PoolAt(x, y)?.Parent.Name)}"); return false; }
+        // 路上掉的礦讓他走不動了
+        if (Player.IsOverburdened) { InterruptAuto("你帶的東西太重"); return false; }
         // 牆以外的東西不挖，門也不開
         if (!Zone.CanEnter(Player, x, y))
         {

@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Tools;
 
-// 一種地形的一區平均有什麼：每種生物多少區遇得到、一次幾隻，樹、植株各幾棵，幾成有礦坑
+// 一種地形的一區平均有什麼：每種生物多少區遇得到、一次幾隻，樹、植株各幾棵，幾成有礦岩
 internal static class WildsReport
 {
     private const int PerWorld = 6;
@@ -22,7 +22,7 @@ internal static class WildsReport
             var zones = all.SelectMany(w => w[i]).ToList();
             Console.WriteLine($"{GameObjectFactory.NameOf(lands[i])}（{lands[i]}）：看了 {zones.Count} 區");
             if (zones.Count == 0) continue;
-            Console.WriteLine($"　樹 {zones.Average(z => z.Trees):0}、植株 {zones.Average(z => z.Plants):0.0}、有礦坑的 {100.0 * zones.Count(z => z.Mine) / zones.Count:0}%、一隻生物都沒有的 {100.0 * zones.Count(z => z.Creatures.Count == 0) / zones.Count:0}%");
+            Console.WriteLine($"　樹 {zones.Average(z => z.Trees):0}、植株 {zones.Average(z => z.Plants):0.0}、有礦岩的 {100.0 * zones.Count(z => z.Ore) / zones.Count:0}%、一隻生物都沒有的 {100.0 * zones.Count(z => z.Creatures.Count == 0) / zones.Count:0}%");
             foreach (var kind in zones.SelectMany(z => z.Creatures.Keys).Distinct().Order(StringComparer.Ordinal))
             {
                 var met = zones.Where(z => z.Creatures.ContainsKey(kind)).Select(z => z.Creatures[kind]).ToList();
@@ -31,7 +31,7 @@ internal static class WildsReport
         }
     }
 
-    private static (Dictionary<string, int> Creatures, int Trees, int Plants, bool Mine) Look(Zone z) =>
+    private static (Dictionary<string, int> Creatures, int Trees, int Plants, bool Ore) Look(Zone z) =>
         (z.Creatures.GroupBy(o => o.Blueprint).ToDictionary(g => g.Key, g => g.Count()), z.AllObjects().Count(o => o.HasTag("Tree")),
-            z.AllObjects().Count(o => o.HasPart<Harvestable>()), z.AllObjects().Any(o => o.HasPart<Mine>()));
+            z.AllObjects().Count(o => o.HasPart<Harvestable>()), z.AllObjects().Any(o => o.HasPart<OreRock>()));
 }

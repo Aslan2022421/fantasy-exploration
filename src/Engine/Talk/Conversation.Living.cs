@@ -18,7 +18,7 @@ public sealed partial class Conversation
     private bool LivesUpTo(Settlement town) => KindOf(town) switch
     {
         "種藥草" or "種菜" or "種麥" => ZoneManager.OutskirtsOf(town).Count > 0,
-        "採礦" => ZoneManager.OutskirtsOf(town).Any(p => game.World.HoldsMine(p.x, p.y)),
+        "採礦" => ZoneManager.OutskirtsOf(town).Any(p => game.World.HoldsOre(p.x, p.y, OreBuilder.MainOre(game.World.TerrainAt(p.x, p.y)))),
         _ => true,
     };
 
@@ -33,7 +33,7 @@ public sealed partial class Conversation
         // 在有房子的區從這裡算，在郊外從聚落中心算
         var from = town.Zones.Contains((game.Zone.WX, game.Zone.WY)) ? (x: game.Zone.WX, y: game.Zone.WY) : town.Home;
         int Far((int x, int y) p) => Math.Max(Math.Abs(p.x - from.x), Math.Abs(p.y - from.y));
-        if (kind == "採礦" && ZoneManager.OutskirtsOf(town).OrderBy(Far).ThenBy(p => p).Where(p => game.World.HoldsMine(p.x, p.y)).Cast<(int x, int y)?>().FirstOrDefault() is { } pit)
+        if (kind == "採礦" && ZoneManager.OutskirtsOf(town).OrderBy(Far).ThenBy(p => p).Where(p => game.World.HoldsOre(p.x, p.y, OreBuilder.MainOre(game.World.TerrainAt(p.x, p.y)))).Cast<(int x, int y)?>().FirstOrDefault() is { } pit)
             lines.Add(Line("living.pit", ("dir", GameState.Compass(pit.x - from.x, pit.y - from.y))));
         if (NextTown(town) is { } other)
             lines.Add(Line("living.other", ("dir", GameState.Compass(other.Home.x - wx, other.Home.y - wy)), ("there", game.World.SpokenKind(other.Home.x, other.Home.y)), ("living", KindOf(other)!)));

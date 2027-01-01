@@ -82,9 +82,11 @@ public sealed partial class GameState
             return;
         }
         if (hit.Critical) Splatter(target);
+        var before = target.Stat(Stats.Hitpoints);
         Damage.Deal(target, fumbled ? Fatigue.Fumbled(hit.Damage) : hit.Damage, attacker, null, weaponObject,
             dealt => Tell(LogColor.Mark(attacker == Player ? dealt > 0 ? 'g' : 'r' : target == Player && dealt > 0 ? 'R' : LogColor.Default,
                 $"{blow}，{LogColor.Mark(LogColor.OfPenetrations(hit.Penetrations), $"穿透 {hit.Penetrations} 次")}，造成 {dealt} 點傷害。{check}")));
+        LoosenOre(attacker, target, weaponObject, before);
         if (fumbled) { Attacked(target, attacker); return; }
         if (hit.Critical && !target.IsDead) WeaponKinds.CriticalHit(attacker, target, weaponObject, rng);
         // 拿藥水打：穿透護甲就讓對方中這瓶藥，沒穿透的留著（前面就回去了）

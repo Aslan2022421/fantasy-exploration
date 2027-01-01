@@ -35,7 +35,7 @@ public sealed partial class GameState
         Log.Add(plants.Count == 0 ? "測試：這一區沒有還沒熟的植物。" : $"測試：{plants.Count} 株植物都熟了。");
     }
 
-    // 這一區重新擲一次：地形種類、路、樓梯的位置不變，樹、生物、植物、礦坑、地上的東西換一批，原本的都沒了。
+    // 這一區重新擲一次：地形種類、路、樓梯的位置不變，樹、生物、植物、礦岩、地上的東西換一批，原本的都沒了。
     // 聚落不行：人換掉了，手上的委託與日誌會對不上
     public bool TestRegenerate()
     {

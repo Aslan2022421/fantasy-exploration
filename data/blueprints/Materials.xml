@@ -20,7 +20,6 @@
     <part Name="Commerce" Value="1.5" />
     <tag Name="Category" Value="礦石" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="40" />
     <description>灰黑發亮的小顆粒，拿在手裡很沉。</description>
   </object>
 
@@ -31,7 +30,6 @@
     <part Name="Commerce" Value="0.75" />
     <tag Name="Category" Value="礦石" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="120" />
     <description>黑色的石塊，摸過手上會留下黑印。</description>
   </object>
 

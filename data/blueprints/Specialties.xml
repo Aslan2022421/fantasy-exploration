@@ -50,7 +50,6 @@
     <part Name="Commerce" Value="1.5" />
     <tag Name="Category" Value="礦石" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="60" />
     <description>石頭裡夾著發紅的金屬。</description>
   </object>
 
@@ -60,7 +59,6 @@
     <part Name="Commerce" Value="7.5" />
     <tag Name="Category" Value="礦石" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="15" />
     <description>石縫裡有一絲一絲的亮線。</description>
   </object>
 
@@ -70,7 +68,6 @@
     <part Name="ThrownWeapon" MinDamage="1" MaxDamage="2" Penetration="1" />
     <part Name="Commerce" Value="0.01" />
     <tag Name="Category" Value="投擲武器" />
-    <tag Name="Cap" Value="300" />
     <description>剛好握得住的石頭。</description>
   </object>
 

@@ -153,11 +153,11 @@ public sealed partial class ZoneManager
         return zone;
     }
 
-    // 測試用：把這一區換成重新擲過的。只有這一區自己的內容換一批（樹、生物、植物、礦坑、地上的東西）；
+    // 測試用：把這一區換成重新擲過的。只有這一區自己的內容換一批（樹、生物、植物、礦岩、地上的東西）；
     // 路、河、樓梯、洞口的位置要跟隔壁接得上，亂數不變。換掉的那一區不再屬於這個世界
     private ((int x, int y, int z) At, int By)? reroll;
     private static readonly HashSet<int> Rerolled = new()
-        { 0, MineBuilder.Salt, PlantBuilder.Salt, PlantBuilder.BankSalt, ZoneBuilder.FishSalt, ZoneBuilder.CaveGlobalsSalt, HeroParties.Salt, HeroParties.LairSalt, VillageBuilder.BeetleSalt };
+        { 0, OreBuilder.Salt, PlantBuilder.Salt, PlantBuilder.BankSalt, ZoneBuilder.FishSalt, ZoneBuilder.CaveGlobalsSalt, HeroParties.Salt, HeroParties.LairSalt, VillageBuilder.BeetleSalt };
 
     internal Zone Regenerate(int wx, int wy, int z, int by)
     {

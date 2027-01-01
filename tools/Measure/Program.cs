@@ -29,6 +29,13 @@ if (args.Contains("村莊"))
     else VillageLayoutReport.Print(args.Contains("多") ? 20 : 6);
     return;
 }
+if (args.Contains("礦岩"))
+{
+    if (args.Contains("速度")) OreReport.Time(seed);
+    else if (args.Contains("敲")) OreReport.Dig(seed);
+    else OreReport.Print(seed);
+    return;
+}
 if (args.Contains("村民"))
 {
     FolkReport.Print(seed, args.Contains("多") ? 12 : 4);

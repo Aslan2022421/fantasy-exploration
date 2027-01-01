@@ -74,7 +74,7 @@ public static class VillageTrades
             "伐木" => "SpruceWood",
             // 凍原與冰原都有冬狼
             "打獵" => "WinterWolfPelt",
-            _ => Terrains.Tag(land, "Mine").Split(':')[0],
+            _ => OreBuilder.MainOre(land),
         };
     }
 

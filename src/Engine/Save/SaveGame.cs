@@ -8,9 +8,9 @@ namespace FantasyExploration.Engine;
 public static partial class SaveGame
 {
     // 存檔的形狀改了就加一；OldestReadable 是還讀得進來的最舊的一版，更舊的在清單上寫「版本太舊」，檔案不動。
-    // 第 59 版起草原的聚落也會抽到種麥，格局照抽到的重算，跟以前的世界接不上。
-    public const int FormatVersion = 59;
-    public const int OldestReadable = 59;
+    // 第 60 版起礦長在岩石裡（OreRock），更舊的世界裡是一整座的礦坑。
+    public const int FormatVersion = 60;
+    public const int OldestReadable = 60;
     public const int LogKept = 200;
 
     // 存檔放在 exe 旁邊的 saves 資料夾，一個角色一個子資料夾（見 SaveGame.Slots.cs）

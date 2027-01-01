@@ -101,24 +101,22 @@ public class ColdLandTests
         Assert.True(Count(tundra, "Moss") > 0);
         Assert.Equal(0, Trees(ice));
         Assert.True(Count(ice, "Snow") > 0);
-        Assert.DoesNotContain(ice.SelectMany(z => z.AllObjects()), o => o.HasPart<Harvestable>() || o.HasPart<Mine>());
+        Assert.DoesNotContain(ice.SelectMany(z => z.AllObjects()), o => o.HasPart<Harvestable>() || o.HasPart<OreRock>());
     }
 
     [Fact]
-    public void 礦坑是鐵礦坑_挖得到少量冰晶礦()
+    public void 礦岩多半是鐵礦岩_有少量冰晶礦岩()
     {
         foreach (var land in new[] { "WorldTaiga", "WorldTundra" })
         {
-            var weights = Mine.ParseWeights(Terrains.Tag(land, "Mine"));
+            var weights = OreBuilder.OnSurface(land);
             Assert.Equal((45, 6), (weights["IronOre"], weights["FrostCrystal"]));
-            var mines = Enumerable.Range(0, 60).SelectMany(i =>
-            {
-                var z = new Zone();
-                MineBuilder.Place(z, land, new Random(i * 7919));
-                return z.AllObjects().Where(o => o.HasPart<Mine>()).ToList();
-            }).ToList();
-            Assert.NotEmpty(mines);
-            Assert.All(mines, o => Assert.Equal("IronOreMine", o.Blueprint));
+            Assert.Equal("IronOre", OreBuilder.MainOre(land));
+            var zm = Worlds.Value[0];
+            var kinds = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
+                where zm.TerrainAt(x, y) == land select OreBuilder.KindsBelow(zm, x, y, Zone.SurfaceZ + 1)).ToList();
+            Assert.InRange(kinds.Count(k => k[0] == "IronOre") / (double)kinds.Count, 0.55, 0.75);
+            Assert.InRange(kinds.Count(k => k.Contains("FrostCrystal")) / (double)kinds.Count, 0.1, 0.35);
         }
     }
 

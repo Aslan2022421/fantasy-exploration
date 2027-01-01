@@ -29,7 +29,7 @@ public sealed partial class GameState
         {
             var plant = Terrains.Tag(land, "Plant");
             var herbs = plant.Length > 0 ? new[] { GameObjectFactory.Template(plant)!.GetPart<Harvestable>()!.Product } : Array.Empty<string>();
-            return herbs.Concat(Mine.ParseWeights(Terrains.Tag(land, "Mine")).Keys).Where(b => GameObjectFactory.Template(b)!.Category is "草藥" or "礦石");
+            return herbs.Concat(OreBuilder.OnSurface(land).Keys).Where(b => GameObjectFactory.Template(b)!.Category is "草藥" or "礦石");
         }
 
         public override Quest? Make(GameState g, Random r)
@@ -44,7 +44,7 @@ public sealed partial class GameState
                 where ZoneManager.Exists(at.x, at.y, Zone.SurfaceZ) && world.CanReach(at.x, at.y)
                 orderby Math.Max(Math.Abs(dx), Math.Abs(dy)), Math.Abs(dx) + Math.Abs(dy), dx, dy select at))
                 foreach (var b in GatheredIn(world.TerrainAt(x, y)))
-                    if (!here.Contains(b) && !found.ContainsKey(b) && (!IsOre(b) || HasMine(world, x, y))) found[b] = (x, y);
+                    if (!here.Contains(b) && !found.ContainsKey(b) && (!IsOre(b) || HasOre(world, x, y, b))) found[b] = (x, y);
             if (found.Count == 0) return null;
             var (want, source) = found.OrderBy(f => f.Key, StringComparer.Ordinal).ElementAt(r.Next(found.Count));
             var (ore, name) = (IsOre(want), GameObjectFactory.NameOf(want));
@@ -57,10 +57,9 @@ public sealed partial class GameState
             return q;
         }
 
-        // 這一格世界地圖（中間那一區是 (x, y)）有沒有還能挖的礦坑。還沒生成的區跟生成時抽的一樣
-        private static bool HasMine(ZoneManager world, int x, int y) => (from dx in Enumerable.Range(-1, 3) from dy in Enumerable.Range(-1, 3) select (x: x + dx, y: y + dy)).Any(p =>
-            world.Zones.TryGetValue(ZoneManager.MakeId(p.x, p.y, Zone.SurfaceZ), out var zone) ? zone.AllObjects().Any(o => o.HasPart<Mine>())
-                : world.HomeOf(p.x, p.y) == null && MineBuilder.Expected(world, p.x, p.y));
+        // 這一格世界地圖（中間那一區是 (x, y)）的地表，或從那裡下得去的地底，有沒有那種礦岩
+        private static bool HasOre(ZoneManager world, int x, int y, string ore) => (from dx in Enumerable.Range(-1, 3) from dy in Enumerable.Range(-1, 3) select (x: x + dx, y: y + dy)).ToList() is var around
+            && (around.Any(p => world.HoldsOre(p.x, p.y, ore)) || around.Any(p => world.HoldsOreBelow(p.x, p.y, ore)));
 
         public override List<GameObject> Givers(GameState g, Quest q, List<GameObject> folk) => Keeper(folk, IsOre(q.Item) ? "Blacksmith" : "Apothecary");
 

@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// 製造的材料從哪裡來：礦坑、砍樹、剝皮、水邊的亞麻
+// 製造的材料從哪裡來：礦岩、砍樹、剝皮、水邊的亞麻
 public class MaterialTests
 {
     public MaterialTests() => TestData.Load();
@@ -137,12 +137,14 @@ public class MaterialTests
     }
 
     [Fact]
-    public void 錫礦與煤從礦坑挖得到_上限照舊版()
+    public void 錫礦與煤從礦岩挖得到_礦石沒有上限_亞麻與木材照舊版()
     {
-        Assert.Contains("TinOre", Mine.ParseWeights(Terrains.Tag("WorldCanyon", "Mine")).Keys);
-        Assert.Contains("TinOre", Mine.ParseWeights(Terrains.Tag("WorldCraters", "Mine")).Keys);
-        Assert.Contains("Coal", Mine.ParseWeights(Terrains.Tag("WorldHills", "Mine")).Keys);
-        foreach (var (what, cap) in new[] { ("TinOre", "40"), ("Coal", "120"), ("Flax", "40"), ("OakWood", "40") })
+        Assert.Contains("TinOre", OreBuilder.OnSurface("WorldCanyon").Keys);
+        Assert.Contains("TinOre", OreBuilder.OnSurface("WorldCraters").Keys);
+        Assert.Contains("Coal", OreBuilder.OnSurface("WorldHills").Keys);
+        foreach (var (what, cap) in new[] { ("Flax", "40"), ("OakWood", "40") })
             Assert.Equal(cap, GameObjectFactory.Get(what).Tags["Cap"]);
+        foreach (var ore in new[] { "CopperOre", "TinOre", "IronOre", "SilverOre", "Coal", "Stone", "FrostCrystal" })
+            Assert.False(GameObjectFactory.Get(ore).Tags.ContainsKey("Cap"), ore);
     }
 }

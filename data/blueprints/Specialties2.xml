@@ -10,7 +10,6 @@
     <part Name="Commerce" Value="6" />
     <tag Name="Category" Value="礦石" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="40" />
     <description>帶著鏽色的沉重石塊。</description>
   </object>
 
@@ -124,7 +123,6 @@
     <part Name="Physics" Weight="1" />
     <part Name="Commerce" Value="250" />
     <tag Name="Category" Value="礦石" />
-    <tag Name="Cap" Value="20" />
     <description>摸起來冰手的透明晶體。</description>
   </object>
 </objects>

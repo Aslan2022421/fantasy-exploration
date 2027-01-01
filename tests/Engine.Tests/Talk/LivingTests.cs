@@ -71,7 +71,7 @@ public class LivingTests
                 if (pit == null) continue;
                 pits++;
                 Assert.Contains(ZoneManager.OutskirtsOf(s), p => pit.Contains($"往{GameState.Compass(p.x - v.x, p.y - v.y)}走")
-                    && g.World.GetZone(p.x, p.y, Zone.SurfaceZ).AllObjects().Any(o => o.HasPart<Mine>()));
+                    && g.World.GetZone(p.x, p.y, Zone.SurfaceZ).AllObjects().Any(o => o.GetPart<OreRock>()?.Ore == VillageTrades.ProductOf(g.World, v.x, v.y, "採礦")));
             }
         }
         Assert.True(kinds.Count >= 5 && pits > 0, $"{string.Join("、", kinds)}，礦坑 {pits}");

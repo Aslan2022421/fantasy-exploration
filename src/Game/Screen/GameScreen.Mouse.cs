@@ -35,12 +35,12 @@ internal sealed partial class GameScreen
         }
         // 遠處能用的東西：走過去，到了旁邊就用它（引擎走到旁邊會把東西交給這裡）
         // 只看知道的：沒看過的格子、看不到的生物不算；要站在上面才能用的（樓梯）走過去就停，不自動上下樓
-        // 礦岩也是走到旁邊，接著一直敲到打穿（PlaceMenus.UseReached）；手上沒有鎬就只寫原因
-        var usable = !game.Seen[x, y] ? null : places.OreAt(x, y) ?? places.UsableAt(x, y).FirstOrDefault(o => game.UseOf(o)!.Reach > 0);
-        if (usable?.HasPart<OreRock>() == true && game.DigTool == null) game.StartDigTo(x, y);
-        else game.WalkOrStep(x, y, usable);
+        // 手上拿著鎬時點岩石：走到旁邊，接著一直敲到打穿（PlaceMenus.UseReached）
+        var rock = game.Seen[x, y] ? places.RockAt(x, y) : null;
+        var usable = !game.Seen[x, y] ? null : rock ?? places.UsableAt(x, y).FirstOrDefault(o => game.UseOf(o)!.Reach > 0);
+        game.WalkOrStep(x, y, usable);
         // 本來就在旁邊的直接敲
-        if (usable?.HasPart<OreRock>() == true && game.TakeAutoUseTarget() is { } beside) places.UseReached(beside);
+        if (rock != null && game.TakeAutoUseTarget() is { } beside) places.UseReached(beside);
         AfterAction();
     }
 

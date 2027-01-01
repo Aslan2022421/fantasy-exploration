@@ -1,43 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  礦岩：長在岩石裡的礦，跟岩石一樣是牆。顏色跟礦石物品一樣；銅、銀、煤這些跟岩石同色，所以靠字分開（使用者定）：
-  金屬礦 £、煤 ☼ 照 DF（inorganic_stone_mineral.txt 的 TILE），冰晶 ☼、碎石 • 是 v0.1 礦坑圖樣的字。
+  裡面有礦的岩石敲出礦之後叫什麼、出哪一種、是不是只單獨一塊；OneIn 是產這種礦的區，幾塊岩石有一塊有礦。
+  便宜的礦 3 塊有 1 塊（使用者定；DF 的礦脈一格 33% 出礦）；銀礦少（使用者定），10 塊有 1 塊是照 v0.1 的權重（銅 20、銀 6）換算。
+  沒敲出來以前就是原本那種岩石（OreBuilder.Create），字與顏色都看不出來（使用者定）。
   藍圖名是礦的名字加 Rock（OreBuilder）；生命與護甲在生成時照它所在的岩石。名稱使用者定。
 -->
 <objects>
   <object Name="CopperOreRock" Inherits="Rock">
-    <part Name="Render" DisplayName="銅礦岩" RenderString="£" Color="Brown" />
+    <part Name="Render" DisplayName="銅礦岩" />
     <part Name="OreRock" Ore="CopperOre" />
+    <tag Name="OneIn" Value="3" />
   </object>
 
   <object Name="TinOreRock" Inherits="Rock">
-    <part Name="Render" DisplayName="錫礦岩" RenderString="£" Color="LightGray" />
+    <part Name="Render" DisplayName="錫礦岩" />
     <part Name="OreRock" Ore="TinOre" />
+    <tag Name="OneIn" Value="3" />
   </object>
 
   <object Name="IronOreRock" Inherits="Rock">
-    <part Name="Render" DisplayName="鐵礦岩" RenderString="£" Color="Red" />
+    <part Name="Render" DisplayName="鐵礦岩" />
     <part Name="OreRock" Ore="IronOre" />
+    <tag Name="OneIn" Value="3" />
   </object>
 
   <object Name="SilverOreRock" Inherits="Rock">
-    <part Name="Render" DisplayName="銀礦岩" RenderString="£" Color="White" />
+    <part Name="Render" DisplayName="銀礦岩" />
     <part Name="OreRock" Ore="SilverOre" />
+    <tag Name="OneIn" Value="10" />
   </object>
 
   <object Name="CoalRock" Inherits="Rock">
-    <part Name="Render" DisplayName="煤礦岩" RenderString="☼" Color="DarkGray" />
+    <part Name="Render" DisplayName="煤礦岩" />
     <part Name="OreRock" Ore="Coal" />
-  </object>
-
-  <object Name="StoneRock" Inherits="Rock">
-    <part Name="Render" DisplayName="碎石岩" RenderString="•" Color="DarkGray" />
-    <part Name="OreRock" Ore="Stone" />
+    <tag Name="OneIn" Value="3" />
   </object>
 
   <!-- DF 有單顆的礦（CLUSTER_ONE）：不成脈也不成叢，只出 1 塊 -->
   <object Name="FrostCrystalRock" Inherits="Rock">
-    <part Name="Render" DisplayName="冰晶礦岩" RenderString="☼" Color="LightBlue" />
+    <part Name="Render" DisplayName="冰晶礦岩" />
     <part Name="OreRock" Ore="FrostCrystal" Single="true" />
   </object>
 </objects>

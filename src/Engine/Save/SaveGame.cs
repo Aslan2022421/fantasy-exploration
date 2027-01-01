@@ -8,9 +8,9 @@ namespace FantasyExploration.Engine;
 public static partial class SaveGame
 {
     // 存檔的形狀改了就加一；OldestReadable 是還讀得進來的最舊的一版，更舊的在清單上寫「版本太舊」，檔案不動。
-    // 第 60 版起礦長在岩石裡（OreRock），更舊的世界裡是一整座的礦坑。
-    public const int FormatVersion = 60;
-    public const int OldestReadable = 60;
+    // 第 61 版起礦藏在岩石裡（OreRock），一區的岩石照產的礦上色（Zone.RockColor）；更舊的世界裡是看得到的礦岩或一整座的礦坑。
+    public const int FormatVersion = 61;
+    public const int OldestReadable = 61;
     public const int LogKept = 200;
 
     // 存檔放在 exe 旁邊的 saves 資料夾，一個角色一個子資料夾（見 SaveGame.Slots.cs）
@@ -34,6 +34,7 @@ public static partial class SaveGame
                 Name = world.NameOnLoad(ze.GetProperty("WX").GetInt32(), ze.GetProperty("WY").GetInt32(), ze.GetProperty("Z").GetInt32(), ze.GetProperty("Name").GetString()!),
                 SurfaceTier = ze.GetProperty("Z").GetInt32() == Zone.WorldMapZ ? 1 : world.SurfaceTierAt(ze.GetProperty("WX").GetInt32(), ze.GetProperty("WY").GetInt32()),
                 ActiveUntil = ze.GetProperty("ActiveUntil").GetInt64(),
+                RockColor = ze.TryGetProperty("RockColor", out var rock) ? (DfColor)rock.GetInt32() : null,
             };
             // 遺跡各層的階級不存檔，照世界種子算回來
             zone.TierOverride = world.RuinLevel(zone.WX, zone.WY, zone.Z)?.Tier;

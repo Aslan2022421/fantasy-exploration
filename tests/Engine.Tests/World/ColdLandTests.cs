@@ -114,9 +114,9 @@ public class ColdLandTests
             Assert.Equal("IronOre", OreBuilder.MainOre(land));
             var zm = Worlds.Value[0];
             var kinds = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
-                where zm.TerrainAt(x, y) == land select OreBuilder.KindsBelow(zm, x, y, Zone.SurfaceZ + 1)).ToList();
-            Assert.InRange(kinds.Count(k => k[0] == "IronOre") / (double)kinds.Count, 0.55, 0.75);
-            Assert.InRange(kinds.Count(k => k.Contains("FrostCrystal")) / (double)kinds.Count, 0.1, 0.35);
+                where zm.TerrainAt(x, y) == land select OreBuilder.KindBelow(zm, x, y, Zone.SurfaceZ + 1)).ToList();
+            Assert.InRange(kinds.Count(k => k == "IronOre") / (double)kinds.Count, 0.55, 0.75);
+            Assert.InRange(kinds.Count(k => k == "FrostCrystal") / (double)kinds.Count, 0.03, 0.15);
         }
     }
 

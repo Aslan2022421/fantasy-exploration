@@ -16,6 +16,8 @@ internal sealed partial class GameScreen : ScreenObject
     // 命中符號留多久（Qud 的粒子壽命 10 格）：要比連續出手的間隔短，不然前後兩個接在一起會一直閃
     // 用實際時間算：畫面卡住時遊戲會連續補算好幾格，用格數算的話符號還沒畫出來就過期了
     private const long MarkTime = 160;
+    // 敲出礦時閃多久：接著敲下一下也還看得到
+    private const long FindTime = 600;
 
     private readonly MapView map;
     private readonly TopBar top;
@@ -43,7 +45,7 @@ internal sealed partial class GameScreen : ScreenObject
     // 中斷的位置閃紅框：閃一小段時間（約一秒），每 250 毫秒換一次亮暗
     private long alertUntil;
     private bool alertPhase;
-    private long marksUntil;
+    private long marksUntil, findsUntil;
     private readonly FloatingNumbers floats;
     // 傷害數字是在哪一區飄的，換區就收掉
     private string floatZone = "";
@@ -162,6 +164,11 @@ internal sealed partial class GameScreen : ScreenObject
             game.Marks.Clear();
             marksUntil = Environment.TickCount64 + MarkTime;
         }
+        if (game.TakeFinds() is { Count: > 0 } finds)
+        {
+            map.Finds = finds;
+            findsUntil = Environment.TickCount64 + FindTime;
+        }
         if (floatZone != game.Zone.Id) { floats.Clear(); floatZone = game.Zone.Id; }
         if (game.Options.FloatingDamage)
         {
@@ -252,6 +259,11 @@ internal sealed partial class GameScreen : ScreenObject
         if (map.Marks.Count > 0 && Environment.TickCount64 >= marksUntil)
         {
             map.Marks = new();
+            map.Draw(game);
+        }
+        if (map.Finds.Count > 0 && Environment.TickCount64 >= findsUntil)
+        {
+            map.Finds = new();
             map.Draw(game);
         }
         var phase = (int)(Environment.TickCount64 % 1000 * MapView.EffectPhases / 1000);

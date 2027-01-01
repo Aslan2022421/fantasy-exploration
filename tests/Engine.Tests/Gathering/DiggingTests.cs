@@ -116,7 +116,7 @@ public class DiggingTests
         Assert.True(g.StartDigTo(46, 12));
         while (g.TickAuto()) { }
         Assert.Equal((46, 12), (g.Player.X, g.Player.Y));
-        Assert.Equal("你挖到了。", g.Log[^1]);
+        Assert.Equal("挖通了。", g.Log[^1]);
 
         var g2 = Digger();
         for (var y = 0; y < Zone.Height; y++) Wall(g2, "Shale", 2, y - 12);

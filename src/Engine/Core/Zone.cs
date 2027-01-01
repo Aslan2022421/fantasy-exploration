@@ -42,6 +42,9 @@ public sealed partial class Zone
     public int SightRadius { get; set; } = Lighting.SightRadius;
     public bool[,] Seen { get; } = new bool[Width, Height];
 
+    // 這一區的岩石整片是什麼顏色：產那種礦的顏色（使用者定），哪一塊裡面有要自己敲；null 是照岩石自己的
+    public DfColor? RockColor { get; set; }
+
     // 冒險者不在時，時間跑到哪一段為止（GameState.KeepRunning）；-1 是還沒跑過
     public long ActiveUntil { get; set; } = -1;
 

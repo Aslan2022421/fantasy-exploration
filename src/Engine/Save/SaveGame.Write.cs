@@ -65,6 +65,7 @@ public static partial class SaveGame
     {
         w.WriteStartObject();
         w.WriteNumber("WX", z.WX);
+        if (z.RockColor is { } rock) w.WriteNumber("RockColor", (int)rock);
         w.WriteNumber("WY", z.WY);
         w.WriteNumber("Z", z.Z);
         w.WriteString("Name", z.Name);

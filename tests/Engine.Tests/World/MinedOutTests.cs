@@ -63,10 +63,10 @@ public class MinedOutTests
         {
             var (x, y) = (r.X, r.Y);
             At(first).Remove(r);
-            At(first).Add(GameObjectFactory.Create("StoneRock"), x, y);
+            At(first).Add(GameObjectFactory.Create("CoalRock"), x, y);
         }
         Assert.False(g.World.HoldsOre(first.x, first.y, ore));
-        Assert.True(g.World.HoldsOre(first.x, first.y, "Stone"));
+        Assert.True(g.World.HoldsOre(first.x, first.y, "Coal"));
         Assert.Contains($"往{GameState.Compass(second.x - home.x, second.y - home.y)}走，地面上就看得到。", Living(g));
         Assert.Contains(g.OffersHere, o => o.Kind == QuestKind.Goods);
         Assert.False(WorkHouses.IsIdle(g.World, smelter));

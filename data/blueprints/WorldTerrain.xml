@@ -51,7 +51,8 @@
     <tag Name="RockPercent" Value="34" />
     <tag Name="Creatures" Value="Canyon" />
     <tag Name="PartyPercent" Value="15" />
-    <tag Name="Mine" Value="CopperOre:20,Stone:10,TinOre:12" />
+    <tag Name="Mine" Value="CopperOre:20,TinOre:12" />
+    <tag Name="NoOre" Value="10" />
   </object>
 
   <object Name="WorldMarsh" Inherits="WorldTerrain">
@@ -95,7 +96,8 @@
     <tag Name="PartyPercent" Value="9" />
     <tag Name="Special" Value="Stone" />
     <tag Name="SpecialCount" Value="2-6" />
-    <tag Name="Mine" Value="Stone:80,Coal:20" />
+    <tag Name="Mine" Value="Coal:20" />
+    <tag Name="NoOre" Value="80" />
   </object>
 
   <object Name="WorldDesert" Inherits="WorldTerrain">
@@ -153,7 +155,8 @@
     <tag Name="PoolPercent" Value="15" />
     <tag Name="PoolKind" Value="WaterPool300" />
     <tag Name="PartyPercent" Value="9" />
-    <tag Name="Mine" Value="SilverOre:6,Stone:10,TinOre:12" />
+    <tag Name="Mine" Value="SilverOre:6,TinOre:12" />
+    <tag Name="NoOre" Value="10" />
   </object>
 
   <object Name="Mud" Inherits="Floor">

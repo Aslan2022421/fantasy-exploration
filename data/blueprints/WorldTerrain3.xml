@@ -7,7 +7,7 @@
   <!-- 三種冷的地形。生物照自己的表（data/populations/Creatures2.xml）；走多久照同一圈的溫和地形：丘陵、丘陵、水晶地。
        植株與蓋在地上的植物照舊版 v0.1.7 的 biomes.json，雲杉與樺樹 6 比 1 也是；樹有多少是自訂，比草原多一倍、比雨林少（照舊版換算只有 110 棵，比草原還少）；
        植株拿矮叢的密度跟草原比（草原 0.1 對蓍草 10～25 株，針葉林 0.05、凍原 0.08）。
-       礦的權重照舊版：鐵礦 20，針葉林與凍原再加 25；冰晶礦 40；石塊 10、錫礦 12。冰原舊版沒寫植物與礦，所以沒有 -->
+       礦的權重照舊版：鐵礦 20，針葉林與凍原再加 25；冰晶礦 40；錫礦 12；沒有礦（NoOre）10。冰原舊版沒寫植物與礦，所以沒有 -->
   <object Name="WorldTaiga" Inherits="WorldTerrain">
     <part Name="Render" DisplayName="針葉林" RenderString="↑" Color="Green" />
     <part Name="TerrainTravel" Segments="1500" LostPercent="1" />
@@ -26,7 +26,8 @@
     <tag Name="PartyPercent" Value="0" />
     <tag Name="Plant" Value="ColdBerryPlant" />
     <tag Name="PlantCount" Value="5-12" />
-    <tag Name="Mine" Value="IronOre:45,FrostCrystal:6,Stone:10,TinOre:12" />
+    <tag Name="Mine" Value="IronOre:45,FrostCrystal:6,TinOre:12" />
+    <tag Name="NoOre" Value="10" />
   </object>
 
   <object Name="WorldTundra" Inherits="WorldTerrain">
@@ -45,7 +46,8 @@
     <tag Name="PartyPercent" Value="0" />
     <tag Name="Plant" Value="LabradorTeaPlant" />
     <tag Name="PlantCount" Value="8-20" />
-    <tag Name="Mine" Value="IronOre:45,FrostCrystal:6,Stone:10,TinOre:12" />
+    <tag Name="Mine" Value="IronOre:45,FrostCrystal:6,TinOre:12" />
+    <tag Name="NoOre" Value="10" />
   </object>
 
   <!-- 地面是冰雪：照舊版 old-v37.1 的冰川 -->

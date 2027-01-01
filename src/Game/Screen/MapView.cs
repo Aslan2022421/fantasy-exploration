@@ -181,7 +181,11 @@ internal sealed class MapView : Console
             };
             this.SetGlyph(m.X, m.Y, glyph, Palette.OfMap(color), bg);
         }
+        foreach (var f in Finds.Where(f => game.Visible[f.X, f.Y])) this.SetGlyph(f.X, f.Y, Cp437.Of(f.Glyph), Palette.OfMap(f.Color), bg);
     }
+
+    // 剛敲出來的礦，閃那種礦石的字，蓋過命中圖示
+    public List<OreFind> Finds { get; set; } = new();
 
     // 身上有效果的東西照輪到的那一段換成效果的記號（照 Qud 各效果的 Render）
     private (string Glyph, DfColor Color) WithEffects(GameObject o, Render r)

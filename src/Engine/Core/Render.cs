@@ -12,8 +12,11 @@ public sealed class Render : Part
     // 走開之後還記得那裡有這個：地形與東西會，生物與氣體不會
     public bool Remembered => RenderLayer < 10 && Parent?.HasPart<Gas>() != true;
 
-    // 畫出來的顏色：藥水照這一局的瓶子顏色，其他就是 Color
-    public DfColor ShownColor => Parent?.GetPart<Examiner>()?.BottleColor ?? Color;
+    // 天然的岩石（珊瑚、人砌的牆不算）
+    public const string RockTag = "NaturalRock";
+
+    // 畫出來的顏色：藥水照這一局的瓶子顏色，岩石照那一區產的礦（Zone.RockColor），其他就是 Color
+    public DfColor ShownColor => Parent?.GetPart<Examiner>()?.BottleColor ?? (Parent?.Zone?.RockColor is { } rock && Parent.HasTag(RockTag) ? rock : Color);
 
     private bool occluding;
     public bool Occluding

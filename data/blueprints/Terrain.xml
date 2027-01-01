@@ -61,6 +61,7 @@
     <part Name="Render" DisplayName="岩石" RenderString="#" Color="LightGray" />
     <stat Name="Hitpoints" Value="200" Min="0" />
     <stat Name="AV" Value="10" />
+    <tag Name="NaturalRock" />
     <description>整塊的岩石，很硬。</description>
   </object>
 

@@ -61,7 +61,7 @@ public sealed partial class GameState
         if (digLine.Count > 0 && digLine[0] == (Player.X, Player.Y)) digLine.RemoveAt(0);
         if (digLine.Count == 0)
         {
-            FinishAuto("你挖到了。");
+            FinishAuto("挖通了。");
             return false;
         }
         if (DigTool == null) { InterruptAuto("手上沒有挖掘工具"); return false; }

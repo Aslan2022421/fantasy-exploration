@@ -3,7 +3,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Tools;
 
-// 礦岩：每種地形的地表與地底各幾塊、哪幾種，出入口通不通；每種岩石要敲幾下；地底生成一區要多久
+// 礦岩：每種地形的地表與地底各幾塊、哪一種，出入口通不通，隨便敲要幾塊才碰到礦；每種岩石要敲幾下；地底生成一區要多久
 internal static class OreReport
 {
     // 量幾個洞穴；前面幾個是暖身，不算
@@ -46,12 +46,20 @@ internal static class OreReport
         bool Open(Zone z, GameObject o) => GameState.Neighbors(o.X, o.Y).Any(n => !z.ObjectsAt(n.x, n.y).Any(w => w.HasTag("Wall")));
         Console.WriteLine($"　{where} {zones.Count} 區：{100.0 * some.Count / zones.Count:0}% 有，有的平均 {(some.Count == 0 ? 0 : some.Average(r => r.Count)):0.0} 塊（最少 {some.Select(r => r.Count).DefaultIfEmpty().Min()}、最多 {some.Select(r => r.Count).DefaultIfEmpty().Max()}），岩石 {walls:0} 格，"
             + $"貼著空地的礦岩平均 {zones.Average(z => z.AllObjects().Count(o => o.HasPart<OreRock>() && Open(z, o))):0.0} 塊");
-        // 地圖上深灰與淺灰畫成同一個顏色（Palette.OfMap）
-        static DfColor Shown(DfColor c) => c == DfColor.DarkGray ? DfColor.LightGray : c;
-        var all = rocks.SelectMany(r => r).ToList();
-        var hosts = CaveShapes.Rocks.Select(k => GameObjectFactory.Create(k)).ToList();
-        var alike = all.Count(r => Shown(hosts.First(h => h.Stat(Stats.Hitpoints) == r.Parent.Stat(Stats.Hitpoints)).GetPart<Render>()!.Color) == Shown(r.Parent.GetPart<Render>()!.Color));
-        if (all.Count > 0) Console.WriteLine($"　　跟所在的岩石同色、看不出來的 {100.0 * alike / all.Count:0}%");
+        // 看不出哪一塊有礦：只看岩石有顏色的區，隨便挑貼著空地的岩石敲，平均要敲幾塊才碰到第一塊
+        var rng = new Random(1);
+        var tries = new List<int>();
+        foreach (var z in zones.Where(z => z.RockColor != null))
+        {
+            var face = z.AllObjects().Where(o => o.HasTag(Render.RockTag) && Open(z, o)).ToList();
+            if (!face.Any(o => o.HasPart<OreRock>())) { tries.Add(int.MaxValue); continue; }
+            for (var i = 0; i < 20; i++) tries.Add(face.OrderBy(_ => rng.Next()).TakeWhile(o => !o.HasPart<OreRock>()).Count() + 1);
+        }
+        if (tries.Count > 0)
+        {
+            tries.Sort();
+            Console.WriteLine($"　　岩石有顏色的 {zones.Count(z => z.RockColor != null)} 區，其中 {tries.Count(t => t == int.MaxValue)} 區貼著空地的都沒有礦；隨便敲，碰到第一塊要敲：一半的時候 {tries[tries.Count / 2]} 塊以內，九成 {tries[tries.Count * 9 / 10]} 塊以內");
+        }
         Console.WriteLine("　　" + string.Join("、", rocks.SelectMany((r, i) => r.GroupBy(o => o.Ore).Select(g => (g.Key, Count: g.Count()))).GroupBy(g => g.Key).OrderByDescending(g => g.Sum(k => k.Count))
             .Select(g => $"{GameObjectFactory.NameOf(g.Key)} {100.0 * g.Count() / zones.Count:0}% 的區、一處 {g.Average(k => k.Count):0.0} 塊")));
     }

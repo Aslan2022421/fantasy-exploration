@@ -65,7 +65,12 @@ public class OreTests
             if (!rock.Parent.IsDead) Break(g, rock);
             Assert.Equal(due, Have(g, "CopperOre"));
             Assert.Contains(g.Log.Skip(from), l => l.StartsWith("你挖到了銅礦（"));
-            Assert.Contains("銅礦岩被打壞了。", g.Log.Skip(from));
+            Assert.Contains(g.Log.Skip(from), l => l is "銅礦岩被打壞了。" or "頁岩被打壞了。");
+            // 掉出來的那一下閃銅礦的字，在那一格
+            var finds = g.TakeFinds();
+            Assert.NotEmpty(finds);
+            Assert.All(finds, f => Assert.Equal(new OreFind(42, 12, "*", DfColor.Brown), f));
+            Assert.Empty(g.TakeFinds());
             total += due;
             if (due == 2) twos++;
         }
@@ -160,7 +165,7 @@ public class OreTests
         var seg = g.Actions.Segments;
         g.PlayerStep(1, 0);
         Assert.Equal(seg, g.Actions.Segments);
-        Assert.Contains("被銅礦岩擋住了。", g.Log);
+        Assert.Contains("被頁岩擋住了。", g.Log);
         Assert.DoesNotContain(g.UsableNearby, o => o.HasPart<OreRock>());
     }
 
@@ -209,27 +214,82 @@ public class OreTests
     }
 
     [Theory]
-    [InlineData("CopperOre", "銅礦岩", "£")]
-    [InlineData("TinOre", "錫礦岩", "£")]
-    [InlineData("IronOre", "鐵礦岩", "£")]
-    [InlineData("SilverOre", "銀礦岩", "£")]
-    [InlineData("Coal", "煤礦岩", "☼")]
-    [InlineData("FrostCrystal", "冰晶礦岩", "☼")]
-    [InlineData("Stone", "碎石岩", "•")]
-    public void 名稱與字照說好的_跟岩石分得開_顏色照那種礦_硬度照所在的岩石(string ore, string name, string glyph)
+    [InlineData("CopperOre", "銅礦岩")]
+    [InlineData("TinOre", "錫礦岩")]
+    [InlineData("IronOre", "鐵礦岩")]
+    [InlineData("SilverOre", "銀礦岩")]
+    [InlineData("Coal", "煤礦岩")]
+    [InlineData("FrostCrystal", "冰晶礦岩")]
+    public void 沒敲出來前跟岩石一模一樣_敲出礦才叫礦岩(string ore, string name)
     {
         foreach (var rock in CaveShapes.Rocks)
         {
             var g = Site(ore, rock);
             var (o, host) = (Middle(g).Parent, GameObjectFactory.Create(rock));
-            Assert.Equal(name, o.Name);
-            Assert.Equal(glyph, o.GetPart<Render>()!.RenderString);
-            Assert.NotEqual(host.GetPart<Render>()!.RenderString, o.GetPart<Render>()!.RenderString);
-            Assert.Equal(GameObjectFactory.Create(ore).GetPart<Render>()!.Color, o.GetPart<Render>()!.Color);
+            Assert.Equal((host.Blueprint, host.Name, host.Description), (o.Blueprint, o.Name, o.Description));
+            Assert.Equal((host.GetPart<Render>()!.RenderString, host.GetPart<Render>()!.ShownColor), (o.GetPart<Render>()!.RenderString, o.GetPart<Render>()!.ShownColor));
             Assert.Equal((host.Stat(Stats.Hitpoints), host.Stat(Stats.AV)), (o.Stat(Stats.Hitpoints), o.Stat(Stats.AV)));
             Assert.True(g.Zone.BlocksSight(42, 12));
             if (ore == "FrostCrystal") Assert.Equal(1, Assert.Single(RocksIn(g.Zone)).Yield);
+            var face = Face(g);
+            for (var i = 0; i < 200 && Have(g, ore) == 0; i++)
+            {
+                Assert.Equal(host.Name, face.Parent.Name);
+                g.PlayerStep(1, 0);
+            }
+            Assert.Equal(name, face.Parent.Name);
         }
+    }
+
+    [Fact]
+    [Trait("Speed", "Slow")]
+    public void 一區的岩石同一個顏色_照產的礦_存讀檔還在()
+    {
+        var g = new GameState(11);
+        var (tinted, plain) = (0, 0);
+        foreach (var land in new[] { "WorldCraters", "WorldCanyon", "WorldGrassland" })
+            foreach (var p in ZonesOf(g.World, land).Where((_, i) => i % 37 == 0).Take(8))
+            {
+                const int z = Zone.SurfaceZ + 1;
+                if (g.World.RuinLevel(p.x, p.y, z) != null) continue;
+                var zone = g.World.GetZone(p.x, p.y, z);
+                var rocks = zone.AllObjects().Where(o => o.HasTag(Render.RockTag)).Select(o => o.GetPart<Render>()!.ShownColor).Distinct().ToList();
+                if (zone.RockColor is not { } color) { plain++; Assert.Empty(RocksIn(zone)); continue; }
+                tinted++;
+                Assert.Equal(color, Assert.Single(rocks));
+                Assert.Equal(OreBuilder.ColorOf(Assert.Single(RocksIn(zone).Select(r => r.Ore).Distinct())), color);
+            }
+        Assert.True(tinted > 5 && plain > 0, $"{tinted}、{plain}");
+        var back = ConditionTests.Reload(g);
+        Assert.All(g.World.Zones, k => Assert.Equal(k.Value.RockColor, back.World.Zones[k.Key].RockColor));
+    }
+
+    [Fact]
+    public void 沒有礦的敲穿_偶爾寶石_有時石塊掉在地上_不然留下碎石()
+    {
+        var g = Site(rock: "Sandstone");
+        Face(g);
+        var (gems, stones, rubble) = (0, 0, 0);
+        const int runs = 1200;
+        for (var i = 0; i < runs; i++)
+        {
+            g.Bag.Objects.Clear();
+            foreach (var o in g.Zone.ObjectsAt(42, 12).ToList()) g.Zone.Remove(o);
+            g.Zone.TryMove(g.Player, 41, 12);
+            g.Zone.Add(GameObjectFactory.Create("CaveFloor"), 42, 12);
+            var rock = GameObjectFactory.Create("Sandstone");
+            rock.GetStat(Stats.Hitpoints)!.BaseValue = 1;
+            g.Zone.Add(rock, 42, 12);
+            while (!rock.IsDead) g.PlayerStep(1, 0);
+            var left = g.Zone.ObjectsAt(42, 12).Select(o => o.Blueprint).ToList();
+            var finds = g.TakeFinds();
+            if (finds.Count > 0) { gems++; Assert.Equal("°", Assert.Single(finds).Glyph); Assert.Single(g.Bag.Objects); }
+            else if (left.Contains("Stone")) { stones++; Assert.Empty(g.Bag.Objects); }
+            else { rubble++; Assert.Equal(new[] { "Rubble" }, left); }
+        }
+        Assert.InRange(gems, 1, 16);
+        Assert.InRange(stones / (double)runs, 0.20, 0.30);
+        Assert.Equal(runs, gems + stones + rubble);
     }
 
     // ---- 放在哪 ----
@@ -239,10 +299,10 @@ public class OreTests
 
     [Fact]
     [Trait("Speed", "Slow")]
-    public void 地表_一小叢在三乘三格內_外圍走得過去_不把區切斷()
+    public void 地表_抽到的區只有一種礦_整片同色_岩石照機會有礦()
     {
         var zm = new ZoneManager(11);
-        var (rolled, looked, found, sizes) = (0, 0, 0, new List<int>());
+        var (rolled, looked, found, sizes) = (0, 0, 0, new List<double>());
         foreach (var land in new[] { "WorldHills", "WorldCanyon", "WorldMountains", "WorldCraters", "WorldCrystalLand" })
         {
             var all = ZonesOf(zm, land).Where(p => zm.Ruins.At(p.x, p.y) == null).ToList();
@@ -258,50 +318,53 @@ public class OreTests
                 var ore = Assert.Single(rocks.Select(r => r.Ore).Distinct());
                 Assert.Equal(OreBuilder.SurfaceKind(zm, p.x, p.y), ore);
                 Assert.True(OreBuilder.OnSurface(land).ContainsKey(ore));
-                if (ore == "FrostCrystal") Assert.Single(rocks); else sizes.Add(rocks.Count);
-                int x0 = rocks.Min(r => r.Parent.X), x1 = rocks.Max(r => r.Parent.X), y0 = rocks.Min(r => r.Parent.Y), y1 = rocks.Max(r => r.Parent.Y);
-                Assert.True(x1 - x0 < 3 && y1 - y0 < 3 && x0 >= 2 && y0 >= 2 && x1 <= Zone.Width - 3 && y1 <= Zone.Height - 3);
+                if (ore == "FrostCrystal") Assert.Single(rocks);
+                Assert.Equal(OreBuilder.ColorOf(ore), z.RockColor);
                 var host = GameObjectFactory.Create(Terrains.Tag(land, "Rock", "Shale"));
                 Assert.All(rocks, r => Assert.Equal(host.Stat(Stats.Hitpoints), r.Parent.Stat(Stats.Hitpoints)));
                 // 拿掉礦岩前後，走得到的格子只差它們自己
                 var (sx, sy) = (from x in Enumerable.Range(0, Zone.Width) from y in Enumerable.Range(0, Zone.Height)
                     where z.ObjectsAt(x, y).All(o => o.GetPart<Physics>()?.Solid != true) select (x, y)).First();
                 var with = ZoneBuilder.Reachable(z, sx, sy);
-                foreach (var r in rocks) z.Remove(r.Parent);
-                var without = ZoneBuilder.Reachable(z, sx, sy);
-                foreach (var r in rocks) without[r.Parent.X, r.Parent.Y] = with[r.Parent.X, r.Parent.Y];
-                for (var x = 0; x < Zone.Width; x++)
-                    for (var y = 0; y < Zone.Height; y++) Assert.Equal(without[x, y], with[x, y]);
+                // 路與水都沒有讓岩石壓到，樓梯走得到
+                Assert.All(rocks, r => Assert.DoesNotContain(z.ObjectsAt(r.Parent.X, r.Parent.Y), o => o.HasTag("Road") || o.HasTag("Stairs")));
+                Assert.Contains(with.Cast<bool>(), b => b);
+                if (land == "WorldCrystalLand") continue;
+                var share = rocks.Count / (double)z.AllObjects().Count(o => o.HasTag(Render.RockTag));
+                sizes.Add(share * OreBuilder.OneIn(ore));
             }
         }
-        Assert.InRange(rolled / (double)looked, 0.19, 0.25);
+        // 22% 的區，再扣掉抽到沒有礦的
+        Assert.InRange(rolled / (double)looked, 0.08, 0.18);
         Assert.True(found > 30, $"{found}");
-        Assert.InRange(sizes.Average(), 4, 6);
-        Assert.Equal((1, 9), (sizes.Min(), sizes.Max()));
+        Assert.InRange(sizes.Average(), 0.9, 2);
     }
 
     [Fact]
     [Trait("Speed", "Slow")]
-    public void 沒有礦的地形_地表不放_地底放煤與碎石()
+    public void 沒有礦的地形_地表不放_地底多半沒有_有的是煤()
     {
         var zm = new ZoneManager(11);
+        var (veins, looked) = (0, 0);
         foreach (var land in new[] { "WorldGrassland", "WorldDesert", "WorldJungle" })
-            foreach (var p in ZonesOf(zm, land).Where((_, i) => i % 97 == 0).Take(8))
+            foreach (var p in ZonesOf(zm, land).Where((_, i) => i % 53 == 0).Take(20))
             {
-                Assert.Empty(RocksIn(zm.GetZone(p.x, p.y, Zone.SurfaceZ)));
+                if (looked < 8) Assert.Empty(RocksIn(zm.GetZone(p.x, p.y, Zone.SurfaceZ)));
                 if (zm.RuinLevel(p.x, p.y, Zone.SurfaceZ + 1) != null) continue;
                 var below = RocksIn(zm.GetZone(p.x, p.y, Zone.SurfaceZ + 1));
-                Assert.NotEmpty(below);
-                Assert.Subset(new HashSet<string> { "Stone", "Coal" }, below.Select(r => r.Ore).ToHashSet());
+                Assert.All(below, r => Assert.Equal("Coal", r.Ore));
+                looked++;
+                if (zm.GetZone(p.x, p.y, Zone.SurfaceZ + 1).RockColor != null) veins++;
             }
+        Assert.InRange(veins / (double)looked, 0.05, 0.4);
     }
 
     [Fact]
     [Trait("Speed", "Slow")]
-    public void 地底_一條礦脈一小叢_出入口都通_冰晶礦最多一塊_遺跡裡沒有()
+    public void 地底_一區一種_機會照礦種_出入口都通_冰晶礦只有一塊_遺跡裡沒有()
     {
         var zm = new ZoneManager(11);
-        var (sizes, crystals) = (new List<int>(), 0);
+        var (rates, crystals) = (new Dictionary<string, List<double>>(), 0);
         foreach (var land in new[] { "WorldCanyon", "WorldHills", "WorldMountains", "WorldCrystalLand", "WorldTaiga", "WorldGrassland" })
             foreach (var p in ZonesOf(zm, land).Where((_, i) => i % 41 == 0).Take(12))
             {
@@ -309,11 +372,14 @@ public class OreTests
                 if (zm.RuinLevel(p.x, p.y, z) != null) continue;
                 var zone = zm.GetZone(p.x, p.y, z);
                 var kinds = RocksIn(zone).GroupBy(r => r.Ore).ToDictionary(g => g.Key, g => g.Count());
-                Assert.Subset(OreBuilder.KindsBelow(zm, p.x, p.y, z).ToHashSet(), kinds.Keys.ToHashSet());
+                Assert.Equal(OreBuilder.KindBelow(zm, p.x, p.y, z), kinds.Keys.SingleOrDefault());
                 Assert.Subset(OreBuilder.Below(land).Keys.ToHashSet(), kinds.Keys.ToHashSet());
                 if (kinds.Remove("FrostCrystal", out var single)) { Assert.Equal(1, single); crystals++; }
-                Assert.InRange(kinds.Count, 1, 2);
-                sizes.Add(kinds.Values.Max());
+                foreach (var (ore, count) in kinds)
+                {
+                    if (!rates.TryGetValue(ore, out var seen)) rates[ore] = seen = new();
+                    seen.Add(count / (double)zone.AllObjects().Count(o => o.HasTag(Render.RockTag)));
+                }
                 // 每個出入口不用挖就走得到
                 var openings = zm.CaveOpenings(p.x, p.y, z);
                 var reach = ZoneBuilder.Reachable(zone, openings[0].x, openings[0].y);
@@ -322,7 +388,8 @@ public class OreTests
                 Assert.All(RocksIn(zone), r => Assert.Single(zone.ObjectsAt(r.Parent.X, r.Parent.Y), o => o.HasTag("Wall")));
             }
         Assert.True(crystals > 3, $"{crystals}");
-        Assert.InRange(sizes.Average(), 36, 54);
+        foreach (var ore in new[] { "CopperOre", "IronOre", "Coal" }) Assert.InRange(rates[ore].Average(), 0.30, 0.37);
+        Assert.InRange(rates["SilverOre"].Average(), 0.08, 0.12);
         foreach (var ruin in zm.Ruins.All.Take(6)) Assert.Empty(RocksIn(zm.GetZone(ruin.WX, ruin.WY, Zone.SurfaceZ + 1)));
     }
 
@@ -331,7 +398,7 @@ public class OreTests
     {
         string Map(Zone z) => string.Join(' ', RocksIn(z).Select(r => $"{r.Parent.X},{r.Parent.Y},{r.Ore},{r.First},{r.Second}").Order());
         var (a, b) = (new ZoneManager(11), new ZoneManager(11));
-        var lair = a.Lairs.All.First();
+        var lair = a.Lairs.All.First(l => OreBuilder.KindBelow(a, l.WX, l.WY, Zone.SurfaceZ + 1) is not null);
         var (one, two) = (a.GetZone(lair.WX, lair.WY, Zone.SurfaceZ + 1), b.GetZone(lair.WX, lair.WY, Zone.SurfaceZ + 1));
         Assert.NotEmpty(RocksIn(one));
         Assert.Equal(Map(one), Map(two));

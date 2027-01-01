@@ -46,7 +46,8 @@
     <tag Name="Craters" Value="5" />
     <tag Name="Creatures" Value="Craters" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Mine" Value="IronOre:20,Stone:10,TinOre:12" />
+    <tag Name="Mine" Value="IronOre:20,TinOre:12" />
+    <tag Name="NoOre" Value="10" />
   </object>
 
   <!-- TerrainWater（RiversZoneGlobals 的樹約 400，水占掉一半，取 200） -->
@@ -222,7 +223,8 @@
     <tag Name="Trees" Value="CrystalPillar" />
     <tag Name="Creatures" Value="CrystalLand" />
     <tag Name="PartyPercent" Value="0" />
-    <tag Name="Mine" Value="FrostCrystal:40,Stone:10" />
+    <tag Name="Mine" Value="FrostCrystal:40" />
+    <tag Name="NoOre" Value="10" />
   </object>
 
   <!-- 以下是新地面與障礙物。水是地面的一種，跟地上的一灘液體（LiquidVolume）是兩回事；不擋視線與飛行的東西。

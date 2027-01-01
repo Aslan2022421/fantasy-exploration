@@ -152,7 +152,8 @@ public class SettlementTests
                     {
                         Assert.Equal(Factions.OfVillage(s.Home.x, s.Home.y), o.GetPart<Brain>()!.Faction);
                         Assert.True(o.HasPart<Species>());
-                        Assert.NotEmpty(o.GetPart<Inventory>()!.Objects);
+                        // 夜班夥計生成時空手，換班時老闆才把酒與錢交給他
+                        if (o.Blueprint != VillageBuilder.InnClerk) Assert.NotEmpty(o.GetPart<Inventory>()!.Objects);
                     });
                     Assert.All(zone.AllObjects().Where(o => o.Blueprint is "Bed" or "TorchSconce" or "HouseWall"), o => Assert.Equal(Factions.OfVillage(s.Home.x, s.Home.y), o.Owner));
                 }

@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 礦岩：長在岩石裡的礦，一塊佔一格，跟岩石一樣是牆，用挖牆的規則打穿（GameState.Digging）。
+// 裡面有礦的岩石：一塊佔一格，外表跟那種岩石一模一樣，用挖牆的規則打穿（GameState.Digging）。
 // 生成時就決定出幾塊、各在生命剩多少時掉，所以打穿前一定掉完，存讀檔後接著敲也不會多掉或少掉
 public sealed class OreRock : Part
 {

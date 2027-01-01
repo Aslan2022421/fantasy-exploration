@@ -51,7 +51,7 @@ public sealed partial class ZoneManager
         const int z = Zone.SurfaceZ + 1;
         if (!HasStairsDown(wx, wy, Zone.SurfaceZ) || RuinLevel(wx, wy, z) != null) return false;
         if (zones.TryGetValue(MakeId(wx, wy, z), out var zone)) return OresIn(zone).Contains(ore);
-        return OreBuilder.KindsBelow(this, wx, wy, z).Contains(ore) && Trial(wx, wy, z).Contains(ore);
+        return OreBuilder.KindBelow(this, wx, wy, z) == ore && Trial(wx, wy, z).Contains(ore);
     }
 
     private HashSet<string> Trial(int wx, int wy, int z)

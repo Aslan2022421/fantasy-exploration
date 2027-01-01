@@ -102,6 +102,9 @@ internal sealed partial class CharacterSheet
             rows.Add(new ListRow(null, q.Title, host.Game.StatusOf(q), null, Dim: q.TurnedIn));
             if (q.TurnedIn) continue;
             rows.AddRange(UiText.Wrap("  " + q.Text, Wide, 2).Select(l => new ListRow(null, l, "", null, Dim: true)));
+            // 託的人與首領都翻臉了，沒有人可以說不做，在這裡放棄
+            if (host.Game.NobodyToTell(q) && host.Game.CanGiveUp(q)) rows.Add(new ListRow(null, "  放棄這個任務", "", () =>
+                host.Open(WindowSpec.YesNo("確定嗎", $"真的要放棄任務「{q.Title}」嗎？", () => { host.Game.GiveUp(q); Open(QuestPage); }, () => Open(QuestPage), no: true))));
             rows.Add(new ListRow(null, "", "", null));
         }
         if (rows.Count == 0) rows.Add(new ListRow(null, "沒有任務", "", null, Dim: true));

@@ -115,8 +115,8 @@ public sealed partial class GameState
 
     // ---- 放棄 ----
 
-    // 託你的事可以說不做了的
-    public bool CanGiveUp(Quest q) => !q.TurnedIn && q.Type.CanGiveUp(this, q);
+    // 託你的事可以說不做了的；沒有人可以回報的都可以，只有送的物品弄丟了的要等逾期
+    public bool CanGiveUp(Quest q) => !q.TurnedIn && (q.Type.CanGiveUp(this, q) || !q.IsDelivery && NobodyToTell(q));
 
     // 跟託的人說不做了：東西還回去，信與貨箱掉在別處的也不留
     public void GiveUp(Quest q)

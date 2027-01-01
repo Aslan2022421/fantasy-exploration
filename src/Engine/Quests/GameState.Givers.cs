@@ -62,8 +62,8 @@ public sealed partial class GameState
     private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Town.Id
         && Actions.Turns < q.EndTurn + (long)IntruderDays * Calendar.TurnsPerDay);
 
-    // 還沒接的那件事還在不在：開口的人還在，那件事也還成立
-    private bool StillNeeded(Quest q) => !Gone(q.GiverId) && q.Type.StillNeeded(this, q);
+    // 還沒接的那件事還在不在：開口的人還在、肯說話，那件事也還成立
+    private bool StillNeeded(Quest q) => !Unreachable(q.GiverId) && q.Type.StillNeeded(this, q);
 
     // 照 PLAN 的表挑一個人開口；已經有事的人不再挑，沒有合適的人是 false
     private bool Entrust(Quest q, List<Quest> others, Random r)
@@ -85,16 +85,25 @@ public sealed partial class GameState
     // ---- 找誰 ----
 
     // 人不在了：死了，或成了冒險者的同伴。沒有記是誰託的（0）也當成不在，找村長
-    private bool Gone(int id) => PersonWith(id) == null;
+    internal bool Gone(int id) => PersonWith(id) == null;
+
+    // 找不了這個人：不在了，或翻臉了不肯說話（使用者定：都由首領出面）
+    private bool Unreachable(int id) => PersonWith(id) is not { } who || IsHostile(who);
+
+    // 託的人找不了，出面的村長也翻臉了：沒有人可以回報，冒險者在任務頁就能放棄
+    public bool NobodyToTell(Quest q) => Unreachable(q.GiverId) && ElderAt(q.GiverZone) is { } elder && IsHostile(elder);
+
+    // 那個聚落的村長；zone 是它中心那一區的編號
+    private GameObject? ElderAt(string zone) => World.Zones.TryGetValue(zone, out var at) ? ElderOf(at) : null;
 
     private GameObject? PersonWith(int id) => id == 0 ? null : World.Zones.Values.Select(z => z.CreatureWithId(id)).FirstOrDefault(o => o is { IsCompanion: false });
 
-    // 要找的是 id 這個人、他在 zone 那一區。人不在了就由那一區的村長出面，村長也不在就誰都行
+    // 要找的是 id 這個人、他在 zone 那一區。人不在了或翻臉了就由那一區的村長出面，村長也不在就誰都行
     private bool StandsFor(GameObject who, int id, string zone)
     {
         if (who.IsCompanion) return false;
         if (id != 0 && who.Id == id) return true;
-        if (who.Zone?.Id != zone || !who.HasPart<Talker>() || !Gone(id)) return false;
+        if (who.Zone?.Id != zone || !who.HasPart<Talker>() || !Unreachable(id)) return false;
         return ElderOf(who.Zone) is not { } elder || who == elder;
     }
 

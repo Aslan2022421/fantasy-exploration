@@ -44,9 +44,9 @@ public sealed partial class GameState
 
     // ---- 入隊與離隊 ----
 
-    // 請得動的人：有名字、會說話、有派系的一般村民；村長與做生意的不走，有事要託、或託了你還沒結束的也不走
+    // 請得動的人：有名字、會說話、有派系的一般村民；村長與做生意的不走，有事要託、託了你還沒結束、或等著收你手上東西的也不走
     public bool CanAskToJoin(GameObject o) => !o.IsCompanion && !o.IsDead && o.GetPart<Talker>() is { QuestGiver: false } && !o.HasPart<Restocker>()
-        && o.GetPart<Brain>() is { } brain && Factions.Get(brain.Faction) != null && MatterText(o) == "";
+        && o.GetPart<Brain>() is { } brain && Factions.Get(brain.Faction) != null && MatterText(o) == "" && !IsSought(o);
 
     public int JoinCost(GameObject o) => Math.Max(JoinReputationLeast, JoinReputation + (o.Stat(Stats.Level, 1) - Level) * JoinReputationPerLevel);
 

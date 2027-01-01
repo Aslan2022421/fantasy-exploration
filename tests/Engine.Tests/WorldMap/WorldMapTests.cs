@@ -349,7 +349,7 @@ public class WorldMapTests
             var g = GetLost(seed);
             // 深海沒有落腳的地方
             var land = (from x in Enumerable.Range(0, ZoneManager.WorldWidth) from y in Enumerable.Range(0, ZoneManager.WorldHeight)
-                where g.World.CanReach(x, y) && !g.VisitedZone(x, y) select (x, y)).Take(60).ToList();
+                where g.World.CanReach(x, y) && !g.VisitedZone(x, y) && g.World.SettlementAt(x, y) == null select (x, y)).Take(60).ToList();
             for (var i = 0; g.IsLost; i++) { g.GoTo(land[i].x, land[i].y); zones++; }
         }
         // 平均要走 5 區
@@ -363,6 +363,18 @@ public class WorldMapTests
             move.Invoke(under, new object[] { zone, at.x, at.y });
         }
         Assert.True(under.IsLost);
+    }
+
+    [Fact]
+    public void 走進沒去過的聚落就不迷路_從聚落出發不會在聚落裡迷路()
+    {
+        var g = GetLost(3);
+        var town = g.World.Villages.First(v => !g.VisitedZone(v.x, v.y));
+        g.GoTo(town.x, town.y);
+        Assert.False(g.IsLost);
+        Assert.Contains($"這裡是{g.VillageName(town.x, town.y)}，你不再迷路了！", g.Log);
+
+        for (var seed = 0; seed < 15; seed++) Assert.Null(GetLost(seed) is var lost ? lost.World.SettlementAt(lost.Zone.WX, lost.Zone.WY) : null);
     }
 
     [Fact]

@@ -130,19 +130,19 @@ public sealed partial class GameState
     private IEnumerable<(int x, int y)> PlacesIn(int mx, int my) =>
         World.Villages.Concat(World.Lairs.All.Select(l => (x: l.WX, y: l.WY))).Concat(World.Ruins.All.Select(r => (x: r.WX, y: r.WY))).Where(v => v.x / ZoneManager.ZonesPerCell == mx && v.y / ZoneManager.ZonesPerCell == my);
 
-    // 迷路：掉到這一格 9 區裡隨機的一區。那一區已經去過就認得路，不算迷路
+    // 迷路：掉到這一格 9 區裡隨機的一區。那一區已經去過、或在聚落裡就認得路，不算迷路
     private bool GetLost()
     {
         int wx = Player.X * ZoneManager.ZonesPerCell + rng.Next(ZoneManager.ZonesPerCell);
         int wy = Player.Y * ZoneManager.ZonesPerCell + rng.Next(ZoneManager.ZonesPerCell);
-        if (VisitedZone(wx, wy)) return false;
+        if (VisitedZone(wx, wy) || World.SettlementAt(wx, wy) != null) return false;
         GoTo(wx, wy);
         Player.ApplyEffect(new LostEffect { Duration = Effect.Indefinite, Visited = Zone.Id });
         Log.Add("你迷路了！四處走走，才能弄清楚自己在哪裡。");
         return true;
     }
 
-    // 迷路時走進一區：迷路之前來過就認得路；第一次來的地表有 20% 弄清楚方向（地下不會）
+    // 迷路時走進一區：迷路之前來過、或走進聚落就認得路；第一次來的地表有 20% 弄清楚方向（地下不會）
     internal void TryRegainBearings(Zone next, bool visitedBefore)
     {
         if (Lost is not { } lost || next.IsWorldMap) return;
@@ -151,6 +151,12 @@ public sealed partial class GameState
         {
             Player.RemoveEffect(lost);
             Log.Add("你認得這裡，不再迷路了！");
+            return;
+        }
+        if (next.Z == Zone.SurfaceZ && World.SettlementAt(next.WX, next.WY) is { } town)
+        {
+            Player.RemoveEffect(lost);
+            Log.Add($"這裡是{VillageName(town.Home.x, town.Home.y)}，你不再迷路了！");
             return;
         }
         if (seenWhileLost || next.Z > Zone.SurfaceZ) return;

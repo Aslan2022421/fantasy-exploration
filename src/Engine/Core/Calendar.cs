@@ -67,6 +67,9 @@ public readonly record struct Calendar(long Ticks)
     // 離下一個白天（5 點）還有幾回合；現在就是白天是 0
     public int TurnsUntilDay => IsDay ? 0 : TurnOfDay < 250 ? 250 - TurnOfDay : TurnsPerDay - TurnOfDay + 250;
 
+    // 白天還剩幾回合；現在是晚上是 0
+    public int TurnsUntilNight => IsDay ? 913 - TurnOfDay : 0;
+
     public string DateText => Month == 0 ? $"6 月後第 {Day} 日" : $"{Month} 月 {Day} 日";
     public string TimeText => $"{Hour:00}:{Minute:00}";
 }

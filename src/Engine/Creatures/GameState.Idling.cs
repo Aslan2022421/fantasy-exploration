@@ -2,7 +2,7 @@ namespace FantasyExploration.Engine;
 
 // 沒有目標時做什麼（照 Qud 的 GoalHandlers.Bored、Wander、WanderRandomly、Wait）：
 // 正在閒晃、正要去做閒事就走完；正在等就繼續等；成群的往同伴靠；離開出生點的走回去；有機率去閒晃；
-// 農夫與藥師採田（GameState.Farming）；村民找床、椅子（GameState.VillageLife）；都沒有就等 1～10 回合再想。
+// 農夫與藥師採田（GameState.Farming）；村民找床、椅子（GameState.VillageLife）、有事才出門（GameState.Leisure）；都沒有就等 1～10 回合再想。
 // 看到冒險者（TryTrack 在這之前先問過）或被打，等待就中斷
 public sealed partial class GameState
 {
@@ -20,6 +20,7 @@ public sealed partial class GameState
         if (brain.StrollSteps > 0) { Stroll(c, brain); return; }
         if (brain.Errand.Length > 0) { KeepErrand(c, brain); return; }
         if (brain.WaitTurns > 0) { brain.WaitTurns--; return; }
+        if (StayBusy(c, brain)) return;
         if (KeepHours(c, brain)) return;
         if (Flock(c) || GoHarvest(c, brain) || GoShopping(c, brain)) return;
 
@@ -34,7 +35,7 @@ public sealed partial class GameState
             Stroll(c, brain);
             return;
         }
-        if (!strolls && brain.Wanders && rng.Next(100) < chance && (IsEvening(brain) ? GoDrinking(c, brain) || GoHome(c, brain) : GoSomewhere(c, brain) || StartWandering(c, brain))) return;
+        if (!strolls && brain.Wanders && rng.Next(100) < chance && (IsVillager(c) ? SpendTime(c, brain) : StartWandering(c, brain))) return;
         if (FindErrand(c, brain)) return;
         // 等 1～10 回合，這一次也算
         brain.WaitTurns = rng.Next(1, 11) - 1;

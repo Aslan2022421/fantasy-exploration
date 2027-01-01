@@ -1,7 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 村民去酒館：閒下來本來要隨便走走的那一次，酒館開著又有空椅子就改去坐下，跟老闆點一杯酒。
-// 坐多久沒有另外訂：照坐椅子的規則，有別的事做、又想走走時才站起來
+// 村民去酒館：閒下來時，酒館開著又有空椅子就去坐下，跟老闆點一杯酒。白天坐一兩個小時，傍晚坐到快睡覺（GameState.Leisure）
 public sealed partial class GameState
 {
     private const string ToDrink = "Drink";
@@ -27,24 +26,26 @@ public sealed partial class GameState
 
     internal bool GoDrinking(GameObject c, Brain brain)
     {
-        if (c.BlueprintTag("Shopper") == null || c.IsTrader || c.HasEffect<SittingEffect>() || c.Zone is not { } zone || OpenTavern(zone) == null) return false;
-        var now = (int)Actions.Turns;
-        var seats = zone.AllObjects().Where(o => o.Blueprint == VillageBuilder.TavernChair && !o.IsBroken && zone.CanEnter(c, o.X, o.Y)
-            && now - o.GetPart<Chair>()!.LastIdleUsed >= IdleReuse).ToList();
+        // 快睡覺時不再去
+        if (!IsVillager(c) || IsEvening(brain) && Now.TurnOfDay >= Bedtime - LeaveEarly || c.Zone is not { } zone || OpenTavern(zone) == null) return false;
+        // 有人坐著、有人正要去的不算。不照別的椅子隔 50 回合：半路讓人擋住而放棄的那一張會空著沒人坐
+        var taken = zone.Creatures.Select(o => o.GetPart<Brain>()).OfType<Brain>().Where(b => b.Errand == ToDrink).Select(b => (b.ErrandX, b.ErrandY)).ToHashSet();
+        var seats = zone.AllObjects().Where(o => o.Blueprint == VillageBuilder.TavernChair && !o.IsBroken && zone.CanEnter(c, o.X, o.Y) && !taken.Contains((o.X, o.Y))).ToList();
         if (seats.Count == 0) return false;
         var seat = seats[rng.Next(seats.Count)];
-        seat.GetPart<Chair>()!.IdleUsed(now);
+        seat.GetPart<Chair>()!.IdleUsed((int)Actions.Turns);
         Begin(c, brain, ToDrink, seat.X, seat.Y);
         return true;
     }
 
     // 到了椅子那一格：坐下，點一杯。
     // 簡化：桶裡有多少酒不算，村民喝的不從老闆要賣的貨裡扣；做了釀酒工坊再換
-    private void SitAndDrink(GameObject c)
+    private void SitAndDrink(GameObject c, Brain brain)
     {
         if (c.Zone!.ObjectsAt(c.X, c.Y).FirstOrDefault(o => o.HasPart<Chair>() && !o.IsBroken) is not { } chair) return;
         c.GetEffect<ProneEffect>()?.StandUpToWalk();
         c.ApplyEffect(new SittingEffect { ChairX = chair.X, ChairY = chair.Y });
+        brain.KeepBusy(BusyTill(DrinkTurns, DrinkSpread));
         if (OpenTavern(c.Zone!) is not { } keeper) return;
         var drinks = keeper.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Mug>()).ToList();
         if (drinks.Count == 0) return;

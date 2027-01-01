@@ -1,7 +1,7 @@
 namespace FantasyExploration.Engine;
 
 // 有自己的床的人（VillageBuilder.AssignBeds）晚上怎麼過（使用者同意，時刻是自訂的）：
-// 天黑（18:15）收工，去旅店喝酒或回家；22:00 睡自己的床，睡到天亮（5:00）。
+// 天黑（18:15）收工，去旅店喝酒、到廣場聊天或回家（GameState.Leisure）；22:00 睡自己的床，睡到天亮（5:00）。
 // 衛兵分兩班：守夜的天黑到天亮站崗，早上睡到 13:00；白天那班天黑就去睡。
 // 旅店也分兩班（使用者定）：老闆 22:00 去睡，夜班的顧櫃台到老闆下樓，6:30 去睡，一樣睡 8 小時。
 // 床在二樓的走樓梯上去。沒有自己的床的（郊外的、以前存檔裡的）照舊找空床，在 GameState.VillageLife
@@ -57,8 +57,8 @@ public sealed partial class GameState
             return true;
         }
         if (upstairs && brain.BedUp) return TakeStairs(c, brain);
-        // 天黑了還在屋外的不閒站著，馬上去旅店或回家
-        if (brain.Wanders && IsEvening(brain) && !VillageBuilder.Indoors(zone, c.X, c.Y)) return GoDrinking(c, brain) || GoHome(c, brain);
+        // 天黑了還沒回家的不閒站著
+        if (brain.Wanders && IsVillager(c) && IsEvening(brain) && !brain.BedUp && Gap(c, brain.BedX, brain.BedY) > AtHome && SpendTime(c, brain)) return true;
         if (c.Blueprint != WorkHouses.Guard || brain.NightWatch == Now.IsDay) return false;
         if ((c.X, c.Y) == (brain.HomeX, brain.HomeY) || !WalkTo(c, brain.HomeX, brain.HomeY)) brain.Pause(rng.Next(10));
         return true;
@@ -76,10 +76,17 @@ public sealed partial class GameState
         c.ApplyEffect(new AsleepEffect { Voluntary = true, Duration = Effect.Indefinite, RestTurns = turns, OnBed = true, BedX = brain.BedX, BedY = brain.BedY });
     }
 
-    // 天黑後沒去喝酒的回家，在床的旁邊待著
+    // 沒事的回家：家裡有空椅子就坐下，沒有就在床的旁邊待著。已經在家是 false
     internal bool GoHome(GameObject c, Brain brain)
     {
-        if (c.Zone is not { } zone || brain.BedUp || Gap(c, brain.BedX, brain.BedY) <= AtHome) return false;
+        if (brain.BedX < 0 || c.Zone is not { } zone || brain.BedUp || c.HasEffect<SittingEffect>()) return false;
+        if (!ShouldSleep(c, brain) && World.HasHouses(zone.WX, zone.WY) && VillagePlan.Of(World, zone.WX, zone.WY).HouseAt(brain.BedX, brain.BedY) is { } house
+            && zone.AllObjects().FirstOrDefault(o => o.Blueprint == "Chair" && !o.IsBroken && house.Covers(o.X, o.Y) && zone.CanEnter(c, o.X, o.Y)) is { } chair)
+        {
+            Begin(c, brain, ToChair, chair.X, chair.Y);
+            return true;
+        }
+        if (Gap(c, brain.BedX, brain.BedY) <= AtHome) return false;
         var spots = Neighbors(brain.BedX, brain.BedY).Where(p => zone.CanEnter(c, p.x, p.y)).ToList();
         if (spots.Count == 0) return false;
         var (x, y) = spots[rng.Next(spots.Count)];

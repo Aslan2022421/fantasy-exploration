@@ -16,7 +16,7 @@ public class TavernTests
             var zone = zm.GetZone(x, y, Zone.SurfaceZ);
             var keeper = Assert.Single(zone.Creatures, o => o.Blueprint == "Innkeeper");
             var chairs = zone.AllObjects().Where(o => o.Blueprint == "TavernChair").ToList();
-            Assert.InRange(chairs.Count, 3, 4);
+            Assert.InRange(chairs.Count, 6, 8);
             // 客房在二樓
             Assert.DoesNotContain(zone.AllObjects(), o => o.Blueprint == "InnBed");
             var room = VillageBuilder.Rooms(zone, elders: true).Single(r => r.Contains((keeper.X, keeper.Y)));

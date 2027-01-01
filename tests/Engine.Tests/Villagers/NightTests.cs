@@ -289,7 +289,9 @@ public class NightTests
         bool Outside(GameObject o) => o.Zone!.Z == Zone.SurfaceZ && !o.Zone.ObjectsAt(o.X, o.Y).Any(f => f.Blueprint == "WoodFloor");
         bool Holds(GameObject o) => o.HasEffect<TorchInHandEffect>();
         Assert.DoesNotContain(Folk(g), Holds);
-        Until(g, 19);
+        // 天一黑，大家從工作的地方走去旅店或回家
+        while (g.Now.IsDay) g.Wait();
+        g.Wait();
         var seen = 0;
         for (var i = 0; i < 100; i++)
         {

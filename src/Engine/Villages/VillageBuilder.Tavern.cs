@@ -12,8 +12,8 @@ public static partial class VillageBuilder
     // 用自己的亂數，不動村子生成的
     public const int TavernSalt = 127;
 
-    // 桌子 2、椅子 4：舊版 v0.1.7 的酒館（settle-buildings.js 的 tavern）
-    private const int Tables = 2, Seats = 4;
+    // 椅子 8 張，傍晚坐得下多數人（使用者定；舊版 v0.1.7 的酒館是桌子 2、椅子 4，照同樣的比例加桌子）
+    private const int Tables = 4, Seats = 8;
 
     // 旅店外牆長的那邊至少多長，二樓才排得出三間房間（自訂）
     public const int InnLength = 11;

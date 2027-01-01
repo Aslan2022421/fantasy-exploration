@@ -7,8 +7,8 @@ public sealed partial class GameState
     // 一張床、一張椅子這麼多回合內只給一個人
     public const int IdleReuse = 50;
 
-    // 每次沒事做時：今天還沒買東西的，去店裡的機率、每張椅子去坐或站起來的機率（%）；店旁邊沒有空位時亂走幾步
-    private const int ShopPercent = 25, SitPercent = 1, CrowdedStroll = 6;
+    // 每次沒事做時：今天還沒買東西的，去店裡的機率、每張椅子去坐或站起來的機率（%）
+    private const int ShopPercent = 25, SitPercent = 1;
 
     private const string ToBed = "Bed", ToChair = "Chair", ToShop = "Shop";
 
@@ -37,8 +37,9 @@ public sealed partial class GameState
         brain.EndErrand();
         if ((c.X, c.Y) != (x, y)) return;
         if (errand == ToShop) { BuyBeside(c, brain); return; }
-        if (errand == ToDrink) { SitAndDrink(c); return; }
-        if (errand == ToWork) { WorkBeside(c); return; }
+        if (errand == ToDrink) { SitAndDrink(c, brain); return; }
+        if (errand == ToWork) { WorkBeside(c, brain); return; }
+        if (errand == ToChat) { StartChatting(c, brain); return; }
         if (errand == ToStairs) { ClimbHere(c); return; }
         var here = c.Zone!.ObjectsAt(x, y).ToList();
         if (errand == ToBed && here.Any(o => o.HasPart<Bed>() && !o.IsBroken))
@@ -82,6 +83,8 @@ public sealed partial class GameState
                 Begin(c, brain, ToBed, o.X, o.Y);
                 return true;
             }
+            // 住在村裡的人只在回家時坐自己家的椅子（GoHome）
+            if (brain.Wanders && brain.BedX >= 0) continue;
             if (rng.Next(100) >= SitPercent) continue;
             if (c.GetEffect<SittingEffect>() is { } sitting)
             {
@@ -111,12 +114,8 @@ public sealed partial class GameState
         var shop = zone.Creatures.Where(o => ForSale(o).Count > 0).MinBy(o => Math.Max(Math.Abs(o.X - c.X), Math.Abs(o.Y - c.Y)));
         if (shop == null) return false;
         var spots = Neighbors(shop.X, shop.Y).Where(p => (p.x, p.y) == (c.X, c.Y) || zone.CanEnter(c, p.x, p.y)).ToList();
-        if (spots.Count == 0)
-        {
-            brain.SetStroll(CrowdedStroll);
-            Stroll(c, brain);
-            return true;
-        }
+        // 店旁邊沒有空位就晚點再來
+        if (spots.Count == 0) return false;
         var (x, y) = spots[rng.Next(spots.Count)];
         Begin(c, brain, ToShop, x, y);
         return true;

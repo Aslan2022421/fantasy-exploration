@@ -546,7 +546,11 @@ DF 沒有蓍草、薄荷、蘆薈、香茅、蘆葦根：野生的採完 30 天�
 
 日常的貨：
 
-- [ ] 產地：聚落靠什麼維生（見「聚落大小與市集」），那種貨在當地就是原價；其他地方照離最近產地的路程加價。
+- [ ] 產地（使用者定，2027-01-01）：跟著地圖上真的有的東西走，有礦、河、湖的地方才有，不硬補。
+  - 當地貨賣原價，一個聚落可以同時有好幾種：礦看自己那一格世界地圖的 9 張區域地圖裡有沒有；魚看靠不靠水（周圍 8 格有河、湖或珊瑚礁，見「聚落大小與市集」）；麥、菜、木材這類看靠什麼維生；麵粉看有沒有磨坊。
+  - 不是當地貨的，從最近一個產這種貨的聚落算路程加價。
+  - 沒有人住的產地不影響價錢。全世界沒有聚落產那種礦時，才從最近的那處礦算路程。
+  - 現成的程式：`GatherQuest.HasOre` 查一格的 9 張，加上從那裡下得去的地底；`VillageTrades.Watered` 查靠水；`GameState.TravelTurns` 算路程。前兩個是私有的，要搬到共用的地方。
 - [ ] 路程：世界地圖平地一格 +2%，難走的地形照花的時間加（沙漠一格 +5%）。中世紀英格蘭的小麥陸運每 10 英里貴 4%，一天的路程算 20 英里；平地一格花四分之一天，就是 5 英里。沒有船，不算河運與海運。
 - [ ] 雜費：外地來的貨除了路程，再加原價的一成（裝卸、攤位、稅、商人的賺頭）；當地產的不加。冒險者自己當商人，這一成就是平常的小賺。
 - [ ] 消息：缺貨的聚落漲價，村民會講出來，只講真的有的事；麻煩解決了價錢就回來。缺貨照國家「眼前的麻煩」（`Card.xml` 的 `but`），落在那個村子，照輕重漲價（見下表）。
@@ -595,7 +599,7 @@ DF 沒有蓍草、薄荷、蘆薈、香茅、蘆葦根：野生的採完 30 天�
 - 換成 FE 除以 4：DF 的酒 2 枚、住宿 20 枚，對上 0.5 與 5。
 - 煤與礦石一塊的重量拿 DF 的密度跟石塊比（石塊重 10、密度 2670），跟木材同一種算法；銅礦用孔雀石、鐵礦用赤鐵礦、錫礦用錫石、銀礦用自然銀。
 - [x] 鐵錠改成 1 塊鐵礦加 1 塊煤煉 1 條，照這裡的原價成本 6.75、賣 12.5；其他 25 張配方不變（見 `crafting.md`）。
-- 還沒定：藥草的原價；沒有聚落產的貨怎麼算（隕坑的鐵 60 局有 51 局沒有村子，峽谷的銅 32 局）。
+- 還沒定：藥草的原價。
 - 之後再加：過路費與關稅、食物會壞、護衛。
 - 出處：雜費是 Munro 引 Sapori，十四世紀初的 Caen 毛料一匹 11.5 弗羅林，運費 1.01、全部費用 2.20，扣掉運費約占一成（二手，第 11 頁註 20，<https://mpra.ub.uni-muenchen.de/10924/1/MPRA_paper_10924.pdf>），套到日常的貨是簡化；運費是 Söderberg〈Grain Prices in Cairo and Europe in the Middle Ages〉引 Masschaele 1993（二手，<https://www.diva-portal.org/smash/get/diva2:346017/FULLTEXT01.pdf>）；一天 20 英里是 Bracton（只看到搜尋摘要）；漲幅是 1699 年的 King–Davenant 歉收表（二手，<https://www.hetwebsite.net/het/essays/theorem/kingdavenant.htm>）；DF 賣的價錢是 DFHack `Items.cpp` 的 `getItemBaseValue`、`getValue`（<https://raw.githubusercontent.com/DFHack/dfhack/develop/library/modules/Items.cpp>），材料價值與密度是 `inorganic_metal.txt`、`inorganic_stone_mineral.txt`、`plant_crops.txt`、`material_template_default.txt`，酒與住宿是遊玩紀錄 299580 行。
 

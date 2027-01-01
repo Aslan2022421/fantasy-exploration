@@ -3,7 +3,7 @@ namespace FantasyExploration.Engine;
 // 礦岩放在哪、放多少（規格見 design/plan/world.md「礦岩」）。一區最多產一種礦，照地形標籤 Mine 的「藍圖名:權重,藍圖名:權重」抽，第一種是那裡的主礦；
 // 標籤 NoOre 是「沒有礦」的權重，一起抽。抽到的那一區，每一塊岩石都有機會有礦，便宜的礦機會大、銀礦小（OreRocks.xml 的標籤 OneIn）；冰晶礦只有單獨一塊。
 // 礦岩就是它所在的那種岩石，多一個 OreRock 零件：名字、字、顏色、硬度都一樣，要敲出礦來才知道（使用者定）。
-// 看得出來的只有那一區的岩石整片是那種礦的顏色（Zone.RockColor）
+// 看得出來的只有那一區的岩石整片是那種礦的顏色（Zone.RockColor）；冰晶礦反過來，只有那一塊有顏色，別的岩石維持原色（使用者定）
 public static class OreBuilder
 {
     // 用自己的亂數，不動那一區生成的亂數
@@ -57,6 +57,7 @@ public static class OreBuilder
 
     private static GameObject Hide(string ore, GameObject rock, Random rng)
     {
+        if (IsSingle(ore)) rock.GetPart<Render>()!.Color = ColorOf(ore);
         rock.AddPart(new OreRock { Ore = ore, Single = IsSingle(ore) }).Fill(rock.GetStat(Stats.Hitpoints)!.BaseValue, rng);
         return rock;
     }
@@ -91,7 +92,7 @@ public static class OreBuilder
             foreach (var o in zone.AllObjects().Where(o => o.HasTag(Render.RockTag)).ToList())
                 if (rng.Next(OneIn(ore)) == 0) Hide(ore, o, rng);
         Put(zone, ore, Terrains.Tag(zm.TerrainAt(zone.WX, zone.WY), "Rock", PlainRock), x, y, rng, sure: false);
-        zone.RockColor = ColorOf(ore);
+        zone.RockColor = Tint(ore);
     }
 
     // 在左上角 (x, y) 的 3×3 格裡放一小叢岩石：從中間長出去，所以連在一起，中間也不會空著圍出走不到的一格。
@@ -137,6 +138,9 @@ public static class OreBuilder
     private static List<(int x, int y)> Clump(string ore, int x, int y, Random rng) =>
         GameState.Neighbors(x, y).OrderBy(_ => rng.Next()).Take(IsSingle(ore) ? 0 : rng.Next(ClumpMost)).Prepend((x, y)).ToList();
 
+    // 整片岩石染成什麼顏色；單獨一塊的不染
+    private static DfColor? Tint(string ore) => IsSingle(ore) ? null : ColorOf(ore);
+
     public static DfColor ColorOf(string ore) => GameObjectFactory.Template(ore)!.GetPart<Render>()!.Color;
 
     // ---- 地底 ----
@@ -157,8 +161,10 @@ public static class OreBuilder
         var ores = new GameObject?[Zone.Width, Zone.Height];
         if (KindBelow(zm, wx, wy, rng) is not { } ore) return (ores, null);
         var cells = (from x in Enumerable.Range(0, Zone.Width) from y in Enumerable.Range(0, Zone.Height) where rock[x, y] != null select (x, y)).ToList();
-        var chosen = IsSingle(ore) ? new() { cells[rng.Next(cells.Count)] } : cells.Where(_ => rng.Next(OneIn(ore)) == 0).ToList();
+        // 單獨一塊的要看得到，只挑貼著空地的
+        var face = IsSingle(ore) ? cells.Where(c => GameState.Neighbors(c.x, c.y).Any(n => rock[n.x, n.y] == null)).ToList() : new();
+        var chosen = IsSingle(ore) ? new() { face[rng.Next(face.Count)] } : cells.Where(_ => rng.Next(OneIn(ore)) == 0).ToList();
         foreach (var (x, y) in chosen) ores[x, y] = Create(ore, rock[x, y]!, rng);
-        return (ores, ColorOf(ore));
+        return (ores, Tint(ore));
     }
 }

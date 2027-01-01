@@ -220,14 +220,17 @@ public class OreTests
     [InlineData("SilverOre", "銀礦岩")]
     [InlineData("Coal", "煤礦岩")]
     [InlineData("FrostCrystal", "冰晶礦岩")]
-    public void 沒敲出來前跟岩石一模一樣_敲出礦才叫礦岩(string ore, string name)
+    public void 沒敲出來前跟岩石一樣_只有冰晶礦看得到顏色_敲出礦才叫礦岩(string ore, string name)
     {
         foreach (var rock in CaveShapes.Rocks)
         {
             var g = Site(ore, rock);
             var (o, host) = (Middle(g).Parent, GameObjectFactory.Create(rock));
             Assert.Equal((host.Blueprint, host.Name, host.Description), (o.Blueprint, o.Name, o.Description));
-            Assert.Equal((host.GetPart<Render>()!.RenderString, host.GetPart<Render>()!.ShownColor), (o.GetPart<Render>()!.RenderString, o.GetPart<Render>()!.ShownColor));
+            var color = ore == "FrostCrystal" ? OreBuilder.ColorOf(ore) : host.GetPart<Render>()!.ShownColor;
+            Assert.Equal((host.GetPart<Render>()!.RenderString, color), (o.GetPart<Render>()!.RenderString, o.GetPart<Render>()!.ShownColor));
+            if (ore == "FrostCrystal") Assert.NotEqual(host.GetPart<Render>()!.ShownColor, color);
+            Assert.Equal(color, Middle(ConditionTests.Reload(g)).Parent.GetPart<Render>()!.ShownColor);
             Assert.Equal((host.Stat(Stats.Hitpoints), host.Stat(Stats.AV)), (o.Stat(Stats.Hitpoints), o.Stat(Stats.AV)));
             Assert.True(g.Zone.BlocksSight(42, 12));
             if (ore == "FrostCrystal") Assert.Equal(1, Assert.Single(RocksIn(g.Zone)).Yield);
@@ -254,7 +257,7 @@ public class OreTests
                 if (g.World.RuinLevel(p.x, p.y, z) != null) continue;
                 var zone = g.World.GetZone(p.x, p.y, z);
                 var rocks = zone.AllObjects().Where(o => o.HasTag(Render.RockTag)).Select(o => o.GetPart<Render>()!.ShownColor).Distinct().ToList();
-                if (zone.RockColor is not { } color) { plain++; Assert.Empty(RocksIn(zone)); continue; }
+                if (zone.RockColor is not { } color) { plain++; Assert.All(RocksIn(zone), r => Assert.Equal("FrostCrystal", r.Ore)); continue; }
                 tinted++;
                 Assert.Equal(color, Assert.Single(rocks));
                 Assert.Equal(OreBuilder.ColorOf(Assert.Single(RocksIn(zone).Select(r => r.Ore).Distinct())), color);
@@ -319,7 +322,7 @@ public class OreTests
                 Assert.Equal(OreBuilder.SurfaceKind(zm, p.x, p.y), ore);
                 Assert.True(OreBuilder.OnSurface(land).ContainsKey(ore));
                 if (ore == "FrostCrystal") Assert.Single(rocks);
-                Assert.Equal(OreBuilder.ColorOf(ore), z.RockColor);
+                Assert.Equal(ore == "FrostCrystal" ? null : OreBuilder.ColorOf(ore), z.RockColor);
                 var host = GameObjectFactory.Create(Terrains.Tag(land, "Rock", "Shale"));
                 Assert.All(rocks, r => Assert.Equal(host.Stat(Stats.Hitpoints), r.Parent.Stat(Stats.Hitpoints)));
                 // 拿掉礦岩前後，走得到的格子只差它們自己
@@ -374,7 +377,16 @@ public class OreTests
                 var kinds = RocksIn(zone).GroupBy(r => r.Ore).ToDictionary(g => g.Key, g => g.Count());
                 Assert.Equal(OreBuilder.KindBelow(zm, p.x, p.y, z), kinds.Keys.SingleOrDefault());
                 Assert.Subset(OreBuilder.Below(land).Keys.ToHashSet(), kinds.Keys.ToHashSet());
-                if (kinds.Remove("FrostCrystal", out var single)) { Assert.Equal(1, single); crystals++; }
+                if (kinds.Remove("FrostCrystal", out var single))
+                {
+                    // 只有那一塊有顏色，而且貼著空地，看得到；別的岩石維持原色
+                    Assert.Equal(1, single);
+                    crystals++;
+                    var gem = RocksIn(zone).Single().Parent;
+                    Assert.Null(zone.RockColor);
+                    Assert.Contains(GameState.Neighbors(gem.X, gem.Y), n => !zone.ObjectsAt(n.x, n.y).Any(o => o.HasTag("Wall")));
+                    Assert.Equal(gem, Assert.Single(zone.AllObjects(), o => o.HasTag(Render.RockTag) && o.GetPart<Render>()!.ShownColor == OreBuilder.ColorOf("FrostCrystal")));
+                }
                 foreach (var (ore, count) in kinds)
                 {
                     if (!rates.TryGetValue(ore, out var seen)) rates[ore] = seen = new();

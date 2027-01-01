@@ -20,8 +20,8 @@
 | 藥師 | 25%，開局村一定有 | 繃帶 9～11、草藥 2～5、蘆葦根；2 階以上的村子有機會賣藥水 | 桌子 1～2、煉藥桌 0～1、藤籃 2～3 | Qud `generateApothecary`、`Village Apothecary 1`～`5` |
 | 肉販 | 25%，包括開局村（使用者定跟鐵匠一樣；Qud 的村莊沒有） | 山豬肉、羊肉，生的或烤過的，一共 2d4+10 份 | 照住家 | 行業：紫色晶石 `npc_butcher`、DF `Butcher's Shop`；數量：Qud `PigFarmerInventory` |
 | 皮匠 | 同肉販 | 皮做的衣物 1 階 5～6 件、2 階 3～4 件 | 照住家 | 行業：紫色晶石 `Tanner`、DF `Tanner's Shop`、`Leather clothing shop`；數量：Qud `ShoemakerInventory`、`GloverInventory`、`HaberdasherInventory` |
-| 磨坊主人 | 抽到種麥的小聚落 | 麵粉，磨坊磨好送來的，最多 5 份 | 桌子 1、藤籃 1～2 | 行業：紫色晶石 `MillersLostKey`、DF `MILLER` |
-| 酒館老闆 | 每個聚落一位（使用者同意） | 葡萄酒、蘋果酒各 4～6 杯 | 酒館的椅子 2～4、桌子 1 | 行業：紫色晶石 `Innkeeper`、DF 的 tavern keeper；杯數：Qud `VintnerInventory`；椅子：Qud 坐人的屋子 |
+| 磨坊主人 | 抽到種麥的小聚落 | 麵粉、餅乾，村裡磨好、烤好送來的，各最多 5 份 | 桌子 1、藤籃 1～2 | 行業：紫色晶石 `MillersLostKey`、DF `MILLER` |
+| 酒館老闆 | 每個聚落一位（使用者同意） | 葡萄酒、蘋果酒各 4～6 杯；有釀酒工坊的村子多小麥啤酒 | 酒館的椅子 2～4、桌子 1 | 行業：紫色晶石 `Innkeeper`、DF 的 tavern keeper；杯數：Qud `VintnerInventory`；椅子：Qud 坐人的屋子 |
 
 對照時換掉或拿掉的：
 

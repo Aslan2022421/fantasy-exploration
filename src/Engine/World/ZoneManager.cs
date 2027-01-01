@@ -153,6 +153,20 @@ public sealed partial class ZoneManager
         return zone;
     }
 
+    // 測試用：把這一區換成重新擲過的。只有這一區自己的內容換一批（樹、生物、植物、礦坑、地上的東西）；
+    // 路、河、樓梯、洞口的位置要跟隔壁接得上，亂數不變。換掉的那一區不再屬於這個世界
+    private ((int x, int y, int z) At, int By)? reroll;
+    private static readonly HashSet<int> Rerolled = new()
+        { 0, MineBuilder.Salt, PlantBuilder.Salt, PlantBuilder.BankSalt, ZoneBuilder.FishSalt, ZoneBuilder.CaveGlobalsSalt, HeroParties.Salt, HeroParties.LairSalt, VillageBuilder.BeetleSalt };
+
+    internal Zone Regenerate(int wx, int wy, int z, int by)
+    {
+        zones.Remove(MakeId(wx, wy, z));
+        reroll = ((wx, wy, z), by);
+        try { return GetZone(wx, wy, z); }
+        finally { reroll = null; }
+    }
+
     // 世界地圖：也是一區，一格是一塊 3×3 區的地形（照 Qud 的 JoppaWorld 區）
     public Zone WorldMap
     {
@@ -274,5 +288,6 @@ public sealed partial class ZoneManager
 
     // 不能用 HashCode.Combine：它每次開遊戲的結果都不一樣
     public int ZoneSeed(int wx, int wy, int z, int salt) => unchecked(
-        WorldSeed * 73856093 ^ wx * 19349663 ^ wy * 83492791 ^ z * 50331653 ^ salt * 1000003);
+        WorldSeed * 73856093 ^ wx * 19349663 ^ wy * 83492791 ^ z * 50331653 ^ salt * 1000003
+        ^ (reroll is { } r && r.At == (wx, wy, z) && Rerolled.Contains(salt) ? r.By : 0));
 }

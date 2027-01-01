@@ -9,8 +9,9 @@ namespace FantasyExploration.Game;
 // 測試視窗（規格見 design/plan/test-mode.md）：只有測試的局打得開，右上的按鈕或 F12。做什麼都在引擎的 GameState.Testing
 internal sealed partial class GameScreen
 {
-    private static readonly string[] TestPages = { "去哪裡", "叫出東西", "冒險者", "時間天氣", "存取點", "作弊開關" };
-    private const int GoPage = 0, SpawnPage = 1, HeroPage = 2, TimePage = 3, PointPage = 4, SwitchPage = 5;
+    // 分頁要在關閉按鈕左邊放得下，名字都取短的
+    private static readonly string[] TestPages = { "地點", "生成", "冒險者", "時間天氣", "任務聲望", "地圖", "存取點", "作弊" };
+    private const int GoPage = 0, SpawnPage = 1, HeroPage = 2, TimePage = 3, QuestPage = 4, MapPage = 5, PointPage = 6, SwitchPage = 7;
     private const int MostSpawned = 30, MostGiven = 999, MostLevels = 50, MostXp = 1_000_000, MostPoints = 99, MostDays = 400, MostTurns = 500;
 
     // 每一頁、每一種清單停在哪一列；上次找的字
@@ -25,7 +26,7 @@ internal sealed partial class GameScreen
 
     private void OpenTesting(int page) => OpenList(new WindowSpec("", page switch
     {
-        GoPage => GoRows(), SpawnPage => SpawnRows(), HeroPage => HeroRows(), TimePage => TimeRows(), PointPage => PointRows(() => OpenTesting(PointPage)), _ => SwitchRows(),
+        GoPage => GoRows(), SpawnPage => SpawnRows(), HeroPage => HeroRows(), TimePage => TimeRows(), QuestPage => QuestRows(), MapPage => MapRows(), PointPage => PointRows(() => OpenTesting(PointPage)), _ => SwitchRows(),
     })
     {
         Tabs = TestPages, Tab = page, OnTab = OpenTesting, Place = testPages[page], MinRows = 9, Keys = new[] { (Keys.F12, (Action)CloseWindows) },
@@ -42,7 +43,7 @@ internal sealed partial class GameScreen
         AfterAction();
     }
 
-    // ---- 去哪裡 ----
+    // ---- 地點 ----
 
     private List<ListRow> GoRows()
     {
@@ -63,7 +64,7 @@ internal sealed partial class GameScreen
         return rows;
     }
 
-    // ---- 叫出東西 ----
+    // ---- 生成 ----
 
     private List<ListRow> SpawnRows() => new()
     {
@@ -161,14 +162,53 @@ internal sealed partial class GameScreen
     // 死了之後：挑一個回去；不挑就回到「你死了」
     private void OpenPointsAfterDeath() => OpenList(new WindowSpec("回到存取點", PointRows(OpenPointsAfterDeath)) { Back = () => { deathOpen = false; Redraw(); } });
 
-    // ---- 作弊開關 ----
+    // ---- 作弊 ----
 
-    private List<ListRow> SwitchRows() => GameState.TestSwitches.Select(s => new ListRow(null, $"{s.Name}：{(game.IsOn(s) ? "開" : "關")}", s.Help, () =>
+    private ListRow SwitchRow(TestSwitch s, Action toggle, int page) => new(null, $"{s.Name}：{(game.IsOn(s) ? "開" : "關")}", s.Help, () =>
     {
-        game.Toggle(s);
+        toggle();
         Redraw();
-        OpenTesting(SwitchPage);
-    }, Tint: Palette.Of(game.IsOn(s) ? DfColor.LightGreen : DfColor.LightGray))).ToList();
+        OpenTesting(page);
+    }, Tint: Palette.Of(game.IsOn(s) ? DfColor.LightGreen : DfColor.LightGray));
+
+    private List<ListRow> SwitchRows() => GameState.TestSwitches.Select(s => SwitchRow(s, () => game.Toggle(s), SwitchPage)).ToList();
+
+    // ---- 任務聲望 ----
+
+    private List<ListRow> QuestRows()
+    {
+        void Back() => OpenTesting(QuestPage);
+        var held = game.TestQuests;
+        return new List<ListRow>
+        {
+            new(null, "接一件委託", "要在聚落裡", () => OpenTestList("接一件委託", GameState.TestQuestKinds.Select(k =>
+                new ListRow(null, k.Name, "", () => DoTest(() => game.TestTakeQuest(k.Word)))).ToList(), Back)),
+            new(null, "手上的委託", $"{held.Count} 件", held.Count == 0 ? null : OpenHeldQuests, Dim: held.Count == 0),
+            new(null, "調聲望", "", () => OpenTestList("調聲望", game.KnownFactions.Select(f =>
+                new ListRow(null, game.FactionName(f), $"{GameState.AttitudeText(game.ReputationWith(f))}　{game.ReputationWith(f)}", () => OpenReputation(f))).ToList(), Back)),
+        };
+    }
+
+    private void OpenHeldQuests() => OpenTestList("手上的委託", game.TestQuests.Select(q => new ListRow(null, q.Title, game.StatusOf(q), () =>
+        OpenList(new WindowSpec(q.Title, new List<ListRow>
+        {
+            new(null, q.IsDelivery ? $"去找收件人{q.Receiver}" : $"去找託的人{q.Giver}", "", () => DoTest(() => game.TestGoToPerson(q))),
+            new(null, q.IsDelivery ? "把要送的東西拿回身上" : "做到可以回報", "", () => DoTest(() => game.TestMakeReady(q))),
+            new(null, "直接完成，拿報酬", "", () => DoTest(() => game.TestFinishQuest(q))),
+        }) { Text = q.Text, Back = OpenHeldQuests }))).ToList(), () => OpenTesting(QuestPage));
+
+    private void OpenReputation(string faction) => OpenList(new WindowSpec(game.FactionName(faction), GameState.TestReputations.Select(v =>
+        new ListRow(null, GameState.AttitudeText(v), v.ToString(), () => DoTest(() => game.TestSetReputation(faction, v)))).ToList()) { Back = () => OpenTesting(QuestPage) });
+
+    // ---- 地圖：現在這一區 ----
+
+    private List<ListRow> MapRows() => new()
+    {
+        SwitchRow(GameState.TestSeeAll, game.TestToggleSight, MapPage),
+        new(null, "清掉敵人", "", () => DoTest(game.TestClearFoes)),
+        new(null, "植物全部變熟", "", () => DoTest(game.TestRipen)),
+        new(null, "重新生成這一區", "換一批樹、生物、東西", () => DoTest(() => game.TestRegenerate())),
+    };
 }
 
 // 測試的局右上多出來的按鈕，兩行高，蓋在長條的右端

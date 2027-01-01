@@ -208,6 +208,131 @@ public class TestModeTests
         Assert.Equal(0, map.TestSpawn("Wolf", 1));
     }
 
+    // ---- 任務聲望 ----
+
+    // 有的聚落託不出某一種（例如不產東西），所以多看幾個世界；接得到的都要做得完
+    [Fact]
+    [Trait("Speed", "Slow")]
+    public void 每一種委託都接得到_找得到人_做得到可以回報_完成有報酬()
+    {
+        var got = new HashSet<string>();
+        for (var seed = 1; seed <= 6; seed++)
+            foreach (var (word, name) in GameState.TestQuestKinds)
+            {
+                var g = new GameState(seed);
+                g.StartTesting();
+                if (!g.TestTakeQuest(word)) { Assert.Contains($"「{name}」", g.Log[^1]); continue; }
+                got.Add(word);
+                var q = Assert.Single(g.TestQuests);
+                Assert.Equal(word, q.Word);
+                g.TestGoToPerson(q);
+                var id = q.IsDelivery ? q.ReceiverId : q.GiverId;
+                Assert.Contains(g.Zone.Creatures, o => o.Id == id && Math.Max(Math.Abs(o.X - g.Player.X), Math.Abs(o.Y - g.Player.Y)) <= 2);
+                // 要送的東西丟了也拿得回來
+                if (q.IsDelivery) g.Bag.Objects.Remove(g.HeldFor(q)!);
+                Assert.True(g.TestMakeReady(q), $"{seed} {word}");
+                var (xp, things) = (g.Xp, g.Bag.Objects.Sum(o => o.Count));
+                Assert.True(g.TestFinishQuest(q));
+                Assert.True(q.Done && g.Xp > xp, $"{seed} {word}");
+                Assert.Empty(g.TestQuests);
+            }
+        Assert.Equal(GameState.TestQuestKinds.Select(k => k.Word).Order(), got.Order());
+    }
+
+    [Fact]
+    public void 不在聚落裡接不到委託()
+    {
+        var g = Testing(field: false);
+        g.TestGoToLand("WorldGrassland");
+        Assert.False(g.TestTakeQuest("letter"));
+        Assert.Contains("要在聚落裡", g.Log[^1]);
+    }
+
+    [Fact]
+    public void 聲望調到每一級()
+    {
+        var g = Testing();
+        var faction = g.KnownFactions[0];
+        foreach (var v in GameState.TestReputations)
+        {
+            g.TestSetReputation(faction, v);
+            Assert.Equal(v, g.ReputationWith(faction));
+        }
+        Assert.Equal(new[] { -2, -1, 0, 1, 2 }, GameState.TestReputations.Select(GameState.ReputationLevel));
+    }
+
+    // ---- 地圖 ----
+
+    [Fact]
+    public void 整張看得見_關掉就恢復()
+    {
+        var g = Testing(field: false);
+        int Seen() => g.Visible.Cast<bool>().Count(v => v);
+        var before = Seen();
+        g.TestToggleSight();
+        Assert.Equal(Zone.Width * Zone.Height, Seen());
+        g.Wait();
+        Assert.Equal(Zone.Width * Zone.Height, Seen());
+        g.TestToggleSight();
+        Assert.InRange(Seen(), 1, Zone.Width * Zone.Height - 1);
+        Assert.True(before < Zone.Width * Zone.Height);
+    }
+
+    [Fact]
+    public void 清掉敵人_不敵對的留著_沒有經驗()
+    {
+        var g = Testing();
+        ConditionTests.Put(g, "Wolf", 3, 0);
+        ConditionTests.Put(g, "Goblin", -3, 0);
+        var goat = ConditionTests.Put(g, "Goat", 0, 3, hostile: false);
+        g.TestClearFoes();
+        Assert.Equal(new[] { goat }, g.Zone.Creatures.Where(o => o != g.Player));
+        Assert.Equal(0, g.Xp);
+        g.TestClearFoes();
+        Assert.Contains("沒有敵人", g.Log[^1]);
+    }
+
+    [Fact]
+    public void 植物全部變熟()
+    {
+        var g = Testing(field: false);
+        g.TestGoToLand("WorldReedMarsh");
+        List<Harvestable> Plants() => g.Zone.AllObjects().Select(o => o.GetPart<Harvestable>()).OfType<Harvestable>().ToList();
+        Assert.Contains(Plants(), h => !h.Ripe);
+        g.TestRipen();
+        Assert.All(Plants(), h => Assert.True(h.Ripe && !h.Parent.Name.Contains("沒熟")));
+    }
+
+    [Fact]
+    public void 重新生成_內容換一批_路與樓梯不變_隔壁與世界不變_存讀檔還是換過的()
+    {
+        var g = Testing(field: false);
+        g.TestGoToLand("WorldGrassland");
+        static string Print(Zone z, Func<GameObject, bool> wanted) => string.Join('|', z.AllObjects().Where(o => !o.HasTag("Player") && wanted(o)).Select(o => $"{o.Blueprint}{o.X},{o.Y}"));
+        static bool Fixed(GameObject o) => o.HasTag("Road") || o.HasTag("Stairs");
+        var (wx, wy) = (g.Zone.WX, g.Zone.WY);
+        var (all, kept, beside) = (Print(g.Zone, _ => true), Print(g.Zone, Fixed), Print(g.World.GetZone(wx + 1, wy, Zone.SurfaceZ), _ => true));
+        var lairs = g.World.Lairs.All.Select(l => l.Id).ToList();
+        Assert.True(g.TestRegenerate());
+        Assert.Equal((wx, wy), (g.Zone.WX, g.Zone.WY));
+        Assert.NotEqual(all, Print(g.Zone, _ => true));
+        Assert.Equal(kept, Print(g.Zone, Fixed));
+        Assert.Equal(beside, Print(g.World.GetZone(wx + 1, wy, Zone.SurfaceZ), _ => true));
+        Assert.Equal(lairs, g.World.Lairs.All.Select(l => l.Id));
+        Assert.Same(g.Zone, g.World.GetZone(wx, wy, Zone.SurfaceZ));
+        Assert.Equal(Print(g.Zone, _ => true), Print(ConditionTests.Reload(g).Zone, _ => true));
+        for (var i = 0; i < 5; i++) g.Wait();
+
+        // 地下也可以，落在走得出去的地方；聚落不行
+        g.TestGoToDepth(3);
+        Assert.True(g.TestRegenerate());
+        Assert.Equal(3, g.Zone.Depth);
+        g.TestGoTo(g.TestHome.WX, g.TestHome.WY);
+        var home = g.Zone;
+        Assert.False(g.TestRegenerate());
+        Assert.Same(home, g.Zone);
+    }
+
     // ---- 冒險者 ----
 
     [Fact]

@@ -37,6 +37,12 @@ public sealed partial class GameState
         public virtual Quest? Offer(GameState g, int turn) => null;
         public virtual Quest? Make(GameState g, Random r) => null;
 
+        // 測試模式直接要這一種（word 是 Quest.Word）：不管輪到誰、隔了幾天；做不出來是 null
+        public virtual Quest? ForTest(GameState g, string word, Random r) => Kind.ToString().ToLowerInvariant() != word ? null : IsErrand ? Make(g, r) : Offer(g, r.Next(10_000));
+
+        // 測試模式直接做到可以回報
+        public virtual void MakeReady(GameState g, Quest q) => q.Progress = q.Need;
+
         // 還沒接的那件事還在不在
         public virtual bool StillNeeded(GameState g, Quest q) => true;
 

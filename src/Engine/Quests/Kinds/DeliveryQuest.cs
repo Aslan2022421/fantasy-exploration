@@ -50,6 +50,14 @@ public sealed partial class GameState
 
         public override string StatusOf(GameState g, Quest q) => q.TurnedIn ? q.Status : g.HeldFor(q) == null ? "東西不在身上" : g.InSettlement && g.Town.Id == q.Target ? $"收件人在這個{g.TownWord}" : "還沒送到";
 
+        // 弄丟了就找回來，找不到再給一份
+        public override void MakeReady(GameState g, Quest q)
+        {
+            g.FetchQuestItem(q);
+            if (g.HeldFor(q) == null) g.Stow(Item(g, q));
+            g.CheckQuestItems();
+        }
+
         public override bool CanGiveUp(GameState g, Quest q) => true;
         public override bool CanTurnIn(GameState g, Quest q) => !q.TurnedIn && g.HeldFor(q) != null;
 

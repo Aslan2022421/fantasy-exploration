@@ -23,17 +23,27 @@ public sealed partial class GameState
             if (r.Next(OneIn) != 0) return null;
             // 村長的這件事已經拒絕過：改託別的
             if (ElderOf(town)?.GetPart<Person>() is { Refused: > 0 }) return null;
+            return Hunt(g, anyStrength: false);
+        }
+
+        // 打不打得過都託
+        public override Quest? ForTest(GameState g, string word, Random r) => word == "great" ? Hunt(g, anyStrength: true) : null;
+
+        // 最近的、還活著、沒託過的那一隻
+        private static Quest? Hunt(GameState g, bool anyStrength)
+        {
+            var (world, town) = (g.World, g.Town);
             var prey = GreatBeasts.Of(world)
                 .Where(b => !IsSlain(g, b.Lair.Id))
                 .Where(b => !g.Quests.Any(q => q.SiteId == b.Lair.Id))
-                .Where(b => Difficulty.Value(g.Player, GameObjectFactory.Template(b.Blueprint)!) < Difficulty.Hard)
+                .Where(b => anyStrength || Difficulty.Value(g.Player, GameObjectFactory.Template(b.Blueprint)!) < Difficulty.Hard)
                 .OrderBy(b => Math.Max(Math.Abs(b.Lair.WX - town.WX), Math.Abs(b.Lair.WY - town.WY)))
                 .ThenBy(b => (b.Lair.WX, b.Lair.WY)).FirstOrDefault();
             if (prey == null) return null;
             var place = $"{g.TownWord}{Compass(prey.Lair.WX - town.WX, prey.Lair.WY - town.WY)}邊的{prey.Name}的巢穴";
             return new Quest
             {
-                Kind = Kind, Target = prey.Blueprint, TargetName = prey.Name, Need = 1,
+                Kind = QuestKind.Slay, Target = prey.Blueprint, TargetName = prey.Name, Need = 1,
                 SiteId = prey.Lair.Id, Place = place, Title = $"打倒{prey.Name}",
                 Text = $"{prey.Name}住在{place}，已經殺過 {prey.Kills} 個人。去把牠除掉。",
             };

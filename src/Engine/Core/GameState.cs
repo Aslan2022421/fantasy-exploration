@@ -289,6 +289,9 @@ public sealed partial class GameState
                 if (lit || dx * dx + dy * dy <= Lighting.FeelRadius * Lighting.FeelRadius) Seen[x, y] = true;
                 Visible[x, y] = lit || (dx, dy) == (0, 0);
             }
+        if (Player.HasTag(TestTags.SeeAll))
+            for (var x = 0; x < Zone.Width; x++)
+                for (var y = 0; y < Zone.Height; y++) Visible[x, y] = Seen[x, y] = true;
         // 見過的人記下來，重要地點之後一直找得到他
         foreach (var o in Zone.Creatures)
             if (Visible[o.X, o.Y] && o.GetPart<Talker>() is { Met: false } who) who.Met = true;

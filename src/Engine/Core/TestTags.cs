@@ -10,4 +10,7 @@ public static class TestTags
 
     // 指定的天氣（Sky 的名字）；沒有就照世界原本的（GameState.SkyOver）
     public const string Sky = "TestSky";
+
+    // 整張地圖看得見（GameState.UpdateFov）
+    public const string SeeAll = "TestSeeAll";
 }

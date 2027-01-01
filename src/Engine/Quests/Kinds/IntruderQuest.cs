@@ -70,13 +70,26 @@ public sealed partial class GameState
         {
             var town = g.Town;
             var r = new Random(g.World.ZoneSeed(town.WX, town.WY, town.Z, 100 + turn));
-            if (Near(g) is not { Count: > 0 } kinds) return null;
-            var kind = kinds[r.Next(kinds.Count)];
+            return Near(g) is { Count: > 0 } kinds ? Of(g, kinds[r.Next(kinds.Count)], r) : null;
+        }
+
+        // 附近沒有來源也照樣有
+        public override Quest? ForTest(GameState g, string word, Random r) => word is "slay" or "fetch" or "scout" ? Of(g, word == "slay" ? "Wolf" : Goblin, r) : null;
+
+        public override void MakeReady(GameState g, Quest q)
+        {
+            if (IsTheft(q)) g.FetchQuestItem(q);
+            else base.MakeReady(g, q);
+        }
+
+        private static Quest Of(GameState g, string kind, Random r)
+        {
+            var town = g.Town;
             var count = r.Next(1, MostIntruders + 1);
             var way = Side(g, r);
             var q = new Quest
             {
-                Kind = Kind, Target = kind, TargetName = GameObjectFactory.NameOf(kind), Need = count,
+                Kind = QuestKind.Slay, Target = kind, TargetName = GameObjectFactory.NameOf(kind), Need = count,
                 HuntZone = ZoneManager.MakeId(town.WX + way.dx, town.WY + way.dy, town.Z), Place = $"{g.TownWord}{Compass(way.dx, way.dy)}邊",
             };
             if (kind == Goblin) return Goblins(q, count, g.TownWord, r);

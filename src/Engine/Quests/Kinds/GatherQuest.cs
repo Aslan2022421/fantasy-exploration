@@ -72,6 +72,12 @@ public sealed partial class GameState
 
         public override string StatusOf(GameState g, Quest q) => q.Ready ? $"可以回報，有 {g.GatheredFor(q, important: true)} {UnitOf(q)}" : q.Status;
 
+        public override void MakeReady(GameState g, Quest q)
+        {
+            if (q.Need - g.GatheredFor(q, important: true) is > 0 and var missing) g.TestGive(q.Item, missing);
+            g.CheckQuestItems();
+        }
+
         public override bool CanGiveUp(GameState g, Quest q) => true;
 
         // ---- 交 ----

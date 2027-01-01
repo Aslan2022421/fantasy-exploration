@@ -4,7 +4,7 @@ namespace FantasyExploration.Engine;
 public static partial class ZoneBuilder
 {
     // 湖裡的魚用自己的亂數，不動那一區原本放的東西
-    private const int FishSalt = 134;
+    internal const int FishSalt = 134;
 
     // 只鋪地面的一區，收進世界裡（GameState 的 openField）
     internal static Zone OpenField(ZoneManager zm, int wx, int wy)

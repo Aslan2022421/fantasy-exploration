@@ -89,11 +89,17 @@ public sealed partial class GameState
         Player.RemoveEffects(e => e is LostEffect or InsideEnclosureEffect or SittingEffect or ProneEffect || e.BlocksMoving);
         if (z == Zone.SurfaceZ) { GoTo(wx, wy); return; }
         var next = World.GetZone(wx, wy, z);
-        var (x, y) = next.AllObjects().FirstOrDefault(o => o.HasTag("Stairs")) is { } stairs ? (stairs.X, stairs.Y) : World.CaveOpenings(wx, wy, z)[0];
-        var spot = Around(x, y).First(p => next.CanEnter(Player, p.x, p.y) && !next.IsDeep(p.x, p.y));
+        var spot = WayIn(next);
         MoveTo(next, spot.x, spot.y);
         UpdateFov();
         DropUnseenTarget();
+    }
+
+    // 地下走得出去的地方：樓梯或洞口旁邊
+    private (int x, int y) WayIn(Zone next)
+    {
+        var (x, y) = next.AllObjects().FirstOrDefault(o => o.HasTag("Stairs")) is { } stairs ? (stairs.X, stairs.Y) : World.CaveOpenings(next.WX, next.WY, next.Z)[0];
+        return Around(x, y).First(p => next.CanEnter(Player, p.x, p.y) && !next.IsDeep(p.x, p.y));
     }
 
     // 全部的聚落、據點、遺跡都標上世界地圖；不一處一處跳日誌的提示

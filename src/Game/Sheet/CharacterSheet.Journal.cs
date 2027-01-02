@@ -4,12 +4,12 @@ using Page = FantasyExploration.Engine.JournalPage;
 
 namespace FantasyExploration.Game;
 
-// 日誌（照 Qud 的 JournalStatusScreen）：地點、史事、年表、筆記、食譜五小頁，左右鍵換。
+// 日誌（照 Qud 的 JournalStatusScreen）：地點、史事、年表、筆記、食譜、物價六小頁，左右鍵換。
 // 分類選了收合或展開；地點選了切換世界地圖上標不標；自己寫的按 Insert 新增、Delete 刪除，自動記下的不能刪。
 // 食譜頁（R20）列學會的菜：菜名、材料、效果
 internal sealed partial class CharacterSheet
 {
-    private static readonly string[] JournalPages = { "地點", "史事", "年表", "筆記", "食譜" };
+    private static readonly string[] JournalPages = { "地點", "史事", "年表", "筆記", "食譜", "物價" };
     private readonly ListPlace[] journalPlaces = JournalPages.Select(_ => new ListPlace()).ToArray();
     private int journalPage;
     private readonly HashSet<string> closedJournal = new();
@@ -18,7 +18,7 @@ internal sealed partial class CharacterSheet
 
     private void OpenJournal() => host.Open(new WindowSpec("", journalPage switch
     {
-        0 => PlaceRows(), 1 => HistoryRows(), 2 => ChronicleRows(), 3 => NoteRows(), _ => DishRows(),
+        0 => PlaceRows(), 1 => HistoryRows(), 2 => ChronicleRows(), 3 => NoteRows(), 4 => DishRows(), _ => PriceRows(),
     })
     {
         Tabs = Pages, Tab = JournalPage, OnTab = Open, Size = host.SheetSize, Place = journalPlaces[journalPage],
@@ -148,6 +148,23 @@ internal sealed partial class CharacterSheet
     }
 
     // 食譜頁（R20）：學會的菜，一道一段寫菜名、材料、效果
+    private List<ListRow> PriceRows()
+    {
+        var rows = new List<ListRow>();
+        foreach (var town in host.Game.SeenPrices.Values.OrderByDescending(p => p.Ticks).GroupBy(p => p.Town))
+        {
+            rows.Add(new ListRow(null, town.Key, "", null, Tint: Palette.Of(DfColor.Yellow)));
+            foreach (var p in town)
+            {
+                var date = new Calendar(p.Ticks);
+                string price = p.Buy == p.Sell ? $"{p.Buy:0.00} 枚" : $"買 {p.Buy:0.00} 枚　賣 {p.Sell:0.00} 枚";
+                rows.Add(new ListRow(null, $"　{date.Year} 年 {date.DateText}　{p.Goods}　{price}", "", null));
+            }
+        }
+        if (rows.Count == 0) rows.Add(Nothing("還沒看過當地的價錢"));
+        return rows;
+    }
+
     private List<ListRow> DishRows()
     {
         var rows = new List<ListRow>();

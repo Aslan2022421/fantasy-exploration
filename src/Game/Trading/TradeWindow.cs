@@ -68,6 +68,7 @@ internal sealed partial class TradeWindow : Console
     // 兩邊的東西重列一次（成交之後也要重列），選的通通歸零，停在原本那一列附近
     private void BuildLists()
     {
+        game.RememberPrices(trader);
         left.Clear();
         right.Clear();
         AddEntries(left, traderBag.Objects, buying: true);
@@ -203,7 +204,15 @@ internal sealed partial class TradeWindow : Console
         else if (diff < 0)
         {
             var coins = Math.Max(0, GameState.FundsAfter(trader, BuyList(), SellList()));
-            if (coins < -diff) Ask($"{trader.Name}只有 {coins} 枚錢幣，不夠付。照樣成交嗎？", () => Settle(true));
+            if (coins < -diff && game.BarterOffer(trader, buyList, sellList) is { Count: > 0 } goods)
+            {
+                Ask($"對方只有 {coins} 枚。要把當地貨加進清單，抵一部分貨款嗎？", () =>
+                {
+                    foreach (var (item, count) in goods) buy[item] = buy.GetValueOrDefault(item) + count;
+                    CancelConfirm();
+                });
+            }
+            else if (coins < -diff) Ask($"{trader.Name}只有 {coins} 枚錢幣，不夠付。照樣成交嗎？", () => Settle(true));
             else Ask($"對方付 {-diff} 枚錢幣，成交嗎？", () => Settle(false));
         }
         else Ask("兩邊剛好，不用付錢幣。成交嗎？", () => Settle(false));

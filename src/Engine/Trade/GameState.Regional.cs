@@ -68,7 +68,7 @@ public sealed partial class GameState
     public string PriceReason(GameObject item, bool buying)
     {
         var turns = TradingTown is { } s ? FreightTurns(s.Home, item.Blueprint) : null;
-        string where = turns switch { null => "原價", 0 => "當地貨", _ => "外地來的，含運費與一成雜費" };
+        string where = turns switch { null => "無運費", 0 => "當地貨", _ => "外地來的，含運費與一成雜費" };
         double price = GoodsPrice(item, buying);
         if (Surcharge(item, buying ? -PoundsEach(item) : 0) > 0) where += "，缺貨";
         if (item.ValueEach <= 0) return item.BaseName;
@@ -90,7 +90,18 @@ public sealed partial class GameState
             }
             double start = offset.GetValueOrDefault(item.Blueprint);
             double step = PoundsEach(item) * (buying ? -1 : 1);
-            for (int i = 0; i < count; i++) total += GoodsPrice(item, buying, start + i * step);
+            int turns = TradingTown is { } town ? FreightTurns(town.Home, item.Blueprint) ?? 0 : 0;
+            double received = Received(item.Blueprint), peak = Peak(item);
+            double supplied = peak > 0 ? DeliveredGoods.GetValueOrDefault(MarketKey(item.Blueprint)) : 0;
+            int limit = MarketLimit;
+            bool inTown = TradingTown != null;
+            double basis = item.ValueEach;
+            for (int i = 0; i < count; i++)
+            {
+                double shift = start + (buying ? i + 1 : i) * step;
+                double change = Premium(peak, supplied + shift) - (!inTown ? 0 : Markdown(received + shift, limit));
+                total += RegionalPrice(basis, Math.Abs(step), turns, change);
+            }
             offset[item.Blueprint] = start + count * step;
         }
         return total;

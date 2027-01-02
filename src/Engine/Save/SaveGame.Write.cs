@@ -41,7 +41,7 @@ public static partial class SaveGame
             w.WritePropertyName("KnownFacts");
             JsonSerializer.Serialize(w, g.KnownFacts);
             w.WritePropertyName("Economy");
-            JsonSerializer.Serialize(w, new { g.Harvested, g.SoldGoods, g.StockedAt, g.DeliveredGoods });
+            JsonSerializer.Serialize(w, new { g.Harvested, g.SoldGoods, g.StockedAt, g.DeliveredGoods, g.SeenPrices });
             w.WritePropertyName("KnownRecipes");
             JsonSerializer.Serialize(w, g.KnownRecipes);
             w.WritePropertyName("KnownDishes");

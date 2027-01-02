@@ -100,6 +100,7 @@ public class RegionalTests
     }
 
     [Fact]
+    [Trait("Speed", "Slow")]
     public void 產地不變更原價也不開新區()
     {
         TestData.Load();

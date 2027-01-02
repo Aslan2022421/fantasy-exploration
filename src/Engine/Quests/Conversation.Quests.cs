@@ -46,15 +46,12 @@ public sealed partial class Conversation
     private TalkOption Errand(Quest q)
     {
         if (q.Ready) return q.Type.Report(this, q);
-        if (!IsOwn(q)) return Topic("you.progress.for", () => Say(Line("progress.for" + WhyNot(q.GiverId), ("giver", q.Giver))), ("giver", q.Giver));
+        if (!IsOwn(q)) return Topic("you.progress.for", () => Say(Line("progress.for", ("giver", q.Giver))), ("giver", q.Giver));
         return Topic("you.progress", () => Say(q.Type.Progress(this, q)));
     }
 
-    // 替別人出面時接在台詞編號後面：那個人還在，是翻臉了不肯見你
-    private string WhyNot(int id) => game.Gone(id) ? "" : ".hostile";
-
     // 做完了：說完就挑報酬
-    internal TalkOption Report(Quest q) => Finishes($"you.done.{q.Word}", q, () => IsOwn(q) ? Line(q.Type.Done(this, q)) : Line("done.for" + WhyNot(q.GiverId), ("giver", q.Giver)));
+    internal TalkOption Report(Quest q) => Finishes($"you.done.{q.Word}", q, () => IsOwn(q) ? Line(q.Type.Done(this, q)) : Line("done.for", ("giver", q.Giver)));
 
     private TalkOption Finishes(string you, Quest q, Func<string> answer) =>
         new(You(you, ("foe", q.TargetName), ("place", q.TargetName)), TalkAct.Reward, () => Finish(q, answer(), Handing));
@@ -101,9 +98,9 @@ public sealed partial class Conversation
         if (q.Type.OnlyPay(game, q) != null) return new(you, TalkAct.Say, () =>
         {
             game.TurnInQuest(q);
-            Say(Line(mine ? $"receive.{q.Word}" : $"receive.{q.Word}.other" + WhyNot(q.ReceiverId), with));
+            Say(Line(mine ? $"receive.{q.Word}" : $"receive.{q.Word}.other", with));
         });
-        return new(you, TalkAct.Reward, () => Finish(q, Line(mine ? $"receive.{q.Word}" : "receive.other" + WhyNot(q.ReceiverId), with), Handing));
+        return new(you, TalkAct.Reward, () => Finish(q, Line(mine ? $"receive.{q.Word}" : "receive.other", with), Handing));
     }
 
     // 狼、哥布林與找地點的照舊不能說不做（GameState.CanGiveUp）

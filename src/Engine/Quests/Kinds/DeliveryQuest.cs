@@ -93,7 +93,7 @@ public sealed partial class GameState
     // 這個人要收你手上的哪一件委託，寫在重要地點清單的名字後面；沒有是空的
     public string ReceiveText(GameObject who) => Quests.FirstOrDefault(q => q is { IsDelivery: true, TurnedIn: false } && Receives(who, q)) is { Type: DeliveryQuest kind } q ? $"{kind.Cargo(q)}的收件人" : "";
 
-    // 收件人本人；人不在了或翻臉了就由那個聚落的首領代收，首領也不在就誰都行
+    // 收件人本人；人不在了就由那個聚落的首領代收，首領也不在就誰都行
     private bool Receives(GameObject who, Quest q) => StandsFor(who, q.ReceiverId, q.Target);
 
     // 查看時寫這是要送給誰的；不是要送的是空的

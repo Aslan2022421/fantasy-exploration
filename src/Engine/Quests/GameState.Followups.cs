@@ -41,9 +41,9 @@ public sealed partial class GameState
     // 拒絕接續的、或開口的人沒了：留著紀錄，不再問，也不占名額
     internal void Decline(Quest q) => q.Declined = Math.Max(1, (int)Actions.Turns);
 
-    // 這一種才拒絕過接續的、或沒有人可以回報而放棄：隔一陣子才再託，隔的天數跟做完的一樣
-    private bool Stopped(QuestType type) => Offers.Concat(Quests).Any(q => q.GiverZone == Town.Id && q.Type.Group == type.Group
-        && (q.Declined > 0 && IsRecent(q.Declined) || q.Outcome == Quest.Dropped && IsRecent(q.EndTurn)));
+    // 這一種才拒絕過接續的：隔一陣子才再託，隔的天數跟做完的一樣
+    private bool Stopped(QuestType type) => Offers.Any(q => q.GiverZone == Town.Id && q.Type.Group == type.Group
+        && q.Declined > 0 && IsRecent(q.Declined));
 
     private bool IsRecent(int turn) => Actions.Turns < turn + (long)IntruderDays * Calendar.TurnsPerDay;
 }

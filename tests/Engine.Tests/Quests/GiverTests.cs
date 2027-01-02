@@ -178,6 +178,19 @@ public class GiverTests
             Assert.Equal(!o.HasPart<Restocker>(), g.CanAskToJoin(o));
     }
 
+    [Fact]
+    public void 手上委託的收件人不能邀入隊_送到了就可以()
+    {
+        var (g, q) = ErrandTests.Offered(QuestKind.Letter);
+        ErrandTests.Accept(g, q);
+        ErrandTests.Go(g, q.Target);
+        g.Offers.Clear();
+        var who = g.Zone.Creatures.Single(o => o.Id == q.ReceiverId);
+        Assert.False(g.CanAskToJoin(who));
+        g.TurnInQuest(q);
+        Assert.Equal(!who.HasPart<Restocker>() && who.GetPart<Talker>() is { QuestGiver: false } && g.OffersHere.All(o => o.GiverId != who.Id), g.CanAskToJoin(who));
+    }
+
     // 託的人死了：向村長回報、問進度、放棄；村長也不在就誰都行
     [Theory]
     [InlineData(QuestKind.Slay)]

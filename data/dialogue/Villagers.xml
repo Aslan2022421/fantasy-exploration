@@ -284,8 +284,6 @@
   <say Id="you.deliver.other">我這裡有{thing}，是要給{name}的。</say>
   <say Id="receive.letter.other">{name}啊……已經不在了。信交給我吧，我會收好。這點路費你拿著，辛苦你了。</say>
   <say Id="receive.other">{name}啊……已經不在了。交給我吧，我會收好。來，這幾樣你挑一樣帶走。</say>
-  <say Id="receive.letter.other.hostile">{name}不想見你。信交給我吧，我會轉交。這點路費你拿著。</say>
-  <say Id="receive.other.hostile">{name}不想見你。交給我吧，我會轉交。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.giveup">你託我的事，我做不了了。</say>
   <say Id="giveup.sure">真的不行？</say>
   <say Id="you.giveup.yes">真的不行。</say>
@@ -306,12 +304,10 @@
   <say Id="done.fetch">就是它！……謝謝你。來，這幾樣你挑一樣帶走。</say>
   <say Id="done.fetch.again">就是它！……謝謝你，希望不會有下次了。來，這幾樣你挑一樣帶走。</say>
   <say Id="rewarded">好好用。</say>
-  <!-- 託的人不在了，由首領出面；hostile 是還在、翻臉了 -->
+  <!-- 託的人不在了，由首領出面 -->
   <say Id="you.progress.for">{giver}託我的事……</say>
   <say Id="progress.for">{giver}啊……人已經不在了。那件事你要是還願意做，做完跟我說一聲就好。</say>
   <say Id="done.for">你還記得啊。{giver}要是知道，一定很高興。來，這幾樣你挑一樣，算是替{giver}謝你。</say>
-  <say Id="progress.for.hostile">{giver}說不想再見到你。那件事你還是做完吧，回來跟我說一聲就好。</say>
-  <say Id="done.for.hostile">{giver}那邊我去說。你答應的事做到了，該給的還是要給。來，這幾樣你挑一樣。</say>
   <say Id="you.giveup.for">{giver}託我的事，我做不了了。</say>
 
   <!-- 問誰需要幫忙：need 是第一個人、need.also 是第二個人，about 接 need. 後面是哪一種的那一句 -->

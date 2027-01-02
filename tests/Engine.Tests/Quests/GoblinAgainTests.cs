@@ -140,7 +140,7 @@ public class GoblinAgainTests
 
     [Theory]
     [InlineData("死了")]
-    [InlineData("翻臉")]
+    [InlineData("入隊")]
     public void 還沒接以前開口的人沒了_就取消(string how)
     {
         var (g, first) = Offered(theft: true);
@@ -148,7 +148,7 @@ public class GoblinAgainTests
         Days(g, GameState.IntruderDays);
         var q = g.OffersHere.Single(IsGoblins);
         if (how == "死了") Damage.Deal(g.GiverOf(q)!, 1000);
-        else HostileGiverTests.Anger(g, g.GiverOf(q)!);
+        else g.Join(g.GiverOf(q)!);
         Assert.DoesNotContain(g.OffersHere, IsGoblins);
         Assert.True(q.Declined > 0);
     }

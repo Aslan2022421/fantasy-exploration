@@ -78,7 +78,7 @@ public class LeaderTests
 
     // 國王在別的區，也託得了事、出得了面
     [Fact]
-    public void 國王託事_別人翻臉了也由他出面()
+    public void 國王託事_別人死了也由他出面()
     {
         var (g, s, king) = At(SettlementKind.Castle);
         Assert.NotEqual(s.Home, (g.Zone.WX, g.Zone.WY));
@@ -95,9 +95,9 @@ public class LeaderTests
         var quest = new Quest { Id = g.Quests.Count + 1, Kind = QuestKind.Slay, Target = "Wolf", TargetName = "狼", Title = "打倒狼", GiverZone = g.Zone.Id, GiverId = folk.Id, Giver = Person.Of(folk).Name };
         g.AcceptQuest(quest);
         Assert.Empty(g.MattersOf(king));
-        HostileGiverTests.Anger(g, folk);
+        Damage.Deal(folk, 1000);
         Assert.Same(quest, Assert.Single(g.MattersOf(king)));
-        Assert.DoesNotContain(g.Zone.Creatures.Where(o => o != folk && o.HasPart<Talker>()), o => g.MattersOf(o).Count > 0);
+        Assert.DoesNotContain(g.Zone.Creatures.Where(o => o.HasPart<Talker>()), o => g.MattersOf(o).Count > 0);
     }
 
     // 以前的存檔：每一種首領都叫村長，國王住中心那一區；人、編號都留著，搬進城堡

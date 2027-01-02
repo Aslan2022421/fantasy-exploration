@@ -34,7 +34,8 @@ public sealed partial class Conversation
         }
         // 沒有事的人不列；首領沒有事也可以問
         var offer = game.OfferOf(who);
-        if (offer != null || IsElder && mine.Count == 0) rows.Add(Topic("you.help", () => Offer(offer)));
+        if (offer != null || IsElder && mine.Count == 0) rows.Add(Topic(offer?.Type.Opening ?? "you.help", () => Offer(offer)));
+        if (game.NotYetFrom(who) is { } brewing) rows.Add(Topic(brewing.Type.Opening, () => Say(Line("salve.wait"))));
         if (!IsElder && game.Quests.FirstOrDefault(q => !q.TurnedIn && !mine.Contains(q) && q.GiverZone == who.Zone?.Id && game.GiverOf(q) != null) is { } other)
             rows.Add(Topic("you.promised", () => Say(Line("promised", ("giver", other.Giver))), ("giver", other.Giver)));
         if (game.InSettlement) rows.Add(Topic("you.need", WhoNeeds));
@@ -98,9 +99,9 @@ public sealed partial class Conversation
         if (q.Type.OnlyPay(game, q) != null) return new(you, TalkAct.Say, () =>
         {
             game.TurnInQuest(q);
-            Say(Line(mine ? $"receive.{q.Word}" : $"receive.{q.Word}.other", with));
+            Say(Line(mine ? q.Type.Receive(this, q) : $"receive.{q.Word}.other", with));
         });
-        return new(you, TalkAct.Reward, () => Finish(q, Line(mine ? $"receive.{q.Word}" : "receive.other", with), Handing));
+        return new(you, TalkAct.Reward, () => Finish(q, Line(mine ? q.Type.Receive(this, q) : "receive.other", with), Handing));
     }
 
     // 狼、哥布林與找地點的照舊不能說不做（GameState.CanGiveUp）

@@ -276,6 +276,16 @@
   <say Id="you.gather.later">我再多找一些。</say>
   <say Id="gather.later">好啊，不急，我還撐得住。</say>
   <say Id="done.gather.all">太好了，這下可以放心了。錢你收好，這幾樣也挑一樣帶走。</say>
+  <!-- 藥師託送備存藥（GameState.SalveQuest）：herb 是上次採回來的藥草 -->
+  <say Id="gather.brew">我今天就動手做藥。你明天還在的話，再來找我一趟。</say>
+  <say Id="you.salve">藥做好了嗎？</say>
+  <say Id="salve.wait">還在熬，急不得。明天再來吧。</say>
+  <say Id="quest.salve">你來得正好。上次你帶回來的{herb}，我做成草藥膏了。{way}那個{there}的藥快用完了，{name}在等。你能不能幫我送過去？</say>
+  <say Id="you.salve.why">那邊自己不會做嗎？</say>
+  <say Id="salve.why">要有草才做得出來。那邊長不出{herb}，只能等人送。</say>
+  <say Id="accept.salve">草藥膏拿好。路上的時間不算，我再等你兩天。</say>
+  <say Id="receive.salve">總算到了！我這裡快用完了，有人受傷都不敢多塗。來，這幾樣你挑一樣帶走。</say>
+  <say Id="receive.salve.elder">給大家備著的藥？太好了，我收起來，誰受傷了就來拿。</say>
   <say Id="accept.carry">東西拿好，路上小心。</say>
   <say Id="progress.delivery">還沒送到？沒關係，{name}就在{way}那個{there}，不會跑掉。</say>
   <say Id="progress.parcel">還沒送過去？{name}在等呢，快一點。</say>
@@ -388,6 +398,8 @@
   <say Id="news.again.seen">哥布林又來了一次，又是同一個人趕走的。</say>
   <say Id="news.again.heard">{way}那個{there}又鬧哥布林了。聽說兩次都是同一個人去趕的。</say>
   <say Id="news.fame.seen">現在誰家有事，第一個想到的都是那個外地人。</say>
+  <say Id="news.salve.seen">{giver}說，草是那個人採的，藥也是那個人送的。</say>
+  <say Id="news.salve.heard">聽說有人大老遠送藥去{place}，那邊鬆了一口氣。</say>
   <say Id="news.tail" Temper="Warm">哪天見到，我一定要請那個人喝一杯。</say>
   <say Id="news.tail" Temper="Timid">會做這種事的人，也挺可怕的吧。</say>
   <say Id="news.tail" Temper="Cool">跟我沒什麼關係就是了。</say>

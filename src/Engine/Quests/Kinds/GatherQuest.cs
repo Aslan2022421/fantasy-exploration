@@ -32,6 +32,16 @@ public sealed partial class GameState
             return herbs.Concat(OreBuilder.OnSurface(land).Keys).Where(b => GameObjectFactory.Template(b)!.Category is "草藥" or "礦石");
         }
 
+        // 那個聚落長不長得出、產不產這一種
+        public static bool GrowsAt(ZoneManager world, int x, int y, string blueprint) =>
+            GatheredIn(world.TerrainAt(x, y)).Contains(blueprint) || VillageTrades.ProductHere(world, x, y) == blueprint;
+
+        // 藥師拿去做藥，隔天託你送（SalveQuest）；還沒好也先占著名額
+        public override void Finished(GameState g, Quest q, int count)
+        {
+            if (!q.StoodIn && SalveQuest.Brew(g, q, count) is { } next) g.Offers.Add(next);
+        }
+
         public override Quest? Make(GameState g, Random r)
         {
             const int size = ZoneManager.ZonesPerCell;
@@ -125,7 +135,7 @@ public sealed partial class GameState
             var rows = Enumerable.Range(q.Need, Math.Max(0, Math.Min(q.Most, all) - q.Need + 1)).Select(n =>
             {
                 var label = $"交 {n} {UnitOf(q)}：{GatherPay(q, n)} 枚錢幣、{GatherXp(n)} 點經驗";
-                var hand = new TalkOption(label, TalkAct.Reward, () => c.Finish(q, c.Line("done.gather.all"), n));
+                var hand = new TalkOption(label, TalkAct.Reward, () => c.Finish(q, c.Line("done.gather.all") + (SalveQuest.Brew(c.Game, q, n) != null ? c.Line("gather.brew") : ""), n));
                 return n <= plain ? hand : new TalkOption(label + "（有標成重要的）", TalkAct.Say, () =>
                     c.Show($"裡面有 {n - plain} {UnitOf(q)}{q.TargetName}標成重要。真的要交出去嗎？", new List<TalkOption> { hand with { Label = "交出去" }, new("換一個數量", TalkAct.Say, () => AskHowMany(c, q)) }));
             }).ToList();

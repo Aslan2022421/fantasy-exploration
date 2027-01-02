@@ -9,6 +9,7 @@ public sealed partial class GameState
     private sealed class GoodsQuest : DeliveryQuest
     {
         public override QuestKind Kind => QuestKind.Goods;
+        public override bool Is(Quest q) => q.Kind == Kind && !SalveQuest.IsSalve(q);
 
         // 郊外的主礦挖光了就不再託人送；已經接的不受影響
         private static bool RunsOut(GameState g) => g.World.SettlementAt(g.Town.WX, g.Town.WY) is { } s && g.World.MinedOut(s);
@@ -28,12 +29,14 @@ public sealed partial class GameState
         public override string Cargo(Quest q) => $"一箱{q.TargetName}";
 
         // 貨箱是任務物品，不是裡面那種東西，所以吃不了、賣不掉，也不會拿去煮、醃、當材料；重量照裡面的
-        protected override GameObject Item(GameState g, Quest q)
+        protected override GameObject Item(GameState g, Quest q) => Box(g, q, Cargo(q), GameObjectFactory.Template(q.Item)!.Category == "礦石" ? OreLeast : HerbsLeast);
+
+        public static GameObject Box(GameState g, Quest q, string name, int count)
         {
             var inside = GameObjectFactory.Template(q.Item)!;
             var cargo = GameObjectFactory.Create("Cargo", g.rng);
-            cargo.GetPart<Render>()!.DisplayName = Cargo(q);
-            cargo.GetPart<Physics>()!.Weight = Math.Max(1, inside.GetPart<Physics>()!.Weight * (inside.Category == "礦石" ? OreLeast : HerbsLeast));
+            cargo.GetPart<Render>()!.DisplayName = name;
+            cargo.GetPart<Physics>()!.Weight = Math.Max(1, inside.GetPart<Physics>()!.Weight * count);
             cargo.Tags["Quest"] = q.Id.ToString();
             return cargo;
         }

@@ -96,6 +96,7 @@ public sealed partial class GameState
         var reputation = ReputationFor(q);
         q.StoodIn = Gone(q.IsDelivery ? q.ReceiverId : q.GiverId);
         Close(q, "");
+        q.Type.Finished(this, q, count);
         var names = string.Join("、", rewards.Select(o => o.Name));
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
         foreach (var o in rewards) Stow(o);

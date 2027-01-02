@@ -9,7 +9,7 @@ public sealed partial class GameState
     {
         // 問有沒有事時照這個順序輪；跑腿的（IsErrand）排在後面，順序打散。要改順序，同一個種子託的事就會變
         public static readonly QuestType[] All =
-            { new SiteQuest(), new GreatBeastQuest(), new IntruderQuest(), new LetterQuest(), new GoodsQuest(), new ParcelQuest(), new GatherQuest() };
+            { new SiteQuest(), new GreatBeastQuest(), new IntruderQuest(), new LetterQuest(), new GoodsQuest(), new ParcelQuest(), new GatherQuest(), new SalveQuest() };
 
         public static QuestType Of(Quest q) => All.First(t => t.Is(q));
 
@@ -39,6 +39,9 @@ public sealed partial class GameState
 
         // 接在 before 後面的下一件（GameState.Followups）；沒有、或還不到時候是 null
         public virtual Quest? Follow(GameState g, Quest before, Random r) => null;
+
+        // 回報完了；count 是交了幾份
+        public virtual void Finished(GameState g, Quest q, int count) { }
 
         // q 是不是這樣接在 before 後面的（Follow 做出來的那一種）
         public virtual bool Follows(Quest before, Quest q) => false;
@@ -115,6 +118,10 @@ public sealed partial class GameState
         public virtual string Favor(Quest q) => $"送{q.TargetName}";
 
         // ---- 說話 ----
+
+        // 冒險者怎麼問起這件事；收件人收下時怎麼說（台詞編號）
+        public virtual string Opening => "you.help";
+        public virtual string Receive(Conversation c, Quest q) => $"receive.{q.Word}";
 
         // 託的時候怎麼講
         public abstract string Ask(Conversation c, Quest q);

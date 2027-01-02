@@ -25,7 +25,7 @@ public sealed partial class GameState
         var town = Town;
         foreach (var before in Quests.Where(q => q.GiverZone == town.Id && LeadsOn(q)).ToList())
         {
-            var r = new Random(unchecked(World.ZoneSeed(town.WX, town.WY, town.Z, FollowSalt) * 31 + before.Id * 7919));
+            var r = FollowRng(before);
             if (before.Type.Follow(this, before, r) is not { } q || others.Any(o => o.Type.Group == q.Type.Group)) continue;
             q.Before = before.Id;
             if (!Entrust(q, others, r)) continue;
@@ -35,6 +35,11 @@ public sealed partial class GameState
         return null;
     }
 
+    private Random FollowRng(Quest before) => new(unchecked(World.ZoneSeed(ZoneOf(before.GiverZone).WX, ZoneOf(before.GiverZone).WY, Zone.SurfaceZ, FollowSalt) * 31 + before.Id * 7919));
+
+    // 這個人手上還沒準備好開口的事；沒有是 null
+    internal Quest? NotYetFrom(GameObject who) => who.Id == 0 ? null : Offers.FirstOrDefault(q => q.GiverId == who.Id && q.Declined == 0 && q.From > Actions.Turns);
+
     // 是不是另外接上來的（哥布林又來了這種），不是平常抽到的
     internal bool IsSequel(Quest q) => QuestBefore(q) is { } before && q.Type.Follows(before, q);
 
@@ -43,7 +48,7 @@ public sealed partial class GameState
     {
         if (q.Before != 0 || Quests.Any(o => o.TurnedIn && o.Outcome != Quest.Dropped && ThankedBy(o, q.GiverZone).Id == q.GiverId)) return;
         // 最近的那一件接不下去、或已經引出別的，就不提，不往更早的找
-        var before = Quests.Where(o => o.Done && ThankedBy(o, q.GiverZone).Id != 0).MaxBy(o => o.EndTurn);
+        var before = Quests.Where(o => o.Done && ThankedBy(o, q.GiverZone).Id != 0).OrderBy(o => o.EndTurn).LastOrDefault();
         if (before == null || !LeadsOn(before) || Gone(ThankedBy(before, q.GiverZone).Id) || q.Type.Follows(before, q) || After(before).Any()) return;
         q.Before = before.Id;
         NoteBefore(q, before);

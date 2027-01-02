@@ -57,6 +57,9 @@ public sealed class Quest
     // 接在哪一件後面（Id；GameState.Followups），0 是沒有
     public int Before { get; set; }
 
+    // 第幾回合起才開口（藥師要隔天才做好藥）；在那之前也占一個名額
+    public int From { get; set; }
+
     // 回報時是首領代收的，後面不接下去
     public bool StoodIn { get; set; }
 

@@ -10,7 +10,7 @@ public sealed partial class GameState
     // 走到那裡的時間之外再給幾天（v0.1.7 送口信的期限）
     public const int ParcelDays = 2;
 
-    private sealed class ParcelQuest : DeliveryQuest
+    private class ParcelQuest : DeliveryQuest
     {
         public override QuestKind Kind => QuestKind.Parcel;
 
@@ -40,11 +40,16 @@ public sealed partial class GameState
         public override List<GameObject> Givers(GameState g, Quest q, List<GameObject> folk) => folk.Where(o => IsVillager(o) || IsMaker(o)).ToList();
 
         // 接下時才開始算期限，寫進任務內容
-        protected override GameObject Item(GameState g, Quest q)
+        protected static void SetDue(GameState g, Quest q)
         {
             q.Due = (int)g.Actions.Turns + ParcelDays * Calendar.TurnsPerDay + g.TravelTurns(ZoneOf(q.GiverZone), ZoneOf(q.Target));
             var due = Calendar.At(g.World.WorldSeed, q.Due);
             q.Text += $"{due.DateText} {due.TimeText} 以前要送到；過了就歸你，兩邊的聲望都會扣。";
+        }
+
+        protected override GameObject Item(GameState g, Quest q)
+        {
+            SetDue(g, q);
             var item = Pick(g, q)!;
             item.Tags[ParcelTag] = q.Id.ToString();
             return item;
@@ -53,6 +58,13 @@ public sealed partial class GameState
         public override bool Owns(Quest q, GameObject o) => o.Tags.GetValueOrDefault(ParcelTag) == q.Id.ToString();
         public override bool CountsWorn => true;
 
+        // 逾期了歸冒險者，回傳叫什麼；held 不在身上是 null
+        protected virtual string Keep(GameState g, Quest q, GameObject? held)
+        {
+            held?.Tags.Remove(ParcelTag);
+            return held?.Name ?? "";
+        }
+
         // 逾期了沒有
         public override void EachTurn(GameState g, Quest q)
         {
@@ -60,8 +72,8 @@ public sealed partial class GameState
             var held = g.HeldFor(q);
             var cost = g.ReputationFor(q);
             g.Close(q, Quest.Overdue);
-            held?.Tags.Remove(ParcelTag);
-            var line = $"任務「{q.Title}」逾期了{(held == null ? "" : $"，{held.Name}歸你了")}。";
+            var kept = Keep(g, q, held);
+            var line = $"任務「{q.Title}」逾期了{(held == null ? "" : $"，{kept}歸你了")}。";
             g.Log.Add(line);
             g.ExplainReputation(line);
             foreach (var village in new[] { q.GiverZone, q.Target }.Select(ZoneOf).Distinct()) g.ChangeReputation(Factions.OfVillage(village.WX, village.WY), -cost);

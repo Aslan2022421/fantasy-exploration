@@ -42,7 +42,7 @@ public sealed partial class GameState
                 q.Id = Quests.Count + 1;
                 LinkFame(q);
             }
-            return here;
+            return here.Where(q => q.From <= Actions.Turns).ToList();
         }
     }
 
@@ -68,7 +68,7 @@ public sealed partial class GameState
     }
 
     // 這個村子最近才託過這一種：做完、放棄、逾期的都算。隔的天數跟狼與哥布林一樣
-    private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Town.Id && IsRecent(q.EndTurn));
+    private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Town.Id && !IsSequel(q) && IsRecent(q.EndTurn));
 
     // 還沒接的那件事還在不在：開口的人還在，那件事也還成立
     private bool StillNeeded(Quest q) => !Gone(q.GiverId) && q.Type.StillNeeded(this, q);

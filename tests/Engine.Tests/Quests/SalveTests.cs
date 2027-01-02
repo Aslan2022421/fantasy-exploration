@@ -110,6 +110,23 @@ public class SalveTests
         Assert.StartsWith($"{q.Giver}說，草是那個人採的", Pick(new Conversation(g, teller), "you.news").Text);
     }
 
+    // 收件的是藥師：說藥師的話，進他的貨，補貨也不清掉，冒險者買得到
+    [Fact]
+    public void 對方是藥師_進他的貨_買得到()
+    {
+        var (g, q) = Carrying();
+        var to = g.World.Villages.First(v => v != ErrandTests.At(q.GiverZone) && VillageTrades.HasApothecary(g.World, v.x, v.y));
+        g.GoTo(to.x, to.y);
+        var who = g.Zone.Creatures.Single(o => o.Blueprint == "Apothecary");
+        (q.Target, q.ReceiverId, q.Receiver) = (g.Zone.Id, who.Id, Person.Of(who).Name);
+        var before = Jars(who);
+        Assert.Equal(Speech.Raw("receive.salve").Single(), Pick(new Conversation(g, who), "you.deliver", ("thing", "一箱草藥膏")).Text);
+        g.TurnInQuest(q);
+        who.GetPart<Restocker>()!.Stock(new Random(1), 1);
+        Assert.True(Jars(who) >= 3 && before == 0);
+        Assert.True(g.BuyPrice(who.GetPart<Inventory>()!.Objects.First(o => o.Blueprint == Salve), who) > 0);
+    }
+
     [Theory]
     [InlineData(5, 2)]
     [InlineData(6, 3)]

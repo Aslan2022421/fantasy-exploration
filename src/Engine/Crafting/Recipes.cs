@@ -6,7 +6,7 @@ namespace FantasyExploration.Engine;
 public sealed record RecipeNeed(IReadOnlyList<string> Of, int Count, bool Mix, string Name);
 
 // 一張配方；Makes 是做出來的藍圖名，也當編號。第一種材料是主料
-public sealed record Recipe(string Makes, int Count, string Group, bool Anvil, bool Gear, IReadOnlyList<RecipeNeed> Needs)
+public sealed record Recipe(string Makes, int Count, string Group, bool Anvil, bool Gear, IReadOnlyList<RecipeNeed> Needs, bool Basic = false)
 {
     public string Name => GameObjectFactory.NameOf(Makes);
 
@@ -46,7 +46,7 @@ public static class Recipes
             foreach (var e in XDocument.Parse(xml).Root!.Elements("recipe"))
             {
                 var recipe = new Recipe((string)e.Attribute("Makes")!, (int?)e.Attribute("Count") ?? 1, (string)e.Attribute("Group")!,
-                    (bool?)e.Attribute("Anvil") ?? false, (bool?)e.Attribute("Gear") ?? false, e.Elements("need").Select(ReadNeed).ToList());
+                    (bool?)e.Attribute("Anvil") ?? false, (bool?)e.Attribute("Gear") ?? false, e.Elements("need").Select(ReadNeed).ToList(), (bool?)e.Attribute("Basic") ?? false);
                 Known.RemoveAll(r => r.Makes == recipe.Makes);
                 Known.Add(recipe);
             }

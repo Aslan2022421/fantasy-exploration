@@ -19,12 +19,12 @@
     <need Of="IronIngot" Number="2" />
     <need Of="Coal" Number="2" />
   </recipe>
-  <recipe Makes="CuredLeather" Count="3" Group="熔煉">
-    <need Of="Pelt" Number="3" Mix="true" />
+  <recipe Makes="CuredLeather" Basic="true" Group="熔煉">
+    <need Of="Pelt" Number="1" />
   </recipe>
 
   <recipe Makes="Bandage" Group="補給">
-    <need Of="Flax" Number="2" />
+    <need Of="Cloth" Number="1" />
   </recipe>
   <recipe Makes="HerbSalve" Group="補給">
     <need Of="Yarrow,Aloe" Number="2" />
@@ -79,7 +79,7 @@
     <need Of="Wood" Number="1" />
   </recipe>
 
-  <recipe Makes="LeatherArmor" Group="護甲" Gear="true">
+  <recipe Makes="LeatherArmor" Basic="true" Group="護甲" Gear="true">
     <need Of="CuredLeather" Number="3" />
   </recipe>
   <recipe Makes="BronzeScaleArmor" Group="護甲" Anvil="true" Gear="true">
@@ -117,5 +117,66 @@
   <recipe Makes="SteelPickaxe" Group="工具" Anvil="true" Gear="true">
     <need Of="SteelIngot" Number="1" />
     <need Of="Wood" Number="1" />
+  </recipe>
+  <recipe Makes="Cloth" Group="熔煉" Basic="true">
+    <need Of="Flax" Number="12" />
+  </recipe>
+  <recipe Makes="LeatherCap" Group="護甲" Basic="true" Gear="true">
+    <need Of="CuredLeather" Number="1" />
+  </recipe>
+  <recipe Makes="LeatherGloves" Group="護甲" Basic="true" Gear="true">
+    <need Of="CuredLeather" Number="1" />
+  </recipe>
+  <recipe Makes="LeatherBoots" Group="護甲" Basic="true" Gear="true">
+    <need Of="CuredLeather" Number="1" />
+  </recipe>
+  <recipe Makes="Sandals" Group="護甲" Basic="true" Gear="true">
+    <need Of="CuredLeather" Number="1" />
+  </recipe>
+  <recipe Makes="LeatherApron" Group="護甲" Basic="true" Gear="true">
+    <need Of="CuredLeather" Number="1" />
+  </recipe>
+  <recipe Makes="StuddedLeatherArmor" Group="護甲" Basic="true" Gear="true">
+    <need Of="CuredLeather" Number="4" />
+  </recipe>
+  <recipe Makes="ClothTunic" Group="護甲" Basic="true" Gear="true">
+    <need Of="Cloth" Number="1" />
+  </recipe>
+  <recipe Makes="FaceVeil" Group="護甲" Basic="true" Gear="true">
+    <need Of="Cloth" Number="1" />
+  </recipe>
+  <recipe Makes="TravellingCloak" Group="護甲" Basic="true" Gear="true">
+    <need Of="Cloth,CuredLeather" Number="1" />
+  </recipe>
+  <recipe Makes="IronHelmet" Group="護甲" Anvil="true" Gear="true">
+    <need Of="IronIngot" Number="2" />
+  </recipe>
+  <recipe Makes="IronGauntlets" Group="護甲" Anvil="true" Gear="true">
+    <need Of="IronIngot" Number="2" />
+  </recipe>
+  <recipe Makes="IronBoots" Group="護甲" Anvil="true" Gear="true">
+    <need Of="IronIngot" Number="2" />
+  </recipe>
+  <recipe Makes="SteelGauntlets" Group="護甲" Anvil="true" Gear="true">
+    <need Of="SteelIngot" Number="2" />
+  </recipe>
+  <recipe Makes="SteelBoots" Group="護甲" Anvil="true" Gear="true">
+    <need Of="SteelIngot" Number="2" />
+  </recipe>
+  <recipe Makes="WoodenArrow" Group="補給" Basic="true" Count="25">
+    <need Of="Wood" Number="1" />
+  </recipe>
+  <recipe Makes="BronzeArrow" Group="補給" Anvil="true" Count="25">
+    <need Of="BronzeIngot" Number="1" />
+  </recipe>
+  <recipe Makes="IronArrow" Group="補給" Anvil="true" Count="25">
+    <need Of="IronIngot" Number="1" />
+  </recipe>
+  <recipe Makes="SteelArrow" Group="補給" Anvil="true" Count="25">
+    <need Of="SteelIngot" Number="1" />
+  </recipe>
+  <recipe Makes="Torch" Group="工具">
+    <need Of="Branch" Number="1" />
+    <need Of="Cloth" Number="1" />
   </recipe>
 </recipes>

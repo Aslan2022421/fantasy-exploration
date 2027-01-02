@@ -6,18 +6,29 @@ public sealed class Choppable : Part, IHandle<GetActionsEvent>, IHandle<PerformA
 {
     public const string Chop = "ChopTree";
 
+    public const string Snap = "SnapBranch";
+    public bool Snapped { get; set; }
+
     // 哪一種木材（藍圖名）
     public string Wood { get; set; } = "";
 
     // 手上有斧頭時空白鍵才會直接砍
     public bool HandleEvent(GetActionsEvent e)
     {
+        if (!Snapped && e.Game.HandsFree)
+            e.Add(new ObjectAction(Snap, 'B', "折樹枝") { Use = true, Default = 10 });
         e.Add(new ObjectAction(Chop, 'C', "砍樹") { Use = e.Game.ChopTool != null, Default = 5 });
         return true;
     }
 
     public bool HandleEvent(PerformActionEvent e)
     {
+        if (e.Command == Snap && !Snapped && e.Game.HandsFree)
+        {
+            Snapped = true;
+            e.Game.Stow(GameObjectFactory.Create("Branch", e.Game.Actions.Rng));
+            e.Energy = ActionManager.ActionCost;
+        }
         if (e.Command == Chop && e.Game.ChopDown(this)) e.Energy = ActionManager.ActionCost;
         return true;
     }
@@ -25,6 +36,8 @@ public sealed class Choppable : Part, IHandle<GetActionsEvent>, IHandle<PerformA
 
 public sealed partial class GameState
 {
+    internal bool HandsFree => Body.In("RightHand") == null && Body.In("LeftHand") == null;
+
     // 一棵幾段（v0.1.7 的 amount）
     private const string WoodPerTree = "2-4";
 

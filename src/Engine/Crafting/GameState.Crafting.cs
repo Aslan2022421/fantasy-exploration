@@ -7,7 +7,7 @@ public sealed partial class GameState
     // 學會的配方（Recipe.Makes），跟著存檔
     public HashSet<string> KnownRecipes { get; } = new();
 
-    public bool Knows(Recipe r) => KnownRecipes.Contains(r.Makes);
+    public bool Knows(Recipe r) => r.Basic || KnownRecipes.Contains(r.Makes);
 
     // 身邊（含腳下）有沒有鐵砧
     public bool AnvilNear => !OnWorldMap && (from dx in Enumerable.Range(-1, 3) from dy in Enumerable.Range(-1, 3)
@@ -89,5 +89,5 @@ public sealed partial class GameState
     }
 
     // 學會一張；本來就會是 false
-    public bool Learn(Recipe r) => KnownRecipes.Add(r.Makes);
+    public bool Learn(Recipe r) => !r.Basic && KnownRecipes.Add(r.Makes);
 }

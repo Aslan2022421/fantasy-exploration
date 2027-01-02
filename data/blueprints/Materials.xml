@@ -226,4 +226,12 @@
     <tag Name="Category" Value="藥水" />
     <description>搗爛的草葉調成的膏，塗在傷口上涼涼的。</description>
   </object>
+  <object Name="Cloth" Inherits="Material">
+    <part Name="Render" DisplayName="布" RenderString="=" Color="White" />
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="1" />
+  </object>
+  <object Name="Branch" Inherits="Material">
+    <part Name="Render" DisplayName="樹枝" RenderString="/" Color="Brown" />
+  </object>
 </objects>

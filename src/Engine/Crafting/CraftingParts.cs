@@ -12,7 +12,7 @@ public sealed class Anvil : Part, IHandle<GetActionsEvent>
     }
 }
 
-// 圖紙（照 Qud 的 DataDisk）：生出來時從全部配方裡平均挑一張；讀了就學會，用掉，不花時間；已經會的不會用掉。
+// 圖紙（照 Qud 的 DataDisk）：生出來時從非起始配方裡平均挑一張；讀了就學會，用掉，不花時間；已經會的不會用掉。
 // Qud 還能拿著碟片直接做而不學，使用者定讀了就學會，沒有做
 public sealed class Schematic : Part, IHandle<ObjectCreatedEvent>, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
@@ -26,7 +26,7 @@ public sealed class Schematic : Part, IHandle<ObjectCreatedEvent>, IHandle<GetAc
 
     public bool HandleEvent(ObjectCreatedEvent e)
     {
-        var all = Recipes.All;
+        var all = Recipes.All.Where(r => !r.Basic).ToList();
         if (Recipe == "" && all.Count > 0) Recipe = all[e.Rng.Next(all.Count)].Makes;
         if (Recipes.Find(Recipe) is not { } r) return true;
         Parent.GetPart<Render>()!.DisplayName = $"圖紙：{r.Name}";

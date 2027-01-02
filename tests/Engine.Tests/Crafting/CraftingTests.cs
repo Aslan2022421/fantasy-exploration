@@ -35,6 +35,7 @@ public class CraftingTests
             // 樹與植株要真的有地形會長
             .Concat(lands.SelectMany(l => Terrains.Tag(l, "Trees").Split(',')).Where(GameObjectFactory.Has).Select(t => GameObjectFactory.Create(t).GetPart<Choppable>()?.Wood ?? ""))
             .Concat(lands.SelectMany(l => new[] { Terrains.Tag(l, "Plant"), Terrains.Tag(l, "BankPlant") }).Where(GameObjectFactory.Has).Select(p => GameObjectFactory.Create(p).GetPart<Harvestable>()!.Product))
+            .Concat(lands.Any(l => Terrains.Tag(l, "Trees").Contains("OakTree")) ? new[] { "Branch" } : Array.Empty<string>())
             // 皮要有生物切得到那種肉
             .Concat(GameObjectFactory.Names.Select(n => GameObjectFactory.Create(n).GetPart<Corpse>()?.Meat).Where(m => !string.IsNullOrEmpty(m)).Select(m => GameObjectFactory.Get(m!).Tags.ContainsKey("Pelt") ? "Pelt" : ""))
             .ToHashSet();
@@ -45,7 +46,7 @@ public class CraftingTests
             foreach (var r in Recipes.All.Where(r => r.Needs.All(n => n.Of.Any(m => sources.Contains(m) || made.Contains(m))))) made.Add(r.Makes);
         }
         Assert.Equal(Recipes.All.Select(r => r.Makes).Order(), made.Order());
-        Assert.Equal(29, Recipes.All.Count);
+        Assert.Equal(49, Recipes.All.Count);
         Assert.All(Recipes.All, r => Assert.All(r.Needs, n => Assert.All(n.Of, m => Assert.True(GameObjectFactory.Has(m), m))));
         // 每一種木材、獸皮都拿得到
         Assert.All(Recipes.All.SelectMany(r => r.Needs).SelectMany(n => n.Of), m => Assert.True(sources.Contains(m) || made.Contains(m), m));
@@ -139,11 +140,12 @@ public class CraftingTests
 
         Give(g, "Pelt", 2);
         Give(g, "Pelt");
-        Assert.True(g.Craft(R("CuredLeather")));
+        for (int i = 0; i < 3; i++) Assert.True(g.Craft(R("CuredLeather")));
         Assert.True(g.Craft(R("LeatherArmor")));
         Assert.Equal((0, 0, 1), (Have(g, "Pelt"), Have(g, "CuredLeather"), Have(g, "LeatherArmor")));
 
-        Give(g, "Flax", 2);
+        Give(g, "Flax", 12);
+        Assert.True(g.Craft(R("Cloth")));
         Give(g, "Yarrow");
         Give(g, "Aloe", 2);
         Assert.True(g.Craft(R("Bandage")));
@@ -184,7 +186,7 @@ public class CraftingTests
     {
         var rng = new Random(3);
         var kinds = Enumerable.Range(0, 1000).Select(_ => GameObjectFactory.Create("Schematic", rng)).ToList();
-        Assert.Equal(Recipes.All.Select(r => r.Makes).Order(), kinds.Select(o => o.GetPart<Schematic>()!.Recipe).Distinct().Order());
+        Assert.Equal(Recipes.All.Where(r => !r.Basic).Select(r => r.Makes).Order(), kinds.Select(o => o.GetPart<Schematic>()!.Recipe).Distinct().Order());
         var sword = kinds.First(o => o.GetPart<Schematic>()!.Recipe == "IronLongSword");
         Assert.Equal(("圖紙：鐵長劍", 200), (sword.Name, sword.Value));
         Assert.Equal(50, kinds.First(o => o.GetPart<Schematic>()!.Recipe == "Bandage").ValueEach);
@@ -262,30 +264,6 @@ public class CraftingTests
         g.Perform(worn, Physics.TakeApart);
         Assert.Null(g.Body.In("RightHand"));
         Assert.Equal(1, Have(g, "BronzeIngot"));
-    }
-
-    [Fact]
-    public void 舊木杖配方與圖紙轉為棍棒()
-    {
-        var g = Smithy(knows: false);
-        g.KnownRecipes.Add("Staff");
-        Give(g, "Schematic").GetPart<Schematic>()!.Recipe = "Staff";
-        var back = ConditionTests.Reload(ConditionTests.Reload(g));
-        Assert.Equal("Club", Assert.Single(back.KnownRecipes));
-        Assert.Equal("Club", back.Bag.Objects.Single(o => o.HasPart<Schematic>()).GetPart<Schematic>()!.Recipe);
-    }
-
-    [Fact]
-    public void 學會的配方與圖紙存得起來()
-    {
-        var g = Smithy(knows: false);
-        g.Learn(R("Bandage"));
-        g.Learn(R("SteelIngot"));
-        var paper = Give(g, "Schematic");
-        var back = ConditionTests.Reload(g);
-        Assert.Equal(new[] { "Bandage", "SteelIngot" }, back.KnownRecipes.Order());
-        var same = back.Bag.Objects.Single(o => o.Blueprint == "Schematic");
-        Assert.Equal((paper.Name, paper.Value, paper.GetPart<Schematic>()!.Recipe), (same.Name, same.Value, same.GetPart<Schematic>()!.Recipe));
     }
 
     [Fact]

@@ -124,7 +124,8 @@ public class TroubleTests
             Assert.Same(c, g.TroubleHere);
             Assert.False(g.IsSolved(c));
             var talk = Ask(g, Folk(g)[0]);
-            Assert.Contains(talk.Text, Speech.Raw($"now.{c.But.Id}"));
+            string news = g.ShortageNews() is { } goods ? You("shortage", ("goods", goods)) : "";
+            Assert.Contains(talk.Text, Speech.Raw($"now.{c.But.Id}").Select(line => line + news));
             talk.Options.Single(o => o.Label == You("you.danger")).Do();
             Assert.NotEqual(Speech.Raw("trouble.none").Single(), talk.Text);
         }

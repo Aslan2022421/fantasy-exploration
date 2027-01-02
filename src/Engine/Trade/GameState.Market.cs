@@ -22,7 +22,11 @@ public sealed partial class GameState
         if (TradingTown == null) return;
         foreach (var p in sell.Concat(buy.Select(p => (Item: p.Item, Count: -p.Count))))
             if (p.Item.HasTag(EverydayTag))
-                SoldGoods.Change(MarketKey(p.Item.Blueprint), TurnsSurvived, MarketRecovery, PoundsEach(p.Item) * p.Count);
+            {
+                double change = PoundsEach(p.Item) * p.Count;
+                SoldGoods.Change(MarketKey(p.Item.Blueprint), TurnsSurvived, MarketRecovery, change);
+                Supply(p.Item, change);
+            }
     }
 
     // 當地貨由本業的店備齊，先扣整個聚落店家已有的份數。每輪補貨只補一次。
@@ -30,6 +34,7 @@ public sealed partial class GameState
     public void PrepareStock(GameObject trader)
     {
         if (trader.IsCompanion || TradingTown is not { } town || trader.GetPart<Inventory>() is not { } bag) return;
+        SkipScarceStock(trader);
         var (x, y) = town.Home;
         var product = VillageTrades.ProductHere(World, x, y);
         var goods = new List<string>();
@@ -45,7 +50,7 @@ public sealed partial class GameState
             string key = MarketKey(id);
             if (StockedAt.TryGetValue(key, out long at) && TurnsSurvived - at < MarketRecovery) continue;
             var item = GameObjectFactory.Create(id);
-            if (!item.HasTag(EverydayTag) || PoundsEach(item) <= 0 || item.GetPart<Stacker>() is not { } pile) continue;
+            if (Surcharge(item) > 0 || !item.HasTag(EverydayTag) || PoundsEach(item) <= 0 || item.GetPart<Stacker>() is not { } pile) continue;
             int present = World.Zones.Values.Where(z => World.SettlementAt(z.WX, z.WY)?.Home == town.Home)
                 .SelectMany(z => z.Creatures).Where(o => !o.IsCompanion && (o.IsTrader || o.HasPart<Restocker>() || o == trader))
                 .SelectMany(o => o.GetPart<Inventory>()?.Objects ?? Enumerable.Empty<GameObject>())

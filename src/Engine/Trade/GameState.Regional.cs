@@ -62,7 +62,7 @@ public sealed partial class GameState
     {
         int turns = TradingTown is { } s ? FreightTurns(s.Home, item.Blueprint) ?? 0 : 0;
         double used = Math.Max(0, Received(item.Blueprint) + offset - (buying ? PoundsEach(item) : 0));
-        return RegionalPrice(item.ValueEach, PoundsEach(item), turns, -Markdown(used, MarketLimit));
+        return RegionalPrice(item.ValueEach, PoundsEach(item), turns, Surcharge(item, offset - (buying ? PoundsEach(item) : 0)) - Markdown(used, MarketLimit));
     }
 
     public string PriceReason(GameObject item, bool buying)
@@ -70,6 +70,7 @@ public sealed partial class GameState
         var turns = TradingTown is { } s ? FreightTurns(s.Home, item.Blueprint) : null;
         string where = turns switch { null => "原價", 0 => "當地貨", _ => "外地來的，含運費與一成雜費" };
         double price = GoodsPrice(item, buying);
+        if (Surcharge(item, buying ? -PoundsEach(item) : 0) > 0) where += "，缺貨";
         if (item.ValueEach <= 0) return item.BaseName;
         if (Markdown(Received(item.Blueprint) - (buying ? PoundsEach(item) : 0), MarketLimit) > 0) where += "，賣多跌價";
         return $"{item.BaseName}　{price:0.##} 枚　{where}　{(price / item.ValueEach - 1) * 10:+0.##;-0.##;0} 成　還收 {Remaining(item.Blueprint):0.##} 磅";

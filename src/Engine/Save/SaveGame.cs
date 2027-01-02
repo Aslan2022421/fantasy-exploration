@@ -69,6 +69,7 @@ public static partial class SaveGame
         {
             game.Harvested = economy.GetProperty("Harvested").Deserialize<RecentAmounts>()!;
             game.SoldGoods = economy.GetProperty("SoldGoods").Deserialize<RecentAmounts>()!;
+            if (economy.TryGetProperty("DeliveredGoods", out var supplied)) game.DeliveredGoods = supplied.Deserialize<Dictionary<string, double>>()!;
             game.StockedAt = economy.GetProperty("StockedAt").Deserialize<Dictionary<string, long>>()!;
         }
         game.KnownRecipes.UnionWith(Read<List<string>>("KnownRecipes"));

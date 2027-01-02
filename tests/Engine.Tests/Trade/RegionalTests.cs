@@ -5,6 +5,45 @@ namespace FantasyExploration.Engine.Tests;
 public class RegionalTests
 {
     [Fact]
+    [Trait("Speed", "Slow")]
+    public void 糧食缺口補滿後買回又缺()
+    {
+        TestData.Load();
+        var seed = Enumerable.Range(0, 200).First(i => new ZoneManager(i).Cards.Nations.Any(n => n.But.Id == "empty" && n.Village != null));
+        var g = new GameState(seed);
+        var home = g.World.Cards.Nations.First(n => n.But.Id == "empty" && n.Village != null).Village!.Value;
+        g.GoTo(home.x, home.y);
+        var food = GameObjectFactory.Create("Wheat");
+        Assert.Equal(1.6, g.Surcharge(food));
+        Assert.NotNull(g.ShortageNews());
+        var trader = ConditionTests.Put(g, "Villager", 1, 0, hostile: false);
+        trader.GetPart<Inventory>()!.Add(GameObjectFactory.Create("Coin"));
+        food.GetPart<Stacker>()!.Count = 135;
+        g.Bag.Add(food);
+        Assert.True(g.Trade(trader, [], [(food, 135)], true));
+        Assert.Equal(0, g.Surcharge(food));
+        var back = ConditionTests.Reload(g);
+        Assert.Equal(0, back.Surcharge(food));
+        var coins = GameObjectFactory.Create("Coin");
+        coins.GetPart<Stacker>()!.Count = 500;
+        g.Bag.Add(coins);
+        var stack = trader.GetPart<Inventory>()!.Objects.First(o => o.Blueprint == "Wheat" && o.Count >= 135);
+        Assert.True(g.Trade(trader, [(stack, 1)], []));
+        Assert.Equal(.1, g.Surcharge(food));
+    }
+
+    [Theory]
+    [InlineData(.3, 45, .2)]
+    [InlineData(.8, 67.5, .4)]
+    [InlineData(1.6, 135, 0)]
+    public void 缺貨每成一級(double peak, double supplied, double expected)
+    {
+        Assert.Equal(expected, GameState.Premium(peak, supplied), 8);
+        Assert.Equal(peak, GameState.Premium(peak, 0), 8);
+        Assert.Equal(0, GameState.Premium(peak, 140));
+    }
+
+    [Fact]
     public void 當地貨不重複備滿_採集半量與三十天回復()
     {
         TestData.Load();

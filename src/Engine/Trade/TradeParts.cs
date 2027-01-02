@@ -45,6 +45,7 @@ public sealed class Restocker : Part, IHandle<ObjectCreatedEvent>, IHandle<EndTu
         LastTurn = (int)game.Actions.Turns;
         if (chance < 100 && e.Rng.Next(100) >= chance) return true;
         Stock(e.Rng, Parent.Zone.Tier);
+        game.SkipScarceStock(Parent);
         // 在同一區就會知道，看不看得到都一樣（Qud 的 PerformStock，AlwaysVisible）
         game.Log.Add($"{Parent.Name}補了新的貨。");
         return true;

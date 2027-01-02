@@ -60,6 +60,7 @@
   <say Id="cleared.thanks" Temper="Cool">是喔。那條路總算可以走了。</say>
 
   <!-- 這個村子眼前的麻煩：now 還沒解決（只講看得到的事，不知道原因）、after 解決了；後面接 data/world/Card.xml 的 but -->
+  <say Id="shortage">這裡正缺{goods}。你要是有，現在賣比平常划算。</say>
   <say Id="now.road">說好要來的商人，好幾批都沒有到。家裡的鹽都快用完了。</say>
   <say Id="now.road">以前隔幾天就有人推著車經過。現在那條路安靜得很，安靜到我不敢走。</say>
   <say Id="now.road">我訂的布到現在還沒來。去問的人，也沒有消息。</say>

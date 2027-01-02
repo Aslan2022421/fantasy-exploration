@@ -15,6 +15,7 @@ public sealed partial class Conversation
         rows.Add(Leave());
         // 沒解決時不說原因，因為村民也不知道
         (Text, Options) = (Line($"{(game.IsSolved(c) ? "after" : "now")}.{c.But.Id}", foe), rows);
+        if (game.ShortageNews() is { } goods) Text += Line("shortage", ("goods", goods));
     }
 
     // 附近最近的據點；沒有就說 none 那一句

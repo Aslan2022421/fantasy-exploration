@@ -31,6 +31,7 @@
   </object>
 
   <object Name="CiderWaterskin" Inherits="Waterskin">
+    <tag Name="Legacy" />
     <part Name="LiquidVolume" Contents="Cider:1000" StartVolume="1d65-1" />
     <description>獸皮縫的袋子，裡頭裝著蘋果酒，散著淡淡的果香。</description>
   </object>
@@ -47,6 +48,7 @@
   </object>
 
   <object Name="CiderMug" Inherits="WineMug">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="一杯蘋果酒" Color="Yellow" />
     <part Name="Mug" Holds="Cider" />
     <description>陶杯裡的蘋果酒，聞起來甜甜的。</description>
@@ -74,7 +76,7 @@
     <part Name="Render" DisplayName="香蕉" Color="Yellow" />
     <part Name="Food" />
     <part Name="Preservable" Result="DriedBanana" Number="1" />
-    <part Name="Commerce" Value="8" />
+    <part Name="Commerce" Value="0.5" />
     <tag Name="Cap" Value="30" />
     <description>熟透的香蕉，皮上有幾個黑點。</description>
   </object>
@@ -82,13 +84,13 @@
   <!-- Qud 沒有芒果與木瓜，價錢、重量、上限都照香蕉（使用者定） -->
   <object Name="Mango" Inherits="Banana">
     <part Name="Render" DisplayName="芒果" Color="LightRed" />
-    <part Name="Preservable" Result="DriedMango" />
+    <part Name="Preservable" Result="DriedBanana" />
     <description>熟透的芒果，皮黃裡透紅，聞起來很甜。</description>
   </object>
 
   <object Name="Papaya" Inherits="Banana">
     <part Name="Render" DisplayName="木瓜" Color="Brown" />
-    <part Name="Preservable" Result="DriedPapaya" />
+    <part Name="Preservable" Result="DriedBanana" />
     <description>熟透的木瓜，切開是橘紅色的果肉。</description>
   </object>
 

@@ -154,7 +154,7 @@ public class SettlementSiteTests
             {
                 var land = zm.TerrainAt(v.x, v.y);
                 if (land is not ("WorldTaiga" or "WorldTundra" or "WorldIceField")) continue;
-                var (kind, product, trader) = land == "WorldTaiga" ? ("伐木", "SpruceWood", "Carpenter") : ("打獵", "WinterWolfPelt", "Tanner");
+                var (kind, product, trader) = land == "WorldTaiga" ? ("伐木", "Wood", "Carpenter") : ("打獵", "Pelt", "Tanner");
                 Assert.Equal(kind, VillageTrades.Livelihoods(zm, v.x, v.y)[0]);
                 Assert.Equal(product, VillageTrades.ProductOf(zm, v.x, v.y, kind));
                 Assert.Equal(trader, VillageTrades.TraderOf(kind));

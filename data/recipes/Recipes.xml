@@ -20,7 +20,7 @@
     <need Of="Coal" Number="2" />
   </recipe>
   <recipe Makes="CuredLeather" Count="3" Group="熔煉">
-    <need Kind="Pelt" Number="3" Mix="true" />
+    <need Of="Pelt" Number="3" Mix="true" />
   </recipe>
 
   <recipe Makes="Bandage" Group="補給">
@@ -30,8 +30,8 @@
     <need Of="Yarrow,Aloe" Number="2" />
   </recipe>
 
-  <recipe Makes="Staff" Group="武器" Gear="true">
-    <need Kind="Wood" Number="2" />
+  <recipe Makes="Club" Group="武器" Gear="true">
+    <need Of="Wood" Number="2" />
   </recipe>
   <recipe Makes="BronzeDagger" Group="武器" Anvil="true" Gear="true">
     <need Of="BronzeIngot" Number="1" />
@@ -44,39 +44,39 @@
   </recipe>
   <recipe Makes="BronzeLongSword" Group="武器" Anvil="true" Gear="true">
     <need Of="BronzeIngot" Number="3" />
-    <need Kind="Wood" Number="1" />
+    <need Of="Wood" Number="1" />
   </recipe>
   <recipe Makes="IronLongSword" Group="武器" Anvil="true" Gear="true">
     <need Of="IronIngot" Number="3" />
-    <need Kind="Wood" Number="1" />
+    <need Of="Wood" Number="1" />
   </recipe>
   <recipe Makes="SteelLongSword" Group="武器" Anvil="true" Gear="true">
     <need Of="SteelIngot" Number="3" />
-    <need Kind="Wood" Number="1" />
+    <need Of="Wood" Number="1" />
   </recipe>
   <recipe Makes="BronzeSpear" Group="武器" Anvil="true" Gear="true">
     <need Of="BronzeIngot" Number="1" />
-    <need Kind="Wood" Number="2" />
+    <need Of="Wood" Number="2" />
   </recipe>
   <recipe Makes="IronSpear" Group="武器" Anvil="true" Gear="true">
     <need Of="IronIngot" Number="1" />
-    <need Kind="Wood" Number="2" />
+    <need Of="Wood" Number="2" />
   </recipe>
   <recipe Makes="SteelSpear" Group="武器" Anvil="true" Gear="true">
     <need Of="SteelIngot" Number="1" />
-    <need Kind="Wood" Number="2" />
+    <need Of="Wood" Number="2" />
   </recipe>
   <recipe Makes="BronzeBattleAxe" Group="武器" Anvil="true" Gear="true">
     <need Of="BronzeIngot" Number="3" />
-    <need Kind="Wood" Number="1" />
+    <need Of="Wood" Number="1" />
   </recipe>
   <recipe Makes="IronBattleAxe" Group="武器" Anvil="true" Gear="true">
     <need Of="IronIngot" Number="3" />
-    <need Kind="Wood" Number="1" />
+    <need Of="Wood" Number="1" />
   </recipe>
   <recipe Makes="SteelBattleAxe" Group="武器" Anvil="true" Gear="true">
     <need Of="SteelIngot" Number="3" />
-    <need Kind="Wood" Number="1" />
+    <need Of="Wood" Number="1" />
   </recipe>
 
   <recipe Makes="LeatherArmor" Group="護甲" Gear="true">
@@ -99,23 +99,23 @@
   <!-- 舊版的盾牌，主料照金屬那一份（使用者定拆解一定拿到主要的金屬） -->
   <recipe Makes="IronBuckler" Group="護甲" Anvil="true" Gear="true">
     <need Of="IronIngot" Number="1" />
-    <need Kind="Wood" Number="2" />
+    <need Of="Wood" Number="2" />
   </recipe>
   <recipe Makes="SteelShield" Group="護甲" Anvil="true" Gear="true">
     <need Of="SteelIngot" Number="1" />
-    <need Kind="Wood" Number="2" />
+    <need Of="Wood" Number="2" />
   </recipe>
   <!-- R16：鎬的配方：鐵錠 3、木材 1，要鐵砧，工具分類；圖紙與拆解照其他裝備配方 -->
   <recipe Makes="BronzePickaxe" Group="工具" Anvil="true" Gear="true">
     <need Of="BronzeIngot" Number="1" />
-    <need Kind="Wood" Number="1" />
+    <need Of="Wood" Number="1" />
   </recipe>
   <recipe Makes="Pickaxe" Group="工具" Anvil="true" Gear="true">
     <need Of="IronIngot" Number="1" />
-    <need Kind="Wood" Number="1" />
+    <need Of="Wood" Number="1" />
   </recipe>
   <recipe Makes="SteelPickaxe" Group="工具" Anvil="true" Gear="true">
     <need Of="SteelIngot" Number="1" />
-    <need Kind="Wood" Number="1" />
+    <need Of="Wood" Number="1" />
   </recipe>
 </recipes>

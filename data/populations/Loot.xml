@@ -112,8 +112,8 @@
       <object Blueprint="CopperLongSword" Weight="20" />
       <object Blueprint="CopperBattleAxe" Weight="20" />
       <object Blueprint="CopperSpear" Weight="20" />
-      <object Blueprint="Staff" Weight="20" />
-      <object Blueprint="CopperHandAxe" Weight="20" />
+      <object Blueprint="Club" Weight="20" />
+      <object Blueprint="CopperBattleAxe" Weight="20" />
       <object Blueprint="CopperMace" Weight="10" />
       <table Name="Melee 2C" Weight="1" />
     </group>
@@ -139,14 +139,14 @@
       <object Blueprint="LeatherGloves" Weight="10" />
       <object Blueprint="CopperBuckler" Weight="20" />
       <object Blueprint="ClothTunic" Weight="20" />
-      <object Blueprint="LinenShirt" Weight="20" />
+      <object Blueprint="ClothTunic" Weight="20" />
       <object Blueprint="BarkArmor" Weight="20" />
       <object Blueprint="ClothRobe" Weight="20" />
       <object Blueprint="FurCoat" Weight="20" />
       <object Blueprint="StuddedLeatherArmor" Weight="20" />
       <object Blueprint="LeatherApron" Weight="10" />
-      <object Blueprint="WoolRobe" Weight="10" />
-      <object Blueprint="WoolCloak" Weight="10" />
+      <object Blueprint="ClothRobe" Weight="10" />
+      <object Blueprint="TravellingCloak" Weight="10" />
       <object Blueprint="WoolCape" Weight="10" />
       <object Blueprint="FaceVeil" Weight="10" />
       <!-- Qud 是三種顏色各 5 -->
@@ -159,7 +159,7 @@
     <group Style="pickone">
       <object Blueprint="BoneHelmet" Weight="20" />
       <object Blueprint="WideBrimmedHat" Weight="20" />
-      <object Blueprint="CrocShoes" Weight="20" />
+      <object Blueprint="LeatherBoots" Weight="20" />
       <object Blueprint="ClothVest" Weight="10" />
       <table Name="Armor 2R" Weight="3" />
     </group>

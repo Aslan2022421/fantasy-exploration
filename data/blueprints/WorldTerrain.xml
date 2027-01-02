@@ -194,86 +194,86 @@
 
   <object Name="BanyanTree" Inherits="OakTree">
     <part Name="Render" DisplayName="榕樹" RenderString="♣" Color="Green" />
-    <part Name="Choppable" Wood="BanyanWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>氣根一條一條垂到地上。</description>
   </object>
 
   <object Name="AcaciaTree" Inherits="OakTree">
     <part Name="Render" DisplayName="金合歡" RenderString="♣" Color="Brown" />
-    <part Name="Choppable" Wood="AcaciaWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>樹冠扁平，枝上有長刺。</description>
   </object>
 
   <object Name="MahoganyTree" Inherits="OakTree">
     <part Name="Render" DisplayName="桃花心木" RenderString="♠" Color="LightGreen" />
-    <part Name="Choppable" Wood="MahoganyWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>樹幹筆直，高得看不到頂。</description>
   </object>
 
   <object Name="PalmTree" Inherits="OakTree">
     <part Name="Render" DisplayName="棕櫚樹" RenderString="♠" Color="Green" />
-    <part Name="Choppable" Wood="PalmWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>葉子在樹頂散開。</description>
   </object>
 
   <object Name="DatePalm" Inherits="OakTree">
     <part Name="Render" DisplayName="棗椰" RenderString="♠" Color="Green" />
-    <part Name="Choppable" Wood="DatePalmWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>沙地裡少見的樹，樹皮一圈一圈的。</description>
   </object>
 
   <!-- G5：九種新樹（自訂），字照 DF 的 TREE_TILE（闊葉 ♣、針葉 ↑），生命、護甲、砍下的木材數照橡樹 -->
   <object Name="BirchTree" Inherits="OakTree">
     <part Name="Render" DisplayName="樺樹" RenderString="♣" Color="White" />
-    <part Name="Choppable" Wood="BirchWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>樹皮白得像紙，一片一片剝落。</description>
   </object>
 
   <object Name="MapleTree" Inherits="OakTree">
     <part Name="Render" DisplayName="楓樹" RenderString="♣" Color="LightRed" />
-    <part Name="Choppable" Wood="MapleWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>葉子到了秋天會轉紅。</description>
   </object>
 
   <object Name="ChestnutTree" Inherits="OakTree">
     <part Name="Render" DisplayName="栗樹" RenderString="♣" Color="Brown" />
-    <part Name="Choppable" Wood="ChestnutWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>樹幹粗壯，秋天會結帶刺的栗子。</description>
   </object>
 
   <object Name="AshTree" Inherits="OakTree">
     <part Name="Render" DisplayName="梣樹" RenderString="♣" Color="LightGray" />
-    <part Name="Choppable" Wood="AshWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>樹皮灰白，木頭很有彈性。</description>
   </object>
 
   <object Name="WillowTree" Inherits="OakTree">
     <part Name="Render" DisplayName="柳樹" RenderString="♣" Color="Green" />
-    <part Name="Choppable" Wood="WillowWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>枝條垂到水面上，風一吹就輕輕掃過。</description>
   </object>
 
   <object Name="AlderTree" Inherits="OakTree">
     <part Name="Render" DisplayName="赤楊" RenderString="♣" Color="LightGreen" />
-    <part Name="Choppable" Wood="AlderWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>長在水邊，樹皮粗糙。</description>
   </object>
 
   <object Name="LarchTree" Inherits="OakTree">
     <part Name="Render" DisplayName="落葉松" RenderString="↑" Color="Yellow" />
-    <part Name="Choppable" Wood="LarchWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>針葉到了秋天會變黃，然後落光。</description>
   </object>
 
   <object Name="CedarTree" Inherits="OakTree">
     <part Name="Render" DisplayName="雪松" RenderString="↑" Color="LightGreen" />
-    <part Name="Choppable" Wood="CedarWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>枝葉一層一層平展開來。</description>
   </object>
 
   <object Name="KapokTree" Inherits="OakTree">
     <part Name="Render" DisplayName="木棉" RenderString="♣" Color="Red" />
-    <part Name="Choppable" Wood="KapokWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>樹幹筆直，枝頭頂著一團紅花。</description>
   </object>
 </objects>

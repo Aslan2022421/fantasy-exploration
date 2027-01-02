@@ -19,7 +19,7 @@
 | 臉 | 1 | Issachari Sun Veil | 面紗 | DF item_helm：face veil | Qud 的部族 |
 | 手臂 | 1 | Bracelet1～3 | 玻璃珠手環 | DF 的飾品 bracelet | 珠子是從 Qud 的廢料海撈的；三件只差顏色，合成一件 |
 | 頭 | 2 | Knollworm Skull | 骨盔 | DF item_helm：helm（BARRED，骨製） | Qud 的生物 |
-| 背 | 2 | Issachari Banner | 旅行披風 | 紫 Travelling Cloak T2 | Qud 的部族；聲望沒有做 |
+| 背 | 2 | Issachari Banner | 披風 | 紫 Travelling Cloak T2 | Qud 的部族；聲望沒有做 |
 | 腳 | 2 | Sandals of the River-Wives | 涼鞋 | DF item_shoes：sandal | Qud 的人群 |
 | 背 | 3 | Nylon Bodypack | 皮背包 | DF 的 backpack | 尼龍 |
 | 頭 | 3 | Elastyne Skull Cap | 襯墊頭罩 | 紫 Padded Coif T3 | 科幻的彈性布 |

@@ -60,7 +60,7 @@ public class CarpenterTests
             Assert.InRange(wood.Count, 2, 4);
             kinds.Add(wood.Blueprint);
         }
-        Assert.True(kinds.Count >= 4);
+        Assert.Equal("Wood", Assert.Single(kinds));
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  獸皮：切屍體時有機率一起剝下來（Butcherable），哪一種肉配哪一種皮寫在 Meat.xml 的標籤 Pelt。
+  獸皮：切有皮的屍體必得一張（Butcherable），哪一種肉配哪一種皮寫在 Meat.xml 的標籤 Pelt。
   名單與價值 2 照標籤 v0.1.7 的 data/material/animal.json（那張名單沒有的動物不出皮）；重量與字照本機 Qud 2.0.213 的 Albino Ape Pelt。
 -->
 <objects>
@@ -14,82 +14,102 @@
   </object>
 
   <object Name="WolfPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="狼皮" />
   </object>
 
   <object Name="GoatPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="山羊皮" />
   </object>
 
   <object Name="DeerPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鹿皮" />
   </object>
 
   <object Name="JackalPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="胡狼皮" />
   </object>
 
   <object Name="HyenaPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鬣狗皮" />
   </object>
 
   <object Name="BoarPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="野豬皮" />
   </object>
 
   <object Name="BrownBearPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="棕熊皮" />
   </object>
 
   <object Name="TigerPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="老虎皮" />
   </object>
 
   <object Name="GiantFrogPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蛙皮" />
   </object>
 
   <object Name="PythonPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蟒皮" />
   </object>
 
   <object Name="GiantScorpionPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蠍皮" />
   </object>
 
   <object Name="CamelPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="駱駝皮" />
   </object>
 
   <object Name="GiantEaglePelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨鷹皮" />
   </object>
 
   <object Name="CrocPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鱷魚皮" />
   </object>
 
   <object Name="ApePelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="猿皮" />
   </object>
 
   <object Name="ElkPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="麋鹿皮" />
   </object>
 
   <object Name="MammothPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="長毛象皮" />
   </object>
 
   <object Name="PolarBearPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="北極熊皮" />
   </object>
 
   <object Name="WinterWolfPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="冬狼皮" />
   </object>
 
   <object Name="SaberToothPelt" Inherits="Pelt">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="劍齒虎皮" />
   </object>
 </objects>

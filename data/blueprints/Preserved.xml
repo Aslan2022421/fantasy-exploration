@@ -23,6 +23,10 @@
     <description>切成一條一條，抹了鹽，煙燻過。</description>
   </object>
 
+  <object Name="GameJerky" Inherits="Jerky">
+    <part Name="Render" DisplayName="野味乾" />
+  </object>
+
   <object Name="BoarJerky" Inherits="Jerky">
     <part Name="Render" DisplayName="野豬肉乾" />
   </object>
@@ -32,22 +36,27 @@
   </object>
 
   <object Name="BrownBearJerky" Inherits="Jerky">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="棕熊肉乾" />
   </object>
 
   <object Name="GiantFrogJerky" Inherits="Jerky">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蛙肉乾" />
   </object>
 
   <object Name="GiantScorpionJerky" Inherits="Jerky">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蠍肉乾" />
   </object>
 
   <object Name="CrocJerky" Inherits="Jerky">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鱷魚肉乾" />
   </object>
 
   <object Name="EarthwormJerky" Inherits="Jerky">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蚯蚓肉乾" />
   </object>
 
@@ -73,20 +82,22 @@
   </object>
 
   <object Name="DriedBanana" Inherits="PreservedFood">
-    <part Name="Render" DisplayName="香蕉乾" Color="Yellow" />
-    <part Name="Commerce" Value="8" />
+    <part Name="Render" DisplayName="果乾" Color="Yellow" />
+    <part Name="Commerce" Value="0.5" />
     <description>切成片曬乾的，邊緣捲了起來。</description>
     <part Name="Physics" Weight="1" />
   </object>
 
   <!-- 照香蕉乾（使用者定） -->
   <object Name="DriedMango" Inherits="DriedBanana">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="芒果乾" Color="LightRed" />
     <description>切成長條曬乾的，嚼起來有韌性。</description>
     <part Name="Physics" Weight="1" />
   </object>
 
   <object Name="DriedPapaya" Inherits="DriedBanana">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="木瓜乾" Color="Brown" />
     <description>切成塊曬乾的，表面皺皺的。</description>
     <part Name="Physics" Weight="1" />

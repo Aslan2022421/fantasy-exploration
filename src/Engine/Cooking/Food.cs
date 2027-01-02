@@ -35,7 +35,6 @@ public sealed class Food : Part, IHandle<GetActionsEvent>, IHandle<PerformAction
 public sealed class Butcherable : Part, IHandle<GetActionsEvent>, IHandle<PerformActionEvent>
 {
     public const string Butcher = "Butcher";
-    public const int PeltPercent = 25;
 
     public string Meat { get; set; } = "";
 
@@ -51,15 +50,15 @@ public sealed class Butcherable : Part, IHandle<GetActionsEvent>, IHandle<Perfor
     public bool HandleEvent(PerformActionEvent e)
     {
         if (e.Command != Butcher) return true;
-        var meat = GameObjectFactory.Create(Meat, e.Game.Actions.Rng);
+        var meat = GameObjectFactory.Create(Meat is "GoatMeat" or "BoarMeat" or "FishMeat" ? Meat : "GameMeat", e.Game.Actions.Rng);
         if (meat.GetPart<Stacker>() is { } stack) stack.Count = Math.Max(1, Amount);
         e.Game.Log.Add($"你從{Parent.BaseName}切下{meat.BaseName}。");
         GameState.RemoveOne(Parent);
         e.Game.Stow(meat);
-        // 皮：標籤 Pelt 寫在肉的藍圖上；機率照 v0.1.7 的 drops.js（沒有追蹤技能時是 25%）
-        if (GameObjectFactory.Get(Meat).Tags.GetValueOrDefault("Pelt") is { } skin && e.Game.Actions.Rng!.Next(100) < PeltPercent)
+        // 屍體保留動物原本的肉種，合併成野味後仍能辨認哪些動物有皮。
+        if (GameObjectFactory.Get(Meat).Tags.ContainsKey("Pelt"))
         {
-            var pelt = GameObjectFactory.Create(skin, e.Game.Actions.Rng);
+            var pelt = GameObjectFactory.Create("Pelt", e.Game.Actions.Rng);
             e.Game.Log.Add($"你剝下了{pelt.BaseName}。");
             e.Game.Stow(pelt);
         }

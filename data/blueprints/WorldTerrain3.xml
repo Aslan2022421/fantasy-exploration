@@ -88,7 +88,7 @@
   <!-- 生命、護甲、砍下的木材數照橡樹 -->
   <object Name="SpruceTree" Inherits="OakTree">
     <part Name="Render" DisplayName="雲杉" RenderString="↑" Color="Cyan" />
-    <part Name="Choppable" Wood="SpruceWood" />
+    <part Name="Choppable" Wood="Wood" />
     <description>樹形尖尖的像一座塔，枝條往下垂。</description>
   </object>
 

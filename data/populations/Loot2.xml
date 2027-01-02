@@ -120,7 +120,7 @@
       <object Blueprint="BronzeScaleArmor" Weight="20" />
       <object Blueprint="BronzeChainMail" Weight="20" />
       <object Blueprint="LeatherBoots" Weight="20" />
-      <object Blueprint="LeatherCloak" Weight="10" />
+      <object Blueprint="TravellingCloak" Weight="10" />
       <object Blueprint="TravellingCloak" Weight="10" />
       <table Name="Armor 3C" Weight="1" />
     </group>
@@ -144,8 +144,8 @@
 
   <population Name="Armor 3C">
     <group Style="pickone">
-      <object Blueprint="IronChainGauntlets" Weight="25" />
-      <object Blueprint="IronChainBoots" Weight="25" />
+      <object Blueprint="IronGauntlets" Weight="25" />
+      <object Blueprint="IronBoots" Weight="25" />
       <object Blueprint="IronGauntlets" Weight="25" />
       <object Blueprint="IronBoots" Weight="25" />
       <object Blueprint="IronHelmet" Weight="25" />

@@ -5,6 +5,7 @@
 <objects>
   <!-- Staff -->
   <object Name="Staff" Inherits="Equipment">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="木杖" RenderString="\" Color="Brown" />
     <part Name="Physics" Weight="4" />
     <part Name="MeleeWeapon" Kind="Cudgel" Verb="敲" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />
@@ -19,6 +20,7 @@
 
   <!-- Hand Axe -->
   <object Name="CopperHandAxe" Inherits="Equipment">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="銅手斧" RenderString="\" Color="LightRed" />
     <part Name="Physics" Weight="4" />
     <part Name="MeleeWeapon" Kind="Axe" Verb="劈" MinDamage="1" MaxDamage="2" MaxStrengthBonus="1" />

@@ -21,7 +21,7 @@
       <!-- G3：偶爾有賣裝好酒的皮袋（20%，兩種挑一種） -->
       <group Style="pickone" Chance="20">
         <object Blueprint="WineWaterskin" />
-        <object Blueprint="CiderWaterskin" />
+        <object Blueprint="WineWaterskin" />
       </group>
       <table Name="Food 1" Number="5-7" />
       <!-- 藥水照 Qud 2 階村子的藥師 -->

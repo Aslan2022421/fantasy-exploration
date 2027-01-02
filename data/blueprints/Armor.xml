@@ -31,6 +31,7 @@
   </object>
 
   <object Name="LeatherCloak" Inherits="Equipment">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="皮披風" RenderString="]" Color="Brown" />
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Back" AV="0" DV="1" />
@@ -90,6 +91,7 @@
   </object>
 
   <object Name="IronChainGauntlets" Inherits="Equipment">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鐵鎖子手套" RenderString="]" Color="DarkGray" />
     <part Name="Physics" Weight="10" />
     <part Name="Armor" WornOn="Hands" AV="2" DV="-3" />
@@ -102,6 +104,7 @@
   </object>
 
   <object Name="IronChainBoots" Inherits="Equipment">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鐵鎖子靴" RenderString="]" Color="DarkGray" />
     <part Name="Physics" Weight="10" />
     <part Name="Armor" WornOn="Feet" AV="2" DV="-3" />

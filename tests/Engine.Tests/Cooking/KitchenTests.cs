@@ -106,6 +106,7 @@ public class KitchenTests
     [InlineData("BoarMeat", 3, "野豬肉乾", 0.65)]
     [InlineData("GoatMeat", 3, "山羊肉乾", 0.65)]
     [InlineData("FishMeat", 3, "醃魚", 0.65)]
+    [InlineData("GameMeat", 3, "野味乾", 0.65)]
     [InlineData("BrownBearMeat", 5, "棕熊肉乾", 0.65)]
     [InlineData("GiantFrogMeat", 3, "巨蛙肉乾", 0.65)]
     [InlineData("GiantScorpionMeat", 3, "巨蠍肉乾", 0.65)]
@@ -113,9 +114,9 @@ public class KitchenTests
     [InlineData("EarthwormMeat", 3, "巨蚯蚓肉乾", 0.65)]
     [InlineData("ColdBerry", 5, "寒地漿果醬", 0.1)]
     [InlineData("ReedRoot", 3, "蘆葦根束", 0.01)]
-    [InlineData("Banana", 1, "香蕉乾", 8)]
-    [InlineData("Mango", 1, "芒果乾", 8)]
-    [InlineData("Papaya", 1, "木瓜乾", 8)]
+    [InlineData("Banana", 1, "果乾", 0.5)]
+    [InlineData("Mango", 1, "果乾", 0.5)]
+    [InlineData("Papaya", 1, "果乾", 0.5)]
     public void 醃一份變幾份_重量與原價(string raw, int number, string name, double value)
     {
         var (g, oven) = ByOven();

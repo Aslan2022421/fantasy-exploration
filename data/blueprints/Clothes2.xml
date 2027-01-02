@@ -6,6 +6,7 @@
 <objects>
   <!-- Cloth Overalls -->
   <object Name="LinenShirt" Inherits="Equipment">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="亞麻襯衫" RenderString="]" Color="White" />
     <part Name="Physics" Weight="5" />
     <part Name="Armor" WornOn="Body" AV="1" DV="2" />
@@ -46,6 +47,7 @@
 
   <!-- Croccasins -->
   <object Name="CrocShoes" Inherits="Equipment">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鱷皮鞋" RenderString="]" Color="Green" />
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Feet" AV="1" />
@@ -59,7 +61,7 @@
 
   <!-- Issachari Banner -->
   <object Name="TravellingCloak" Inherits="Equipment">
-    <part Name="Render" DisplayName="旅行披風" RenderString="]" Color="Brown" />
+    <part Name="Render" DisplayName="披風" RenderString="]" Color="Brown" />
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Back" AV="0" DV="1" />
     <part Name="Commerce" Value="1" />

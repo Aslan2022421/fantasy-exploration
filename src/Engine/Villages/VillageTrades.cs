@@ -73,9 +73,9 @@ public static class VillageTrades
             "採毒腺" => "VenomGland",
             "捕魚" => "FishMeat",
             "養豬" => "BoarMeat",
-            "伐木" => "SpruceWood",
+            "伐木" => "Wood",
             // 凍原與冰原都有冬狼
-            "打獵" => "WinterWolfPelt",
+            "打獵" => "Pelt",
             _ => OreBuilder.MainOre(land),
         };
     }

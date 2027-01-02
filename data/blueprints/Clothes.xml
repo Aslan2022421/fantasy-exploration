@@ -38,6 +38,7 @@
 
   <!-- Black Robes；DF robe -->
   <object Name="WoolRobe" Inherits="Equipment">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="羊毛長袍" RenderString="]" Color="DarkGray" />
     <part Name="Physics" Weight="1" />
     <part Name="Armor" WornOn="Body" AV="0" DV="1" />
@@ -119,6 +120,7 @@
 
   <!-- Worn Burnoose；DF cloak -->
   <object Name="WoolCloak" Inherits="Equipment">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="羊毛披風" RenderString="]" Color="LightGray" />
     <part Name="Physics" Weight="1" />
     <part Name="Armor" WornOn="Back" AV="0" DV="1" />

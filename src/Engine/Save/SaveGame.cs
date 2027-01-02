@@ -66,6 +66,7 @@ public static partial class SaveGame
         game.KnownFacts.UnionWith(Read<List<string>>("KnownFacts"));
         game.Offers.AddRange(Read<List<Quest>>("Offers"));
         game.KnownRecipes.UnionWith(Read<List<string>>("KnownRecipes"));
+        if (game.KnownRecipes.Remove("Staff")) game.KnownRecipes.Add("Club");
         game.KnownDishes.UnionWith(Read<List<string>>("KnownDishes"));
         ReadJournal(root, game);
         Leaders.Settle(world);
@@ -87,6 +88,9 @@ public static partial class SaveGame
             foreach (var attr in pe.EnumerateObject())
                 if (known.Contains(attr.Name)) full[attr.Name] = attr.Value.GetString()!;
             var part = o.AddPart(GameObjectFactory.CreatePart(type, full));
+            if (part is Choppable tree) tree.Wood = "Wood";
+            if (part is Schematic { Recipe: "Staff" } plan) plan.Recipe = "Club";
+            if (part is Restocker { Always: "Pickaxe" } shop) shop.Always = "CopperPickaxe";
             if (part is Inventory bag)
                 foreach (var item in pe.GetProperty("@Objects").EnumerateArray().Select(ReadObject))
                 {
@@ -106,6 +110,9 @@ public static partial class SaveGame
             var v = se.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray();
             o.Statistics[se.Name] = new Statistic { Name = se.Name, BaseValue = v[0], Bonus = v[1], Penalty = v[2], Min = v[3], Max = v[4] };
         }
+        // 舊鐵鎬沒有價格零件。
+        if (o.Blueprint == "Pickaxe" && !o.HasPart<Commerce>())
+            o.AddPart(new Commerce { Value = GameObjectFactory.Template("Pickaxe")!.ValueEach });
         GameObjectFactory.AddMissingStats(o);
         if (oe.TryGetProperty("Tags", out var tags))
             foreach (var te in tags.EnumerateObject()) o.Tags[te.Name] = te.Value.GetString()!;

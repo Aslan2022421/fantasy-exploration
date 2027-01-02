@@ -30,7 +30,7 @@ public class ReplacedGearTests
         added = added.Except(picks).ToList();
         Assert.Equal(24 + 25 + 7, added.Count);
         Assert.All(added, n => Assert.Contains($"| {GameObjectFactory.NameOf(n)} |", table));
-        Assert.Empty(added.Where(n => !drops.Contains(n)));
+        Assert.All(added, n => Assert.Equal(!GameObjectFactory.Get(n).Tags.ContainsKey("Legacy"), drops.Contains(n)));
     }
 
     [Fact]

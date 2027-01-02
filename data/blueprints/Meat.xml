@@ -14,18 +14,31 @@
   </object>
 
   <object Name="RoastMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤肉" Color="Brown" />
     <part Name="Food" IllOnEat="false" />
     <description>外皮烤得焦香。</description>
   </object>
 
+  <object Name="GameMeat" Inherits="RawMeat">
+    <part Name="Render" DisplayName="野味" />
+    <part Name="Food" Roasted="RoastGameMeat" />
+    <part Name="Preservable" Result="GameJerky" Number="3" />
+  </object>
+
+  <object Name="RoastGameMeat" Inherits="RoastMeat">
+    <part Name="Render" DisplayName="烤野味" />
+  </object>
+
   <object Name="WolfMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="狼肉" />
     <part Name="Food" Roasted="RoastWolfMeat" />
     <tag Name="Pelt" Value="WolfPelt" />
   </object>
 
   <object Name="RoastWolfMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤狼肉" />
   </object>
 
@@ -41,32 +54,38 @@
   </object>
 
   <object Name="DeerMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鹿肉" />
     <part Name="Food" Roasted="RoastDeerMeat" />
     <tag Name="Pelt" Value="DeerPelt" />
   </object>
 
   <object Name="RoastDeerMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤鹿肉" />
   </object>
 
   <object Name="JackalMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="胡狼肉" />
     <part Name="Food" Roasted="RoastJackalMeat" />
     <tag Name="Pelt" Value="JackalPelt" />
   </object>
 
   <object Name="RoastJackalMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤胡狼肉" />
   </object>
 
   <object Name="HyenaMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鬣狗肉" />
     <part Name="Food" Roasted="RoastHyenaMeat" />
     <tag Name="Pelt" Value="HyenaPelt" />
   </object>
 
   <object Name="RoastHyenaMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤鬣狗肉" />
   </object>
 
@@ -82,6 +101,7 @@
   </object>
 
   <object Name="BrownBearMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="棕熊肉" />
     <part Name="Food" Roasted="RoastBrownBearMeat" />
     <part Name="Preservable" Result="BrownBearJerky" Number="5" />
@@ -91,22 +111,26 @@
   </object>
 
   <object Name="RoastBrownBearMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤棕熊肉" />
     <part Name="Physics" Weight="5" />
     <part Name="Commerce" Value="4" />
   </object>
 
   <object Name="TigerMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="老虎肉" />
     <part Name="Food" Roasted="RoastTigerMeat" />
     <tag Name="Pelt" Value="TigerPelt" />
   </object>
 
   <object Name="RoastTigerMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤老虎肉" />
   </object>
 
   <object Name="GiantFrogMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蛙肉" />
     <part Name="Food" Roasted="RoastGiantFrogMeat" />
     <part Name="Preservable" Result="GiantFrogJerky" Number="3" />
@@ -114,20 +138,24 @@
   </object>
 
   <object Name="RoastGiantFrogMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤巨蛙肉" />
   </object>
 
   <object Name="PythonMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蟒肉" />
     <part Name="Food" Roasted="RoastPythonMeat" />
     <tag Name="Pelt" Value="PythonPelt" />
   </object>
 
   <object Name="RoastPythonMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤巨蟒肉" />
   </object>
 
   <object Name="GiantScorpionMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蠍肉" />
     <part Name="Food" Roasted="RoastGiantScorpionMeat" />
     <part Name="Preservable" Result="GiantScorpionJerky" Number="3" />
@@ -135,30 +163,36 @@
   </object>
 
   <object Name="RoastGiantScorpionMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤巨蠍肉" />
   </object>
 
   <object Name="CamelMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="駱駝肉" />
     <part Name="Food" Roasted="RoastCamelMeat" />
     <tag Name="Pelt" Value="CamelPelt" />
   </object>
 
   <object Name="RoastCamelMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤駱駝肉" />
   </object>
 
   <object Name="GiantEagleMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨鷹肉" />
     <part Name="Food" Roasted="RoastGiantEagleMeat" />
     <tag Name="Pelt" Value="GiantEaglePelt" />
   </object>
 
   <object Name="RoastGiantEagleMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤巨鷹肉" />
   </object>
 
   <object Name="CrocMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="鱷魚肉" />
     <part Name="Food" Roasted="RoastCrocMeat" />
     <part Name="Preservable" Result="CrocJerky" Number="3" />
@@ -166,78 +200,94 @@
   </object>
 
   <object Name="RoastCrocMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤鱷魚肉" />
   </object>
 
   <object Name="HydraMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="九頭蛇肉" />
     <part Name="Food" Roasted="RoastHydraMeat" />
   </object>
 
   <object Name="RoastHydraMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤九頭蛇肉" />
   </object>
 
   <object Name="ApeMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="猿肉" />
     <part Name="Food" Roasted="RoastApeMeat" />
     <tag Name="Pelt" Value="ApePelt" />
   </object>
 
   <object Name="RoastApeMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤猿肉" />
   </object>
 
   <object Name="CaveSpiderMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="巨蜘蛛肉" />
     <part Name="Food" Roasted="RoastCaveSpiderMeat" />
   </object>
 
   <object Name="RoastCaveSpiderMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤巨蜘蛛肉" />
   </object>
 
   <!-- R25：雞與馬的肉，價錢照生肉（RawMeat） -->
   <object Name="ChickenMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="雞肉" />
     <part Name="Food" Roasted="RoastChickenMeat" />
   </object>
 
   <object Name="RoastChickenMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤雞肉" />
   </object>
 
   <object Name="HorseMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="馬肉" />
     <part Name="Food" Roasted="RoastHorseMeat" />
   </object>
 
   <object Name="RoastHorseMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤馬肉" />
   </object>
 
   <!-- 冷的地形的五種。北極熊的重量與價格照 Raw Barkbiter Meat，跟棕熊肉一樣 -->
   <object Name="ElkMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="麋鹿肉" />
     <part Name="Food" Roasted="RoastElkMeat" />
     <tag Name="Pelt" Value="ElkPelt" />
   </object>
 
   <object Name="RoastElkMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤麋鹿肉" />
   </object>
 
   <object Name="MammothMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="長毛象肉" />
     <part Name="Food" Roasted="RoastMammothMeat" />
     <tag Name="Pelt" Value="MammothPelt" />
   </object>
 
   <object Name="RoastMammothMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤長毛象肉" />
   </object>
 
   <object Name="PolarBearMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="北極熊肉" />
     <part Name="Food" Roasted="RoastPolarBearMeat" />
     <part Name="Physics" Weight="5" />
@@ -246,28 +296,33 @@
   </object>
 
   <object Name="RoastPolarBearMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤北極熊肉" />
     <part Name="Physics" Weight="5" />
     <part Name="Commerce" Value="4" />
   </object>
 
   <object Name="WinterWolfMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="冬狼肉" />
     <part Name="Food" Roasted="RoastWinterWolfMeat" />
     <tag Name="Pelt" Value="WinterWolfPelt" />
   </object>
 
   <object Name="RoastWinterWolfMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤冬狼肉" />
   </object>
 
   <object Name="SaberToothMeat" Inherits="RawMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="劍齒虎肉" />
     <part Name="Food" Roasted="RoastSaberToothMeat" />
     <tag Name="Pelt" Value="SaberToothPelt" />
   </object>
 
   <object Name="RoastSaberToothMeat" Inherits="RoastMeat">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="烤劍齒虎肉" />
   </object>
 </objects>

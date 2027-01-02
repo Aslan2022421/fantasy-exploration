@@ -118,7 +118,7 @@ public sealed partial class GameState
     // 名字或藍圖名含這幾個字的生物（照等級排）或物品（照分類排）；空的就是全部。
     // 藍圖裡只拿來繼承的（沒有自己的名字）與冒險者不列
     public static List<TestKind> TestKinds(bool creatures, string search) => GameObjectFactory.Names.Select(n => GameObjectFactory.Template(n)!)
-        .Where(o => o.GetPart<Render>() is { DisplayName: not ("" or "生物" or "東西") } && !o.HasTag("Player")
+        .Where(o => o.GetPart<Render>() is { DisplayName: not ("" or "生物" or "東西") } && !o.HasTag("Player") && !o.HasTag("Legacy")
             && (creatures ? o.IsCreature : !o.IsCreature && o.GetPart<Physics>() is { Takeable: true }))
         .Select(o => (o, name: o.GetPart<Render>()!.DisplayName))
         .Where(k => k.name.Contains(search, StringComparison.OrdinalIgnoreCase) || k.o.Blueprint.Contains(search, StringComparison.OrdinalIgnoreCase))

@@ -117,7 +117,7 @@
   <population Name="Shoes 1">
     <group Style="pickone">
       <object Blueprint="DeerskinShoes" Weight="50" />
-      <object Blueprint="CrocShoes" Weight="10" />
+      <object Blueprint="LeatherBoots" Weight="10" />
       <object Blueprint="Sandals" Weight="5" />
       <table Name="Shoes 2" Weight="5" />
     </group>
@@ -125,7 +125,7 @@
 
   <population Name="Shoes 2">
     <group Style="pickone">
-      <object Blueprint="IronChainBoots" Weight="50" />
+      <object Blueprint="IronBoots" Weight="50" />
       <table Name="Shoes 3" Weight="5" />
     </group>
   </population>
@@ -179,7 +179,7 @@
   <population Name="Gloves 3">
     <group Style="pickone">
       <object Blueprint="IronGauntlets" />
-      <object Blueprint="IronChainGauntlets" />
+      <object Blueprint="IronGauntlets" />
       <object Blueprint="ApeLeatherGloves" />
       <object Blueprint="FalconerGloves" />
       <object Blueprint="SorcererBracers" />
@@ -197,14 +197,14 @@
   <!-- HaberdasherInventory：披在背上的，數量同上；鐵絲我們沒有 -->
   <population Name="Cloaks 1">
     <group Style="pickone">
-      <object Blueprint="WoolCloak" />
+      <object Blueprint="TravellingCloak" />
       <object Blueprint="WoolCape" />
     </group>
   </population>
 
   <population Name="Cloaks 2">
     <group Style="pickone">
-      <object Blueprint="LeatherCloak" />
+      <object Blueprint="TravellingCloak" />
       <object Blueprint="TravellingCloak" />
     </group>
   </population>
@@ -231,12 +231,12 @@
       <object Blueprint="LeatherArmor" />
       <object Blueprint="ClothTunic" />
       <object Blueprint="ClothRobe" />
-      <object Blueprint="WoolRobe" />
+      <object Blueprint="ClothRobe" />
       <object Blueprint="FurCoat" />
       <object Blueprint="StuddedLeatherArmor" />
       <object Blueprint="LeatherApron" />
       <object Blueprint="ClothVest" />
-      <object Blueprint="LinenShirt" />
+      <object Blueprint="ClothTunic" />
       <object Blueprint="BarkArmor" />
     </group>
   </population>

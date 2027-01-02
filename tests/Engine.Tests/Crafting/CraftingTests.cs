@@ -36,7 +36,7 @@ public class CraftingTests
             .Concat(lands.SelectMany(l => Terrains.Tag(l, "Trees").Split(',')).Where(GameObjectFactory.Has).Select(t => GameObjectFactory.Create(t).GetPart<Choppable>()?.Wood ?? ""))
             .Concat(lands.SelectMany(l => new[] { Terrains.Tag(l, "Plant"), Terrains.Tag(l, "BankPlant") }).Where(GameObjectFactory.Has).Select(p => GameObjectFactory.Create(p).GetPart<Harvestable>()!.Product))
             // 皮要有生物切得到那種肉
-            .Concat(GameObjectFactory.Names.Select(n => GameObjectFactory.Create(n).GetPart<Corpse>()?.Meat).Where(m => !string.IsNullOrEmpty(m)).Select(m => GameObjectFactory.Get(m!).Tags.GetValueOrDefault("Pelt") ?? ""))
+            .Concat(GameObjectFactory.Names.Select(n => GameObjectFactory.Create(n).GetPart<Corpse>()?.Meat).Where(m => !string.IsNullOrEmpty(m)).Select(m => GameObjectFactory.Get(m!).Tags.ContainsKey("Pelt") ? "Pelt" : ""))
             .ToHashSet();
         var made = new HashSet<string>();
         for (var before = -1; before != made.Count;)
@@ -63,10 +63,10 @@ public class CraftingTests
         Assert.Equal(new[] { 1, 1 }, r.Needs.Select(n => n.Count).ToArray());
         var g = Smithy();
         Give(g, ingot, 1);
-        Give(g, "OakWood", 1);
+        Give(g, "Wood", 1);
         Assert.True(g.Craft(r));
         Assert.Equal(1, Have(g, pick));
-        Assert.Equal((0, 0), (Have(g, ingot), Have(g, "OakWood")));
+        Assert.Equal((0, 0), (Have(g, ingot), Have(g, "Wood")));
         Assert.Equal(ingot, Recipes.ToTakeApart(GameObjectFactory.Create(pick))!.Needs[0].Of[0]);
     }
 
@@ -128,21 +128,20 @@ public class CraftingTests
     }
 
     [Fact]
-    public void 木材要同一種_獸皮可以混_繃帶與藥膏不用鐵砧()
+    public void 木材做棍棒_獸皮做皮革_繃帶與藥膏不用鐵砧()
     {
         var g = Smithy(anvil: false);
-        Give(g, "OakWood");
-        Give(g, "PineWood");
-        Assert.Contains("材料不夠", g.WhyNot(R("Staff")));
-        Give(g, "PineWood");
-        Assert.True(g.Craft(R("Staff")));
-        Assert.Equal((1, 0, 1), (Have(g, "OakWood"), Have(g, "PineWood"), Have(g, "Staff")));
+        Give(g, "Wood");
+        Assert.Contains("材料不夠", g.WhyNot(R("Club")));
+        Give(g, "Wood");
+        Assert.True(g.Craft(R("Club")));
+        Assert.Equal((0, 1), (Have(g, "Wood"), Have(g, "Club")));
 
-        Give(g, "WolfPelt", 2);
-        Give(g, "DeerPelt");
+        Give(g, "Pelt", 2);
+        Give(g, "Pelt");
         Assert.True(g.Craft(R("CuredLeather")));
         Assert.True(g.Craft(R("LeatherArmor")));
-        Assert.Equal((0, 0, 0, 1), (Have(g, "WolfPelt"), Have(g, "DeerPelt"), Have(g, "CuredLeather"), Have(g, "LeatherArmor")));
+        Assert.Equal((0, 0, 1), (Have(g, "Pelt"), Have(g, "CuredLeather"), Have(g, "LeatherArmor")));
 
         Give(g, "Flax", 2);
         Give(g, "Yarrow");
@@ -266,6 +265,17 @@ public class CraftingTests
     }
 
     [Fact]
+    public void 舊木杖配方與圖紙轉為棍棒()
+    {
+        var g = Smithy(knows: false);
+        g.KnownRecipes.Add("Staff");
+        Give(g, "Schematic").GetPart<Schematic>()!.Recipe = "Staff";
+        var back = ConditionTests.Reload(ConditionTests.Reload(g));
+        Assert.Equal("Club", Assert.Single(back.KnownRecipes));
+        Assert.Equal("Club", back.Bag.Objects.Single(o => o.HasPart<Schematic>()).GetPart<Schematic>()!.Recipe);
+    }
+
+    [Fact]
     public void 學會的配方與圖紙存得起來()
     {
         var g = Smithy(knows: false);
@@ -299,7 +309,7 @@ public class CraftingTests
 
     // design/plan/world.md「經濟」的表：DF 賣的價錢除以 4，重量照密度
     [Theory]
-    [InlineData("OakWood", 0.75, 2)]
+    [InlineData("Wood", 0.75, 2)]
     [InlineData("Coal", 0.75, 5)]
     [InlineData("CopperOre", 1.5, 14)]
     [InlineData("TinOre", 1.5, 26)]

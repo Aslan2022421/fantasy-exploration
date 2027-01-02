@@ -158,7 +158,7 @@ public class TestModeTests
     public void 找得到生物與物品_打一部分的字也行_不列冒險者()
     {
         Assert.Contains(GameState.TestKinds(true, "巨蛙"), k => k.Blueprint == "GiantFrog");
-        Assert.Equal(new[] { "DriedMango", "Mango" }, GameState.TestKinds(false, "芒果").Select(k => k.Blueprint).Order());
+        Assert.Equal(new[] { "Mango" }, GameState.TestKinds(false, "芒果").Select(k => k.Blueprint).Order());
         Assert.Contains(GameState.TestKinds(false, "mango"), k => k.Blueprint == "Mango");
         Assert.Empty(GameState.TestKinds(true, "沒有這種東西"));
         Assert.DoesNotContain(GameState.TestKinds(true, ""), k => k.Blueprint is "NewAdventurer" or "Creature" or "Animal");

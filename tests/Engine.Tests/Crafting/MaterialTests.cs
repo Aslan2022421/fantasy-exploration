@@ -86,26 +86,23 @@ public class MaterialTests
     {
         var g = ConditionTests.Field();
         Hold(g, "CopperBattleAxe");
-        var full = GameObjectFactory.Create("OakWood");
-        full.GetPart<Stacker>()!.Count = 40;
+        var full = GameObjectFactory.Create("Wood");
+        full.GetPart<Stacker>()!.Count = 680;
         g.Bag.Add(full);
         var tree = ConditionTests.Put(g, "OakTree", 1, 0);
         g.Perform(tree, Choppable.Chop);
         Assert.Null(tree.Zone);
-        Assert.Equal(40, Have(g, "OakWood"));
+        Assert.Equal(680, Have(g, "Wood"));
     }
 
     [Fact]
-    public void 切屍體約四分之一多一張皮_舊版沒有皮的不出皮()
+    public void 有皮的動物切肉必得一張皮_沒有皮的只出野味()
     {
         var g = ConditionTests.Field();
-        const int n = 1200;
-        for (var i = 0; i < n; i++) Cut("WolfMeat");
-        Assert.Equal(n, Have(g, "WolfMeat"));
-        // 四個標準差約 5%
-        Assert.InRange(Have(g, "WolfPelt") / (double)n, 0.20, 0.30);
-        for (var i = 0; i < 60; i++) Cut("HydraMeat");
-        Assert.Equal(new[] { "WolfPelt" }, g.Bag.Objects.Select(o => o.Blueprint).Where(b => b.EndsWith("Pelt")));
+        Cut("WolfMeat");
+        Cut("HydraMeat");
+        Assert.Equal(2, Have(g, "GameMeat"));
+        Assert.Equal(1, Have(g, "Pelt"));
 
         void Cut(string meat)
         {
@@ -142,7 +139,7 @@ public class MaterialTests
         Assert.Contains("TinOre", OreBuilder.OnSurface("WorldCanyon").Keys);
         Assert.Contains("TinOre", OreBuilder.OnSurface("WorldCraters").Keys);
         Assert.Contains("Coal", OreBuilder.OnSurface("WorldHills").Keys);
-        foreach (var (what, cap) in new[] { ("Flax", "40"), ("OakWood", "40") })
+        foreach (var (what, cap) in new[] { ("Flax", "40"), ("Wood", "680") })
             Assert.Equal(cap, GameObjectFactory.Get(what).Tags["Cap"]);
         foreach (var ore in new[] { "CopperOre", "TinOre", "IronOre", "SilverOre", "Coal", "Stone", "FrostCrystal" })
             Assert.False(GameObjectFactory.Get(ore).Tags.ContainsKey("Cap"), ore);

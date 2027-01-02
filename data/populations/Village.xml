@@ -181,7 +181,7 @@
       <object Blueprint="StuddedLeatherArmor" />
       <object Blueprint="LeatherApron" />
       <object Blueprint="DeerskinShoes" />
-      <object Blueprint="CrocShoes" />
+      <object Blueprint="LeatherBoots" />
       <object Blueprint="LeatherArmor" />
       <object Blueprint="LeatherCap" />
       <object Blueprint="LeatherGloves" />
@@ -190,7 +190,7 @@
 
   <population Name="Leather Goods 2">
     <group Style="pickone">
-      <object Blueprint="LeatherCloak" />
+      <object Blueprint="TravellingCloak" />
       <object Blueprint="LeatherBoots" />
     </group>
   </population>
@@ -229,7 +229,7 @@
   <population Name="Tavern Wares 1">
     <group>
       <object Blueprint="WineMug" Number="4-6" />
-      <object Blueprint="CiderMug" Number="4-6" />
+      <object Blueprint="WineMug" Number="4-6" />
       <object Blueprint="Coin" Number="4d65-4" />
     </group>
   </population>
@@ -256,7 +256,7 @@
   <population Name="Carpenter 1">
     <group>
       <object Blueprint="LeatherBoots" />
-      <object Blueprint="LeatherCloak" />
+      <object Blueprint="TravellingCloak" />
       <table Name="Loot 1" Number="1-3" />
     </group>
   </population>
@@ -268,15 +268,7 @@
       <object Blueprint="WoodenArrow" Number="30-50" />
       <object Blueprint="WoodenShield" />
       <object Blueprint="Coin" Number="4d65-4" />
-      <group Style="pickone">
-        <object Blueprint="OakWood" Number="2-4" />
-        <object Blueprint="PineWood" Number="2-4" />
-        <object Blueprint="BanyanWood" Number="2-4" />
-        <object Blueprint="AcaciaWood" Number="2-4" />
-        <object Blueprint="MahoganyWood" Number="2-4" />
-        <object Blueprint="PalmWood" Number="2-4" />
-        <object Blueprint="DatePalmWood" Number="2-4" />
-      </group>
+      <object Blueprint="Wood" Number="2-4" />
     </group>
   </population>
 </populations>

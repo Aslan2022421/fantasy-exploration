@@ -41,76 +41,93 @@
     <tag Name="Category" Value="木材" />
     <tag Name="Everyday" />
     <tag Name="Material" Value="Wood" />
-    <tag Name="Cap" Value="40" />
+    <tag Name="Cap" Value="680" />
     <description>一段砍下來的樹幹，斷口還是新的。</description>
   </object>
 
   <object Name="OakWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="橡木" />
   </object>
 
   <object Name="PineWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="松木" />
   </object>
 
   <object Name="BanyanWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="榕木" />
   </object>
 
   <object Name="AcaciaWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="金合歡木" />
   </object>
 
   <object Name="MahoganyWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="桃花心木" />
   </object>
 
   <object Name="PalmWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="棕櫚木" />
   </object>
 
   <object Name="DatePalmWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="棗椰木" />
   </object>
 
   <!-- G5：以下九種木材自訂，價格、重量、上限都照 Wood -->
   <object Name="BirchWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="樺木" />
   </object>
 
   <object Name="MapleWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="楓木" />
   </object>
 
   <object Name="ChestnutWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="栗木" />
   </object>
 
   <object Name="AshWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="梣木" />
   </object>
 
   <object Name="WillowWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="柳木" />
   </object>
 
   <object Name="AlderWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="赤楊木" />
   </object>
 
   <object Name="LarchWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="落葉松木" />
   </object>
 
   <object Name="CedarWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="雪松木" />
   </object>
 
   <object Name="KapokWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="木棉木" />
   </object>
 
   <object Name="SpruceWood" Inherits="Wood">
+    <tag Name="Legacy" />
     <part Name="Render" DisplayName="雲杉木" />
   </object>
 

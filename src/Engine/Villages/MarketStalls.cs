@@ -39,7 +39,7 @@ public static class MarketStalls
         ["MarketCloaks"] = Clothier,
         ["MarketArmor"] = Clothier.Concat(new Thing[]
         {
-            new("LeatherArmor", 1, 1, TentSpot.Anywhere, 33), new("FurCoat", 1, 1, TentSpot.Anywhere, 33), new("LinenShirt", 1, 1, TentSpot.Anywhere, 33),
+            new("LeatherArmor", 1, 1, TentSpot.Anywhere, 33), new("FurCoat", 1, 1, TentSpot.Anywhere, 33), new("ClothTunic", 1, 1, TentSpot.Anywhere, 33),
         }).ToArray(),
     };
 

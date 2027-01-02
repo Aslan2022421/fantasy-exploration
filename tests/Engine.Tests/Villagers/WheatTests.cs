@@ -320,7 +320,7 @@ public class WheatTests : IClassFixture<WheatTests.Shared>
             flour = Has(miller, "Flour");
             seen["Biscuit"] = Math.Max(seen.GetValueOrDefault("Biscuit"), Has(miller, "Biscuit"));
             seen["BeerMug"] = Math.Max(seen.GetValueOrDefault("BeerMug"), Mugs("BeerMug"));
-            Assert.True(Mugs("WineMug") > 0 && Mugs("CiderMug") > 0);
+            Assert.True(Mugs("WineMug") > 0 && Mugs("CiderMug") == 0);
         }
         Assert.True(delivered > 0 && seen["Biscuit"] > 0 && seen["BeerMug"] > 0, $"麵粉 {delivered}、餅乾 {seen["Biscuit"]}、小麥啤酒 {seen["BeerMug"]}");
         Assert.True(Mugs("BeerMug") > 0);

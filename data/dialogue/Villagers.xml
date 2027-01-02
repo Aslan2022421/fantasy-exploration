@@ -200,6 +200,12 @@
   <say Id="quest.again">上次{thing}的事多虧你了。這次又要麻煩你。</say>
   <say Id="quest.slay">這幾天有{count}隻{foe}跑進來，在{place}晃來晃去，放羊的人都不敢過去。你打得過的話，幫我們處理掉。</say>
   <say Id="quest.scout">這兩天有{count}隻{foe}躲在{place}，一直往{here}裡看，好像在數我們有幾個人。要是跑回去報信，下次來的就是一大群了。你打得過的話，幫我們處理掉。</say>
+  <!-- 哥布林又來了（GameState.Followups）：other 是這次換一家，name 是上次那一家 -->
+  <say Id="quest.scout.again">又是哥布林。上次趕走一批，這兩天又有{count}隻躲在{place}，一直往{here}裡看。你能不能再幫我們處理一次？</say>
+  <say Id="quest.fetch.again">又來了。哥布林半夜溜進來，這次拿走的是我家的{thing}。{count}隻還在{place}鬼鬼祟祟的，你能不能再幫我一次？</say>
+  <say Id="quest.fetch.again.other">上次是{name}家，這次輪到我家了。哥布林半夜拿走我的{thing}，{count}隻還在{place}鬼鬼祟祟的。你能不能幫我拿回來？</say>
+  <say Id="you.again">怎麼又來了？</say>
+  <say Id="again.why">窩還在{way}那個洞裡，光趕跑幾隻沒有用。把那個洞清掉，牠們才不會再來。</say>
   <say Id="quest.none">現在沒有。有事我再找你。</say>
   <say Id="quest.great">有。{place}住著{foe}，已經殺過 {kills} 個人了，{here}裡沒有人敢往那邊去。你打得過的話，幫我們把牠除掉。</say>
   <say Id="quest.fetch">有件事不太好意思開口。哥布林半夜溜進來，把我家的{thing}拿走了。有人看到{count}隻還在{place}鬼鬼祟祟的，東西八成帶在身上。你能不能幫我拿回來？</say>
@@ -293,10 +299,12 @@
   <say Id="done.slay">真的？太好了，明天可以放羊了。來，這幾樣你挑一樣，別跟我客氣。</say>
   <say Id="you.done.scout">躲在外面偷看的{foe}解決了。</say>
   <say Id="done.scout">真的？那今天晚上大家可以好好睡了。來，這幾樣你挑一樣，別跟我客氣。</say>
+  <say Id="done.scout.again">真的？那今天晚上可以睡了。……不過那個洞還在，我只敢睡一半。來，這幾樣你挑一樣。</say>
   <say Id="you.done.great">我把{foe}除掉了。</say>
   <say Id="done.great">真的？……太好了，我這就去告訴大家。來，這幾樣你挑一樣帶走。</say>
   <say Id="you.done.fetch">你看，是不是這個？</say>
   <say Id="done.fetch">就是它！……謝謝你。來，這幾樣你挑一樣帶走。</say>
+  <say Id="done.fetch.again">就是它！……謝謝你，希望不會有下次了。來，這幾樣你挑一樣帶走。</say>
   <say Id="rewarded">好好用。</say>
   <!-- 託的人不在了，由首領出面；hostile 是還在、翻臉了 -->
   <say Id="you.progress.for">{giver}託我的事……</say>
@@ -377,6 +385,8 @@
   <say Id="news.Parcel.heard">你就是幫{way}那個{there}送{thing}的人？我們這邊也缺一個呢。</say>
   <say Id="news.Gather.seen">{giver}最近心情很好，逢人就說你的事。</say>
   <say Id="news.Gather.heard">你就是幫{way}那個{there}找{thing}的人？我們這邊也缺一個呢。</say>
+  <say Id="news.again.seen">哥布林又來了一次，又是同一個人趕走的。</say>
+  <say Id="news.again.heard">{way}那個{there}又鬧哥布林了。聽說兩次都是同一個人去趕的。</say>
   <say Id="news.tail" Temper="Warm">哪天見到，我一定要請那個人喝一杯。</say>
   <say Id="news.tail" Temper="Timid">會做這種事的人，也挺可怕的吧。</say>
   <say Id="news.tail" Temper="Cool">跟我沒什麼關係就是了。</say>

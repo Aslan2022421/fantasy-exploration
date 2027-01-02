@@ -10,7 +10,7 @@ public sealed partial class GameState
     // 挑誰開口用的亂數、跑腿的事打散順序用的亂數
     private const int GiverSalt = 125, ErrandSalt = 124;
 
-    // 各聚落有人要託、還沒接的
+    // 各聚落有人要託、還沒接的；拒絕了的接續也留在這裡（Quest.Declined）
     public List<Quest> Offers { get; } = new();
 
     // 這個聚落手上還沒結束的任務
@@ -23,11 +23,16 @@ public sealed partial class GameState
         {
             if (!InSettlement) return new();
             var town = Town;
-            Offers.RemoveAll(q => q.GiverZone == town.Id && !StillNeeded(q));
-            var here = Offers.Where(q => q.GiverZone == town.Id).ToList();
+            var here = Offers.Where(q => q.GiverZone == town.Id && q.Declined == 0).ToList();
+            foreach (var q in here.Where(q => !StillNeeded(q)).ToList())
+            {
+                here.Remove(q);
+                if (q.Type.IsSequel(this, q)) Decline(q);
+                else Offers.Remove(q);
+            }
             var active = ActiveHere(town.Id).ToList();
-            var done = Quests.Count(q => q.GiverZone == town.Id);
-            while (here.Count + active.Count < MostMatters && MakeOffer(done + here.Count, active.Concat(here).ToList()) is { } made)
+            int Turn() => Quests.Where(q => q.GiverZone == town.Id).Concat(here).Count(q => !q.Type.IsSequel(this, q));
+            while (here.Count + active.Count < MostMatters && active.Concat(here).ToList() is var others && (MakeFollowup(others) ?? MakeOffer(Turn(), others)) is { } made)
             {
                 Offers.Add(made);
                 here.Add(made);
@@ -42,7 +47,7 @@ public sealed partial class GameState
     {
         var town = Town;
         var r = new Random(unchecked(World.ZoneSeed(town.WX, town.WY, town.Z, GiverSalt) * 31 + turn * 7919));
-        bool Free(QuestType type) => others.All(q => q.Type.Group != type.Group);
+        bool Free(QuestType type) => others.All(q => q.Type.Group != type.Group) && !Stopped(type);
         Quest? Given(Quest? q) => q != null && Entrust(q, others, r) ? q : null;
         foreach (var type in QuestType.All.Where(t => !t.IsErrand))
             if (Free(type) && Given(type.Offer(this, turn)) is { } made) return made;
@@ -59,8 +64,7 @@ public sealed partial class GameState
     }
 
     // 這個村子最近才託過這一種：做完、放棄、逾期的都算。隔的天數跟狼與哥布林一樣
-    private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Town.Id
-        && Actions.Turns < q.EndTurn + (long)IntruderDays * Calendar.TurnsPerDay);
+    private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Town.Id && IsRecent(q.EndTurn));
 
     // 還沒接的那件事還在不在：開口的人還在、肯說話，那件事也還成立
     private bool StillNeeded(Quest q) => !Unreachable(q.GiverId) && q.Type.StillNeeded(this, q);

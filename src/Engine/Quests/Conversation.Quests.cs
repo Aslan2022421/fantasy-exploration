@@ -54,7 +54,7 @@ public sealed partial class Conversation
     private string WhyNot(int id) => game.Gone(id) ? "" : ".hostile";
 
     // 做完了：說完就挑報酬
-    internal TalkOption Report(Quest q) => Finishes($"you.done.{q.Word}", q, () => IsOwn(q) ? Line($"done.{q.Word}") : Line("done.for" + WhyNot(q.GiverId), ("giver", q.Giver)));
+    internal TalkOption Report(Quest q) => Finishes($"you.done.{q.Word}", q, () => IsOwn(q) ? Line(q.Type.Done(this, q)) : Line("done.for" + WhyNot(q.GiverId), ("giver", q.Giver)));
 
     private TalkOption Finishes(string you, Quest q, Func<string> answer) =>
         new(You(you, ("foe", q.TargetName), ("place", q.TargetName)), TalkAct.Reward, () => Finish(q, answer(), Handing));
@@ -122,6 +122,8 @@ public sealed partial class Conversation
     private void Offer(Quest? offer)
     {
         if (offer is not { } q) { Say(Line("quest.none")); return; }
+        // 接續的自己會提上一件
+        if (q.Type.IsSequel(game, q)) { Consider(q, q.Type.Ask(this, q), asked: false); return; }
         // 只提他自己上次託的
         var before = game.Quests.Where(o => o.TurnedIn && o.GiverZone == q.GiverZone && IsOwn(o)).ToList();
         var last = before.LastOrDefault(o => o.Done);
@@ -142,7 +144,7 @@ public sealed partial class Conversation
                 return Line("site.known");
             })
             : Topic("you.accept", () => Say(Accept(q))),
-            Topic("you.refuse", () => Say(Line(me.Refuse() ? "refuse" : "refuse.again"))),
+            Topic("you.refuse", () => Say(Line(Refuse(q) ? "refuse" : "refuse.again"))),
         };
         if (!asked)
         {
@@ -150,6 +152,14 @@ public sealed partial class Conversation
             rows.Insert(0, Topic(you, () => Consider(q, answer, asked: true)));
         }
         Show(text, rows);
+    }
+
+    // 還會不會再問；接續的拒絕一次就算了
+    private bool Refuse(Quest q)
+    {
+        if (q.Before == 0) return me.Refuse();
+        game.Decline(q);
+        return false;
     }
 
     private string Accept(Quest q)

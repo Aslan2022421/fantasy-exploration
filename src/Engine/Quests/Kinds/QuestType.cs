@@ -37,6 +37,12 @@ public sealed partial class GameState
         public virtual Quest? Offer(GameState g, int turn) => null;
         public virtual Quest? Make(GameState g, Random r) => null;
 
+        // 接在 before 後面的下一件（GameState.Followups）；沒有、或還不到時候是 null
+        public virtual Quest? Follow(GameState g, Quest before, Random r) => null;
+
+        // 是不是另外接上來的，不是平常抽到的
+        public virtual bool IsSequel(GameState g, Quest q) => false;
+
         // 測試模式直接要這一種（word 是 Quest.Word）：不管輪到誰、隔了幾天；做不出來是 null
         public virtual Quest? ForTest(GameState g, string word, Random r) => Kind.ToString().ToLowerInvariant() != word ? null : IsErrand ? Make(g, r) : Offer(g, r.Next(10_000));
 
@@ -102,6 +108,9 @@ public sealed partial class GameState
         // 村民傳的那件事寫什麼
         public virtual (string Foe, string Place, string Thing) Deed(Quest q) => ("", "", q.TargetName);
 
+        // 村民傳的時候有自己的句子（news. 後面的字）；沒有是空的
+        public virtual string Tale(GameState g, Quest q) => "";
+
         // ---- 說話 ----
 
         // 託的時候怎麼講
@@ -117,6 +126,9 @@ public sealed partial class GameState
 
         // 做到一半回去問
         public abstract string Progress(Conversation c, Quest q);
+
+        // 做完了他怎麼說（台詞編號）
+        public virtual string Done(Conversation c, Quest q) => $"done.{q.Word}";
 
         // 做完了回去說的那一句
         public virtual TalkOption Report(Conversation c, Quest q) => c.Report(q);

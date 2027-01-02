@@ -54,6 +54,15 @@ public sealed class Quest
     public string Outcome { get; set; } = "";
     public int EndTurn { get; set; }
 
+    // 接在哪一件後面（Id；GameState.Followups），0 是沒有
+    public int Before { get; set; }
+
+    // 回報時是首領代收的，後面不接下去
+    public bool StoodIn { get; set; }
+
+    // 還沒接就拒絕了、或開口的人沒了：第幾回合，0 是沒有
+    public int Declined { get; set; }
+
     // 做完、拿到報酬了
     public bool Done => TurnedIn && Outcome == "";
 

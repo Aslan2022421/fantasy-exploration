@@ -24,6 +24,11 @@ public sealed partial class GameState
         public override bool Is(Quest q) => q.Kind == QuestKind.Fetch || q.Kind == Kind && q.SiteId.Length == 0;
         private static bool IsTheft(Quest q) => q.Kind == QuestKind.Fetch;
 
+        private static bool IsGoblins(Quest q) => IsTheft(q) || q.Story == Quest.Scouting;
+
+        // 哥布林又來了：上一件也是哥布林
+        private static bool IsAgain(GameState g, Quest q) => IsGoblins(q) && g.QuestBefore(q) is { } before && IsGoblins(before);
+
         public override string Word(Quest q) => IsTheft(q) ? "fetch" : q.Story == Quest.Scouting ? Quest.Scouting : "slay";
 
         // 狼、偷東西、偵查合起來是一種（Near 也是合起來算）
@@ -73,6 +78,18 @@ public sealed partial class GameState
             return Near(g) is { Count: > 0 } kinds ? Of(g, kinds[r.Next(kinds.Count)], r) : null;
         }
 
+        // 巢穴還在，隔了三十天又來：上次打探的還是打探，偷東西的還是偷東西，失物不抽這裡丟過的
+        public override Quest? Follow(GameState g, Quest before, Random r)
+        {
+            bool Here(Quest q) => q.GiverZone == g.Town.Id && IsGoblins(q);
+            if (!IsGoblins(before) || g.Quests.Last(q => Here(q) && q.Done) != before || g.After(before).Any(IsGoblins) || !Near(g).Contains(Goblin)) return null;
+            var lost = g.Quests.Where(q => Here(q) && IsTheft(q)).Select(q => q.TargetName);
+            return Of(g, Goblin, r, !IsTheft(before), LostThings.Except(lost).ToArray());
+        }
+
+        public override bool IsSequel(GameState g, Quest q) => IsAgain(g, q);
+        public override string Tale(GameState g, Quest q) => IsAgain(g, q) ? "again" : base.Tale(g, q);
+
         // 附近沒有來源也照樣有
         public override Quest? ForTest(GameState g, string word, Random r) => word is "slay" or "fetch" or "scout" ? Of(g, word == "slay" ? "Wolf" : Goblin, r) : null;
 
@@ -82,7 +99,8 @@ public sealed partial class GameState
             else base.MakeReady(g, q);
         }
 
-        private static Quest Of(GameState g, string kind, Random r)
+        // scouting 是指定哥布林來打探還是偷東西，things 是能丟的東西；平常都用抽的
+        private static Quest Of(GameState g, string kind, Random r, bool? scouting = null, string[]? things = null)
         {
             var town = g.Town;
             var count = r.Next(1, MostIntruders + 1);
@@ -92,16 +110,16 @@ public sealed partial class GameState
                 Kind = QuestKind.Slay, Target = kind, TargetName = GameObjectFactory.NameOf(kind), Need = count,
                 HuntZone = ZoneManager.MakeId(town.WX + way.dx, town.WY + way.dy, town.Z), Place = $"{g.TownWord}{Compass(way.dx, way.dy)}邊",
             };
-            if (kind == Goblin) return Goblins(q, count, g.TownWord, r);
+            if (kind == Goblin) return Goblins(q, count, g.TownWord, r, scouting ?? r.Next(2) == 0, things is { Length: > 0 } ? things : LostThings);
             q.Title = $"打倒{q.TargetName}";
             q.Text = $"{CountWord(q.Need)}隻{q.TargetName}跑進聚落，在{q.Place}徘徊，放羊的人都不敢過去。幫我們處理掉。";
             return q;
         }
 
         // 偷東西、偵查地形機會一樣
-        private static Quest Goblins(Quest q, int count, string town, Random r)
+        private static Quest Goblins(Quest q, int count, string town, Random r, bool scouting, string[] things)
         {
-            if (r.Next(2) == 0)
+            if (scouting)
             {
                 q.Story = Quest.Scouting;
                 q.Title = "處理來打探的哥布林";
@@ -109,7 +127,7 @@ public sealed partial class GameState
                 return q;
             }
             // 世界地圖標在牠們那一區
-            (q.Kind, q.Target, q.TargetName, q.Need, q.Thieves) = (QuestKind.Fetch, q.HuntZone, LostThings[r.Next(LostThings.Length)], 1, count);
+            (q.Kind, q.Target, q.TargetName, q.Need, q.Thieves) = (QuestKind.Fetch, q.HuntZone, things[r.Next(things.Length)], 1, count);
             q.Title = $"找回{q.TargetName}";
             q.Text = $"哥布林摸進{town}，偷走了{q.TargetName}。{CountWord(count)}隻哥布林還在{q.Place}，東西帶在身上。去把它拿回來。";
             return q;
@@ -171,10 +189,16 @@ public sealed partial class GameState
         // ---- 說話 ----
 
         public override string Ask(Conversation c, Quest q) => IsTheft(q)
-            ? c.Line("quest.fetch", ("thing", q.TargetName), ("place", q.Place), ("count", CountWord(q.Thieves)))
-            : c.Line($"quest.{q.Word}", ("place", q.Place), ("foe", q.TargetName), ("count", CountWord(q.Need)));
+            ? c.Line(!IsAgain(c.Game, q) ? "quest.fetch" : c.Game.QuestBefore(q)!.GiverId == q.GiverId ? "quest.fetch.again" : "quest.fetch.again.other",
+                ("thing", q.TargetName), ("place", q.Place), ("count", CountWord(q.Thieves)), ("name", c.Game.QuestBefore(q)?.Giver ?? ""))
+            : IsAgain(c.Game, q) ? c.Line("quest.scout.again", ("place", q.Place), ("count", CountWord(q.Need))) : c.Line($"quest.{q.Word}", ("place", q.Place), ("foe", q.TargetName), ("count", CountWord(q.Need)));
 
-        public override (string You, string Answer) Why(Conversation c, Quest q) => IsTheft(q) ? ("you.matter", c.Line($"matter.{q.TargetName}")) : ("you.harm", c.Line("harm"));
+        // 附近還沒清掉的哥布林巢穴
+        private static Lair? Nest(GameState g) => g.LairsAround(g.Town).FirstOrDefault(l => l.Owner == Goblin && !g.IsCleared(l));
+
+        public override string Done(Conversation c, Quest q) => IsAgain(c.Game, q) && (IsTheft(q) || Nest(c.Game) != null) ? $"done.{q.Word}.again" : base.Done(c, q);
+
+        public override (string You, string Answer) Why(Conversation c, Quest q) => IsAgain(c.Game, q) && Nest(c.Game) is { } nest ? ("you.again", c.Line("again.why", ("way", c.Way(nest.WX, nest.WY)))) : IsTheft(q) ? ("you.matter", c.Line($"matter.{q.TargetName}")) : ("you.harm", c.Line("harm"));
         public override string Foe(GameState g, Quest q) => IsTheft(q) ? Goblin : q.Target;
 
         public override string Progress(Conversation c, Quest q) => IsTheft(q) ? c.Line("progress.fetch", ("thing", q.TargetName))

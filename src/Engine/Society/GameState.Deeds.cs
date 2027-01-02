@@ -16,6 +16,9 @@ public sealed class Deed
 
     // 替誰做的；空的當成首領
     public string Who { get; set; } = "";
+
+    // 接續的委託，傳的時候有自己的句子（news. 後面的字）；沒有是空的
+    public string Tale { get; set; } = "";
 }
 
 // 傳聞（照 v0.1 的 rumors.js）：事情照走路的速度傳到別的村子，隔壁區以內像親眼看到，更遠是聽來的，聽來的有兩成說錯；
@@ -30,9 +33,9 @@ public sealed partial class GameState
 
     public List<Deed> Deeds { get; } = new();
 
-    internal void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "", string who = "")
+    internal void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "", string who = "", string tale = "")
     {
-        Deeds.Add(new Deed { Kind = kind, WX = wx, WY = wy, Turn = (int)Actions.Turns, Foe = foe, Place = place, Thing = thing, Who = who });
+        Deeds.Add(new Deed { Kind = kind, WX = wx, WY = wy, Turn = (int)Actions.Turns, Foe = foe, Place = place, Thing = thing, Who = who, Tale = tale });
         Remark($"mate.deed.{kind}", ("foe", foe), ("thing", thing), ("here", World.SpokenKind(wx, wy)));
     }
 

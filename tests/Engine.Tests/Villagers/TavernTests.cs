@@ -71,6 +71,7 @@ public class TavernTests
     public void 每種酒留一杯給冒險者_只剩一杯就坐著不點()
     {
         var (g, keeper, _, who) = Bar(brewery: true);
+        keeper.GetPart<Inventory>()!.Add(GameObjectFactory.Create("BeerMug"));
         foreach (var o in keeper.GetPart<Inventory>()!.Objects.Where(o => o.HasPart<Mug>())) o.GetPart<Stacker>()!.Count = 1;
         for (var i = 0; i < 3000 && !who.HasEffect<SittingEffect>(); i++) g.Wait();
         Assert.True(who.HasEffect<SittingEffect>());

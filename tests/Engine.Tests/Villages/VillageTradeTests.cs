@@ -247,7 +247,7 @@ public class VillageTradeTests
             Assert.All(meat, o => Assert.Contains("Meat", o.Blueprint));
             var leather = BagOf(GameObjectFactory.Create("Tanner", new Random(seed))).Where(o => o.HasPart<Armor>()).ToList();
             Assert.InRange(leather.Sum(o => o.Count), 8, 10);
-            Assert.All(leather, o => Assert.Contains("皮", o.PlainName));
+            Assert.All(leather, o => Assert.True(o.PlainName.Contains("皮") || o.Blueprint == "TravellingCloak", o.PlainName)); // 披風用皮革或布做
         }
         var all = Villages.Value.Select(v => Folk(v.Zone)).ToList();
         foreach (var (who, most) in new[] { ("Butcher", 0.42), ("Tanner", 0.33) })

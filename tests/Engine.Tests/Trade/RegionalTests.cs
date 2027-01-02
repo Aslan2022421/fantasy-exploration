@@ -4,6 +4,13 @@ namespace FantasyExploration.Engine.Tests;
 
 public class RegionalTests
 {
+    [Theory]
+    [InlineData(0, "照原價")]
+    [InlineData(0.256, "比原價貴 3 成")]
+    [InlineData(0.01, "比原價貴一點")]
+    [InlineData(-0.2, "比原價便宜 2 成")]
+    public void 貴或便宜寫成幾成(double change, string text) => Assert.Equal(text, GameState.Compared(change));
+
     [Fact]
     [Trait("Speed", "Slow")]
     public void 糧食缺口補滿後買回又缺()

@@ -21,7 +21,7 @@ dotnet 在 `C:\Program Files\dotnet\dotnet.exe`（.NET 10 SDK）。
 - 寫測試：不需要村子的用 `new GameState(種子, openField: true)`，只鋪地面，不用生成整個村莊再清掉。單獨跑超過 3 秒的（多半是掃好幾個世界、算機率）標 `[Trait("Speed", "Slow")]`。
 - `python .claude/skills/fe-recipes/scripts/test.py TreeTests`：檢查各枝有沒有越界，約 10 秒；改到 `src` 就跑一次。
 - `dotnet run --project src/Game`：開遊戲視窗試跑。
-- `dotnet publish src/Game/Game.csproj -c Release -o <暫存資料夾>`：打包成單一個 `FantasyExploration.exe`（執行環境與 MonoGame 的系統函式庫都包在裡面，約 80 MB），再複製到專案根目錄改名 `Fantasy Exploration.exe`。使用者雙擊這個檔玩；改完程式要給使用者玩時重新打包，回報時寫明打包的是哪個提交。
+- `dotnet publish src/Game/Game.csproj -c Release -o <暫存資料夾>`：打包成單一個 `FantasyExploration.exe`（執行環境與 MonoGame 的系統函式庫都包在裡面，約 80 MB），再複製到專案根目錄改名 `Fantasy Exploration.exe`。使用者雙擊這個檔玩；程式改完、該跑的測試過了就直接重新打包換上，不用問（使用者定，沒換他就不能試玩），回報時寫明打包的是哪個提交。
 - 用之前先讀已裝套件實際提供的功能（NuGet 快取 `~/.nuget/packages/<套件>/<版本>/lib/net10.0/*.xml` 的文件註解），有現成的就不自己寫。
 
 ## 程式

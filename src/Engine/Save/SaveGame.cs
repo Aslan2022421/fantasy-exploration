@@ -81,9 +81,13 @@ public static partial class SaveGame
         return game;
     }
 
+    // 合併掉的木材與獸皮換成現在那一種，不然配方不認；舊的肉照樣能吃能烤，屍體還要靠它認有沒有皮，不換
+    private static string Merged(string blueprint) => GameObjectFactory.Has(blueprint) && GameObjectFactory.Get(blueprint).Tags is var tags
+        && tags.ContainsKey("Legacy") && tags.GetValueOrDefault("Material") is "Wood" or "Pelt" ? tags["Material"] : blueprint;
+
     private static GameObject ReadObject(JsonElement oe)
     {
-        var o = new GameObject { Blueprint = oe.GetProperty("Blueprint").GetString()! };
+        var o = new GameObject { Blueprint = Merged(oe.GetProperty("Blueprint").GetString()!) };
         if (oe.TryGetProperty("Id", out var id)) GameObject.SeenId(o.Id = id.GetInt32());
         foreach (var pe in oe.GetProperty("Parts").EnumerateArray())
         {

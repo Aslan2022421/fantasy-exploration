@@ -468,7 +468,7 @@ public class FoundationTests
     public void 零件自己加動作_同名只留一個_字母撞到往後找()
     {
         var g = Quiet(5);
-        var o = GameObjectFactory.Create("Club");
+        var o = GameObjectFactory.Create("CopperMace"); // 沒有配方的：能拆解的會先用掉 M
         var bell = o.AddPart(new Bell());
         g.Zone.Add(o, g.Player.X, g.Player.Y);
         var actions = g.ActionsFor(o);

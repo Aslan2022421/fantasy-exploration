@@ -73,7 +73,15 @@ public sealed partial class GameState
         if (Surcharge(item, buying ? -PoundsEach(item) : 0) > 0) where += "，缺貨";
         if (item.ValueEach <= 0) return item.BaseName;
         if (Markdown(Received(item.Blueprint) - (buying ? PoundsEach(item) : 0), MarketLimit) > 0) where += "，賣多跌價";
-        return $"{item.BaseName}　{price:0.##} 枚　{where}　{(price / item.ValueEach - 1) * 10:+0.##;-0.##;0} 成　還收 {Remaining(item.Blueprint):0.##} 磅";
+        return $"{item.BaseName}　{price:0.##} 枚　{where}　{Compared(price / item.ValueEach - 1)}　還收 {Remaining(item.Blueprint):0.##} 磅";
+    }
+
+    // 比原價貴或便宜幾成；差不到半成的不寫數字
+    public static string Compared(double change)
+    {
+        if (Math.Abs(change) < 1e-6) return "照原價";
+        var tenths = Math.Round(Math.Abs(change) * 10);
+        return $"比原價{(change > 0 ? "貴" : "便宜")}{(tenths < 1 ? "一點" : $" {tenths} 成")}";
     }
 
     public double TradeTotal(IEnumerable<(GameObject Item, int Count)> list, GameObject? trader, bool buying)

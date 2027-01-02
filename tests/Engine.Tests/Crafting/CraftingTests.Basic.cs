@@ -27,6 +27,20 @@ public class BasicRecipeTests
     }
 
     [Fact]
+    public void 舊存檔的木材與獸皮照樣做得出東西()
+    {
+        var g = Empty();
+        g.KnownRecipes.Add("Club");
+        foreach (var id in new[] { "OakWood", "PineWood", "WolfPelt" }) Give(g, id);
+        var back = ConditionTests.Reload(g);
+        Assert.Equal((2, 1), (Have(back, "Wood"), Have(back, "Pelt")));
+        Assert.Contains(back.Bag.Objects, o => o.BaseName == "獸皮");
+        Assert.True(back.Craft(R("Club")));
+        Assert.True(back.Craft(R("CuredLeather")));
+        Assert.Equal((0, 0, 1, 1), (Have(back, "Wood"), Have(back, "Pelt"), Have(back, "Club"), Have(back, "CuredLeather")));
+    }
+
+    [Fact]
     public void 學會的配方與圖紙存得起來()
     {
         var g = Empty();

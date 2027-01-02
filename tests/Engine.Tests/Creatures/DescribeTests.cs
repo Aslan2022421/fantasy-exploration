@@ -16,7 +16,7 @@ public class DescribeTests
     {
         Assert.Equal(new[] { "傷害 1～3 → 2～4", "力量加成 +1 → +3" }, Changes("CopperLongSword", "BronzeBattleAxe", "RightHand"));
         Assert.Equal(new[] { "重量 1 → 5" }, Changes("CopperDagger", "Club", "RightHand"));
-        Assert.Equal(new[] { "每發多偏 11 → 5 度" }, Changes("ShortBow", "CompoundBow", Body.RightMissileSlot));
+        Assert.Equal(new[] { "每發多偏 11 → 5 度", "重量 3 → 5" }, Changes("ShortBow", "CompoundBow", Body.RightMissileSlot));
         // 握在手上的盾換成武器；綁手臂的盾只是拿著，本來就沒有作用
         Assert.Equal(new[] { "力量加成 0 → +1", "格擋時護甲值 +3 → 0", "閃避值 -2 → 0", "重量 12 → 5" }, Changes("SteelShield", "Club", "LeftHand"));
         Assert.Equal(new[] { "力量加成 0 → +1" }, Changes("WoodenShield", "Club", "LeftHand"));

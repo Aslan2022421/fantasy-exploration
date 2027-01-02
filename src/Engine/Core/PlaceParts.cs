@@ -79,7 +79,7 @@ public sealed class Container : Part, IHandle<GetActionsEvent>
     }
 }
 
-// 會說話的人（說什麼在 Conversation）；QuestGiver 是村長（誰會託事在 GameState.Givers）
+// 會說話的人（說什麼在 Conversation）；QuestGiver 是首領（Leaders；誰會託事在 GameState.Givers）
 public sealed class Talker : Part, IHandle<GetActionsEvent>
 {
     public const string Chat = "Chat";

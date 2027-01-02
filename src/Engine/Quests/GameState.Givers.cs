@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 誰託哪一種事（使用者定：不只有村長會給任務，由碰到事情的人開口；design/PLAN.md「誰託哪一種」）。
+// 誰託哪一種事（使用者定：不只有首領會給任務，由碰到事情的人開口；design/PLAN.md「誰託哪一種」）。
 // 一個聚落同時最多兩件，不同的人、不同種。開口的人都在聚落中心那一區，挑好就記著（Quest.GiverId），
 // 問幾次、過幾天、存讀檔都是同一個人，直到接下、或那件事不成立了
 public sealed partial class GameState
@@ -10,7 +10,7 @@ public sealed partial class GameState
     // 挑誰開口用的亂數、跑腿的事打散順序用的亂數
     private const int GiverSalt = 125, ErrandSalt = 124;
 
-    // 各聚落有人要託、還沒接的
+    // 各聚落有人要託、還沒接的；拒絕了的接續也留在這裡（Quest.Declined）
     public List<Quest> Offers { get; } = new();
 
     // 這個聚落手上還沒結束的任務
@@ -23,17 +23,26 @@ public sealed partial class GameState
         {
             if (!InSettlement) return new();
             var town = Town;
-            Offers.RemoveAll(q => q.GiverZone == town.Id && !StillNeeded(q));
-            var here = Offers.Where(q => q.GiverZone == town.Id).ToList();
+            var here = Offers.Where(q => q.GiverZone == town.Id && q.Declined == 0).ToList();
+            foreach (var q in here.Where(q => !StillNeeded(q)).ToList())
+            {
+                here.Remove(q);
+                if (IsSequel(q)) Decline(q);
+                else Offers.Remove(q);
+            }
             var active = ActiveHere(town.Id).ToList();
-            var done = Quests.Count(q => q.GiverZone == town.Id);
-            while (here.Count + active.Count < MostMatters && MakeOffer(done + here.Count, active.Concat(here).ToList()) is { } made)
+            int Turn() => Quests.Where(q => q.GiverZone == town.Id).Concat(here).Count(q => !IsSequel(q));
+            while (here.Count + active.Count < MostMatters && active.Concat(here).ToList() is var others && (MakeFollowup(others) ?? MakeOffer(Turn(), others)) is { } made)
             {
                 Offers.Add(made);
                 here.Add(made);
             }
-            foreach (var q in here) q.Id = Quests.Count + 1;
-            return here;
+            foreach (var q in here)
+            {
+                q.Id = Quests.Count + 1;
+                LinkFame(q);
+            }
+            return here.Where(q => q.From <= Actions.Turns).ToList();
         }
     }
 
@@ -42,7 +51,7 @@ public sealed partial class GameState
     {
         var town = Town;
         var r = new Random(unchecked(World.ZoneSeed(town.WX, town.WY, town.Z, GiverSalt) * 31 + turn * 7919));
-        bool Free(QuestType type) => others.All(q => q.Type.Group != type.Group);
+        bool Free(QuestType type) => others.All(q => q.Type.Group != type.Group) && !Stopped(type);
         Quest? Given(Quest? q) => q != null && Entrust(q, others, r) ? q : null;
         foreach (var type in QuestType.All.Where(t => !t.IsErrand))
             if (Free(type) && Given(type.Offer(this, turn)) is { } made) return made;
@@ -59,8 +68,7 @@ public sealed partial class GameState
     }
 
     // 這個村子最近才託過這一種：做完、放棄、逾期的都算。隔的天數跟狼與哥布林一樣
-    private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Town.Id
-        && Actions.Turns < q.EndTurn + (long)IntruderDays * Calendar.TurnsPerDay);
+    private bool JustDone(QuestKind kind) => Quests.Any(q => q.Kind == kind && q.TurnedIn && q.GiverZone == Town.Id && !IsSequel(q) && IsRecent(q.EndTurn));
 
     // 還沒接的那件事還在不在：開口的人還在，那件事也還成立
     private bool StillNeeded(Quest q) => !Gone(q.GiverId) && q.Type.StillNeeded(this, q);
@@ -68,7 +76,9 @@ public sealed partial class GameState
     // 照 PLAN 的表挑一個人開口；已經有事的人不再挑，沒有合適的人是 false
     private bool Entrust(Quest q, List<Quest> others, Random r)
     {
-        var folk = Town.Creatures.Where(o => o.HasPart<Talker>() && !o.IsDead && !o.IsCompanion && !IsHostile(o) && (o.Id == 0 || others.All(p => p.GiverId != o.Id))).ToList();
+        // 國王在城堡那一區，不在中心
+        var leader = LeaderOf(Town.WX, Town.WY);
+        var folk = (leader == null || leader.Zone == Town ? Town.Creatures : Town.Creatures.Append(leader)).Where(o => o.HasPart<Talker>() && !o.IsDead && !o.IsCompanion && !IsHostile(o) && (o.Id == 0 || others.All(p => p.GiverId != o.Id))).ToList();
         var from = q.Type.Givers(this, q, folk);
         if (from.Count == 0) return false;
         // 收件人跟託的人不同名
@@ -84,18 +94,21 @@ public sealed partial class GameState
 
     // ---- 找誰 ----
 
-    // 人不在了：死了，或成了冒險者的同伴。沒有記是誰託的（0）也當成不在，找村長
+    // 人不在了：死了，或成了冒險者的同伴。沒有記是誰託的（0）也當成不在，找首領
     private bool Gone(int id) => PersonWith(id) == null;
+
+    // 那個聚落的首領；zone 是它中心那一區的編號
+    private GameObject? LeaderAt(string zone) => LeaderOf(ZoneOf(zone).WX, ZoneOf(zone).WY);
 
     private GameObject? PersonWith(int id) => id == 0 ? null : World.Zones.Values.Select(z => z.CreatureWithId(id)).FirstOrDefault(o => o is { IsCompanion: false });
 
-    // 要找的是 id 這個人、他在 zone 那一區。人不在了就由那一區的村長出面，村長也不在就誰都行
+    // 要找的是 id 這個人、他那個聚落的中心是 zone。人不在了就由那裡的首領出面，首領也不在就中心那一區的誰都行
     private bool StandsFor(GameObject who, int id, string zone)
     {
         if (who.IsCompanion) return false;
         if (id != 0 && who.Id == id) return true;
-        if (who.Zone?.Id != zone || !who.HasPart<Talker>() || !Gone(id)) return false;
-        return ElderOf(who.Zone) is not { } elder || who == elder;
+        if (who.Zone is not { } at || !who.HasPart<Talker>() || at.Id != zone && !who.GetPart<Talker>()!.QuestGiver || !Gone(id)) return false;
+        return LeaderAt(zone) is { } leader ? who == leader : at.Id == zone;
     }
 
     // 託這件事的人在哪；不在了是 null

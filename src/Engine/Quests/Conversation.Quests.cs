@@ -32,15 +32,16 @@ public sealed partial class Conversation
             rows.Add(Errand(q));
             if (game.CanGiveUp(q)) rows.Add(GiveUp(q));
         }
-        // 沒有事的人不列；村長沒有事也可以問
+        // 沒有事的人不列；首領沒有事也可以問
         var offer = game.OfferOf(who);
-        if (offer != null || IsElder && mine.Count == 0) rows.Add(Topic("you.help", () => Offer(offer)));
+        if (offer != null || IsElder && mine.Count == 0) rows.Add(Topic(offer?.Type.Opening ?? "you.help", () => Offer(offer)));
+        if (game.NotYetFrom(who) is { } brewing) rows.Add(Topic(brewing.Type.Opening, () => Say(Line("salve.wait"))));
         if (!IsElder && game.Quests.FirstOrDefault(q => !q.TurnedIn && !mine.Contains(q) && q.GiverZone == who.Zone?.Id && game.GiverOf(q) != null) is { } other)
             rows.Add(Topic("you.promised", () => Say(Line("promised", ("giver", other.Giver))), ("giver", other.Giver)));
         if (game.InSettlement) rows.Add(Topic("you.need", WhoNeeds));
     }
 
-    // 是他自己託的；不是就是替不在了的人出面。沒有記是誰託的，算村長自己的
+    // 是他自己託的；不是就是替不在了的人出面。沒有記是誰託的，算首領自己的
     private bool IsOwn(Quest q) => q.GiverId == 0 || q.GiverId == who.Id;
 
     private TalkOption Errand(Quest q)
@@ -51,7 +52,7 @@ public sealed partial class Conversation
     }
 
     // 做完了：說完就挑報酬
-    internal TalkOption Report(Quest q) => Finishes($"you.done.{q.Word}", q, () => IsOwn(q) ? Line($"done.{q.Word}") : Line("done.for", ("giver", q.Giver)));
+    internal TalkOption Report(Quest q) => Finishes($"you.done.{q.Word}", q, () => IsOwn(q) ? Line(q.Type.Done(this, q)) : Line("done.for", ("giver", q.Giver)));
 
     private TalkOption Finishes(string you, Quest q, Func<string> answer) =>
         new(You(you, ("foe", q.TargetName), ("place", q.TargetName)), TalkAct.Reward, () => Finish(q, answer(), Handing));
@@ -72,7 +73,7 @@ public sealed partial class Conversation
     }
 
     // 從說話的人看過去；在同一個聚落的別一區也講得出方向
-    private string DirTo(GameObject o) => GameState.Compass(
+    internal string DirTo(GameObject o) => GameState.Compass(
         (o.Zone!.WX - who.Zone!.WX) * Zone.Width + o.X - who.X, (o.Zone.WY - who.Zone.WY) * Zone.Height + o.Y - who.Y);
 
     // 要去的那個聚落，說話時怎麼叫
@@ -98,9 +99,9 @@ public sealed partial class Conversation
         if (q.Type.OnlyPay(game, q) != null) return new(you, TalkAct.Say, () =>
         {
             game.TurnInQuest(q);
-            Say(Line(mine ? $"receive.{q.Word}" : $"receive.{q.Word}.other", with));
+            Say(Line(mine ? q.Type.Receive(this, q) : $"receive.{q.Word}.other", with));
         });
-        return new(you, TalkAct.Reward, () => Finish(q, Line(mine ? $"receive.{q.Word}" : "receive.other", with), Handing));
+        return new(you, TalkAct.Reward, () => Finish(q, Line(mine ? q.Type.Receive(this, q) : "receive.other", with), Handing));
     }
 
     // 狼、哥布林與找地點的照舊不能說不做（GameState.CanGiveUp）
@@ -119,8 +120,16 @@ public sealed partial class Conversation
     private void Offer(Quest? offer)
     {
         if (offer is not { } q) { Say(Line("quest.none")); return; }
-        // 只提他自己上次託的
-        var before = game.Quests.Where(o => o.TurnedIn && o.GiverZone == q.GiverZone && IsOwn(o)).ToList();
+        // 接續的自己會提上一件
+        if (game.IsSequel(q)) { Consider(q, q.Type.Ask(this, q), asked: false); return; }
+        // 慕名來託：先提你幫別人做的那一件
+        if (game.QuestBefore(q) is { } known)
+        {
+            Consider(q, Line("fame", ("name", GameState.ThankedBy(known, q.GiverZone).Name), ("did", known.Type.Favor(known))) + q.Type.Ask(this, q), asked: false);
+            return;
+        }
+        // 只提他自己上次託的，或收過你送來的
+        var before = game.Quests.Where(o => o.TurnedIn && (o.GiverZone == q.GiverZone && IsOwn(o) || GameState.ThankedBy(o, q.GiverZone).Id == who.Id)).ToList();
         var last = before.LastOrDefault(o => o.Done);
         // 上一件託你送的逾期了，先說那一件
         var late = before.LastOrDefault() is { Outcome: Quest.Overdue } missed ? missed : null;
@@ -139,7 +148,7 @@ public sealed partial class Conversation
                 return Line("site.known");
             })
             : Topic("you.accept", () => Say(Accept(q))),
-            Topic("you.refuse", () => Say(Line(me.Refuse() ? "refuse" : "refuse.again"))),
+            Topic("you.refuse", () => Say(Line(Refuse(q) ? "refuse" : "refuse.again"))),
         };
         if (!asked)
         {
@@ -147,6 +156,14 @@ public sealed partial class Conversation
             rows.Insert(0, Topic(you, () => Consider(q, answer, asked: true)));
         }
         Show(text, rows);
+    }
+
+    // 還會不會再問；接續的拒絕一次就算了
+    private bool Refuse(Quest q)
+    {
+        if (q.Before == 0) return me.Refuse();
+        game.Decline(q);
+        return false;
     }
 
     private string Accept(Quest q)

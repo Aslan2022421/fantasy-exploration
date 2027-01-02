@@ -46,28 +46,32 @@ public static partial class ZoneBuilder
         {
             // 這個聚落開局前抽到的（WorldCards）
             var card = zm.Cards.Village(home!.Value.x, home.Value.y)!;
-            // 村長、商人與開店的人一個聚落只有一批，都在中心；多出來的區只有住家、村民與山羊
+            // 首領、商人與開店的人一個聚落只有一批，都在中心；多出來的區只有住家、村民與山羊。國王例外，住在城堡那一區（Leaders）
             var center = home == (wx, wy);
+            var leads = Leaders.ZoneOf(zm, zm.SettlementAt(wx, wy)!) == (wx, wy);
+            var elder = center && leads;
             // 商人的位置用另一個 salt 的亂數，不動村子的
             var merchantRng = center && VillageTrades.HasMerchant(zm, wx, wy) ? new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.MerchantSalt + 1)) : null;
             var plan = VillagePlan.Of(zm, wx, wy);
             var folkRng = new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.FolkSalt));
             var folk = VillageBuilder.CountFolk(!center || (wx, wy) == zm.Villages[0], VillageTrades.HasSmith(zm, wx, wy), VillageTrades.HasApothecary(zm, wx, wy), folkRng);
-            VillageBuilder.Build(zone, plan, folk, rng, folkRng, merchantRng, elder: center);
+            VillageBuilder.Build(zone, plan, folk, rng, folkRng, merchantRng, elder);
             if ((wx, wy) == zm.Villages[0]) VillageBuilder.SellPickaxe(zone);
             VillageBuilder.AddLamps(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.LampSalt)));
             VillageBuilder.AddChairs(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.ChairSalt)));
-            VillageHouses.AddUses(zone, plan, elder: center, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.UseSalt)));
+            VillageHouses.AddUses(zone, plan, elder, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageHouses.UseSalt)));
             WorkHouses.Furnish(zm, zone, plan, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, WorkHouses.Salt)));
             if (card.Place.Id == "books") VillageBuilder.AddBooks(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BookSalt)));
             if (card.Place.Id == "burnt") VillageBuilder.AddRubble(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BurntSalt)));
+            if (leads && !center) Leaders.Enthrone(zm, zone, plan);
+            Leaders.Entitle(zm, zone);
             VillageBuilder.AssignRaces(zone, zm.NationAt(wx, wy), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Races.FolkSalt)),
                 card.Place.Id == "between" ? card.Nation.Neighbor : null, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.SideSalt)));
             Person.NamePeople(zone, zm, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Names.PeopleSalt)),
                 Person.LeanOf(card.Nation.Life.Id), new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, Person.TemperSalt)));
             VillageTrades.Fill(zm, zone, land, trades: center);
             RoadShape.IntoVillage(zm, zone, plan.Square.Center);
-            VillageBuilder.AssignBeds(zone, plan, elder: center, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BedSalt)));
+            VillageBuilder.AssignBeds(zone, plan, elder, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.BedSalt)));
             VillageBuilder.AddKitchen(zone, new Random(zm.ZoneSeed(wx, wy, Zone.SurfaceZ, VillageBuilder.KitchenSalt)));
             if (center) WorkHouses.OpenKitchen(zm, zone);
             return zone;

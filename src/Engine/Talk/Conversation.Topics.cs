@@ -1,6 +1,6 @@
 namespace FantasyExploration.Engine;
 
-// 跟誰聊得到什麼（使用者定：不要每個人都是同一排選項）。答不出來的不列；村長、開店的聊自己份內的，村民各知道兩件事
+// 跟誰聊得到什麼（使用者定：不要每個人都是同一排選項）。答不出來的不列；首領、開店的聊自己份內的，村民各知道兩件事
 public sealed partial class Conversation
 {
     // 一個村民知道幾件事（Claude 定）

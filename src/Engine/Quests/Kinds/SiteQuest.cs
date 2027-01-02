@@ -73,6 +73,7 @@ public sealed partial class GameState
 
         public override (string Foe, string Place, string Thing) Deed(Quest q) => ("", q.TargetName, "");
 
+        public override string Favor(Quest q) => $"找到{q.TargetName}";
         public override string Ask(Conversation c, Quest q) => c.Line(c.Suited($"quest.site.{q.Story}"), ("place", q.TargetName)) + c.WayTo(q);
         public override (string You, string Answer) Why(Conversation c, Quest q) => ("you.site.why", c.Line(c.Suited("site.why")));
         // 那裡住著誰

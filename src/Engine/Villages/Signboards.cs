@@ -38,7 +38,7 @@ public static class Signboards
     private static List<string> ShopsNamed(string text) => Words.Where(w => (w.Value == text || w.Value.Replace('鋪', '攤') == text)
         && GameObjectFactory.Has(w.Key) && GameObjectFactory.Template(w.Key)!.IsTrader).Select(w => w.Key).ToList();
 
-    // 店與村長家的掛牌是誰的：現在顧店的人、村長，不在這一層的是 null。IsPlace 是不是店或村長家
+    // 店與首領家的掛牌是誰的：現在顧店的人、首領，不在這一層的是 null。IsPlace 是不是店或首領家（國王的是城堡）
     public static (bool IsPlace, GameObject? Keeper) KeeperOf(ZoneManager zm, Zone zone, Signboard sign)
     {
         if (ShopsNamed(sign.Text) is { Count: > 0 } shops)
@@ -46,7 +46,7 @@ public static class Signboards
             var keepers = zone.Creatures.Where(o => !o.IsDead && !o.IsCompanion && (shops.Contains(o.Blueprint) || (shops.Contains(VillageBuilder.Innkeeper) && VillageBuilder.IsInnStaff(o)))).ToList();
             return (true, keepers.OrderBy(o => o.HasEffect<AsleepEffect>()).ThenBy(o => o.Blueprint == VillageBuilder.InnClerk).FirstOrDefault());
         }
-        return GameState.ElderOf(zone) is { } elder && zm.HasHouses(zone.WX, zone.WY) && VillagePlan.Of(zm, zone.WX, zone.WY).Houses[0] is var home && home.OnWall(sign.At.x, sign.At.y)
+        return GameState.ElderOf(zone) is { } elder && zm.HasHouses(zone.WX, zone.WY) && VillagePlan.Of(zm, zone.WX, zone.WY).LeaderHouse is var home && home.OnWall(sign.At.x, sign.At.y)
             ? (true, elder) : (false, null);
     }
 
@@ -91,7 +91,7 @@ public static class Signboards
 
 public sealed partial class GameState
 {
-    // 看過的掛牌裡，店與村長家的：牌上的字、那扇門、現在顧店的人（重要地點清單）
+    // 看過的掛牌裡，店與首領家的：牌上的字、那扇門、現在顧店的人（重要地點清單）
     public IEnumerable<(string Text, GameObject Door, GameObject? Keeper)> SeenShops() =>
         from o in Zone.AllObjects()
         let sign = o.GetPart<Signboard>()

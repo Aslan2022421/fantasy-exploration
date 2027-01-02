@@ -9,7 +9,7 @@ public sealed partial class GameState
     {
         // 問有沒有事時照這個順序輪；跑腿的（IsErrand）排在後面，順序打散。要改順序，同一個種子託的事就會變
         public static readonly QuestType[] All =
-            { new SiteQuest(), new GreatBeastQuest(), new IntruderQuest(), new LetterQuest(), new GoodsQuest(), new ParcelQuest(), new GatherQuest() };
+            { new SiteQuest(), new GreatBeastQuest(), new IntruderQuest(), new LetterQuest(), new GoodsQuest(), new ParcelQuest(), new GatherQuest(), new SalveQuest() };
 
         public static QuestType Of(Quest q) => All.First(t => t.Is(q));
 
@@ -36,6 +36,15 @@ public sealed partial class GameState
         // 第 turn 件輪到這一種時是什麼事（跑腿的用 Make）；沒有是 null
         public virtual Quest? Offer(GameState g, int turn) => null;
         public virtual Quest? Make(GameState g, Random r) => null;
+
+        // 接在 before 後面的下一件（GameState.Followups）；沒有、或還不到時候是 null
+        public virtual Quest? Follow(GameState g, Quest before, Random r) => null;
+
+        // 回報完了；count 是交了幾份
+        public virtual void Finished(GameState g, Quest q, int count) { }
+
+        // q 是不是這樣接在 before 後面的（Follow 做出來的那一種）
+        public virtual bool Follows(Quest before, Quest q) => false;
 
         // 測試模式直接要這一種（word 是 Quest.Word）：不管輪到誰、隔了幾天；做不出來是 null
         public virtual Quest? ForTest(GameState g, string word, Random r) => Kind.ToString().ToLowerInvariant() != word ? null : IsErrand ? Make(g, r) : Offer(g, r.Next(10_000));
@@ -102,7 +111,17 @@ public sealed partial class GameState
         // 村民傳的那件事寫什麼
         public virtual (string Foe, string Place, string Thing) Deed(Quest q) => ("", "", q.TargetName);
 
+        // 村民傳的時候有自己的句子（news. 後面的字）；沒有是空的
+        public virtual string Tale(GameState g, Quest q) => q.Before == 0 ? "" : "fame";
+
+        // 別人提起這一件時怎麼說：「幫某某送信」的後半
+        public virtual string Favor(Quest q) => $"送{q.TargetName}";
+
         // ---- 說話 ----
+
+        // 冒險者怎麼問起這件事；收件人收下時怎麼說（台詞編號）
+        public virtual string Opening => "you.help";
+        public virtual string Receive(Conversation c, Quest q) => $"receive.{q.Word}";
 
         // 託的時候怎麼講
         public abstract string Ask(Conversation c, Quest q);
@@ -117,6 +136,9 @@ public sealed partial class GameState
 
         // 做到一半回去問
         public abstract string Progress(Conversation c, Quest q);
+
+        // 做完了他怎麼說（台詞編號）
+        public virtual string Done(Conversation c, Quest q) => $"done.{q.Word}";
 
         // 做完了回去說的那一句
         public virtual TalkOption Report(Conversation c, Quest q) => c.Report(q);

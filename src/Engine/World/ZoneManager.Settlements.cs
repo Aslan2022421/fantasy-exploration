@@ -12,6 +12,9 @@ public sealed partial class ZoneManager
     // 說話時怎麼叫那個聚落：村莊說「村子」，其他照種類說
     public string SpokenKind(int wx, int wy) => SettlementAt(wx, wy) is { Kind: SettlementKind.Village } ? "村子" : KindName(wx, wy);
 
+    // 那裡的首領怎麼稱呼，連郊外；不在聚落裡的叫村長
+    public string LeaderTitle(int wx, int wy) => SettlementAt(wx, wy)?.Leader ?? "村長";
+
     // 替聚落取名用自己的亂數
     private const int TownNameSalt = 133;
 

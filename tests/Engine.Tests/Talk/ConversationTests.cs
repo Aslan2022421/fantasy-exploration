@@ -225,7 +225,7 @@ public class ConversationTests
         c.Rewarded();
         // 同一個人再有事時記得上次
         var next = g.OffersHere[0];
-        (next.GiverId, next.Giver) = (q.GiverId, q.Giver);
+        (next.GiverId, next.Giver, next.Before) = (q.GiverId, q.Giver, 0);
         Assert.Contains("上次" + q.TargetName, Choose(new Conversation(g, giver), You("you.help")).Text);
     }
 

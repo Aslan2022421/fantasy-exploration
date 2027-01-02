@@ -48,8 +48,9 @@ public sealed class VillagePlan
 
     private readonly bool[,] walls = new bool[Zone.Width, Zone.Height];
 
-    // 第一間是村長的
+    // 第一間是首領的；國王住的那一區沒有別的首領，他住城堡（Leaders）
     public List<House> Houses { get; } = new();
+    public House LeaderHouse => HouseOf(WorkHouses.Castle) ?? Houses[0];
 
     // 這一行的房子；沒有是 null
     public House? HouseOf(string use) => Houses.FirstOrDefault(h => h.Use == use);

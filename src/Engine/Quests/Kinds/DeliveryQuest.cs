@@ -20,12 +20,13 @@ public sealed partial class GameState
         public virtual string Cargo(Quest q) => q.TargetName;
         protected virtual string TitleOf(Quest q) => $"把{q.TargetName}送給{q.Receiver}";
 
-        // 挑一個聚落與那裡的一個人。那裡的人先生成好，名字才對得上；先生成的不算去過
-        protected Quest? SendTo(GameState g, List<(int x, int y)> villages, Random r, Quest q)
+        // 挑一個聚落與那裡的一個人（pick 是指定找誰，不然用抽的）。那裡的人先生成好，名字才對得上；先生成的不算去過
+        protected Quest? SendTo(GameState g, List<(int x, int y)> villages, Random r, Quest q, Func<Zone, GameObject?>? pick = null)
         {
             if (villages.Count == 0) return null;
             var to = villages[r.Next(villages.Count)];
-            var folk = g.World.GetZone(to.x, to.y, Zone.SurfaceZ).Creatures.Where(o => o.HasPart<Talker>() && !o.IsDead && !o.IsCompanion).ToList();
+            var there = g.World.GetZone(to.x, to.y, Zone.SurfaceZ);
+            var folk = pick != null ? new[] { pick(there) }.OfType<GameObject>().ToList() : there.Creatures.Where(o => o.HasPart<Talker>() && !o.IsDead && !o.IsCompanion).ToList();
             if (folk.Count == 0) return null;
             var who = folk[r.Next(folk.Count)];
             (q.Target, q.ReceiverId, q.Receiver, q.Place) = (ZoneManager.MakeId(to.x, to.y, Zone.SurfaceZ), who.EnsureId(), Person.Of(who).Name, g.VillageName(to.x, to.y));
@@ -93,7 +94,7 @@ public sealed partial class GameState
     // 這個人要收你手上的哪一件委託，寫在重要地點清單的名字後面；沒有是空的
     public string ReceiveText(GameObject who) => Quests.FirstOrDefault(q => q is { IsDelivery: true, TurnedIn: false } && Receives(who, q)) is { Type: DeliveryQuest kind } q ? $"{kind.Cargo(q)}的收件人" : "";
 
-    // 收件人本人；人不在了就由那個村子的村長代收，村長也不在就誰都行
+    // 收件人本人；人不在了就由那個聚落的首領代收，首領也不在就誰都行
     private bool Receives(GameObject who, Quest q) => StandsFor(who, q.ReceiverId, q.Target);
 
     // 查看時寫這是要送給誰的；不是要送的是空的

@@ -21,8 +21,8 @@ public sealed partial class GameState
             if (!g.Quests.Any(q => q.GiverZone == town.Id)) return null;
             var r = new Random(world.ZoneSeed(town.WX, town.WY, town.Z, Salt + turn));
             if (r.Next(OneIn) != 0) return null;
-            // 村長的這件事已經拒絕過：改託別的
-            if (ElderOf(town)?.GetPart<Person>() is { Refused: > 0 }) return null;
+            // 首領的這件事已經拒絕過：改託別的
+            if (g.LeaderOf(town.WX, town.WY)?.GetPart<Person>() is { Refused: > 0 }) return null;
             return Hunt(g, anyStrength: false);
         }
 
@@ -54,7 +54,7 @@ public sealed partial class GameState
             || g.Deeds.Any(d => d.Kind == DeedKind.Big && (d.WX, d.WY) == (l.WX, l.WY));
 
         // 巨獸還活著，而且沒拒絕過
-        public override bool StillNeeded(GameState g, Quest q) => !IsSlain(g, q.SiteId) && g.Town.CreatureWithId(q.GiverId)?.GetPart<Person>() is not { Refused: > 0 };
+        public override bool StillNeeded(GameState g, Quest q) => !IsSlain(g, q.SiteId) && g.PersonWith(q.GiverId)?.GetPart<Person>() is not { Refused: > 0 };
 
         public override List<GameObject> Givers(GameState g, Quest q, List<GameObject> folk) => folk.Where(IsElder).ToList();
 
@@ -62,6 +62,8 @@ public sealed partial class GameState
         public override bool CountsKill(Quest q, GameObject dead) => dead.Tags.GetValueOrDefault(LairBuilder.Tag) == q.SiteId;
 
         public override (string Foe, string Place, string Thing) Deed(Quest q) => (q.TargetName, "", "");
+
+        public override string Favor(Quest q) => $"打倒{q.TargetName}";
 
         private static (string, string) Kills(Conversation c, Quest q) => ("kills", (GreatBeasts.Find(c.Game.World, q.SiteId)?.Kills ?? 0).ToString());
 

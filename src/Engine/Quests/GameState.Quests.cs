@@ -94,14 +94,16 @@ public sealed partial class GameState
         count = q.Type.Amount(this, q, count);
         if (q.Type.HandIn(this, q, count) is { } pay) rewards.Insert(0, pay);
         var reputation = ReputationFor(q);
+        q.StoodIn = Gone(q.IsDelivery ? q.ReceiverId : q.GiverId);
         Close(q, "");
+        q.Type.Finished(this, q, count);
         var names = string.Join("、", rewards.Select(o => o.Name));
         Log.Add($"任務「{q.Title}」完成了，你拿到{names}。");
         foreach (var o in rewards) Stow(o);
         AwardXp(q.Type.Xp(count));
         var (wx, wy) = ZoneOf(q.GiverZone);
         var (foe, place, thing) = q.Type.Deed(q);
-        AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, foe, place, thing, q.Giver);
+        AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, foe, place, thing, q.Giver, q.Type.Tale(this, q), q.IsDelivery && !q.StoodIn ? q.Target : "", q.Receiver);
         // 每次交都加那一村的聲望（自訂：Qud 一村只有一兩個任務）
         ChangeReputation(Factions.OfVillage(wx, wy), reputation);
         return names;

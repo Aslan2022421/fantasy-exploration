@@ -24,6 +24,11 @@ public sealed partial class Conversation
     private readonly bool known;
 
     internal bool IsElder => who.GetPart<Talker>() is { QuestGiver: true };
+    // 指揮官與國王有自己的幾句話，寫在台詞編號後面；市長沿用村長的
+    private string LeaderWord => game.World.SettlementAt(game.Zone.WX, game.Zone.WY)?.Kind switch
+    {
+        SettlementKind.Outpost or SettlementKind.Fortress => "commander", SettlementKind.Castle => "king", _ => "elder",
+    };
     internal bool IsMerchant => who.IsTrader;
     // 開店的是哪一種：商人、鐵匠、藥師各有自己的幾句話，寫在台詞編號後面
     internal string Trade => ShopKind.Of(who).Word;
@@ -98,7 +103,8 @@ public sealed partial class Conversation
     private Nation Here => game.World.NationAt(game.Zone.WX, game.Zone.WY);
     private string Dir(int wx, int wy) => GameState.Compass(wx - game.Zone.WX, wy - game.Zone.WY);
     internal string Way(int wx, int wy) => (wx, wy) == (game.Zone.WX, game.Zone.WY) ? "附近" : Dir(wx, wy) + "邊";
-    private GameObject? ElderHere => game.Zone.Creatures.FirstOrDefault(o => !o.IsDead && o.GetPart<Talker>() is { QuestGiver: true });
+    private GameObject? ElderHere => game.LeaderOf(game.Zone.WX, game.Zone.WY);
+    private string LeaderTitle => game.World.LeaderTitle(game.Zone.WX, game.Zone.WY);
     private string? Elder => ElderHere is { } e ? Person.Of(e).Name : null;
 
     private string Greeting()
@@ -109,7 +115,7 @@ public sealed partial class Conversation
             : GameState.ReputationLevel(game.ReputationWith(who.GetPart<Brain>()?.Faction ?? "")) switch { > 0 => "greet.liked", < 0 => "greet.disliked", _ => "" };
         var name = ("name", me.Name);
         if (me.Met) return special != "" ? Line(special) : Line("greet.again");
-        return special != "" ? Line(special) + Line("greet.name", name) : Line(IsElder ? "greet.first.elder" : IsMerchant ? $"greet.first.{Trade}" : "greet.first", name);
+        return special != "" ? Line(special) + Line("greet.name", name) : Line(IsElder ? $"greet.first.{LeaderWord}" : IsMerchant ? $"greet.first.{Trade}" : "greet.first", name);
     }
 
     // ---- 各個話題 ----
@@ -118,15 +124,17 @@ public sealed partial class Conversation
     {
         var news = game.NewsFor(me);
         if (news.Count == 0) { Say(Line("news.none")); return; }
-        var lines = news.Select(n => Line($"news.{n.Deed.Kind}.{n.How}", ("way", Way(n.Deed.WX, n.Deed.WY)), ("there", game.World.TownName(n.Deed.WX, n.Deed.WY)), ("foe", n.Deed.Foe), ("place", n.Deed.Place), ("thing", n.Deed.Thing), ("giver", n.Deed.Who != "" ? n.Deed.Who : Elder ?? "村長"))).ToList();
-        // 幫村長做的事本來就是衝著你說的，不接感想，也不用自己承認
-        if (news.All(n => GameState.IsChore(n.Deed.Kind))) { Say(string.Join("\n", lines)); return; }
+        // 接續的委託有自己的句子；收件的聚落照平常的說，講收到的那個人
+        string Own((Deed Deed, string How) n) => game.CameHere(n.Deed) ? "" : $"news.{n.Deed.Tale}.{n.How}";
+        var lines = news.Select(n => Line(Speech.Has(Own(n)) ? Own(n) : $"news.{n.Deed.Kind}.{n.How}", ("way", Way(n.Deed.WX, n.Deed.WY)), ("there", game.World.TownName(n.Deed.WX, n.Deed.WY)), ("foe", n.Deed.Foe), ("place", n.Deed.Place), ("thing", n.Deed.Thing), ("giver", game.CameHere(n.Deed) ? n.Deed.Receiver : n.Deed.Who != "" ? n.Deed.Who : Elder ?? LeaderTitle))).ToList();
+        // 幫人做的事本來就是衝著你說的，不接感想；接續的那幾句不是，照樣接，也不用自己承認
+        if (news.All(n => GameState.IsChore(n.Deed.Kind) && !Speech.Has(Own(n)))) { Say(string.Join("\n", lines)); return; }
         Say(string.Join("\n", lines) + Line("news.tail"), new() { (You("you.me"), () => Line("me")) });
     }
 
     private void HowAreYou()
     {
-        if (IsMerchant || IsElder) { Say(Line(IsMerchant ? $"how.{Trade}" : "how.elder")); return; }
+        if (IsMerchant || IsElder) { Say(Line(IsMerchant ? $"how.{Trade}" : $"how.{LeaderWord}")); return; }
         var lair = game.NearbyLair() is { } near && !game.IsCleared(near) ? near : null;
         // 市集的人在這裡沒有自己的屋子，那兩句換掉
         var can = AtMarket ? new List<string> { "how.market" } : new List<string> { "how.walk", "how.dust" };
@@ -146,10 +154,10 @@ public sealed partial class Conversation
             : species is { Race2.Length: > 0 } ? Line("from.mixed", nation, ("a", Races.Get(species.Race).Name), ("b", Races.Get(species.Race2).Name))
             : Line("from", nation);
         var more = new List<(string, Func<string>)>();
-        if (!IsElder && ElderHere is { } elder) more.Add((You("you.elder"), () => Line("elder", ("elder", Person.Of(elder).Name), ("dir", GameState.Compass(elder.X - who.X, elder.Y - who.Y)))));
+        if (!IsElder && ElderHere is { } elder) more.Add((You("you.elder", ("leader", LeaderTitle)), () => Line("elder", ("elder", Person.Of(elder).Name), ("dir", DirTo(elder)))));
         more.Add((You("you.nationpast", nation), () =>
         {
-            // 村長講建國，其他人講後來的那件大事
+            // 首領講建國，其他人講後來的那件大事
             var fact = game.World.History.Of[Here.Id][IsElder ? NationHistory.FoundedFact : NationHistory.PastFact];
             game.Learn(fact);
             return Past(fact);

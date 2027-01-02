@@ -160,7 +160,7 @@
     <part Name="Physics" Weight="1" />
     <tag Name="Category" Value="任務物品" />
     <tag Name="NoDamage" />
-    <description>村長託你找的東西。</description>
+    <description>別人託你找的東西。</description>
   </object>
 
   <!-- 託冒險者送的信與貨箱：名字、重量、給誰的在接下時填（GameState.Errands） -->
@@ -206,6 +206,7 @@
     <description>背著一個裝草藥的簍子，指甲縫是綠的。</description>
   </object>
 
+  <!-- 聚落的首領：稱呼照聚落的種類換（Leaders） -->
   <object Name="VillageElder" Inherits="Villager">
     <part Name="Render" DisplayName="村長" Color="LightCyan" />
     <part Name="Brain" Wanders="false" />

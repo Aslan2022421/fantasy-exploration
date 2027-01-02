@@ -75,12 +75,21 @@ internal sealed partial class TradeWindow
 
     private void DrawFooter()
     {
-        var diff = Balance();
-        var summary = diff > 0 ? $"你付 {diff} 枚" : diff < 0 ? $"對方付 {-diff} 枚" : "剛好";
-        var buyTotal = Money(BuyTotal());
-        var sellTotal = Money(SellTotal());
-        var end = 2 + UiText.Print(this, 2, TotalsY, $"合計　買 {buyTotal}　賣 {sellTotal}　差額　{summary}", Color.White);
-        if (game.CoinsShort(BuyList(), SellList(), trader) is > 0 and var missing) UiText.Print(this, end, TotalsY, $"　還差 {missing} 枚", Warning);
+        if (trader.IsCompanion)
+        {
+            int load = GameState.WeightAfterTrade(trader, SellList(), BuyList());
+            UiText.Print(this, 2, TotalsY, $"成交後同伴負重 {load}/{trader.MaxCarriedWeight}",
+                load > trader.MaxCarriedWeight ? Warning : Color.White);
+        }
+        else
+        {
+            var diff = Balance();
+            var summary = diff > 0 ? $"你付 {diff} 枚" : diff < 0 ? $"對方付 {-diff} 枚" : "剛好";
+            var buyTotal = Money(BuyTotal());
+            var sellTotal = Money(SellTotal());
+            var end = 2 + UiText.Print(this, 2, TotalsY, $"合計　買 {buyTotal}　賣 {sellTotal}　差額　{summary}", Color.White);
+            if (game.CoinsShort(BuyList(), SellList(), trader) is > 0 and var missing) UiText.Print(this, end, TotalsY, $"　還差 {missing} 枚", Warning);
+        }
         var head = $"錢幣　你 {game.Coins}　{trader.Name} {GameState.CoinsOf(trader)}　成交後負重 ";
         var weight = ProjectedWeight();
         var x = 2 + UiText.Print(this, 2, CoinsY, head, Color.White);

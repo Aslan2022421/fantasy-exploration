@@ -192,6 +192,11 @@ internal sealed partial class TradeWindow : Console
         var buyList = BuyList();
         var sellList = SellList();
         if (buyList.Count == 0 && sellList.Count == 0) return;
+        if (trader.IsCompanion && sellList.Count > 0 && GameState.WeightAfterTrade(trader, sellList, buyList) > trader.MaxCarriedWeight)
+        {
+            Ask($"{trader.Name}會超重，走不動也跟不上你。還要交給他嗎？", () => Settle(false));
+            return;
+        }
         if (game.CoinsShort(buyList, sellList, trader) > 0) { Settle(false); return; }
         var diff = Balance();
         if (diff > 0) Ask($"你付 {diff} 枚錢幣，成交嗎？", () => Settle(false));

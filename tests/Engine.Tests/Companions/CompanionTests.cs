@@ -41,6 +41,25 @@ public class CompanionTests
         Assert.True(g.IsHostile(victim));
     }
 
+    [Fact]
+    public void 同伴超重照收_不能走也不換區()
+    {
+        var g = new GameState(4);
+        var mate = Mate(g);
+        var ore = GameObjectFactory.Create("IronOre");
+        ore.GetPart<Stacker>()!.Count = 100;
+        g.Bag.Add(ore);
+        var home = g.Zone;
+        var pos = (mate.X, mate.Y);
+        Assert.True(g.Trade(mate, [], [(ore, 100)]));
+        Assert.True(mate.IsOverburdened);
+        Assert.False(mate.IsMobile);
+        g.Wait();
+        Assert.Equal(pos, (mate.X, mate.Y));
+        g.GoTo(home.WX + 1, home.WY);
+        Assert.Same(home, mate.Zone);
+    }
+
     // ---- 入隊、離隊 ----
 
     [Theory]

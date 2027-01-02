@@ -29,7 +29,7 @@ public class ItemTests
         var g = new GameState(1);
         Assert.Equal("銅長劍", g.Body.In("RightHand")!.Name);
         Assert.Equal("皮甲", g.Body.In("Body")!.Name);
-        Assert.Equal((2, 6, 34, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
+        Assert.Equal((2, 6, 33, 240), (g.Player.ArmorValue, g.Player.DodgeValue, g.Player.CarriedWeight, g.Player.MaxCarriedWeight));
     }
 
     // 真的開新的一局時多帶的：盾牌、鞋子穿上，肉乾、草藥、火把與 20 枚錢幣在背包；走得動、存得起來

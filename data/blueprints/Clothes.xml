@@ -11,7 +11,7 @@
   <!-- Woven Tunic；DF tunic -->
   <object Name="ClothTunic" Inherits="Equipment">
     <part Name="Render" DisplayName="布束腰外衣" RenderString="]" Color="LightGray" />
-    <part Name="Physics" Weight="5" />
+    <part Name="Physics" Weight="2" />
     <part Name="Armor" WornOn="Body" AV="1" DV="2" />
     <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="護甲" />
@@ -25,7 +25,7 @@
   <!-- Cloth Robe；DF robe -->
   <object Name="ClothRobe" Inherits="Equipment">
     <part Name="Render" DisplayName="布長袍" RenderString="]" Color="LightGray" />
-    <part Name="Physics" Weight="5" />
+    <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Body" AV="1" />
     <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="護甲" />
@@ -94,7 +94,7 @@
   <!-- Pocketed Vest；DF vest -->
   <object Name="ClothVest" Inherits="Equipment">
     <part Name="Render" DisplayName="布背心" RenderString="]" Color="LightGray" />
-    <part Name="Physics" Weight="2" />
+    <part Name="Physics" Weight="1" />
     <part Name="Armor" WornOn="Body" AV="0" DV="1" CarryBonus="5" />
     <part Name="Commerce" Value="25" />
     <tag Name="Category" Value="護甲" />
@@ -134,7 +134,7 @@
   <!-- Quilted Shawl；DF cape -->
   <object Name="WoolCape" Inherits="Equipment">
     <part Name="Render" DisplayName="羊毛披肩" RenderString="]" Color="LightRed" />
-    <part Name="Physics" Weight="1" />
+    <part Name="Physics" Weight="2" />
     <part Name="Armor" WornOn="Back" AV="0" DV="-1" ColdResist="10" />
     <part Name="Commerce" Value="4" />
     <tag Name="Category" Value="護甲" />
@@ -147,7 +147,7 @@
   <!-- Issachari Sun Veil；DF face veil。Qud 放在 Armor 2C、3C，它是第 1 階，所以放 Armor 1C -->
   <object Name="FaceVeil" Inherits="Equipment">
     <part Name="Render" DisplayName="面紗" RenderString="]" Color="Yellow" />
-    <part Name="Physics" Weight="2" />
+    <part Name="Physics" Weight="1" />
     <part Name="Armor" WornOn="Face" AV="0" DV="1" HeatResist="10" />
     <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="護甲" />
@@ -187,7 +187,7 @@
   <!-- Sandals of the River-Wives（MoveCostMultiplier −5）；DF sandal -->
   <object Name="Sandals" Inherits="Equipment">
     <part Name="Render" DisplayName="涼鞋" RenderString="]" Color="Brown" />
-    <part Name="Physics" Weight="2" />
+    <part Name="Physics" Weight="1" />
     <part Name="Armor" WornOn="Feet" AV="0" MoveSpeed="5" />
     <part Name="Commerce" Value="15" />
     <tag Name="Category" Value="護甲" />
@@ -240,7 +240,7 @@
   <!-- Nylon Bodypack；DF backpack -->
   <object Name="LeatherBackpack" Inherits="Equipment">
     <part Name="Render" DisplayName="皮背包" RenderString="]" Color="Brown" />
-    <part Name="Physics" Weight="10" />
+    <part Name="Physics" Weight="5" />
     <part Name="Armor" WornOn="Back" AV="0" CarryBonus="20" />
     <part Name="Commerce" Value="75" />
     <tag Name="Category" Value="護甲" />

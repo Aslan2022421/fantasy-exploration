@@ -71,11 +71,7 @@ internal sealed partial class TradeWindow
     private double SellTotal() => SellList().Sum(p => game.SellPrice(p.Item, trader) * p.Count);
 
     // 成交後的負重：身上的加上要買的、扣掉要賣的（一疊按比例算）
-    private int ProjectedWeight()
-    {
-        static int WeightOf((GameObject Item, int Count) p) => (int)Math.Round((double)p.Item.Weight * p.Count / Math.Max(1, p.Item.Count));
-        return game.Player.CarriedWeight + BuyList().Sum(WeightOf) - SellList().Sum(WeightOf);
-    }
+    private int ProjectedWeight() => GameState.WeightAfterTrade(game.Player, BuyList(), SellList());
 
     private void DrawFooter()
     {

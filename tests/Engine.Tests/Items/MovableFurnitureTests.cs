@@ -2,7 +2,7 @@ using FantasyExploration.Engine;
 
 namespace FantasyExploration.Engine.Tests;
 
-// T5 家具可以搬（D7-14）：箱子可以撿（重量 1 加內容）、床桌門不行、裡面東西跟著走、背包裡也能開、
+// T5 家具可以搬（D7-14）：箱子可以撿（重量 30 加內容）、床桌門不行、裡面東西跟著走、背包裡也能開、
 // 箱子不能放進自己或裝著它的箱子、負重與存檔算到內容、自動撿略過家具
 public class MovableFurnitureTests
 {
@@ -25,18 +25,18 @@ public class MovableFurnitureTests
     }
 
     [Fact]
-    public void 箱子重量是一加裡面的東西_撿走內容跟著走_負重算進去()
+    public void 箱子重量是三十加裡面的東西_撿走內容跟著走_負重算進去()
     {
         var g = Quiet(2);
         var chest = ChestHere(g);
         var sword = GameObjectFactory.Create("BronzeBattleAxe");
         chest.GetPart<Inventory>()!.Add(sword);
-        Assert.Equal(1 + 5, chest.Weight);
+        Assert.Equal(30 + 5, chest.Weight);
         var before = g.Player.CarriedWeight;
         g.PickUp(chest);
         Assert.Contains(chest, g.Bag.Objects);
         Assert.Same(sword, Assert.Single(chest.GetPart<Inventory>()!.Objects));
-        Assert.Equal(before + 6, g.Player.CarriedWeight);
+        Assert.Equal(before + 35, g.Player.CarriedWeight);
         Assert.Same(sword, chest.GetPart<Inventory>()!.Objects[0]);
     }
 

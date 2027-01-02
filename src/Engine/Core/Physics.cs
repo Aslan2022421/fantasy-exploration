@@ -5,6 +5,9 @@ public sealed class Physics : Part, IHandle<EnteringCellEvent>, IHandle<TakeDama
 {
     public bool Solid { get; set; }
     public int Weight { get; set; }
+    // 細小物品湊滿一捆才算重。
+    public int PerPound { get; set; } = 1;
+    public double Pounds(int count) => (double)Weight * count / PerPound;
     public bool Takeable { get; set; }
 
     // 主人是哪一派（對到 Brain.Faction）；動了他們的東西，看到的人會翻臉

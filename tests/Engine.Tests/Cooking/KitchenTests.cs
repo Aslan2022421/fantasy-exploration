@@ -125,7 +125,7 @@ public class KitchenTests
         Assert.Equal(0, Have(g, raw));
         var made = g.Bag.Objects.Single(o => o.HasPart<Food>());
         Assert.Equal((name, 2 * number, value), (made.BaseName, made.Count, made.GetPart<Commerce>()!.Value));
-        Assert.Equal(raw.EndsWith("Meat") ? 2 * number : 0, made.Weight);
+        Assert.Equal(raw switch { "ReedRoot" => 0, "ColdBerry" => 2, _ => 2 * number }, made.Weight);
         Assert.False(made.GetPart<Food>()!.IllOnEat);
         Assert.Equal(turn, g.TurnsSurvived);
         // 醃過的不能再醃

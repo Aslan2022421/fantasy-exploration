@@ -61,6 +61,7 @@
     <part Name="Commerce" Value="0.1" />
     <part Name="Ingredient" Kind="Regen" />
     <description>漿果搗爛了用火熬過，裡面還看得到果肉。</description>
+    <part Name="Physics" Weight="1" PerPound="5" />
   </object>
 
   <object Name="ReedRootSheaf" Inherits="PreservedFood">
@@ -68,22 +69,26 @@
     <part Name="Commerce" Value="0.01" />
     <part Name="Ingredient" Kind="LessFatigue" />
     <description>幾段蘆葦根排整齊，用細繩紮成一束。</description>
+    <part Name="Physics" Weight="1" PerPound="36" />
   </object>
 
   <object Name="DriedBanana" Inherits="PreservedFood">
     <part Name="Render" DisplayName="香蕉乾" Color="Yellow" />
     <part Name="Commerce" Value="8" />
     <description>切成片曬乾的，邊緣捲了起來。</description>
+    <part Name="Physics" Weight="1" />
   </object>
 
   <!-- 照香蕉乾（使用者定） -->
   <object Name="DriedMango" Inherits="DriedBanana">
     <part Name="Render" DisplayName="芒果乾" Color="LightRed" />
     <description>切成長條曬乾的，嚼起來有韌性。</description>
+    <part Name="Physics" Weight="1" />
   </object>
 
   <object Name="DriedPapaya" Inherits="DriedBanana">
     <part Name="Render" DisplayName="木瓜乾" Color="Brown" />
     <description>切成塊曬乾的，表面皺皺的。</description>
+    <part Name="Physics" Weight="1" />
   </object>
 </objects>

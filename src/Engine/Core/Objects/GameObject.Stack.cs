@@ -9,14 +9,15 @@ public sealed partial class GameObject
     public int Count => GetPart<Stacker>()?.Count ?? 1;
 
     // 整疊的重量，容器連裡面的東西（一層一層加）與液體一起算（T5）。附加特性讓一個變輕，整疊加總後才捨去小數
-    public int Weight
+    public int Weight => WeightFor(Count);
+
+    public int WeightFor(int count)
     {
-        get
-        {
-            var own = (GetPart<Physics>()?.Weight ?? 0) * (GetPart<ItemMods>()?.WeightFactor ?? 1) * Count + (GetPart<LiquidVolume>()?.Weight ?? 0);
-            var contents = GetPart<Inventory>()?.Objects.Sum(o => o.Weight) ?? 0;
-            return (int)(own + contents);
-        }
+        if (count <= 0) return 0;
+        var own = (GetPart<Physics>()?.Pounds(count) ?? 0) * (GetPart<ItemMods>()?.WeightFactor ?? 1);
+        var liquid = GetPart<LiquidVolume>()?.Weight ?? 0;
+        var contents = GetPart<Inventory>()?.Objects.Sum(o => o.Weight) ?? 0;
+        return (int)(own + liquid + contents);
     }
 
     // 家具（T5）：有容器或門的那些（箱子、桌子、門），自動撿一律略過；藍圖標 Furniture 的也算

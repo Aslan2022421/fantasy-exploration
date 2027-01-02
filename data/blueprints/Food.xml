@@ -109,7 +109,7 @@
 
   <object Name="ReedRoot" Inherits="Food">
     <part Name="Render" DisplayName="蘆葦根" Color="Cyan" />
-    <part Name="Physics" Weight="0" />
+    <part Name="Physics" Weight="1" PerPound="12" />
     <part Name="Food" />
     <part Name="Preservable" Result="ReedRootSheaf" Number="3" />
     <tag Name="Cap" Value="30" />

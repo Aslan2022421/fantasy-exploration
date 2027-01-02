@@ -74,7 +74,7 @@
   <!-- EyelessCrabShell -->
   <object Name="CrabShield" Inherits="Equipment">
     <part Name="Render" DisplayName="蟹殼盾" RenderString="}" Color="LightRed" />
-    <part Name="Physics" Weight="19" />
+    <part Name="Physics" Weight="10" />
     <part Name="Shield" WornOn="Hand" AV="4" DV="-3" />
     <part Name="Commerce" Value="50" />
     <tag Name="Category" Value="盾" />
@@ -115,7 +115,7 @@
   <!-- Elastyne Slippers -->
   <object Name="RidingBoots" Inherits="Equipment">
     <part Name="Render" DisplayName="馬靴" RenderString="]" Color="Brown" />
-    <part Name="Physics" Weight="1" />
+    <part Name="Physics" Weight="4" />
     <part Name="Armor" WornOn="Feet" AV="0" DV="2" MoveSpeed="10" />
     <part Name="Commerce" Value="25" />
     <tag Name="Category" Value="護甲" />
@@ -129,7 +129,7 @@
   <!-- Elastyne Gloves -->
   <object Name="FalconerGloves" Inherits="Equipment">
     <part Name="Render" DisplayName="馴鷹手套" RenderString="]" Color="Brown" />
-    <part Name="Physics" Weight="1" />
+    <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Hands" AV="0" DV="2" Agility="1" />
     <part Name="Commerce" Value="25" />
     <tag Name="Category" Value="護甲" />
@@ -156,7 +156,7 @@
   <!-- Mirrorshades -->
   <object Name="IronMask" Inherits="Equipment">
     <part Name="Render" DisplayName="鐵面具" RenderString="]" Color="DarkGray" />
-    <part Name="Physics" Weight="1" />
+    <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Face" AV="0" Charisma="1" />
     <part Name="Commerce" Value="40" />
     <tag Name="Category" Value="護甲" />
@@ -185,7 +185,7 @@
   <!-- Rubber Suit -->
   <object Name="StormMageRobe" Inherits="Equipment">
     <part Name="Render" DisplayName="雷術師長袍" RenderString="]" Color="LightBlue" />
-    <part Name="Physics" Weight="8" />
+    <part Name="Physics" Weight="5" />
     <part Name="Armor" WornOn="Body" AV="2" DV="1" ElectricResist="30" />
     <part Name="Commerce" Value="90" />
     <tag Name="Category" Value="護甲" />
@@ -199,7 +199,7 @@
   <!-- Plastifer Jerkin -->
   <object Name="BattlemageRobe" Inherits="Equipment">
     <part Name="Render" DisplayName="戰法師長袍" RenderString="]" Color="Blue" />
-    <part Name="Physics" Weight="20" />
+    <part Name="Physics" Weight="12" />
     <part Name="Armor" WornOn="Body" AV="3" DV="-3" HeatResist="8" ColdResist="8" AcidResist="8" ElectricResist="8" />
     <part Name="Commerce" Value="650" />
     <tag Name="Category" Value="護甲" />
@@ -213,7 +213,7 @@
   <!-- Plastifer Bonnet -->
   <object Name="BattlemageCowl" Inherits="Equipment">
     <part Name="Render" DisplayName="戰法師兜帽" RenderString="]" Color="Blue" />
-    <part Name="Physics" Weight="4" />
+    <part Name="Physics" Weight="2" />
     <part Name="Armor" WornOn="Head" AV="1" DV="1" HeatResist="5" ColdResist="5" AcidResist="5" ElectricResist="5" />
     <part Name="Commerce" Value="350" />
     <tag Name="Category" Value="護甲" />
@@ -227,7 +227,7 @@
   <!-- Plastifer Gloves -->
   <object Name="BattlemageGloves" Inherits="Equipment">
     <part Name="Render" DisplayName="戰法師手套" RenderString="]" Color="Blue" />
-    <part Name="Physics" Weight="3" />
+    <part Name="Physics" Weight="1" />
     <part Name="Armor" WornOn="Hands" AV="1" DV="1" HeatResist="5" ColdResist="5" AcidResist="5" ElectricResist="5" />
     <part Name="Commerce" Value="350" />
     <tag Name="Category" Value="護甲" />
@@ -269,7 +269,7 @@
   <!-- Spring Boots -->
   <object Name="DuelistBoots" Inherits="Equipment">
     <part Name="Render" DisplayName="決鬥者靴" RenderString="]" Color="Red" />
-    <part Name="Physics" Weight="7" />
+    <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Feet" AV="1" MoveSpeed="15" />
     <part Name="Commerce" Value="100" />
     <tag Name="Category" Value="護甲" />
@@ -324,7 +324,7 @@
   <!-- Quartzfur Gloves -->
   <object Name="CourtMageGloves" Inherits="Equipment">
     <part Name="Render" DisplayName="宮廷法師手套" RenderString="]" Color="LightMagenta" />
-    <part Name="Physics" Weight="10" />
+    <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Hands" AV="2" DV="-1" HeatResist="6" ColdResist="6" AcidResist="6" ElectricResist="6" />
     <part Name="ReflectDamage" Percent="5" />
     <part Name="Commerce" Value="250" />
@@ -338,7 +338,7 @@
   <!-- Quartzfur Hat -->
   <object Name="CourtMageCirclet" Inherits="Equipment">
     <part Name="Render" DisplayName="宮廷法師頭環" RenderString="]" Color="LightMagenta" />
-    <part Name="Physics" Weight="10" />
+    <part Name="Physics" Weight="2" />
     <part Name="Armor" WornOn="Head" AV="2" DV="-1" HeatResist="6" ColdResist="6" AcidResist="6" ElectricResist="6" />
     <part Name="ReflectDamage" Percent="5" />
     <part Name="Commerce" Value="250" />

@@ -36,7 +36,8 @@ public sealed partial class GameState
             var inside = GameObjectFactory.Template(q.Item)!;
             var cargo = GameObjectFactory.Create("Cargo", g.rng);
             cargo.GetPart<Render>()!.DisplayName = name;
-            cargo.GetPart<Physics>()!.Weight = Math.Max(1, inside.GetPart<Physics>()!.Weight * count);
+            cargo.GetPart<Physics>()!.Weight = inside.Category == "草藥" || q.Item == "ReedRoot"
+                ? 20 : Math.Max(1, (int)inside.GetPart<Physics>()!.Pounds(count));
             cargo.Tags["Quest"] = q.Id.ToString();
             return cargo;
         }

@@ -24,6 +24,7 @@
     <part Name="Render" DisplayName="癒傷藥水" />
     <part Name="Tonic" Kind="Salve" />
     <description>喝了之後，5 回合內每回合回復生命。</description>
+    <part Name="Physics" Weight="1" PerPound="2" />
   </object>
 
   <object Name="UbernostrumPotion" Inherits="Potion">
@@ -31,30 +32,35 @@
     <part Name="Tonic" Kind="Ubernostrum" />
     <part Name="Commerce" Value="75" />
     <description>喝了之後，10 回合內每回合回復生命，最後止住流血、解毒、治好病。</description>
+    <part Name="Physics" Weight="1" PerPound="2" />
   </object>
 
   <object Name="BlazePotion" Inherits="Potion">
     <part Name="Render" DisplayName="熾血藥水" />
     <part Name="Tonic" Kind="Blaze" />
     <description>喝了動作變快、不怕火，但怕冷。要一直移動，站著不動藥效很快就沒了。</description>
+    <part Name="Physics" Weight="1" PerPound="2" />
   </object>
 
   <object Name="HulkHoneyPotion" Inherits="Potion">
     <part Name="Render" DisplayName="蠻力蜜" />
     <part Name="Tonic" Kind="HulkHoney" />
     <description>喝了力氣大增、生命上限變高、不會恐懼，但走得慢，生命會慢慢減少。</description>
+    <part Name="Physics" Weight="1" PerPound="2" />
   </object>
 
   <object Name="SkulkPotion" Inherits="Potion">
     <part Name="Render" DisplayName="夜行藥水" />
     <part Name="Tonic" Kind="Skulk" />
     <description>喝了在黑暗中看得見，夜間與地下走得快、身手靈活；地表的白天反而變慢。</description>
+    <part Name="Physics" Weight="1" PerPound="2" />
   </object>
 
   <object Name="RubbergumPotion" Inherits="Potion">
     <part Name="Render" DisplayName="韌膠藥水" />
     <part Name="Tonic" Kind="Rubbergum" />
     <description>喝了不怕電、耐敲、耐摔、容易掙脫，但護甲值變低，流血也難止住。</description>
+    <part Name="Physics" Weight="1" PerPound="2" />
   </object>
 
   <object Name="NectarPotion" Inherits="Potion">
@@ -62,12 +68,13 @@
     <part Name="Tonic" Kind="Nectar" />
     <part Name="Commerce" Value="100" />
     <description>喝了永久多 1 點屬性點。</description>
+    <part Name="Physics" Weight="1" PerPound="2" />
   </object>
 
   <!-- 繃帶：重量、價值、效果照 Qud 的 Bandage（BandageMedication 的 1d4+4）。跟藥水同一類（Qud 都是 Meds） -->
   <object Name="Bandage" Inherits="Item">
     <part Name="Render" DisplayName="繃帶" RenderString="♀" Color="LightGray" RenderLayer="5" />
-    <part Name="Physics" Takeable="true" Weight="0" />
+    <part Name="Physics" Takeable="true" Weight="1" PerPound="6" />
     <part Name="Stacker" />
     <part Name="Bandage" />
     <part Name="Commerce" Value="1" />

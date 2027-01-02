@@ -37,7 +37,7 @@
   <!-- 攤子裡的箱子，跟 Qud 一樣是空的 -->
   <object Name="MarketChest" Inherits="Object">
     <part Name="Render" DisplayName="箱子" RenderString="■" Color="Brown" RenderLayer="4" />
-    <part Name="Physics" Takeable="true" Weight="1" />
+    <part Name="Physics" Takeable="true" Weight="30" />
     <part Name="Inventory" />
     <part Name="Container" />
     <stat Name="Hitpoints" Value="25" Min="0" />

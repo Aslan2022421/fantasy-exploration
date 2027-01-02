@@ -124,7 +124,7 @@
 
   <object Name="Chest" Inherits="Object">
     <part Name="Render" DisplayName="箱子" RenderString="■" Color="Brown" RenderLayer="4" />
-    <part Name="Physics" Takeable="true" Weight="1" />
+    <part Name="Physics" Takeable="true" Weight="30" />
     <part Name="Inventory" />
     <part Name="Container" />
     <part Name="RandomItem" Table="Chest" />
@@ -166,7 +166,7 @@
   <!-- 託冒險者送的信與貨箱：名字、重量、給誰的在接下時填（GameState.Errands） -->
   <object Name="Letter" Inherits="QuestItem">
     <part Name="Render" DisplayName="信" RenderString="≡" Color="White" />
-    <part Name="Physics" Weight="0" />
+    <part Name="Physics" Weight="1" PerPound="20" />
     <description>摺得很整齊，封口滴了蠟。</description>
   </object>
 

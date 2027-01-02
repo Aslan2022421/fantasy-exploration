@@ -46,7 +46,7 @@
 
   <object Name="BronzeWarHammer" Inherits="Equipment">
     <part Name="Render" DisplayName="青銅戰鎚" RenderString="\" Color="Brown" />
-    <part Name="Physics" Weight="4" />
+    <part Name="Physics" Weight="6" />
     <part Name="MeleeWeapon" Kind="Cudgel" Verb="敲" Damage="2d2" MaxStrengthBonus="3" />
     <part Name="Commerce" Value="20" />
     <tag Name="Category" Value="近戰武器" />
@@ -71,7 +71,7 @@
 
   <object Name="BronzeArrow" Inherits="Equipment">
     <part Name="Render" DisplayName="青銅箭" RenderString="/" Color="Brown" />
-    <part Name="Physics" Weight="0" />
+    <part Name="Physics" Weight="1" PerPound="8" />
     <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="3" MinDamage="2" MaxDamage="4" />
     <part Name="Commerce" Value="0.02" />
     <tag Name="Category" Value="彈藥" />
@@ -143,7 +143,7 @@
 
   <object Name="IronArrow" Inherits="Equipment">
     <part Name="Render" DisplayName="鐵箭" RenderString="/" Color="DarkGray" />
-    <part Name="Physics" Weight="0" />
+    <part Name="Physics" Weight="1" PerPound="8" />
     <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="4" MinDamage="2" MaxDamage="5" />
     <part Name="Commerce" Value="0.1" />
     <tag Name="Category" Value="彈藥" />
@@ -216,7 +216,7 @@
 
   <object Name="SteelArrow" Inherits="Equipment">
     <part Name="Render" DisplayName="鋼箭" RenderString="/" Color="White" />
-    <part Name="Physics" Weight="0" />
+    <part Name="Physics" Weight="1" PerPound="8" />
     <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="5" MinDamage="3" MaxDamage="6" />
     <part Name="Commerce" Value="0.2" />
     <tag Name="Category" Value="彈藥" />
@@ -284,7 +284,7 @@
 
   <object Name="AdamantArrow" Inherits="Equipment">
     <part Name="Render" DisplayName="精金箭" RenderString="/" Color="LightCyan" />
-    <part Name="Physics" Weight="0" />
+    <part Name="Physics" Weight="1" PerPound="8" />
     <part Name="Ammo" Kind="Arrow" BasePenetration="0" StrengthPenetration="6" MinDamage="4" MaxDamage="7" />
     <part Name="Commerce" Value="0.4" />
     <tag Name="Category" Value="彈藥" />

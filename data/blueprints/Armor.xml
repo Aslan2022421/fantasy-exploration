@@ -8,7 +8,7 @@
 <objects>
   <object Name="BronzeScaleArmor" Inherits="Equipment">
     <part Name="Render" DisplayName="青銅鱗甲" RenderString="]" Color="Brown" />
-    <part Name="Physics" Weight="15" />
+    <part Name="Physics" Weight="40" />
     <part Name="Armor" WornOn="Body" AV="3" DV="-2" />
     <part Name="Commerce" Value="20" />
     <tag Name="Category" Value="護甲" />
@@ -139,7 +139,7 @@
 
   <object Name="SteelGauntlets" Inherits="Equipment">
     <part Name="Render" DisplayName="鋼護手" RenderString="]" Color="White" />
-    <part Name="Physics" Weight="18" />
+    <part Name="Physics" Weight="12" />
     <part Name="Armor" WornOn="Hands" AV="3" DV="-5" />
     <part Name="Commerce" Value="150" />
     <tag Name="Category" Value="護甲" />

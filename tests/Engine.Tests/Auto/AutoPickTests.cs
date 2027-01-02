@@ -57,6 +57,7 @@ public class AutoPickTests
     [Theory]
     [InlineData("CopperPickaxe")]
     [InlineData("Pickaxe")]
+    [InlineData("Torch")]
     [InlineData("Club")]
     [InlineData("LeatherCap")]
     [InlineData("Corpse")]
@@ -71,7 +72,6 @@ public class AutoPickTests
     [Theory]
     [InlineData("Coin")]
     [InlineData("WoodenArrow")]
-    [InlineData("Torch")]
     public void 錢幣與沒有重量的預設會撿_選項各管各的(string blueprint)
     {
         var g = Field();

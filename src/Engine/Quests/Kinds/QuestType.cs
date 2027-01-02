@@ -40,8 +40,8 @@ public sealed partial class GameState
         // 接在 before 後面的下一件（GameState.Followups）；沒有、或還不到時候是 null
         public virtual Quest? Follow(GameState g, Quest before, Random r) => null;
 
-        // 是不是另外接上來的，不是平常抽到的
-        public virtual bool IsSequel(GameState g, Quest q) => false;
+        // q 是不是這樣接在 before 後面的（Follow 做出來的那一種）
+        public virtual bool Follows(Quest before, Quest q) => false;
 
         // 測試模式直接要這一種（word 是 Quest.Word）：不管輪到誰、隔了幾天；做不出來是 null
         public virtual Quest? ForTest(GameState g, string word, Random r) => Kind.ToString().ToLowerInvariant() != word ? null : IsErrand ? Make(g, r) : Offer(g, r.Next(10_000));
@@ -109,7 +109,10 @@ public sealed partial class GameState
         public virtual (string Foe, string Place, string Thing) Deed(Quest q) => ("", "", q.TargetName);
 
         // 村民傳的時候有自己的句子（news. 後面的字）；沒有是空的
-        public virtual string Tale(GameState g, Quest q) => "";
+        public virtual string Tale(GameState g, Quest q) => q.Before == 0 ? "" : "fame";
+
+        // 別人提起這一件時怎麼說：「幫某某送信」的後半
+        public virtual string Favor(Quest q) => $"送{q.TargetName}";
 
         // ---- 說話 ----
 

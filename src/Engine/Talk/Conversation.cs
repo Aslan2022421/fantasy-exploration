@@ -124,9 +124,9 @@ public sealed partial class Conversation
     {
         var news = game.NewsFor(me);
         if (news.Count == 0) { Say(Line("news.none")); return; }
-        // 接續的委託有自己的句子
-        string Own((Deed Deed, string How) n) => $"news.{n.Deed.Tale}.{n.How}";
-        var lines = news.Select(n => Line(Speech.Has(Own(n)) ? Own(n) : $"news.{n.Deed.Kind}.{n.How}", ("way", Way(n.Deed.WX, n.Deed.WY)), ("there", game.World.TownName(n.Deed.WX, n.Deed.WY)), ("foe", n.Deed.Foe), ("place", n.Deed.Place), ("thing", n.Deed.Thing), ("giver", n.Deed.Who != "" ? n.Deed.Who : Elder ?? LeaderTitle))).ToList();
+        // 接續的委託有自己的句子；收件的聚落照平常的說，講收到的那個人
+        string Own((Deed Deed, string How) n) => game.CameHere(n.Deed) ? "" : $"news.{n.Deed.Tale}.{n.How}";
+        var lines = news.Select(n => Line(Speech.Has(Own(n)) ? Own(n) : $"news.{n.Deed.Kind}.{n.How}", ("way", Way(n.Deed.WX, n.Deed.WY)), ("there", game.World.TownName(n.Deed.WX, n.Deed.WY)), ("foe", n.Deed.Foe), ("place", n.Deed.Place), ("thing", n.Deed.Thing), ("giver", game.CameHere(n.Deed) ? n.Deed.Receiver : n.Deed.Who != "" ? n.Deed.Who : Elder ?? LeaderTitle))).ToList();
         // 幫人做的事本來就是衝著你說的，不接感想；接續的那幾句不是，照樣接，也不用自己承認
         if (news.All(n => GameState.IsChore(n.Deed.Kind) && !Speech.Has(Own(n)))) { Say(string.Join("\n", lines)); return; }
         Say(string.Join("\n", lines) + Line("news.tail"), new() { (You("you.me"), () => Line("me")) });

@@ -13,6 +13,7 @@ public sealed partial class GameState
 
         public override Quest? Make(GameState g, Random r) => SendTo(g, g.NearVillages, r, new Quest { Kind = Kind, TargetName = "送信" });
 
+        public override string Favor(Quest q) => "送信";
         public override string Cargo(Quest q) => "信";
         protected override string TitleOf(Quest q) => $"送信給{q.Receiver}";
 

@@ -27,17 +27,21 @@ public sealed partial class GameState
             foreach (var q in here.Where(q => !StillNeeded(q)).ToList())
             {
                 here.Remove(q);
-                if (q.Type.IsSequel(this, q)) Decline(q);
+                if (IsSequel(q)) Decline(q);
                 else Offers.Remove(q);
             }
             var active = ActiveHere(town.Id).ToList();
-            int Turn() => Quests.Where(q => q.GiverZone == town.Id).Concat(here).Count(q => !q.Type.IsSequel(this, q));
+            int Turn() => Quests.Where(q => q.GiverZone == town.Id).Concat(here).Count(q => !IsSequel(q));
             while (here.Count + active.Count < MostMatters && active.Concat(here).ToList() is var others && (MakeFollowup(others) ?? MakeOffer(Turn(), others)) is { } made)
             {
                 Offers.Add(made);
                 here.Add(made);
             }
-            foreach (var q in here) q.Id = Quests.Count + 1;
+            foreach (var q in here)
+            {
+                q.Id = Quests.Count + 1;
+                LinkFame(q);
+            }
             return here;
         }
     }

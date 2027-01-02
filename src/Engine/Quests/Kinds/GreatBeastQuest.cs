@@ -63,6 +63,8 @@ public sealed partial class GameState
 
         public override (string Foe, string Place, string Thing) Deed(Quest q) => (q.TargetName, "", "");
 
+        public override string Favor(Quest q) => $"打倒{q.TargetName}";
+
         private static (string, string) Kills(Conversation c, Quest q) => ("kills", (GreatBeasts.Find(c.Game.World, q.SiteId)?.Kills ?? 0).ToString());
 
         public override string Ask(Conversation c, Quest q) => c.Line("quest.great", ("place", q.Place), ("foe", q.TargetName), Kills(c, q));

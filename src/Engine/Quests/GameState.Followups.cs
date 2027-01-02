@@ -35,6 +35,24 @@ public sealed partial class GameState
         return null;
     }
 
+    // 是不是另外接上來的（哥布林又來了這種），不是平常抽到的
+    internal bool IsSequel(Quest q) => QuestBefore(q) is { } before && q.Type.Follows(before, q);
+
+    // 慕名來託：平常抽到的事，開口的人提得到你最近在這裡幫別人做的那一件。一件只引出一個；他自己託過你的，講他自己那件就好
+    private void LinkFame(Quest q)
+    {
+        if (q.Before != 0 || Quests.Any(o => o.TurnedIn && o.Outcome != Quest.Dropped && ThankedBy(o, q.GiverZone).Id == q.GiverId)) return;
+        // 最近的那一件接不下去、或已經引出別的，就不提，不往更早的找
+        var before = Quests.Where(o => o.Done && ThankedBy(o, q.GiverZone).Id != 0).MaxBy(o => o.EndTurn);
+        if (before == null || !LeadsOn(before) || Gone(ThankedBy(before, q.GiverZone).Id) || q.Type.Follows(before, q) || After(before).Any()) return;
+        q.Before = before.Id;
+        NoteBefore(q, before);
+    }
+
+    // 這個聚落裡誰記得你做的這一件：託的人，或收到東西的人（收件的聚落也記得你來過）；跟這裡無關的編號是 0
+    internal static (int Id, string Name) ThankedBy(Quest q, string town) => q.GiverZone == town ? (q.GiverId, q.Giver)
+        : q.IsDelivery && q.Done && q.Target == town ? (q.ReceiverId, q.Receiver) : (0, "");
+
     // 任務頁認得出上一件是哪件
     private static void NoteBefore(Quest q, Quest before) => q.Text += $"上一件是「{before.Title}」。";
 

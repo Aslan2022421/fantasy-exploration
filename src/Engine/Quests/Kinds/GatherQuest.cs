@@ -112,6 +112,7 @@ public sealed partial class GameState
 
         // ---- 說話 ----
 
+        public override string Favor(Quest q) => $"找{q.TargetName}";
         public override string Ask(Conversation c, Quest q) => c.Line(c.Suited("quest.gather"), ("thing", q.TargetName), ("place", q.Place));
         public override (string You, string Answer) Why(Conversation c, Quest q) => ("you.gather.why", c.Line("gather.why", ("least", AmountText(q, q.Need)), ("most", AmountText(q, q.Most))));
         public override string Progress(Conversation c, Quest q) => c.Line(q.Progress == 0 ? "progress.gather.none" : "progress.gather.some", ("thing", q.TargetName));

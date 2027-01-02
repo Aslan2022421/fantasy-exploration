@@ -19,6 +19,10 @@ public sealed class Deed
 
     // 接續的委託，傳的時候有自己的句子（news. 後面的字）；沒有是空的
     public string Tale { get; set; } = "";
+
+    // 送東西的：送到哪個聚落（中心那一區的編號）、誰收的，那裡也記得；不是送東西的、或別人代收的是空的
+    public string To { get; set; } = "";
+    public string Receiver { get; set; } = "";
 }
 
 // 傳聞（照 v0.1 的 rumors.js）：事情照走路的速度傳到別的村子，隔壁區以內像親眼看到，更遠是聽來的，聽來的有兩成說錯；
@@ -33,9 +37,9 @@ public sealed partial class GameState
 
     public List<Deed> Deeds { get; } = new();
 
-    internal void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "", string who = "", string tale = "")
+    internal void AddDeed(DeedKind kind, int wx, int wy, string foe = "", string place = "", string thing = "", string who = "", string tale = "", string to = "", string receiver = "")
     {
-        Deeds.Add(new Deed { Kind = kind, WX = wx, WY = wy, Turn = (int)Actions.Turns, Foe = foe, Place = place, Thing = thing, Who = who, Tale = tale });
+        Deeds.Add(new Deed { Kind = kind, WX = wx, WY = wy, Turn = (int)Actions.Turns, Foe = foe, Place = place, Thing = thing, Who = who, Tale = tale, To = to, Receiver = receiver });
         Remark($"mate.deed.{kind}", ("foe", foe), ("thing", thing), ("here", World.SpokenKind(wx, wy)));
     }
 
@@ -72,18 +76,23 @@ public sealed partial class GameState
             var d = Deeds[i];
             // R24：第一次到某個村子只記進年表，不算村民會傳的事
             if (d.Kind == DeedKind.Visit) continue;
-            var away = Math.Max(Math.Abs(d.WX - Zone.WX), Math.Abs(d.WY - Zone.WY));
+            // 送來這個聚落的，這裡的人也算親眼看到
+            var arrived = CameHere(d);
+            var away = arrived ? 0 : Math.Max(Math.Abs(d.WX - Zone.WX), Math.Abs(d.WY - Zone.WY));
             if (away > NewsZones || Actions.Turns < d.Turn + Math.Max(1, away) * NewsTurnsPerZone) continue;
             var chore = IsChore(d.Kind);
             // 替這個聚落做的事，在它的每一區都算親眼看到
             if (chore && (d.WX, d.WY) == HomeHere) away = 0;
             // 託你的那個人不會說「我最近心情很好」
-            if (chore && away == 0 && (d.Who == "" ? who.Parent.GetPart<Talker>() is { QuestGiver: true } : who.Name == d.Who)) continue;
+            if (chore && away == 0 && (d.Who == "" ? who.Parent.GetPart<Talker>() is { QuestGiver: true } : who.Name == (arrived ? d.Receiver : d.Who))) continue;
             var how = chore ? (away == 0 ? "seen" : "heard") : away <= 1 ? "seen" : Percent(who.Voice, i) < NewsWrongPercent ? "wrong" : "heard";
             heard.Add((d, how));
         }
         return heard;
     }
+
+    // 這一件是送來這個聚落的
+    internal bool CameHere(Deed d) => d.To != "" && HomeHere is { } home && d.To == ZoneManager.MakeId(home.x, home.y, Zone.SurfaceZ);
 
     // 兩個整數算出固定的 0～99
     private static int Percent(int a, int b) => (int)(unchecked((uint)((a + 1) * 73856093 ^ (b + 1) * 19349663) * 2654435761u) >> 16) % 100;

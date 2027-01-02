@@ -102,7 +102,7 @@ public sealed partial class GameState
         AwardXp(q.Type.Xp(count));
         var (wx, wy) = ZoneOf(q.GiverZone);
         var (foe, place, thing) = q.Type.Deed(q);
-        AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, foe, place, thing, q.Giver, q.Type.Tale(this, q));
+        AddDeed(Enum.Parse<DeedKind>(q.Kind.ToString()), wx, wy, foe, place, thing, q.Giver, q.Type.Tale(this, q), q.IsDelivery && !q.StoodIn ? q.Target : "", q.Receiver);
         // 每次交都加那一村的聲望（自訂：Qud 一村只有一兩個任務）
         ChangeReputation(Factions.OfVillage(wx, wy), reputation);
         return names;

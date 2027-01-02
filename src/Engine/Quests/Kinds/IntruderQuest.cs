@@ -27,7 +27,8 @@ public sealed partial class GameState
         private static bool IsGoblins(Quest q) => IsTheft(q) || q.Story == Quest.Scouting;
 
         // 哥布林又來了：上一件也是哥布林
-        private static bool IsAgain(GameState g, Quest q) => IsGoblins(q) && g.QuestBefore(q) is { } before && IsGoblins(before);
+        public override bool Follows(Quest before, Quest q) => IsGoblins(before) && IsGoblins(q);
+        private static bool IsAgain(GameState g, Quest q) => g.IsSequel(q);
 
         public override string Word(Quest q) => IsTheft(q) ? "fetch" : q.Story == Quest.Scouting ? Quest.Scouting : "slay";
 
@@ -87,7 +88,6 @@ public sealed partial class GameState
             return Of(g, Goblin, r, !IsTheft(before), LostThings.Except(lost).ToArray());
         }
 
-        public override bool IsSequel(GameState g, Quest q) => IsAgain(g, q);
         public override string Tale(GameState g, Quest q) => IsAgain(g, q) ? "again" : base.Tale(g, q);
 
         // 附近沒有來源也照樣有
@@ -187,6 +187,8 @@ public sealed partial class GameState
         public override (string Foe, string Place, string Thing) Deed(Quest q) => IsTheft(q) ? ("", "", q.TargetName) : (q.TargetName, "", "");
 
         // ---- 說話 ----
+
+        public override string Favor(Quest q) => IsTheft(q) ? $"找回{q.TargetName}" : $"打倒{q.TargetName}";
 
         public override string Ask(Conversation c, Quest q) => IsTheft(q)
             ? c.Line(!IsAgain(c.Game, q) ? "quest.fetch" : c.Game.QuestBefore(q)!.GiverId == q.GiverId ? "quest.fetch.again" : "quest.fetch.again.other",

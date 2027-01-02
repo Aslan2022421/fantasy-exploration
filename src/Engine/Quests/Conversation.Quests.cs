@@ -120,9 +120,15 @@ public sealed partial class Conversation
     {
         if (offer is not { } q) { Say(Line("quest.none")); return; }
         // 接續的自己會提上一件
-        if (q.Type.IsSequel(game, q)) { Consider(q, q.Type.Ask(this, q), asked: false); return; }
-        // 只提他自己上次託的
-        var before = game.Quests.Where(o => o.TurnedIn && o.GiverZone == q.GiverZone && IsOwn(o)).ToList();
+        if (game.IsSequel(q)) { Consider(q, q.Type.Ask(this, q), asked: false); return; }
+        // 慕名來託：先提你幫別人做的那一件
+        if (game.QuestBefore(q) is { } known)
+        {
+            Consider(q, Line("fame", ("name", GameState.ThankedBy(known, q.GiverZone).Name), ("did", known.Type.Favor(known))) + q.Type.Ask(this, q), asked: false);
+            return;
+        }
+        // 只提他自己上次託的，或收過你送來的
+        var before = game.Quests.Where(o => o.TurnedIn && (o.GiverZone == q.GiverZone && IsOwn(o) || GameState.ThankedBy(o, q.GiverZone).Id == who.Id)).ToList();
         var last = before.LastOrDefault(o => o.Done);
         // 上一件託你送的逾期了，先說那一件
         var late = before.LastOrDefault() is { Outcome: Quest.Overdue } missed ? missed : null;

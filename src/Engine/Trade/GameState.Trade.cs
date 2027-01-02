@@ -98,6 +98,7 @@ public sealed partial class GameState
         }
         if (diff < 0 && !acceptShortPayer && FundsAfter(trader, buy, sell) < -diff) return false;
 
+        if (!trader.IsCompanion) RecordMarket(buy, sell);
         // 先把東西搬過去（賣的進對方背包、買的進冒險者背包），再補差額的錢幣
         foreach (var (item, count) in sell) MoveItems(item, count, traderBag);
         foreach (var (item, count) in buy) MoveItems(item, count, Bag);

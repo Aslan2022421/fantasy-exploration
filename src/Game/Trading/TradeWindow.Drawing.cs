@@ -19,7 +19,7 @@ internal sealed partial class TradeWindow
         if (Sel(active) >= 0 && Side(active)[Sel(active)].Item is { } chosen && chosen.HasPart<ItemMods>())
             UiText.Print(this, 8, 1, string.Join("　", MenuHost.ModLines(chosen).Prepend(chosen.FullName)), Palette.OfQud('C'), Cols - 10);
         if (!trader.IsCompanion && Sel(active) >= 0 && Side(active)[Sel(active)].Item is { } goods && goods.HasTag(GameState.EverydayTag))
-            UiText.Print(this, 8, 1, game.PriceReason(goods), Palette.OfQud('C'), Cols - 10);
+            UiText.Print(this, 8, 1, game.PriceReason(goods, active == 0), Palette.OfQud('C'), Cols - 10);
         UiText.Print(this, LeftX + 1, 2, trader.Name, Palette.Of(DfColor.Yellow), HalfW);
         UiText.Print(this, RightX + 1, 2, "你", Palette.Of(DfColor.LightCyan), HalfW);
         foreach (var x0 in new[] { LeftX, RightX })

@@ -58,20 +58,40 @@ public sealed partial class GameState
     public static double RegionalPrice(double basis, double pounds, int turns, double adjustment = 0) =>
         Math.Max(basis * TradeBaseFactor, basis * (1 + adjustment + (turns > 0 ? 0.1 : 0)) + pounds * 0.02 * turns / 300);
 
-    private double GoodsPrice(GameObject item, bool buying)
+    private double GoodsPrice(GameObject item, bool buying, double offset = 0)
     {
         int turns = TradingTown is { } s ? FreightTurns(s.Home, item.Blueprint) ?? 0 : 0;
-        return RegionalPrice(item.ValueEach, PoundsEach(item), turns);
+        double used = Math.Max(0, Received(item.Blueprint) + offset - (buying ? PoundsEach(item) : 0));
+        return RegionalPrice(item.ValueEach, PoundsEach(item), turns, -Markdown(used, MarketLimit));
     }
 
-    public string PriceReason(GameObject item)
+    public string PriceReason(GameObject item, bool buying)
     {
         var turns = TradingTown is { } s ? FreightTurns(s.Home, item.Blueprint) : null;
         string where = turns switch { null => "原價", 0 => "當地貨", _ => "外地來的，含運費與一成雜費" };
-        double price = GoodsPrice(item, false);
-        return $"{item.BaseName}　{price:0.##} 枚　{where}　較原價 {(price / item.ValueEach - 1) * 10:+0.##;-0.##;0} 成";
+        double price = GoodsPrice(item, buying);
+        if (item.ValueEach <= 0) return item.BaseName;
+        if (Markdown(Received(item.Blueprint) - (buying ? PoundsEach(item) : 0), MarketLimit) > 0) where += "，賣多跌價";
+        return $"{item.BaseName}　{price:0.##} 枚　{where}　{(price / item.ValueEach - 1) * 10:+0.##;-0.##;0} 成　還收 {Remaining(item.Blueprint):0.##} 磅";
     }
 
-    public double TradeTotal(IEnumerable<(GameObject Item, int Count)> list, GameObject? trader, bool buying) =>
-        list.Sum(p => (buying ? BuyPrice(p.Item, trader) : SellPrice(p.Item, trader)) * p.Count);
+    public double TradeTotal(IEnumerable<(GameObject Item, int Count)> list, GameObject? trader, bool buying)
+    {
+        if (trader?.IsCompanion == true) return 0;
+        double total = 0;
+        var offset = new Dictionary<string, double>();
+        foreach (var (item, count) in list)
+        {
+            if (!item.HasTag(EverydayTag))
+            {
+                total += (buying ? BuyPrice(item, trader) : SellPrice(item, trader)) * count;
+                continue;
+            }
+            double start = offset.GetValueOrDefault(item.Blueprint);
+            double step = PoundsEach(item) * (buying ? -1 : 1);
+            for (int i = 0; i < count; i++) total += GoodsPrice(item, buying, start + i * step);
+            offset[item.Blueprint] = start + count * step;
+        }
+        return total;
+    }
 }

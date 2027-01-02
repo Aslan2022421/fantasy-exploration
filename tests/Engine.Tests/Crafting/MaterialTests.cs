@@ -26,6 +26,7 @@ public class MaterialTests
         foreach (var kind in Trees.SelectMany(t => Enumerable.Repeat(t, 6)))
         {
             g.Bag.Objects.Clear();
+            g.Harvested.Clear();
             var tree = ConditionTests.Put(g, kind, 1, 0);
             var wood = tree.GetPart<Choppable>()!.Wood;
             Assert.Equal(Choppable.Chop, g.UseOf(tree)!.Command);
@@ -89,6 +90,8 @@ public class MaterialTests
         var full = GameObjectFactory.Create("Wood");
         full.GetPart<Stacker>()!.Count = 680;
         g.Bag.Add(full);
+        Assert.Equal(1, g.CapFactor("Wood"));
+        g.Harvested.Change("Wood", g.TurnsSurvived, GameState.HarvestRecovery, 680);
         var tree = ConditionTests.Put(g, "OakTree", 1, 0);
         g.Perform(tree, Choppable.Chop);
         Assert.Null(tree.Zone);
@@ -139,7 +142,7 @@ public class MaterialTests
         Assert.Contains("TinOre", OreBuilder.OnSurface("WorldCanyon").Keys);
         Assert.Contains("TinOre", OreBuilder.OnSurface("WorldCraters").Keys);
         Assert.Contains("Coal", OreBuilder.OnSurface("WorldHills").Keys);
-        foreach (var (what, cap) in new[] { ("Flax", "40"), ("Wood", "680") })
+        foreach (var (what, cap) in new[] { ("Flax", "480"), ("Wood", "680") })
             Assert.Equal(cap, GameObjectFactory.Get(what).Tags["Cap"]);
         foreach (var ore in new[] { "CopperOre", "TinOre", "IronOre", "SilverOre", "Coal", "Stone", "FrostCrystal" })
             Assert.False(GameObjectFactory.Get(ore).Tags.ContainsKey("Cap"), ore);

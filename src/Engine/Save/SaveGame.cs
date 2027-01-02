@@ -65,6 +65,12 @@ public static partial class SaveGame
         game.Deeds.AddRange(Read<List<Deed>>("Deeds"));
         game.KnownFacts.UnionWith(Read<List<string>>("KnownFacts"));
         game.Offers.AddRange(Read<List<Quest>>("Offers"));
+        if (root.TryGetProperty("Economy", out var economy))
+        {
+            game.Harvested = economy.GetProperty("Harvested").Deserialize<RecentAmounts>()!;
+            game.SoldGoods = economy.GetProperty("SoldGoods").Deserialize<RecentAmounts>()!;
+            game.StockedAt = economy.GetProperty("StockedAt").Deserialize<Dictionary<string, long>>()!;
+        }
         game.KnownRecipes.UnionWith(Read<List<string>>("KnownRecipes"));
         if (game.KnownRecipes.Remove("Staff")) game.KnownRecipes.Add("Club");
         game.KnownDishes.UnionWith(Read<List<string>>("KnownDishes"));

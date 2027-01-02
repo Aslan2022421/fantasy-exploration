@@ -63,6 +63,14 @@ public sealed partial class GameState
         }
     }
 
-    // 做好的東西沒有記是用哪一種木材：照 v0.1.7 算成現存最多的那一種，一樣多照編號
+    // 現存多少：冒險者身上的、開過的箱子裡的、丟在地上的。賣掉、用掉的就不算了
+    private int Existing(string blueprint)
+    {
+        int In(IEnumerable<GameObject> all) => all.Sum(o => (o.Blueprint == blueprint ? o.Count : 0) + (o.GetPart<Inventory>() is { } bag ? In(bag.Objects) : 0));
+        return In(Bag.Objects) + In(Body.Equipped.Values)
+            + World.Zones.Values.Sum(z => In(z.AllObjects().Where(o => o.HasTag("Opened") || o.HasTag("DroppedByPlayer"))));
+    }
+
+    // 做好的東西沒有記是用哪一種材料：照 v0.1.7 算成現存最多的那一種，一樣多照編號
     private string Original(RecipeNeed need) => need.Of.Count == 1 ? need.Of[0] : need.Of.MaxBy(Existing)!;
 }

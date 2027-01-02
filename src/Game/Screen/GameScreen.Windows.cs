@@ -17,6 +17,7 @@ internal sealed partial class GameScreen
     private void OpenTrade(GameObject trader)
     {
         RemoveWindows();
+        game.PrepareStock(trader);
         trade = new TradeWindow(uiFont, layout.TextCell, game, trader, () => { CloseTrade(); if (trader.IsCompanion) { game.FinishGiving(trader); AfterAction(); } }, Redraw);
         Add(trade, (layout.MapW - TradeWindow.Cols * layout.TextCell.X) / 2, layout.MapY + Math.Max(0, (layout.MapH - TradeWindow.Rows * layout.Row) / 2));
     }

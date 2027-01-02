@@ -143,7 +143,7 @@
     <part Name="Physics" Weight="1" PerPound="12" />
     <part Name="Commerce" Value="0.08333333333333333" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="40" />
+    <tag Name="Cap" Value="480" />
     <description>細長的莖，剝開是一絲一絲的纖維。</description>
   </object>
 

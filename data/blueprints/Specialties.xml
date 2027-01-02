@@ -10,7 +10,7 @@
     <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="草藥" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="30" />
+    <tag Name="Cap" Value="360" />
     <description>開著一簇一簇的小白花。</description>
   </object>
 
@@ -20,7 +20,7 @@
     <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="草藥" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="30" />
+    <tag Name="Cap" Value="360" />
     <description>揉一下葉子就聞得到涼味。</description>
   </object>
 
@@ -30,7 +30,7 @@
     <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="草藥" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="30" />
+    <tag Name="Cap" Value="360" />
     <description>葉子肥厚，折斷會流出黏液。</description>
   </object>
 
@@ -40,7 +40,7 @@
     <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="草藥" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="30" />
+    <tag Name="Cap" Value="360" />
     <description>細長的葉子，有檸檬的香味。</description>
   </object>
 
@@ -88,7 +88,7 @@
     <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="草藥" />
     <tag Name="Everyday" />
-    <tag Name="Cap" Value="30" />
+    <tag Name="Cap" Value="360" />
     <description>葉子窄窄的，背面有一層褐色的絨毛，聞起來像松脂。</description>
   </object>
 </objects>

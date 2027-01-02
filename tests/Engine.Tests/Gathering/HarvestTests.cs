@@ -166,6 +166,10 @@ public class HarvestTests
         var full = GameObjectFactory.Create("Mint");
         full.GetPart<Stacker>()!.Count = 30;
         g.Bag.Add(full);
+        Assert.Equal(1, g.CapFactor("Mint"));
+        g.Harvested.Change("Mint", g.TurnsSurvived, GameState.HarvestRecovery, 180);
+        Assert.Equal(0.25, g.CapFactor("Mint"));
+        g.Harvested.Change("Mint", g.TurnsSurvived, GameState.HarvestRecovery, 180);
         var (o, h) = Beside(g, "MintPlant");
         var before = g.Actions.Segments;
         g.Perform(o, Harvestable.Harvest);

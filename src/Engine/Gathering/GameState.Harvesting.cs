@@ -10,12 +10,13 @@ public sealed partial class GameState
     {
         if (ThreatNear) { Log.Add("附近有敵人，不能採集。"); return false; }
         plant.Picked(TurnsSurvived);
-        if (DrawResource(new Dictionary<string, int> { [plant.Product] = 1 }, rng) is not { } product)
+        var product = plant.Product;
+        var count = HarvestCount(product, Dice.Roll(plant.Amount, rng));
+        if (count == 0)
         {
             Log.Add("什麼都沒採到。");
             return true;
         }
-        var count = Dice.Roll(plant.Amount, rng);
         var got = GameObjectFactory.Create(product, rng);
         got.GetPart<Stacker>()!.Count = count;
         Log.Add($"你採下了{got.BaseName}（{count}）。");

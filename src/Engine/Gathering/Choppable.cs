@@ -54,13 +54,15 @@ public sealed partial class GameState
         var (x, y, name) = (trunk.X, trunk.Y, trunk.PlainName);
         Zone.Remove(trunk);
         Zone.Add(GameObjectFactory.Create("Stump", rng), x, y);
-        if (DrawResource(new Dictionary<string, int> { [tree.Wood] = 1 }, rng) is not { } wood)
+        var wood = tree.Wood;
+        var count = HarvestCount(wood, Dice.Roll(WoodPerTree, rng));
+        if (count == 0)
         {
             Log.Add($"你砍倒了{name}，沒有一段能用。");
             return true;
         }
         var got = GameObjectFactory.Create(wood, rng);
-        got.GetPart<Stacker>()!.Count = Dice.Roll(WoodPerTree, rng);
+        got.GetPart<Stacker>()!.Count = count;
         Log.Add($"你砍倒了{name}，得到{got.PlainName}（{got.Count}）。");
         Stow(got);
         CheckQuestItems();

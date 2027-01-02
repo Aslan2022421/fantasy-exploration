@@ -11,7 +11,7 @@ public sealed partial class GameState
     public (int dx, int dy)? AskDig { get; private set; }
     internal void ForgetDigQuestion() => AskDig = null;
 
-    internal static bool IsDiggable(GameObject o) => o.HasTag("Wall") && o.GetPart<Physics>()?.Solid == true && o.GetStat(Stats.Hitpoints) != null;
+    internal static bool IsDiggable(GameObject o) => o.HasTag("Wall") && !o.HasTag("NoDig") && o.GetPart<Physics>()?.Solid == true && o.GetStat(Stats.Hitpoints) != null;
 
     // 往那個方向是牆、手上有挖掘工具、選項開著：挖一下。回傳是不是用掉了這一步（別人的牆只記下來等著問）
     internal bool TryDig(int dx, int dy)

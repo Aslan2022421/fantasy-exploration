@@ -15,6 +15,8 @@
   </object>
 
   <object Name="Jerky" Inherits="PreservedFood">
+    <part Name="Physics" Weight="1" />
+    <part Name="Commerce" Value="0.65" />
     <part Name="Render" DisplayName="肉乾" Color="Red" />
     <part Name="Food" />
     <part Name="Ingredient" Kind="HP" />
@@ -56,7 +58,7 @@
 
   <object Name="ColdBerryJam" Inherits="PreservedFood">
     <part Name="Render" DisplayName="寒地漿果醬" Color="LightRed" />
-    <part Name="Commerce" Value="2" />
+    <part Name="Commerce" Value="0.1" />
     <part Name="Ingredient" Kind="Regen" />
     <description>漿果搗爛了用火熬過，裡面還看得到果肉。</description>
   </object>

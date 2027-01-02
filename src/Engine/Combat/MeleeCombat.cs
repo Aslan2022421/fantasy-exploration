@@ -83,7 +83,7 @@ public static class MeleeCombat
         if (weapon.MaxPenetrations > 0) penetrations = Math.Min(penetrations, weapon.MaxPenetrations);
         var damage = 0;
         for (var i = 0; i < penetrations; i++) damage += weapon.RollDamage(rng);
-        if (drill != null && penetrations > 0) damage = Math.Max(damage, (target.GetStat(Stats.Hitpoints)?.BaseValue ?? 0) / drill.HitsRequired);
+        if (drill != null && penetrations > 0) damage = Math.Max(damage, ((target.GetStat(Stats.Hitpoints)?.BaseValue ?? 0) + drill.HitsRequired - 1) / drill.HitsRequired);
         return new MeleeResult(true, critical, blocked, penetrations, damage, hitPercent, penPercent, blockedByShield);
     }
 }

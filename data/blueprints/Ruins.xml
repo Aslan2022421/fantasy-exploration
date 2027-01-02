@@ -77,6 +77,7 @@
   <object Name="TrapWall" Inherits="Wall">
     <part Name="Render" DisplayName="刮花的柵口" RenderString="≡" Color="DarkGray" />
     <part Name="WallTrap" />
+    <tag Name="NoDig" />
     <stat Name="Hitpoints" Value="500" />
     <stat Name="AV" Value="50" />
     <description>牆上一排橫的開口，邊緣滿是細細的刮痕，裡面有東西在動。</description>

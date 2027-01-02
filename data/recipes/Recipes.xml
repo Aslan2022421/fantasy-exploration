@@ -106,8 +106,16 @@
     <need Kind="Wood" Number="2" />
   </recipe>
   <!-- R16：鎬的配方：鐵錠 3、木材 1，要鐵砧，工具分類；圖紙與拆解照其他裝備配方 -->
+  <recipe Makes="BronzePickaxe" Group="工具" Anvil="true" Gear="true">
+    <need Of="BronzeIngot" Number="1" />
+    <need Kind="Wood" Number="1" />
+  </recipe>
   <recipe Makes="Pickaxe" Group="工具" Anvil="true" Gear="true">
-    <need Of="IronIngot" Number="3" />
+    <need Of="IronIngot" Number="1" />
+    <need Kind="Wood" Number="1" />
+  </recipe>
+  <recipe Makes="SteelPickaxe" Group="工具" Anvil="true" Gear="true">
+    <need Of="SteelIngot" Number="1" />
     <need Kind="Wood" Number="1" />
   </recipe>
 </recipes>

@@ -103,20 +103,20 @@ public class KitchenTests
     }
 
     [Theory]
-    [InlineData("BoarMeat", 3, "野豬肉乾", 1)]
-    [InlineData("GoatMeat", 3, "山羊肉乾", 1)]
-    [InlineData("FishMeat", 3, "醃魚", 1)]
-    [InlineData("BrownBearMeat", 5, "棕熊肉乾", 1)]
-    [InlineData("GiantFrogMeat", 3, "巨蛙肉乾", 1)]
-    [InlineData("GiantScorpionMeat", 3, "巨蠍肉乾", 1)]
-    [InlineData("CrocMeat", 3, "鱷魚肉乾", 1)]
-    [InlineData("EarthwormMeat", 3, "巨蚯蚓肉乾", 1)]
-    [InlineData("ColdBerry", 5, "寒地漿果醬", 2)]
+    [InlineData("BoarMeat", 3, "野豬肉乾", 0.65)]
+    [InlineData("GoatMeat", 3, "山羊肉乾", 0.65)]
+    [InlineData("FishMeat", 3, "醃魚", 0.65)]
+    [InlineData("BrownBearMeat", 5, "棕熊肉乾", 0.65)]
+    [InlineData("GiantFrogMeat", 3, "巨蛙肉乾", 0.65)]
+    [InlineData("GiantScorpionMeat", 3, "巨蠍肉乾", 0.65)]
+    [InlineData("CrocMeat", 3, "鱷魚肉乾", 0.65)]
+    [InlineData("EarthwormMeat", 3, "巨蚯蚓肉乾", 0.65)]
+    [InlineData("ColdBerry", 5, "寒地漿果醬", 0.1)]
     [InlineData("ReedRoot", 3, "蘆葦根束", 0.01)]
     [InlineData("Banana", 1, "香蕉乾", 8)]
     [InlineData("Mango", 1, "芒果乾", 8)]
     [InlineData("Papaya", 1, "木瓜乾", 8)]
-    public void 醃一份變幾份_重量零_價錢照Qud(string raw, int number, string name, double value)
+    public void 醃一份變幾份_重量與原價(string raw, int number, string name, double value)
     {
         var (g, oven) = ByOven();
         Give(g, raw, 2);
@@ -125,7 +125,7 @@ public class KitchenTests
         Assert.Equal(0, Have(g, raw));
         var made = g.Bag.Objects.Single(o => o.HasPart<Food>());
         Assert.Equal((name, 2 * number, value), (made.BaseName, made.Count, made.GetPart<Commerce>()!.Value));
-        Assert.Equal(0, made.GetPart<Physics>()!.Weight);
+        Assert.Equal(raw.EndsWith("Meat") ? 2 * number : 0, made.Weight);
         Assert.False(made.GetPart<Food>()!.IllOnEat);
         Assert.Equal(turn, g.TurnsSurvived);
         // 醃過的不能再醃

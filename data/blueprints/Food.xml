@@ -103,7 +103,7 @@
     <part Name="Render" DisplayName="寒地漿果" Color="LightRed" />
     <part Name="Food" />
     <part Name="Preservable" Result="ColdBerryJam" Number="5" />
-    <part Name="Commerce" Value="0.1" />
+    <part Name="Commerce" Value="0.5" />
     <description>又酸又多汁的小紅果。</description>
   </object>
 

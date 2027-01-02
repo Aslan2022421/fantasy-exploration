@@ -149,7 +149,7 @@
     <part Name="Render" DisplayName="面紗" RenderString="]" Color="Yellow" />
     <part Name="Physics" Weight="2" />
     <part Name="Armor" WornOn="Face" AV="0" DV="1" HeatResist="10" />
-    <part Name="Commerce" Value="9" />
+    <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="1" />
     <tag Name="Mods" Value="Common" />

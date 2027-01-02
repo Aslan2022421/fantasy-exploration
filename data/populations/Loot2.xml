@@ -45,6 +45,7 @@
       <object Blueprint="AdamantDagger" Weight="20" />
       <object Blueprint="AdamantLongSword" Weight="20" />
       <object Blueprint="AdamantBattleAxe" Weight="20" />
+      <object Blueprint="AdamantPickaxe" Weight="20" />
       <object Blueprint="AdamantWarHammer" Weight="20" />
       <object Blueprint="AdamantSpear" Weight="20" />
     </group>

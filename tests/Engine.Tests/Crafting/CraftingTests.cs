@@ -45,27 +45,29 @@ public class CraftingTests
             foreach (var r in Recipes.All.Where(r => r.Needs.All(n => n.Of.Any(m => sources.Contains(m) || made.Contains(m))))) made.Add(r.Makes);
         }
         Assert.Equal(Recipes.All.Select(r => r.Makes).Order(), made.Order());
-        Assert.Equal(27, Recipes.All.Count);
+        Assert.Equal(29, Recipes.All.Count);
         Assert.All(Recipes.All, r => Assert.All(r.Needs, n => Assert.All(n.Of, m => Assert.True(GameObjectFactory.Has(m), m))));
         // 每一種木材、獸皮都拿得到
         Assert.All(Recipes.All.SelectMany(r => r.Needs).SelectMany(n => n.Of), m => Assert.True(sources.Contains(m) || made.Contains(m), m));
     }
 
-    // R16：鎬的配方是鐵錠 3、木材 1，要鐵砧，工具分類，圖紙與拆解照其他裝備
-    [Fact]
-    public void 鎬的配方_鐵錠三個木材一個_工具分類()
+    [Theory]
+    [InlineData("BronzePickaxe", "BronzeIngot")]
+    [InlineData("Pickaxe", "IronIngot")]
+    [InlineData("SteelPickaxe", "SteelIngot")]
+    public void 鎬的配方_金屬錠木材各一(string pick, string ingot)
     {
-        var r = R("Pickaxe");
+        var r = R(pick);
         Assert.Equal(("工具", true, true), (r.Group, r.Anvil, r.Gear));
-        Assert.Equal(new[] { "IronIngot", "Wood" }, r.Needs.Select(n => n.Of.Count == 1 ? n.Of[0] : "Wood").ToArray());
-        Assert.Equal(new[] { 3, 1 }, r.Needs.Select(n => n.Count).ToArray());
+        Assert.Equal(new[] { ingot, "Wood" }, r.Needs.Select(n => n.Of.Count == 1 ? n.Of[0] : "Wood").ToArray());
+        Assert.Equal(new[] { 1, 1 }, r.Needs.Select(n => n.Count).ToArray());
         var g = Smithy();
-        Give(g, "IronIngot", 3);
+        Give(g, ingot, 1);
         Give(g, "OakWood", 1);
         Assert.True(g.Craft(r));
-        Assert.Equal(1, Have(g, "Pickaxe"));
-        Assert.Equal((0, 0), (Have(g, "IronIngot"), Have(g, "OakWood")));
-        Assert.Equal("IronIngot", Recipes.ToTakeApart(GameObjectFactory.Create("Pickaxe"))!.Needs[0].Of[0]);
+        Assert.Equal(1, Have(g, pick));
+        Assert.Equal((0, 0), (Have(g, ingot), Have(g, "OakWood")));
+        Assert.Equal(ingot, Recipes.ToTakeApart(GameObjectFactory.Create(pick))!.Needs[0].Of[0]);
     }
 
     // R15：手上的材料列出每一種配方用得上的東西與總數，不是材料的不列

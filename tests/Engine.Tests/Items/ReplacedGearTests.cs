@@ -24,6 +24,10 @@ public class ReplacedGearTests
         var table = File.ReadAllText(Path.Combine(dir.FullName, "design", "items.md"));
         var drops = Enumerable.Range(1, 5).SelectMany(t => Populations.BlueprintsIn($"Loot {t}")).ToHashSet();
         var added = GameObjectFactory.Names.Where(n => GameObjectFactory.Get(n).Tags.ContainsKey("NoRelic")).ToList();
+        var picks = added.Where(n => GameObjectFactory.Create(n).HasPart<DiggingTool>()).ToList();
+        Assert.Equal(5, picks.Count);
+        Assert.Equal("AdamantPickaxe", Assert.Single(picks.Where(drops.Contains)));
+        added = added.Except(picks).ToList();
         Assert.Equal(24 + 25 + 7, added.Count);
         Assert.All(added, n => Assert.Contains($"| {GameObjectFactory.NameOf(n)} |", table));
         Assert.Empty(added.Where(n => !drops.Contains(n)));

@@ -105,8 +105,8 @@ public static partial class VillageBuilder
     public static void SellPickaxe(Zone zone)
     {
         if (zone.Creatures.FirstOrDefault(o => o.Blueprint == "Merchant") is not { } merchant) return;
-        merchant.GetPart<Restocker>()!.AlwaysStock("Pickaxe");
-        var pick = GameObjectFactory.Create("Pickaxe");
+        merchant.GetPart<Restocker>()!.AlwaysStock("CopperPickaxe");
+        var pick = GameObjectFactory.Create("CopperPickaxe");
         pick.Tags[Restocker.StockTag] = "1";
         merchant.GetPart<Inventory>()!.Add(pick);
     }

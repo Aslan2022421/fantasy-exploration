@@ -62,7 +62,7 @@
     <part Name="Render" DisplayName="旅行披風" RenderString="]" Color="Brown" />
     <part Name="Physics" Weight="3" />
     <part Name="Armor" WornOn="Back" AV="0" DV="1" />
-    <part Name="Commerce" Value="5" />
+    <part Name="Commerce" Value="1" />
     <tag Name="Category" Value="護甲" />
     <tag Name="Tier" Value="2" />
     <tag Name="Mods" Value="Cloak,Common" />

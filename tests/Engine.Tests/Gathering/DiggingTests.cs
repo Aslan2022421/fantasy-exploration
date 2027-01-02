@@ -24,6 +24,39 @@ public class DiggingTests
         return o;
     }
 
+    [Theory]
+    [InlineData("CopperPickaxe", 10)]
+    [InlineData("BronzePickaxe", 9)]
+    [InlineData("Pickaxe", 8)]
+    [InlineData("SteelPickaxe", 5)]
+    [InlineData("AdamantPickaxe", 2)]
+    public void 石灰岩打穿次數(string id, int hits)
+    {
+        var g = Digger(armed: false);
+        var pick = GameObjectFactory.Create(id).GetPart<MeleeWeapon>()!;
+        var wall = Wall(g, "Limestone", 1);
+        var rng = new Random(1);
+        int hp = wall.GetStat(Stats.Hitpoints)!.BaseValue, count = 0;
+        for (int i = 0; i < 100 && hp > 0; i++)
+        {
+            int damage = MeleeCombat.Resolve(g.Player, wall, pick, rng).Damage;
+            if (damage > 0) count++;
+            hp -= damage;
+        }
+        Assert.True(hp <= 0);
+        Assert.Equal(hits, count);
+    }
+
+    [Fact]
+    public void 精金鎬不能挖柵口()
+    {
+        var g = Digger(armed: false);
+        g.Equip(g.Bag.Add(GameObjectFactory.Create("AdamantPickaxe")), Body.Slots.Single(s => s.Id == "RightHand"));
+        var wall = Wall(g, "TrapWall", 1);
+        for (int i = 0; i < 5; i++) g.PlayerStep(1, 0);
+        Assert.Equal(0, wall.GetStat(Stats.Hitpoints)!.Penalty);
+    }
+
     // 每次打穿至少扣 1/8，不會超過 8 下打穿；力量 16 的穿透加值 20，加上揮空（5%）平均多一點
     [Theory]
     [InlineData("Sandstone", 3, 9)]
@@ -163,7 +196,7 @@ public class DiggingTests
     {
         var g = new GameState(3);
         var merchant = g.Zone.Creatures.Single(o => o.Blueprint == "Merchant");
-        Assert.Single(merchant.GetPart<Inventory>()!.Objects, o => o.Blueprint == "Pickaxe");
-        Assert.All(g.World.Villages.Skip(1).Take(12), v => Assert.DoesNotContain(g.World.GetZone(v.x, v.y, Zone.SurfaceZ).Creatures, o => o.GetPart<Restocker>()?.Always == "Pickaxe"));
+        Assert.Single(merchant.GetPart<Inventory>()!.Objects, o => o.Blueprint == "CopperPickaxe");
+        Assert.All(g.World.Villages.Skip(1).Take(12), v => Assert.DoesNotContain(g.World.GetZone(v.x, v.y, Zone.SurfaceZ).Creatures, o => o.GetPart<Restocker>()?.Always == "CopperPickaxe"));
     }
 }

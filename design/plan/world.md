@@ -604,6 +604,13 @@ DF 沒有蓍草、薄荷、蘆薈、香茅、蘆葦根：野生的採完 30 天�
 - 之後再加：過路費與關稅、食物會壞、護衛。
 - 出處：雜費是 Munro 引 Sapori，十四世紀初的 Caen 毛料一匹 11.5 弗羅林，運費 1.01、全部費用 2.20，扣掉運費約占一成（二手，第 11 頁註 20，<https://mpra.ub.uni-muenchen.de/10924/1/MPRA_paper_10924.pdf>），套到日常的貨是簡化；運費是 Söderberg〈Grain Prices in Cairo and Europe in the Middle Ages〉引 Masschaele 1993（二手，<https://www.diva-portal.org/smash/get/diva2:346017/FULLTEXT01.pdf>）；一天 20 英里是 Bracton（只看到搜尋摘要）；漲幅是 1699 年的 King–Davenant 歉收表（二手，<https://www.hetwebsite.net/het/essays/theorem/kingdavenant.htm>）；DF 賣的價錢是 DFHack `Items.cpp` 的 `getItemBaseValue`、`getValue`（<https://raw.githubusercontent.com/DFHack/dfhack/develop/library/modules/Items.cpp>），材料價值與密度是 `inorganic_metal.txt`、`inorganic_stone_mineral.txt`、`plant_crops.txt`、`material_template_default.txt`，酒與住宿是遊玩紀錄 299580 行。
 
+#### 物品的重量與刪減（談到一半，還沒改程式）
+
+先替每一樣物品定重量，再一項一項談要不要刪減；運費看重量（提議，使用者還沒回）要等重量定了才算得準。
+
+- [ ] 藥草、亞麻、蘆葦根 12 根一捆、一捆 1 磅；草藥的貨箱一箱 20 捆、20 磅（使用者定，2027-01-02）。重量要能寫「幾個算 1 磅」，現在只能是整數。
+- [ ] 17 種木材合併成一種「木材」（使用者定，2027-01-02）：價錢、重量、用途本來就一樣，配方又要同一種才算數。樹照樣有 17 種，砍下來的都是木材。採集上限（`Cap`）現在是每種 40，合併後要重算；伐木村的產物（`VillageTrades.ProductOf`）與木匠的貨（`data/populations/Village.xml`）跟著改。
+
 #### 製造（使用者定；已做，見 `crafting.md`）
 
 從 v0.1.5 搬過來，新引擎現在沒有配方，鐵砧、工作台、煉藥桌只是擺設。舊版的規則見上面「製造與耐久（階段 9，v0.1.5）」，配方在標籤 `v0.1.7` 的 `data/recipe/recipes.json`，程式在 `src/world/craft.js`。

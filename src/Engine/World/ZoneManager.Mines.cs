@@ -32,6 +32,28 @@ public sealed partial class ZoneManager
 
     private static HashSet<string> OresIn(Zone zone) => zone.AllObjects().Select(o => o.GetPart<OreRock>()?.Ore).OfType<string>().ToHashSet();
 
+    // 地區價只看種子抽到的礦種，不讀玩家挖過的區。
+    private readonly Dictionary<(int, int), HashSet<string>> originalOres = new();
+
+    public bool OriginalOre(int wx, int wy, string ore)
+    {
+        if (!originalOres.TryGetValue((wx, wy), out var kinds))
+        {
+            kinds = new();
+            for (int x = wx - 1; x <= wx + 1; x++)
+                for (int y = wy - 1; y <= wy + 1; y++)
+                {
+                    if (HomeOf(x, y) == null && MarketHome(x, y) == null && OreBuilder.SurfaceKind(this, x, y) is { } surface)
+                        kinds.Add(surface);
+                    const int z = Zone.SurfaceZ + 1;
+                    if (HasStairsDown(x, y, Zone.SurfaceZ) && RuinLevel(x, y, z) == null && OreBuilder.KindBelow(this, x, y, z) is { } below)
+                        kinds.Add(below);
+                }
+            originalOres[(wx, wy)] = kinds;
+        }
+        return kinds.Contains(ore);
+    }
+
     // 那一區的地表現在有沒有那種礦岩；還沒生成的是走進去時會不會有
     public bool HoldsOre(int wx, int wy, string ore)
     {

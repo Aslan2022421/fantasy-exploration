@@ -15,18 +15,18 @@ public sealed partial class GameState
         ? ReputationLevel(ReputationWith(brain.Faction)) switch { -2 => -3, -1 => -1, 0 => 0, 1 => 1, _ => 3 } : 0;
 
     // 買一件、賣一件的價格；跟同伴換東西不用錢（TradeUI.ShowTradeScreen）；Currency 的東西兩邊都照原價
-    public double BuyPrice(GameObject item, GameObject? trader = null) => trader?.IsCompanion == true ? 0 : item.HasTag("Currency") ? item.ValueEach : item.ValueEach / TradeFactor(trader);
-    public double SellPrice(GameObject item, GameObject? trader = null) => trader?.IsCompanion == true ? 0 : item.HasTag("Currency") ? item.ValueEach : item.ValueEach * UnknownDiscount(item) * TradeFactor(trader);
+    public double BuyPrice(GameObject item, GameObject? trader = null) => trader?.IsCompanion == true ? 0 : item.HasTag("Currency") ? item.ValueEach : item.HasTag(EverydayTag) ? GoodsPrice(item, true) : item.ValueEach / TradeFactor(trader);
+    public double SellPrice(GameObject item, GameObject? trader = null) => trader?.IsCompanion == true ? 0 : item.HasTag("Currency") ? item.ValueEach : item.HasTag(EverydayTag) ? GoodsPrice(item, false) : item.ValueEach * UnknownDiscount(item) * TradeFactor(trader);
 
     // 冒險者自己還不認得的東西賣不到價：完全不認得剩一成，懂一部分剩兩成（Examiner 的 AdjustValueEvent）。商人的貨照原價
     private double UnknownDiscount(GameObject item) => item.GetPart<Examiner>() is not { Understood: false } ? 1 : UnderstandingOf(item.Blueprint) > 0 ? 0.2 : 0.1;
 
     // 差額取整：先往遠離 0 的方向加 0.0001，絕對值小於 10 往上取整（Math.Ceiling，負的也是），
     // 10 以上四捨五入（MidpointRounding.AwayFromZero）。所以剛好 3 枚會收 4 枚；
-    // 全是日常的貨（everyday）時剛好整數就照整數，不多收（使用者定）
+    // 包含日常的貨就付錢進位、收錢捨去（使用者定）
     public static int RoundTradeBalance(double diff, bool everyday = false)
     {
-        if (everyday && Math.Abs(diff - Math.Round(diff)) < 0.000001) return (int)Math.Round(diff);
+        if (everyday) return (int)Math.Ceiling(Math.Round(diff, 9));
         if (diff > 0) diff += 0.0001;
         else if (diff < 0) diff -= 0.0001;
         return Math.Abs(diff) < 10 ? (int)Math.Ceiling(diff) : (int)Math.Round(diff, MidpointRounding.AwayFromZero);
@@ -34,8 +34,8 @@ public sealed partial class GameState
 
     // 差額：要買的合計 − 要賣的合計，正的是冒險者付
     public int TradeBalance(IEnumerable<(GameObject Item, int Count)> buy, IEnumerable<(GameObject Item, int Count)> sell, GameObject? trader = null) =>
-        RoundTradeBalance(buy.Sum(p => BuyPrice(p.Item, trader) * p.Count) - sell.Sum(p => SellPrice(p.Item, trader) * p.Count),
-            buy.Concat(sell).All(p => p.Item.HasTag(EverydayTag) || p.Item.HasTag("Currency")));
+        RoundTradeBalance(TradeTotal(buy, trader, true) - TradeTotal(sell, trader, false),
+            buy.Concat(sell).Any(p => p.Item.HasTag(EverydayTag)));
 
     // 日常的貨（吃的、木材、礦石、草藥、亞麻、金屬錠）：藍圖標籤
     public const string EverydayTag = "Everyday";

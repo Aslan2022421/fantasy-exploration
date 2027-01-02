@@ -113,6 +113,7 @@
     <part Name="Render" DisplayName="蘆葦根" Color="Cyan" />
     <part Name="Physics" Weight="1" PerPound="12" />
     <part Name="Food" />
+    <part Name="Commerce" Value="1" />
     <part Name="Preservable" Result="ReedRootSheaf" Number="3" />
     <tag Name="Cap" Value="30" />
     <description>咬開來有水，沒什麼味道。</description>

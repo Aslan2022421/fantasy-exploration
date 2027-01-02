@@ -79,7 +79,7 @@ public class TradeTests
     public void 差額取整_小於10往上取整_10以上四捨五入(double diff, int expected) =>
         Assert.Equal(expected, GameState.RoundTradeBalance(diff));
 
-    // 係數最高 0.95：亞麻 48 根值 4＋木材 0.75＝4.75，買價剛好 5 枚
+    // 亞麻 60 根值 5 枚
     [Fact]
     public void 日常的貨剛好整數不多收_裝備照舊()
     {
@@ -87,17 +87,18 @@ public class TradeTests
         g.Player.GetStat(Stats.Charisma)!.BaseValue = 40;
         Assert.Equal(0.95, g.TradeFactor(), 6);
         var none = Array.Empty<(GameObject, int)>();
-        var (flax, wood) = (Make("Flax"), Make("OakWood"));
+        var (flax, wood) = (Make("Flax"), Make("Flax"));
+        wood.GetPart<Stacker>()!.Count = 12;
         flax.GetPart<Stacker>()!.Count = 48;
-        Assert.Equal(5, g.TradeBalance(new[] { (flax, 48), (wood, 1) }, none));
+        Assert.Equal(5, g.TradeBalance(new[] { (flax, 48), (wood, 12) }, none));
         // 不是整數的照舊往上取整
-        Assert.Equal(1, g.TradeBalance(new[] { (wood, 1) }, none));
+        Assert.Equal(1, g.TradeBalance(new[] { (wood, 12) }, none));
         var knife = Make("BronzeDagger");
         knife.GetPart<Commerce>()!.Value = 4.75;
         Assert.Equal(6, g.TradeBalance(new[] { (knife, 1) }, none));
-        // 混了裝備就照裝備的算法
+        // 混了裝備仍照日常貨的算法
         knife.GetPart<Commerce>()!.Value = 0.95;
-        Assert.Equal(7, g.TradeBalance(new[] { (flax, 48), (wood, 1), (knife, 1) }, none));
+        Assert.Equal(6, g.TradeBalance(new[] { (flax, 48), (wood, 12), (knife, 1) }, none));
     }
 
     // 規格列的日常的貨都有標籤，裝備沒有

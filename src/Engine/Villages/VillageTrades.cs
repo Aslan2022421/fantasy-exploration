@@ -24,7 +24,7 @@ public static class VillageTrades
     public const string Mining = "採礦";
 
     // 靠水：自己或周圍 8 格（世界地圖的格）有河、湖、海、珊瑚礁
-    private static bool Watered(ZoneManager zm, int wx, int wy)
+    public static bool Watered(ZoneManager zm, int wx, int wy)
     {
         var (cx, cy) = (wx / ZoneManager.ZonesPerCell, wy / ZoneManager.ZonesPerCell);
         return (from dx in Enumerable.Range(-1, 3) from dy in Enumerable.Range(-1, 3)

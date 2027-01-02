@@ -15,9 +15,9 @@ dotnet 在 `C:\Program Files\dotnet\dotnet.exe`（.NET 10 SDK）。
 - `dotnet build FantasyExploration.sln`：建置。
 - 測試一律用 `python .claude/skills/fe-recipes/scripts/test.py`，不直接下 `dotnet build`、`dotnet test`：使用者會同時用這台電腦，腳本只用 4 個核心、每支程式最多 5 GB 記憶體、不留背景程式，而且一次只准跑一批（實玩截圖與打包也算）。
   - 測試照引擎的分枝放在 `tests/Engine.Tests/<枝>/`，新測試放進它測的那一枝。
-  - 改到一半：`test.py 枝名` 跑那一枝（例如 `test.py Villages Trade`），或寫類別名只跑那一類；也可以用 `--changed` 看 git 改了哪裡自己挑，牽連很廣時改跑改到的那幾枝，改到大家都用的底層才停下來。它只比對名字，可能漏挑，所以不能代替合併前那一次。
+  - 改到一半：`test.py 枝名` 跑那一枝（例如 `test.py Villages Trade`），或寫類別名只跑那一類；也可以用 `--changed` 看 git 改了哪裡自己挑，牽連很廣時改跑改到的那幾枝，改到大家都用的底層才停下來。它只比對名字，可能漏挑，所以改到的枝要自己補上。
   - 跑完會列出最慢的幾項。好幾個測試要看同樣的世界時共用一份，只讀不改，不要每項重新生成：東西多的用 `IClassFixture`（跑完就放掉，例 `OutskirtsTests`），或只記下要檢查的數字（例 `RuinThingsTests`）。
-  - 合併前：不接參數跑一次全部（1970 多個，約 5 分鐘），必須通過（看它自己的結束代碼）。`--fast` 有 1700 多個，也當成跑全部。這兩種跑之前先問使用者什麼時候可以跑；規格還在談的時候不跑。
+  - 合併前：改到生成（世界、地形、聚落、人名、據點）或存檔的，才不接參數跑一次全部（2000 多個，約 5 分鐘）；其他改動跑改到的那幾枝就好（使用者定，2027-01-02）。都必須通過（看它自己的結束代碼）。`--fast` 有 1700 多個，也當成跑全部。這兩種跑之前先問使用者什麼時候可以跑；規格還在談的時候不跑。
 - 寫測試：不需要村子的用 `new GameState(種子, openField: true)`，只鋪地面，不用生成整個村莊再清掉。單獨跑超過 3 秒的（多半是掃好幾個世界、算機率）標 `[Trait("Speed", "Slow")]`。
 - `python .claude/skills/fe-recipes/scripts/test.py TreeTests`：檢查各枝有沒有越界，約 10 秒；改到 `src` 就跑一次。
 - `dotnet run --project src/Game`：開遊戲視窗試跑。

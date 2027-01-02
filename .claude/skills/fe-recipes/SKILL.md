@@ -13,7 +13,7 @@ description: >
 2. **查出處。** 行為和數字都要對到 Qud、DF 或紫色晶石的檔案。「哪些地方會有」這種條件也算數字，查不到就先問，不自己訂。
 3. **找現成的函式。** 見下表；沒有再看已裝套件，最後才自己寫。
 4. **照檢查表改。** `references/checklists.md`：加區域、生物、行業、任務、存檔欄位各一張。
-5. **只跑相關測試**，改到不再動了，才跑 `/simplify`、`/code-review`，最後全部測試一次、實玩一次、打包、提交。
+5. **只跑相關測試**，改到不再動了，才跑 `/simplify`、`/code-review`，最後實玩一次、打包、提交；改到生成或存檔的，合併前再跑一次全部測試。
 
 ## 已有的共用函式
 
@@ -43,7 +43,7 @@ description: >
 | 指令 | 做什麼 |
 |---|---|
 | `python .claude/skills/fe-recipes/scripts/test.py Villages RoadTests` | 編譯後只跑這一枝與這一類，列出最慢的幾項 |
-| `python .claude/skills/fe-recipes/scripts/test.py` | 編譯後跑全部測試（合併前跑一次就好，先問使用者什麼時候可以跑） |
+| `python .claude/skills/fe-recipes/scripts/test.py` | 編譯後跑全部測試（改到生成或存檔的，合併前跑一次，先問使用者什麼時候可以跑；其他改動不用） |
 | `python .claude/skills/fe-recipes/scripts/play.py <種子> <圖片資料夾>` | 視窗開在螢幕外，從主選單玩一遍並存圖。要走別的路線就改 `play/Scenario.cs` |
 | `python .claude/skills/fe-recipes/scripts/publish.py` | 打包、換上根目錄的執行檔並核對大小 |
 
